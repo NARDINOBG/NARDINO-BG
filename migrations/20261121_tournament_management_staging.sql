@@ -182,6 +182,54 @@ begin
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(m.tournament_id,auth.uid(),'result_recorded',jsonb_build_object('match',p_match,'a',p_score_a,'b',p_score_b,'winner',v_winner));
 end $$;
+-- Correct a result only while its downstream match has not started or finished.
+-- Lock tournament first to serialize bracket changes and preserve a clear audit trail.
+create or replace function public.nardino_tournament_correct_result(p_match uuid,p_score_a int,p_score_b int)
+returns void language plpgsql security definer set search_path = '' as $$
+declare m public.nardino_tournament_bracket%rowtype;
+ v_tid uuid; v_next public.nardino_tournament_bracket%rowtype;
+ v_new uuid; v_old uuid;
+begin
+ if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
+ select tournament_id into v_tid from public.nardino_tournament_bracket where id=p_match;
+ if v_tid is null then raise exception 'Match not found'; end if;
+ perform 1 from public.nardino_tournaments where id=v_tid for update;
+ select * into m from public.nardino_tournament_bracket where id=p_match for update;
+ if m.completed_at is null or m.entry_a is null or m.entry_b is null then
+   raise exception 'Only completed played matches can be corrected';
+ end if;
+ if p_score_a is null or p_score_b is null or p_score_a not between 0 and 999
+    or p_score_b not between 0 and 999 or p_score_a=p_score_b then
+   raise exception 'Invalid scores';
+ end if;
+ v_new:=case when p_score_a>p_score_b then m.entry_a else m.entry_b end;
+ v_old:=m.winner_entry;
+ select * into v_next from public.nardino_tournament_bracket
+ where tournament_id=v_tid and round_no=m.round_no+1 and match_no=(m.match_no+1)/2 for update;
+ if found then
+   if v_next.completed_at is not null then raise exception 'Next round already completed; correction blocked'; end if;
+   if m.match_no%2=1 then
+     if v_next.entry_a is distinct from v_old then raise exception 'Bracket inconsistency'; end if;
+     update public.nardino_tournament_bracket set entry_a=v_new where id=v_next.id;
+   else
+     if v_next.entry_b is distinct from v_old then raise exception 'Bracket inconsistency'; end if;
+     update public.nardino_tournament_bracket set entry_b=v_new where id=v_next.id;
+   end if;
+ else
+   -- Final result may be corrected without altering other matches.
+   update public.nardino_tournaments set status='completed' where id=v_tid;
+ end if;
+ update public.nardino_tournament_bracket
+ set score_a=p_score_a,score_b=p_score_b,winner_entry=v_new,completed_at=now()
+ where id=p_match;
+ insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
+ values(v_tid,auth.uid(),'result_corrected',
+ jsonb_build_object('match',p_match,'old_winner',v_old,'new_winner',v_new,
+ 'old_score_a',m.score_a,'old_score_b',m.score_b,'new_score_a',p_score_a,'new_score_b',p_score_b));
+end $$;
+revoke all on function public.nardino_tournament_correct_result(uuid,int,int) from public;
+grant execute on function public.nardino_tournament_correct_result(uuid,int,int) to authenticated;
+
 create or replace function public.nardino_tournament_schedule(p_match uuid,p_time timestamptz,p_venue text default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_tournament uuid;
