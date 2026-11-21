@@ -82,6 +82,14 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
  main{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
  .scorebar{min-height:45px}
 }
+.quick-chat-toggle{position:absolute;bottom:-29px;right:10px;z-index:11;border:1px solid #dba43e;border-radius:16px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:4px 10px;font-size:12px;cursor:pointer}
+.scorebar{position:relative}
+.quick-chat-menu{position:absolute;z-index:30;right:8px;top:100%;max-width:min(340px,92vw);display:flex;flex-wrap:wrap;gap:5px;padding:9px;border:1px solid #dba43e;border-radius:12px;background:#071b2af5;box-shadow:0 8px 28px #000b}
+.quick-chat-menu[hidden],.quick-chat-bubble[hidden]{display:none!important}
+.quick-chat-menu button{border:1px solid #68809b;background:#17344b;color:#fff0ce;border-radius:12px;padding:7px 9px;font-size:12px;cursor:pointer}
+.quick-chat-menu button:active{transform:scale(.95)}
+.quick-chat-bubble{position:absolute;z-index:14;top:100%;max-width:44%;padding:5px 9px;border-radius:12px;background:#fff2cf;color:#142435;font-size:12px;font-weight:800;overflow-wrap:anywhere;box-shadow:0 4px 14px #0008;pointer-events:none}
+.quick-chat-bubble.white{left:8px}.quick-chat-bubble.black{right:8px}
 </style><style id="nardino-v84-shared-compact-logo">
 /* Integrated NARDINO logo animation — homepage preserved */
 .nardino-compact-logo{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size;isolation:isolate;flex:none}
@@ -209,6 +217,10 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
 <div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
+<button id="quickChatToggle" class="quick-chat-toggle" type="button" aria-expanded="false" aria-controls="quickChatMenu">💬 Chat</button>
+<div id="quickChatMenu" class="quick-chat-menu" hidden></div>
+<div id="quickChatBubbleW" class="quick-chat-bubble white" role="status" hidden></div>
+<div id="quickChatBubbleB" class="quick-chat-bubble black" role="status" hidden></div>
 </header><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
 <div id="toast" class="toast" aria-live="polite"></div><div id="openingAnnouncement" class="opening-announcement hidden" aria-live="polite"></div>
 <div id="matchResultOverlay" class="result-overlay hidden" role="status" aria-live="assertive" aria-atomic="true" aria-label="Match result">
@@ -368,6 +380,54 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  if(!demo&&!window.supabase){set('subtitle',I.offline);return}
  const sb=demo?null:window.supabase.createClient('https://zoivicpwtdfzigchubjq.supabase.co','sb_publishable_uNFaCXwUdK34-nW4ySuUZA_RWHkMs5T',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'nardino_lobby_auth_v70'}});
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
+ const CHAT_PHRASES=['Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮'];
+ let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null};
+ function showQuickChatBubble(side,phrase){
+   if(!CHAT_PHRASES.includes(phrase))return;
+   const el=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');
+   clearTimeout(chatBubbleTimeouts[side]);el.textContent=phrase;el.hidden=false;
+   chatBubbleTimeouts[side]=setTimeout(()=>{el.hidden=true},3500);
+ }
+ function setQuickChatMenu(open){
+   $('quickChatMenu').hidden=!open;
+   $('quickChatToggle').setAttribute('aria-expanded',String(open));
+ }
+ function disableQuickChat(){
+   chatSupported=false;setQuickChatMenu(false);$('quickChatToggle').hidden=true;
+ }
+ async function pollQuickChat(){
+   if(demo||!room||!uid||!chatSupported||chatFetchBusy||document.hidden||navigator.onLine===false)return;
+   chatFetchBusy=true;
+   try{
+     const {data,error}=await sb.rpc('nardino_quick_chat_recent',{p_room_id:roomId,p_after_id:chatCursor});
+     if(error){
+       if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();
+       return;
+     }
+     if(!Array.isArray(data))return;
+     for(const msg of data){
+       const id=Number(msg.id);
+       if(!Number.isSafeInteger(id)||id<=chatCursor)continue;
+       chatCursor=id;
+       if(msg.sender_id===room.host_id)showQuickChatBubble('w',msg.phrase);
+       else if(msg.sender_id===room.guest_id)showQuickChatBubble('b',msg.phrase);
+     }
+   }catch(_e){}finally{chatFetchBusy=false}
+ }
+ async function sendQuickChat(phrase){
+   if(demo||!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
+   chatSendBusy=true;setQuickChatMenu(false);
+   try{
+     const {data,error}=await sb.rpc('nardino_quick_chat_send',{p_room_id:roomId,p_phrase:phrase});
+     if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();return}
+     if(data&&data.sender_id===uid){chatCursor=Math.max(chatCursor,Number(data.id)||0);showQuickChatBubble(role,phrase)}
+   }catch(_e){}finally{chatSendBusy=false}
+ }
+ $('quickChatToggle').addEventListener('click',()=>setQuickChatMenu($('quickChatMenu').hidden));
+ for(const phrase of CHAT_PHRASES){
+   const button=document.createElement('button');button.type='button';button.textContent=phrase;
+   button.addEventListener('click',()=>sendQuickChat(phrase));$('quickChatMenu').appendChild(button);
+ }
  // Invalidates any in-flight match read when a newer action commits locally.
  let authoritativeActionRevision=0;
  let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
@@ -880,6 +940,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
     room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
     sendPresenceHeartbeat();
+    // Lightweight fallback polling; the chat table is intentionally not exposed
+    // through direct SELECT or a public Realtime publication.
+    pollQuickChat();
+    const scheduleChatPoll=()=>{
+      if(!chatSupported)return;
+      setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},5500+Math.floor(Math.random()*1500));
+    };
+    scheduleChatPoll();
     // Coalesce bursts of Realtime row notifications into a single server
     // refresh. A room may emit multiple events for one logical turn.
     let realtimeRefreshTimer=null;
