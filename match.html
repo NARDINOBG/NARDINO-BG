@@ -647,8 +647,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    };if(el.dataset.ui==='timer'){el.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();run()},{passive:false})}else el.addEventListener('click',run);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
   $('board').querySelectorAll('[data-die]').forEach(el=>{const flip=()=>{
      if(busy||game?.turn!==role||game?.phase!=='move'||new Set(game.remaining||[]).size<2)return;
+     const allowed=moves();
+     const low=Math.min(...(game.remaining||[]).map(Number));
+     if(!preferLowDie&&!allowed.some(m=>m[2]===low)){
+       toast(fa?'تاس کوچک در این وضعیت مجاز نیست؛ ابتدا تاس بزرگ را بازی کنید.':'The smaller die is not legal here; play the larger die first.');
+       return;
+     }
      preferLowDie=!preferLowDie;
-     toast(preferLowDie?(fa?'اولویت با تاس کوچک است.':'Smaller die is now on the right.'):(fa?'اولویت با تاس بزرگ است.':'Larger die is now on the right.'));
+     toast(preferLowDie?(fa?'تاس کوچک برای حرکت بعدی انتخاب شد.':'Smaller die selected for the next move.'):(fa?'تاس بزرگ برای حرکت بعدی انتخاب شد.':'Larger die selected for the next move.'));
      renderBoard();
    };el.addEventListener('click',flip);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}})});
  }
