@@ -2,7 +2,7 @@
 -- Import verified game outcomes immediately when the existing game writes its result.
 -- No change to the existing game writer or production tables is required until release.
 create or replace function public.nardino_tournament_online_result_trigger()
-returns trigger language plpgsql security definer set search_path = '' as $$
+returns trigger language plpgsql security definer set search_path = '' as $tournament_trigger$
 declare m public.nardino_tournament_bracket%rowtype;
  v_tid uuid; v_a uuid; v_b uuid; v_winner uuid; v_next uuid;
  v_round int; v_max int; v_final public.nardino_tournament_bracket%rowtype;
@@ -89,7 +89,7 @@ exception when others then
  -- The failed trigger's tournament writes roll back; operators can inspect and retry import.
  raise warning 'NARDINO tournament auto-sync skipped for room %, result %: %',new.room_id,new.id,sqlerrm;
  return new;
-end $;
+end $tournament_trigger$;
 revoke all on function public.nardino_tournament_online_result_trigger() from public,anon,authenticated;
 drop trigger if exists nardino_tournament_auto_result on public.nardino_match_results;
 create trigger nardino_tournament_auto_result
