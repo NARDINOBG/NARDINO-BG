@@ -44,15 +44,14 @@ declare
   v_seen timestamptz := clock_timestamp();
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
+  -- Lock before checking membership/status to prevent a race with room closure
+  -- or participant changes. SHARE permits both players to heartbeat concurrently.
   select host_id,guest_id,status into v_room
-    from public.nardino_lobby_rooms where id=p_room_id;
+    from public.nardino_lobby_rooms where id=p_room_id for share;
   if not found or v_room.status <> 'active'
      or v_uid not in (v_room.host_id,v_room.guest_id) then
     raise exception 'Not a participant in an active room';
   end if;
-  -- Serialize presence updates with the same room lock used by game actions
-  -- before inserting/updating; heartbeat does not modify the game clock.
-  perform 1 from public.nardino_lobby_rooms where id=p_room_id for share;
   insert into public.nardino_match_presence(room_id,player_id,last_seen_at)
     values (p_room_id,v_uid,v_seen)
   on conflict (room_id,player_id) do update
