@@ -11,6 +11,7 @@
  * SUPABASE_URL=https://STAGING_REF.supabase.co \
  * SUPABASE_ANON_KEY=... TEST_ACCESS_TOKEN=... \
  * TEST_ROOM_ID=... TEST_FROM=13 TEST_TO=8 TEST_DIE=5 TEST_PLAYER_SIDE=w \
+ * CONFIRM_FRESH_UNTIMED_TEST_MATCH=YES \
  * node tests/load/concurrent-moves.mjs
  */
 import assert from 'node:assert/strict';
@@ -85,6 +86,17 @@ if ((actor === 'w' && to > from) || (actor === 'b' && to < from))
   abort('Move direction does not match player side');
 const beforeBar = Number(state[actor === 'w' ? 'barW' : 'barB'] || 0);
 const beforeOff = Number(state[actor === 'w' ? 'offW' : 'offB'] || 0);
+if (beforeBar !== 0)
+  abort('A player with checkers on the bar must enter those first');
+if (Number(state.barW || 0) < 0 || Number(state.barB || 0) < 0)
+  abort('Malformed bar counts');
+const legalTarget = actor === 'w' ? from - die : from + die;
+if (to !== legalTarget) abort('Target must match the exact die and move direction');
+// The test must not be run while clocks or pending state transitions are near expiry.
+// A read-only snapshot is insufficient to prove that an open RPC cannot
+// advance timeouts; the operator must use a fresh disposable match.
+if (env.CONFIRM_FRESH_UNTIMED_TEST_MATCH !== 'YES')
+  abort('Set CONFIRM_FRESH_UNTIMED_TEST_MATCH=YES after checking that the disposable match has ample time');
 
 const payload = { ...base, p_action: 'move', p_from: from, p_to: to, p_die: die, p_version: version };
 console.log(JSON.stringify({ phase: 'start', requests: count, version, room: env.TEST_ROOM_ID }));
