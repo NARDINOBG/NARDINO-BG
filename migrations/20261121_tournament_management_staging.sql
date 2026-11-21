@@ -332,4 +332,4 @@ end $$;
 revoke all on function public.nardino_tournament_schedule(uuid,timestamptz,text) from public;
 grant execute on function public.nardino_tournament_schedule(uuid,timestamptz,text) to authenticated;
 revoke all on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid,uuid[]),public.nardino_tournament_result(uuid,int,int) from public;
-grant execute on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid),public.nardino_tournament_result(uuid,int,int) to authenticated;
+grant execute on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid,uuid[]),public.nardino_tournament_result(uuid,int,int) to authenticated;
