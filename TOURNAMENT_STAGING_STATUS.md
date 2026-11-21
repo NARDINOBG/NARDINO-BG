@@ -117,3 +117,12 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Staging-only migration `add_isolated_staging_match_length_dependency` added `nardino_lobby_rooms.match_length text NOT NULL DEFAULT '1'` with a constrained match length format; this is required by `nardino_game_action_v77`.
 - Attempted a BEGIN/ROLLBACK smoke test to create an active two-player room and call `nardino_game_action_v88('open')`. The insert was rejected by `nardino_lobby_rooms_host_id_fkey` because the synthetic UUID is not an actual auth user. No persistent test row was created.
 - Do not bypass foreign keys or insert fake identities into auth.users. Next create two genuine staging Auth test users using approved Auth mechanisms, then run transactional game initialization with those IDs and verify rollback; thereafter design and test client RLS/grants.
+
+## Live two-device release gate audit (2026-11-21)
+
+- Inspected `play.html` and `match.html` on `nardino-v88-staging`. `play.html` already invokes `sb.auth.signInAnonymously()` when no session exists; manually creating email/password test users is not inherently necessary if anonymous Auth is enabled.
+- The frontend expects lobby columns `host_name`, `pending_guest_id`, `guest_name`, `created_at`, `expires_at`, `requested_at`, `last_result`, `rematch_host_ready`, `rematch_guest_ready`; these were absent from the inspected isolated staging lobby schema.
+- Verified missing staging RPCs: `nardino_lobby_request_join`, `nardino_lobby_respond`, `nardino_lobby_cancel_request`, `nardino_lobby_rematch_v79`. `nardino_game_action_v88` exists, but this does not establish end-to-end readiness.
+- Staging auth.users count was 0. Staging lobby has no client grants/RLS policies for the required lobby operations. Public Netlify URL and deploy-preview URL were not fetchable from the available web checker; no public reachability or browser two-device success is claimed.
+- The uploaded `nardino-live-17-test.html` is a standalone localStorage checklist linking to `https://nardino-test.netlify.app`; it is not a game client and does not provide backend test credentials.
+- Release gate remains BLOCKED. Reconstruct and secure lobby schema/RPCs, verify anonymous Auth settings, run real two-client authenticated flows, then share verified test link.
