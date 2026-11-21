@@ -91,3 +91,11 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Executed a three-user BYE scenario: one automatic BYE, one first-round match, final, assert tournament completed. Passed; transaction rolled back.
 - Saved the four-user scenario in `tests/tournament_staging_e2e_rollback.sql`.
 - These tests simulate authenticated JWT sub claims within SQL; they do **not** test real browser auth, online game result ingestion, or API exposure.
+
+## Staging scaffold security lockdown (2026-11-21)
+
+- Applied `lock_down_incomplete_staging_scaffold_tables` **only** to isolated Supabase `tpoujqtkcdimbpzncpsp`.
+- Enabled RLS on `public.admin_users`, `public.nardino_lobby_rooms`, and `public.nardino_match_results` and revoked table privileges from `anon`, `authenticated`, and `PUBLIC` (deny-by-default until real schema and ownership policies are ready).
+- Verified all nine current public tables have RLS enabled and no direct `anon`/`authenticated` grants remain on the three scaffold tables.
+- These three tables are deliberately NOT ready for client lobby/match traffic. The staging database is still missing the complete production-compatible game schema; no two-device game, load, or real concurrency test has been executed.
+- Next: provision an independently tested, sanitized game schema and minimal safe RLS/RPC grants; verify auth, room creation/join, game state, and reconnect against staging before inviting testers. Never target production Supabase `zoivicpwtdfzigchubjq`.
