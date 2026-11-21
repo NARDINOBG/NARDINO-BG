@@ -728,6 +728,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
    if(!game||!room||game.phase!=='move'||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
    const choices=moves();
+   // If two different dice remain but only one die can legally be played,
+   // let the player decide when/how to use it. Never auto-submit this case.
+   const remaining=(game.remaining||[]).map(Number);
+   if(remaining.length>=2&&new Set(remaining).size>=2){
+     const playableDice=new Set(remaining.filter(d=>possibleForDie(game,role,d).length>0));
+     if(playableDice.size===1)return;
+   }
    if(choices.length!==1)return;
    const [from,to,die]=choices[0],key=String(version)+'|'+game.turn+'|'+(game.remaining||[]).join(',')+'|'+from+'|'+to+'|'+die;
    if(key===forcedMoveKey)return;
@@ -735,6 +742,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    forcedMoveTimer=setTimeout(()=>{
      forcedMoveTimer=null;
      if(busy||connectionLost||document.hidden||!game||game.phase!=='move'||game.turn!==role||String(version)!==key.split('|')[0])return;
+     const remainingNow=(game.remaining||[]).map(Number);
+     if(remainingNow.length>=2&&new Set(remainingNow).size>=2&&new Set(remainingNow.filter(d=>possibleForDie(game,role,d).length>0)).size===1)return;
      const now=moves();
      if(now.length!==1||now[0][0]!==from||now[0][1]!==to||now[0][2]!==die)return;
      action('move',{from,to,die});
