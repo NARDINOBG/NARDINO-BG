@@ -549,23 +549,27 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const cubeMaxForMatch=()=>{const target=matchTarget();return target<=1?1:Math.min(64,2**Math.floor(Math.log2(target)))};
  const cubeLockReason=()=>{if(room?.board_style!=='modern')return 'traditional';if(matchTarget()<=1)return 'single';if(game?.crawfordThisGame)return 'crawford';if(!game||game.phase==='finished'||game.matchFinished)return 'finished';if(game.pendingOffer)return 'pending';if(game.phase!=='roll'||game.turn!==role)return 'not-turn';if(game.cubeOwner&&game.cubeOwner!==role)return 'not-owner';if(Number(game.cubeValue||1)>=64)return 'max';if(Number(game.cubeValue||1)>=cubeMaxForMatch())return 'match-limit';return null;};
  const uiState=()=>{const active=!!game&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
+ // The final 30 seconds refer only to the MATCH BANK, not the 12-second turn allowance.
+ const criticalTimerStyles=document.createElement('style');
+ criticalTimerStyles.textContent=`@keyframes nardino-bank-heartbeat{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ff334d)}45%{opacity:.48;filter:drop-shadow(0 0 10px #ff334d)}} #board .bank-critical-pulse{animation:nardino-bank-heartbeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center} @media(prefers-reduced-motion:reduce){#board .bank-critical-pulse{animation:none}}`;
+ document.head.append(criticalTimerStyles);
  let lastCriticalBeepKey='';
  function playCriticalTimeBeep(){
    // Critical match-time alarm ignores ordinary game-sound preferences.
    if(document.hidden)return;
    const ctx=resultAudioContext();if(!ctx||ctx.state!=='running')return;
    try{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime;
-     osc.type='sine';osc.frequency.setValueAtTime(880,at);
-     gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.095,at+.015);
-     gain.gain.exponentialRampToValueAtTime(.0001,at+.13);
-     osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.15);
+     osc.type='sine';osc.frequency.setValueAtTime(740,at);
+     gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.018,at+.018);
+     gain.gain.exponentialRampToValueAtTime(.0001,at+.19);
+     osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.20);
    }catch(e){}
  }
  const updateClock=()=>{const a=$('board').querySelector('#timerArc'),t=$('board').querySelector('#timerText'),sm=$('board').querySelector('#timerSmall');if(!a||!t||!game)return;const u=uiState(),g=geom(),rad=g.compact?43:53,dash=2*Math.PI*(rad-3);
    if(!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt<CONNECTION_STALE_MS&&u.active&&u.bankCritical&&u.bankLabel!=='0:00'){
      const key=String(game?.turnStartedAt)+'|'+role+'|'+Math.ceil(bankLeft(role));
      if(key!==lastCriticalBeepKey){lastCriticalBeepKey=key;playCriticalTimeBeep()}
-   }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.style.opacity=connectionLost?'.25':u.bankCritical?(Math.floor(Date.now()/500)%2?'.32':'1'):'1';t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>12)}};
+   }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);t.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);a.style.opacity=connectionLost?'.25':'1';t.setAttribute('fill',u.bankCritical?'#ff334d':u.active?'#fff':'#6b7b81');t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>12)}};
  setInterval(updateClock,250);setInterval(()=>{if(game?.openingAnnouncementAt&&openingNoticeUntil&&Date.now()>openingNoticeUntil)$('openingAnnouncement').classList.add('hidden')},300);
  for(const el of ['whiteBars','blackBars'])$(el).innerHTML='<i></i>'.repeat(10);
  function syncHeaderWidth(){const svg=$('board').querySelector('svg');if(svg){const w=svg.getBoundingClientRect().width;if(w>100)document.querySelector('.scorebar').style.width=Math.max(0,w*(IS_COMPACT()?.94:.90))+'px'}}
