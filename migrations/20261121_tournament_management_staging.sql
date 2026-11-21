@@ -115,6 +115,16 @@ revoke all on function public.nardino_tournament_remove_entry(uuid,uuid) from pu
 grant execute on function public.nardino_tournament_remove_entry(uuid,uuid) to authenticated;
 
 -- Participants may withdraw their own entry while registration remains open.
+-- Return only the caller's entry ID; public participant lists need no user IDs.
+create or replace function public.nardino_tournament_my_entry(p_id uuid)
+returns uuid language sql stable security definer set search_path = '' as $
+ select id from public.nardino_tournament_entries
+ where tournament_id=p_id and user_id=auth.uid()
+ limit 1;
+$;
+revoke all on function public.nardino_tournament_my_entry(uuid) from public;
+grant execute on function public.nardino_tournament_my_entry(uuid) to authenticated;
+
 create or replace function public.nardino_tournament_withdraw(p_id uuid)
 returns void language plpgsql security definer set search_path = '' as $
 declare v_status text; v_entry uuid;
