@@ -605,6 +605,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // A single tap on a checker plays its preferred legal die. The server remains authoritative.
  function localSimulate(s,side,from,to){
    const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
+   if(n.traditionalHitPoint===from)n.traditionalHitPoint=to===25?0:to;
+   if(to>=1&&to<=24&&s.points[to-1]===-step&&((side==='w'&&to<=6)||(side==='b'&&to>=19)))n.traditionalHitPoint=to;
    if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
    else n.points[from-1]-=step;
    if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
@@ -614,12 +616,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function localMaxMoves(s,side,dice,memo){
    if(!dice.length)return 0;
-   const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
+   const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+(s.traditionalHitPoint||0)+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
    if(memo.has(key))return memo.get(key);
    let best=0;
    for(const die of new Set(dice)){
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(s,side,die)){
+       if(room?.board_style==='traditional'&&Number(s.traditionalHitPoint)===from&&to>=1&&to<=24&&s.points[to-1]*(side==='w'?1:-1)>0)continue;
        best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo));
        if(best===dice.length){memo.set(key,best);return best}
      }
