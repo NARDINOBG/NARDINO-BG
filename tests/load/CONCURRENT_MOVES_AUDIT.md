@@ -12,14 +12,36 @@ to `nardino_game_action_v77`. v78 does take `FOR UPDATE` on the match,
 but **after** the wrapper's rule checks.
 
 Two overlapping moves can therefore inspect the same old state before
-either one commits. A later `p_version` check in v77 may reject the second
-move, but that is a dependency that needs a targeted concurrency test and
-verification of the exact v77 lock/version order. Do not infer that the
+either one commits. The v77 code review below confirms a locked version check rejects a stale
+second request; a targeted concurrent execution test is still required. Do not infer that the
 wrapper's checks themselves are serialized.
 
 The wrapper also performs a separate update to `traditionalHitPoint` after
 the delegated action returns. This should be tested as one atomic transaction
 with the underlying move, including an error after the delegated action.
+
+## Verified v77 serialization and optimistic version check
+
+Read-only inspection of the deployed `nardino_game_action_v77` confirms:
+
+- It locks `public.nardino_live_matches` using `SELECT ... FOR UPDATE`
+  before checking `p_version` against the locked row's `version`.
+- For any non-`open` action it rejects a missing or mismatched version with
+  `Match changed. Refresh and retry`.
+- Legal move/roll/undo/end-turn actions delegate to v75 while the outer
+  transaction holds that match-row lock. This strongly protects against two
+  successful moves from the **same** version, subject to an actual concurrency
+  regression test.
+- `v78` also acquires the row lock before delegating to v77.
+- **Remaining issue:** v88's traditional-rule checks occur **before** that
+  lock. A concurrent update can make these checks stale; it is not proof of a
+  double-commit vulnerability, but it can yield inconsistent rejection
+  behavior. Move those validations inside the serialized transaction only
+  after reviewing the full function chain and lock order.
+
+**Important:** v77's `open` path can initialize or advance state, including
+time-bank expiry. Do not treat it as a pure read or send high-frequency
+`open` calls without measuring database writes.
 
 ## Required before any v89 server migration
 
