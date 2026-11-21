@@ -4,7 +4,7 @@ create table if not exists public.nardino_match_quick_chat (
  id bigint generated always as identity primary key,
  room_id uuid not null references public.nardino_lobby_rooms(id) on delete cascade,
  sender_id uuid not null references auth.users(id) on delete cascade,
- phrase text not null check (phrase in ('Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮')),
+ phrase text not null check (phrase in ('Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮','Good job!','Well done!','Lucky you!','Nice try!','That was close!','Your turn!','Haha, nice one!','You got me!','😂','😭','😲','😬','😠','😢','😴','🥱')),
  created_at timestamptz not null default clock_timestamp()
 );
 create index if not exists nardino_match_quick_chat_room_recent_idx
@@ -23,7 +23,7 @@ declare v_uid uuid := (select auth.uid()); v_id bigint; v_when timestamptz; v_no
 begin
  if v_uid is null then raise exception 'Authentication required'; end if;
  if p_room_id is null or p_phrase is null or p_phrase not in
- ('Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮')
+ ('Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮','Good job!','Well done!','Lucky you!','Nice try!','That was close!','Your turn!','Haha, nice one!','You got me!','😂','😭','😲','😬','😠','😢','😴','🥱')
  then raise exception 'Invalid quick chat message'; end if;
  if not exists (
    select 1 from public.nardino_lobby_rooms r
