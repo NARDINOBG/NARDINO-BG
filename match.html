@@ -794,8 +794,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const responseReceivedAt=Date.now();
      lastServerSuccessAt=responseReceivedAt;
      if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
+     const wasDisconnected=connectionLost;
      connectionRestored();
-     sendPresenceHeartbeat();
+     if(wasDisconnected)sendPresenceHeartbeat();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
    }catch(e){showConnectionLost();set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
