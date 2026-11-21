@@ -10,7 +10,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Admin creates in-person/online tournaments and chooses manual/automatic control mode.
 - Signed-in participants register themselves once, with display names.
 - Shareable registration URL and QR code.
-- Admin-triggered randomized single-elimination draw (2–256 participants), registration closes on draw.
+- Admin-triggered randomized single-elimination draw (2–256 participants), or manual pre-draw ordering; registration closes on draw.
 - Byes advance through empty slots; bracket displays all rounds.
 - Admin records decisive match scores, advances winners, marks final complete.
 - Admin schedules time and venue per match; audit trail for admin actions.
@@ -18,7 +18,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 
 ## Known gaps before claiming complete
 1. **Online automatic results are not integrated.** Both control modes currently require the admin to record results. Do not advertise automatic match result reporting.
-2. Manual mode does not yet support hand-arranged pairings, seeding, changing entrants after draw, correcting a recorded result, or bracket rollback.
+2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw, correcting recorded results, and bracket rollback remain unsupported.
 3. Existing NARDINO login and navigation need integration testing; the page expects the existing Supabase browser session.
 4. The QR code requires the third-party QRCode CDN to load; a self-hosted copy is preferable before release.
 5. Signed-in users can read all tournament participant display names; review privacy requirements and public spectator display before release.
