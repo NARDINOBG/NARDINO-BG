@@ -2,6 +2,7 @@
 -- Apply only AFTER 20261121_tournament_management_staging.sql on isolated Supabase.
 alter table public.nardino_tournament_bracket
  add column if not exists online_room_id uuid unique references public.nardino_lobby_rooms(id),
+ add column if not exists online_linked_at timestamptz,
  add column if not exists online_result_id uuid unique references public.nardino_match_results(id);
 
 create or replace function public.nardino_tournament_link_online(p_match uuid,p_room uuid)
@@ -24,7 +25,7 @@ begin
  if not ((v_room.host_id=v_a and v_room.guest_id=v_b) or (v_room.host_id=v_b and v_room.guest_id=v_a))
  then raise exception 'Room participants do not match bracket'; end if;
  if m.online_room_id is not null and m.online_room_id<>p_room then raise exception 'Room already linked'; end if;
- update public.nardino_tournament_bracket set online_room_id=p_room where id=p_match;
+ update public.nardino_tournament_bracket set online_room_id=p_room,online_linked_at=coalesce(online_linked_at,now()) where id=p_match;
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(v_tid,auth.uid(),'online_room_linked',jsonb_build_object('match',p_match,'room',p_room));
 end $$;
@@ -46,7 +47,7 @@ begin
  select user_id into v_a from public.nardino_tournament_entries where tournament_id=v_tid and id=m.entry_a;
  select user_id into v_b from public.nardino_tournament_entries where tournament_id=v_tid and id=m.entry_b;
  select * into v_result from public.nardino_match_results
- where room_id=m.online_room_id and winner_id in (v_a,v_b)
+ where room_id=m.online_room_id and finished_at>=m.online_linked_at and winner_id in (v_a,v_b)
    and ((host_id=v_a and guest_id=v_b) or (host_id=v_b and guest_id=v_a))
  order by finished_at desc limit 1;
  if not found then return false; end if;
@@ -59,7 +60,8 @@ begin
  if v_score_a=v_score_b or v_score_a not between 0 and 999 or v_score_b not between 0 and 999 then
    raise exception 'Invalid authoritative result scores';
  end if;
- if (v_score_a>v_score_b) is distinct from (v_result.winner_id=v_a) then
+ if (v_score_a>v_score_b) is distinct from (v_result.winner_id=v_a)
+    or (v_result.winner_side='w') is distinct from (v_result.winner_id=v_result.host_id) then
    raise exception 'Winner and scores disagree';
  end if;
  -- Reuse the admin-only audited result flow; tournament lock already held.
