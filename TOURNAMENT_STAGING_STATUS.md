@@ -9,7 +9,8 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 
 ## Included
 - Admin creates in-person/online tournaments and chooses manual/automatic control mode.
-- Signed-in participants register themselves once, with display names.
+- Signed-in participants register themselves once, with display names, and can withdraw while registration is open.
+- Admins can remove participants before drawing; removals and withdrawals are audited.
 - Shareable registration URL and QR code.
 - Admin-triggered randomized single-elimination draw (2–256 participants), or manual pre-draw ordering; registration closes on draw.
 - Byes advance through empty slots; bracket displays all rounds.
@@ -22,10 +23,10 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 
 ## Known gaps before claiming complete
 1. **Online results can now be imported from authoritative match records**, but an admin must link the correct room ID before the game ends and click 'دریافت نتیجه آنلاین'. This is not unattended automatic syncing; match creation and linking are not yet integrated into the game lobby.
-2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw and bracket rollback remain unsupported. Admins can now correct completed scores if the immediate next match has not been completed; correction of already-played downstream matches is blocked.
+2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw and bracket rollback remain unsupported. Pre-draw removal/withdrawal is now supported. Admins can now correct completed scores if the immediate next match has not been completed; correction of already-played downstream matches is blocked.
 3. Existing NARDINO login and navigation need integration testing; the page expects the existing Supabase browser session.
 4. The QR code requires the third-party QRCode CDN to load; a self-hosted copy is preferable before release.
-5. Signed-in users can read all tournament participant display names; review privacy requirements and public spectator display before release.
+5. Signed-in users can read all tournament participant display names and (currently) participant user IDs via the UI query; minimize exposed identifiers and review privacy requirements before release.
 6. No email notifications, real-time subscriptions, bulk check-in, waitlist, or offline registration.
 7. No isolated Supabase staging project; do not apply the migration to production until one exists.
 8. No end-to-end browser/device testing or database integration testing has been run.
@@ -33,6 +34,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 ## Required tests in an isolated Supabase project
 - Admin and ordinary user sign-in; verify non-admin cannot create, draw, schedule, change mode, or record results.
 - Anonymous access denied; self-registration requires authentication, blocks duplicate registration and closed registration.
+- Participant can withdraw only their own registration before draw; admin can remove entrants only before draw; both denied after draw.
 - 2, 3, 5, 6, 9, 16, 32, 256 entrants: verify every entrant appears once and byes reach the correct rounds.
 - Draw twice: second draw rejected; scores cannot tie or be negative; duplicate result rejected.
 - Winner advances exactly once; final marks tournament complete; invalid match IDs fail.
