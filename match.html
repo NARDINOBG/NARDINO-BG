@@ -709,7 +709,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    try{
-    const {data,error}=await sb.rpc('nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
+    const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
     if(error)throw error;
     game=data.state;version=Number(data.version);if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
