@@ -58,7 +58,12 @@ begin
   insert into public.nardino_match_presence(room_id,player_id,last_seen_at)
     values (p_room_id,v_uid,v_seen)
   on conflict (room_id,player_id) do update
-    set last_seen_at=greatest(public.nardino_match_presence.last_seen_at,excluded.last_seen_at);
+    set last_seen_at=excluded.last_seen_at
+    -- Multiple tabs/devices can send overlapping heartbeats. Coalesce them
+    -- into at most one persisted write per player/room every four seconds,
+    -- reducing WAL, row churn and Realtime traffic at higher concurrency.
+    where public.nardino_match_presence.last_seen_at
+          <= excluded.last_seen_at - interval '4 seconds';
   return jsonb_build_object('serverTimeMs',
     floor(extract(epoch from v_seen)*1000)::bigint,'ok',true);
 end;
