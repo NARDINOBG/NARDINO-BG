@@ -52,7 +52,9 @@ alter table public.nardino_tournament_entries enable row level security;
 alter table public.nardino_tournament_bracket enable row level security;
 alter table public.nardino_tournament_audit enable row level security;
 revoke all on public.nardino_tournaments,public.nardino_tournament_entries,public.nardino_tournament_bracket,public.nardino_tournament_audit from anon,authenticated;
-grant select on public.nardino_tournaments,public.nardino_tournament_entries,public.nardino_tournament_bracket to authenticated;
+grant select on public.nardino_tournaments,public.nardino_tournament_bracket to authenticated;
+-- Never expose other players' auth user IDs through the tournament entry API.
+grant select (id,tournament_id,display_name,created_at) on public.nardino_tournament_entries to authenticated;
 create policy "tournament read signed in" on public.nardino_tournaments for select to authenticated using (true);
 create policy "entries read signed in" on public.nardino_tournament_entries for select to authenticated using (true);
 create policy "bracket read signed in" on public.nardino_tournament_bracket for select to authenticated using (true);
