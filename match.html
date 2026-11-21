@@ -686,7 +686,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function render(){
    if(!game||!room)return;
-   $('connectionPanel').classList.add('hidden');
+   if(!connectionLost)$('connectionPanel').classList.add('hidden');
    $('gameControls').hidden=false;
    set('whiteName',room.host_name||'Host');set('blackName',room.guest_name||'Guest');setAvatars();
    const wp=pipCount(game,'w'),bp=pipCount(game,'b');set('whitePip',wp);set('blackPip',bp);
@@ -779,6 +779,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    toast(fa?'ارتباط با مسابقه دوباره برقرار شد.':'Match connection restored.');
  }
  window.addEventListener('offline',()=>showConnectionLost());
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!demo&&room)refreshGame()});
  window.addEventListener('online',()=>{if(!demo&&room)refreshGame()});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room)refreshGame()});
  async function refreshGame(){
