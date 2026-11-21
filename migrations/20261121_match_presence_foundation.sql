@@ -41,7 +41,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_room record;
-  v_seen timestamptz := clock_timestamp();
+  v_seen timestamptz;
 begin
   if v_uid is null then raise exception 'Authentication required'; end if;
   -- Lock before checking membership/status to prevent a race with room closure
@@ -52,6 +52,9 @@ begin
      or v_uid not in (v_room.host_id,v_room.guest_id) then
     raise exception 'Not a participant in an active room';
   end if;
+  -- Capture the server timestamp after acquiring the room lock, not before
+  -- potentially waiting for another transaction.
+  v_seen := clock_timestamp();
   insert into public.nardino_match_presence(room_id,player_id,last_seen_at)
     values (p_room_id,v_uid,v_seen)
   on conflict (room_id,player_id) do update
