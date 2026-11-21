@@ -551,6 +551,34 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    return all;
  }
+ function traditionalLastHomeHighDieLock(){
+   if(room?.board_style!=='traditional'||!game||game.phase!=='move'||game.turn!==role)return false;
+   const dice=(game.remaining||[]).map(Number);
+   if(dice.length!==2||dice[0]===dice[1]||(role==='w'?game.barW:game.barB)>0)return false;
+   const sign=role==='w'?1:-1;
+   const outside=game.points.map((v,i)=>({p:i+1,v:Number(v)*sign}))
+     .filter(x=>x.v>0&&(role==='w'?x.p>6:x.p<19));
+   if(outside.length!==1)return false;
+   const last=outside[0].p,higher=Math.max(...dice);
+   return possibleForDie(game,role,higher).some(([from,to])=>
+     from===last&&(role==='w'?to>=1&&to<=6:to>=19&&to<=24));
+ }
+ function playLockedDieDing(){
+   const ctx=resultAudioContext();
+   if(!ctx||ctx.state!=='running')return;
+   try{
+     const now=ctx.currentTime;
+     for(const [delay,freq] of [[0,740],[.12,540]]){
+       const osc=ctx.createOscillator(),gain=ctx.createGain();
+       osc.type='sine';osc.frequency.value=freq;
+       gain.gain.setValueAtTime(.0001,now+delay);
+       gain.gain.exponentialRampToValueAtTime(.075,now+delay+.012);
+       gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.16);
+       osc.connect(gain);gain.connect(ctx.destination);
+       osc.start(now+delay);osc.stop(now+delay+.18);
+     }
+   }catch(e){}
+ }
  function preferredDie(){
    const dice=[...new Set((game?.remaining||[]).map(Number))].sort((a,b)=>a-b);
    return preferLowDie?dice[0]:dice[dice.length-1];
@@ -654,6 +682,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    };if(el.dataset.ui==='timer'){el.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();run()},{passive:false})}else el.addEventListener('click',run);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
   $('board').querySelectorAll('[data-die]').forEach(el=>{const flip=()=>{
      if(busy||game?.turn!==role||game?.phase!=='move'||new Set(game.remaining||[]).size<2)return;
+     if(traditionalLastHomeHighDieLock()){playLockedDieDing();toast(fa?'آخرین مهره باید با تاس بزرگ وارد خانه شود.':'The last outside checker must enter home with the higher die.');return;}
      preferLowDie=!preferLowDie;
      toast(preferLowDie?(fa?'اولویت با تاس کوچک است.':'Smaller die is now on the right.'):(fa?'اولویت با تاس بزرگ است.':'Larger die is now on the right.'));
      renderBoard();
@@ -689,7 +718,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    set('turnInfo',game.phase==='opening'?I.opening:game.phase==='finished'?I.finished+' '+turn:(game.turn===role?I.you:I.other)+' · '+I.turn+': '+turn);
    const row=$('diceRow');row.replaceChildren();
    const available=game.phase==='move'?(game.remaining||[]):[];
-   available.forEach((die,i)=>{const b=document.createElement('button');b.type='button';b.className='die-chip'+(preferredDie()===die?' selected':'');b.textContent=die;b.disabled=game.turn!==role||busy;b.setAttribute('aria-label',I.move+' '+die);b.addEventListener('click',()=>{preferLowDie=die===Math.min(...available);render()});row.append(b)});
+   available.forEach((die,i)=>{const b=document.createElement('button');b.type='button';b.className='die-chip'+(preferredDie()===die?' selected':'');b.textContent=die;b.disabled=game.turn!==role||busy;b.setAttribute('aria-label',I.move+' '+die);b.addEventListener('click',()=>{if(traditionalLastHomeHighDieLock()&&die===Math.min(...available)){playLockedDieDing();toast(fa?'آخرین مهره باید با تاس بزرگ وارد خانه شود.':'The last outside checker must enter home with the higher die.');return;}preferLowDie=die===Math.min(...available);render()});row.append(b)});
    if(game.phase==='opening'){
       ['w','b'].forEach((side)=>{const sp=document.createElement('span');sp.className='tag';sp.textContent=(side==='w'?I.white:I.black)+': '+(game[side==='w'?'openingWhite':'openingBlack']??'—');row.append(sp)})
    }
