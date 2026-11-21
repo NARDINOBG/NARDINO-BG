@@ -475,7 +475,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){}
  }
  const updateClock=()=>{const a=$('board').querySelector('#timerArc'),t=$('board').querySelector('#timerText'),sm=$('board').querySelector('#timerSmall');if(!a||!t||!game)return;const u=uiState(),g=geom(),rad=g.compact?43:53,dash=2*Math.PI*(rad-3);
-   if(!connectionLost&&navigator.onLine!==false&&u.active&&u.bankCritical&&u.bankLabel!=='0:00'){
+   if(!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt<CONNECTION_STALE_MS&&u.active&&u.bankCritical&&u.bankLabel!=='0:00'){
      const key=String(game?.turnStartedAt)+'|'+role+'|'+Math.ceil(bankLeft(role));
      if(key!==lastCriticalBeepKey){lastCriticalBeepKey=key;playCriticalTimeBeep()}
    }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.style.opacity=connectionLost?'.25':u.bankCritical?(Math.floor(Date.now()/500)%2?'.32':'1'):'1';t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>12)}};
@@ -764,6 +764,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
 
  let connectionLost=false;
+ let lastServerSuccessAt=Date.now();
+ const CONNECTION_STALE_MS=12000;
  function showConnectionLost(message){
    if(demo||!room)return;
    connectionLost=true;
@@ -790,6 +792,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const requestStartedAt=Date.now();
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
      const responseReceivedAt=Date.now();
+     lastServerSuccessAt=responseReceivedAt;
      if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
      connectionRestored();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
@@ -806,6 +809,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
     setInterval(refreshGame,2500);
+    setInterval(()=>{if(!demo&&room&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
  }
  $('retryMatch').addEventListener('click',()=>{location.reload()});
