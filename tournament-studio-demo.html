@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NARDINO Tournament Studio — Offline Prototype</title>
+<style>
+:root{font-family:system-ui,-apple-system,sans-serif;color:#f5e8ce;background:#081523}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at top,#17334c,#071320 70%);min-height:100vh}
+header,.toolbar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:clamp(19px,3vw,30px);margin:8px 0}h2{font-size:17px}p{color:#d2d9de}
+.notice{background:#483415;border:1px solid #c89d4d;padding:12px;border-radius:10px;margin:12px 0;font-size:13px}
+.panel{border:1px solid #9c783d;border-radius:14px;background:#0c2132;padding:15px;margin:14px 0}
+label{font-size:12px;color:#e8c987;display:flex;flex-direction:column;gap:5px}
+input,select,button{font:inherit;border-radius:8px;padding:9px 11px;min-height:38px}
+input,select{color:#fff;background:#16344b;border:1px solid #6b8797;min-width:0}
+button{background:#d5a64a;color:#102034;border:0;font-weight:750;cursor:pointer}
+button.secondary{background:#234b65;color:#f5e8ce;border:1px solid #7694a2}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.bracket{display:flex;gap:14px;overflow-x:auto;padding:12px 0;align-items:stretch}
+.round{flex:0 0 clamp(170px,19vw,245px);display:flex;flex-direction:column;gap:10px}
+.match{border:1px solid #56738c;background:#132f43;border-radius:9px;padding:10px;min-height:78px}
+.match.ready{border-color:#d5a64a}.match.finished{border-color:#57a889}
+.player{display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:13px;overflow-wrap:anywhere}
+.player.winner{color:#8de8ac;font-weight:800}
+.muted{color:#aab7c2;font-size:12px}.score{font-size:11px;color:#f2c677}
+#resultPanel{display:none}.projector #editor,.projector #resultPanel,.projector .actions,.projector #noticeHelp{display:none}
+.projector .round{flex-basis:240px}.projector h1{font-size:35px}
+@media(max-width:600px){body{padding:9px}.panel{padding:10px}.round{flex-basis:175px}}
+</style></head>
+<body>
+<header><h1>🏆 NARDINO Tournament Studio</h1><div class="toolbar"><button class="secondary" id="langBtn">فارسی</button><button class="secondary" id="projectorBtn">📺 Display mode</button></div></header>
+<div class="notice" id="noticeHelp">PROTOTYPE ONLY — no real registration, QR, database, authentication, or public publishing. All sample data disappears on refresh. Do not use for a live event.</div>
+<section class="panel" id="editor">
+<h2 data-en="Tournament setup" data-fa="تنظیمات تورنومنت">Tournament setup</h2>
+<div class="grid">
+<label><span data-en="Tournament name" data-fa="نام تورنومنت">Tournament name</span><input id="name" value="NARDINO Championship" maxlength="100"></label>
+<label><span data-en="Management mode" data-fa="حالت مدیریت">Management mode</span><select id="mode"><option value="automatic">Automatic</option><option value="manual">Manual</option><option value="hybrid" selected>Hybrid</option></select></label>
+<label><span data-en="Capacity" data-fa="ظرفیت">Capacity</span><select id="capacity"><option>8</option><option>16</option><option selected>32</option><option>64</option></select></label>
+<label><span data-en="Match length" data-fa="امتیاز مسابقه">Match length</span><select id="points"><option>1</option><option>3</option><option selected>5</option><option>9</option><option>11</option></select></label>
+<label><span data-en="Rules" data-fa="قوانین">Rules</span><select id="rules"><option value="international">International</option><option value="traditional">Traditional Iranian</option></select></label>
+</div>
+<p class="muted" id="modeHint">Hybrid: organizer controls draw and enters in-person results.</p>
+<div class="actions">
+<button id="setup">Create demo</button><button class="secondary" id="register">Add sample player</button><button class="secondary" id="fill">Fill demo registration</button>
+<button class="secondary" id="close">Close registration</button><button id="draw">Draw bracket</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel" id="resultPanel">
+<h2 data-en="Enter an in-person result" data-fa="ثبت نتیجه مسابقه حضوری">Enter an in-person result</h2>
+<div class="grid"><label>Match<select id="match"></select></label><label>Winner<select id="winner"></select></label><label>Loser score<input type="number" id="loserScore" value="0" min="0" max="4"></label></div>
+<div class="actions"><button id="saveResult">Confirm result and advance</button></div>
+<p class="muted">Only the organizer should enter real results. This prototype has no server-side permissions.</p>
+</section>
+<section class="panel"><h2 id="bracketTitle">NARDINO Championship — Bracket</h2><p id="summary" class="muted"></p><div id="bracket" class="bracket" aria-label="Tournament bracket"></div></section>
+<script type="module">
+import {DEFAULT_TOURNAMENT,createDraft,register,closeRegistration,draw,recordManualResult,setManagementMode} from './src/tournament/draft-engine.mjs';
+const $=id=>document.getElementById(id);
+let state=createDraft({...DEFAULT_TOURNAMENT,managementMode:'hybrid',automation:false}),fa=false;
+const tr=(en,faText)=>fa?faText:en;
+function message(s){$('status').textContent=s}
+function render(){
+ $('bracketTitle').textContent=state.config.name+' — '+tr('Bracket','جدول مسابقات');
+ $('summary').textContent=tr('Status: ','وضعیت: ')+state.status+' | '+state.players.length+'/'+state.config.capacity+tr(' registered',' ثبت‌نام')+(state.champion?' | 🏆 '+state.champion:'');
+ $('register').disabled=state.status!=='registration'||state.registrationOpen===false||state.players.length>=state.config.capacity;
+ $('fill').disabled=$('register').disabled;
+ $('close').disabled=state.status!=='registration'||state.registrationOpen===false;
+ $('draw').disabled=state.status!=='registration'||state.players.length!==state.config.capacity;
+ $('resultPanel').style.display=state.status==='active'&&state.config.managementMode!=='automatic'?'block':'none';
+ $('bracket').replaceChildren();
+ if(!state.rounds.length){$('bracket').textContent=tr('Register players and draw to see the bracket.','بازیکن‌ها را ثبت‌نام و قرعه‌کشی کنید تا جدول نمایش داده شود.');return}
+ const ready=[];
+ state.rounds.forEach((round,i)=>{
+  const col=document.createElement('div');col.className='round';
+  const heading=document.createElement('h2');heading.textContent=i===state.rounds.length-1?tr('Final','فینال'):tr('Round ','مرحله ')+(i+1);col.append(heading);
+  round.forEach(m=>{
+   const card=document.createElement('div');card.className='match '+m.status;
+   const id=document.createElement('div');id.className='muted';id.textContent=m.id;card.append(id);
+   m.players.forEach(p=>{const el=document.createElement('div');el.className='player'+(p===m.winner?' winner':'');el.textContent=p||'—';card.append(el)});
+   if(m.score){const sc=document.createElement('div');sc.className='score';sc.textContent=tr('Final score: ','نتیجه: ')+m.score.winner+'–'+m.score.loser;card.append(sc)}
+   col.append(card);if(m.status==='ready')ready.push(m);
+  });$('bracket').append(col);
+ });
+ const sel=$('match');sel.replaceChildren();ready.forEach(m=>sel.add(new Option(m.id+' · '+m.players.join(' vs '),m.id)));
+ const chosen=ready.find(m=>m.id===sel.value)||ready[0];if(chosen)sel.value=chosen.id;
+ updateWinners();
+}
+function updateWinners(){
+ const m=state.rounds.flat().find(x=>x.id===$('match').value);$('winner').replaceChildren();
+ if(m)m.players.filter(Boolean).forEach(p=>$('winner').add(new Option(p,p)));
+}
+$('match').addEventListener('change',updateWinners);
+$('setup').onclick=()=>{
+ try{state=createDraft({name:$('name').value,format:'single',capacity:Number($('capacity').value),matchPoints:Number($('points').value),rules:$('rules').value,managementMode:$('mode').value,automation:$('mode').value==='automatic'});message(tr('New demo created.','نمونه جدید ساخته شد.'));render()}catch(e){message(e.message)}
+};
+$('register').onclick=()=>{try{state=register(state,'Player '+String(state.players.length+1).padStart(2,'0'));render()}catch(e){message(e.message)}};
+$('fill').onclick=()=>{try{while(state.players.length<state.config.capacity)state=register(state,'Player '+String(state.players.length+1).padStart(2,'0'));render()}catch(e){message(e.message)}};
+$('close').onclick=()=>{try{state=closeRegistration(state);message(tr('Registration closed.','ثبت‌نام بسته شد.'));render()}catch(e){message(e.message)}};
+$('draw').onclick=()=>{
+ try{
+  if(!state.registrationOpen){}else state=closeRegistration(state);
+  const secureInt=max=>{const limit=4294967296-(4294967296%max);const a=new Uint32Array(1);let x;do{crypto.getRandomValues(a);x=a[0]}while(x>=limit);return x%max};
+  state=draw(state,secureInt);message(tr('Demo draw complete.','قرعه‌کشی نمایشی انجام شد.'));render()
+ }catch(e){message(e.message)}
+};
+$('saveResult').onclick=()=>{
+ try{state=recordManualResult(state,$('match').value,$('winner').value,state.config.matchPoints,Number($('loserScore').value));message(tr('Result recorded in memory only.','نتیجه فقط در حافظه موقت ثبت شد.'));render()}catch(e){message(e.message)}
+};
+$('mode').onchange=()=>{$('modeHint').textContent=$('mode').value==='automatic'?tr('Automatic: server integration is not available in this prototype.','خودکار: اتصال به سرور در این نمونه وجود ندارد.'):tr('Organizer controls draw and in-person results.','برگزارکننده قرعه‌کشی و نتایج حضوری را مدیریت می‌کند.')};
+$('langBtn').onclick=()=>{fa=!fa;document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[fa?'fa':'en']);$('langBtn').textContent=fa?'English':'فارسی';$('projectorBtn').textContent=tr('📺 Display mode','📺 نمایش روی پرده');render()};
+$('projectorBtn').onclick=()=>{document.body.classList.toggle('projector');$('projectorBtn').textContent=document.body.classList.contains('projector')?tr('Exit display','خروج از نمایش'):tr('📺 Display mode','📺 نمایش روی پرده')};
+render();
+</script></body></html>
