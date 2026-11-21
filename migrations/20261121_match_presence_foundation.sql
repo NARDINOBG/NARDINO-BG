@@ -27,6 +27,11 @@ using (exists (
   where r.id=room_id and auth.uid() in (r.host_id,r.guest_id)
 ));
 
+-- Index supports room-scoped presence reads and stale-presence checks.
+-- The primary key already supports exact room/player lookup.
+create index if not exists nardino_match_presence_last_seen_idx
+  on public.nardino_match_presence(room_id,last_seen_at);
+
 create or replace function public.nardino_match_heartbeat(p_room_id uuid)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
@@ -42,6 +47,9 @@ begin
      or v_uid not in (v_room.host_id,v_room.guest_id) then
     raise exception 'Not a participant in an active room';
   end if;
+  -- Serialize presence updates with the same room lock used by game actions
+  -- before inserting/updating; heartbeat does not modify the game clock.
+  perform 1 from public.nardino_lobby_rooms where id=p_room_id for share;
   insert into public.nardino_match_presence(room_id,player_id,last_seen_at)
     values (p_room_id,v_uid,v_seen)
   on conflict (room_id,player_id) do update
