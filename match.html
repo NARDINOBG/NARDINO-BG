@@ -108,6 +108,11 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .quick-chat-grid button:disabled{opacity:.55}
 .quick-chat-bubble{position:absolute;z-index:14;top:100%;max-width:44%;padding:5px 9px;border-radius:12px;background:#fff2cf;color:#142435;font-size:12px;font-weight:800;overflow-wrap:anywhere;box-shadow:0 4px 14px #0008;pointer-events:none}
 .quick-chat-bubble.white{left:8px}.quick-chat-bubble.black{right:8px}
+
+/* Desktop resignation stays top-left; mobile uses the flag beside the cube on board. */
+#desktopFlag{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:35;width:36px;height:36px;border-radius:50%;border:2px solid #f6d48b;background:#17283c;color:#fff;font-size:24px;cursor:pointer}
+@media (orientation:landscape) and (max-height:600px){#desktopFlag{display:none}.scorebar{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}}
+@media (orientation:landscape) and (max-height:600px){main{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
 </style><style id="nardino-v84-shared-compact-logo">
 /* Integrated NARDINO logo animation — homepage preserved */
 .nardino-compact-logo{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size;isolation:isolate;flex:none}
@@ -235,6 +240,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
 <div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
+<button id="desktopFlag" type="button" aria-label="White flag: resign or forfeit match" title="Resign / Forfeit">⚑</button>
 <button id="quickChatToggle" class="quick-chat-toggle" type="button" aria-expanded="false" aria-controls="quickChatMenu" aria-label="Open quick chat">💬</button>
 <div id="quickChatMenu" class="quick-chat-menu" hidden></div>
 <div id="quickChatBubbleW" class="quick-chat-bubble white" role="status" hidden></div>
@@ -335,7 +341,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const cube=traditional?'':`<g data-ui="cube" role="button" tabindex="0" aria-disabled="${cubeLocked}" aria-label="${cubeLocked?(ui?.cubeLockReason==='single'?'One-point match: doubling locked':ui?.cubeLockReason==='crawford'?'Crawford game: doubling locked':ui?.cubeLockReason==='not-owner'?'Opponent owns the doubling cube':'Doubling not available now'):'Doubling cube'}" filter="url(#shadow)" style="cursor:${cubeLocked?'not-allowed':'pointer'}"><rect x="${cubeX}" y="${cubeY}" width="${cubeSize}" height="${cubeSize}" rx="8" fill="${cubeLocked?'#34414d':'url(#diceGold)'}" stroke="${cubeLocked?'#8394a4':'#ffe88c'}" stroke-width="2"/><text x="${cubeX+cubeSize/2}" y="${cubeY+cubeSize*.68}" font-family="Arial" text-anchor="middle" font-weight="900" font-size="${cubeSize*.53}" fill="${cubeLocked?'#d7e1e8':'#1b1406'}">${ui?.cubeValue>1?ui.cubeValue:64}</text></g>`;
  const diceSize=compact?42:50;
  // Persistent white-flag control, with a larger invisible touch target for phones.
- const flag=ui&&ui.showFlag?(()=>{const fx=leftTrayX+g.trayW/2,fy=mid+(compact?89:112),r=compact?21:24;
+ const flag=ui&&ui.showFlag&&compact?(()=>{const fx=leftTrayX+g.trayW/2,fy=cubeY+cubeSize+(compact?31:42),r=compact?19:24;
   return `<g data-ui="flag" role="button" tabindex="0" aria-label="White flag: offer single loss, gammon, backgammon or forfeit match" style="cursor:pointer" filter="url(#shadow)"><circle cx="${fx}" cy="${fy}" r="${compact?36:39}" fill="transparent"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="#15243a" stroke="#ffe18a" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="${r-4}" fill="none" stroke="#fff2c3" stroke-opacity=".27" stroke-width="1"/><path d="M${fx-8} ${fy+13} V${fy-15}" stroke="#f9ce69" stroke-width="3.2" stroke-linecap="round"/><path d="M${fx-7} ${fy-15} Q${fx+1} ${fy-20} ${fx+11} ${fy-14} L${fx+11} ${fy-2} Q${fx+2} ${fy-7} ${fx-7} ${fy-2} Z" fill="#fff9e9" stroke="#dfbd75" stroke-width="1.2"/><circle cx="${fx}" cy="${fy}" r="${r+2}" fill="none" stroke="#f7c85c" stroke-opacity=".35" stroke-width="1.5"/></g>`;
  })():'';
  let dice='';if(s.dice)for(let [i,n] of s.dice.entries()){
@@ -357,8 +363,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const ring=active?(ui.bankCritical?'#ff334d':ui.bankMode?'#ffbd39':'#5aff2e'):'#52636d';
   const dash=2*Math.PI*(rad-3),progress=active?(ui.bankMode?ui.bankProgress:remaining/12):0;
   controls+=`<g data-ui="timer" role="button" tabindex="0" aria-label="${active?(rolled?'Finish turn':'Roll dice'):'Waiting for opponent'}" style="cursor:${active?'pointer':'default'}"><circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#050d13" fill-opacity="${active?'.24':'.84'}" stroke="#1b2c38" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${rad-3}" fill="url(#${mode})" stroke="${active?'#7dfd84':'#364e59'}" stroke-opacity=".65" stroke-width="3"/><circle id="timerArc" cx="${cx}" cy="${cy}" r="${rad+1}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash*(1-progress)}" transform="rotate(-90 ${cx} ${cy})" ${active?'filter="url(#glow)"':''}/><text id="timerText" x="${cx}" y="${cy+(rolled?11:4)}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ui.bankMode?rad*.45:(rolled?rad*.78:rad*.45)}" fill="${active?'#fff':'#6b7b81'}">${active?(ui.bankMode?ui.bankLabel:(rolled?Math.ceil(remaining):'ROLL')):'—'}</text>${active&&!rolled?`<text id="timerSmall" x="${cx}" y="${cy+rad*.52}" text-anchor="middle" font-family="Arial" font-size="${rad*.35}" font-weight="900" fill="#fff">${Math.ceil(remaining)}</text>`:''}</g>`;
-  if(active&&ui.showUndo&&!traditional){const ux=cx-(compact?97:112),uy=cy-(compact?21:26),ur=compact?30:35;
-   controls+=`<g data-ui="undo" role="button" tabindex="0" aria-label="Undo last move" style="cursor:pointer" filter="url(#shadow)"><circle cx="${ux}" cy="${uy}" r="${ur}" fill="url(#orangeGlass)" stroke="#ffc25a" stroke-width="4"/><path d="M${ux+ur*.43} ${uy+ur*.19} Q${ux+ur*.48} ${uy-ur*.38} ${ux-ur*.14} ${uy-ur*.38} L${ux-ur*.14} ${uy-ur*.59} L${ux-ur*.56} ${uy-ur*.16} L${ux-ur*.1} ${uy+ur*.1} L${ux-ur*.1} ${uy-ur*.14} Q${ux+ur*.27} ${uy-ur*.12} ${ux+ur*.23} ${uy+ur*.19} Q${ux+ur*.15} ${uy+ur*.45} ${ux-ur*.17} ${uy+ur*.42}" fill="none" stroke="#fff" stroke-width="${compact?4:5}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  if(active&&ui.showUndo&&!traditional){const ux=cx-(compact?96:112),uy=cy+(compact?18:-26),ur=compact?27:35;
+   controls+=`<g data-ui="undo" role="button" tabindex="0" aria-label="Undo last move" style="cursor:pointer" filter="url(#shadow)"><circle cx="${ux}" cy="${uy}" r="${ur}" fill="#ff7900" stroke="#fff08a" stroke-width="4"/><path d="M${ux+ur*.43} ${uy+ur*.19} Q${ux+ur*.48} ${uy-ur*.38} ${ux-ur*.14} ${uy-ur*.38} L${ux-ur*.14} ${uy-ur*.59} L${ux-ur*.56} ${uy-ur*.16} L${ux-ur*.1} ${uy+ur*.1} L${ux-ur*.1} ${uy-ur*.14} Q${ux+ur*.27} ${uy-ur*.12} ${ux+ur*.23} ${uy+ur*.19} Q${ux+ur*.15} ${uy+ur*.45} ${ux-ur*.17} ${uy+ur*.42}" fill="none" stroke="#fff" stroke-width="${compact?4:5}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
  }
  return `<svg class="nl-lesson-svg" viewBox="0 0 1200 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NARDINO live backgammon board, 15 checkers per side" preserveAspectRatio="xMidYMid meet">${defs}${base}${triangles}${checkers}${barCheckers}${offCheckers}${cube}${flag}${dice}${highlights}${arrows}${controls}</svg>`;
@@ -443,6 +449,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(data&&data.sender_id===uid)showQuickChatBubble(role,phrase)
    }catch(_e){}finally{chatSendBusy=false}
  }
+ $('desktopFlag').addEventListener('click',()=>{if(game&&game.phase!=='finished')openResignDialog()});
  $('quickChatToggle').addEventListener('click',()=>setQuickChatMenu($('quickChatMenu').hidden));
  for(const [title,phrases,isEmoji] of [['Quick messages',CHAT_WORDS,false],['Emojis',CHAT_EMOJIS,true]]){
    const heading=document.createElement('div');heading.className='quick-chat-heading';heading.textContent=title;
