@@ -688,7 +688,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    set('turnInfo',game.phase==='opening'?I.opening:game.phase==='finished'?I.finished+' '+turn:(game.turn===role?I.you:I.other)+' · '+I.turn+': '+turn);
    const row=$('diceRow');row.replaceChildren();
    const available=game.phase==='move'?(game.remaining||[]):[];
-   available.forEach((die,i)=>{const b=document.createElement('button');b.type='button';b.className='die-chip'+(preferredDie()===die?' selected':'');b.textContent=die;b.disabled=game.turn!==role||busy;b.setAttribute('aria-label',I.move+' '+die);b.addEventListener('click',()=>{preferLowDie=die===Math.min(...available);render()});row.append(b)});
+   const legalDice=new Set(game.phase==='move'?moves().map(m=>m[2]):[]);
+   available.forEach((die,i)=>{const b=document.createElement('button');b.type='button';b.className='die-chip'+(preferredDie()===Number(die)?' selected':'');b.textContent=die;const allowed=legalDice.has(Number(die));b.disabled=game.turn!==role||busy||!allowed;b.setAttribute('aria-label',I.move+' '+die);if(!allowed)b.title=fa?'این تاس فعلاً قابل بازی نیست':'This die cannot be played yet';b.addEventListener('click',()=>{if(!allowed)return;preferLowDie=Number(die)===Math.min(...available.map(Number));render()});row.append(b)});
    if(game.phase==='opening'){
       ['w','b'].forEach((side)=>{const sp=document.createElement('span');sp.className='tag';sp.textContent=(side==='w'?I.white:I.black)+': '+(game[side==='w'?'openingWhite':'openingBlack']??'—');row.append(sp)})
    }
