@@ -370,7 +370,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
  let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
  let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
- let autoForcedVersion=null;
+ let autoForcedVersion=null,autoForcedChain=false,autoForcedTurn=null;
  let serverOffsetMs=0;
  // v79: once the server has awarded the match, show each player their own result.
  let resultPresentationKey=null,resultRedirectTimer=null,matchAudio=null;
@@ -702,14 +702,21 @@ function boardSVG(id,{traditional=false,ui=null}={}){
          legal=[chosen];
        }
      }
-     if(legal.length<=1&&autoForcedVersion!==version){
-       const atVersion=version;
-       const move=legal[0];
-       const kind=move?'move':'end_turn';
+     const turnKey=game.gameNumber+':'+game.turn+':'+(game.turnStartedAt||game.turnStarted||game.dice?.join(',')||'');
+     if(autoForcedTurn!==turnKey){autoForcedTurn=turnKey;autoForcedChain=false;}
+     const remaining=(game.remaining||[]).map(Number);
+     const maxMoves=game.phase==='move'?localMaxMoves(game,role,remaining,new Map()):0;
+     // A lone playable die is the player's choice. Auto-play starts only
+     // when at least two moves are forced, then finishes that forced chain.
+     const shouldAutoMove=legal.length===1&&(maxMoves>=2||autoForcedChain);
+     const shouldEnd=legal.length===0;
+     if((shouldAutoMove||shouldEnd)&&autoForcedVersion!==version){
+       const atVersion=version,move=shouldAutoMove?legal[0]:null;
        autoForcedVersion=atVersion;
+       if(move&&maxMoves>=2)autoForcedChain=true;
        setTimeout(()=>{
          if(!busy&&version===atVersion&&game&&game.turn===role&&
-            (kind==='move'?game.phase==='move':['move','ready_end'].includes(game.phase))){
+            (move?game.phase==='move':['move','ready_end'].includes(game.phase))){
            if(move)action('move',{from:move[0],to:move[1],die:move[2]});
            else if(game.phase==='ready_end'||moves().length===0)action('end_turn');
          }
