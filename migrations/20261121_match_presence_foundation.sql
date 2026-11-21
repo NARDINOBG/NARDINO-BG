@@ -63,6 +63,51 @@ $$;
 revoke all on function public.nardino_match_heartbeat(uuid) from public, anon;
 grant execute on function public.nardino_match_heartbeat(uuid) to authenticated;
 
+-- Read-only status endpoint. It reports *suspected* absence, not a
+-- server-authoritative disconnect or an entitlement to a forfeit.
+-- Missing heartbeats are UNKNOWN, never automatically "offline".
+create or replace function public.nardino_match_presence_status(p_room_id uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $
+declare
+  v_uid uuid := auth.uid();
+  v_room record;
+  v_now timestamptz := clock_timestamp();
+  v_players jsonb;
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  select host_id,guest_id,status into v_room
+    from public.nardino_lobby_rooms where id=p_room_id;
+  if not found or v_room.status <> 'active'
+     or v_uid not in (v_room.host_id,v_room.guest_id) then
+    raise exception 'Not a participant in an active room';
+  end if;
+
+  select jsonb_object_agg(p.side, jsonb_build_object(
+    'known', mp.player_id is not null,
+    'lastSeenAt', mp.last_seen_at,
+    'suspectedStale', case when mp.player_id is null then null
+       else mp.last_seen_at < v_now - interval '12 seconds' end,
+    'accountedDisconnectSeconds', coalesce(mp.disconnected_seconds,0),
+    'remainingAllowanceSeconds',
+       greatest(0,180-coalesce(mp.disconnected_seconds,0))
+  )) into v_players
+  from (values ('w',v_room.host_id),('b',v_room.guest_id)) p(side,player_id)
+  left join public.nardino_match_presence mp
+    on mp.room_id=p_room_id and mp.player_id=p.player_id;
+
+  return jsonb_build_object(
+    'serverTimeMs',floor(extract(epoch from v_now)*1000)::bigint,
+    'players',v_players,
+    'clockPaused',false,
+    'forfeitEligible',false,
+    'presenceIsAdvisory',true
+  );
+end;
+$;
+revoke all on function public.nardino_match_presence_status(uuid) from public, anon;
+grant execute on function public.nardino_match_presence_status(uuid) to authenticated;
+
 -- Presence timestamps alone must NEVER cause an automatic forfeit.
 -- Multiple tabs, sleeping Safari, network partitions and server-wide outages
 -- need authoritative handling before any clock/forfeit integration.
