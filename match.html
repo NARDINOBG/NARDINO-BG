@@ -535,6 +535,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
    }
+   // Traditional Iranian rule: with one checker still outside the home
+   // board, use the larger die to bring that checker home if possible.
+   if(room?.board_style==='traditional'&&dice.length===2&&dice[0]!==dice[1]){
+     const higher=Math.max(...dice),sign=role==='w'?1:-1;
+     const outside=game.points.map((v,i)=>({p:i+1,v:Number(v)*sign}))
+       .filter(x=>x.v>0&&(role==='w'?x.p>6:x.p<19));
+     if(outside.length===1){
+       const last=outside[0].p;
+       const forced=possibleForDie(game,role,higher).filter(([from,to])=>
+         from===last&&(role==='w'?to>=1&&to<=6:to>=19&&to<=24));
+       if(forced.length)return all.filter(([from,to,die])=>
+         die===higher&&forced.some(([f,t])=>f===from&&t===to));
+     }
+   }
    return all;
  }
  function preferredDie(){
