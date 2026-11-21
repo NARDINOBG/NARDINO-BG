@@ -786,6 +786,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  window.addEventListener('pageshow',e=>{if(e.persisted&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
  window.addEventListener('online',()=>{if(!demo&&room){refreshGame();sendPresenceHeartbeat()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
+ let consecutivePollFailures=0;
  async function refreshGame(){
    // Background tabs must not hammer the authoritative game RPC. Safari
    // resumes with an immediate refresh on visibilitychange/pageshow.
@@ -795,12 +796,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
      const responseReceivedAt=Date.now();
      lastServerSuccessAt=responseReceivedAt;
+     consecutivePollFailures=0;
      if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
      const wasDisconnected=connectionLost;
      connectionRestored();
      if(wasDisconnected)sendPresenceHeartbeat();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
-   }catch(e){showConnectionLost();set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
+   }catch(e){consecutivePollFailures=Math.min(6,consecutivePollFailures+1);showConnectionLost();set('serverState',I.offline);$('serverState').classList.add('error')}
    finally{fetchBusy=false}
  }
  // Optional presence heartbeat: enabled only after the staged SQL migration
@@ -836,7 +838,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // players enter matches together. Realtime still refreshes immediately.
     // Keep a modest fallback cadence for dropped websocket notifications.
     const scheduleMatchPoll=()=>{
-      const delay=2800+Math.floor(Math.random()*1400);
+      // On outages, exponential backoff prevents every client from repeatedly
+      // hammering PostgREST. Full jitter avoids a reconnect stampede.
+      const base=consecutivePollFailures
+        ?Math.min(30000,3000*Math.pow(2,consecutivePollFailures))
+        :2800;
+      const delay=consecutivePollFailures
+        ?Math.max(1500,Math.floor(base*(.5+Math.random())))
+        :base+Math.floor(Math.random()*1400);
       setTimeout(()=>{
         if(!document.hidden)refreshGame();
         scheduleMatchPoll();
