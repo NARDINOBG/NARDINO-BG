@@ -123,7 +123,7 @@ returns uuid language sql stable security definer set search_path = '' as $nardi
  select id from public.nardino_tournament_entries
  where tournament_id=p_id and user_id=auth.uid()
  limit 1;
-$;
+$nardino_fix$;
 revoke all on function public.nardino_tournament_my_entry(uuid) from public;
 grant execute on function public.nardino_tournament_my_entry(uuid) to authenticated;
 
