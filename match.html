@@ -753,8 +753,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)
       serverOffsetMs=Number(data.serverTimeMs)-(actionRequestStartedAt+actionResponseReceivedAt)/2;
     connectionRestored();
+    // An action can finish after a newer Realtime/poll response. Never
+    // roll the board back to an older server version.
+    const actionVersion=Number(data.version);
+    if(!Number.isFinite(actionVersion)||!data.state)throw new Error('Invalid match response');
+    if(actionVersion<version){
+      // Keep the newer authoritative state already shown on this client.
+      // No optimistic replay: the server remains the source of truth.
+      return;
+    }
     authoritativeActionRevision++;
-    game=data.state;version=Number(data.version);source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
+    game=data.state;version=actionVersion;source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
     render();
