@@ -692,23 +692,21 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // Auto-play only when exactly one legal move exists, including a forced
    // checker re-entry. One attempt per server version prevents retry loops.
    if(!demo&&room.board_style==='traditional'&&!busy&&game.turn===role&&['move','ready_end'].includes(game.phase)){
-     let legal=game.phase==='move'?moves():[];
-     // If every legal die leads to the same physical checker move, the
-     // choice is forced. With only one usable die, prefer the higher one.
-     if(game.phase==='move'&&legal.length>1){
-       const destinations=new Set(legal.map(m=>m[0]+':'+m[1]));
-       if(destinations.size===1){
-         const chosen=legal.slice().sort((a,b)=>b[2]-a[2])[0];
-         legal=[chosen];
-       }
-     }
+     const rawLegal=game.phase==='move'?moves():[];
+     let legal=rawLegal;
+     // Two dice that can bear off the SAME last checker are not two
+     // meaningful choices. Keep the higher die, and auto-play immediately.
+     const samePhysicalMove=rawLegal.length>1&&
+       new Set(rawLegal.map(m=>m[0]+':'+m[1])).size===1;
+     if(samePhysicalMove)
+       legal=[rawLegal.slice().sort((a,b)=>b[2]-a[2])[0]];
      const turnKey=game.gameNumber+':'+game.turn+':'+(game.turnStartedAt||game.turnStarted||game.dice?.join(',')||'');
      if(autoForcedTurn!==turnKey){autoForcedTurn=turnKey;autoForcedChain=false;}
      const remaining=(game.remaining||[]).map(Number);
      const maxMoves=game.phase==='move'?localMaxMoves(game,role,remaining,new Map()):0;
      // A lone playable die is the player's choice. Auto-play starts only
      // when at least two moves are forced, then finishes that forced chain.
-     const shouldAutoMove=legal.length===1&&(maxMoves>=2||autoForcedChain);
+     const shouldAutoMove=legal.length===1&&(samePhysicalMove||maxMoves>=2||autoForcedChain);
      const shouldEnd=legal.length===0;
      if((shouldAutoMove||shouldEnd)&&autoForcedVersion!==version){
        const atVersion=version,move=shouldAutoMove?legal[0]:null;
