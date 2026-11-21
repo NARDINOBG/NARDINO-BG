@@ -88,12 +88,12 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 }
 /* The chat is an overlay: it must never resize the board or scorebar. */
 .scorebar{position:relative;z-index:20}
-.quick-chat-toggle{position:absolute;right:clamp(4px,1vw,12px);top:100%;z-index:32;border:1px solid #dba43e;border-radius:12px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:5px 10px;font-size:13px;cursor:pointer;touch-action:manipulation}
-.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:calc(100% + 30px);width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:rgba(246,250,255,.82);-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%);box-shadow:0 8px 28px #0008;animation:quickChatDrop .16s ease-out;transform-origin:top right}
+.quick-chat-toggle{position:absolute;right:clamp(4px,1vw,12px);top:50%;transform:translateY(-50%);z-index:32;border:1px solid #dba43e;border-radius:12px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:5px 10px;font-size:13px;cursor:pointer;touch-action:manipulation}
+.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:100%;width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:rgba(246,250,255,.82);-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%);box-shadow:0 8px 28px #0008;animation:quickChatDrop .16s ease-out;transform-origin:top right}
 @keyframes quickChatDrop{from{opacity:0;transform:scaleY(.88)}to{opacity:1;transform:scaleY(1)}}
 @media (hover:none) and (pointer:coarse), (max-width:720px){
  .quick-chat-toggle{right:2px;padding:4px 7px;font-size:12px}
- .quick-chat-menu{right:2px;top:calc(100% + 26px);width:min(185px,39vw);max-height:min(50dvh,270px);padding:6px;border-radius:0 0 10px 10px}
+ .quick-chat-menu{right:2px;top:100%;width:min(185px,39vw);max-height:min(50dvh,270px);padding:6px;border-radius:0 0 10px 10px}
  .quick-chat-grid{gap:4px;margin-bottom:6px}
  .quick-chat-grid button{min-height:28px;padding:5px 3px;font-size:10px}
  .quick-chat-grid.emoji button{font-size:19px;min-height:30px}
@@ -533,7 +533,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
 
  const toast=(s)=>{set('toast',s);clearTimeout(toast.t);toast.t=setTimeout(()=>set('toast',''),4000)};
  const pipCount=(state,side)=>state.points.reduce((sum,n,i)=>sum+(side==='w'?Math.max(0,n)*(i+1):Math.max(0,-n)*(24-i)),0)+(side==='w'?state.barW||0:state.barB||0)*25;
- const setAvatars=()=>{for(const [side,name,asset] of [['white','whiteName','host-sample-avatar.jpg'],['black','blackName','guest-sample-avatar.jpg']]){const n=$(name).textContent.trim(),el=$(side+'Avatar');el.replaceChildren();const img=document.createElement('img');img.src='./'+asset;img.alt='Sample portrait (not the player’s verified photo)';img.title='Sample avatar; replace with a consenting player profile image';el.append(img)}};
+ const setAvatars=()=>{for(const [side,name] of [['white','whiteName'],['black','blackName']]){const n=$(name).textContent.trim(),el=$(side+'Avatar');el.replaceChildren();
+   // Do not display sample/test portraits as if they were real players.
+   // Only a validated, explicit profile image from the real account may replace initials.
+   el.textContent=(Array.from(n)[0]|| (side==='white'?'W':'B')).toUpperCase();
+ }};
  const refreshClockIdentity=()=>{if(!game)return;const key=game.phase==='opening'?'opening:'+role:game.turn;
    if(turnIdentity!==key){turnIdentity=key;turnStartedAt=Date.now();movedThisTurn=false;}
  };
