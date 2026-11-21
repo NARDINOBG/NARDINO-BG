@@ -322,7 +322,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let highlights='';for(const n of s.highlights||[])highlights+=`<circle cx="${X(n)}" cy="${Y(n)}" r="${r+6}" fill="none" stroke="#f6d255" stroke-width="4" stroke-dasharray="5 4"/>`;
  let controls='';
  if(ui){
-  const active=ui.active!==false,rolled=ui.rolled===true,remaining=Math.max(0,Math.min(30,Number(ui.seconds??30))),cx=rightTrayX+g.trayW*.23,cy=mid,rad=compact?43:53;
+  const active=ui.active!==false,rolled=ui.rolled===true,remaining=Math.max(0,Math.min(12,Number(ui.seconds??12))),cx=rightTrayX+g.trayW*.23,cy=mid,rad=compact?43:53;
   const mode=active?(rolled?'greenGlass':'blueGlass'):'offGlass';
   const ring=active?(ui.bankCritical?'#ff334d':ui.bankMode?'#ffbd39':'#5aff2e'):'#52636d';
   const dash=2*Math.PI*(rad-3),progress=active?(ui.bankMode?ui.bankProgress:remaining/12):0;
@@ -453,7 +453,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const parseServerTime=(s)=>Date.parse(String(s).replace(' ','T').replace(/([+-]\d{2})$/,'$1:00'));
  const clockElapsed=()=>{const start=game?.turnStartedAt?parseServerTime(game.turnStartedAt):NaN;const pending=game?.pendingOffer&&game?.offerPausedAt?parseServerTime(game.offerPausedAt):NaN;const now=Number.isFinite(pending)?pending:Date.now()+serverOffsetMs;return Math.max(0,(now-(Number.isFinite(start)?start:turnStartedAt))/1000)};
  const clockSecs=()=>Math.max(0,12-clockElapsed());
- const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(demo?600:120)));
+ const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(matchTarget()*120)));
  const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(game?.turn===side?Math.max(0,clockElapsed()-12):0));
  const fmtTime=(n)=>{const sec=Math.max(0,Math.ceil(n));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
  const matchTarget=()=>Math.max(1,Number.parseInt(String(room?.match_length||'1:1').split(':')[0],10)||1);
