@@ -54,22 +54,20 @@ begin
  if exists(select 1 from public.nardino_tournament_bracket where online_result_id=v_result.id) then
    raise exception 'Game result already consumed';
  end if;
- -- nardino_match_results score_white is host/white and score_black is guest/black.
- v_score_a:=case when v_result.host_id=v_a then v_result.score_white else v_result.score_black end;
- v_score_b:=case when v_result.host_id=v_b then v_result.score_white else v_result.score_black end;
- if v_score_a=v_score_b or v_score_a not between 0 and 999 or v_score_b not between 0 and 999 then
-   raise exception 'Invalid authoritative result scores';
+ -- The game stores white/black scores, not a guaranteed host/guest mapping.
+ -- Import only the authoritative winner; 1:0 denotes bracket advancement, not game points.
+ if v_result.winner_side not in ('w','b') or v_result.score_white=v_result.score_black
+    or v_result.score_white<0 or v_result.score_black<0 then
+   raise exception 'Invalid recorded match result';
  end if;
- if (v_score_a>v_score_b) is distinct from (v_result.winner_id=v_a)
-    or (v_result.winner_side='w') is distinct from (v_result.winner_id=v_result.host_id) then
-   raise exception 'Winner and scores disagree';
- end if;
+ v_score_a:=case when v_result.winner_id=v_a then 1 else 0 end;
+ v_score_b:=case when v_result.winner_id=v_b then 1 else 0 end;
  -- Reuse the admin-only audited result flow; tournament lock already held.
  perform public.nardino_tournament_result(p_match,v_score_a,v_score_b);
  update public.nardino_tournament_bracket set online_result_id=v_result.id where id=p_match;
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(v_tid,auth.uid(),'online_result_imported',
- jsonb_build_object('match',p_match,'room',m.online_room_id,'result',v_result.id));
+ jsonb_build_object('match',p_match,'room',m.online_room_id,'result',v_result.id,'bracket_score','winner-only 1-0','game_score_white',v_result.score_white,'game_score_black',v_result.score_black));
  return true;
 end $$;
 revoke all on function public.nardino_tournament_link_online(uuid,uuid),public.nardino_tournament_import_online(uuid) from public;
