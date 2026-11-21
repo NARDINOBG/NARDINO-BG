@@ -530,6 +530,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(max===1&&dice.length>1&&die<higherLegal)continue;
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(game,role,die)){
+       if(room?.board_style==='traditional'&&Number(game.traditionalHitPoint||0)===from&&to>=1&&to<=24&&Number(game.points[to-1])*(role==='w'?1:-1)>0)continue;
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
    }
@@ -646,7 +647,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function showOpeningAnnouncement(){
    const el=$('openingAnnouncement');
    const side=game?.openingAnnouncementSide;
-   if(!side||!game?.openingAnnouncementAt){el.classList.add('hidden');return}
+   if(!side||!game?.openingAnnouncementAt||game?.phase!=='opening'){el.classList.add('hidden');return}
    const key=String(game.gameNumber||1)+'/'+game.openingAnnouncementAt;
    if(openingNoticeKey!==key){openingNoticeKey=key;openingNoticeUntil=Date.now()+3300}
    if(Date.now()>openingNoticeUntil){el.classList.add('hidden');return}
