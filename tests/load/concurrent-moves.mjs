@@ -10,7 +10,7 @@
  * APPROVED_STAGING_SUPABASE_URL=https://STAGING_REF.supabase.co \
  * SUPABASE_URL=https://STAGING_REF.supabase.co \
  * SUPABASE_ANON_KEY=... TEST_ACCESS_TOKEN=... \
- * TEST_ROOM_ID=... TEST_FROM=13 TEST_TO=8 TEST_DIE=5 \
+ * TEST_ROOM_ID=... TEST_FROM=13 TEST_TO=8 TEST_DIE=5 TEST_PLAYER_SIDE=w \
  * node tests/load/concurrent-moves.mjs
  */
 import assert from 'node:assert/strict';
@@ -30,7 +30,8 @@ for (const key of ['SUPABASE_ANON_KEY', 'TEST_ACCESS_TOKEN', 'TEST_ROOM_ID', 'TE
 if (!/^[0-9a-f-]{36}$/i.test(env.TEST_ROOM_ID)) abort('Invalid room UUID');
 const from = Number(env.TEST_FROM), to = Number(env.TEST_TO), die = Number(env.TEST_DIE);
 if (![from, to, die].every(Number.isInteger) || die < 1 || die > 6 ||
-    from < 0 || from > 25 || to < 0 || to > 25) abort('Invalid move parameters');
+    from < 1 || from > 24 || to < 1 || to > 24 || from === to)
+  abort('Only distinct, on-board points 1..24 are supported in this regression test');
 const count = Number(env.CONCURRENT_REQUESTS || 20);
 if (!Number.isInteger(count) || count < 2 || count > 50) abort('CONCURRENT_REQUESTS must be 2..50');
 
@@ -72,6 +73,16 @@ if (state.pendingOffer && state.pendingOffer !== null)
 const sign = actor === 'w' ? 1 : -1;
 const beforePoints = state.points.map(Number);
 if (!beforePoints.every(Number.isInteger)) abort('Malformed initial board');
+// Restrict this regression to a simple, non-hitting checker move so that
+// the expected board delta is unambiguous and can be asserted exactly.
+if (beforePoints[from - 1] * sign <= 0)
+  abort('Source does not contain a checker belonging to TEST_PLAYER_SIDE');
+if (beforePoints[to - 1] * sign < 0)
+  abort('Choose an empty or friendly destination (no hits in this test)');
+if (Math.abs(to - from) !== die)
+  abort('Source/destination distance must equal TEST_DIE');
+if ((actor === 'w' && to > from) || (actor === 'b' && to < from))
+  abort('Move direction does not match player side');
 const beforeBar = Number(state[actor === 'w' ? 'barW' : 'barB'] || 0);
 const beforeOff = Number(state[actor === 'w' ? 'offW' : 'offB'] || 0);
 
@@ -95,11 +106,10 @@ const sourceIndex = from - 1, destinationIndex = to - 1;
 const expected = [...beforePoints];
 if (from >= 1 && from <= 24) expected[sourceIndex] -= sign;
 if (to >= 1 && to <= 24) {
-  if (expected[destinationIndex] === -sign) expected[destinationIndex] = 0;
   expected[destinationIndex] += sign;
 }
-const expectedBar = beforeBar - (from === 0 || from === 25 ? 1 : 0);
-const expectedOff = beforeOff + (to === 0 || to === 25 ? 1 : 0);
+const expectedBar = beforeBar;
+const expectedOff = beforeOff;
 const successVersions = successes.map(r => Number(r.value.body?.version));
 const summary = {
   phase: 'result', requests: count, successes: successes.length,
