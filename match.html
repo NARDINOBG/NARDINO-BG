@@ -722,6 +722,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function action(kind,more={}){
    if(busy||!room)return;
+   if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
    if(kind==='offer_double'&&cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}
    if(demo){
      if(kind==='offer_double'){if(cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}game.pendingOffer={kind:'double',by:role,value:(game.cubeValue||1)*2};}
