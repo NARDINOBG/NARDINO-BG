@@ -344,6 +344,18 @@ async function init(){
   let {data:{session},error}=await sb.auth.getSession();if(error)throw error;
   if(!session){const result=await sb.auth.signInAnonymously();if(result.error)throw result.error;session=result.data.session}
   uid=session?.user?.id;if(!uid)throw new Error(t('signed'));
+  // Resume an unfinished match for this authenticated player before showing the room list.
+  // Query by player identity, not lobby pagination or room expiry.
+  if(!lobbyOnly){
+   const {data:resumeRooms,error:resumeError}=await sb.from('nardino_lobby_rooms')
+    .select('id,host_id,guest_id,status,last_result,created_at')
+    .eq('status','active').or('host_id.eq.'+uid+',guest_id.eq.'+uid)
+    .order('created_at',{ascending:false}).limit(20);
+   if(!resumeError){
+    const resume=(resumeRooms||[]).find(r=>!completedRoom(r));
+    if(resume){openAcceptedMatch(resume.id);return}
+   }
+  }
   showStatus(t('online'));await refresh();
   channel=sb.channel('nardino-lobby-v70-'+Math.random().toString(36).slice(2))
    .on('postgres_changes',{event:'*',schema:'public',table:'nardino_lobby_rooms'},()=>refresh()).subscribe();
