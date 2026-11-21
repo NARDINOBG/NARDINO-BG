@@ -46,7 +46,7 @@ begin
      update public.nardino_tournament_bracket set entry_b=v_winner
      where id=v_next and entry_b is null;
    end if;
-   if not found then return new; end if;
+   if not found then raise exception 'Tournament next slot already occupied'; end if;
  else
    update public.nardino_tournaments set status='completed' where id=v_tid;
  end if;
