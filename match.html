@@ -454,7 +454,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const clockElapsed=()=>{const start=game?.turnStartedAt?parseServerTime(game.turnStartedAt):NaN;const pending=game?.pendingOffer&&game?.offerPausedAt?parseServerTime(game.offerPausedAt):NaN;const now=Number.isFinite(pending)?pending:Date.now()+serverOffsetMs;return Math.max(0,(now-(Number.isFinite(start)?start:turnStartedAt))/1000)};
  const clockSecs=()=>Math.max(0,12-clockElapsed());
  const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(demo?600:120)));
- const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(game?.turn===side?Math.max(0,clockElapsed()-12):0));
+ const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(game?.turn===side&&!game?.pendingOffer?Math.max(0,clockElapsed()-12):0));
  const fmtTime=(n)=>{const sec=Math.max(0,Math.ceil(n));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
  const matchTarget=()=>Math.max(1,Number.parseInt(String(room?.match_length||'1:1').split(':')[0],10)||1);
  // Test-site match cap requested by NARDINO: 3-point -> max 2, 5-point -> max 4, 9-point -> max 8.
