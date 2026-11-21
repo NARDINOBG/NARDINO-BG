@@ -75,3 +75,12 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Fixed the incorrect draw function grant signature (`uuid` vs `uuid,uuid[]`), which would have broken migration execution.
 - Fixed the frontend registration button still checking removed `user_id` fields; it now uses the caller-only registration RPC.
 - These are static code changes only; no isolated database exists yet and no migration or test has been run against production.
+
+## Isolated Supabase staging created and schema smoke test run (2026-11-21)
+
+- Project: `NARDINO Tournament Staging`, ref `tpoujqtkcdimbpzncpsp`, region `ap-southeast-2`. Distinct from production `zoivicpwtdfzigchubjq`. Supabase quoted $0/month at creation.
+- Project began empty (no auth users or production game tables). Created minimal dependency scaffolds (`admin_users`, `nardino_lobby_rooms`, `nardino_match_results`) **only on staging**. These stand-ins are not a full clone of production schema.
+- Successfully applied foundation, online import, auto-result trigger, and scoped anonymous-execute revocation migrations on staging.
+- First foundation migration attempt failed on malformed function delimiters; fixed and reran successfully.
+- First schema smoke test exposed Supabase's explicit default anonymous EXECUTE grants; fixed with `migrations/20261121_tournament_revoke_anon_staging.sql`. The second schema smoke test **passed** (no exception).
+- **Still outstanding**: authenticated end-to-end user simulations, actual game writer compatibility, bracket race tests, browser/UI tests, staging game lobby parity and deployment. Do not apply to production yet.
