@@ -97,7 +97,7 @@ begin
  return v_entry;
 end $$;
 
-create or replace function public.nardino_tournament_draw(p_id uuid)
+create or replace function public.nardino_tournament_draw(p_id uuid,p_order uuid[] default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_status text; v_ids uuid[]; v_n int; v_size int := 1; v_rounds int := 0;
  v_i int; v_a uuid; v_b uuid;
@@ -106,6 +106,14 @@ begin
  select status into v_status from public.nardino_tournaments where id=p_id for update;
  if v_status is distinct from 'registration' and v_status is distinct from 'locked' then raise exception 'Already drawn or not found'; end if;
  select array_agg(id order by random()) into v_ids from public.nardino_tournament_entries where tournament_id=p_id;
+ if p_order is not null then
+   if (select control_mode from public.nardino_tournaments where id=p_id) <> 'manual' then raise exception 'Manual order requires manual mode'; end if;
+   if cardinality(p_order) is distinct from cardinality(v_ids)
+      or (select count(distinct x) from unnest(p_order) as x) <> cardinality(v_ids)
+      or exists(select 1 from unnest(p_order) as x where x is null or not (x=any(v_ids)))
+   then raise exception 'Order must contain every registered player exactly once'; end if;
+   v_ids:=p_order;
+ end if;
  v_n:=coalesce(array_length(v_ids,1),0);
  if v_n < 2 or v_n > 256 then raise exception 'Requires 2 to 256 entrants'; end if;
  while v_size < v_n loop v_size:=v_size*2; v_rounds:=v_rounds+1; end loop;
@@ -147,7 +155,7 @@ end $$;
 
 create or replace function public.nardino_tournament_result(p_match uuid,p_score_a int,p_score_b int)
 returns void language plpgsql security definer set search_path = '' as $$
-declare m public.nardino_tournament_bracket%rowtype; v_winner uuid; v_next uuid; v_total int;
+declare m public.nardino_tournament_bracket%rowtype; v_winner uuid; v_next uuid;
 begin
  if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
  select * into m from public.nardino_tournament_bracket where id=p_match for update;
@@ -187,5 +195,5 @@ begin
 end $$;
 revoke all on function public.nardino_tournament_schedule(uuid,timestamptz,text) from public;
 grant execute on function public.nardino_tournament_schedule(uuid,timestamptz,text) to authenticated;
-revoke all on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid),public.nardino_tournament_result(uuid,int,int) from public;
+revoke all on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid,uuid[]),public.nardino_tournament_result(uuid,int,int) from public;
 grant execute on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid),public.nardino_tournament_result(uuid,int,int) to authenticated;
