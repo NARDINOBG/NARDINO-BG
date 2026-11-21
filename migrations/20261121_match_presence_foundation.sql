@@ -6,6 +6,10 @@ create table if not exists public.nardino_match_presence (
   room_id uuid not null references public.nardino_lobby_rooms(id) on delete cascade,
   player_id uuid not null references auth.users(id) on delete cascade,
   last_seen_at timestamptz not null default clock_timestamp(),
+  -- Server-side clock bookkeeping for a future authoritative pause system.
+  -- Neither field grants clients authority to pause or forfeit a match.
+  disconnected_at timestamptz,
+  last_accounted_at timestamptz,
   disconnected_seconds numeric(12,3) not null default 0
     check (disconnected_seconds >= 0),
   primary key (room_id, player_id)
