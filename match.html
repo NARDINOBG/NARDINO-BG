@@ -368,6 +368,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  if(!demo&&!window.supabase){set('subtitle',I.offline);return}
  const sb=demo?null:window.supabase.createClient('https://zoivicpwtdfzigchubjq.supabase.co','sb_publishable_uNFaCXwUdK34-nW4ySuUZA_RWHkMs5T',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'nardino_lobby_auth_v70'}});
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
+ // Invalidates any in-flight match read when a newer action commits locally.
+ let authoritativeActionRevision=0;
  let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
  let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
  let serverOffsetMs=0;
@@ -751,6 +753,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)
       serverOffsetMs=Number(data.serverTimeMs)-(actionRequestStartedAt+actionResponseReceivedAt)/2;
     connectionRestored();
+    authoritativeActionRevision++;
     game=data.state;version=Number(data.version);source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
@@ -810,8 +813,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // resumes with an immediate refresh on visibilitychange/pageshow.
    if(document.hidden||fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
+   const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
+     // A slow poll must never overwrite a more recent successful move.
+     if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
      const responseReceivedAt=Date.now();
      lastServerSuccessAt=responseReceivedAt;
      consecutivePollFailures=0;
