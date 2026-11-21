@@ -524,14 +524,23 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const dice=(game.remaining||[]).map(Number),memo=new Map();
    if(!dice.length)return [];
    const max=localMaxMoves(game,role,dice,memo);
-   const higherLegal=Math.max(0,...[...new Set(dice)].filter(d=>possibleForDie(game,role,d).length));
+   const distinct=[...new Set(dice)];
+   const higherLegal=Math.max(0,...distinct.filter(d=>possibleForDie(game,role,d).length>0));
    const all=[];
-   for(const die of new Set(dice)){
+   for(const die of distinct){
+     // When only one die can be played, the larger playable die is mandatory.
      if(max===1&&dice.length>1&&die<higherLegal)continue;
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(game,role,die)){
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
+   }
+   // Iranian traditional rules require the higher die first whenever doing so
+   // still permits the maximum legal number of moves; server v88 enforces it too.
+   if(room?.board_style==='traditional'&&distinct.length===2&&max>0){
+     const higher=Math.max(...distinct);
+     const highFirst=all.filter(m=>m[2]===higher);
+     if(highFirst.length)return highFirst;
    }
    return all;
  }
