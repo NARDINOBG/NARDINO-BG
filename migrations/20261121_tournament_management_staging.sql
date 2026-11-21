@@ -149,9 +149,48 @@ begin
           where prev.tournament_id=p_id and prev.round_no=v_i-1 and prev.match_no=nxt.match_no*2);
  end loop;
  update public.nardino_tournaments set status='running',drawn_at=now() where id=p_id;
+ perform public.nardino_tournament_advance_byes(p_id);
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(p_id,auth.uid(),'drawn',jsonb_build_object('entrants',v_n));
 end $$;
+
+-- Propagate only fully decided byes. This also handles byes arising after a real match finishes.
+create or replace function public.nardino_tournament_advance_byes(p_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_round int; v_max int; v_changed int; v_final public.nardino_tournament_bracket%rowtype;
+begin
+ if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
+ select max(round_no) into v_max from public.nardino_tournament_bracket where tournament_id=p_id;
+ for v_round in 2..coalesce(v_max,1) loop
+   update public.nardino_tournament_bracket nxt set
+     entry_a=case when odd.winner_entry is not null then odd.winner_entry else nxt.entry_a end,
+     entry_b=case when even_match.winner_entry is not null then even_match.winner_entry else nxt.entry_b end
+   from public.nardino_tournament_bracket odd, public.nardino_tournament_bracket even_match
+   where nxt.tournament_id=p_id and nxt.round_no=v_round and nxt.completed_at is null
+     and odd.tournament_id=p_id and odd.round_no=v_round-1 and odd.match_no=nxt.match_no*2-1
+     and even_match.tournament_id=p_id and even_match.round_no=v_round-1 and even_match.match_no=nxt.match_no*2
+     and (nxt.entry_a is null or nxt.entry_a=odd.winner_entry)
+     and (nxt.entry_b is null or nxt.entry_b=even_match.winner_entry);
+   update public.nardino_tournament_bracket nxt
+   set winner_entry=coalesce(nxt.entry_a,nxt.entry_b),completed_at=now()
+   where nxt.tournament_id=p_id and nxt.round_no=v_round and nxt.completed_at is null
+     and (nxt.entry_a is null or nxt.entry_b is null)
+     and exists(select 1 from public.nardino_tournament_bracket prev
+       where prev.tournament_id=p_id and prev.round_no=v_round-1
+       and prev.match_no=nxt.match_no*2-1 and prev.completed_at is not null)
+     and exists(select 1 from public.nardino_tournament_bracket prev
+       where prev.tournament_id=p_id and prev.round_no=v_round-1
+       and prev.match_no=nxt.match_no*2 and prev.completed_at is not null);
+ end loop;
+ select * into v_final from public.nardino_tournament_bracket
+ where tournament_id=p_id and round_no=v_max and match_no=1;
+ if v_final.winner_entry is not null and v_final.completed_at is not null then
+   update public.nardino_tournaments set status='completed' where id=p_id and status='running';
+ end if;
+end $$;
+revoke all on function public.nardino_tournament_advance_byes(uuid) from public;
+-- Internal helper is callable only by authenticated admins (and validated inside).
+grant execute on function public.nardino_tournament_advance_byes(uuid) to authenticated;
 
 create or replace function public.nardino_tournament_result(p_match uuid,p_score_a int,p_score_b int)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -181,6 +220,7 @@ begin
  else
    update public.nardino_tournaments set status='completed' where id=m.tournament_id;
  end if;
+ perform public.nardino_tournament_advance_byes(m.tournament_id);
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(m.tournament_id,auth.uid(),'result_recorded',jsonb_build_object('match',p_match,'a',p_score_a,'b',p_score_b,'winner',v_winner));
 end $$;
