@@ -407,7 +407,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const CHAT_WORDS=['Good luck!','Thanks!','Good job!','Well done!','Well played!','Lucky you!','Nice move!','Nice try!','That was close!','Your turn!','Haha, nice one!','You got me!','Good game!','Oops!'];
  const CHAT_EMOJIS=['😂','😭','😲','😬','😠','😢','👍','😴','🥱','👏','🎲','😊'];
  const CHAT_PHRASES=[...CHAT_WORDS,...CHAT_EMOJIS];
- let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null};
+ let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null},chatLastSentAt=0,chatSentHand=0,chatSentCount=0;
  function showQuickChatBubble(side,phrase){
    if(!CHAT_PHRASES.includes(phrase))return;
    const el=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');
@@ -442,11 +442,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function sendQuickChat(phrase){
    if(demo||!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
+   const hand=Math.max(1,Number(game?.gameNumber)||1);
+   if(chatSentHand!==hand){chatSentHand=hand;chatSentCount=0}
+   if(chatSentCount>=10){toast(fa?'سهمیه ۱۰ پیام این دست تمام شده؛ دست بعد دوباره فعال می‌شود.':'10 quick chats used this game. Available again next game.');return}
+   const wait=Math.ceil((5000-(Date.now()-chatLastSentAt))/1000);
+   if(wait>0){toast(fa?`برای پیام بعدی ${wait} ثانیه صبر کنید.`:`Wait ${wait} seconds before another message.`);return}
    chatSendBusy=true;setQuickChatMenu(false);
    try{
      const {data,error}=await sb.rpc('nardino_quick_chat_send',{p_room_id:roomId,p_phrase:phrase});
-     if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();return}
-     if(data&&data.sender_id===uid)showQuickChatBubble(role,phrase)
+     if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();else toast(error.message|| (fa?'ارسال پیام ممکن نیست':'Cannot send quick chat'));return}
+     if(data&&data.sender_id===uid){chatLastSentAt=Date.now();chatSentCount++;showQuickChatBubble(role,phrase);
+       if(chatSentCount>=10)toast(fa?'۱۰ پیام این دست استفاده شد.':'10 quick chats used this game.');
+     }
    }catch(_e){}finally{chatSendBusy=false}
  }
  $('desktopFlag').addEventListener('click',()=>{if(game&&game.phase!=='finished')openResignDialog()});
