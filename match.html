@@ -836,7 +836,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
     room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
     sendPresenceHeartbeat();
-    sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
+    // Coalesce bursts of Realtime row notifications into a single server
+    // refresh. A room may emit multiple events for one logical turn.
+    let realtimeRefreshTimer=null;
+    const onRealtimeChange=()=>{
+      if(document.hidden)return;
+      if(realtimeRefreshTimer!==null)clearTimeout(realtimeRefreshTimer);
+      realtimeRefreshTimer=setTimeout(()=>{
+        realtimeRefreshTimer=null;
+        refreshGame();
+      },150);
+    };
+    sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},onRealtimeChange).subscribe();
     // Stagger client polling to avoid synchronized database spikes when many
     // players enter matches together. Realtime still refreshes immediately.
     // Keep a modest fallback cadence for dropped websocket notifications.
@@ -869,7 +880,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       },delay);
     };
     scheduleHeartbeat();
-    setInterval(()=>{if(!demo&&room&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
+    setInterval(()=>{if(!demo&&room&&!document.hidden&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
  }
  $('retryMatch').addEventListener('click',()=>{location.reload()});
