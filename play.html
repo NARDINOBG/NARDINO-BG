@@ -234,7 +234,7 @@ function enterMatchLink(id){
  const link=document.createElement('a');
  link.href=matchUrl(id);
  link.className='secondary nardino-enter-match';
- link.textContent=currentLang()==='fa'?'ورود به صفحه مسابقه':'Open match board';
+ link.textContent=currentLang()==='fa'?'بازگشت به بازی':'Return to game';
  return link;
 }
 
@@ -314,6 +314,8 @@ async function refresh(silent=true){
   const activeHost=allRooms.find(r=>validRoom(r)&&!completedRoom(r)&&r.host_id===uid&&r.status==='active');
   if(activeHost)showStatus(t('acceptedHost'));
   const readyRoom=activeGuest||activeHost;
+  // Respect explicit lobby navigation; otherwise rejoin the same active match.
+  if(readyRoom&&!lobbyOnly){let manual=false;try{manual=sessionStorage.getItem('nardino_manual_lobby')==='1'}catch(e){}if(!manual){openAcceptedMatch(readyRoom.id);return;}}
   if(readyRoom && readyRoom.guest_id===uid){let requestedId='';try{requestedId=sessionStorage.getItem('nardino_pending_join')||''}catch(e){};if(requestedId===readyRoom.id)openAcceptedMatch(readyRoom.id)}
  }catch(err){showStatus(t('offline')+' '+(err.message||''),true)}finally{reloadInFlight=false}
 }
