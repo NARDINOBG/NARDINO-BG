@@ -155,16 +155,18 @@ end $$;
 
 create or replace function public.nardino_tournament_result(p_match uuid,p_score_a int,p_score_b int)
 returns void language plpgsql security definer set search_path = '' as $$
-declare m public.nardino_tournament_bracket%rowtype; v_winner uuid; v_next uuid;
+declare m public.nardino_tournament_bracket%rowtype; v_winner uuid; v_next uuid; v_tid uuid;
 begin
  if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
+ select tournament_id into v_tid from public.nardino_tournament_bracket where id=p_match;
+ if v_tid is null then raise exception 'Match unavailable'; end if;
+ perform 1 from public.nardino_tournaments where id=v_tid and status='running' for update;
+ if not found then raise exception 'Tournament not running'; end if;
  select * into m from public.nardino_tournament_bracket where id=p_match for update;
  if not found or m.completed_at is not null or m.entry_a is null or m.entry_b is null then raise exception 'Match unavailable'; end if;
  if p_score_a is null or p_score_b is null or p_score_a<0 or p_score_b<0 or p_score_a>999 or p_score_b>999 or p_score_a=p_score_b then
    raise exception 'Scores must be nonnegative and not tied';
  end if;
- perform 1 from public.nardino_tournaments where id=m.tournament_id and status='running' for update;
- if not found then raise exception 'Tournament not running'; end if;
  v_winner:=case when p_score_a>p_score_b then m.entry_a else m.entry_b end;
  update public.nardino_tournament_bracket set score_a=p_score_a,score_b=p_score_b,winner_entry=v_winner,completed_at=now() where id=p_match;
  select id into v_next from public.nardino_tournament_bracket
