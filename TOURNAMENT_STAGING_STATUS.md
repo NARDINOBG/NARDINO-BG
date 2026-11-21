@@ -68,3 +68,10 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Result trigger now aborts and rolls back tournament-only updates when a downstream bracket slot is occupied; the outer exception handler preserves the core game-result INSERT.
 - Frontend no longer requests other participants' user IDs. Column-level grants restrict reads of the entries table; `nardino_tournament_my_entry` returns the caller's registration ID only.
 - **Still untested**: SQL syntax, trigger behavior, RPC permissions and real game integration. Production must remain untouched until isolated tests pass.
+
+## Staging validation added (not executed)
+
+- `tests/tournament_staging_schema_checks.sql` checks table/RPC existence, RLS, restricted participant-ID reads, draw grant signature and enabled online result trigger. Run only on a separately provisioned staging database after all migrations.
+- Fixed the incorrect draw function grant signature (`uuid` vs `uuid,uuid[]`), which would have broken migration execution.
+- Fixed the frontend registration button still checking removed `user_id` fields; it now uses the caller-only registration RPC.
+- These are static code changes only; no isolated database exists yet and no migration or test has been run against production.
