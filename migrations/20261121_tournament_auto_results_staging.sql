@@ -46,7 +46,7 @@ begin
      update public.nardino_tournament_bracket set entry_b=v_winner
      where id=v_next and entry_b is null;
    end if;
-   if not found then raise exception 'Tournament next slot already occupied'; end if;
+   if not found then return new; end if;
  else
    update public.nardino_tournaments set status='completed' where id=v_tid;
  end if;
@@ -84,7 +84,12 @@ begin
    'winner',new.winner_id,'game_score_white',new.score_white,
    'game_score_black',new.score_black));
  return new;
-end $$;
+exception when others then
+ -- Tournament synchronization must never prevent a legitimate game result from saving.
+ -- The failed trigger's tournament writes roll back; operators can inspect and retry import.
+ raise warning 'NARDINO tournament auto-sync skipped for room %, result %: %',new.room_id,new.id,sqlerrm;
+ return new;
+end $;
 revoke all on function public.nardino_tournament_online_result_trigger() from public,anon,authenticated;
 drop trigger if exists nardino_tournament_auto_result on public.nardino_match_results;
 create trigger nardino_tournament_auto_result
