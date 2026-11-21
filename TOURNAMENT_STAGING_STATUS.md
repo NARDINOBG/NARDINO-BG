@@ -105,3 +105,9 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Revoked PUBLIC/anon EXECUTE on seven SECURITY DEFINER game-action and quick-chat RPC overloads in isolated staging. Supabase security advisor no longer reports anonymous SECURITY DEFINER execution findings.
 - Remaining advisor findings: 21 authenticated-executable SECURITY DEFINER functions (require function-by-function authorization audit) and six RLS-enabled tables without policies (intentionally deny-by-default for incomplete scaffolds or internal-only tables).
 - This security hardening does **not** make the incomplete staging lobby playable. Do not invite real two-device testers until game schema and auth policies are implemented and tested.
+
+## Isolated lobby scaffold compatibility (2026-11-21)
+
+- Applied staging-only migration `add_missing_isolated_staging_lobby_status_and_board_style`: added `status text NOT NULL DEFAULT 'waiting'` and `board_style text NOT NULL DEFAULT 'modern'` to `public.nardino_lobby_rooms`; status constrained to waiting/active/finished/cancelled.
+- Verified both columns via `information_schema.columns`. This fixes two missing dependencies observed in game RPC definitions but **does not establish full game schema parity** or enable client access.
+- Table RLS remains enabled and browser table grants remain revoked. Full lobby/game policy design, staging auth users, end-to-end tests and frontend deploy remain outstanding.
