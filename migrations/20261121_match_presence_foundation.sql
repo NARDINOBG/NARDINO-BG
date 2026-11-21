@@ -68,7 +68,7 @@ grant execute on function public.nardino_match_heartbeat(uuid) to authenticated;
 -- Missing heartbeats are UNKNOWN, never automatically "offline".
 create or replace function public.nardino_match_presence_status(p_room_id uuid)
 returns jsonb language plpgsql security definer set search_path = ''
-as $
+as $$
 declare
   v_uid uuid := auth.uid();
   v_room record;
@@ -104,7 +104,7 @@ begin
     'presenceIsAdvisory',true
   );
 end;
-$;
+$$;
 revoke all on function public.nardino_match_presence_status(uuid) from public, anon;
 grant execute on function public.nardino_match_presence_status(uuid) to authenticated;
 
