@@ -420,7 +420,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    try{
      const {data,error}=await sb.rpc('nardino_quick_chat_send',{p_room_id:roomId,p_phrase:phrase});
      if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();return}
-     if(data&&data.sender_id===uid){chatCursor=Math.max(chatCursor,Number(data.id)||0);showQuickChatBubble(role,phrase)}
+     if(data&&data.sender_id===uid)showQuickChatBubble(role,phrase)
    }catch(_e){}finally{chatSendBusy=false}
  }
  $('quickChatToggle').addEventListener('click',()=>setQuickChatMenu($('quickChatMenu').hidden));
