@@ -776,6 +776,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(!connectionLost)return;
    connectionLost=false;
    $('connectionPanel').classList.add('hidden');
+   $('serverState').classList.remove('error');
    set('serverState',I.server);
    toast(fa?'ارتباط با مسابقه دوباره برقرار شد.':'Match connection restored.');
  }
@@ -786,8 +787,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function refreshGame(){
    if(fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
+   const requestStartedAt=Date.now();
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
-     if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();
+     const responseReceivedAt=Date.now();
+     if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
      connectionRestored();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
    }catch(e){showConnectionLost();set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
