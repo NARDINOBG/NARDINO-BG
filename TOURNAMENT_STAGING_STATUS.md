@@ -111,3 +111,9 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Applied staging-only migration `add_missing_isolated_staging_lobby_status_and_board_style`: added `status text NOT NULL DEFAULT 'waiting'` and `board_style text NOT NULL DEFAULT 'modern'` to `public.nardino_lobby_rooms`; status constrained to waiting/active/finished/cancelled.
 - Verified both columns via `information_schema.columns`. This fixes two missing dependencies observed in game RPC definitions but **does not establish full game schema parity** or enable client access.
 - Table RLS remains enabled and browser table grants remain revoked. Full lobby/game policy design, staging auth users, end-to-end tests and frontend deploy remain outstanding.
+
+## Match-length dependency and transactional smoke blocker (2026-11-21)
+
+- Staging-only migration `add_isolated_staging_match_length_dependency` added `nardino_lobby_rooms.match_length text NOT NULL DEFAULT '1'` with a constrained match length format; this is required by `nardino_game_action_v77`.
+- Attempted a BEGIN/ROLLBACK smoke test to create an active two-player room and call `nardino_game_action_v88('open')`. The insert was rejected by `nardino_lobby_rooms_host_id_fkey` because the synthetic UUID is not an actual auth user. No persistent test row was created.
+- Do not bypass foreign keys or insert fake identities into auth.users. Next create two genuine staging Auth test users using approved Auth mechanisms, then run transactional game initialization with those IDs and verify rollback; thereafter design and test client RLS/grants.
