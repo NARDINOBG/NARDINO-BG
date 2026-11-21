@@ -327,7 +327,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const ring=active?(ui.bankMode?'#ffbd39':'#5aff2e'):'#52636d';
   const dash=2*Math.PI*(rad-3),progress=active?(ui.bankMode?ui.bankProgress:remaining/30):0;
   controls+=`<g data-ui="timer" role="button" tabindex="0" aria-label="${active?(rolled?'Finish turn':'Roll dice'):'Waiting for opponent'}" style="cursor:${active?'pointer':'default'}"><circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#050d13" fill-opacity="${active?'.24':'.84'}" stroke="#1b2c38" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${rad-3}" fill="url(#${mode})" stroke="${active?'#7dfd84':'#364e59'}" stroke-opacity=".65" stroke-width="3"/><circle id="timerArc" cx="${cx}" cy="${cy}" r="${rad+1}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash*(1-progress)}" transform="rotate(-90 ${cx} ${cy})" ${active?'filter="url(#glow)"':''}/><text id="timerText" x="${cx}" y="${cy+(rolled?11:4)}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ui.bankMode?rad*.45:(rolled?rad*.78:rad*.45)}" fill="${active?'#fff':'#6b7b81'}">${active?(ui.bankMode?ui.bankLabel:(rolled?Math.ceil(remaining):'ROLL')):'—'}</text>${active&&!rolled?`<text id="timerSmall" x="${cx}" y="${cy+rad*.52}" text-anchor="middle" font-family="Arial" font-size="${rad*.35}" font-weight="900" fill="#fff">${Math.ceil(remaining)}</text>`:''}</g>`;
-  if(active&&ui.showUndo){const ux=cx-(compact?97:112),uy=cy-(compact?21:26),ur=compact?30:35;
+  if(active&&ui.showUndo&&!traditional){const ux=cx-(compact?97:112),uy=cy-(compact?21:26),ur=compact?30:35;
    controls+=`<g data-ui="undo" role="button" tabindex="0" aria-label="Undo last move" style="cursor:pointer" filter="url(#shadow)"><circle cx="${ux}" cy="${uy}" r="${ur}" fill="url(#orangeGlass)" stroke="#ffc25a" stroke-width="4"/><path d="M${ux+ur*.43} ${uy+ur*.19} Q${ux+ur*.48} ${uy-ur*.38} ${ux-ur*.14} ${uy-ur*.38} L${ux-ur*.14} ${uy-ur*.59} L${ux-ur*.56} ${uy-ur*.16} L${ux-ur*.1} ${uy+ur*.1} L${ux-ur*.1} ${uy-ur*.14} Q${ux+ur*.27} ${uy-ur*.12} ${ux+ur*.23} ${uy+ur*.19} Q${ux+ur*.15} ${uy+ur*.45} ${ux-ur*.17} ${uy+ur*.42}" fill="none" stroke="#fff" stroke-width="${compact?4:5}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
  }
@@ -524,14 +524,23 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const dice=(game.remaining||[]).map(Number),memo=new Map();
    if(!dice.length)return [];
    const max=localMaxMoves(game,role,dice,memo);
-   const higherLegal=Math.max(0,...[...new Set(dice)].filter(d=>possibleForDie(game,role,d).length));
+   const distinct=[...new Set(dice)];
+   const higherLegal=Math.max(0,...distinct.filter(d=>possibleForDie(game,role,d).length>0));
    const all=[];
-   for(const die of new Set(dice)){
+   for(const die of distinct){
+     // When only one die can be played, the larger playable die is mandatory.
      if(max===1&&dice.length>1&&die<higherLegal)continue;
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(game,role,die)){
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
+   }
+   // Iranian traditional rules require the higher die first whenever doing so
+   // still permits the maximum legal number of moves; server v88 enforces it too.
+   if(room?.board_style==='traditional'&&distinct.length===2&&max>0){
+     const higher=Math.max(...distinct);
+     const highFirst=all.filter(m=>m[2]===higher);
+     if(highFirst.length)return highFirst;
    }
    return all;
  }
@@ -638,8 +647,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    };if(el.dataset.ui==='timer'){el.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();run()},{passive:false})}else el.addEventListener('click',run);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
   $('board').querySelectorAll('[data-die]').forEach(el=>{const flip=()=>{
      if(busy||game?.turn!==role||game?.phase!=='move'||new Set(game.remaining||[]).size<2)return;
+     const allowed=moves();
+     const low=Math.min(...(game.remaining||[]).map(Number));
+     if(!preferLowDie&&!allowed.some(m=>m[2]===low)){
+       toast(fa?'تاس کوچک در این وضعیت مجاز نیست؛ ابتدا تاس بزرگ را بازی کنید.':'The smaller die is not legal here; play the larger die first.');
+       return;
+     }
      preferLowDie=!preferLowDie;
-     toast(preferLowDie?(fa?'اولویت با تاس کوچک است.':'Smaller die is now on the right.'):(fa?'اولویت با تاس بزرگ است.':'Larger die is now on the right.'));
+     toast(preferLowDie?(fa?'تاس کوچک برای حرکت بعدی انتخاب شد.':'Smaller die selected for the next move.'):(fa?'تاس بزرگ برای حرکت بعدی انتخاب شد.':'Larger die selected for the next move.'));
      renderBoard();
    };el.addEventListener('click',flip);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}})});
  }
@@ -709,7 +724,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    try{
-    const {data,error}=await sb.rpc('nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
+    const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
     if(error)throw error;
     game=data.state;version=Number(data.version);if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
@@ -733,7 +748,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function refreshGame(){
    if(fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
-   try{const {data,error}=await sb.rpc('nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
+   try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}
    }catch(e){set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
