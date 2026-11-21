@@ -741,14 +741,32 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      render();return;
    }
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
+   const actionRequestStartedAt=Date.now();
    try{
     const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
     if(error)throw error;
-    game=data.state;version=Number(data.version);if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
+    const actionResponseReceivedAt=Date.now();
+    lastServerSuccessAt=actionResponseReceivedAt;
+    consecutivePollFailures=0;
+    if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)
+      serverOffsetMs=Number(data.serverTimeMs)-(actionRequestStartedAt+actionResponseReceivedAt)/2;
+    connectionRestored();
+    game=data.state;version=Number(data.version);source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
     render();
-   }catch(e){set('serverState',(e.message||I.offline));$('serverState').classList.add('error');toast((fa?'خطای سرور: ':'Server: ')+(e.message||I.offline));if(kind==='open'){ $('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}else setTimeout(refreshGame,350)}
+   }catch(e){
+     // Do not expose raw PostgreSQL/RPC error details to other players.
+     const message=fa?'درخواست انجام نشد؛ وضعیت بازی دوباره بررسی می‌شود.':'Request failed; checking the latest match state.';
+     set('serverState',I.offline);
+     $('serverState').classList.add('error');
+     toast(message);
+     if(kind==='open'){
+       $('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';
+       $('connectionMessage').textContent=message;
+       $('connectionPanel').classList.remove('hidden');
+     }else setTimeout(refreshGame,350);
+   }
    finally{busy=false;$('rollButton').disabled=false}
  }
  function pointClicked(p){
