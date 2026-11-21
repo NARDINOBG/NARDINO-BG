@@ -24,6 +24,8 @@ create table if not exists public.nardino_tournament_bracket (
  tournament_id uuid not null references public.nardino_tournaments(id) on delete cascade,
  round_no int not null check (round_no between 1 and 16),
  match_no int not null check (match_no between 1 and 65536),
+ scheduled_at timestamptz,
+ venue text check (venue is null or char_length(venue) <= 120),
  entry_a uuid,
  entry_b uuid,
  winner_entry uuid,
@@ -172,5 +174,18 @@ begin
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(m.tournament_id,auth.uid(),'result_recorded',jsonb_build_object('match',p_match,'a',p_score_a,'b',p_score_b,'winner',v_winner));
 end $$;
+create or replace function public.nardino_tournament_schedule(p_match uuid,p_time timestamptz,p_venue text default null)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_tournament uuid;
+begin
+ if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
+ select tournament_id into v_tournament from public.nardino_tournament_bracket where id=p_match for update;
+ if not found then raise exception 'Match not found'; end if;
+ update public.nardino_tournament_bracket set scheduled_at=p_time,venue=nullif(trim(p_venue),'') where id=p_match;
+ insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
+ values(v_tournament,auth.uid(),'match_scheduled',jsonb_build_object('match',p_match,'time',p_time,'venue',p_venue));
+end $$;
+revoke all on function public.nardino_tournament_schedule(uuid,timestamptz,text) from public;
+grant execute on function public.nardino_tournament_schedule(uuid,timestamptz,text) to authenticated;
 revoke all on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid),public.nardino_tournament_result(uuid,int,int) from public;
 grant execute on function public.nardino_tournament_create(text,text,text,timestamptz),public.nardino_tournament_set_mode(uuid,text),public.nardino_tournament_register(uuid,text),public.nardino_tournament_draw(uuid),public.nardino_tournament_result(uuid,int,int) to authenticated;
