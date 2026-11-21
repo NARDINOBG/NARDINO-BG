@@ -97,6 +97,40 @@ begin
  return v_entry;
 end $$;
 
+-- Admin can remove a registration only before the bracket is drawn.
+create or replace function public.nardino_tournament_remove_entry(p_id uuid,p_entry uuid)
+returns void language plpgsql security definer set search_path = '' as $
+declare v_status text; v_name text;
+begin
+ if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
+ select status into v_status from public.nardino_tournaments where id=p_id for update;
+ if v_status is distinct from 'registration' then raise exception 'Cannot change entrants after draw'; end if;
+ delete from public.nardino_tournament_entries
+ where tournament_id=p_id and id=p_entry returning display_name into v_name;
+ if not found then raise exception 'Entrant not found'; end if;
+ insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
+ values(p_id,auth.uid(),'entry_removed',jsonb_build_object('entry',p_entry,'name',v_name));
+end $;
+revoke all on function public.nardino_tournament_remove_entry(uuid,uuid) from public;
+grant execute on function public.nardino_tournament_remove_entry(uuid,uuid) to authenticated;
+
+-- Participants may withdraw their own entry while registration remains open.
+create or replace function public.nardino_tournament_withdraw(p_id uuid)
+returns void language plpgsql security definer set search_path = '' as $
+declare v_status text; v_entry uuid;
+begin
+ if auth.uid() is null then raise exception 'Sign in first'; end if;
+ select status into v_status from public.nardino_tournaments where id=p_id for update;
+ if v_status is distinct from 'registration' then raise exception 'Registration already closed'; end if;
+ delete from public.nardino_tournament_entries
+ where tournament_id=p_id and user_id=auth.uid() returning id into v_entry;
+ if not found then raise exception 'Not registered'; end if;
+ insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
+ values(p_id,auth.uid(),'entry_withdrawn',jsonb_build_object('entry',v_entry));
+end $;
+revoke all on function public.nardino_tournament_withdraw(uuid) from public;
+grant execute on function public.nardino_tournament_withdraw(uuid) to authenticated;
+
 create or replace function public.nardino_tournament_draw(p_id uuid,p_order uuid[] default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_status text; v_ids uuid[]; v_n int; v_size int := 1; v_rounds int := 0;
