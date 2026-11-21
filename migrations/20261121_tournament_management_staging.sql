@@ -101,7 +101,7 @@ end $$;
 
 -- Admin can remove a registration only before the bracket is drawn.
 create or replace function public.nardino_tournament_remove_entry(p_id uuid,p_entry uuid)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $nardino_fix$
 declare v_status text; v_name text;
 begin
  if not public.nardino_tournament_is_admin() then raise exception 'Admin only'; end if;
@@ -112,14 +112,14 @@ begin
  if not found then raise exception 'Entrant not found'; end if;
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(p_id,auth.uid(),'entry_removed',jsonb_build_object('entry',p_entry,'name',v_name));
-end $;
+end $nardino_fix$;
 revoke all on function public.nardino_tournament_remove_entry(uuid,uuid) from public;
 grant execute on function public.nardino_tournament_remove_entry(uuid,uuid) to authenticated;
 
 -- Participants may withdraw their own entry while registration remains open.
 -- Return only the caller's entry ID; public participant lists need no user IDs.
 create or replace function public.nardino_tournament_my_entry(p_id uuid)
-returns uuid language sql stable security definer set search_path = '' as $
+returns uuid language sql stable security definer set search_path = '' as $nardino_fix$
  select id from public.nardino_tournament_entries
  where tournament_id=p_id and user_id=auth.uid()
  limit 1;
@@ -128,7 +128,7 @@ revoke all on function public.nardino_tournament_my_entry(uuid) from public;
 grant execute on function public.nardino_tournament_my_entry(uuid) to authenticated;
 
 create or replace function public.nardino_tournament_withdraw(p_id uuid)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $nardino_fix$
 declare v_status text; v_entry uuid;
 begin
  if auth.uid() is null then raise exception 'Sign in first'; end if;
@@ -139,7 +139,7 @@ begin
  if not found then raise exception 'Not registered'; end if;
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(p_id,auth.uid(),'entry_withdrawn',jsonb_build_object('entry',v_entry));
-end $;
+end $nardino_fix$;
 revoke all on function public.nardino_tournament_withdraw(uuid) from public;
 grant execute on function public.nardino_tournament_withdraw(uuid) to authenticated;
 
