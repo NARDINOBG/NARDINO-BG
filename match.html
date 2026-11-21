@@ -802,7 +802,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      connectionRestored();
      if(wasDisconnected)sendPresenceHeartbeat();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
-   }catch(e){consecutivePollFailures=Math.min(6,consecutivePollFailures+1);showConnectionLost();set('serverState',I.offline);$('serverState').classList.add('error')}
+   }catch(e){
+     consecutivePollFailures=Math.min(6,consecutivePollFailures+1);
+     // One transient RPC failure is not evidence that the match connection is
+     // lost. Preserve the last authoritative state until repeated failures
+     // or the last successful server response is genuinely stale.
+     const stale=!lastServerSuccessAt||Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS;
+     if(consecutivePollFailures>=2||stale||navigator.onLine===false){
+       showConnectionLost();
+       set('serverState',I.offline);
+       $('serverState').classList.add('error');
+     }
+   }
    finally{fetchBusy=false}
  }
  // Optional presence heartbeat: enabled only after the staged SQL migration
@@ -841,7 +852,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     let realtimeRefreshTimer=null;
     const onRealtimeChange=()=>{
       if(document.hidden)return;
-      if(realtimeRefreshTimer!==null)clearTimeout(realtimeRefreshTimer);
+      // Leading-edge coalescing: unlike debounce, a continuous event stream
+      // cannot postpone refresh indefinitely.
+      if(realtimeRefreshTimer!==null)return;
       realtimeRefreshTimer=setTimeout(()=>{
         realtimeRefreshTimer=null;
         refreshGame();
