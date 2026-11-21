@@ -8,9 +8,10 @@ test('32-player single elimination has five rounds and 31 matches',()=>{
  s=draw(s,n=>n-1); // deterministic test-only shuffle, NOT secure
  assert.deepEqual(s.rounds.map(r=>r.length),[16,8,4,2,1]);
  assert.equal(s.rounds.flat().length,31);
- for(const round of s.rounds)for(const m of round){
-   assert.equal(m.status,'ready');
-   s=recordResult(s,m.id,m.players[0]);
+ for(let r=0;r<s.rounds.length;r++)for(let m=0;m<s.rounds[r].length;m++){
+   const current=s.rounds[r][m];
+   assert.equal(current.status,'ready');
+   s=recordResult(s,current.id,current.players[0]);
  }
  assert.equal(s.status,'finished');
  assert.equal(s.champion,'player-1');
