@@ -692,7 +692,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // Auto-play only when exactly one legal move exists, including a forced
    // checker re-entry. One attempt per server version prevents retry loops.
    if(!demo&&room.board_style==='traditional'&&!busy&&game.turn===role&&['move','ready_end'].includes(game.phase)){
-     const legal=game.phase==='move'?moves():[];
+     let legal=game.phase==='move'?moves():[];
+     // If every legal die leads to the same physical checker move, the
+     // choice is forced. With only one usable die, prefer the higher one.
+     if(game.phase==='move'&&legal.length>1){
+       const destinations=new Set(legal.map(m=>m[0]+':'+m[1]));
+       if(destinations.size===1){
+         const chosen=legal.slice().sort((a,b)=>b[2]-a[2])[0];
+         legal=[chosen];
+       }
+     }
      if(legal.length<=1&&autoForcedVersion!==version){
        const atVersion=version;
        const move=legal[0];
