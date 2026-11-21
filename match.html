@@ -721,10 +721,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function pointClicked(p){
    if(busy||!game||game.turn!==role||game.phase!=='move')return;
-   const all=moves(),barHasChecker=(role==='w'?game.barW:game.barB)>0;
+   const barHasChecker=(role==='w'?game.barW:game.barB)>0;
+   // Bar entry must use the selected die, including when the larger die is blocked.
+   // Derive legal entries directly from the current dice rather than relying on
+   // the multi-move optimiser, which may disagree with the server after a hit.
+   const all=barHasChecker
+     ? [...new Set((game.remaining||[]).map(Number))].flatMap(die=>possibleForDie(game,role,die).map(([from,to])=>[from,to,die]))
+     : moves();
    const candidates=all.filter(m=>m[0]===p||(barHasChecker&&m[0]===0&&m[1]===p));
    if(!candidates.length){
-     if((role==='w'?game.barW:game.barB)>0&&p!==0)toast(fa?'ابتدا مهره خورده‌شده را از وسط تخته وارد کن.':'Enter your checker from the bar first.');
+     if(barHasChecker)toast(fa?'خانه ورود با این تاس بسته است؛ تاس دیگر یا خانه باز را انتخاب کن.':'Entry is blocked for this die; choose the other die or an open entry point.');
      return;
    }
    const first=preferredDie();
