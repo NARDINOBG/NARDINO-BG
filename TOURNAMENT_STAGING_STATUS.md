@@ -17,7 +17,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Admin records decisive match scores, advances winners, marks final complete.
 - Admin schedules time and venue per match; audit trail for admin actions.
 - Admin-only audited correction of recorded scores, blocked once the immediate downstream match is completed.
-- Admin links a matching two-player online lobby room, then imports a server-recorded result created after linking, with score/winner validation and deduplication.
+- Admin links a matching two-player online lobby room, then imports a server-recorded result created after linking, with winner validation and deduplication. Online imports use a **symbolic 1–0 bracket score** based on the authoritative winner ID; actual white/black game scores remain in the match result and audit log because host/guest-to-colour mapping is not established.
 - Byes are re-evaluated after each result so later-round automatic advancement does not get stuck.
 - No client-side database write grants. All writes use authenticated RPCs; privileged operations check `public.admin_users`.
 
@@ -43,7 +43,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Concurrency: two simultaneous registrations during draw, two simultaneous result submissions.
 - QR scanning and registration on iPhone Safari and Android Chrome.
 - Check SQL migration syntax, policies, grants, and confirm existing game tables remain unchanged.
-- Online: link valid room before finish, reject wrong players, reject historical results, verify score/winner consistency, import exactly once; verify assumptions that host=white and guest=black against deployed match code.
+- Online: link valid room before finish, reject wrong players, reject historical results, verify score/winner consistency, import exactly once; verify online winner ID, player pairing and game-result integrity; do not assume host=white or guest=black.
 - Validate no production deployment or production SQL migrations occurred.
 
 ## Deployment plan
