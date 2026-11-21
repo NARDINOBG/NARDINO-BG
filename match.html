@@ -785,7 +785,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  window.addEventListener('offline',()=>showConnectionLost());
  window.addEventListener('pageshow',e=>{if(e.persisted&&!demo&&room)refreshGame()});
  window.addEventListener('online',()=>{if(!demo&&room)refreshGame()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room)refreshGame()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
  async function refreshGame(){
    if(fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
@@ -799,6 +799,25 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){showConnectionLost();set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
  }
+ // Optional presence heartbeat: enabled only after the staged SQL migration
+ // is deployed. Absence of the RPC must never interrupt an existing match.
+ let presenceHeartbeatSupported=true;
+ let presenceHeartbeatBusy=false;
+ async function sendPresenceHeartbeat(){
+   if(demo||!room||!uid||document.hidden||navigator.onLine===false||
+      !presenceHeartbeatSupported||presenceHeartbeatBusy)return;
+   presenceHeartbeatBusy=true;
+   try{
+     const {error}=await sb.rpc('nardino_match_heartbeat',{p_room_id:roomId});
+     if(error){
+       if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
+       // Heartbeat failures are advisory; the authoritative match RPC remains
+       // the only source of truth for connection restoration and game clocks.
+     }
+   }catch(_e){
+     // Never treat a failed presence ping as a confirmed player disconnect.
+   }finally{presenceHeartbeatBusy=false}
+ }
  async function init(){
    try{const {data,error}=await sb.auth.getSession();if(error)throw error;uid=data.session?.user?.id;
     if(!uid)throw new Error(I.deny);
@@ -807,8 +826,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(!r.data||r.data.status!=='active')throw new Error(I.need);
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
     room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
+    sendPresenceHeartbeat();
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
     setInterval(refreshGame,2500);
+    setInterval(sendPresenceHeartbeat,5000);
     setInterval(()=>{if(!demo&&room&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
  }
