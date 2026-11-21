@@ -82,15 +82,25 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
  main{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
  .scorebar{min-height:45px}
 }
+/* The chat is an overlay: it must never resize the board or scorebar. */
+.scorebar{position:relative;z-index:20}
 .quick-chat-toggle{position:absolute;right:clamp(4px,1vw,12px);top:100%;z-index:32;border:1px solid #dba43e;border-radius:12px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:5px 10px;font-size:13px;cursor:pointer;touch-action:manipulation}
-.scorebar{position:relative}
-.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:calc(100% + 30px);width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:#071b2af5;box-shadow:0 8px 28px #000b}
+.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:calc(100% + 30px);width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:rgba(246,250,255,.82);-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%);box-shadow:0 8px 28px #0008;animation:quickChatDrop .16s ease-out;transform-origin:top right}
+@keyframes quickChatDrop{from{opacity:0;transform:scaleY(.88)}to{opacity:1;transform:scaleY(1)}}
+@media (hover:none) and (pointer:coarse), (max-width:720px){
+ .quick-chat-toggle{right:2px;padding:4px 7px;font-size:12px}
+ .quick-chat-menu{right:2px;top:calc(100% + 26px);width:min(185px,39vw);max-height:min(50dvh,270px);padding:6px;border-radius:0 0 10px 10px}
+ .quick-chat-grid{gap:4px;margin-bottom:6px}
+ .quick-chat-grid button{min-height:28px;padding:5px 3px;font-size:10px}
+ .quick-chat-grid.emoji button{font-size:19px;min-height:30px}
+}
+@media (prefers-reduced-motion:reduce){.quick-chat-menu{animation:none}}
 .quick-chat-menu[hidden],.quick-chat-bubble[hidden]{display:none!important}
-.quick-chat-heading{font-size:11px;color:#d6b57e;margin:2px 0 6px;font-weight:800}
+.quick-chat-heading{font-size:11px;color:#30415a;margin:2px 0 6px;font-weight:800}
 .quick-chat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
-.quick-chat-grid button{border:1px solid #68809b;background:#17344b;color:#fff0ce;border-radius:9px;padding:7px 5px;min-height:32px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.quick-chat-grid button{border:1px solid #91a4b9;background:rgba(255,255,255,.7);color:#142638;border-radius:9px;padding:7px 5px;min-height:32px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .quick-chat-grid.emoji button{font-size:21px;min-height:36px}
-.quick-chat-grid button:active{transform:scale(.94);background:#376481}
+.quick-chat-grid button:active{transform:scale(.94);background:rgba(133,172,211,.75)}
 .quick-chat-grid button:disabled{opacity:.55}
 .quick-chat-bubble{position:absolute;z-index:14;top:100%;max-width:44%;padding:5px 9px;border-radius:12px;background:#fff2cf;color:#142435;font-size:12px;font-weight:800;overflow-wrap:anywhere;box-shadow:0 4px 14px #0008;pointer-events:none}
 .quick-chat-bubble.white{left:8px}.quick-chat-bubble.black{right:8px}
