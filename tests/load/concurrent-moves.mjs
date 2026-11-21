@@ -25,7 +25,9 @@ if (!url || !approved || url !== approved) abort('Explicit exact-match staging U
 const parsed = new URL(url);
 if (parsed.protocol !== 'https:' || !/^[a-z0-9-]+\.supabase\.co$/.test(parsed.hostname))
   abort('Only a direct HTTPS Supabase staging host is accepted');
-if (parsed.hostname.startsWith(productionProject + '.')) abort('Production Supabase is forbidden');
+if (parsed.hostname === productionProject + '.supabase.co') abort('Production Supabase is forbidden');
+if (parsed.username || parsed.password || parsed.port || parsed.pathname !== '/' || parsed.search || parsed.hash)
+  abort('Staging URL must be a bare HTTPS Supabase origin');
 for (const key of ['SUPABASE_ANON_KEY', 'TEST_ACCESS_TOKEN', 'TEST_ROOM_ID', 'TEST_FROM', 'TEST_TO', 'TEST_DIE'])
   if (!env[key]) abort('Missing required environment variable: ' + key);
 if (!/^[0-9a-f-]{36}$/i.test(env.TEST_ROOM_ID)) abort('Invalid room UUID');
@@ -57,12 +59,15 @@ async function rpc(payload) {
 }
 const base = { p_room_id: env.TEST_ROOM_ID };
 const initial = await rpc({ ...base, p_action: 'open' });
-if (!initial.ok) abort('Cannot read initial state (check staging auth and room)');
+if (!initial.ok || initial.body?.error || initial.body?.success === false)
+  abort('Cannot read initial state (check staging auth and room)');
 assert.equal(initial.body.state?.phase, 'move', 'Room must already be in move phase');
 const version = Number(initial.body.version);
 assert.ok(Number.isSafeInteger(version), 'Missing server version');
 const state = initial.body.state;
-const remaining = state.remaining || [];
+const remaining = state.remaining;
+assert.ok(Array.isArray(remaining) && remaining.every(n => Number.isInteger(n) && n >= 1 && n <= 6),
+  'Malformed remaining dice');
 assert.ok(remaining.includes(die), 'Selected die must be available');
 const actor = env.TEST_PLAYER_SIDE;
 if (!['w', 'b'].includes(actor)) abort('TEST_PLAYER_SIDE must explicitly be w or b');
@@ -80,6 +85,7 @@ if (beforePoints[from - 1] * sign <= 0)
   abort('Source does not contain a checker belonging to TEST_PLAYER_SIDE');
 if (beforePoints[to - 1] * sign < 0)
   abort('Choose an empty or friendly destination (no hits in this test)');
+if (beforePoints.some(n => Math.abs(n) > 15)) abort('Malformed checker counts');
 if (Math.abs(to - from) !== die)
   abort('Source/destination distance must equal TEST_DIE');
 if ((actor === 'w' && to > from) || (actor === 'b' && to < from))
@@ -88,8 +94,18 @@ const beforeBar = Number(state[actor === 'w' ? 'barW' : 'barB'] || 0);
 const beforeOff = Number(state[actor === 'w' ? 'offW' : 'offB'] || 0);
 if (beforeBar !== 0)
   abort('A player with checkers on the bar must enter those first');
-if (Number(state.barW || 0) < 0 || Number(state.barB || 0) < 0)
-  abort('Malformed bar counts');
+for (const field of ['barW', 'barB', 'offW', 'offB']) {
+  const value = Number(state[field] ?? 0);
+  if (!Number.isInteger(value) || value < 0 || value > 15)
+    abort('Malformed checker count: ' + field);
+}
+for (const side of ['w', 'b']) {
+  const signForSide = side === 'w' ? 1 : -1;
+  const onBoard = beforePoints.reduce((sum, n) => sum + Math.max(0, n * signForSide), 0);
+  if (onBoard + Number(state[side === 'w' ? 'barW' : 'barB'] || 0) +
+      Number(state[side === 'w' ? 'offW' : 'offB'] || 0) !== 15)
+    abort('Checker conservation failed for side ' + side);
+}
 const legalTarget = actor === 'w' ? from - die : from + die;
 if (to !== legalTarget) abort('Target must match the exact die and move direction');
 // The test must not be run while clocks or pending state transitions are near expiry.
@@ -103,15 +119,20 @@ console.log(JSON.stringify({ phase: 'start', requests: count, version, room: env
 // Start all requests in the same event-loop turn, without awaiting between them.
 const results = await Promise.allSettled(Array.from({ length: count }, () => rpc(payload)));
 const transportFailures = results.filter(r => r.status === 'rejected');
-const successes = results.filter(r => r.status === 'fulfilled' && r.value.ok);
-const rejected = results.filter(r => r.status === 'fulfilled' && !r.value.ok);
+const accepted = r => r.status === 'fulfilled' && r.value.ok &&
+  r.value.body?.success !== false && !r.value.body?.error &&
+  Number.isSafeInteger(Number(r.value.body?.version));
+const successes = results.filter(accepted);
+const rejected = results.filter(r => r.status === 'fulfilled' && !accepted(r));
 const after = await rpc({ ...base, p_action: 'open' });
-if (!after.ok) abort('Cannot read final authoritative state');
+if (!after.ok || after.body?.error || after.body?.success === false)
+  abort('Cannot read final authoritative state');
 const finalVersion = Number(after.body.version);
 const finalState = after.body.state;
 assert.ok(Array.isArray(finalState?.points) && finalState.points.length === 24,
   'Malformed final board');
 const afterPoints = finalState.points.map(Number);
+assert.ok(afterPoints.every(Number.isInteger), 'Malformed final checker positions');
 const afterBar = Number(finalState[actor === 'w' ? 'barW' : 'barB'] || 0);
 const afterOff = Number(finalState[actor === 'w' ? 'offW' : 'offB'] || 0);
 const sourceIndex = from - 1, destinationIndex = to - 1;
@@ -138,6 +159,9 @@ assert.equal(transportFailures.length, 0, 'Transport failures make the result in
 assert.equal(successes.length, 1, 'Exactly one concurrent move must succeed');
 assert.equal(rejected.length, count - 1, 'All duplicate-version moves must be rejected');
 assert.equal(finalVersion, version + 1, 'Exactly one state transition expected');
+assert.equal(finalState.phase, state.phase, 'Single checker move must preserve move phase');
+assert.deepEqual(finalState.remaining, remaining.filter((_, i) => i !== remaining.indexOf(die)),
+  'Exactly the selected die must be consumed');
 assert.deepEqual(successVersions, [version + 1], 'Successful move must return next version');
 assert.deepEqual(afterPoints, expected, 'Board must reflect exactly one checker move');
 assert.equal(afterBar, expectedBar, 'Moving player's bar must change exactly once');
