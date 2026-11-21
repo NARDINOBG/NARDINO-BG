@@ -806,7 +806,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       ['w','b'].forEach((side)=>{const sp=document.createElement('span');sp.className='tag';sp.textContent=(side==='w'?I.white:I.black)+': '+(game[side==='w'?'openingWhite':'openingBlack']??'—');row.append(sp)})
    }
    $('rollButton').hidden=true;
-   if(game.phase==='opening')$('rollButton').hidden=true;
+   if(game.phase==='opening')$('rollButton').hidden=game[role==='w'?'openingWhite':'openingBlack']!=null;
    if(game.phase==='roll')$('rollButton').hidden=game.turn!==role;
    if(game.phase==='move'||game.phase==='ready_end'||game.phase==='finished')$('rollButton').hidden=true;
    $('rollButton').textContent=game.phase==='opening'?I.openingRoll:I.roll;$('rollButton').disabled=busy;
@@ -1032,7 +1032,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
  }
  $('retryMatch').addEventListener('click',()=>{location.reload()});
- $('rollButton').addEventListener('click',()=>game?.phase==='roll'?action('roll'):refreshGame());
+ $('rollButton').addEventListener('click',()=>game?.phase==='opening'?action('opening_roll'):game?.phase==='roll'?action('roll'):refreshGame());
  $('resetSelection').addEventListener('click',()=>{source=null;render()});
  $('setOpening').addEventListener('click',()=>action('opening_rule',{die:Number($('openRule').value)}));
  $('board').innerHTML=boardSVG('setup',{traditional:false,ui:{active:false,rolled:false,seconds:12}});
