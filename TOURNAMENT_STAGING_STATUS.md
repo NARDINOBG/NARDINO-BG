@@ -5,6 +5,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 ## Files
 - `tournament-admin.html`: Persian browser interface for signed-in participants and authorized admins.
 - `migrations/20261121_tournament_management_staging.sql`: new isolated tournament tables, RLS, admin-checked RPCs.
+- `migrations/20261121_tournament_online_results_staging.sql`: optional online room binding and verified game-result import; apply after foundation.
 
 ## Included
 - Admin creates in-person/online tournaments and chooses manual/automatic control mode.
@@ -15,10 +16,12 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Admin records decisive match scores, advances winners, marks final complete.
 - Admin schedules time and venue per match; audit trail for admin actions.
 - Admin-only audited correction of recorded scores, blocked once the immediate downstream match is completed.
+- Admin links a matching two-player online lobby room, then imports a server-recorded result created after linking, with score/winner validation and deduplication.
+- Byes are re-evaluated after each result so later-round automatic advancement does not get stuck.
 - No client-side database write grants. All writes use authenticated RPCs; privileged operations check `public.admin_users`.
 
 ## Known gaps before claiming complete
-1. **Online automatic results are not integrated.** Both control modes currently require the admin to record results. Do not advertise automatic match result reporting.
+1. **Online results can now be imported from authoritative match records**, but an admin must link the correct room ID before the game ends and click 'دریافت نتیجه آنلاین'. This is not unattended automatic syncing; match creation and linking are not yet integrated into the game lobby.
 2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw and bracket rollback remain unsupported. Admins can now correct completed scores if the immediate next match has not been completed; correction of already-played downstream matches is blocked.
 3. Existing NARDINO login and navigation need integration testing; the page expects the existing Supabase browser session.
 4. The QR code requires the third-party QRCode CDN to load; a self-hosted copy is preferable before release.
@@ -38,6 +41,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Concurrency: two simultaneous registrations during draw, two simultaneous result submissions.
 - QR scanning and registration on iPhone Safari and Android Chrome.
 - Check SQL migration syntax, policies, grants, and confirm existing game tables remain unchanged.
+- Online: link valid room before finish, reject wrong players, reject historical results, verify score/winner consistency, import exactly once; verify assumptions that host=white and guest=black against deployed match code.
 - Validate no production deployment or production SQL migrations occurred.
 
 ## Deployment plan
