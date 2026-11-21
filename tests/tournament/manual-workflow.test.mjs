@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createDraft,register,draw,closeRegistration,reopenRegistration,setManagementMode,recordManualResult} from '../../src/tournament/draft-engine.mjs';
+test('organizer can close/reopen registration and switch to hybrid',()=>{
+ let s=createDraft({name:'In-person',format:'single',capacity:2,matchPoints:5,rules:'international',automation:false,managementMode:'manual'});
+ s=register(s,'p1');
+ s=closeRegistration(s);
+ assert.throws(()=>register(s,'p2'),/closed/);
+ s=reopenRegistration(s);
+ s=register(s,'p2');
+ s=closeRegistration(s);
+ s=draw(s,()=>0);
+ assert.equal(s.rounds.length,1);
+ assert.throws(()=>recordManualResult(s,'r1-m1','p1',4,2),/Invalid match score/);
+ s=setManagementMode(s,'hybrid');
+ s=recordManualResult(s,'r1-m1','p1',5,2);
+ assert.equal(s.champion,'p1');
+ assert.equal(s.rounds[0][0].resultSource,'organizer_manual');
+ assert.equal(s.events.at(-1).type,'manual_result');
+});
