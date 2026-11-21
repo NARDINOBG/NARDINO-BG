@@ -719,18 +719,40 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('offerClose').addEventListener('click',closeOfferDialog);
  $('offerOverlay').addEventListener('click',e=>{if(e.target===$('offerOverlay')&&modalMode==='manual')closeOfferDialog()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalMode==='manual')closeOfferDialog()});
+ // Forced single legal move: signal the only point, then submit it to the authoritative server.
+ let forcedMoveTimer=null,forcedMoveKey='';
+ const forcedMoveStyle=document.createElement('style');
+ forcedMoveStyle.textContent=`@keyframes nardino-forced-point{0%,100%{opacity:.22;stroke-width:3}50%{opacity:1;stroke-width:8}} #board .forced-move-point{animation:nardino-forced-point .42s ease-in-out 3;pointer-events:none} @media(prefers-reduced-motion:reduce){#board .forced-move-point{animation:none;opacity:1}}`;
+ document.head.append(forcedMoveStyle);
+ function scheduleForcedMove(){
+   if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
+   if(!game||!room||game.phase!=='move'||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   const choices=moves();
+   if(choices.length!==1)return;
+   const [from,to,die]=choices[0],key=String(version)+'|'+game.turn+'|'+(game.remaining||[]).join(',')+'|'+from+'|'+to+'|'+die;
+   if(key===forcedMoveKey)return;
+   forcedMoveKey=key;
+   forcedMoveTimer=setTimeout(()=>{
+     forcedMoveTimer=null;
+     if(busy||connectionLost||document.hidden||!game||game.phase!=='move'||game.turn!==role||String(version)!==key.split('|')[0])return;
+     const now=moves();
+     if(now.length!==1||now[0][0]!==from||now[0][1]!==to||now[0][2]!==die)return;
+     action('move',{from,to,die});
+   },1100);
+ }
  function renderBoard(){
   if(!game)return;
   scenarios.live=gameScenario(game);
   let svg=boardSVG('live',{traditional:room.board_style==='traditional',ui:uiState()});
-  const all=[],mine=game.turn===role;
+  const all=game.phase==='move'&&game.turn===role?moves():[],mine=game.turn===role;
   let layers='';
   if(mine&&game.phase==='move'){
-   const origins=source===null?new Set():new Set([source]);
+   const forced=all.length===1&&source===null;
+   const origins=source===null?(forced?new Set([all[0][0]]):new Set()):new Set([source]);
    const targets=source!==null?new Set(all.filter(a=>a[0]===source).map(a=>a[1])):new Set();
    const g=geom(),top=g.top,bottom=g.bottom;
-   for(const p of origins){if(p===0)layers+=`<rect x="${g.barL+4}" y="${top}" width="${g.barR-g.barL-8}" height="${bottom-top}" rx="8" fill="#3edab7" fill-opacity=".12" stroke="#3edab7" stroke-width="3"/>`;
-    else layers+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${g.r+6}" fill="#36d1b0" fill-opacity=".14" stroke="#36d1b0" stroke-width="3"/>`}
+   for(const p of origins){if(p===0)layers+=`<rect x="${g.barL+4}" y="${top}" width="${g.barR-g.barL-8}" height="${bottom-top}" rx="8" fill="#3edab7" fill-opacity=".12" stroke="#3edab7" stroke-width="3" class="${forced?'forced-move-point':''}"/>`;
+    else layers+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${g.r+6}" fill="#36d1b0" fill-opacity=".14" stroke="#36d1b0" stroke-width="3" class="${forced?'forced-move-point':''}"/>`}
    for(const p of targets){if(p===25)layers+=`<rect x="${1200-18-g.trayW+4}" y="${top}" width="${g.trayW-8}" height="${bottom-top}" rx="8" fill="#39cdaa" fill-opacity=".16" stroke="#39cdaa" stroke-width="3"/>`;
     else layers+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${g.r+6}" fill="#fff3ac" fill-opacity=".15" stroke="#fff3ac" stroke-width="3"/>`}
    for(let p=1;p<=24;p++)layers+=`<rect data-point="${p}" role="button" tabindex="0" aria-label="Point ${p}" x="${X(p)-g.step/2}" y="${displayPoint(p)>=13?g.top:g.H*.53}" width="${g.step}" height="${g.H*.47-g.top}" fill="transparent"/>`;
@@ -821,7 +843,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    $('setOpening').textContent=I.setRule;$('openRule').options[0].text=I.high;$('openRule').options[1].text=I.low;
    $('resetSelection').hidden=source===null;$('resetSelection').textContent=I.clear;
    set('moveHint',game.phase==='move'&&game.turn===role?I.board:game.last||I.noDice);
-   set('serverState',I.server);renderBoard();renderOffer();showOpeningAnnouncement();requestAnimationFrame(syncHeaderWidth);showFinalMatchResult();
+   set('serverState',I.server);renderBoard();renderOffer();scheduleForcedMove();showOpeningAnnouncement();requestAnimationFrame(syncHeaderWidth);showFinalMatchResult();
  }
  async function action(kind,more={}){
    if(busy||!room)return;
