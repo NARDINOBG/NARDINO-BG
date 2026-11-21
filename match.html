@@ -809,6 +809,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // is deployed. Absence of the RPC must never interrupt an existing match.
  let presenceHeartbeatSupported=true;
  let presenceHeartbeatBusy=false;
+ let heartbeatFailureCount=0;
  async function sendPresenceHeartbeat(){
    if(demo||!room||!uid||document.hidden||navigator.onLine===false||
       !presenceHeartbeatSupported||presenceHeartbeatBusy||connectionLost)return;
@@ -817,10 +818,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const {error}=await sb.rpc('nardino_match_heartbeat',{p_room_id:roomId});
      if(error){
        if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
+       heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
        // Heartbeat failures are advisory; the authoritative match RPC remains
        // the only source of truth for connection restoration and game clocks.
-     }
+     }else heartbeatFailureCount=0;
    }catch(_e){
+     heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
      // Never treat a failed presence ping as a confirmed player disconnect.
    }finally{presenceHeartbeatBusy=false}
  }
@@ -852,7 +855,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       },delay);
     };
     scheduleMatchPoll();
-    setInterval(sendPresenceHeartbeat,5000);
+    // Jitter each heartbeat independently to avoid synchronized bursts
+    // across hundreds of clients. Failed pings slow down temporarily, while
+    // the authoritative match poll controls reconnection state.
+    const scheduleHeartbeat=()=>{
+      if(!presenceHeartbeatSupported)return;
+      const delay=heartbeatFailureCount
+        ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
+        :4500+Math.floor(Math.random()*1000);
+      setTimeout(async()=>{
+        await sendPresenceHeartbeat();
+        scheduleHeartbeat();
+      },delay);
+    };
+    scheduleHeartbeat();
     setInterval(()=>{if(!demo&&room&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
  }
