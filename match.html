@@ -370,6 +370,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
  let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
  let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
+ let autoForcedVersion=null;
  let serverOffsetMs=0;
  // v79: once the server has awarded the match, show each player their own result.
  let resultPresentationKey=null,resultRedirectTimer=null,matchAudio=null;
@@ -688,6 +689,19 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    $('resetSelection').hidden=source===null;$('resetSelection').textContent=I.clear;
    set('moveHint',game.phase==='move'&&game.turn===role?I.board:game.last||I.noDice);
    set('serverState',I.server);renderBoard();renderOffer();showOpeningAnnouncement();requestAnimationFrame(syncHeaderWidth);showFinalMatchResult();
+   // Auto-play only when exactly one legal move exists, including a forced
+   // checker re-entry. One attempt per server version prevents retry loops.
+   if(!demo&&room.board_style==='traditional'&&!busy&&game.phase==='move'&&game.turn===role){
+     const legal=moves();
+     if(legal.length===1&&autoForcedVersion!==version){
+       const atVersion=version,[from,to,die]=legal[0];
+       autoForcedVersion=atVersion;
+       setTimeout(()=>{
+         if(!busy&&version===atVersion&&game?.phase==='move'&&game.turn===role)
+           action('move',{from,to,die});
+       },180);
+     }
+   }
  }
  async function action(kind,more={}){
    if(busy||!room)return;
