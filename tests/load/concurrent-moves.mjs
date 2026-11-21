@@ -69,6 +69,8 @@ const remaining = state.remaining;
 assert.ok(Array.isArray(remaining) && remaining.every(n => Number.isInteger(n) && n >= 1 && n <= 6),
   'Malformed remaining dice');
 assert.ok(remaining.includes(die), 'Selected die must be available');
+if (remaining.length < 2)
+  abort('Use a non-final die so that one move cannot legitimately finish the turn');
 const actor = env.TEST_PLAYER_SIDE;
 if (!['w', 'b'].includes(actor)) abort('TEST_PLAYER_SIDE must explicitly be w or b');
 if (state.turn !== actor) abort('Authenticated test player is not on turn');
@@ -124,6 +126,9 @@ const accepted = r => r.status === 'fulfilled' && r.value.ok &&
   Number.isSafeInteger(Number(r.value.body?.version));
 const successes = results.filter(accepted);
 const rejected = results.filter(r => r.status === 'fulfilled' && !accepted(r));
+const ambiguous = rejected.filter(r => r.value.ok &&
+  r.value.body?.success !== false && !r.value.body?.error);
+if (ambiguous.length) abort('Ambiguous HTTP-success responses: inspect RPC response schema before interpreting results');
 const after = await rpc({ ...base, p_action: 'open' });
 if (!after.ok || after.body?.error || after.body?.success === false)
   abort('Cannot read final authoritative state');
