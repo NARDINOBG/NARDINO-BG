@@ -38,6 +38,10 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .bank{font-size:clamp(9px,.82vw,12px)!important;color:#dcb76d!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bank.is-spending{color:#ffb64d!important;text-shadow:0 0 6px #ff9a00}
 .opening-announcement{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;padding:12px 23px;border:2px solid #f3c65a;border-radius:14px;background:#071b2ee8;color:#ffe39a;font-weight:900;font-size:clamp(15px,2.1vw,27px);text-shadow:0 2px 6px #000;box-shadow:0 0 28px #0009;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.opening-announcement.dice-ceremony{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:min(260px,76vw);white-space:normal}
+.opening-announcement.dice-ceremony::before{content:'🎲 🎲';display:block;font-size:clamp(23px,4.8vw,44px);line-height:1.2;letter-spacing:.12em;animation:openingDiceCeremony 2.8s cubic-bezier(.22,.7,.3,1) both}
+@keyframes openingDiceCeremony{0%{transform:translateY(-12px) rotate(-24deg) scale(.65);opacity:.3}20%{transform:translateY(10px) rotate(28deg) scale(1.2);opacity:1}43%{transform:translateY(-7px) rotate(-22deg) scale(.9)}67%{transform:translateY(5px) rotate(15deg) scale(1.08)}85%,100%{transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.opening-announcement.dice-ceremony::before{animation:none}}
 .offer-overlay{position:fixed;inset:0;z-index:90;background:#020a13bd;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(4px)}
 .offer-dialog{width:min(95vw,420px);max-height:95dvh;overflow:auto;border:2px solid #bd9143;border-radius:17px;background:linear-gradient(145deg,#152e44,#071525);box-shadow:0 15px 65px #000c;padding:clamp(12px,3vw,22px);text-align:center;direction:rtl}
 .offer-dialog h2{font-size:clamp(16px,2vw,21px);margin:0 0 8px;color:#ffe0a1}.offer-dialog p{font-size:clamp(12px,1.4vw,15px);line-height:1.6;margin:0 0 12px;color:#f2e1bd}
@@ -760,9 +764,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function showOpeningAnnouncement(){
    const el=$('openingAnnouncement');
    const side=game?.openingAnnouncementSide;
-   if(!side||!game?.openingAnnouncementAt){el.classList.add('hidden');return}
+   if(!side||!game?.openingAnnouncementAt){el.classList.add('hidden');el.classList.remove('dice-ceremony');return}
    const key=String(game.gameNumber||1)+'/'+game.openingAnnouncementAt;
-   if(openingNoticeKey!==key){openingNoticeKey=key;openingNoticeUntil=Date.now()+3300}
+   if(openingNoticeKey!==key){
+     openingNoticeKey=key;openingNoticeUntil=Date.now()+3300;
+     // Restart the decorative dice ceremony for each new authoritative
+     // opening. The server has already determined who starts.
+     el.classList.remove('dice-ceremony');
+     void el.offsetWidth;
+     el.classList.add('dice-ceremony');
+   }
    if(Date.now()>openingNoticeUntil){el.classList.add('hidden');return}
    el.textContent=side===role?(fa?'شما بازی را شروع می‌کنید':'You start the game'):(fa?'حریف بازی را شروع می‌کند':'Your opponent starts the game');
    el.classList.remove('hidden');
