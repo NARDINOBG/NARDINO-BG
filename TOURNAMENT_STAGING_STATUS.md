@@ -126,3 +126,13 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Staging auth.users count was 0. Staging lobby has no client grants/RLS policies for the required lobby operations. Public Netlify URL and deploy-preview URL were not fetchable from the available web checker; no public reachability or browser two-device success is claimed.
 - The uploaded `nardino-live-17-test.html` is a standalone localStorage checklist linking to `https://nardino-test.netlify.app`; it is not a game client and does not provide backend test credentials.
 - Release gate remains BLOCKED. Reconstruct and secure lobby schema/RPCs, verify anonymous Auth settings, run real two-client authenticated flows, then share verified test link.
+
+## Staging lobby implementation progress (2026-11-21)
+
+Applied ONLY to staging Supabase `tpoujqtkcdimbpzncpsp`:
+- Migration `enable_secure_isolated_staging_lobby_basics`: added lobby frontend-required columns, default room UUID, constrained status/style, RLS SELECT/INSERT/DELETE policies for authenticated users, and scoped grants. No unrestricted UPDATE grant.
+- Migration `add_guarded_staging_lobby_join_request_respond`: implemented SECURITY DEFINER RPCs `nardino_lobby_request_join`, `nardino_lobby_respond`, `nardino_lobby_cancel_request` with `auth.uid()` guards and participant/host checks. Revoked anonymous/PUBLIC execution.
+- Migration `add_isolated_staging_rematch_rpc`: implemented `nardino_lobby_rematch_v79` with participant checks and paired rematch readiness. Revoked anonymous/PUBLIC execution.
+- Read-only DB query verified three lobby policies, three request/response RPCs, zero auth users. Migrations reported success. **These are implementation checks, NOT end-to-end browser tests.**
+- HTTP curl to `nardino-test.netlify.app/play.html`, deploy preview, and Supabase Auth settings all returned `000` from this execution environment (no verified public reachability; network limitation possible).
+- Remaining: test anonymous Auth settings and creation, RLS from actual JWT identities, lobby lifecycle with two users, match initialization and moves, Realtime, UI and all 17 checklist items; inspect/remediate security warnings. Do not label release ready until completed.
