@@ -91,9 +91,11 @@ begin
     'lastSeenAt', mp.last_seen_at,
     'suspectedStale', case when mp.player_id is null then null
        else mp.last_seen_at < v_now - interval '12 seconds' end,
+    -- Do not imply an allowance has been enforced: no authoritative
+    -- disconnect accounting is active in this foundation migration.
     'accountedDisconnectSeconds', coalesce(mp.disconnected_seconds,0),
-    'remainingAllowanceSeconds',
-       greatest(0,180-coalesce(mp.disconnected_seconds,0))
+    'remainingAllowanceSeconds', null,
+    'allowanceAccountingActive',false
   )) into v_players
   from (values ('w',v_room.host_id),('b',v_room.guest_id)) p(side,player_id)
   left join public.nardino_match_presence mp
@@ -104,6 +106,7 @@ begin
     'players',v_players,
     'clockPaused',false,
     'forfeitEligible',false,
+    'disconnectPolicyActive',false,
     'presenceIsAdvisory',true
   );
 end;
