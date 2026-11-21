@@ -27,7 +27,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw and bracket rollback remain unsupported. Pre-draw removal/withdrawal is now supported. Admins can now correct completed scores if the immediate next match has not been completed; correction of already-played downstream matches is blocked.
 3. Existing NARDINO login and navigation need integration testing; the page expects the existing Supabase browser session.
 4. The QR code requires the third-party QRCode CDN to load; a self-hosted copy is preferable before release.
-5. Signed-in users can read all tournament participant display names and (currently) participant user IDs via the UI query; minimize exposed identifiers and review privacy requirements before release.
+5. Signed-in users can read participant display names, but the migration now grants access only to non-sensitive entry columns (not user_id); a separate RPC reveals only the caller's own entry ID. Review privacy requirements before release.
 6. No email notifications, real-time subscriptions, bulk check-in, waitlist, or offline registration.
 7. No isolated Supabase staging project; do not apply the migration to production until one exists.
 8. No end-to-end browser/device testing or database integration testing has been run.
@@ -62,3 +62,9 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Verify bad or conflicting tournament state cannot prevent ordinary online game result saving (trigger catches errors and emits a database warning).
 - Test concurrent inserts and manual result corrections; confirm security-definer trigger cannot be abused by forged result rows under existing RLS policies.
 - Connect lobby match creation to bracket linking; do not claim fully hands-free tournament creation yet.
+
+## Additional staging hardening
+
+- Result trigger now aborts and rolls back tournament-only updates when a downstream bracket slot is occupied; the outer exception handler preserves the core game-result INSERT.
+- Frontend no longer requests other participants' user IDs. Column-level grants restrict reads of the entries table; `nardino_tournament_my_entry` returns the caller's registration ID only.
+- **Still untested**: SQL syntax, trigger behavior, RPC permissions and real game integration. Production must remain untouched until isolated tests pass.
