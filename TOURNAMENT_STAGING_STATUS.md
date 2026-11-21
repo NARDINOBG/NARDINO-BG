@@ -99,3 +99,9 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Verified all nine current public tables have RLS enabled and no direct `anon`/`authenticated` grants remain on the three scaffold tables.
 - These three tables are deliberately NOT ready for client lobby/match traffic. The staging database is still missing the complete production-compatible game schema; no two-device game, load, or real concurrency test has been executed.
 - Next: provision an independently tested, sanitized game schema and minimal safe RLS/RPC grants; verify auth, room creation/join, game state, and reconnect against staging before inviting testers. Never target production Supabase `zoivicpwtdfzigchubjq`.
+
+## Additional RPC security gate (2026-11-21)
+
+- Revoked PUBLIC/anon EXECUTE on seven SECURITY DEFINER game-action and quick-chat RPC overloads in isolated staging. Supabase security advisor no longer reports anonymous SECURITY DEFINER execution findings.
+- Remaining advisor findings: 21 authenticated-executable SECURITY DEFINER functions (require function-by-function authorization audit) and six RLS-enabled tables without policies (intentionally deny-by-default for incomplete scaffolds or internal-only tables).
+- This security hardening does **not** make the incomplete staging lobby playable. Do not invite real two-device testers until game schema and auth policies are implemented and tested.
