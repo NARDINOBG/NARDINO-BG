@@ -730,8 +730,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     {label:fa?'لغو پیشنهاد':'Withdraw offer',run:()=>action('cancel_offer')}
    ],'pending');
    else showDialog(kind==='double'?(fa?'پیشنهاد داو':'Doubling offer'):(fa?'پیشنهاد واگذاری':'Resignation offer'),desc,[
-    {label:fa?'قبول':'Accept',style:'accept',run:()=>action('accept_offer')},
-    {label:fa?'رد':'Decline',style:'reject',run:()=>action('decline_offer')}
+    {label:kind==='double'?(fa?'بله · Yes':'Yes'):fa?'قبول':'Accept',style:'accept',run:()=>action('accept_offer')},
+    {label:kind==='double'?(fa?'خیر · No':'No'):fa?'رد':'Decline',style:'reject',run:()=>action('decline_offer')}
    ],'pending');
  }
  $('offerClose').addEventListener('click',closeOfferDialog);
