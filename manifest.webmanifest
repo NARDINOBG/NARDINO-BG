@@ -3,7 +3,7 @@
   "name": "NARDINO — Backgammon Championship",
   "short_name": "NARDINO",
   "description": "NARDINO online backgammon",
-  "start_url": "./index.html?source=installed-app",
+  "start_url": "./play.html?source=installed-app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#08132d",
@@ -11,17 +11,10 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./nardino-gold-transparent.png",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./icons/nardino-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
-  ],
-  "display_override": [
-    "standalone"
-  ],
-  "lang": "en",
-  "categories": [
-    "games",
-    "entertainment"
   ]
 }
