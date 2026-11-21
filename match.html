@@ -818,7 +818,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
-     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}
+     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;if(game.last==='No legal bar entry. Turn passed without rolling.'&&oldTurn!==game.turn)toast(fa?'شما بازی ندارید؛ نوبت به حریف منتقل شد.':'No legal move; turn passed to the opponent.');if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}
    }catch(e){set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
  }
