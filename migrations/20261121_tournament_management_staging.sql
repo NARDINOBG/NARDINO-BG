@@ -111,25 +111,33 @@ begin
    v_a:=case when 2*v_i-1 <= v_n then v_ids[2*v_i-1] else null end;
    v_b:=case when 2*v_i <= v_n then v_ids[2*v_i] else null end;
    insert into public.nardino_tournament_bracket(tournament_id,round_no,match_no,entry_a,entry_b,winner_entry,completed_at)
-   values(p_id,1,v_i,v_a,v_b,case when v_b is null then v_a else null end,case when v_b is null then now() else null end);
+   values(p_id,1,v_i,v_a,v_b,case when v_b is null then v_a else null end,case when v_a is null or v_b is null then now() else null end);
  end loop;
  for v_i in 2..v_rounds loop
    insert into public.nardino_tournament_bracket(tournament_id,round_no,match_no)
    select p_id,v_i,generate_series(1,v_size/(2^v_i)::int);
  end loop;
- -- Carry first-round byes into the second round.
- if v_rounds > 1 then
-   update public.nardino_tournament_bracket nxt set
-     entry_a=prev.winner_entry
+ -- Propagate byes (including entirely empty slots) across every round.
+ for v_i in 2..v_rounds loop
+   update public.nardino_tournament_bracket nxt set entry_a=prev.winner_entry
    from public.nardino_tournament_bracket prev
-   where nxt.tournament_id=p_id and nxt.round_no=2 and prev.tournament_id=p_id
-     and prev.round_no=1 and prev.match_no=nxt.match_no*2-1 and prev.winner_entry is not null;
-   update public.nardino_tournament_bracket nxt set
-     entry_b=prev.winner_entry
+   where nxt.tournament_id=p_id and nxt.round_no=v_i
+     and prev.tournament_id=p_id and prev.round_no=v_i-1
+     and prev.match_no=nxt.match_no*2-1 and prev.winner_entry is not null;
+   update public.nardino_tournament_bracket nxt set entry_b=prev.winner_entry
    from public.nardino_tournament_bracket prev
-   where nxt.tournament_id=p_id and nxt.round_no=2 and prev.tournament_id=p_id
-     and prev.round_no=1 and prev.match_no=nxt.match_no*2 and prev.winner_entry is not null;
- end if;
+   where nxt.tournament_id=p_id and nxt.round_no=v_i
+     and prev.tournament_id=p_id and prev.round_no=v_i-1
+     and prev.match_no=nxt.match_no*2 and prev.winner_entry is not null;
+   update public.nardino_tournament_bracket nxt
+   set winner_entry=coalesce(nxt.entry_a,nxt.entry_b),completed_at=now()
+   where nxt.tournament_id=p_id and nxt.round_no=v_i
+     and (nxt.entry_a is null or nxt.entry_b is null)
+     and (select completed_at is not null from public.nardino_tournament_bracket prev
+          where prev.tournament_id=p_id and prev.round_no=v_i-1 and prev.match_no=nxt.match_no*2-1)
+     and (select completed_at is not null from public.nardino_tournament_bracket prev
+          where prev.tournament_id=p_id and prev.round_no=v_i-1 and prev.match_no=nxt.match_no*2);
+ end loop;
  update public.nardino_tournaments set status='running',drawn_at=now() where id=p_id;
  insert into public.nardino_tournament_audit(tournament_id,actor,action,details)
  values(p_id,auth.uid(),'drawn',jsonb_build_object('entrants',v_n));
