@@ -63,7 +63,17 @@ const state = initial.body.state;
 const remaining = state.remaining || [];
 assert.ok(remaining.includes(die), 'Selected die must be available');
 const actor = env.TEST_PLAYER_SIDE;
-if (actor && state.turn !== actor) abort('Authenticated test player is not on turn');
+if (!['w', 'b'].includes(actor)) abort('TEST_PLAYER_SIDE must explicitly be w or b');
+if (state.turn !== actor) abort('Authenticated test player is not on turn');
+if (!Array.isArray(state.points) || state.points.length !== 24)
+  abort('Expected a 24-point board snapshot');
+if (state.pendingOffer && state.pendingOffer !== null)
+  abort('Resolve pending offer before concurrency test');
+const sign = actor === 'w' ? 1 : -1;
+const beforePoints = state.points.map(Number);
+if (!beforePoints.every(Number.isInteger)) abort('Malformed initial board');
+const beforeBar = Number(state[actor === 'w' ? 'barW' : 'barB'] || 0);
+const beforeOff = Number(state[actor === 'w' ? 'offW' : 'offB'] || 0);
 
 const payload = { ...base, p_action: 'move', p_from: from, p_to: to, p_die: die, p_version: version };
 console.log(JSON.stringify({ phase: 'start', requests: count, version, room: env.TEST_ROOM_ID }));
@@ -75,10 +85,26 @@ const rejected = results.filter(r => r.status === 'fulfilled' && !r.value.ok);
 const after = await rpc({ ...base, p_action: 'open' });
 if (!after.ok) abort('Cannot read final authoritative state');
 const finalVersion = Number(after.body.version);
+const finalState = after.body.state;
+assert.ok(Array.isArray(finalState?.points) && finalState.points.length === 24,
+  'Malformed final board');
+const afterPoints = finalState.points.map(Number);
+const afterBar = Number(finalState[actor === 'w' ? 'barW' : 'barB'] || 0);
+const afterOff = Number(finalState[actor === 'w' ? 'offW' : 'offB'] || 0);
+const sourceIndex = from - 1, destinationIndex = to - 1;
+const expected = [...beforePoints];
+if (from >= 1 && from <= 24) expected[sourceIndex] -= sign;
+if (to >= 1 && to <= 24) {
+  if (expected[destinationIndex] === -sign) expected[destinationIndex] = 0;
+  expected[destinationIndex] += sign;
+}
+const expectedBar = beforeBar - (from === 0 || from === 25 ? 1 : 0);
+const expectedOff = beforeOff + (to === 0 || to === 25 ? 1 : 0);
+const successVersions = successes.map(r => Number(r.value.body?.version));
 const summary = {
   phase: 'result', requests: count, successes: successes.length,
   rejected: rejected.length, transportFailures: transportFailures.length,
-  initialVersion: version, finalVersion,
+  initialVersion: version, finalVersion, successVersions,
   rejectionCodes: rejected.reduce((a, r) => {
     const code = r.value.body?.code || String(r.value.status);
     a[code] = (a[code] || 0) + 1;
@@ -90,6 +116,11 @@ assert.equal(transportFailures.length, 0, 'Transport failures make the result in
 assert.equal(successes.length, 1, 'Exactly one concurrent move must succeed');
 assert.equal(rejected.length, count - 1, 'All duplicate-version moves must be rejected');
 assert.equal(finalVersion, version + 1, 'Exactly one state transition expected');
+assert.deepEqual(successVersions, [version + 1], 'Successful move must return next version');
+assert.deepEqual(afterPoints, expected, 'Board must reflect exactly one checker move');
+assert.equal(afterBar, expectedBar, 'Moving player's bar must change exactly once');
+assert.equal(afterOff, expectedOff, 'Moving player's borne-off count must change exactly once');
+assert.equal(finalState.turn, state.turn, 'One checker move must not switch turns');
 // Note: v77's open can legitimately advance a timed-out match. Run with ample
 // time bank, no pending timeout, and inspect final state manually as well.
 console.log('PASS: single accepted transition from the shared version');
