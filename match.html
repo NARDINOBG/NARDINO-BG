@@ -787,7 +787,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  window.addEventListener('online',()=>{if(!demo&&room){refreshGame();sendPresenceHeartbeat()}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
  async function refreshGame(){
-   if(fetchBusy||!uid||!room||busy)return;
+   // Background tabs must not hammer the authoritative game RPC. Safari
+   // resumes with an immediate refresh on visibilitychange/pageshow.
+   if(document.hidden||fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
    const requestStartedAt=Date.now();
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
@@ -830,7 +832,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
     sendPresenceHeartbeat();
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
-    setInterval(refreshGame,2500);
+    // Stagger client polling to avoid synchronized database spikes when many
+    // players enter matches together. Realtime still refreshes immediately.
+    // Keep a modest fallback cadence for dropped websocket notifications.
+    const scheduleMatchPoll=()=>{
+      const delay=2800+Math.floor(Math.random()*1400);
+      setTimeout(()=>{
+        if(!document.hidden)refreshGame();
+        scheduleMatchPoll();
+      },delay);
+    };
+    scheduleMatchPoll();
     setInterval(sendPresenceHeartbeat,5000);
     setInterval(()=>{if(!demo&&room&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
