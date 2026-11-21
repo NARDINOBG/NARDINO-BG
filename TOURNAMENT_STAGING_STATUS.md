@@ -6,6 +6,7 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - `tournament-admin.html`: Persian browser interface for signed-in participants and authorized admins.
 - `migrations/20261121_tournament_management_staging.sql`: new isolated tournament tables, RLS, admin-checked RPCs.
 - `migrations/20261121_tournament_online_results_staging.sql`: optional online room binding and verified game-result import; apply after foundation.
+- `migrations/20261121_tournament_auto_results_staging.sql`: automatic AFTER INSERT trigger for newly saved game results; apply last on isolated staging only.
 
 ## Included
 - Admin creates in-person/online tournaments and chooses manual/automatic control mode.
@@ -17,12 +18,12 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - Admin records decisive match scores, advances winners, marks final complete.
 - Admin schedules time and venue per match; audit trail for admin actions.
 - Admin-only audited correction of recorded scores, blocked once the immediate downstream match is completed.
-- Admin links a matching two-player online lobby room, then imports a server-recorded result created after linking, with winner validation and deduplication. Online imports use a **symbolic 1–0 bracket score** based on the authoritative winner ID; actual white/black game scores remain in the match result and audit log because host/guest-to-colour mapping is not established.
+- Admin links a matching two-player online lobby room. A staging-only database trigger is designed to import new server-recorded results immediately; a manual import button remains as fallback, with winner validation and deduplication. Online imports use a **symbolic 1–0 bracket score** based on the authoritative winner ID; actual white/black game scores remain in the match result and audit log because host/guest-to-colour mapping is not established.
 - Byes are re-evaluated after each result so later-round automatic advancement does not get stuck.
 - No client-side database write grants. All writes use authenticated RPCs; privileged operations check `public.admin_users`.
 
 ## Known gaps before claiming complete
-1. **Online results can now be imported from authoritative match records**, but an admin must link the correct room ID before the game ends and click 'دریافت نتیجه آنلاین'. This is not unattended automatic syncing; match creation and linking are not yet integrated into the game lobby.
+1. **Online results now have a proposed automatic server-side trigger**, in addition to manual import. An admin must still link the correct room ID before the game ends; automatic room creation/linking is not yet integrated into the lobby. The trigger is untested and MUST NOT be applied to production.
 2. Manual mode now supports a manager-defined entrant order before drawing (adjacent entrants pair in round one). Changing entrants after draw and bracket rollback remain unsupported. Pre-draw removal/withdrawal is now supported. Admins can now correct completed scores if the immediate next match has not been completed; correction of already-played downstream matches is blocked.
 3. Existing NARDINO login and navigation need integration testing; the page expects the existing Supabase browser session.
 4. The QR code requires the third-party QRCode CDN to load; a self-hosted copy is preferable before release.
@@ -52,3 +53,12 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 3. Configure staging frontend to use staging Supabase, not the production project.
 4. Fix remaining features and run device testing.
 5. Review production rollout, backups and migration timing before any merge.
+
+## Automatic online trigger release checks
+
+- Create an isolated Supabase staging project and apply migrations in order: foundation, online results, auto results.
+- Verify result writer uses INSERT on public.nardino_match_results; check its INSERT permissions and trigger ownership.
+- Test real online result inserts: linked match advances once; unrelated rooms and results predating linkage are ignored; duplicate inserts do not advance twice; final marks tournament completed.
+- Verify bad or conflicting tournament state cannot prevent ordinary online game result saving (trigger catches errors and emits a database warning).
+- Test concurrent inserts and manual result corrections; confirm security-definer trigger cannot be abused by forged result rows under existing RLS policies.
+- Connect lobby match creation to bracket linking; do not claim fully hands-free tournament creation yet.
