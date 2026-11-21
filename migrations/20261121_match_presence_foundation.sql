@@ -1,0 +1,54 @@
+-- Staging-only foundation for server-verified match presence.
+-- Do NOT deploy independently as a completed disconnect/forfeit system.
+-- Clock pausing, outage detection and 180-second cumulative allowance require
+-- a separately reviewed authoritative game-action migration.
+create table if not exists public.nardino_match_presence (
+  room_id uuid not null references public.nardino_lobby_rooms(id) on delete cascade,
+  player_id uuid not null references auth.users(id) on delete cascade,
+  last_seen_at timestamptz not null default clock_timestamp(),
+  disconnected_seconds numeric(12,3) not null default 0
+    check (disconnected_seconds >= 0),
+  primary key (room_id, player_id)
+);
+
+alter table public.nardino_match_presence enable row level security;
+revoke all on public.nardino_match_presence from anon, authenticated;
+grant select on public.nardino_match_presence to authenticated;
+
+drop policy if exists nardino_presence_participants_read on public.nardino_match_presence;
+create policy nardino_presence_participants_read
+on public.nardino_match_presence for select to authenticated
+using (exists (
+  select 1 from public.nardino_lobby_rooms r
+  where r.id=room_id and auth.uid() in (r.host_id,r.guest_id)
+));
+
+create or replace function public.nardino_match_heartbeat(p_room_id uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_room record;
+  v_seen timestamptz := clock_timestamp();
+begin
+  if v_uid is null then raise exception 'Authentication required'; end if;
+  select host_id,guest_id,status into v_room
+    from public.nardino_lobby_rooms where id=p_room_id;
+  if not found or v_room.status <> 'active'
+     or v_uid not in (v_room.host_id,v_room.guest_id) then
+    raise exception 'Not a participant in an active room';
+  end if;
+  insert into public.nardino_match_presence(room_id,player_id,last_seen_at)
+    values (p_room_id,v_uid,v_seen)
+  on conflict (room_id,player_id) do update
+    set last_seen_at=greatest(public.nardino_match_presence.last_seen_at,excluded.last_seen_at);
+  return jsonb_build_object('serverTimeMs',
+    floor(extract(epoch from v_seen)*1000)::bigint,'ok',true);
+end;
+$$;
+revoke all on function public.nardino_match_heartbeat(uuid) from public, anon;
+grant execute on function public.nardino_match_heartbeat(uuid) to authenticated;
+
+-- Presence timestamps alone must NEVER cause an automatic forfeit.
+-- Multiple tabs, sleeping Safari, network partitions and server-wide outages
+-- need authoritative handling before any clock/forfeit integration.
