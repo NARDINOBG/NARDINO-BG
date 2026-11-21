@@ -691,15 +691,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    set('serverState',I.server);renderBoard();renderOffer();showOpeningAnnouncement();requestAnimationFrame(syncHeaderWidth);showFinalMatchResult();
    // Auto-play only when exactly one legal move exists, including a forced
    // checker re-entry. One attempt per server version prevents retry loops.
-   if(!demo&&room.board_style==='traditional'&&!busy&&game.phase==='move'&&game.turn===role){
-     const legal=moves();
-     if(legal.length===1&&autoForcedVersion!==version){
-       const atVersion=version,[from,to,die]=legal[0];
+   if(!demo&&room.board_style==='traditional'&&!busy&&game.turn===role&&['move','ready_end'].includes(game.phase)){
+     const legal=game.phase==='move'?moves():[];
+     if(legal.length<=1&&autoForcedVersion!==version){
+       const atVersion=version;
+       const move=legal[0];
+       const kind=move?'move':'end_turn';
        autoForcedVersion=atVersion;
        setTimeout(()=>{
-         if(!busy&&version===atVersion&&game?.phase==='move'&&game.turn===role)
-           action('move',{from,to,die});
-       },180);
+         if(!busy&&version===atVersion&&game&&game.turn===role&&
+            (kind==='move'?game.phase==='move':['move','ready_end'].includes(game.phase))){
+           if(move)action('move',{from:move[0],to:move[1],die:move[2]});
+           else if(game.phase==='ready_end'||moves().length===0)action('end_turn');
+         }
+       },300);
      }
    }
  }
