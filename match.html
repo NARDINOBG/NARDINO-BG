@@ -635,6 +635,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(max===1&&dice.length>1&&die<higherLegal)continue;
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(game,role,die)){
+       // A checker that hit inside its home board may not escape onto a friendly stack.
+       if(room?.board_style==='traditional'&&Number(game?.traditionalHitPoint)===from&&to>=1&&to<=24&&game.points[to-1]*(role==='w'?1:-1)>0)continue;
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
    }
