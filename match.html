@@ -459,7 +459,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    clearTimeout(noMoveFlashTimer);
    el.hidden=false;
    requestAnimationFrame(()=>el.classList.add('visible'));
-   noMoveFlashTimer=setTimeout(()=>{el.classList.remove('visible');setTimeout(()=>{if(!el.classList.contains('visible'))el.hidden=true},150)},1000);
+   noMoveFlashTimer=setTimeout(()=>{el.classList.remove('visible');setTimeout(()=>{if(!el.classList.contains('visible'))el.hidden=true},150)},2000);
  }
  const toast=(s)=>{set('toast',s);clearTimeout(toast.t);toast.t=setTimeout(()=>set('toast',''),4000)};
  const pipCount=(state,side)=>state.points.reduce((sum,n,i)=>sum+(side==='w'?Math.max(0,n)*(i+1):Math.max(0,-n)*(24-i)),0)+(side==='w'?state.barW||0:state.barB||0)*25;
@@ -834,7 +834,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(fetchBusy||!uid||!room||busy)return;
    fetchBusy=true;
    try{const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:'open'});if(error)throw error;
-     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;if(game.last==='No legal bar entry. Turn passed without rolling.'&&oldTurn!==game.turn)showNoMoveFlash();if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}
+     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;const blockedPass=game.last==='No legal bar entry. Turn passed without rolling.'&&oldTurn===role&&oldTurn!==game.turn;if(blockedPass)showNoMoveFlash();if(data.serverTimeMs)serverOffsetMs=Number(data.serverTimeMs)-Date.now();source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;if(blockedPass)setTimeout(()=>render(),2000);else render()}
    }catch(e){set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
  }
