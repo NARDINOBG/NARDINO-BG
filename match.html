@@ -199,7 +199,18 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <meta name="apple-mobile-web-app-title" content="NARDINO">
 <meta name="mobile-web-app-capable" content="yes">
 <script id="nardino-v85-sw">if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')) {window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-</head><style id="nardino-no-move-flash-style">
+</head><style id="nardino-chat-country-style">
+.player-country{font-size:21px;margin-inline-end:5px;vertical-align:middle}
+.match-chat{margin:8px auto 12px;width:min(100%,900px);background:#121d30;border:1px solid #b99a5688;border-radius:12px;padding:9px;color:#f6e6bd}
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.chat-head button,.chat-form button,.country-panel button{background:#b99a56;color:#101624;border:0;border-radius:8px;padding:7px 11px;cursor:pointer}
+.chat-messages{height:105px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.chat-line{overflow-wrap:anywhere}.chat-line.mine{color:#bcebd4}.chat-line strong{margin-inline-end:6px}
+.chat-form{display:flex;gap:6px;margin-top:7px}.chat-form input{flex:1;min-width:0;padding:8px;border-radius:7px;background:#fff;color:#111;border:0}
+.country-panel{padding:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.country-panel[hidden]{display:none}
+.country-panel select{max-width:210px;padding:7px;border-radius:7px}.country-panel small{flex-basis:100%}
+</style>
+<style id="nardino-no-move-flash-style">
 #noMoveFlash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,10,22,.38);opacity:0;transition:opacity .13s ease}
 #noMoveFlash.visible{opacity:1}
 #noMoveFlash[hidden]{display:none}
@@ -213,10 +224,10 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="dice right"><div class="cube"><div class="face"><i class="pip" style="grid-column:2;grid-row:2"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:2;grid-row:2"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:2;grid-row:2"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:1;grid-row:2"></i><i class="pip" style="grid-column:3;grid-row:2"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div></div></div>
 <span aria-hidden="true" class="cup-glint"></span><span aria-hidden="true" class="diamond-glint"></span></div></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
-<div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
+<div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><span class="player-country" id="whiteCountry"></span><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
-<div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
-</header><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
+<div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><span class="player-country" id="blackCountry"></span><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
+</header><div class="match-chat" id="matchChat"><div class="chat-head"><strong>💬 <span id="chatTitle">گپ بازی</span></strong><button type="button" id="countryEdit" title="Change country flag">🏳️</button></div><div class="chat-messages" id="chatMessages" aria-live="polite"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="پیام به حریف…" aria-label="Chat message"/><button type="submit" id="chatSend">ارسال</button></form><div class="country-panel" id="countryPanel" hidden><label for="countrySelect">کشور / Country</label><select id="countrySelect"><option value="">انتخاب کشور / Choose country</option></select><button type="button" id="countrySave">ثبت پرچم</button><small id="countryHint"></small></div></div><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
 <div id="toast" class="toast" aria-live="polite"></div><div id="openingAnnouncement" class="opening-announcement hidden" aria-live="polite"></div>
 <div id="matchResultOverlay" class="result-overlay hidden" role="status" aria-live="assertive" aria-atomic="true" aria-label="Match result">
  <div class="result-scene"><div id="resultGoodGame" class="result-goodgame-title hidden">GOOD GAME</div></div>
@@ -838,6 +849,69 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){set('serverState',I.offline+' '+(e.message||''));$('serverState').classList.add('error')}
    finally{fetchBusy=false}
  }
+ const countryNames=new Intl.DisplayNames([fa?'fa':'en'],{type:'region'});
+ const countryCodes=['AU','IR','AF','US','CA','GB','DE','FR','TR','AE','NZ','IN','PK','IT','ES','NL','SE','NO','DK','CH','AT','BE','JP','KR','CN','RU','IQ','SA','QA','KW','OM','AZ','AM','GE','MY','SG','ID','BR','MX','ZA','EG'];
+ const countryFlag=code=>code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'🌐';
+ let chatLastId=0,chatPollBusy=false,countryPollBusy=false;
+ function setCountryFlags(rows){
+   const byId=new Map((rows||[]).map(x=>[x.user_id,x.country_code]));
+   $('whiteCountry').textContent=countryFlag(byId.get(room.host_id));
+   $('blackCountry').textContent=countryFlag(byId.get(room.guest_id));
+   $('countryEdit').textContent=countryFlag(byId.get(uid));
+ }
+ async function refreshCountries(){
+   if(!room||countryPollBusy)return;countryPollBusy=true;
+   try{
+     const {data,error}=await sb.from('nardino_player_countries').select('user_id,country_code').in('user_id',[room.host_id,room.guest_id]);
+     if(error)throw error;
+     setCountryFlags(data);
+     const mine=(data||[]).find(x=>x.user_id===uid);
+     if(mine)$('countrySelect').value=mine.country_code;
+     else if(!$('countrySelect').value)$('countryPanel').hidden=false;
+   }catch(e){console.warn('Country flags unavailable',e)}
+   finally{countryPollBusy=false}
+ }
+ async function refreshChat(){
+   if(!room||chatPollBusy)return;chatPollBusy=true;
+   try{
+     const {data,error}=await sb.from('nardino_match_chat').select('id,sender_id,message').eq('room_id',roomId).gt('id',chatLastId).order('id',{ascending:true}).limit(60);
+     if(error)throw error;
+     const pane=$('chatMessages');
+     for(const item of data||[]){
+       chatLastId=Math.max(chatLastId,item.id);
+       const line=document.createElement('div');line.className='chat-line'+(item.sender_id===uid?' mine':'');
+       const name=document.createElement('strong');
+       name.textContent=item.sender_id===room.host_id?room.host_name:room.guest_name;
+       const msg=document.createElement('span');msg.textContent=item.message;
+       line.append(name,msg);pane.append(line);
+       while(pane.children.length>80)pane.firstChild.remove();
+     }
+     if(data?.length)pane.scrollTop=pane.scrollHeight;
+   }catch(e){console.warn('Match chat unavailable',e)}
+   finally{chatPollBusy=false}
+ }
+ $('countryEdit').addEventListener('click',()=>{$('countryPanel').hidden=!$('countryPanel').hidden});
+ $('countrySave').addEventListener('click',async()=>{
+   const code=$('countrySelect').value;if(!code)return;
+   const {error}=await sb.from('nardino_player_countries').upsert({user_id:uid,country_code:code},{onConflict:'user_id'});
+   if(error){$('countryHint').textContent=error.message;return}
+   $('countryHint').textContent=fa?'پرچم ثبت شد':'Flag saved';
+   $('countryPanel').hidden=true;refreshCountries();
+ });
+ $('chatForm').addEventListener('submit',async e=>{
+   e.preventDefault();if(!room||!uid)return;
+   const input=$('chatInput'),message=input.value.trim();if(!message)return;
+   $('chatSend').disabled=true;
+   const {error}=await sb.from('nardino_match_chat').insert({room_id:roomId,sender_id:uid,message});
+   $('chatSend').disabled=false;
+   if(error){toast(error.message);return}
+   input.value='';refreshChat();
+ });
+ for(const code of countryCodes){
+   const option=document.createElement('option');option.value=code;
+   option.textContent=countryFlag(code)+' '+countryNames.of(code);
+   $('countrySelect').append(option);
+ }
  async function init(){
    try{const {data,error}=await sb.auth.getSession();if(error)throw error;uid=data.session?.user?.id;
     if(!uid)throw new Error(I.deny);
@@ -845,7 +919,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(r.error)throw r.error;
     if(!r.data||r.data.status!=='active')throw new Error(I.need);
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
-    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');
+    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');await Promise.all([refreshCountries(),refreshChat()]);setInterval(refreshChat,2200);setInterval(refreshCountries,12000);
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
     setInterval(refreshGame,2500);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
