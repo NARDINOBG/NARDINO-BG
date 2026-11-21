@@ -210,6 +210,21 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .country-panel{padding:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.country-panel[hidden]{display:none}
 .country-panel select{max-width:210px;padding:7px;border-radius:7px}.country-panel small{flex-basis:100%}
 </style>
+<style id="nardino-compact-chat-drawer">
+.stage{overflow:visible}
+.scorebar{position:relative;grid-template-columns:minmax(0,.9fr) auto minmax(0,.9fr) 38px}
+.player{gap:clamp(3px,.5vw,8px);padding-inline:clamp(3px,.5vw,8px)}
+.avatar{width:clamp(30px,4.6vh,54px);height:clamp(30px,4.6vh,54px)}
+.identity strong{font-size:clamp(11px,1.3vw,19px)}
+.chat-toggle{height:35px;width:35px;border:1px solid #dbbb78;border-radius:9px;background:#152136cc;color:#fff;cursor:pointer}
+.match-chat{position:absolute;z-index:120;right:0;top:clamp(55px,9vh,94px);width:clamp(205px,25vw,290px);max-width:78vw;height:min(410px,64vh);margin:0;display:flex;flex-direction:column;box-sizing:border-box;background:rgba(12,23,39,.59);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
+.match-chat[hidden]{display:none}
+.chat-messages{height:auto;min-height:0;flex:1;overflow-y:auto}
+.chat-head{gap:6px}.chat-head strong{font-size:13px}.chat-head button{padding:4px 7px}
+.chat-form input{font-size:13px}.chat-form button{padding:6px}
+.country-panel{background:#172439e8;border-radius:8px}
+@media(max-width:650px){.scorebar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 32px;gap:3px}.chat-toggle{width:30px;height:32px}.match-chat{top:55px;right:0;width:min(235px,75vw);height:min(330px,58vh)}.player-country{font-size:15px}.identity small{font-size:9px}}
+</style>
 <style id="nardino-no-move-flash-style">
 #noMoveFlash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,10,22,.38);opacity:0;transition:opacity .13s ease}
 #noMoveFlash.visible{opacity:1}
@@ -227,7 +242,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><span class="player-country" id="whiteCountry"></span><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
 <div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><span class="player-country" id="blackCountry"></span><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
-</header><div class="match-chat" id="matchChat"><div class="chat-head"><strong>💬 <span id="chatTitle">گپ بازی</span></strong><button type="button" id="countryEdit" title="Change country flag">🏳️</button></div><div class="chat-messages" id="chatMessages" aria-live="polite"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="پیام به حریف…" aria-label="Chat message"/><button type="submit" id="chatSend">ارسال</button></form><div class="country-panel" id="countryPanel" hidden><label for="countrySelect">کشور / Country</label><select id="countrySelect"><option value="">انتخاب کشور / Choose country</option></select><button type="button" id="countrySave">ثبت پرچم</button><small id="countryHint"></small></div></div><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
+<button type="button" id="chatToggle" class="chat-toggle" aria-label="Open match chat" aria-expanded="false">💬</button></header><div class="match-chat" id="matchChat" hidden><div class="chat-head"><button type="button" id="chatClose" aria-label="Close chat">×</button><strong>💬 <span id="chatTitle">گپ بازی</span></strong><button type="button" id="countryEdit" title="Change country flag">🏳️</button></div><div class="chat-messages" id="chatMessages" aria-live="polite"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="500" autocomplete="off" placeholder="پیام به حریف…" aria-label="Chat message"/><button type="submit" id="chatSend">ارسال</button></form><div class="country-panel" id="countryPanel" hidden><label for="countrySelect">کشور / Country</label><select id="countrySelect"><option value="">انتخاب کشور / Choose country</option></select><button type="button" id="countrySave">ثبت پرچم</button><small id="countryHint"></small></div></div><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
 <div id="toast" class="toast" aria-live="polite"></div><div id="openingAnnouncement" class="opening-announcement hidden" aria-live="polite"></div>
 <div id="matchResultOverlay" class="result-overlay hidden" role="status" aria-live="assertive" aria-atomic="true" aria-label="Match result">
  <div class="result-scene"><div id="resultGoodGame" class="result-goodgame-title hidden">GOOD GAME</div></div>
@@ -851,7 +866,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  const countryNames=new Intl.DisplayNames([fa?'fa':'en'],{type:'region'});
  const countryCodes=['AU','IR','AF','US','CA','GB','DE','FR','TR','AE','NZ','IN','PK','IT','ES','NL','SE','NO','DK','CH','AT','BE','JP','KR','CN','RU','IQ','SA','QA','KW','OM','AZ','AM','GE','MY','SG','ID','BR','MX','ZA','EG'];
- const countryFlag=code=>code&&/^[A-Z]{2}$/.test(code)?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'🌐';
+ const countryFlag=code=>String.fromCodePoint(...[...(code&&/^[A-Z]{2}$/.test(code)?code:'AU')].map(c=>127397+c.charCodeAt(0)));
  let chatLastId=0,chatPollBusy=false,countryPollBusy=false;
  function setCountryFlags(rows){
    const byId=new Map((rows||[]).map(x=>[x.user_id,x.country_code]));
@@ -867,7 +882,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      setCountryFlags(data);
      const mine=(data||[]).find(x=>x.user_id===uid);
      if(mine)$('countrySelect').value=mine.country_code;
-     else if(!$('countrySelect').value)$('countryPanel').hidden=false;
+     else if(!$('countrySelect').value)$('countrySelect').value='AU';
    }catch(e){console.warn('Country flags unavailable',e)}
    finally{countryPollBusy=false}
  }
@@ -890,6 +905,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){console.warn('Match chat unavailable',e)}
    finally{chatPollBusy=false}
  }
+ $('chatToggle').addEventListener('click',()=>{const panel=$('matchChat');panel.hidden=!panel.hidden;$('chatToggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){refreshChat();$('chatInput').focus()}});
+ $('chatClose').addEventListener('click',()=>{$('matchChat').hidden=true;$('chatToggle').setAttribute('aria-expanded','false')});
  $('countryEdit').addEventListener('click',()=>{$('countryPanel').hidden=!$('countryPanel').hidden});
  $('countrySave').addEventListener('click',async()=>{
    const code=$('countrySelect').value;if(!code)return;
