@@ -82,12 +82,16 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
  main{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
  .scorebar{min-height:45px}
 }
-.quick-chat-toggle{position:absolute;bottom:-29px;right:10px;z-index:11;border:1px solid #dba43e;border-radius:16px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:4px 10px;font-size:12px;cursor:pointer}
+.quick-chat-toggle{position:absolute;right:clamp(4px,1vw,12px);top:100%;z-index:32;border:1px solid #dba43e;border-radius:12px;background:#102a3e;color:#ffe7ac;font-weight:800;padding:5px 10px;font-size:13px;cursor:pointer;touch-action:manipulation}
 .scorebar{position:relative}
-.quick-chat-menu{position:absolute;z-index:30;right:8px;top:100%;max-width:min(340px,92vw);display:flex;flex-wrap:wrap;gap:5px;padding:9px;border:1px solid #dba43e;border-radius:12px;background:#071b2af5;box-shadow:0 8px 28px #000b}
+.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:calc(100% + 30px);width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:#071b2af5;box-shadow:0 8px 28px #000b}
 .quick-chat-menu[hidden],.quick-chat-bubble[hidden]{display:none!important}
-.quick-chat-menu button{border:1px solid #68809b;background:#17344b;color:#fff0ce;border-radius:12px;padding:7px 9px;font-size:12px;cursor:pointer}
-.quick-chat-menu button:active{transform:scale(.95)}
+.quick-chat-heading{font-size:11px;color:#d6b57e;margin:2px 0 6px;font-weight:800}
+.quick-chat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.quick-chat-grid button{border:1px solid #68809b;background:#17344b;color:#fff0ce;border-radius:9px;padding:7px 5px;min-height:32px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.quick-chat-grid.emoji button{font-size:21px;min-height:36px}
+.quick-chat-grid button:active{transform:scale(.94);background:#376481}
+.quick-chat-grid button:disabled{opacity:.55}
 .quick-chat-bubble{position:absolute;z-index:14;top:100%;max-width:44%;padding:5px 9px;border-radius:12px;background:#fff2cf;color:#142435;font-size:12px;font-weight:800;overflow-wrap:anywhere;box-shadow:0 4px 14px #0008;pointer-events:none}
 .quick-chat-bubble.white{left:8px}.quick-chat-bubble.black{right:8px}
 </style><style id="nardino-v84-shared-compact-logo">
@@ -217,7 +221,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
 <div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
-<button id="quickChatToggle" class="quick-chat-toggle" type="button" aria-expanded="false" aria-controls="quickChatMenu">💬 Chat</button>
+<button id="quickChatToggle" class="quick-chat-toggle" type="button" aria-expanded="false" aria-controls="quickChatMenu" aria-label="Open quick chat">💬</button>
 <div id="quickChatMenu" class="quick-chat-menu" hidden></div>
 <div id="quickChatBubbleW" class="quick-chat-bubble white" role="status" hidden></div>
 <div id="quickChatBubbleB" class="quick-chat-bubble black" role="status" hidden></div>
@@ -380,7 +384,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  if(!demo&&!window.supabase){set('subtitle',I.offline);return}
  const sb=demo?null:window.supabase.createClient('https://zoivicpwtdfzigchubjq.supabase.co','sb_publishable_uNFaCXwUdK34-nW4ySuUZA_RWHkMs5T',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'nardino_lobby_auth_v70'}});
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
- const CHAT_PHRASES=['Good luck!','Nice move!','Well played!','Oops!','Thanks!','Good game!','👏','🎲','😊','🔥','👍','😮'];
+ const CHAT_WORDS=['Good luck!','Thanks!','Good job!','Well done!','Well played!','Lucky you!','Nice move!','Nice try!','That was close!','Your turn!','Haha, nice one!','You got me!','Good game!','Oops!'];
+ const CHAT_EMOJIS=['😂','😭','😲','😬','😠','😢','👍','😴','🥱','👏','🎲','😊'];
+ const CHAT_PHRASES=[...CHAT_WORDS,...CHAT_EMOJIS];
  let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null};
  function showQuickChatBubble(side,phrase){
    if(!CHAT_PHRASES.includes(phrase))return;
@@ -424,9 +430,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(_e){}finally{chatSendBusy=false}
  }
  $('quickChatToggle').addEventListener('click',()=>setQuickChatMenu($('quickChatMenu').hidden));
- for(const phrase of CHAT_PHRASES){
-   const button=document.createElement('button');button.type='button';button.textContent=phrase;
-   button.addEventListener('click',()=>sendQuickChat(phrase));$('quickChatMenu').appendChild(button);
+ for(const [title,phrases,isEmoji] of [['Quick messages',CHAT_WORDS,false],['Emojis',CHAT_EMOJIS,true]]){
+   const heading=document.createElement('div');heading.className='quick-chat-heading';heading.textContent=title;
+   const grid=document.createElement('div');grid.className='quick-chat-grid'+(isEmoji?' emoji':'');
+   for(const phrase of phrases){
+     const button=document.createElement('button');button.type='button';button.textContent=phrase;
+     button.addEventListener('click',()=>sendQuickChat(phrase));grid.appendChild(button);
+   }
+   $('quickChatMenu').appendChild(heading);$('quickChatMenu').appendChild(grid);
  }
  // Invalidates any in-flight match read when a newer action commits locally.
  let authoritativeActionRevision=0;
