@@ -548,7 +548,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // The live Supabase RPC also needs this same cap to enforce it for every client.
  const cubeMaxForMatch=()=>{const target=matchTarget();return target<=1?1:Math.min(64,2**Math.floor(Math.log2(target)))};
  const cubeLockReason=()=>{if(room?.board_style!=='modern')return 'traditional';if(matchTarget()<=1)return 'single';if(game?.crawfordThisGame)return 'crawford';if(!game||game.phase==='finished'||game.matchFinished)return 'finished';if(game.pendingOffer)return 'pending';if(game.phase!=='roll'||game.turn!==role)return 'not-turn';if(game.cubeOwner&&game.cubeOwner!==role)return 'not-owner';if(Number(game.cubeValue||1)>=64)return 'max';if(Number(game.cubeValue||1)>=cubeMaxForMatch())return 'match-limit';return null;};
- const uiState=()=>{const active=!!game&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
+ const uiState=()=>{const active=!!game&&!barFullyBlocked(role)&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
  // The final 30 seconds refer only to the MATCH BANK, not the 12-second turn allowance.
  const criticalTimerStyles=document.createElement('style');
  criticalTimerStyles.textContent=`@keyframes nardino-bank-heartbeat{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ff334d)}45%{opacity:.48;filter:drop-shadow(0 0 10px #ff334d)}} #board .bank-critical-pulse{animation:nardino-bank-heartbeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center} @media(prefers-reduced-motion:reduce){#board .bank-critical-pulse{animation:none}}`;
@@ -749,6 +749,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      action('move',{from,to,die});
    },1100);
  }
+ function barFullyBlocked(side){
+   if(!game||!Array.isArray(game.points)||(side==='w'?Number(game.barW||0):Number(game.barB||0))<=0)return false;
+   const start=side==='w'?19:1,end=side==='w'?24:6;
+   for(let p=start;p<=end;p++)if((side==='w'?-1:1)*Number(game.points[p-1])<2)return false;
+   return true;
+ }
  function renderBoard(){
   if(!game)return;
   scenarios.live=gameScenario(game);
@@ -767,6 +773,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    for(let p=1;p<=24;p++)layers+=`<rect data-point="${p}" role="button" tabindex="0" aria-label="Point ${p}" x="${X(p)-g.step/2}" y="${displayPoint(p)>=13?g.top:g.H*.53}" width="${g.step}" height="${g.H*.47-g.top}" fill="transparent"/>`;
    layers+=`<rect data-special="bar" role="button" tabindex="0" aria-label="Bar" x="${g.barL}" y="${g.top}" width="${g.barR-g.barL}" height="${g.bottom-g.top}" fill="transparent"/><rect data-special="off" role="button" tabindex="0" aria-label="Bear off" x="${1200-18-g.trayW}" y="${g.top}" width="${g.trayW}" height="${g.bottom-g.top}" fill="transparent"/>`;
   }
+  if(barFullyBlocked(role)&&game.phase!=='finished'){
+    const g=geom(),message=fa?'شما حرکتی ندارید':'You have no legal moves';
+    layers+=`<g pointer-events="none"><rect x="390" y="${g.H/2-31}" width="420" height="62" rx="15" fill="#081827" fill-opacity=".92" stroke="#f0b748" stroke-width="2"/><text x="600" y="${g.H/2+9}" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="#fff1c7">${message}</text></g>`;
+  }
   svg=svg.replace('</svg>',layers+'</svg>');
   // Keep timer, cube and undo above transparent point hit targets.
   $('board').innerHTML=svg;
@@ -779,7 +789,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   $('board').querySelectorAll('[data-ui]').forEach(el=>{const run=()=>{
     if(el.dataset.ui==='timer'){
       if(!uiState().active||busy)return;
-      if(game.phase==='opening')refreshGame();else if(game.phase==='roll')action('roll');
+      if(game.phase==='opening')action('opening_roll');else if(game.phase==='roll'&&!barFullyBlocked(role))action('roll');
       else if(game.phase==='move'||game.phase==='ready_end'){
        if(game.phase==='move'&&moves().length)toast(fa?'ابتدا حرکت‌های مجاز را انجام بده.':'Play your legal moves first.');
        else action('end_turn');
@@ -845,7 +855,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    $('rollButton').hidden=true;
    if(game.phase==='opening')$('rollButton').hidden=game[role==='w'?'openingWhite':'openingBlack']!=null;
-   if(game.phase==='roll')$('rollButton').hidden=game.turn!==role;
+   if(game.phase==='roll')$('rollButton').hidden=game.turn!==role||barFullyBlocked(role);
    if(game.phase==='move'||game.phase==='ready_end'||game.phase==='finished')$('rollButton').hidden=true;
    $('rollButton').textContent=game.phase==='opening'?I.openingRoll:I.roll;$('rollButton').disabled=busy;
    $('openChoice').hidden=true;
