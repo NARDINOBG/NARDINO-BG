@@ -84,3 +84,10 @@ Status: code committed on `nardino-v88-staging` only. **NOT deployed or tested a
 - First foundation migration attempt failed on malformed function delimiters; fixed and reran successfully.
 - First schema smoke test exposed Supabase's explicit default anonymous EXECUTE grants; fixed with `migrations/20261121_tournament_revoke_anon_staging.sql`. The second schema smoke test **passed** (no exception).
 - **Still outstanding**: authenticated end-to-end user simulations, actual game writer compatibility, bracket race tests, browser/UI tests, staging game lobby parity and deployment. Do not apply to production yet.
+
+## Transactional bracket tests (2026-11-21)
+
+- Executed a four-user SQL smoke scenario on isolated staging: create, register as each user, draw, complete both semifinals, complete final, assert tournament completed. Passed; transaction rolled back.
+- Executed a three-user BYE scenario: one automatic BYE, one first-round match, final, assert tournament completed. Passed; transaction rolled back.
+- Saved the four-user scenario in `tests/tournament_staging_e2e_rollback.sql`.
+- These tests simulate authenticated JWT sub claims within SQL; they do **not** test real browser auth, online game result ingestion, or API exposure.
