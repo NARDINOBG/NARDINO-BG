@@ -460,4 +460,28 @@ setLanguage(window.__nardinoPreviewLang||getLanguage()||((navigator.language||'e
   },true);
   window.addEventListener('message',function(){nameInput.title=message();if(!allowed.test(nameInput.value))check();});
 })();
-</script></body></html>
+</script><style id="nardino-pwa-refresh-style">
+#nardinoPwaRefresh{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99970;display:none;align-items:center;gap:5px;padding:9px 12px;border:1px solid #f3cb78;border-radius:24px;background:rgba(13,27,45,.88);color:#ffe9b1;font-size:13px;font-weight:700;box-shadow:0 3px 15px #0009;backdrop-filter:blur(8px);cursor:pointer}
+@media(display-mode:standalone){#nardinoPwaRefresh{display:flex}}
+</style>
+<button type="button" id="nardinoPwaRefresh" aria-label="Refresh app" title="Refresh app">⟳ <span>رفرش</span></button>
+<script>
+(function(){
+ const btn=document.getElementById('nardinoPwaRefresh');
+ if(window.navigator.standalone===true)btn.style.display='flex';
+ btn.addEventListener('click',async function(){
+   if(btn.disabled)return;
+   btn.disabled=true;btn.querySelector('span').textContent='…';
+   try{
+     if('serviceWorker' in navigator){
+       const reg=await navigator.serviceWorker.getRegistration();
+       if(reg)await Promise.race([reg.update(),new Promise(resolve=>setTimeout(resolve,1800))]);
+     }
+   }catch(e){console.warn('Service worker update unavailable',e)}
+   const url=new URL(location.href);
+   url.searchParams.set('_refresh',String(Date.now()));
+   location.replace(url.href);
+ });
+})();
+</script>
+</body></html>
