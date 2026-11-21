@@ -736,7 +736,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
     render();
    }catch(e){set('serverState',(e.message||I.offline));$('serverState').classList.add('error');toast((fa?'خطای سرور: ':'Server: ')+(e.message||I.offline));if(kind==='open'){ $('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}else setTimeout(refreshGame,350)}
-   finally{busy=false;$('rollButton').disabled=false}
+   finally{busy=false;$('rollButton').disabled=false; if(game&&room?.board_style==='traditional')setTimeout(()=>{if(!busy)render()},0)}
  }
  function pointClicked(p){
    if(busy||!game||game.turn!==role||game.phase!=='move')return;
