@@ -10,6 +10,9 @@ create table if not exists public.nardino_match_presence (
   -- Neither field grants clients authority to pause or forfeit a match.
   disconnected_at timestamptz,
   last_accounted_at timestamptz,
+  -- Record when the server last confirmed a player as connected.
+  -- A heartbeat never erases the accumulated disconnect allowance.
+  reconnected_at timestamptz,
   disconnected_seconds numeric(12,3) not null default 0
     check (disconnected_seconds >= 0),
   primary key (room_id, player_id)
