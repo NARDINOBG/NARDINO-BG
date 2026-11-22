@@ -284,6 +284,34 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
  .player .identity small:not(.bank){display:none}
 }
 </style>
+<style id="nardino-header-layout-v2">
+/* Three equal-width zones: player / score / player. Flags sit ABOVE avatars. */
+.scorebar{width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(38px,8%) minmax(0,1fr)!important;gap:4px!important;padding:0 38px 0 0!important;align-items:stretch!important}
+.scorebar>.player{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;position:relative!important;display:grid!important;grid-template-columns:minmax(30px,auto) minmax(0,1fr) minmax(32px,auto)!important;align-items:center!important;gap:3px!important;padding:4px 6px!important;overflow:visible!important}
+.scorebar>.player.black{direction:ltr!important}
+.scorebar>.player .avatar-wrap{grid-column:1!important;grid-row:1!important;position:relative!important;margin-top:10px!important}
+.scorebar>.player .player-country{position:absolute!important;left:50%!important;top:-15px!important;transform:translateX(-50%)!important;font-size:16px!important;z-index:8!important;line-height:1!important}
+.scorebar>.player .identity{grid-column:2!important;grid-row:1!important;min-width:0!important;max-width:100%!important;z-index:2!important}
+.scorebar>.player .pip{grid-column:3!important;grid-row:1!important;margin:0!important;justify-self:end!important;z-index:2!important}
+.scorebar>.player.black .pip{flex-direction:row!important}
+.scorebar>.player .player-message-slot,.scorebar>.player .player-message-slot.emoji-message{grid-column:2!important;grid-row:1!important;position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:30!important;width:100%!important;max-width:100%!important;min-height:30px!important;box-sizing:border-box!important;padding:3px!important;background:rgba(12,24,42,.95)!important;border:1px solid #eacb7777!important;border-radius:8px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:clamp(12px,1.5vw,19px)!important;color:#fff0a8!important;line-height:1.1!important;pointer-events:none!important}
+.scorebar>.player .player-message-slot.emoji-message{font-size:clamp(28px,3.5vw,44px)!important}
+.scorebar>.player .player-message-slot[hidden]{display:none!important}
+.scorebar>.center-score{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;min-width:0!important}
+.scorebar>.chat-toggle{right:0!important;top:50%!important;transform:translateY(-50%)!important}
+@media(max-width:650px){
+.scorebar{padding-right:31px!important;grid-template-columns:minmax(0,1fr) minmax(34px,9%) minmax(0,1fr)!important}
+.scorebar>.player{grid-template-columns:clamp(26px,7vw,38px) minmax(0,1fr) minmax(24px,auto)!important;padding:3px!important;gap:2px!important}
+.scorebar>.player .avatar-wrap{margin-top:9px!important}
+.scorebar>.player .player-country{top:-13px!important;font-size:14px!important}
+.scorebar>.player .identity strong{font-size:clamp(9px,2.5vw,13px)!important}
+.scorebar>.player .identity .bank{font-size:9px!important}
+.scorebar>.player .pip strong{font-size:clamp(12px,3vw,17px)!important}
+.scorebar>.player .pip-bars{display:none!important}
+.scorebar>.player .player-message-slot,.scorebar>.player .player-message-slot.emoji-message{font-size:clamp(10px,2.4vw,13px)!important;min-height:27px!important}
+.scorebar>.player .player-message-slot.emoji-message{font-size:clamp(24px,6vw,34px)!important}
+}
+</style>
 <style id="nardino-no-move-flash-style">
 #noMoveFlash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,10,22,.38);opacity:0;transition:opacity .13s ease}
 #noMoveFlash.visible{opacity:1}
@@ -590,7 +618,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const updateClock=()=>{const a=$('board').querySelector('#timerArc'),t=$('board').querySelector('#timerText'),sm=$('board').querySelector('#timerSmall');if(!a||!t||!game)return;const u=uiState(),g=geom(),rad=g.compact?43:53,dash=2*Math.PI*(rad-3);a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/30):0))));a.setAttribute('stroke',u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');t.textContent=u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>30)}};
  setInterval(updateClock,250);setInterval(()=>{if(game?.openingAnnouncementAt&&openingNoticeUntil&&Date.now()>openingNoticeUntil)$('openingAnnouncement').classList.add('hidden')},300);
  for(const el of ['whiteBars','blackBars'])$(el).innerHTML='<i></i>'.repeat(10);
- function syncHeaderWidth(){const svg=$('board').querySelector('svg');if(svg){const w=svg.getBoundingClientRect().width;if(w>100)document.querySelector('.scorebar').style.width=Math.max(0,w*(IS_COMPACT()?.94:.90))+'px'}}
+ function syncHeaderWidth(){const svg=$('board').querySelector('svg');if(svg){const w=svg.getBoundingClientRect().width;if(w>100)document.querySelector('.scorebar').style.width=Math.max(0,w)+'px'}}
  window.addEventListener('resize',()=>{if(game)renderBoard();requestAnimationFrame(syncHeaderWidth)});
  const dots=(p,side)=>side==='w'?p>0:p<0;
  function gameScenario(state){
@@ -982,7 +1010,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      for(const item of data||[]){
        chatLastId=Math.max(chatLastId,item.id);
        const elapsed=Date.now()-Date.parse(item.created_at);
-       if(elapsed>=0&&elapsed<5000)showPlayerSticker(item.sender_id,item.message,5000-elapsed);
+       if(elapsed>=-2000&&elapsed<5000)showPlayerSticker(item.sender_id,item.message,Math.min(5000,5000-elapsed));
      }
    }catch(e){console.warn('Match chat unavailable',e)}
    finally{chatPollBusy=false}
@@ -1058,7 +1086,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(r.error)throw r.error;
     if(!r.data||r.data.status!=='active')throw new Error(I.need);
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
-    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');await Promise.all([refreshCountries(),refreshChat(),syncChatLimits()]);setInterval(refreshChat,2200);setInterval(refreshCountries,12000);
+    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');await Promise.all([refreshCountries(),refreshChat(),syncChatLimits()]);setInterval(refreshChat,700);setInterval(refreshCountries,12000);
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
     setInterval(refreshGame,2500);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
