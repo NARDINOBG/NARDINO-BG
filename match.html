@@ -448,8 +448,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   try{sessionStorage.setItem('nardino_manual_lobby','1');sessionStorage.removeItem('nardino_pending_join')}catch(e){}
   window.location.replace(back.href);
  }
+ // Mobile PWAs may be suspended while backgrounded; recheck immediately on return.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo)refreshGame()});
+ window.addEventListener('pageshow',()=>{if(!demo)refreshGame()});
+ window.addEventListener('focus',()=>{if(!demo)refreshGame()});
  function showFinalMatchResult(){
-  if(!game||!game.matchFinished||game.phase!=='finished'||!['w','b'].includes(game.winner)||!role)return;
+  if(!game||game.phase!=='finished'||!['w','b'].includes(game.winner)||!role)return;
   const key=[roomId||'demo',game.gameNumber||1,game.winner,game.scoreWhite||0,game.scoreBlack||0].join(':');
   if(resultPresentationKey===key)return;
   resultPresentationKey=key;
