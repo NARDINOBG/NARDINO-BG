@@ -331,7 +331,17 @@ async function requestJoin(roomId){await withBusy(async()=>{
 document.getElementById('create').addEventListener('click',()=>withBusy(async()=>{
  const name=document.getElementById('nickname').value.trim(),match=document.getElementById('matchType').value,style=document.querySelector('input[name="boardStyle"]:checked')?.value;
  if(name.length<2||name.length>24||!match||!style){formError.textContent=t('missing');return}
- if(allRooms.some(r=>r.host_id===uid&&!completedRoom(r)&&validRoom(r)&&['waiting','requested','active'].includes(r.status))){formError.textContent=t('busy');return}
+ // Check the server, not only the visible/paginated lobby list: the host may already have a room.
+ const {data:existingRooms,error:existingError}=await sb.from('nardino_lobby_rooms')
+  .select('id,status,created_at').eq('host_id',uid).in('status',['waiting','requested','active'])
+  .order('created_at',{ascending:false}).limit(5);
+ if(existingError)throw existingError;
+ const existing=(existingRooms||[])[0];
+ if(existing){
+  if(existing.status==='active'){openAcceptedMatch(existing.id);return}
+  formError.textContent=currentLang()==='fa'?'اتاق قبلی شما هنوز باز است؛ ابتدا همان اتاق را ادامه دهید یا ببندید.':'Your previous room is still open. Continue or close it before creating another.';
+  await refresh(false);return;
+ }
  formError.textContent='';const {error}=await sb.from('nardino_lobby_rooms').insert({host_id:uid,host_name:name,match_length:match,board_style:style});if(error)throw error;
  try{sessionStorage.removeItem('nardino_manual_lobby');sessionStorage.removeItem('nardino_pending_join')}catch(e){}page=1;await refresh();
 }));
@@ -352,7 +362,7 @@ async function init(){
     .eq('status','active').or('host_id.eq.'+uid+',guest_id.eq.'+uid)
     .order('created_at',{ascending:false}).limit(20);
    if(!resumeError){
-    const resume=(resumeRooms||[]).find(r=>!completedRoom(r));
+    const resume=(resumeRooms||[]).find(r=>r.status==='active');
     if(resume){openAcceptedMatch(resume.id);return}
    }
   }
