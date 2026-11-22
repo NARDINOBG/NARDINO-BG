@@ -241,7 +241,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 </style>
 <style id="nardino-avatar-sticker-style">
 .avatar-wrap{position:relative;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
-.avatar-sticker{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);z-index:150;font-size:26px;line-height:1.2;padding:3px 5px;border-radius:9px;background:rgba(12,24,39,.78);border:1px solid #e7cc8b88;pointer-events:none;white-space:nowrap;box-shadow:0 3px 12px #0008}
+.avatar-sticker{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);z-index:150;font-size:clamp(11px,1.4vw,17px);line-height:1.25;padding:5px 7px;max-width:160px;text-align:center;border-radius:9px;background:rgba(12,24,39,.78);border:1px solid #e7cc8b88;pointer-events:none;white-space:normal;overflow-wrap:break-word;box-shadow:0 3px 12px #0008;animation:nardinoStickerFade 5s ease-out forwards}@keyframes nardinoStickerFade{0%,75%{opacity:1}100%{opacity:0}}
 .avatar-sticker[hidden]{display:none}
 </style>
 <style id="nardino-no-move-flash-style">
@@ -937,19 +937,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function refreshChat(){
    if(!room||chatPollBusy)return;chatPollBusy=true;
    try{
-     const {data,error}=await sb.from('nardino_match_chat').select('id,sender_id,message').eq('room_id',roomId).gt('id',chatLastId).order('id',{ascending:true}).limit(60);
+     const {data,error}=await sb.from('nardino_match_chat').select('id,sender_id,message,created_at').eq('room_id',roomId).gt('id',chatLastId).order('id',{ascending:true}).limit(60);
      if(error)throw error;
-     const pane=$('chatMessages');
      for(const item of data||[]){
        chatLastId=Math.max(chatLastId,item.id);
-       const line=document.createElement('div');line.className='chat-line'+(item.sender_id===uid?' mine':'');
-       const name=document.createElement('strong');
-       name.textContent=item.sender_id===room.host_id?room.host_name:room.guest_name;
-       const msg=document.createElement('span');msg.textContent=item.message;
-       line.append(name,msg);pane.append(line);
-       while(pane.children.length>80)pane.firstChild.remove();
+       const elapsed=Date.now()-Date.parse(item.created_at);
+       if(elapsed>=0&&elapsed<5000)showPlayerSticker(item.sender_id,item.message,5000-elapsed);
      }
-     if(data?.length)pane.scrollTop=pane.scrollHeight;
    }catch(e){console.warn('Match chat unavailable',e)}
    finally{chatPollBusy=false}
  }
@@ -982,13 +976,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  });
  const presetWords=['سلام','بازی خوبی بود','آفرین','خوش‌شانس بودی','موفق باشی','ممنون','بازی قشنگی بود','دوباره بازی کنیم'];
  const presetEmojis=['👍','👏','😂','😄','😎','🤝','❤️','🔥','🎲','😮','😢','🏆'];
- let avatarStickerTimer=null;
- function showOwnSticker(emoji){
-   const el=$(role==='w'?'whiteSticker':'blackSticker');
-   if(!el)return;
-   clearTimeout(avatarStickerTimer);
-   el.textContent=emoji;el.hidden=false;
-   avatarStickerTimer=setTimeout(()=>{el.hidden=true;el.textContent=''},5000);
+ const avatarStickerTimers=new Map();
+ function showPlayerSticker(senderId,message,duration=5000){
+   const id=senderId===room?.host_id?'whiteSticker':senderId===room?.guest_id?'blackSticker':null;
+   if(!id)return;
+   const el=$(id);if(!el)return;
+   clearTimeout(avatarStickerTimers.get(id));
+   el.textContent=message;el.hidden=false;
+   el.style.animation='none';void el.getBoundingClientRect();
+   el.style.animation='nardinoStickerFade '+duration+'ms ease-out forwards';
+   avatarStickerTimers.set(id,setTimeout(()=>{el.hidden=true;el.textContent=''},duration));
  }
  async function sendPreset(message,button){
    if(!room||!uid||button.disabled||chatSentCount>=10||Date.now()<chatNextAllowedAt)return;
@@ -997,7 +994,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const {error}=await sb.from('nardino_match_chat').insert({room_id:roomId,sender_id:uid,message});
      if(error)throw error;
      $('matchChat').hidden=true;$('chatToggle').setAttribute('aria-expanded','false');
-     if(presetEmojis.includes(message))showOwnSticker(message);
+     showPlayerSticker(uid,message);
      chatSentCount++;chatNextAllowedAt=Date.now()+5000;updateChatToggle();refreshChat();
    }catch(e){toast(e.message||'Message failed')}
    finally{button.disabled=false}
