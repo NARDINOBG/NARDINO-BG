@@ -225,6 +225,10 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .country-panel{background:#172439e8;border-radius:8px}
 @media(max-width:650px){.scorebar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 32px;gap:3px}.chat-toggle{width:30px;height:32px}.match-chat{top:55px;right:0;width:min(235px,75vw);height:min(330px,58vh)}.player-country{font-size:15px}.identity small{font-size:9px}}
 </style>
+<style id="nardino-forced-move-flash-style">
+@keyframes nardinoForcedPointBlink{0%,12.49%,25%,37.49%,50%,62.49%,75%,87.49%{opacity:.92}12.5%,24.99%,37.5%,49.99%,62.5%,74.99%,87.5%,100%{opacity:0}}
+.nardino-forced-point-flash{fill:#ffe74c;stroke:#fff9b2;stroke-width:5;filter:drop-shadow(0 0 12px #ffe44b);opacity:0;pointer-events:none;animation:nardinoForcedPointBlink 1.36s steps(1,end) 1}
+</style>
 <style id="nardino-no-move-flash-style">
 #noMoveFlash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,10,22,.38);opacity:0;transition:opacity .13s ease}
 #noMoveFlash.visible{opacity:1}
@@ -479,6 +483,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
 
  const isForcedPass=(state,previousTurn)=>previousTurn===role&&previousTurn!==state?.turn&&['No legal bar entry. Turn passed without rolling.','No legal moves. Turn passed.'].includes(state?.last);
+ // Blink the ONLY forced destination four times before moving the checker.
+ function flashForcedDestination(point,expectedVersion,callback){
+   const stillCurrent=()=>!busy&&version===expectedVersion&&game?.turn===role&&game?.phase==='move';
+   if(!stillCurrent())return;
+   const svg=$('board').querySelector('svg');
+   const target=svg?.querySelector('[data-point="'+point+'"]');
+   if(!target){if(stillCurrent())callback();return}
+   const b=target.getBBox();
+   const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+   rect.setAttribute('x',b.x+2);rect.setAttribute('y',b.y+2);
+   rect.setAttribute('width',Math.max(1,b.width-4));rect.setAttribute('height',Math.max(1,b.height-4));
+   rect.setAttribute('rx','7');rect.setAttribute('class','nardino-forced-point-flash');
+   svg.appendChild(rect);
+   let done=false;
+   const finish=()=>{if(done)return;done=true;rect.remove();if(stillCurrent())callback()};
+   rect.addEventListener('animationend',finish,{once:true});
+   setTimeout(finish,1550);
+ }
  let noMoveFlashTimer=null;
  function showNoMoveFlash(){
    const el=$('noMoveFlash');if(!el)return;
@@ -806,7 +828,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        setTimeout(()=>{
          if(!busy&&version===atVersion&&game&&game.turn===role&&
             (move?game.phase==='move':['move','ready_end'].includes(game.phase))){
-           if(move)action('move',{from:move[0],to:move[1],die:move[2]});
+           if(move)flashForcedDestination(move[1],atVersion,()=>action('move',{from:move[0],to:move[1],die:move[2]}));
            else if(game.phase==='ready_end'||moves().length===0)action('end_turn');
          }
        },300);
