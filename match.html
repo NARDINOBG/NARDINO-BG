@@ -792,7 +792,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const maxMoves=game.phase==='move'?localMaxMoves(game,role,remaining,new Map()):0;
      // A lone playable die is the player's choice. Auto-play starts only
      // when at least two moves are forced, then finishes that forced chain.
-     const shouldAutoMove=legal.length===1&&(samePhysicalMove||maxMoves>=2||autoForcedChain);
+     // Never choose a die for the player when BOTH dice can be played.
+     // In particular, a checker on the bar may enter on 3 or 4 even if
+     // continuation/max-move filtering leaves only one suggested move.
+     const distinctPlayableDice=[...new Set(remaining)].filter(d=>possibleForDie(game,role,d).length>0);
+     const barEntryChoice=(role==='w'?Number(game.barW||0):Number(game.barB||0))>0&&distinctPlayableDice.length>1;
+     const shouldAutoMove=!barEntryChoice&&legal.length===1&&(samePhysicalMove||maxMoves>=2||autoForcedChain);
      const shouldEnd=legal.length===0;
      if((shouldAutoMove||shouldEnd)&&autoForcedVersion!==version){
        const atVersion=version,move=shouldAutoMove?legal[0]:null;
