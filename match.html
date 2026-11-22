@@ -239,6 +239,11 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .chat-presets button:disabled{opacity:.5}
 @media(max-width:650px){.match-chat{width:min(215px,67vw)!important;top:52px!important}.chat-preset-words button{font-size:10px;padding:4px 5px}.chat-messages{height:46px!important}}
 </style>
+<style id="nardino-avatar-sticker-style">
+.avatar-wrap{position:relative;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.avatar-sticker{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);z-index:150;font-size:26px;line-height:1.2;padding:3px 5px;border-radius:9px;background:rgba(12,24,39,.78);border:1px solid #e7cc8b88;pointer-events:none;white-space:nowrap;box-shadow:0 3px 12px #0008}
+.avatar-sticker[hidden]{display:none}
+</style>
 <style id="nardino-no-move-flash-style">
 #noMoveFlash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;pointer-events:none;background:rgba(4,10,22,.38);opacity:0;transition:opacity .13s ease}
 #noMoveFlash.visible{opacity:1}
@@ -253,9 +258,9 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 <div class="dice right"><div class="cube"><div class="face"><i class="pip" style="grid-column:2;grid-row:2"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:2;grid-row:2"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:2;grid-row:2"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div><div class="face"><i class="pip" style="grid-column:1;grid-row:1"></i><i class="pip" style="grid-column:3;grid-row:1"></i><i class="pip" style="grid-column:1;grid-row:2"></i><i class="pip" style="grid-column:3;grid-row:2"></i><i class="pip" style="grid-column:1;grid-row:3"></i><i class="pip" style="grid-column:3;grid-row:3"></i></div></div></div>
 <span aria-hidden="true" class="cup-glint"></span><span aria-hidden="true" class="diamond-glint"></span></div></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
-<div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><span class="player-country" id="whiteCountry"></span><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
+<div class="player white"><div class="avatar-wrap"><div class="avatar" id="whiteAvatar">W</div><span class="avatar-sticker" id="whiteSticker" hidden></span></div><div class="identity"><span class="player-country" id="whiteCountry"></span><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
-<div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><span class="player-country" id="blackCountry"></span><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
+<div class="player black"><div class="avatar-wrap"><div class="avatar" id="blackAvatar">B</div><span class="avatar-sticker" id="blackSticker" hidden></span></div><div class="identity"><span class="player-country" id="blackCountry"></span><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
 <button type="button" id="chatToggle" class="chat-toggle" aria-label="Open match chat" aria-expanded="false">💬</button></header><div class="match-chat" id="matchChat" hidden><div class="chat-head"><button type="button" id="chatClose" aria-label="Close chat">×</button><strong>💬 <span id="chatTitle">گپ بازی</span></strong><button type="button" id="countryEdit" title="Change country flag">🏳️</button></div><div class="chat-messages" id="chatMessages" aria-live="polite"></div><div id="chatPresets" class="chat-presets"><div class="chat-preset-words" id="chatWords"></div><div class="chat-preset-emojis" id="chatEmojis"></div></div><div class="country-panel" id="countryPanel" hidden><label for="countrySelect">کشور / Country</label><select id="countrySelect"><option value="">انتخاب کشور / Choose country</option></select><button type="button" id="countrySave">ثبت پرچم</button><small id="countryHint"></small></div></div><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
 <div id="toast" class="toast" aria-live="polite"></div><div id="openingAnnouncement" class="opening-announcement hidden" aria-live="polite"></div>
 <div id="matchResultOverlay" class="result-overlay hidden" role="status" aria-live="assertive" aria-atomic="true" aria-label="Match result">
@@ -977,6 +982,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  });
  const presetWords=['سلام','بازی خوبی بود','آفرین','خوش‌شانس بودی','موفق باشی','ممنون','بازی قشنگی بود','دوباره بازی کنیم'];
  const presetEmojis=['👍','👏','😂','😄','😎','🤝','❤️','🔥','🎲','😮','😢','🏆'];
+ let avatarStickerTimer=null;
+ function showOwnSticker(emoji){
+   const el=$(role==='w'?'whiteSticker':'blackSticker');
+   if(!el)return;
+   clearTimeout(avatarStickerTimer);
+   el.textContent=emoji;el.hidden=false;
+   avatarStickerTimer=setTimeout(()=>{el.hidden=true;el.textContent=''},5000);
+ }
  async function sendPreset(message,button){
    if(!room||!uid||button.disabled||chatSentCount>=10||Date.now()<chatNextAllowedAt)return;
    button.disabled=true;
@@ -984,6 +997,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const {error}=await sb.from('nardino_match_chat').insert({room_id:roomId,sender_id:uid,message});
      if(error)throw error;
      $('matchChat').hidden=true;$('chatToggle').setAttribute('aria-expanded','false');
+     if(presetEmojis.includes(message))showOwnSticker(message);
      chatSentCount++;chatNextAllowedAt=Date.now()+5000;updateChatToggle();refreshChat();
    }catch(e){toast(e.message||'Message failed')}
    finally{button.disabled=false}
