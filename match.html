@@ -814,6 +814,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // Auto-play only when exactly one legal move exists, including a forced
    // checker re-entry. One attempt per server version prevents retry loops.
    if(!demo&&room.board_style==='traditional'&&!busy&&game.turn===role&&['move','ready_end'].includes(game.phase)){
+     if(chatCountGame!==Number(game.gameNumber||1)){chatSentCount=0;chatNextAllowedAt=0;chatCountGame=Number(game.gameNumber||1);syncChatLimits()}
      const rawLegal=game.phase==='move'?moves():[];
      let legal=rawLegal;
      // Two dice that can bear off the SAME last checker are not two
@@ -909,7 +910,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const countryNames=new Intl.DisplayNames([fa?'fa':'en'],{type:'region'});
  const countryCodes=['AU','IR','AF','US','CA','GB','DE','FR','TR','AE','NZ','IN','PK','IT','ES','NL','SE','NO','DK','CH','AT','BE','JP','KR','CN','RU','IQ','SA','QA','KW','OM','AZ','AM','GE','MY','SG','ID','BR','MX','ZA','EG'];
  const countryFlag=code=>String.fromCodePoint(...[...(code&&/^[A-Z]{2}$/.test(code)?code:'AU')].map(c=>127397+c.charCodeAt(0)));
- let chatLastId=0,chatPollBusy=false,countryPollBusy=false;
+ let chatLastId=0,chatPollBusy=false,countryPollBusy=false,chatNextAllowedAt=0,chatSentCount=0,chatCountGame=null;
  function setCountryFlags(rows){
    const byId=new Map((rows||[]).map(x=>[x.user_id,x.country_code]));
    $('whiteCountry').textContent=countryFlag(byId.get(room.host_id));
@@ -947,7 +948,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(e){console.warn('Match chat unavailable',e)}
    finally{chatPollBusy=false}
  }
- $('chatToggle').addEventListener('click',()=>{const panel=$('matchChat');panel.hidden=!panel.hidden;$('chatToggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refreshChat()});
+ async function syncChatLimits(){
+   if(!room||!uid||!game)return;
+   const number=Number(game.gameNumber||1);
+   const {data,error}=await sb.from('nardino_match_chat').select('created_at').eq('room_id',roomId).eq('sender_id',uid).eq('game_number',number).order('created_at',{ascending:false}).limit(10);
+   if(error){console.warn('Chat limits unavailable',error);return}
+   chatCountGame=number;chatSentCount=data.length;
+   chatNextAllowedAt=data.length?Date.parse(data[0].created_at)+5000:0;
+   updateChatToggle();
+ }
+ function updateChatToggle(){
+   const remaining=Math.max(0,Math.ceil((chatNextAllowedAt-Date.now())/1000));
+   const locked=chatSentCount>=10||remaining>0;
+   $('chatToggle').disabled=locked;
+   $('chatToggle').title=chatSentCount>=10?'سقف ۱۰ پیام این دست':remaining?'گپ تا '+remaining+' ثانیه دیگر':'گپ بازی';
+   $('chatToggle').textContent=chatSentCount>=10?'🔒':remaining?'💬 '+remaining:'💬';
+ }
+ setInterval(updateChatToggle,250);
+ $('chatToggle').addEventListener('click',()=>{if(chatSentCount>=10||Date.now()<chatNextAllowedAt)return;syncChatLimits();const panel=$('matchChat');panel.hidden=!panel.hidden;$('chatToggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refreshChat()});
  $('chatClose').addEventListener('click',()=>{$('matchChat').hidden=true;$('chatToggle').setAttribute('aria-expanded','false')});
  $('countryEdit').addEventListener('click',()=>{$('countryPanel').hidden=!$('countryPanel').hidden});
  $('countrySave').addEventListener('click',async()=>{
@@ -960,13 +978,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const presetWords=['سلام','بازی خوبی بود','آفرین','خوش‌شانس بودی','موفق باشی','ممنون','بازی قشنگی بود','دوباره بازی کنیم'];
  const presetEmojis=['👍','👏','😂','😄','😎','🤝','❤️','🔥','🎲','😮','😢','🏆'];
  async function sendPreset(message,button){
-   if(!room||!uid||button.disabled)return;
+   if(!room||!uid||button.disabled||chatSentCount>=10||Date.now()<chatNextAllowedAt)return;
    button.disabled=true;
    try{
      const {error}=await sb.from('nardino_match_chat').insert({room_id:roomId,sender_id:uid,message});
      if(error)throw error;
      $('matchChat').hidden=true;$('chatToggle').setAttribute('aria-expanded','false');
-     refreshChat();
+     chatSentCount++;chatNextAllowedAt=Date.now()+5000;updateChatToggle();refreshChat();
    }catch(e){toast(e.message||'Message failed')}
    finally{button.disabled=false}
  }
@@ -989,7 +1007,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(r.error)throw r.error;
     if(!r.data||r.data.status!=='active')throw new Error(I.need);
     if(uid!==r.data.host_id&&uid!==r.data.guest_id)throw new Error(I.deny);
-    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');await Promise.all([refreshCountries(),refreshChat()]);setInterval(refreshChat,2200);setInterval(refreshCountries,12000);
+    room=r.data;role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;await action('open');await Promise.all([refreshCountries(),refreshChat(),syncChatLimits()]);setInterval(refreshChat,2200);setInterval(refreshCountries,12000);
     sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},refreshGame).subscribe();
     setInterval(refreshGame,2500);
    }catch(e){set('subtitle',e.message||I.offline);set('serverState',e.message||I.offline);$('serverState').classList.add('error');$('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=e.message||I.offline;$('connectionPanel').classList.remove('hidden')}
