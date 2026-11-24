@@ -94,6 +94,9 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
  .quick-chat-grid button{min-height:28px;padding:5px 3px;font-size:10px}
  .quick-chat-grid.emoji button{font-size:19px;min-height:30px}
 }
+@media (orientation:landscape) and (max-height:600px){
+ .quick-chat-menu{right:max(46px,6vw)}
+}
 @media (prefers-reduced-motion:reduce){.quick-chat-menu{animation:none}}
 .quick-chat-menu[hidden],.quick-chat-bubble[hidden]{display:none!important}
 .quick-chat-heading{font-size:11px;color:#30415a;margin:2px 0 6px;font-weight:800}
