@@ -438,8 +438,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const $=x=>document.getElementById(x),set=(id,val)=>{const e=$(id);if(e)e.textContent=val};
  set('rotateMatch',fa?'برای بازی گوشی را افقی بگیر.':'Rotate your phone to play in landscape.');
  set('title',I.title);set('subtitle',I.waiting);set('whiteLabel',I.white);set('blackLabel',I.black);
- const back=new URL('./play.html',location.href);back.searchParams.set('lobby','1');back.searchParams.set('lang',lang.slice(0,2));
- for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+I.lobby;$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
+ const tournamentId=params.get('tournament');
+ const tournamentMatch=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tournamentId||'');
+ const back=new URL(tournamentMatch?'./tournament-admin.html':'./play.html',location.href);
+ if(tournamentMatch)back.searchParams.set('t',tournamentId);
+ else{
+  back.searchParams.set('lobby','1');
+  back.searchParams.set('lang',lang.slice(0,2));
+ }
+ for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  set('note',I.modernCaveat);set('roomTag',I.waiting);
  if(!demo&&(!roomId||!/^[0-9a-f-]{36}$/i.test(roomId))){set('subtitle',I.invalid);document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('connectionPanel');if(e){document.getElementById('connectionMessage').textContent=I.invalid;e.classList.remove('hidden')}});return}
  if(!demo&&!window.supabase){set('subtitle',I.offline);return}
