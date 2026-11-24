@@ -1107,15 +1107,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const panel=$('match-intro'),progress=$('match-intro-progress');
    const draw=value=>{progress.value=value;set('match-intro-percent',value+'%')};
    panel.hidden=false;
+   const minimumIntroMs=4000,completeHoldMs=120;
    const start=performance.now();
-   const timer=setInterval(()=>draw(Math.min(95,Math.round((performance.now()-start)/10))),45);
+   const timer=setInterval(()=>draw(Math.min(95,Math.floor((performance.now()-start)*95/(minimumIntroMs-completeHoldMs)))),45);
    try{
     await action('open');
     if(game){
-     await new Promise(resolve=>setTimeout(resolve,Math.max(0,750-(performance.now()-start))));
+     await new Promise(resolve=>setTimeout(resolve,Math.max(0,minimumIntroMs-completeHoldMs-(performance.now()-start))));
      clearInterval(timer);
      draw(100);
-     await new Promise(resolve=>setTimeout(resolve,100));
+     await new Promise(resolve=>setTimeout(resolve,completeHoldMs));
     }
    }finally{clearInterval(timer);panel.hidden=true}
  }
