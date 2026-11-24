@@ -691,7 +691,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // A single tap on a checker plays its preferred legal die. The server remains authoritative.
  function localSimulate(s,side,from,to){
    const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
-   if(n.traditionalHitPoint===from)n.traditionalHitPoint=to===25?0:to;
+   if(from>0&&n.traditionalHitPoint===from)n.traditionalHitPoint=to===25?0:to;
    if(to>=1&&to<=24&&s.points[to-1]===-step&&((side==='w'&&to<=6)||(side==='b'&&to>=19)))n.traditionalHitPoint=to;
    if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
    else n.points[from-1]-=step;
@@ -708,7 +708,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    for(const die of new Set(dice)){
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(s,side,die)){
-       if(room?.board_style==='traditional'&&Number(s.traditionalHitPoint)===from&&to>=1&&to<=24&&s.points[to-1]*(side==='w'?1:-1)>0)continue;
+       if(room?.board_style==='traditional'&&from>0&&Number(s.traditionalHitPoint)===from&&to>=1&&to<=24&&s.points[to-1]*(side==='w'?1:-1)>0)continue;
        best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo));
        if(best===dice.length){memo.set(key,best);return best}
      }
@@ -729,7 +729,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const rest=dice.slice();rest.splice(rest.indexOf(die),1);
      for(const [from,to] of possibleForDie(game,role,die)){
        // A checker that hit inside its home board may not escape onto a friendly stack.
-       if(room?.board_style==='traditional'&&Number(game?.traditionalHitPoint)===from&&to>=1&&to<=24&&game.points[to-1]*(role==='w'?1:-1)>0)continue;
+       if(room?.board_style==='traditional'&&from>0&&Number(game?.traditionalHitPoint)===from&&to>=1&&to<=24&&game.points[to-1]*(role==='w'?1:-1)>0)continue;
        if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
      }
    }
@@ -864,7 +864,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=staging-board5';
+   frame.src='./board-preview/index.html?online=1&rev=staging-board6';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }
