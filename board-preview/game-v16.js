@@ -118,7 +118,8 @@ function reset(){game={points:[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0
  banks={w:120000,b:120000};
  startClock();render()}
 function coords(x,y){return 'left:'+x/1846*100+'%;top:'+y/852*100+'%'}
-function checker(color,x,y,n='',size=68,id=1){
+const checkerDiameter=68;
+function checker(color,x,y,n='',size=checkerDiameter,id=1){
  const fold=';--fold-angle:'+((id*137.5)%360)+'deg;--fold-x:'+((id*37)%101)+'%;--fold-y:'+((id*53)%101)+'%';
  return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+size/1846*100+'%'+fold+'">'+n+'</span>';
 }
@@ -151,16 +152,16 @@ function render(){
  rows.forEach((row,half)=>row.forEach((position,i)=>{
   const point=position;
   const n=game.points[point-1],x=xs[i];
-  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,half?765-j*65:125+j*65,j===4&&Math.abs(n)>5?Math.abs(n):'',68,game.surfaces.points[point-1][j]);
+  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,half?765-j*65:125+j*65,j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces.points[point-1][j]);
   if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-53,half?446:105)+';width:5.74%;height:40%"></button>';
  }));
  for(const color of ['w','b']){
   const near=color===view,bar=color==='w'?game.barW:game.barB,off=color==='w'?game.offW:game.offB;
   const y=near?505:376,step=near?1:-1;
-  const spacing=bar>1?Math.min(41,Math.floor(250/(bar-1))):41;
-  for(let j=0;j<bar;j++)pieces+=checker(color,892,y+step*j*spacing,'',41,game.surfaces[color][j]);
+  const spacing=bar>1?Math.min(checkerDiameter,250/(bar-1)):checkerDiameter;
+  for(let j=0;j<bar;j++)pieces+=checker(color,892,y+step*j*spacing,'',checkerDiameter,game.surfaces[color][j]);
   for(let j=0;j<off;j++)pieces+='<span class="tray-checker '+color+'" style="top:'+(near?88.15-j*2.05:15.05+j*2.05)+'%"></span>';
-  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(870,near?480:106)+';width:2.8%;height:33%"></button>';
+  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(892-checkerDiameter/2,near?471:91)+';width:'+(checkerDiameter/1846*100)+'%;height:38.5%"></button>';
  }
  el('pieces').innerHTML=pieces;el('targets').innerHTML=targets;
  const pips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];

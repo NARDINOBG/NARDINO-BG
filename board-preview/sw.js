@@ -1,4 +1,4 @@
-const key='nardino-preview-v16-round-controls';
+const key='nardino-preview-v16-full-size-bar';
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(cache=>cache.addAll(['./','./game-v16.js','./portrait-left.webp','./portrait-right.webp','./nardino-logo.png','./checker-wave-light.webp','./checker-wave-dark.webp','./checker-folds.jpg'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nardino-preview-')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
