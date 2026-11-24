@@ -56,8 +56,8 @@ function render(data){
  el('go').disabled=!enabled||!(canRoll(data)||(turn&&rolled&&!moves.length));
  text('cube',g.cubeValue>1?g.cubeValue:2);
  el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
- el('cube').disabled=!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked;
- el('undo').disabled=!enabled||!turn||data.traditional||!rolled||!g.undoStack?.length;
+ setRuleControl('cube',data.traditional,!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked);
+ setRuleControl('undo',data.traditional,!enabled||!turn||!rolled||!g.undoStack?.length);
  el('chat').disabled=!enabled||!data.chatSupported||turn;
  if(el('chat').disabled)chatOpen=false;
  el('quick-chat').hidden=!chatOpen;
@@ -94,8 +94,50 @@ el('targets').onclick=event=>{
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 };
 el('dice').onclick=event=>{if(snapshot&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
-el('undo').onclick=()=>{if(!el('undo').disabled)act('undo')};
-el('cube').onclick=()=>{if(!el('cube').disabled)act('offer_double')};
+function setRuleControl(id,traditional,disabled){
+ const control=el(id);
+ control.classList.toggle('traditional-locked',traditional);
+ control.disabled=!traditional&&disabled;
+ control.setAttribute('aria-disabled',String(traditional||disabled));
+}
+let noticeTimer,ruleAudio;
+const ruleNotice=document.createElement('div');
+ruleNotice.className='traditional-notice';
+ruleNotice.setAttribute('role','status');
+ruleNotice.hidden=true;
+el('board').append(ruleNotice);
+function explainRule(id){
+ const lang=document.documentElement.lang||'en';
+ let parentLang=lang;
+ try{parentLang=window.parent.document.documentElement.lang||lang}catch{}
+ const fa=parentLang.toLowerCase().startsWith('fa');
+ const messages=fa
+  ?{cube:'در تخته‌نرد سنتی ایرانی از کیوب یا داو استفاده نمی‌شود.',undo:'در تخته‌نرد سنتی ایرانی برگشت مهره مجاز نیست.'}
+  :{cube:'The doubling cube is not used in Traditional Iranian backgammon.',undo:'Undo is not allowed in Traditional Iranian backgammon.'};
+ ruleNotice.dir=fa?'rtl':'ltr';
+ ruleNotice.textContent=messages[id];ruleNotice.hidden=false;
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{ruleNotice.hidden=true},3200);
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ try{
+  ruleAudio??=new Audio();
+  const play=()=>{
+   for(const offset of [0,.15]){
+    const t=ruleAudio.currentTime+offset,osc=ruleAudio.createOscillator(),gain=ruleAudio.createGain();
+    osc.frequency.value=320;
+    gain.gain.setValueAtTime(.001,t);
+    gain.gain.exponentialRampToValueAtTime(.1,t+.02);
+    gain.gain.exponentialRampToValueAtTime(.001,t+.105);
+    osc.connect(gain);gain.connect(ruleAudio.destination);
+    osc.start(t);osc.stop(t+.11);
+   }
+  };
+  if(ruleAudio.state==='running')play();
+  else ruleAudio.resume().then(play).catch(()=>{});
+ }catch{}
+}
+el('undo').onclick=()=>{if(snapshot?.traditional){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
+el('cube').onclick=()=>{if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
 let mute=false;
 const chatOptions=el('chat-options');
