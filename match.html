@@ -812,9 +812,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  forcedMoveStyle.textContent=`@keyframes nardino-forced-point{0%,100%{opacity:.22;stroke-width:3}50%{opacity:1;stroke-width:8}} #board .forced-move-point{animation:nardino-forced-point .42s ease-in-out 3;pointer-events:none} @media(prefers-reduced-motion:reduce){#board .forced-move-point{animation:none;opacity:1}}`;
  document.head.append(forcedMoveStyle);
  let forcedMoveSuppressed=false;
+ const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
+ function needsBarPass(){
+   return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
+    Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
+ }
  function scheduleForcedMove(){
    if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
-   if(!game||!room||game.phase!=='move'||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer||forcedMoveSuppressed)return;
+   if(!game||!room||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   if(openingDisplayActive()){
+    forcedMoveTimer=setTimeout(scheduleForcedMove,Math.max(20,parseServerTime(game.openingDisplayUntil)-Date.now()-serverOffsetMs+30));
+    return;
+   }
+   if(needsBarPass()){
+    const stamp=version;
+    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&needsBarPass())action('end_turn');},550);
+    return;
+   }
+   if(game.phase!=='move'||forcedMoveSuppressed)return;
    const choices=moves();
    if(choices.length!==1)return;
    const [from,to,die]=choices[0],scheduledVersion=version;
@@ -842,7 +857,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(cachedGame!==game){cachedGame=game;cachedMoves=moves()}
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
      return {game,role,version,busy,connectionLost,chatSupported,traditional:room.board_style==='traditional',
-      cubeLocked:cubeLockReason(),moves:cachedMoves,
+      cubeLocked:cubeLockReason(),moves:cachedMoves,openingDisplay:openingDisplayActive(),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
       messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
@@ -856,7 +871,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=staging-board3';
+   frame.src='./board-preview/index.html?online=1&rev=staging-board4';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }
@@ -977,6 +992,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function action(kind,more={}){
    if(busy||!room)return;
+   if(kind!=='open'&&openingDisplayActive())return;
    if(kind==='undo')forcedMoveSuppressed=true;
    if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}

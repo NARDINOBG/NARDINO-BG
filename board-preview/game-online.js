@@ -12,7 +12,7 @@ const checker=(side,x,y,id,label='')=>'<span class="checker '+side+'" style="'+p
 let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false;
 const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
 function canRoll(data){const {game:g,role}=data;return g.phase==='opening'?g[role==='w'?'openingWhite':'openingBlack']==null:g.phase==='roll'&&g.turn===role}
-function active(data){return !data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
+function active(data){return !data.openingDisplay&&!data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
 function time(data){
  const now=data.clock();const local=data.game.turn===data.role&&data.game.phase!=='opening';
  const secs=local?now.seconds:12,bank=el('bank'),show=local&&secs<=0&&data.game.phase!=='finished';
@@ -33,6 +33,17 @@ function render(data){
   if(dice.length===1&&values.length>=2)dice.push(dice[0]);
  }
  const pieces=[],buttons=[];
+ const openingPanel=el('opening-dice');
+ const showOpening=g.phase==='opening'||data.openingDisplay;
+ openingPanel.hidden=!showOpening;
+ const openingValues=data.openingDisplay?g.openingDisplayDice:[g.openingWhite,g.openingBlack];
+ for(const [slot,side] of [['left',role],['right',other]]){
+  const face=el('opening-'+slot),value=openingValues?.[side==='w'?0:1];
+  face.hidden=!value;
+  face.innerHTML=(dots[value]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('');
+  face.setAttribute('aria-label',value?'Opening die '+value:'');
+ }
+ el('dice').hidden=showOpening;
  for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
   const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
   for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces.push(checker(n>0?'w':'b',x,half?765-j*65:125+j*65,pointKey(point,j),j===4&&Math.abs(n)>5?Math.abs(n):''));
@@ -68,7 +79,7 @@ function render(data){
 function update(){
  const data=api()?.read();
  if(!data)return;
- const key=[data.version,data.busy,data.connectionLost,data.chatSupported].join('|');
+ const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay].join('|');
  snapshot=data;
  if(key!==previous){previous=key;render(data)}
  time(data);
