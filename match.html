@@ -247,6 +247,12 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .match-intro-player:last-child .match-intro-avatar{background:#653b62}
 .match-intro-vs{font-size:clamp(36px,10vw,130px)}
 #match-intro-progress{width:min(66vw,750px);height:8px;accent-color:#e9b759;justify-self:center}
+</style><style>
+html.approved-online main{padding:0;width:100%;height:100dvh;max-height:100dvh}
+html.approved-online .stage{position:static;width:100%;height:100%;max-height:none;gap:0}
+html.approved-online .desktop-top,html.approved-online .scorebar{display:none}
+html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-height:none}
+#approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
 </style></head><body><section id="match-intro" hidden aria-label="Matchup">
 <div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><strong class="match-intro-vs">VS</strong><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
 <div><progress id="match-intro-progress" aria-label="Match loading" max="100" value="0"></progress><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
@@ -835,8 +841,39 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    for(let p=start;p<=end;p++)if((side==='w'?-1:1)*Number(game.points[p-1])<2)return false;
    return true;
  }
+ function renderApprovedOnlineBoard(){
+  if(demo)return false;
+  const host=$('board');
+  if(!$('approved-online-board')){
+   let cachedGame,cachedMoves;
+   window.nardinoOnlineBoard={
+    read(){
+     if(!game||!room||!role)return null;
+     if(cachedGame!==game){cachedGame=game;cachedMoves=moves()}
+     const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
+     return {game,role,version,busy,connectionLost,chatSupported,traditional:room.board_style==='traditional',
+      cubeLocked:cubeLockReason(),moves:cachedMoves,
+      names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
+      pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
+      messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
+      clock:()=>({seconds:clockSecs(),bank:bankLeft(role),bankLabel:fmtTime(bankLeft(role))})};
+    },
+    action,
+    resign:openResignDialog,
+    chat:sendQuickChat,
+    phrases:CHAT_PHRASES.slice()
+   };
+   const frame=document.createElement('iframe');
+   frame.id='approved-online-board';
+   frame.title='NARDINO online backgammon';
+   frame.src='./board-preview/index.html?online=1&rev=staging-board1';
+   host.replaceChildren(frame);
+   document.documentElement.classList.add('approved-online');
+  }
+  return true;
+ }
  function renderBoard(){
-  if(!game)return;
+  if(!game||renderApprovedOnlineBoard())return;
   scenarios.live=gameScenario(game);
   let svg=boardSVG('live',{traditional:room.board_style==='traditional',ui:uiState()});
   const all=game.phase==='move'&&game.turn===role?moves():[],mine=game.turn===role;
