@@ -89,7 +89,6 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:100%;width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:rgba(246,250,255,.82);-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%);box-shadow:0 8px 28px #0008;animation:quickChatDrop .16s ease-out;transform-origin:top right}
 @keyframes quickChatDrop{from{opacity:0;transform:scaleY(.88)}to{opacity:1;transform:scaleY(1)}}
 @media (hover:none) and (pointer:coarse), (max-width:720px){
- .quick-chat-toggle{right:2px;padding:4px 7px;font-size:12px}
  .quick-chat-menu{right:2px;top:100%;width:min(185px,39vw);max-height:min(50dvh,270px);padding:6px;border-radius:0 0 10px 10px}
  .quick-chat-grid{gap:4px;margin-bottom:6px}
  .quick-chat-grid button{min-height:28px;padding:5px 3px;font-size:10px}
@@ -405,7 +404,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    controls+=`<g data-ui="undo" role="button" tabindex="0" aria-label="Undo last move" style="cursor:pointer" filter="url(#shadow)"><circle cx="${ux}" cy="${uy}" r="${ur}" fill="#ff7900" stroke="#fff08a" stroke-width="4"/><path d="M${ux+ur*.43} ${uy+ur*.19} Q${ux+ur*.48} ${uy-ur*.38} ${ux-ur*.14} ${uy-ur*.38} L${ux-ur*.14} ${uy-ur*.59} L${ux-ur*.56} ${uy-ur*.16} L${ux-ur*.1} ${uy+ur*.1} L${ux-ur*.1} ${uy-ur*.14} Q${ux+ur*.27} ${uy-ur*.12} ${ux+ur*.23} ${uy+ur*.19} Q${ux+ur*.15} ${uy+ur*.45} ${ux-ur*.17} ${uy+ur*.42}" fill="none" stroke="#fff" stroke-width="${compact?4:5}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
  }
- return `<svg class="nl-lesson-svg" viewBox="0 0 1200 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NARDINO live backgammon board, 15 checkers per side" preserveAspectRatio="xMidYMid meet">${defs}${base}${triangles}${checkers}${barCheckers}${offCheckers}${cube}${flag}${dice}${highlights}${arrows}${controls}</svg>`;
+ return `<svg class="nl-lesson-svg" viewBox="0 0 1200 ${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="NARDINO live backgammon board, 15 checkers per side" preserveAspectRatio="xMidYMid meet">${defs}${base}${triangles}${checkers}${barCheckers}${offCheckers}${cube}${flag}${dice}${highlights}${arrows}${controls}</svg>`;
 }
 (function(){
  'use strict';
