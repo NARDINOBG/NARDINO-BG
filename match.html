@@ -469,8 +469,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  if(!demo&&!window.supabase){set('subtitle',I.offline);return}
  const sb=demo?null:window.supabase.createClient('https://tpoujqtkcdimbpzncpsp.supabase.co','sb_publishable_PdeoVVMxJsN2LqzE1XeebQ_jnc851fT',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'nardino_staging_lobby_auth_v70'}});
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
- const CHAT_WORDS=['Good luck!','Thanks!','Good job!','Well done!','Well played!','Lucky you!','Nice move!','Nice try!','That was close!','Your turn!','Haha, nice one!','You got me!','Good game!','Oops!'];
- const CHAT_EMOJIS=['😂','😭','😲','😬','😠','😢','👍','😴','🥱','👏','🎲','😊'];
+ const CHAT_WORDS=['Good luck','Thanks','Well played','So lucky','Go...'];
+ const CHAT_EMOJIS=['😂','😭','😠','😬','👏','😴','😲','🤑'];
  const CHAT_PHRASES=[...CHAT_WORDS,...CHAT_EMOJIS];
  let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null},chatLastSentAt=0,chatSentHand=0,chatSentCount=0;
  function showQuickChatBubble(side,phrase){
@@ -514,9 +514,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(wait>0){toast(fa?`برای پیام بعدی ${wait} ثانیه صبر کنید.`:`Wait ${wait} seconds before another message.`);return}
    chatSendBusy=true;setQuickChatMenu(false);
    try{
-     const {data,error}=await sb.rpc('nardino_quick_chat_send',{p_room_id:roomId,p_phrase:phrase});
+     const {data,error}=await sb.rpc('nardino_web_quick_chat',{p_room_id:roomId,p_phrase:phrase});
      if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();else toast(error.message|| (fa?'ارسال پیام ممکن نیست':'Cannot send quick chat'));return}
-     if(data&&data.sender_id===uid){chatLastSentAt=Date.now();chatSentCount++;showQuickChatBubble(role,phrase);
+     if(!error){chatLastSentAt=Date.now();chatSentCount++;showQuickChatBubble(role,phrase);
        if(chatSentCount>=10)toast(fa?'۱۰ پیام این دست استفاده شد.':'10 quick chats used this game.');
      }
    }catch(_e){}finally{chatSendBusy=false}
@@ -773,16 +773,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function openResignDialog(){
    if(!game||!room||busy||game.phase==='finished')return;
    if(game.pendingOffer){renderOffer();return}
-   const canResign=game.turn===role&&['roll','move','ready_end'].includes(game.phase);
+   const canResign=['roll','move','ready_end'].includes(game.phase);
    const min=Number(game[role==='w'?'resignMinW':'resignMinB']||1);
    const labels=fa?['','باخت تک','مارس (دو برابر)','سگ‌مارس (سه برابر)']:['','Single loss','Gammon (2×)','Backgammon (3×)'];
-   showDialog(fa?'پرچم سفید · واگذاری':'White flag · Resign',canResign?(fa?'نوع باخت همین دست را پیشنهاد کن؛ حریف می‌تواند قبول یا رد کند. باخت کل مسابقه نیاز به تأیید حریف ندارد.':'Offer a game loss; opponent may accept or decline. Full match forfeit does not require opponent approval.'):(fa?'در نوبت حریف، واگذاری همین دست فعلاً از سمت سرور مجاز نیست. واگذاری کل مسابقه در دسترس است.':'Game resignation offers currently require your turn on the server. You can still forfeit the whole match.'),[
-     ...(canResign?[1,2,3].filter(n=>n>=min).map(n=>({label:labels[n],run:()=>action('offer_resign',{choice:String(n)})})):[]),
-     {label:fa?'خروج و باخت کل مسابقه':'Forfeit entire match',style:'reject',run:()=>showDialog(fa?'تأیید باخت کل مسابقه':'Confirm match forfeit',fa?'با تأیید، بدون نیاز به قبول حریف، کل مسابقه را می‌بازی.':'This immediately loses the entire match without opponent approval.',[
-       {label:fa?'بله، کل مسابقه را واگذار می‌کنم':'Yes, forfeit entire match',style:'reject',run:()=>action('forfeit_match')},
-       {label:fa?'بازگشت':'Go back',run:openResignDialog}
-     ])}
-   ]);
+   showDialog(fa?'پرچم سفید · واگذاری':'White flag · Resign',
+    canResign?(fa?'نوع باخت را انتخاب کن. حریف پیشنهاد را قبول یا رد می‌کند.':'Choose a loss level for your opponent to accept or decline.'):(fa?'واگذاری بعد از تاس شروع فعال می‌شود.':'Resignation is available after the opening roll.'),canResign?[1,2,3].map(n=>({
+     label:labels[n],run:()=>{
+      if(n>=min)action('offer_resign',{choice:String(n)});
+      else toast(fa?'حریف قبلاً این امتیاز را رد کرده است.':'The opponent already declined this level.');
+     }
+    })):[]);
+
  }
  function renderOffer(){
    const pending=game?.pendingOffer;
@@ -810,30 +811,19 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const forcedMoveStyle=document.createElement('style');
  forcedMoveStyle.textContent=`@keyframes nardino-forced-point{0%,100%{opacity:.22;stroke-width:3}50%{opacity:1;stroke-width:8}} #board .forced-move-point{animation:nardino-forced-point .42s ease-in-out 3;pointer-events:none} @media(prefers-reduced-motion:reduce){#board .forced-move-point{animation:none;opacity:1}}`;
  document.head.append(forcedMoveStyle);
+ let forcedMoveSuppressed=false;
  function scheduleForcedMove(){
    if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
-   if(!game||!room||game.phase!=='move'||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   if(!game||!room||game.phase!=='move'||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer||forcedMoveSuppressed)return;
    const choices=moves();
-   // If two different dice remain but only one die can legally be played,
-   // let the player decide when/how to use it. Never auto-submit this case.
-   const remaining=(game.remaining||[]).map(Number);
-   if(remaining.length>=2&&new Set(remaining).size>=2){
-     const playableDice=new Set(remaining.filter(d=>possibleForDie(game,role,d).length>0));
-     if(playableDice.size===1)return;
-   }
    if(choices.length!==1)return;
-   const [from,to,die]=choices[0],key=String(version)+'|'+game.turn+'|'+(game.remaining||[]).join(',')+'|'+from+'|'+to+'|'+die;
-   if(key===forcedMoveKey)return;
-   forcedMoveKey=key;
+   const [from,to,die]=choices[0],scheduledVersion=version;
    forcedMoveTimer=setTimeout(()=>{
-     forcedMoveTimer=null;
-     if(busy||connectionLost||document.hidden||!game||game.phase!=='move'||game.turn!==role||String(version)!==key.split('|')[0])return;
-     const remainingNow=(game.remaining||[]).map(Number);
-     if(remainingNow.length>=2&&new Set(remainingNow).size>=2&&new Set(remainingNow.filter(d=>possibleForDie(game,role,d).length>0)).size===1)return;
-     const now=moves();
-     if(now.length!==1||now[0][0]!==from||now[0][1]!==to||now[0][2]!==die)return;
-     action('move',{from,to,die});
-   },1100);
+    forcedMoveTimer=null;
+    if(busy||connectionLost||document.hidden||forcedMoveSuppressed||!game||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
+    const now=moves();
+    if(now.length===1&&now[0][0]===from&&now[0][1]===to&&now[0][2]===die)action('move',{from,to,die});
+   },850);
  }
  function barFullyBlocked(side){
    if(!game||!Array.isArray(game.points)||(side==='w'?Number(game.barW||0):Number(game.barB||0))<=0)return false;
@@ -866,7 +856,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=staging-board1';
+   frame.src='./board-preview/index.html?online=1&rev=staging-board2';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }
@@ -987,6 +977,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function action(kind,more={}){
    if(busy||!room)return;
+   if(kind==='undo')forcedMoveSuppressed=true;
+   if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
    if(kind==='offer_double'&&cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}
    if(demo){
@@ -1008,7 +1000,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await sb.rpc(room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
+    const {data,error}=await sb.rpc(kind==='offer_resign'?'nardino_game_action_v77':room?.board_style==='traditional'?'nardino_game_action_v88':'nardino_game_action_v78',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;

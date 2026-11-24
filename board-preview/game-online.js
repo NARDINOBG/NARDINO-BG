@@ -26,7 +26,12 @@ function render(data){
  const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
  const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.map(m=>m[0]):[]);
  const key=[g.gameNumber,g.turn,g.turnStartedAt,g.phase,(g.dice||[]).join()].join('|');
- if(key!==diceKey){diceKey=key;dice=[...new Set((g.dice||g.remaining||[]).map(Number))].sort((a,b)=>a-b)}
+ if(key!==diceKey){
+  diceKey=key;
+  const values=(g.dice?.length?g.dice:g.remaining||[]).map(Number);
+  dice=[...new Set(values)].sort((a,b)=>a-b);
+  if(dice.length===1&&values.length>=2)dice.push(dice[0]);
+ }
  const pieces=[],buttons=[];
  for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
   const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
@@ -52,7 +57,7 @@ function render(data){
  text('cube',g.cubeValue>1?g.cubeValue:2);
  el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
  el('cube').disabled=!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked;
- el('undo').disabled=!enabled||!turn||data.traditional||!g.undoStack?.length;
+ el('undo').disabled=!enabled||!turn||data.traditional||!rolled||!g.undoStack?.length;
  el('chat').disabled=!enabled||!data.chatSupported||turn;
  if(el('chat').disabled)chatOpen=false;
  el('quick-chat').hidden=!chatOpen;
@@ -83,7 +88,9 @@ el('go').onclick=event=>{if(event.detail===0||performance.now()-lastTouch>850)go
 el('targets').onclick=event=>{
  const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
  const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
- const selected=options.find(m=>m[2]===dice.at(-1))||options.sort((a,b)=>b[2]-a[2])[0];
+ const preferred=dice.at(-1);
+ const preferredPlayable=snapshot.moves.some(m=>m[2]===preferred);
+ const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 };
 el('dice').onclick=event=>{if(snapshot&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
@@ -98,7 +105,7 @@ el('chat').onclick=()=>{
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
   option.type='button';option.textContent=phrase;
-  option.className=Array.from(phrase).length>2?'word':'emoji';
+  option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
   option.onclick=()=>{chatOpen=false;el('quick-chat').hidden=true;if(!el('chat').disabled)api()?.chat(phrase)};
   chatOptions.append(option);
  }

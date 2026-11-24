@@ -156,6 +156,7 @@
 /* Keep the board full-bleed while sizing round controls from the shorter axis. */
 .go{left:92.075%;top:52%;width:min(7.55cqw,16.8cqh);height:auto;aspect-ratio:1 / 1;transform:translate(-50%,-50%);min-width:0;min-height:0}
 .checker{height:auto;aspect-ratio:1 / 1;box-sizing:border-box}
+html:has(body) .chat-text{font-size:clamp(13px,2.15cqw,35px);height:8.2%;top:2%;line-height:1}
 </style><main style="position:relative"><div id=board aria-label="Backgammon board"><div id=result class=result hidden><div id=confetti aria-hidden="true"></div><div class=result-content><div id=winner-mark class=winner-mark><img src="./nardino-logo.png" alt="NARDINO"><span class=logo-die aria-hidden="true">⚄</span></div><strong id=result-title></strong></div></div><button class="profile-tap profile-left" id=profile-left aria-label="Player 1 statistics" aria-controls=profile-panel aria-expanded=false></button>
 <button class="profile-tap profile-right" id=profile-right aria-label="Player 2 statistics" aria-controls=profile-panel aria-expanded=false></button>
 <div id=profile-overlay class=profile-overlay hidden>
@@ -184,6 +185,6 @@
 <div id=status role=status class=notice hidden></div></main><script>
 const onlineBoardRequested=new URLSearchParams(location.search).get('online')==='1';
 const gameScript=document.createElement('script');
-gameScript.src=onlineBoardRequested?'./game-online.js':'./game-v16.js';
+gameScript.src=onlineBoardRequested?'./game-online.js?rev=2':'./game-v16.js';
 document.body.append(gameScript);
 </script>
