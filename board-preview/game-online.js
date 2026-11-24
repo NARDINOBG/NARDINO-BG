@@ -43,6 +43,12 @@ function render(data){
   face.innerHTML=(dots[value]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('');
   face.setAttribute('aria-label',value?'Opening die '+value:'');
  }
+ const startNote=el('opening-start-note');
+ startNote.hidden=!data.openingDisplay;
+ const tied=openingValues?.[0]===openingValues?.[1];
+ startNote.dir=data.fa?'rtl':'ltr';
+ startNote.textContent=tied?(data.fa?'مساوی شد. دوباره تاس بریزید.':'Tie. Roll again.'):g.turn===role?
+  (data.fa?'شروع بازی با شماست':'You start the game'):(data.fa?'شروع بازی با حریف است':'Your opponent starts the game');
  el('dice').hidden=showOpening;
  for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
   const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
@@ -58,7 +64,8 @@ function render(data){
   if(bar&&near&&targets.has(0))buttons.push('<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+position(858,471)+';width:3.69%;height:38.5%"></button>');
  }
  el('pieces').innerHTML=pieces.join('');el('targets').innerHTML=buttons.join('');
- el('dice').innerHTML=dice.map(d=>'<button data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ el('dice').classList.toggle('opponent-dice',!turn);
+ el('dice').innerHTML=dice.map(d=>'<button '+(!turn?'disabled ':'')+'data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
  text('name-left',data.names[role]);text('name-right',data.names[other]);
  text('pips-white',data.pips[role]);text('pips-black',data.pips[other]);
  text('score',(g[role==='w'?'scoreWhite':'scoreBlack']||0)+' - '+(g[role==='w'?'scoreBlack':'scoreWhite']||0));
@@ -104,7 +111,7 @@ el('targets').onclick=event=>{
  const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 };
-el('dice').onclick=event=>{if(snapshot&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
+el('dice').onclick=event=>{if(snapshot&&active(snapshot)&&snapshot.game.turn===snapshot.role&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
 function setRuleControl(id,traditional,disabled){
  const control=el(id);
  control.classList.toggle('traditional-locked',traditional);
