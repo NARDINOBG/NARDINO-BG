@@ -1,3 +1,4 @@
+import {pageShareURL} from './brand-component.mjs';
 import {l,element,action,row} from './practice-ui.mjs';
 import {accountURL,verifiedUser,sendSupport} from './portal-session.mjs';
 import {renderFriends} from './friends.mjs';
@@ -5,7 +6,6 @@ import {renderFriends} from './friends.mjs';
 const root=document.getElementById('feedbackMessage')??document.getElementById('portalPage');
 const page=root.dataset.page??'feedback';
 const params=new URLSearchParams(location.search);
-const home=new URL('./',location.href).href;
 let user=null;
 const link=(text,href)=>Object.assign(element('a',text,'portal-action'),{href});
 const choices=items=>row('portal-links',...items.map(([text,href])=>link(text,href)));
@@ -18,6 +18,8 @@ async function copy(value,node){
  catch{node.textContent=value;}
 }
 function share(){
+ const source=document.referrer&&new URL(document.referrer).origin===location.origin?document.referrer:location.origin;
+ const home=pageShareURL(source);
  const notice=status();
  const actions=row('portal-actions',link(l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
   link('WhatsApp','https://wa.me/?text='+encodeURIComponent('NARDINO — '+home)),
