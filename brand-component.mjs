@@ -39,8 +39,35 @@ function getTemplate(){
  });
  return templatePromise;
 }
+const HOME_URL='/index.html?menu=1';
+function goHome(){
+ const home=new URL(HOME_URL,location.origin);
+ if(location.pathname===home.pathname&&location.search===home.search&&!location.hash)return;
+ location.assign(home.href);
+}
+function makeLogoFocusable(image){
+ image.setAttribute('role','link');
+ image.setAttribute('tabindex','0');
+ image.setAttribute('aria-label','NARDINO home');
+ image.title='NARDINO home';
+ image.style.cursor='pointer';
+ image.style.touchAction='manipulation';
+}
 class NardinoLogo extends HTMLElement{
  async connectedCallback(){
+  this.setAttribute('role','link');
+  this.setAttribute('tabindex','0');
+  this.setAttribute('aria-label','NARDINO home');
+  this.title='NARDINO home';
+  this.style.cursor='pointer';
+  this.style.touchAction='manipulation';
+  if(!this.hasAttribute('data-home-navigation')){
+   this.setAttribute('data-home-navigation','');
+   this.addEventListener('click',goHome);
+   this.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome();}
+   });
+  }
   if(this.shadowRoot)return;
   const root=this.attachShadow({mode:'open'});
   try{
@@ -56,6 +83,21 @@ class NardinoLogo extends HTMLElement{
  }
 }
 if(!customElements.get('nardino-logo'))customElements.define('nardino-logo',NardinoLogo);
+function installRawLogoNavigation(){
+ document.querySelectorAll('img[alt="NARDINO"]').forEach(makeLogoFocusable);
+ document.addEventListener('click',event=>{
+  const path=event.composedPath();
+  if(path.some(node=>node instanceof NardinoLogo))return;
+  const image=path.find(node=>node instanceof HTMLImageElement&&node.alt==='NARDINO');
+  if(image){event.preventDefault();goHome();}
+ },true);
+ document.addEventListener('keydown',event=>{
+  if((event.key==='Enter'||event.key===' ')&&event.target instanceof HTMLImageElement&&event.target.alt==='NARDINO'){
+   event.preventDefault();goHome();
+  }
+ },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRawLogoNavigation,{once:true});else installRawLogoNavigation();
 
 function installPageShare(){
  const allowed=/^\/(?:index|card-games|backgammon|backgammon-board|hokm|shalam|blackjack|poker|share)\.html$/;
