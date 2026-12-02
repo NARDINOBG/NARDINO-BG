@@ -56,3 +56,24 @@ class NardinoLogo extends HTMLElement{
  }
 }
 if(!customElements.get('nardino-logo'))customElements.define('nardino-logo',NardinoLogo);
+
+function installPageShare(){
+ const allowed=/^\/(?:index|card-games|backgammon|backgammon-board|hokm|shalam|blackjack|poker|share)\.html$/;
+ if(location.pathname!=='/'&&!allowed.test(location.pathname))return;
+ if(document.querySelector('[data-nardino-page-share]'))return;
+ const button=document.createElement('button');
+ button.type='button';button.dataset.nardinoPageShare='1';
+ button.style.cssText='position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1000;width:38px;height:38px;border:1px solid #a98542;border-radius:50%;background:#101b30;color:#e4bd67;display:grid;place-items:center;cursor:pointer';
+ button.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg>';
+ const label=()=>document.documentElement.lang==='fa'?'اشتراک‌گذاری صفحه':'Share page';
+ button.title=label();button.setAttribute('aria-label',label());
+ document.addEventListener('languagechange',()=>{button.title=label();button.setAttribute('aria-label',label());});
+ button.addEventListener('click',async()=>{
+  const url=new URL(location.pathname,location.origin);
+  if(url.pathname==='/'||url.pathname==='/index.html')url.searchParams.set('menu','1');
+  try{if(navigator.share){await navigator.share({title:'NARDINO',url:url.href});return;}}catch(error){if(error.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(url.href);button.title=document.documentElement.lang==='fa'?'لینک کپی شد':'Link copied';}catch{window.prompt(label(),url.href);}
+ });
+ document.body.append(button);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPageShare,{once:true});else installPageShare();
