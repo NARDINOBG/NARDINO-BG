@@ -25,7 +25,9 @@ const code=callback.searchParams.get('code');
 const providerCallback=callback.searchParams.get('auth')==='provider';
 const recoveryCallback=callback.searchParams.get('recover')==='1';
 const fragment=new URLSearchParams(callback.hash.slice(1));
-let signupHash=fragment.get('token_hash');
+let recoveryHash=recoveryCallback?fragment.get('token_hash'):null;
+if(recoveryHash&&!/^[A-Za-z0-9_-]{20,512}$/.test(recoveryHash))recoveryHash=null;
+let signupHash=recoveryCallback?null:fragment.get('token_hash');
 if(signupHash&&!/^[A-Za-z0-9_-]{20,512}$/.test(signupHash))signupHash=null;
 const callbackLanguage=callback.searchParams.get('lang');
 function applyAccountLanguage(value){
@@ -524,6 +526,16 @@ function renderAuth(box){
   const home=element('a',text[3],'account-confirmed-home');home.href='./index.html?menu=1';
   box.append(check,element('p',text[1],'account-confirmed-copy'),actionWithClass(text[2],()=>setScreen('signin'),'primary'),home);return;
  }
+ if(screen==='recovery-link'){
+  box.append(element('p',l('Continue to securely choose your new password.','برای انتخاب امن رمز جدید ادامه دهید.'),'account-intro'));
+  const f=formWith();authSubmit(f,l('Continue to new password','ادامه و انتخاب رمز جدید'),async()=>{
+   if(!recoveryHash)throw new Error(l('Request a new reset link.','لینک تازه بگیرید.'));
+   let result;
+   try{result=await request('/auth/v1/verify',{method:'POST',data:{type:'recovery',token_hash:recoveryHash}});}
+   catch(error){if(error.code==='otp_expired'){recoveryHash=null;screen='recovery';}throw error;}
+   recoveryHash=null;await beginPasswordReset(result);
+  });box.append(f,actionWithClass(l('Request a new link','درخواست لینک تازه'),()=>{recoveryHash=null;setScreen('recovery');}));return;
+ }
  if(screen==='recovery'){passwordRecoveryForm(box);return;}
  if(screen==='reset-password'){newPasswordForm(box);return;}
  if(screen==='verify'){
@@ -613,6 +625,7 @@ function render(){
   'signup-details':l('Player information','اطلاعات بازیکن'),
   'social-details':l('Complete your registration','تکمیل ثبت‌نام'),
   recovery:l('Reset your password','بازنشانی رمز عبور'),
+  'recovery-link':l('Reset your password','بازنشانی رمز عبور'),
   'reset-password':l('Choose a new password','انتخاب رمز عبور جدید'),
   'confirm-link':confirmationText()[0],
   welcome:successConfirmationText()[0],
@@ -706,6 +719,7 @@ async function restore(){
  if(recoveryCallback&&!adminLogin){
   screen='recovery';
   if(callbackError)throw new Error(l('This reset link could not be used. Request a new link.','این لینک بازنشانی قابل استفاده نیست. لینک تازه بگیر.'));
+  if(recoveryHash){screen='recovery-link';return;}
   if(code){
    const pending=JSON.parse(localStorage.getItem(recoveryKey)??'null');
    if(!pending?.verifier)throw new Error(l('Return to the browser where you started password recovery or request a new link.','در مرورگری که درخواست دادی ادامه بده یا لینک تازه بگیر.'));
