@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Create Room</title><link rel="stylesheet" href="/backgammon-shell.css"><link rel="stylesheet" href="./friendly-rooms.css?v=create-join"><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Create Room</title><link rel="stylesheet" href="/backgammon-shell.css"><link rel="stylesheet" href="./friendly-rooms.css?v=create-join"><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=share-panel-v1"></script></head>
 <body class="bg-page create-room-page"><main class="bg-wrap"><header data-game-header data-back="./friendly.html"></header><h1 class="bg-title" data-word="3">Friendly Game</h1>
 <section class="bg-panel" id="roomSettings" aria-labelledby="createRoomHeading">
 <h2 id="createRoomHeading" data-word="4">Create Room</h2>
@@ -16,8 +16,8 @@
 <div><label><input type="radio" name="cube" value="yes" checked><span id="yesLabel">Yes</span></label>
 <label><input type="radio" name="cube" value="no"><span id="noLabel">No</span></label></div>
 </fieldset>
-<label><span id="rewardLabel">Prize type</span><select name="reward"></select></label>
-<label id="amountField" hidden><span id="amountLabel">Demo amount (USD)</span><select name="amount"></select><small id="amountNote">Test display only. No payment or prize.</small></label>
+<label><span id="rewardLabel">Prize (USD)</span><select name="reward" required></select><small id="amountNote">Test display only. No payment or prize.</small></label>
+<label id="customAmountField" hidden><span id="customAmountLabel">Custom amount in USD · multiples of $5</span><input name="customAmount" type="number" min="5" step="5" inputmode="numeric"><small id="customAmountNote">Enter a whole amount in $5 increments.</small></label>
 <div id="privateFields" class="friendly-fields" hidden>
 <label><span id="startLabel">Start date and time · device local time</span><input name="start" type="datetime-local"></label>
 <fieldset class="friend-picker">
@@ -45,4 +45,4 @@
 <a class="bg-button" id="joinCreatedRoom" href="./play.html?lobby=1&amp;view=rooms" hidden>Join Room</a>
 </div>
 </form>
-</section></main><script type="module" src="./friendly-room.mjs?v=existing-rooms"></script></body></html>
+</section></main><script type="module" src="./friendly-room.mjs?v=single-prize-custom-v159"></script></body></html>

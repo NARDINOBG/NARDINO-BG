@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/backgammon-shell.css?v=learning-menu">
   <link rel="stylesheet" href="/backgammon-dice.css">
   <script type="module" src="/portal-gate.mjs"></script>
-<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"></head>
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=share-panel-v1"></script></head>
 <body class="bg-page">
   <script src="/backgammon-online/resume.js?v=reconnect-clock" data-restore-match></script>
   <p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p>
@@ -44,6 +44,10 @@
           </svg>
         </span>
       </a>
+      <a class="bg-choice event-choice" href="/news.html?category=in_person">
+        <span class="game-menu-label" dir="auto"><strong id="inPersonLabel">In-Person Tournaments</strong><small id="inPersonCaption">Meet and compete locally</small></span>
+        <span class="event-icon" aria-hidden="true">📍</span>
+      </a>
       <a class="bg-choice event-choice game-menu-learning" id="backgammonLearning" href="/library.html?section=learning&amp;group=backgammon">
         <span id="backgammonLearningLabel">Learning &amp; Rules</span>
         <span class="event-icon" aria-hidden="true">
@@ -63,6 +67,8 @@ import {labels} from '/academy-locales.mjs';
 const paint=()=>{
  document.querySelectorAll('[data-caption-en]').forEach(n=>n.textContent='('+local(n.dataset.captionEn,n.dataset.captionFa)+')');
  const lang=document.documentElement.lang;
+ document.querySelector('#inPersonLabel').textContent=local('In-Person Tournaments','مسابقات حضوری');
+ document.querySelector('#inPersonCaption').textContent=local('Meet and compete locally','دیدار و رقابت حضوری');
  document.querySelector('#backgammonLearningLabel').textContent=lang==='en'?'Learning & Rules':(labels[lang]||labels.en)[1];
  const history=document.querySelector('#backgammonHistory');history.querySelector('span').textContent=local('Match History','سابقهٔ بازی‌ها');history.href='/backgammon-history.html?'+new URLSearchParams({lang});
  document.querySelector('#backgammonLearning').href='/library.html?'+new URLSearchParams({section:'learning',group:'backgammon',lang});

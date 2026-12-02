@@ -243,6 +243,6 @@ html.spectator button{pointer-events:none}
 const onlineBoardRequested=new URLSearchParams(location.search).get('online')==='1';
 if(new URLSearchParams(location.search).get('watch')==='1')document.documentElement.classList.add('spectator');
 const gameScript=document.createElement('script');
-gameScript.src=onlineBoardRequested?'./game-online.js?rev=joint-stacks':'./game-v16.js';
+gameScript.src=onlineBoardRequested?'./game-online.js?rev=checker-drag-v158':'./game-v16.js';
 document.body.append(gameScript);
 </script>

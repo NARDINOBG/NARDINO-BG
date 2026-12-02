@@ -1,4 +1,3 @@
-import {contactsKey} from './portal-session.mjs';
 import {entryControls} from './poker-entry.mjs';
 import {pokerTurn,flyFold} from './poker-turn.mjs';
 import {placeSeat,dealerView,flyChips,profileClock,portrait} from './poker-presentation.mjs';
@@ -26,7 +25,7 @@ const settings=row('room-options'), privateArea=row('private-area');
 privateArea.hidden=true;
 const sessionKey='nardino-staging-account';
 const pokerRules={hands:20,buyIn:500,entry:5,bet:10};
-let publicTables=null,chatDraft='',animatedResult=null;
+let publicTables=null,animatedResult=null;
 let room,error='',busy=false,poll,selected=new Set(),trump=null;
 const source=()=>host.querySelector(kind==='poker'?'#pokerGame':'.table-workspace:not(.private-area)');
 source().after(privateArea);
@@ -55,7 +54,7 @@ function gameUrl(id){
 function accountLink(){
  const link=element('a',l('Sign in or register','ورود یا ثبت‌نام'));
  const next=new URL('./account.html',location.href);
- next.searchParams.set('return',location.pathname+location.search);
+ next.searchParams.set('return',location.pathname+location.search+location.hash);
  link.href=next.href;return link;
 }
 async function roomAction(op,extra={},quiet=false){
@@ -84,7 +83,6 @@ async function roomAction(op,extra={},quiet=false){
   const changed=!room||JSON.stringify(room)!==JSON.stringify(body)||error;
   room=body;invite=body.room;error='';
   if(op==='join'||op==='create'||op==='move')selected=new Set();
-  if(op==='chat')chatDraft='';
   if(changed&&!(op==='state'&&previousVersion===body.version&&privateArea.querySelector('.poker-turn:focus-within,.turn-dial:not([hidden])'))){
    history.replaceState(null,'',gameUrl(invite));paint();
    if(foldedCards){
@@ -354,20 +352,13 @@ function paint(){
  if(room.visibility==='private'){
   const friends=element('details');
   friends.append(element('summary',l('Friends','دوستان')));
-  const savedKey=contactsKey(currentSession()?.user?.id??'unknown');
-  let contacts=[];
-  try{contacts=JSON.parse(localStorage.getItem(savedKey)??'[]');}catch{}
-  const recipient=element('input');recipient.maxLength=80;
-  recipient.placeholder=l('Friend’s name','نام دوست');
-  recipient.setAttribute('aria-label',recipient.placeholder);
   const menu=element('select');menu.setAttribute('aria-label',l('Choose friend','انتخاب دوست'));
-  for(const contact of contacts){const option=element('option',contact);option.value=contact;menu.append(option);}
-  friends.append(menu,recipient,action(l('Add friend','افزودن دوست'),()=>{
-   const name=recipient.value.trim();
-   if(!name||contacts.includes(name))return;
-   contacts=contacts.concat(name).slice(-50);localStorage.setItem(savedKey,JSON.stringify(contacts));
-   const option=element('option',name);option.value=name;menu.append(option);menu.value=name;recipient.value='';
-  }),action(l('Share invite','اشتراک دعوت'),async()=>{
+  const session=currentSession();
+  if(session?.access_token)void (async()=>{
+   const response=await fetch(origin+'/rest/v1/rpc/nardino_friend_inbox',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:'{}'}).catch(()=>null);
+   if(response?.ok){for(const friend of (await response.json()).filter(item=>item.status==='accepted')){const option=element('option',friend.username);option.value=friend.username;menu.append(option);}}
+  })();
+  friends.append(menu,action(l('Share invite','اشتراک دعوت'),async()=>{
    const text=menu.value?menu.value+' · NARDINO':'NARDINO';
    if(navigator.share){try{await navigator.share({text,url:link.value});}catch{}}
    else copy.click();
@@ -377,13 +368,8 @@ function paint(){
  const finished=!game||['complete','result','done','hand-over','match-over'].includes(game.phase);
  if(kind!=='poker')side.append(action(l('Leave seat','ترک صندلی'),()=>roomAction('leave'),!finished));
  const messages=row('room-chat-log',...(room.messages??[]).map(message=>element('p',message.name+' · '+message.text)));
- const message=element('input');message.maxLength=280;message.value=chatDraft;
- message.placeholder=l('Message the table','پیام به بازیکنان میز');
- message.setAttribute('aria-label',message.placeholder);
- message.oninput=()=>{chatDraft=message.value;};
- const send=()=>{if(chatDraft.trim())roomAction('chat',{text:chatDraft});};
- message.onkeydown=event=>{if(event.key==='Enter')send();};
- side.append(element('h3',l('Table chat','گفت‌وگوی میز')),messages,message,action(l('Send message','ارسال پیام'),send));
+ const quickChat=row('table-quick-chat',...['👋','👍','😂','👏','🍀','Thanks','Good luck'].map(value=>action(value,()=>roomAction('chat',{text:value}))));
+ side.append(element('h3',l('Table reactions','واکنش‌های میز')),messages,quickChat);
  if(error)side.append(element('p',error));
  if(room.you===0&&!game&&room.players.length>=3){
   const choices=room.players.slice(1).map((member,index)=>{

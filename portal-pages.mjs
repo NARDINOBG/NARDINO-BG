@@ -1,5 +1,6 @@
 import {l,element,action,row} from './practice-ui.mjs';
-import {accountURL,contactsKey,verifiedUser,sendSupport} from './portal-session.mjs';
+import {accountURL,verifiedUser,sendSupport} from './portal-session.mjs';
+import {renderFriends} from './friends.mjs';
 
 const root=document.getElementById('feedbackMessage')??document.getElementById('portalPage');
 const page=root.dataset.page??'feedback';
@@ -33,26 +34,7 @@ function field(form,label,tag,name){
  wrapper.append(element('span',label),input);form.append(wrapper);return input;
 }
 function contacts(){
- if(!user){root.append(text('Sign in to manage your contact list.','برای مدیریت فهرست دوستان وارد شو.'),link(l('Sign in or register','ورود یا ثبت‌نام'),accountURL('/contacts.html')));return;}
- const key=contactsKey(user.id);
- const list=element('ul','','portal-list');
- const form=element('form','','portal-fields');
- const input=field(form,l('Friend’s NARDINO username or player ID','نام کاربری یا شناسهٔ بازیکن ناردینو'),'input','name');input.maxLength=80;
- const add=element('button',l('Add friend','افزودن دوست'),'portal-action');add.type='submit';form.append(add);
- const read=()=>JSON.parse(localStorage.getItem(key)??'[]');
- function fill(){
-  list.replaceChildren(...read().map(name=>{
-   const item=element('li');item.append(element('span',name),action(l('Remove','حذف'),()=>{
-    localStorage.setItem(key,JSON.stringify(read().filter(item=>item!==name)));fill();
-   }));return item;
-  }));
- }
- form.onsubmit=event=>{
-  event.preventDefault();
-  const name=input.value.trim(),names=read();if(!name||names.includes(name)||names.length>=50)return;
-  localStorage.setItem(key,JSON.stringify([...names,name]));input.value='';fill();
- };
- fill();root.append(form,list);
+ void renderFriends(root,accountURL);
 }
 function messageForm(){
  const isFeedback=page==='feedback';

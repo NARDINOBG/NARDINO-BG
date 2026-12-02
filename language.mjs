@@ -113,6 +113,7 @@ const menuLabels={
  pt:['Conta','Contactos','Fale connosco','Comentários','Biblioteca','Administração','Partilhar','Idioma','Gamão','Jogos de cartas'],
  fa:['حساب کاربری','فهرست دوستان','تماس با ما','بازخورد','کتابخانه','مدیریت','اشتراک‌گذاری','زبان','تخته‌نرد','بازی‌های کارتی']
 };
+menuLabels.fa[10]='اخبار و اطلاعات';
 let language='en';
 try{const saved=localStorage.getItem('nardino-language');if(Object.hasOwn(languages,saved))language=saved;}catch{}
 export const t=text=>language==='fa'?text:(english[text]??text);

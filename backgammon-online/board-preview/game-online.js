@@ -124,11 +124,81 @@ el('go').addEventListener('pointerdown',event=>{
  if(event.pointerType==='touch'&&event.isPrimary&&!el('go').disabled){event.preventDefault();lastTouch=performance.now();go()}
 });
 el('go').onclick=event=>{if(event.detail===0||performance.now()-lastTouch>850)go()};
+// Dragging a checker previews the server-approved destinations for that checker.
+const board=el('board');
+let checkerDrag=null,suppressDragClick=false;
+function clearCheckerDrag(){
+ if(!checkerDrag)return;
+ checkerDrag.ghost?.remove();
+ checkerDrag.markers.forEach(marker=>marker.remove());
+ checkerDrag=null;
+ board.classList.remove('dragging-checker');
+}
+function pointRect(point){
+ if(point===25)return {left:88.1,top:34,width:5.2,height:31,shape:'tray'};
+ const bottom=point<=12,column=bottom?12-point:point-13;
+ const center=[285,391.5,498,604,710.5,817,967,1073.5,1180,1286,1392.5,1499][column];
+ return {left:(center-53.25)/18.46,top:bottom?55.4:11.03,width:106.5/18.46,height:(bottom?331:316)/8.52,shape:bottom?'bottom':'top'};
+}
+board.addEventListener('pointerdown',event=>{
+ if(event.button!==0||!event.isPrimary||!snapshot||!active(snapshot))return;
+ const source=event.target.closest('.spot[data-point]');
+ if(!source)return;
+ const from=Number(source.dataset.point),moves=snapshot.moves.filter(move=>move[0]===from);
+ if(!moves.length)return;
+ checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,markers:[],ghost:null};
+});
+board.addEventListener('pointermove',event=>{
+ const drag=checkerDrag;
+ if(!drag||drag.id!==event.pointerId)return;
+ if(!drag.ghost){
+  if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
+  suppressDragClick=true;
+  board.setPointerCapture(event.pointerId);
+  board.classList.add('dragging-checker');
+  const origin=board.getBoundingClientRect();
+  const ghost=document.createElement('span');
+  ghost.className='checker '+snapshot.role+' checker-drag-ghost';
+  ghost.style.cssText='position:absolute;z-index:12;pointer-events:none;width:3.68%;left:'+((drag.x-origin.left)/origin.width*100)+'%;top:'+((drag.y-origin.top)/origin.height*100)+'%;transform:translate(-50%,-50%);opacity:.88';
+  board.append(ghost);drag.ghost=ghost;
+  for(const target of new Set(drag.moves.map(move=>move[1]))){
+   const rect=pointRect(target),marker=document.createElement('button');
+   marker.type='button';marker.setAttribute('aria-label','Drop checker on point '+target);
+   marker.dataset.destination=String(target);
+   marker.style.cssText='position:absolute;z-index:11;padding:0;border:2px solid #ffd36b;background:#ffd36b35;box-shadow:0 0 16px #ffd36b99;pointer-events:auto;left:'+rect.left+'%;top:'+rect.top+'%;width:'+rect.width+'%;height:'+rect.height+'%;clip-path:'+(rect.shape==='bottom'?'polygon(0 0,100% 0,50% 100%)':rect.shape==='top'?'polygon(50% 0,100% 100%,0 100%)':'none');
+   board.append(marker);drag.markers.push(marker);
+  }
+ }
+ const bounds=board.getBoundingClientRect();
+ drag.ghost.style.left=((event.clientX-bounds.left)/bounds.width*100)+'%';
+ drag.ghost.style.top=((event.clientY-bounds.top)/bounds.height*100)+'%';
+ const hovered=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
+ for(const marker of drag.markers)marker.style.background=marker===hovered?'#ffd36b88':'#ffd36b35';
+});
+function releaseChecker(event){
+ const drag=checkerDrag;
+ if(!drag||drag.id!==event.pointerId)return;
+ const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
+ const target=marker&&Number(marker.dataset.destination);
+ clearCheckerDrag();
+ if(target===false||target==null||!snapshot||!active(snapshot))return;
+ const choices=drag.moves.filter(move=>move[1]===target);
+ const preferred=dice.at(-1),preferredPlayable=choices.some(move=>move[2]===preferred);
+ const selected=preferredPlayable?choices.find(move=>move[2]===preferred):choices.sort((a,b)=>b[2]-a[2])[0];
+ if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
+}
+window.addEventListener('pointerup',releaseChecker);
+window.addEventListener('pointercancel',releaseChecker);
+board.addEventListener('click',event=>{
+ if(!suppressDragClick)return;
+ suppressDragClick=false;
+ event.preventDefault();event.stopImmediatePropagation();
+},true);
 el('targets').onclick=event=>{
  const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
  const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
  const preferred=dice.at(-1);
- const preferredPlayable=snapshot.moves.some(m=>m[2]===preferred);
+ const preferredPlayable=options.some(m=>m[2]===preferred);
  const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 };
