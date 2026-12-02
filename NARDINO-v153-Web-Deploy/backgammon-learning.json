@@ -1,0 +1,156 @@
+{
+  "common": [
+    {
+      "id": "setup",
+      "title": ["Set up the board", "چیدن تخته و جهت حرکت"],
+      "paragraphs": [
+        ["The board has 24 points in four groups of six. Each player starts with 15 checkers and moves in the opposite direction from the opponent. In these pictures, White travels from point 24 toward point 1. Black moves from point 1 toward point 24. Each player’s six points nearest their exit form their home board.", "تخته ۲۴ خانه در چهار بخشِ شش‌خانه‌ای دارد. هر بازیکن ۱۵ مهره دارد و در جهت مخالف حریف حرکت می‌کند. در تصویرهای این راهنما، سفید از خانهٔ ۲۴ به سمت ۱ می‌رود و سیاه از ۱ به سمت ۲۴. شش خانهٔ نزدیکِ خروج هر بازیکن، خانهٔ داخلی اوست."],
+        ["Place White as follows: 2 on 24, 5 on 13, 3 on 8 and 5 on 6. Mirror that for Black: 2 on 1, 5 on 12, 3 on 17 and 5 on 19. The bar in the middle holds hit checkers. The tray at the edge holds checkers that have been borne off. Whoever bears off all 15 first wins the game.", "چیدمان سفید این است: ۲ مهره در ۲۴، ۵ در ۱۳، ۳ در ۸ و ۵ در ۶. چیدمان سیاه قرینه است: ۲ مهره در ۱، ۵ در ۱۲، ۳ در ۱۷ و ۵ در ۱۹. نوار وسط جای مهره‌های زده‌شده است. مهره‌های خارج‌شده در سینی کناره قرار می‌گیرند. هر کس زودتر هر ۱۵ مهره‌اش را خارج کند، آن دست را می‌برد."]
+      ],
+      "figures": [["setup", "Starting position with 15 checkers per side. The cube shown here belongs to International play.", "چیدمان کامل با ۱۵ مهره برای هر طرف. مکعب در تصویر مربوط به بازی بین‌المللی است."]]
+    },
+    {
+      "id": "moves",
+      "title": ["Move, hit and make a point", "حرکت، زدن مهره و بستن خانه"],
+      "paragraphs": [
+        ["Each die is a separate move. With 5–3 you may move two checkers or move one checker twice, provided both landing points are legal. You may cross occupied points on the way. You cannot land on a point occupied by two or more opposing checkers.", "هر تاس یک حرکت جداگانه است. با ۵ و ۳ می‌توانی دو مهره را حرکت بدهی یا یک مهره را در دو مرحله جابه‌جا کنی، به شرط آن‌که هر دو خانهٔ مقصد مجاز باشند. رد شدن از روی خانه‌های اشغال‌شده مجاز است. فرود روی خانه‌ای با دو یا چند مهرهٔ حریف ممنوع است."],
+        ["You may land on an empty point, on your own checkers, or on one opposing checker. A lone checker is a blot. Landing on an opposing blot sends it to the bar. Two friendly checkers on one point make it closed to the opponent.", "می‌توانی روی خانهٔ خالی، خانهٔ مهره‌های خودت یا خانه‌ای با فقط یک مهرهٔ حریف فرود بیایی. مهرهٔ تنها تک‌مهره است. با فرود روی تک‌مهرهٔ حریف، آن را به بار می‌فرستی. قرار گرفتن دو مهرهٔ هم‌رنگ در یک خانه، آن خانه را به روی حریف می‌بندد."],
+        ["A double gives four moves of the number rolled. With 3–3 you can play up to four moves of three points. Use the maximum number of legal dice. If only one of two different numbers can be used and either number is individually legal, use the higher one. With no legal move, the turn passes.", "جفت یعنی چهار حرکت با همان عدد. با جفت ۳ تا چهار حرکتِ سه‌خانه‌ای داری. حداکثر تعداد تاس‌های ممکن را باید بازی کنی. اگر از دو تاس متفاوت فقط یکی قابل بازی باشد و هر دو به‌تنهایی مجاز باشند، تاس بزرگ‌تر را بازی کن. اگر هیچ حرکت مجازی وجود ندارد، نوبت می‌گذرد."]
+      ],
+      "figures": [
+        ["hit-before", "Before · With 3–2, White can play 9 → 6 and hit Black’s blot.", "قبل · سفید با ۳ و ۲ می‌تواند ۹ به ۶ برود و تک‌مهرهٔ سیاه را بزند."],
+        ["hit-after", "After · Black is on the bar. White covers point 6 with a different checker from point 8.", "بعد · سیاه روی بار است. سفید با مهره‌ای دیگر از خانهٔ ۸، خانهٔ ۶ را می‌بندد."]
+      ]
+    },
+    {
+      "id": "bar-entry",
+      "title": ["Re-enter from the bar", "ورود دوباره از بار"],
+      "paragraphs": [
+        ["A player with a checker on the bar must enter it in the opponent’s home board before moving any checker elsewhere. From White’s viewpoint, dice 1 to 6 enter at points 24, 23, 22, 21, 20 and 19. For Black the entry points are 1 through 6.", "بازیکنی که مهره روی بار دارد، باید قبل از حرکت هر مهرهٔ دیگر آن را از خانهٔ داخلی حریف وارد کند. در شماره‌گذاری تصویر، سفید با تاس ۱ تا ۶ به‌ترتیب وارد خانه‌های ۲۴، ۲۳، ۲۲، ۲۱، ۲۰ و ۱۹ می‌شود. سیاه با همین تاس‌ها وارد خانه‌های ۱ تا ۶ می‌شود."],
+        ["A point with two opposing checkers is blocked. A single opposing checker may be hit on entry. If one entry succeeds and another checker remains on the bar, other board checkers still cannot move. If all barred checkers are entered and a legal die remains, play that die.", "خانهٔ دو مهره‌ای حریف بسته است. تک‌مهرهٔ حریف را در ورود هم می‌توان زد. اگر یک مهره وارد شود و مهرهٔ دیگری روی بار بماند، هنوز اجازهٔ حرکت مهره‌های روی تخته را نداری. بعد از ورود آخرین مهره از بار، تاس باقی‌ماندهٔ قابل بازی را باید استفاده کنی."]
+      ],
+      "figures": [
+        ["bar-before", "Before · White rolls 5–4. Point 20 is closed, and point 21 contains a Black blot.", "قبل · تاس سفید ۵ و ۴ است. خانهٔ ۲۰ بسته است و در ۲۱ یک تک‌مهرهٔ سیاه قرار دارد."],
+        ["bar-after", "After · White uses 4 to enter on 21 and hit. The next White checker stays on the bar because 20 is blocked.", "بعد · سفید با ۴ وارد ۲۱ می‌شود و مهرهٔ سیاه را می‌زند. چون ۲۰ بسته است، مهرهٔ دوم سفید روی بار می‌ماند."]
+      ]
+    },
+    {
+      "id": "bearing-off",
+      "title": ["Bear off the checkers", "خارج کردن مهره‌ها"],
+      "paragraphs": [
+        ["Bearing off starts when every checker still in play is in your own home board and you have none on the bar. An exact die removes a checker from its matching point. With 5–3, remove one from 5 and one from 3 if both are occupied. A legal move inside your home board is also allowed if the complete play respects the dice-use rule.", "وقتی تمام مهره‌هایی که هنوز در بازی‌اند داخل خانهٔ خودت هستند و مهره‌ای روی بار نداری، می‌توانی خارج کردن مهره‌ها را شروع کنی. تاس دقیق، یک مهره را از خانهٔ هم‌شماره خارج می‌کند. با ۵ و ۳، اگر آن دو خانه مهره دارند، می‌توانی از هرکدام یکی برداری. حرکت مجاز داخل خانه هم ممکن است، به شرط رعایت قانون استفاده از تاس‌ها در کل نوبت."],
+        ["If the exact point is empty, check for checkers farther from the exit. If any exist, the die cannot remove a checker from a lower point. If none exist, an oversized die may remove from the highest occupied point. With your farthest checker on point 4, a 6 can bear off from 4. If you are hit during bear-off, re-enter and bring the hit checker all the way home again before taking off more.", "اگر خانهٔ هم‌شماره خالی است، ببین در خانه‌ای دورتر از خروج مهره داری یا نه. تا وقتی مهره‌ای دورتر هست، با آن تاس نمی‌توانی از خانهٔ پایین‌تر مهره خارج کنی. اگر مهره‌ای دورتر وجود ندارد، با تاس بزرگ‌تر می‌توانی از بالاترین خانهٔ اشغال‌شده مهره برداری. اگر دورترین مهره روی ۴ است، با ۶ می‌توانی از ۴ خارج کنی. اگر هنگام خارج کردن مهره‌ای زده شد، ابتدا آن را وارد کن و دوباره تا خانهٔ خودت برسان."]
+      ],
+      "figures": [
+        ["bear-before", "Before · All White checkers are home. The roll is 5–3.", "قبل · همهٔ مهره‌های سفید داخل خانه‌اند. تاس ۵ و ۳ است."],
+        ["bear-after", "After · One checker from point 5 and one from point 3 are in the tray.", "بعد · یک مهره از ۵ و یک مهره از ۳ وارد سینی خروج شده‌اند."]
+      ]
+    }
+  ],
+  "international": [
+    {
+      "id": "opening-wbgf",
+      "title": ["Opening roll and first move", "تاس تعیین شروع و نخستین حرکت"],
+      "paragraphs": [
+        ["Both players roll one die. The higher roll starts and must use the two numbers just rolled for the first move. If both numbers match, both players roll again. After the opening turn, the player whose turn it is rolls two fresh dice.", "هر بازیکن یک تاس می‌اندازد. تاس بزرگ‌تر شروع می‌کند و برای نخستین حرکت باید همان دو عددِ تعیین شروع را بازی کند. اگر اعداد برابر باشند، هر دو دوباره تاس می‌اندازند. بعد از نوبت اول، بازیکنی که نوبتش است دو تاس تازه می‌اندازد."],
+        ["Example: White rolls 5, Black rolls 3. A legal opening is 13 → 8 with the 5 and 8 → 5 with the 3. Each intermediate landing must be legal. International rules allow either die to be played first when the chosen order still uses the maximum number of dice.", "مثال: سفید ۵ و سیاه ۳ می‌اندازد. یک شروع مجاز ۱۳ به ۸ با تاس ۵ و ۸ به ۵ با تاس ۳ است. خانهٔ میانی هم باید مجاز باشد. در قواعد بین‌المللی می‌توان هر تاس را اول بازی کرد، به شرط این‌که ترتیب انتخابی حداکثر تعداد تاس‌های ممکن را مصرف کند."]
+      ],
+      "figures": [["opening", "Opening 5–3 · White may play both numbers in sequence through point 8.", "شروع ۵ و ۳ · سفید می‌تواند هر دو عدد را به‌ترتیب از مسیر خانهٔ ۸ بازی کند."]]
+    },
+    {
+      "id": "cube",
+      "title": ["The doubling cube", "داو و مالکیت مکعب"],
+      "paragraphs": [
+        ["At the start of each game the cube is centered and the game is worth 1. A physical cube may display 64 while centered. A player may offer a double before rolling on their turn if the cube is centered or they own it. The current value stays in force until the opponent decides.", "در آغاز هر دست، مکعب وسط و ارزش بازی ۱ است. مکعب فیزیکی گاهی در این حالت عدد ۶۴ را نشان می‌دهد. اگر مکعب وسط است یا مالک آن هستی، در نوبت خودت و پیش از انداختن تاس می‌توانی درخواست داو بدهی. ارزش فعلی تا پاسخ حریف برقرار است."],
+        ["Take: the opponent accepts the new value and owns the cube. Only that owner may offer the next redouble, on a later turn before rolling. Pass: the opponent concedes the game and the offerer wins the value before the offer. Example: pass an offer from 2 to 4 and the offerer scores 2. Take it and a single win is worth 4.", "پذیرش داو یعنی حریف ارزش جدید را می‌پذیرد و مالک مکعب می‌شود. فقط مالک مکعب می‌تواند در نوبت بعدی خودش و قبل از تاس، دوباره داو بدهد. رد داو یعنی واگذاری دست به ارزش قبل از پیشنهاد. مثلاً اگر داو از ۲ به ۴ رد شود، پیشنهاددهنده ۲ امتیاز می‌گیرد. اگر پذیرفته شود، برد ساده ۴ امتیاز ارزش دارد."],
+        ["The event conditions govern doubling in special formats. In NARDINO, a one-point match has no usable cube. A friendly table may be created with the cube switched off. Tournament match rules determine when the cube is available.", "در قالب‌های ویژه، شرایط همان مسابقه تعیین می‌کند داو چگونه اجرا می‌شود. در ناردینو، مسابقهٔ تک‌امتیازی داو ندارد. میز دوستانه را هم می‌توان بدون داو ساخت. قوانین همان تورنمنت تعیین می‌کند مکعب چه زمانی قابل استفاده است."]
+      ],
+      "figures": [["cube", "A cube at 2 after a take. The accepting player owns the next doubling decision.", "مکعب با ارزش ۲ بعد از پذیرش داو. پذیرنده اختیار داو بعدی را دارد."]]
+    },
+    {
+      "id": "scoring-wbgf",
+      "title": ["Score a game and win the match", "امتیازدهی هر دست و برد مسابقه"],
+      "paragraphs": [
+        ["Single (1): the loser has borne off at least one checker. Gammon (2): the loser has borne off none and has no checker on the bar or in the winner’s home board. Backgammon (3): the loser has borne off none and still has a checker on the bar or in the winner’s home board.", "برد ساده (۱): بازنده حداقل یک مهره خارج کرده است. مارس (۲): بازنده هیچ مهره‌ای خارج نکرده و مهره‌ای روی بار یا در خانهٔ داخلی برنده ندارد. بک‌گمون (۳): بازنده هیچ مهره‌ای خارج نکرده و هنوز مهره‌ای روی بار یا داخل خانهٔ برنده دارد."],
+        ["Multiply by the current cube value. At cube 2, the same three outcomes are worth 2, 4 or 6. Add game points to the match score. A match to 5 ends as soon as a player reaches or exceeds 5. The next game begins from the starting layout and a centered cube.", "نتیجه را در ارزش فعلی مکعب ضرب کن. در داو ۲، این سه نتیجه به‌ترتیب ۲، ۴ یا ۶ امتیاز دارند. امتیاز هر دست به مجموع مسابقه اضافه می‌شود. مسابقهٔ ۵ امتیازی به محض رسیدن یک بازیکن به ۵ یا بیشتر تمام می‌شود. دست بعد با چیدمان اولیه و مکعب وسط آغاز می‌شود."],
+        ["The first game after either player first reaches one point from the target is the Crawford game. At 4–2 in a match to 5, play the next game with the cube out. Single, gammon and backgammon still score 1, 2 and 3. If the match continues after Crawford, the cube is available again.", "نخستین دست بعد از این‌که یکی از بازیکنان برای اولین بار فقط یک امتیاز تا هدف فاصله پیدا کند، دست کرافورد است. در نتیجهٔ ۴–۲ در مسابقهٔ ۵ امتیازی، دست بعد بدون داو است. امتیاز برد ساده، مارس و بک‌گمون همچنان ۱، ۲ و ۳ است. اگر بعد از کرافورد مسابقه ادامه داشته باشد، داو دوباره برمی‌گردد."]
+      ],
+      "table": {
+        "headers": [["Score before the game", "امتیاز قبل از دست"], ["Cube", "داو"], ["Reason", "دلیل"]],
+        "rows": [
+          [["3–2", "۳–۲"], ["Available", "مجاز"], ["Neither player is one point away", "هیچ‌کس هنوز یک امتیاز تا هدف فاصله ندارد"]],
+          [["4–2", "۴–۲"], ["Out", "غیرفعال"], ["First game at one-away · Crawford", "اولین دست پس از رسیدن به یک امتیازی · کرافورد"]],
+          [["4–3", "۴–۳"], ["Available", "مجاز"], ["Match continued after Crawford", "مسابقه پس از کرافورد ادامه پیدا کرده"]]
+        ]
+      }
+    },
+    {
+      "id": "event-play",
+      "title": ["Tournament procedures and online controls", "رویهٔ تورنمنت و کنترل‌های آنلاین"],
+      "paragraphs": [
+        ["Check the event’s published rules for the move-correction policy, legal dice placement, clock delay and time bank. If the roll is invalid under the event’s rule, roll both dice again. With a tournament clock, complete the move and pass the turn by pressing your side of the clock. Call the director for a disputed position or clock ruling and keep the position available for review.", "قبل از مسابقه، مقررات اعلام‌شدهٔ رویداد دربارهٔ اصلاح حرکت، محل معتبر قرار گرفتن تاس، زمان هر نوبت و بانک زمان را بررسی کن. اگر تاس طبق مقررات نامعتبر است، هر دو تاس را دوباره بینداز. در مسابقهٔ ساعت‌دار، پس از کامل کردن حرکت با زدن سمت خودت ساعت را به حریف بده. برای اختلاف در وضعیت مهره‌ها یا ساعت، داور را صدا کن و وضعیت تخته را برای بررسی حفظ کن."],
+        ["In NARDINO, use the table controls to roll, finish your turn and respond to cube or resignation offers. The current clock and the event’s published conditions determine timeouts. Give your opponent space to play and avoid outside coaching during the match.", "در ناردینو از دکمه‌های میز برای انداختن تاس، پایان نوبت و پاسخ به داو یا پیشنهاد واگذاری استفاده کن. ساعت روی میز و شرایط اعلام‌شدهٔ رویداد، نتیجهٔ تمام شدن زمان را تعیین می‌کنند. هنگام مسابقه به حریف فرصت بازی بده و از راهنمایی دیگران استفاده نکن."]
+      ]
+    }
+  ],
+  "traditional": [
+    {
+      "id": "opening-irn",
+      "title": ["Choose the first player", "انتخاب بازیکن شروع‌کننده"],
+      "paragraphs": [
+        ["Traditional (IRN) is the Iranian convention used for this NARDINO ruleset. At an in-person table, agree in advance whether the higher or lower opening die decides the first player. Offering the opening turn to an elder or respected guest is another convention by agreement. Reroll equal deciding dice if you use a roll to choose the starter.", "Traditional (IRN) نام شیوهٔ سنتی ایرانی در ناردینو است. در بازی حضوری می‌توان پیش از شروع توافق کرد که تاس بزرگ‌تر یا کوچک‌تر آغازکننده را تعیین کند. سپردن نوبت اول به بزرگ‌تر یا مهمان هم یک رسم توافقی است. اگر آغازکننده را با تاس تعیین می‌کنید و هر دو عدد برابرند، دوباره تاس بیندازید."],
+        ["The starter rolls two new dice for the opening move, so a double can occur on turn one. For example, if the deciding dice are 5 and 3, the opening move can still be 4–4 if that is the fresh roll. In the NARDINO online room, the higher deciding die chooses the starter, who then rolls again.", "شروع‌کننده برای اولین حرکت دو تاس تازه می‌اندازد. برای همین ممکن است همان نوبت اول جفت بیاید. مثلاً اگر تاس‌های تعیین شروع ۵ و ۳ بودند، با آمدن جفت ۴ در پرتاب تازه، حرکت اول جفت ۴ است. در اتاق آنلاین ناردینو تاس بزرگ‌تر آغازکننده را مشخص می‌کند و او دوباره دو تاس می‌اندازد."]
+      ]
+    },
+    {
+      "id": "home-hit",
+      "title": ["Hitting inside your own home board", "زدن تک‌مهره در خانهٔ داخلی خودت"],
+      "paragraphs": [
+        ["When you hit a blot inside your own six-point home board, keep track of the checker that made the hit. During that turn it may continue to an empty point or hit another opposing blot. It cannot move onto a point that already contains one of your own checkers. The restriction ends with that turn.", "اگر در شش خانهٔ داخلی خودت تک‌مهرهٔ حریف را زدی، مهره‌ای را که زده در نظر بگیر. همان مهره تا پایان نوبت می‌تواند به خانهٔ خالی برود یا تک‌مهرهٔ دیگری را بزند. نمی‌تواند روی خانه‌ای فرود بیاید که از قبل مهرهٔ هم‌رنگ دارد. این محدودیت با پایان نوبت تمام می‌شود."],
+        ["You may cover the hitter with a different friendly checker. Example: White hits on point 5 using the 1. From there, moving the hitter onto White’s checker on point 2 with the 3 is prohibited. White can instead use the 3 to bring a different checker from 8 to 5.", "می‌توانی مهرهٔ زننده را با یک مهرهٔ دیگر خودت بپوشانی. مثلاً سفید با ۱ روی خانهٔ ۵ می‌زند. با تاس ۳ نمی‌تواند همان مهره را از ۵ روی مهرهٔ خودش در خانهٔ ۲ ببرد. می‌تواند ۳ را با مهره‌ای دیگر از ۸ به ۵ بازی کند و خانهٔ ۵ را ببندد."],
+        ["With 1–1 and opposing blots on 5, 4, 3 and 2, one White checker can go 6 → 5 → 4 → 3 → 2 and hit four times. Every destination in that sequence contains a single opposing checker when reached.", "با جفت ۱ و تک‌مهره‌های حریف روی ۵، ۴، ۳ و ۲، یک مهرهٔ سفید می‌تواند ۶ به ۵، ۵ به ۴، ۴ به ۳ و ۳ به ۲ برود و چهار بار بزند. در لحظهٔ هر حرکت، خانهٔ مقصد فقط یک مهرهٔ حریف دارد."]
+      ],
+      "figures": [
+        ["iran-hit", "After hitting on 5 · Green shows the legal cover from 8. Red shows the forbidden move from 5 onto White’s checker on 2.", "بعد از زدن روی ۵ · سبز مسیر مجاز پوشاندن از ۸ را نشان می‌دهد. قرمز مسیر غیرمجاز از ۵ روی مهرهٔ سفید در ۲ است."],
+        ["iran-four-hits", "Four legal hits with 1–1, starting at 6 and ending at 2.", "چهار ضربهٔ مجاز با جفت ۱، از ۶ تا ۲."]
+      ]
+    },
+    {
+      "id": "last-checker",
+      "title": ["The higher die and the last checker outside", "تاس بزرگ‌تر و ورود آخرین مهره"],
+      "paragraphs": [
+        ["Use as many dice as the legal position allows. If the larger die can bring the last outside checker into your home board in a legal sequence, give it priority. You cannot choose the smaller die first just to make a point or avoid exposing a checker.", "حداکثر تعداد تاس‌های ممکن را بازی کن. اگر تاس بزرگ‌تر می‌تواند در یک دنبالهٔ مجاز آخرین مهرهٔ بیرون را وارد خانه کند، برای ورود آن مهره اولویت دارد. صرفاً برای بستن خانه یا جلوگیری از تک ماندن مهره نمی‌توانی تاس کوچک‌تر را اول بازی کنی."],
+        ["Example: White has one checker outside on 10, another on 6 and a 5–4 roll. Black blocks point 1. First bring 10 → 5 with the 5. Then 5 → 1 is blocked, so use the 4 with a different checker, 6 → 2 when it is the available play. This can leave a blot in the home board.", "مثال: سفید فقط یک مهرهٔ بیرون در ۱۰ دارد، یک مهره هم روی ۶ است و تاس ۵ و ۴ آمده. سیاه خانهٔ ۱ را بسته. اول با ۵ از ۱۰ به ۵ وارد شو. چون ۵ به ۱ بسته است، در صورت مجاز بودن ۴ را با مهرهٔ دیگر از ۶ به ۲ بازی کن. ممکن است در خانهٔ داخلی تک‌مهره باقی بماند."],
+        ["If only one die can be played, use the larger playable number when both are individually possible. With no legal play, pass the turn. A legal die cannot be discarded to avoid being hit.", "اگر فقط یک تاس قابل بازی است و هر دو تاس جداگانه امکان حرکت دارند، عدد بزرگ‌تر را بازی کن. در نبود حرکت مجاز نوبت می‌گذرد. برای کم کردن خطر زده شدن نمی‌توانی تاس قابل بازی را کنار بگذاری."]
+      ],
+      "figures": [["iran-home", "White plays 10 → 5 with 5, then 6 → 2 with 4. Point 1 is blocked.", "سفید با ۵ از ۱۰ به ۵ و سپس با ۴ از ۶ به ۲ می‌رود. خانهٔ ۱ بسته است."]]
+    },
+    {
+      "id": "scoring-irn",
+      "title": ["Score without the doubling cube", "امتیازدهی بدون داو"],
+      "paragraphs": [
+        ["Traditional (IRN) always plays without a doubling cube. One point is a single win when the loser has borne off at least one checker. Two points are a gammon when the loser has borne off none and has no checker on the bar or in the winner’s home board. Three points are a backgammon when the loser has borne off none and still has a checker on the bar or in the winner’s home board.", "در Traditional (IRN) داو نداریم. اگر بازنده دست‌کم یک مهره خارج کرده باشد، برد ساده ۱ امتیاز دارد. اگر بازنده مهره‌ای خارج نکرده و روی بار یا در خانهٔ داخلی برنده هم مهره ندارد، مارس ۲ امتیاز است. اگر بازنده هیچ مهره‌ای خارج نکرده و روی بار یا در خانهٔ داخلی برنده مهره دارد، بک‌گمون ۳ امتیاز است."],
+        ["Agree on the match target before play. In a match to 5, a player on 3 who wins a gammon reaches 5 and wins the match. If the match continues, reset the checkers and start the next game with a new opening. Crawford is a restriction on doubling and has no separate effect in this cube-free format.", "پیش از شروع، هدف امتیازی مسابقه را مشخص کن. در مسابقهٔ ۵ امتیازی، بازیکنی که روی ۳ است اگر مارس کند به ۵ می‌رسد و مسابقه را می‌برد. اگر مسابقه ادامه دارد، مهره‌ها را دوباره بچین و دست بعد را با تعیین شروع تازه آغاز کن. کرافورد محدودیت مربوط به داو است و در این قالبِ بدون داو اثر جداگانه‌ای ندارد."]
+      ]
+    },
+    {
+      "id": "touch-move",
+      "title": ["Touch-move and finishing a turn", "مهرهٔ لمس‌شده و پایان نوبت"],
+      "paragraphs": [
+        ["At a traditional in-person table, play a touched checker if it has a legal continuation. If it cannot legally move, restore it and select a different checker. A completed legal move stands. At an agreed shared-dice table, the next player may pick up the shared dice once the final legal move has been played.", "در بازی سنتی حضوری، اگر مهرهٔ لمس‌شده حرکت قانونی دارد، همان مهره را بازی کن. اگر حرکت مجاز ندارد، آن را سر جایش بگذار و مهرهٔ دیگری انتخاب کن. حرکت قانونی انجام‌شده به قوت خود می‌ماند. اگر دو طرف با یک جفت تاس مشترک بازی می‌کنند، بعد از اجرای آخرین حرکت مجاز، حریف می‌تواند تاس‌ها را بردارد و نوبتش را شروع کند."],
+        ["In the online room, use the highlighted legal moves and press Done to pass the turn. Undo is disabled. If there is no legal move, pass when the board prompts you. The match uses the room’s target score and the server clock.", "در میز آنلاین از حرکت‌های مجاز مشخص‌شده استفاده کن و برای سپردن نوبت دکمهٔ Done را بزن. امکان پس گرفتن حرکت غیرفعال است. اگر حرکت مجازی وجود ندارد، با پیام تخته نوبت را رد کن. مسابقه با امتیاز هدف اتاق و ساعت سرور برگزار می‌شود."]
+      ]
+    }
+  ],
+  "sources": {
+    "international": [
+      ["WBGF · Official Tournament Rules", "مقررات رسمی مسابقات فدراسیون جهانی تخت‌نرد", "https://wbgf.info/tournament-rules/"],
+      ["USBGF · Backgammon Basics", "آموزش پایهٔ تخت‌نرد فدراسیون آمریکا", "https://usbgf.org/backgammon-basics-how-to-play/"],
+      ["USBGF · Beginner’s Guide", "راهنمای تصویری مبتدیان فدراسیون آمریکا", "https://usbgf.org/wp-content/uploads/2022/11/Beginners-Guide-to-Backgammon.pdf"]
+    ],
+    "traditional": [
+      ["Encyclopaedia Iranica · Games in Iran (historical context)", "دانشنامهٔ ایرانیکا · بازی‌ها در ایران (پیشینه)", "https://www.iranicaonline.org/articles/bazi-games/"],
+      ["Boardgammon · Takhteh Nard and regional customs", "آشنایی با تخت‌نرد ایرانی و تفاوت رسم‌های محلی", "https://boardgammon.com/backgammon/culture/iran/"]
+    ]
+  }
+}

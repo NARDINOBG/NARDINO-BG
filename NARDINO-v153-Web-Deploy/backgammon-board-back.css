@@ -1,0 +1,19 @@
+.board-back-to-rooms{
+ position:fixed;top:50%;left:calc(env(safe-area-inset-left,0px) + 4px);
+ transform:translateY(-50%);z-index:30;display:flex;align-items:center;
+ flex-direction:column;gap:6px;width:22px;padding:7px 0;
+ border:1px solid #aa8549;border-radius:6px;background:#090a11;color:#f5d48b;
+ text-decoration:none;font:600 11px/1 system-ui;box-sizing:border-box;
+}
+.board-back-to-rooms [data-back-label]{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.board-back-to-rooms [aria-hidden]{font-size:16px}
+
+@media (orientation:landscape) and (pointer:coarse) and (max-height:540px){
+ /* The black strip ends at the avatar's left edge (4.25% of the board). */
+ .board-back-to-rooms{
+  top:max(5%,calc(env(safe-area-inset-top,0px) + 4px));
+  left:calc(3.9% - 18px);transform:none;width:18px;
+  gap:3px;padding:5px 0;font-size:9px;
+ }
+ .board-back-to-rooms [aria-hidden]{font-size:13px}
+}

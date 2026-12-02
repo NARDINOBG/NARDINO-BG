@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Create Room</title><link rel="stylesheet" href="/backgammon-shell.css"><link rel="stylesheet" href="./friendly-rooms.css?v=create-join"><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"></head>
+<body class="bg-page create-room-page"><main class="bg-wrap"><header data-game-header data-back="./friendly.html"></header><h1 class="bg-title" data-word="3">Friendly Game</h1>
+<section class="bg-panel" id="roomSettings" aria-labelledby="createRoomHeading">
+<h2 id="createRoomHeading" data-word="4">Create Room</h2>
+<div class="friendly-choice" aria-label="Room visibility"><button type="button" class="bg-button" data-mode="public" aria-pressed="true">Public</button><button type="button" class="bg-button" data-mode="private" aria-pressed="false">Private</button></div>
+<p id="visibilityDescription"></p>
+<form id="roomForm" class="friendly-fields" novalidate>
+<label><span id="lengthLabel">Match length</span><select name="length" required></select></label>
+<fieldset class="room-options" id="styleField">
+<legend id="styleLabel">Board style</legend>
+<div><label><input type="radio" name="style" value="modern"><span id="modernLabel">International (WBGF)</span></label>
+<label><input type="radio" name="style" value="traditional"><span id="traditionalLabel">Traditional (IRN)</span></label></div>
+</fieldset>
+<fieldset class="room-options" id="cubeField" hidden>
+<legend id="cubeLabel">Doubling cube</legend>
+<div><label><input type="radio" name="cube" value="yes" checked><span id="yesLabel">Yes</span></label>
+<label><input type="radio" name="cube" value="no"><span id="noLabel">No</span></label></div>
+</fieldset>
+<label><span id="rewardLabel">Prize type</span><select name="reward"></select></label>
+<label id="amountField" hidden><span id="amountLabel">Demo amount (USD)</span><select name="amount"></select><small id="amountNote">Test display only. No payment or prize.</small></label>
+<div id="privateFields" class="friendly-fields" hidden>
+<label><span id="startLabel">Start date and time · device local time</span><input name="start" type="datetime-local"></label>
+<fieldset class="friend-picker">
+<legend id="opponentLabel">Choose opponent from Friends List</legend>
+<details id="opponentPicker">
+<summary class="bg-button" id="opponentButton">Friends List</summary>
+<label class="friend-search"><span id="opponentSearchLabel">Search friends</span><input type="search" id="opponentSearch" autocomplete="off"></label>
+<div class="friend-results" id="opponentResults"></div>
+</details>
+</fieldset>
+<fieldset class="friend-picker">
+<legend id="viewerLabel">Invite Spectators</legend>
+<small id="viewerLimit">Maximum 10 friends</small>
+<details id="viewerPicker">
+<summary class="bg-button" id="viewerButton">Friends List</summary>
+<label class="friend-search"><span id="viewerSearchLabel">Search friends</span><input type="search" id="viewerSearch" autocomplete="off"></label>
+<div class="friend-results" id="viewerResults"></div>
+</details>
+</fieldset>
+</div>
+<p id="roomStatus" role="status"></p>
+<a id="roomSignIn" class="bg-button" hidden></a>
+<div class="room-create-actions">
+<button class="bg-button" id="submitRoom" disabled>Create Room</button>
+<a class="bg-button" id="joinCreatedRoom" href="./play.html?lobby=1&amp;view=rooms" hidden>Join Room</a>
+</div>
+</form>
+</section></main><script type="module" src="./friendly-room.mjs?v=existing-rooms"></script></body></html>

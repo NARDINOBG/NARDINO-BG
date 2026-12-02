@@ -1,0 +1,234 @@
+(() => {
+'use strict';
+const el=id=>document.getElementById(id);
+const api=()=>{try{return window.parent!==window&&window.parent.nardinoOnlineBoard}catch{return null}};
+const opposite=s=>s==='w'?'b':'w';
+const xs=[285,391.5,498,604,710.5,817,967,1073.5,1180,1286,1392.5,1499];
+const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
+const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const position=(x,y)=>'left:'+x/18.46+'%;top:'+(typeof y==='string'?y:y/8.52+'%');
+const pointKey=(number,index)=>number*5+index;
+const checker=(side,x,y,id,label='')=>'<span class="checker '+side+'" style="'+position(x,y)+';width:'+68/18.46+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
+let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false;
+const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
+const forcedAuto=el('forced-auto');
+forcedAuto.hidden=!api()?.setAutoForcedMove;
+function syncForcedAuto(bridge,data){
+ forcedAuto.hidden=!bridge?.setAutoForcedMove||data.game.matchFinished===true;
+ if(forcedAuto.hidden)return;
+ const label=data.fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
+ forcedAuto.title=label;
+ forcedAuto.setAttribute('aria-label',label);
+ forcedAuto.setAttribute('aria-pressed',String(bridge.autoForcedMove));
+}
+forcedAuto.addEventListener('click',()=>{
+ const bridge=api();
+ if(!bridge?.setAutoForcedMove||!snapshot)return;
+ bridge.setAutoForcedMove(!bridge.autoForcedMove);
+ syncForcedAuto(bridge,snapshot);
+});
+function canRoll(data){const {game:g,role}=data;return g.phase==='opening'?g[role==='w'?'openingWhite':'openingBlack']==null:g.phase==='roll'&&g.turn===role}
+function active(data){return !data.readOnly&&!data.openingDisplay&&!data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
+function time(data){
+ if(data.readOnly)return;
+ const now=data.clock();const local=data.game.turn===data.role&&data.game.phase!=='opening';
+ const secs=local?now.seconds:12,bank=el('bank'),show=local&&secs<=0&&data.game.phase!=='finished';
+ el('go').style.setProperty('--clock',Math.max(0,Math.min(12,secs))*30+'deg');
+ el('go').classList.toggle('banking',show);
+ el('go-time').hidden=show||data.game.phase==='opening'||data.game.turn!==data.role||data.game.phase==='finished';
+ text('go-time',Math.ceil(secs));bank.hidden=!show;
+ if(show){text('bank-time',now.bankLabel);bank.classList.toggle('warning',now.bank<=30);bank.classList.toggle('critical',now.bank<=10)}
+}
+function render(data){
+ const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
+ const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.map(m=>m[0]):[]);
+ const key=[g.gameNumber,g.turn,g.turnStartedAt,g.phase,(g.dice||[]).join()].join('|');
+ if(key!==diceKey){
+  diceKey=key;
+  const values=(g.dice?.length?g.dice:g.remaining||[]).map(Number);
+  dice=[...new Set(values)].sort((a,b)=>a-b);
+  if(dice.length===1&&values.length>=2)dice.push(dice[0]);
+ }
+ const pieces=[],buttons=[];
+ const openingPanel=el('opening-dice');
+ const showOpening=g.phase==='opening'||data.openingDisplay;
+ openingPanel.hidden=!showOpening;
+ const openingValues=data.openingDisplay?g.openingDisplayDice:[g.openingWhite,g.openingBlack];
+ for(const [slot,side] of [['left',role],['right',other]]){
+  const face=el('opening-'+slot),value=openingValues?.[side==='w'?0:1];
+  face.hidden=!value;
+  face.innerHTML=(dots[value]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('');
+  face.setAttribute('aria-label',value?'Opening die '+value:'');
+ }
+ const startNote=el('opening-start-note');
+ startNote.hidden=!data.openingDisplay;
+ const tied=openingValues?.[0]===openingValues?.[1];
+ startNote.dir=data.fa?'rtl':'ltr';
+ startNote.textContent=tied?(data.fa?'مساوی شد. دوباره تاس بریزید.':'Tie. Roll again.'):g.turn===role?
+  (data.fa?'شروع بازی با شماست':'You start the game'):(data.fa?'شروع بازی با حریف است':'Your opponent starts the game');
+ el('dice').hidden=showOpening;
+ for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
+  const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
+  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces.push(checker(n>0?'w':'b',x,half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))',pointKey(point,j),j===4&&Math.abs(n)>5?Math.abs(n):''));
+  if(targets.has(point))buttons.push('<button class="spot" aria-label="Move checker from point '+point+'" data-point="'+point+'" style="'+position(x-53,half?446:105)+';width:5.74%;height:40%"></button>');
+ });
+ for(const side of ['w','b']){
+  const near=side===role,bar=Number(g[side==='w'?'barW':'barB'])||0,off=Number(g[side==='w'?'offW':'offB'])||0;
+  const step='min(var(--checker-size), '+(250/Math.max(1,bar-1)/852*100)+'cqh)';
+  for(let i=0;i<bar;i++)pieces.push(checker(side,892,'calc('+(near?59.2723:44.1315)+'% + '+(near?i:-i)+' * '+step+')',125+i+(side==='w'?0:15)));
+  if(off)pieces.push('<div class="tray-stack tray-'+(near?'bottom':'top')+'" aria-hidden="true">'+
+   ('<span class="tray-checker '+side+'"></span>').repeat(off)+'</div>');
+  text(near?'off-white':'off-black',off);
+  if(bar&&near&&targets.has(0))buttons.push('<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+position(858,471)+';width:3.69%;height:38.5%"></button>');
+ }
+ el('pieces').innerHTML=pieces.join('');el('targets').innerHTML=buttons.join('');
+ el('dice').classList.toggle('opponent-dice',!turn);
+ el('dice').innerHTML=dice.map(d=>'<button '+(!turn?'disabled ':'')+'data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ text('name-left',data.names[role]);text('name-right',data.names[other]);
+ text('pips-white',data.pips[role]);text('pips-black',data.pips[other]);
+ text('score',(g[role==='w'?'scoreWhite':'scoreBlack']||0)+' - '+(g[role==='w'?'scoreBlack':'scoreWhite']||0));
+ text('go-label',g.phase==='finished'?'END':canRoll(data)?'ROLL':turn&&rolled?'DONE':'WAIT');
+ el('go').classList.toggle('done',turn&&rolled);
+ el('go').disabled=!enabled||!(canRoll(data)||(turn&&rolled&&!moves.length));
+ text('cube',g.cubeValue>1?g.cubeValue:2);
+ el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
+ setRuleControl('cube',data.traditional,!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked);
+ setRuleControl('undo',data.traditional,!enabled||!turn||!rolled||!g.undoStack?.length);
+ el('chat').disabled=!!data.readOnly||!!data.connectionLost||!data.chatSupported||g.matchFinished===true;
+ if(el('chat').disabled)chatOpen=false;
+ el('quick-chat').hidden=!chatOpen;
+ el('flag').disabled=!enabled||!data.canResign;
+ const message=data.readOnly?'':data.connectionLost?'Reconnecting…':g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
+ text('status',message);el('status').hidden=!message;
+}
+function update(){
+ const data=api()?.read();
+ if(!data)return;
+ document.documentElement.classList.toggle('spectator',!!data.readOnly);
+ syncForcedAuto(data.readOnly?null:api(),data);
+ const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay].join('|');
+ snapshot=data;
+ syncProfiles(data);
+ if(key!==previous){previous=key;render(data)}
+ time(data);
+ for(const [id,value] of [['chat-white',data.messages[data.role]],['chat-black',data.messages[opposite(data.role)]]])text(id,value);
+}
+function act(kind,params){if(snapshot&&active(snapshot))api()?.action(kind,params)}
+let lastTouch=-Infinity;
+function go(){
+ if(el('go').disabled||!snapshot)return;
+ const g=snapshot.game;
+ act(g.phase==='opening'?'opening_roll':g.phase==='roll'?'roll':'end_turn');
+}
+el('go').addEventListener('pointerdown',event=>{
+ if(event.pointerType==='touch'&&event.isPrimary&&!el('go').disabled){event.preventDefault();lastTouch=performance.now();go()}
+});
+el('go').onclick=event=>{if(event.detail===0||performance.now()-lastTouch>850)go()};
+el('targets').onclick=event=>{
+ const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
+ const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
+ const preferred=dice.at(-1);
+ const preferredPlayable=snapshot.moves.some(m=>m[2]===preferred);
+ const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
+ if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
+};
+el('dice').onclick=event=>{if(snapshot&&active(snapshot)&&snapshot.game.turn===snapshot.role&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
+function setRuleControl(id,traditional,disabled){
+ const control=el(id);
+ control.classList.toggle('traditional-locked',traditional);
+ control.disabled=!traditional&&disabled;
+ control.setAttribute('aria-disabled',String(traditional||disabled));
+}
+let noticeTimer,ruleAudio;
+const ruleNotice=document.createElement('div');
+ruleNotice.className='traditional-notice';
+ruleNotice.setAttribute('role','status');
+ruleNotice.hidden=true;
+el('board').append(ruleNotice);
+function explainRule(id){
+ const lang=document.documentElement.lang||'en';
+ let parentLang=lang;
+ try{parentLang=window.parent.document.documentElement.lang||lang}catch{}
+ const fa=parentLang.toLowerCase().startsWith('fa');
+ const messages=fa
+  ?{cube:'در تخته‌نرد سنتی ایرانی از کیوب یا داو استفاده نمی‌شود.',undo:'در تخته‌نرد سنتی ایرانی برگشت مهره مجاز نیست.'}
+  :{cube:'The doubling cube is not used in Traditional Iranian backgammon.',undo:'Undo is not allowed in Traditional Iranian backgammon.'};
+ ruleNotice.dir=fa?'rtl':'ltr';
+ ruleNotice.textContent=messages[id];ruleNotice.hidden=false;
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{ruleNotice.hidden=true},3200);
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ try{
+  ruleAudio??=new Audio();
+  const play=()=>{
+   for(const offset of [0,.15]){
+    const t=ruleAudio.currentTime+offset,osc=ruleAudio.createOscillator(),gain=ruleAudio.createGain();
+    osc.frequency.value=320;
+    gain.gain.setValueAtTime(.001,t);
+    gain.gain.exponentialRampToValueAtTime(.1,t+.02);
+    gain.gain.exponentialRampToValueAtTime(.001,t+.105);
+    osc.connect(gain);gain.connect(ruleAudio.destination);
+    osc.start(t);osc.stop(t+.11);
+   }
+  };
+  if(ruleAudio.state==='running')play();
+  else ruleAudio.resume().then(play).catch(()=>{});
+ }catch{}
+}
+el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
+el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
+el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
+let mute=false;
+const chatOptions=el('chat-options');
+el('chat').onclick=()=>{
+ if(el('chat').disabled)return;
+ if(mute){mute=false;return}
+ if(!chatOptions.childElementCount)for(const phrase of api().phrases){
+  const option=document.createElement('button');
+  option.type='button';option.textContent=phrase;
+  option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
+  const send=()=>{
+   if(!chatOpen||el('chat').disabled)return;
+   chatOpen=false;el('quick-chat').hidden=true;
+   api()?.chat(phrase);
+  };
+  option.addEventListener('click',send);
+  option.addEventListener('touchend',event=>{
+   if(event.changedTouches.length!==1)return;
+   const touch=event.changedTouches[0];
+   if(!option.contains(document.elementFromPoint(touch.clientX,touch.clientY)))return;
+   event.preventDefault();
+   send();
+  },{passive:false});
+  chatOptions.append(option);
+ }
+ chatOpen=!chatOpen;el('quick-chat').hidden=!chatOpen;
+};
+el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true};
+const playerProfiles=import('/backgammon-play/progress.mjs?v=135');
+let profiles;
+function syncProfiles(data){
+ const current=api()?.profiles;
+ if(!current||profiles===current)return;
+ profiles=current;
+ void playerProfiles.then(({levelFor,progressSummary})=>{
+  for(const [slot,side] of [['left',data.role],['right',opposite(data.role)]]){
+   const button=el('profile-'+slot),profile=current[side];
+   if(!profile)continue;
+   button.hidden=false;
+   button.dataset.level=levelFor(profile.xp);
+   button.setAttribute('aria-label',(data.fa?'پروفایل ':'Profile ') + data.names[side]);
+   button.onclick=()=>{
+    el('profile-overlay').dataset.side=slot==='left'?'w':'b';
+    el('profile-overlay').hidden=false;
+    el('profile-name').textContent=data.names[side];
+    progressSummary(el('online-profile-progress'),profile,data.fa);
+   };
+  }
+ });
+}
+el('profile-dismiss').onclick=()=>{el('profile-overlay').hidden=true;};
+for(const id of ['profile-left','profile-right'])el(id).hidden=true;
+for(const id of ['go','chat','flag','undo','cube'])el(id).disabled=true;
+update();setInterval(update,85);
+})();

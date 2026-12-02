@@ -1,0 +1,54 @@
+#account .account-box{width:min(100%,31rem);box-sizing:border-box;padding:clamp(1rem,4vw,1.85rem);background:#101d30;border-color:#776546;color:#f3eee2}
+#account h1{margin:0 0 .5rem;color:#ffe1a0;font-size:clamp(1.45rem,4.5vw,1.9rem);text-align:start}
+#account .account-intro{margin:0 0 1.1rem;color:#c8d2df;text-align:start;line-height:1.6}
+#account .account-field{gap:.4rem;font-size:1rem}
+#account .account-field input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;min-height:48px;border-color:#817352;padding:.65rem .75rem;font-size:1rem}
+#account input[type=email],#account input[type=password],#account input[data-password-field]{direction:ltr;text-align:left}
+#account input[data-password-field][type="text"]{-webkit-text-security:none}
+#account input::placeholder{color:#a7afbd;opacity:1}
+#account .account-field input[aria-invalid="true"]{border-color:#f4a79c}
+#account :is(button,input):focus-visible{outline:2px solid #ffcf7b;outline-offset:2px}
+.account-password-line{display:flex;align-items:stretch;gap:.4rem}
+.account-password-line input{flex:1}
+#account .account-password-toggle{padding:0 .75rem;flex:none}
+#account :is(.account-password-toggle,.account-secondary,.account-provider){min-height:44px;border:1px solid #9d8658;border-radius:8px;color:#ffeac1;background:#182940;font:inherit}
+#account :is(.account-secondary,.account-provider){width:100%;padding:.6rem .8rem}
+#account button:disabled{opacity:.65;cursor:default}
+#account .primary{min-height:46px;font:650 1rem system-ui;border-radius:8px;margin:0}
+.account-provider-list{display:grid;gap:.5rem;margin:.6rem 0 .8rem}
+.account-provider-status,.account-hint{margin:.4rem 0;color:#c8d2df;font-size:.88rem;text-align:start;line-height:1.5}
+.account-provider-status:empty,.account-form-error:empty{display:none}
+.account-separator{display:flex;align-items:center;gap:.65rem;color:#c3ccda;margin:1.05rem 0;font-size:.88rem;white-space:nowrap}
+.account-separator::before,.account-separator::after{content:"";height:1px;background:#4b5360;flex:1}
+.account-step{margin:0 0 .5rem;color:#e0ba78;text-align:start;font-size:.88rem}
+.account-form-error,.account-message.is-error{background:#432630;color:#ffd7ce;border-radius:8px;padding:.65rem .75rem;text-align:start}
+.account-message.is-success{background:#16382f;color:#cef3d9;border-radius:8px;padding:.7rem .8rem;text-align:start}
+.account-verify-address{overflow-wrap:anywhere;margin:.25rem 0 .9rem}
+.account-verification-notes{color:#dce2ec;text-align:start;line-height:1.5}
+.account-verification-notes p{margin:.65rem 0}
+#account .account-confirm-help{display:block;margin:.85rem 0;color:#ffe1a0;text-decoration:underline}
+#account .account-resend{margin:.85rem 0;text-align:start}
+#account .account-resend summary{color:#ffe1a0;cursor:pointer;padding:.5rem 0}
+#account .account-resend form{margin-top:.5rem}
+#account .account-resend [role=status]:empty{display:none}
+#account .account-delete{margin-top:1.05rem;text-align:start}
+#account .account-delete summary{color:#ffb6aa;cursor:pointer;padding:.5rem 0}
+#account .account-delete-body{border:1px solid #a96466;border-radius:8px;padding:.85rem;margin-top:.4rem;line-height:1.5}
+#account .account-delete-body p{margin:0 0 .65rem}
+#account .account-delete-body .account-field{display:flex;flex-direction:row-reverse;align-items:flex-start;justify-content:flex-end;gap:.65rem}
+#account .account-delete-body .account-field input{flex:none;margin:.27em 0;accent-color:#f4a79c}
+#account .account-delete-body button.primary{background:#942d37;border:1px solid #f4a79c;color:white}
+.account-actions{display:grid;gap:.55rem;margin-top:.65rem}
+#account .account-birth-note{margin-top:-.35rem}
+#account .account-profile-header{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:14px;direction:ltr;margin-bottom:12px}#account .account-profile-info{flex:1;min-width:0;text-align:start;overflow-wrap:anywhere}html[dir=rtl] #account .account-profile-info{direction:rtl}#account .account-profile-info h2{margin:0 0 6px}#account .account-avatar-area{flex:0 0 112px;display:grid;justify-items:center;gap:4px}#account .account-avatar-circle{width:94px;height:94px;border:2px solid #d8b56c;border-radius:50%;padding:0;overflow:hidden;background:#26364e;color:#ffe1a0;font-size:32px;display:grid;place-items:center}#account .account-avatar-circle img{width:100%;height:100%;object-fit:cover;border-radius:50%}#account .account-avatar-link{background:transparent;border:0;color:#ffe1a0;font-size:.8rem;padding:5px;min-height:30px;text-decoration:underline}#account form[hidden],#account input[hidden]{display:none!important}.avatar-dialog{box-sizing:border-box;width:min(94vw,440px);max-height:94dvh;overflow:auto;background:#101d30;color:#f3eee2;border:1px solid #d8b56c;border-radius:16px;padding:18px;font:16px system-ui;text-align:center}.avatar-dialog::backdrop{background:#000b}.avatar-dialog h2{color:#ffe1a0}.avatar-dialog p{font-size:.9rem}.avatar-canvas{display:block;width:min(100%,300px);height:auto;aspect-ratio:1;margin:12px auto;border-radius:50%;border:2px solid #d8b56c;touch-action:none;cursor:grab}.avatar-dialog label{display:grid;gap:8px;margin:14px 0}.avatar-dialog input[type=range]{width:100%;accent-color:#d8b56c}.avatar-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.avatar-controls button{min-height:44px;background:#20354d;color:#ffe1a0;border:1px solid #a98855;border-radius:8px}.avatar-controls .primary{background:#d8b56c;color:#101d30}
+
+#account .account-verification-required{margin:0 0 1rem;padding:1rem;border:2px solid #e3b65f;border-radius:12px;background:#30291e;color:#fff4db;text-align:start;line-height:1.55;animation:nardino-verification-pulse 1.6s ease-in-out 5}
+#account .account-verification-required-title{display:block;color:#ffe1a0;font-size:1.1rem;margin-bottom:.35rem}
+#account .account-verification-required p{margin:0}
+@keyframes nardino-verification-pulse{0%,100%{border-color:#e3b65f;box-shadow:0 0 0 0 transparent}50%{border-color:#fff2b3;box-shadow:0 0 14px 2px #e3b65f66}}
+@media(prefers-reduced-motion:reduce){#account .account-verification-required{animation:none}}
+
+#account .account-profile-info .account-profile-name{color:#fff;font-weight:750;font-size:1.15rem;margin:0 0 .5rem;direction:ltr;text-align:start;overflow-wrap:anywhere}
+#account .account-profile-info .account-profile-email{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;font-size:14px;line-height:1.4;white-space:nowrap;overflow-wrap:normal;word-break:normal;overflow-x:auto;direction:ltr;text-align:left;margin:.35rem 0 0}
+
+#account .account-confirmed-icon{display:grid;place-items:center;margin:16px auto;width:76px;height:76px;border:2px solid #d8b56c;border-radius:50%;font-size:48px;font-weight:700;color:#e8c77c;background:#172b37}#account .account-confirmed-copy{line-height:1.85;text-align:center;color:#f7f4ed;margin:1rem 0 1.5rem}#account .account-confirmed-home{display:block;text-align:center;color:#e8c77c;padding:1rem 0 .3rem}
