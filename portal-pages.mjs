@@ -19,13 +19,13 @@ async function copy(value,node){
 function share(){
  const notice=status();
  const actions=row('portal-actions',link(l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
-  link('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(home)),
+  link('WhatsApp','https://wa.me/?text='+encodeURIComponent('NARDINO — '+home)),
+  link('Telegram','https://t.me/share/url?url='+encodeURIComponent(home)+'&text=NARDINO'),
   action(l('Copy link','کپی لینک'),()=>copy(home,notice)));
  if(navigator.share)actions.prepend(action(l('Share via…','اشتراک از طریق…'),async()=>{
   try{await navigator.share({title:'NARDINO',url:home});}catch(error){if(error.name!=='AbortError')await copy(home,notice);}
  }));
- root.append(actions,text('For Instagram, choose it from your device’s share menu if offered, or paste the copied link into a message.',
-  'برای اینستاگرام، اگر در منوی اشتراک دستگاه نمایش داده شد آن را انتخاب کن یا لینک را در پیام بچسبان.'),notice);
+ root.append(actions,notice);
 }
 function field(form,label,tag,name){
  const wrapper=element('label');
