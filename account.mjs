@@ -227,9 +227,22 @@ function refreshProviderButtons(){
  const inactive=Object.keys(providerNames).filter(provider=>!providerSettings[provider]).map(provider=>providerNames[provider]);
  status.textContent=inactive.length?inactive.join(' / ')+l(' sign-in is not active on this site yet.',' هنوز روی این سایت فعال نشده است.'):'';
 }
+function safeDestination(value){
+ if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return null;
+ try{const url=new URL(value,location.origin);
+ if(url.origin!==location.origin||!/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share)\.html$/.test(url.pathname)&&url.pathname!=='/')return null;
+ return url.pathname+url.search;
+ }catch{return null;}
+}
 function rememberDestination(){
- const destination=new URL(location.href).searchParams.get('return');
+ const destination=safeDestination(new URL(location.href).searchParams.get('return'));
  if(destination)localStorage.setItem(sessionKey+'-return',destination);
+}
+rememberDestination();
+function continueToDestination(){
+ if(adminLogin||recoveryCallback||screen!=='signed'||!profile||!user?.email_confirmed_at)return;
+ const destination=safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return'));
+ if(destination){localStorage.removeItem(sessionKey+'-return');location.replace(destination);}
 }
 async function startProvider(provider){
  if(!providerSettings?.[provider]||busy)return;
@@ -282,7 +295,7 @@ function signInForm(box){
   }
   session=next;
   await loadProfile(true);
-  save();emailPassword='';
+  save();emailPassword='';continueToDestination();
  });
  box.append(form);
 }
@@ -352,7 +365,7 @@ function detailsForm(box,social){
    signature.input.focus();throw new Error(l('Type your full name exactly as entered above.','نام و نام خانوادگی را دقیقاً مطابق فرم وارد کن.'));
   }
   const data={nardino_username:username.input.value.trim(),first_name:given,last_name:family,birth_date:birth.input.value,signature:ack,
-   nardino_language:registrationLanguage(),legal_version:version,legal_documents:documents.map(([id])=>id),legal_language:document.documentElement.lang==='fa'?'fa':'en'};
+   nardino_language:registrationLanguage(),nardino_return:safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return')),legal_version:version,legal_documents:documents.map(([id])=>id),legal_language:document.documentElement.lang==='fa'?'fa':'en'};
   if(social){
    await request('/rest/v1/rpc/nardino_finish_social_registration',{method:'POST',token:await access(),data:{p_details:data}});
    await loadProfile();providerPending=false;save();consent.accepted=false;return;
@@ -489,6 +502,8 @@ async function finishEmailVerification(token,verifiedUser){
   await revokeVerificationSession(token);
  }
  localStorage.removeItem(verificationKey);
+ const destination=safeDestination(verifiedUser.user_metadata?.nardino_return);
+ if(destination)localStorage.setItem(sessionKey+'-return',destination);
  draft.email=verifiedUser.email??draft.email;
  screen='welcome';noticeKind='success';
  message='';
@@ -690,7 +705,7 @@ function render(){
   submit(form,l('Create player ID','ساخت شناسهٔ بازیکن'),async()=>{
    const data=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token:await access(),
     data:{username:username.input.value.trim()},prefer:'return=representation'});
-   profile=data[0];screen='signed';
+   profile=data[0];screen='signed';continueToDestination();
   });
   box.append(form);
  }else renderAuth(box);
