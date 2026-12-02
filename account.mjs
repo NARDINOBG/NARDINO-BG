@@ -230,7 +230,7 @@ function refreshProviderButtons(){
 function safeDestination(value){
  if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return null;
  try{const url=new URL(value,location.origin);
- if(url.origin!==location.origin||!/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share)\.html$/.test(url.pathname)&&url.pathname!=='/')return null;
+ if(url.origin!==location.origin||!/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|backgammon-tournaments|backgammon-friendly|backgammon-rooms|tournaments)\.html$/.test(url.pathname)&&url.pathname!=='/'&&!/^\/backgammon-online\/[a-z-]+\.html$/.test(url.pathname))return null;
  return url.pathname+url.search;
  }catch{return null;}
 }
