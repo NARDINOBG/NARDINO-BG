@@ -8,6 +8,13 @@ export function tableChat(seat){
  const menu=el('messages'),panel=el('chatPanel'),mic=el('mic'),status=el('micStatus');
  let message='',lastSent=-Infinity,timer,hold=null,latest=null,playback,playbackUrl;
  const choices=[];
+ let muted=false,lastTap=0,pointerStarted=0;
+ function toggleMicrophone(){
+  muted=!muted;
+  if(muted){release(true);clearPlayback();}
+  mic.dataset.muted=String(muted);
+  show(muted?t('میکروفن خاموش است'):'');
+ }
  function paint(){
   const name=el('seatClock'+seat)?.parentElement?.querySelector('.name');
   if(!name)return;
@@ -58,7 +65,7 @@ export function tableChat(seat){
   else show('');
  }
  async function press(){
-  if(hold)return;
+  if(hold||muted)return;
   clearPlayback();
   const current={};
   hold=current;latest=current;
@@ -102,11 +109,24 @@ export function tableChat(seat){
   node.onclick=()=>playback?.play().catch(()=>show(t("پخش صدا در دسترس نیست.")));
   return node;
  }
- mic.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();mic.setPointerCapture(event.pointerId);press();};
- mic.onpointerup=()=>release();
+ mic.onpointerdown=event=>{
+  if(event.button!==0||!event.isPrimary)return;
+  event.preventDefault();
+  pointerStarted=performance.now();
+  mic.setPointerCapture(event.pointerId);
+  void press();
+ };
+ mic.onpointerup=()=>{
+  if(performance.now()-pointerStarted>=250){lastTap=0;release();return;}
+  release(true);
+  const now=performance.now();
+  if(lastTap&&now-lastTap<350){lastTap=0;toggleMicrophone();return;}
+  lastTap=now;
+ };
  mic.onpointercancel=()=>release(true);
  mic.onlostpointercapture=()=>release();
  mic.onkeydown=event=>{
+  if(event.key.toLowerCase()==='m'&&!event.repeat){toggleMicrophone();return;}
   if(![' ','Enter'].includes(event.key))return;
   event.preventDefault();if(!event.repeat)press();
  };
