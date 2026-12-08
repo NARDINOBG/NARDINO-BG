@@ -85,7 +85,9 @@ const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&params.get('daily')==='1';
-let dailyLevel=null;
+const quick= daily&&params.get('quick')!=='0';
+let dailyLevel=quick?(params.get('level')==='training'?'expert':'master'):null;
+let quickTimer;
 let dailyEngine='classic';
 const dailyHistory=[];
 let account, progress, practiceSync=false;
@@ -179,14 +181,14 @@ if(computer){
 }
 const forcedMovePreference='nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
-let autoForced=true,forcedTimer=null;
+let autoForced=!quick,forcedTimer=null;
 if(!daily){try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}}
 let autoStatusTimer;
 function updateForcedButton(){
  if(!forcedAuto)return;
  const fa=document.documentElement.lang==='fa';
  const label=daily?(fa?(autoForced?'حرکت خودکار روشن':'حرکت خودکار خاموش'):(autoForced?'Autoplay on':'Autoplay off')):(fa?'حرکت خودکارِ اجباری':'Auto-play forced move');
- forcedAuto.hidden=false;
+ forcedAuto.hidden=quick;
  forcedAuto.setAttribute('aria-pressed',String(autoForced));
  forcedAuto.setAttribute('aria-label',label);
  forcedAuto.title=label;
@@ -420,9 +422,9 @@ function scheduleComputer(){
  if(!document.hidden&&game.phase!=='opening'&&(computerTurn()||computer&&game.cubeOffer))computerTimer=setTimeout(()=>{
    if(game.cubeOffer){el('cube-accept').click();return;}
    computerStep();
- },560);
+ },quick?65:560);
 }
-document.addEventListener('visibilitychange',()=>{if(!game)return;scheduleComputer();scheduleForced();});
+document.addEventListener('visibilitychange',()=>{if(!game)return;if(quick)render();else{scheduleComputer();scheduleForced();}});
 let banks;
 let chatTimeout,audio,chatMuted=false;
 const opposite=side=>side==='w'?'b':'w';
@@ -432,7 +434,7 @@ function bankLeft(now=performance.now()){
  return Math.max(0,banks[game.turn]-Math.max(0,now-deadline));
 }
 function updateClock(){
- if(daily&&!dailyLevel)return;
+ if(quick||daily&&!dailyLevel)return;
  const now=performance.now(),finished=['finished','opening'].includes(game.phase);
  const fraction=finished?0:Math.max(0,Math.min(1,(deadline-now)/12000));
  const bank=el('bank'),showBank=!finished&&fraction===0;
@@ -457,7 +459,7 @@ function finish(winner,multiplier=1,forfeit=false){
  flagStage=null;el('flag-panel').hidden=true;
  if(isFinal()){recordGame();queuePractice();}
  render();
- showResult();
+ if(!quick)showResult();
 }
 function closeResult(){
  el('result').hidden=true;
@@ -489,7 +491,7 @@ function reset(newMatch=game&&isFinal()){
  handNumber++;
  crawford=!!computer&&cubeEnabled&&!traditional&&target>1&&!crawfordPlayed&&Math.max(scores.w,scores.b)===target-1;
  if(crawford)crawfordPlayed=true;
- const phase=daily?'opening':'roll';
+ const phase=daily&&!quick?'opening':'roll';
  game={points:[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2],turn:'w',phase,remaining:[],barW:0,barB:0,offW:0,offB:0,cubeValue:0,cubeOwner:null,cubeOffer:null};
  diceOrder=[];undoStack=[];flagStage=null;computerPlan=[];
  let id=0;
@@ -662,6 +664,14 @@ function render(){
  scheduleComputer();
  scheduleOpening();
  scheduleForced();
+ if(quick){
+  for(const id of ['go','undo','flag','chat','cube','bank','result-reopen','forced-auto']){const node=el(id);if(node)node.style.setProperty('display','none','important');}
+  clearTimeout(quickTimer);
+  if(!document.hidden){
+   if(game.phase==='finished')quickTimer=setTimeout(()=>reset(isFinal()),200);
+   else if(!computerTurn()&&(game.phase==='roll'||game.phase==='move'&&!moves.length))quickTimer=setTimeout(()=>activateGo(),60);
+  }
+ }
 }
 el('cube').onclick=()=>{
  if(!cubeEnabled||el('cube').disabled)return;
@@ -1183,7 +1193,9 @@ function showDailySettings(){
  el('daily-level').hidden=false;
  el('daily-style').focus();
 }
-if(daily){
+if(quick){
+ el('daily-level').hidden=true;board.inert=false;target=1;reset();
+}else if(daily){
  const chooser=el('daily-level'),style=el('daily-style');
  target=[1,2,3,5,9,11].includes(target)?target:1;
  reset();
@@ -1202,7 +1214,7 @@ if(daily){
   el('go').focus();
  };
 }else if(!restoreComputer())reset();
-if(board.practiceAccount)onPracticeAccount(board.practiceAccount);
+if(!quick&&board.practiceAccount)onPracticeAccount(board.practiceAccount);
 if(persistentComputer){
  touchComputerTab();
  if(Math.max(scores.w,scores.b)<target)window.nardinoMatchResume?.remember(location.href);
