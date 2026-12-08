@@ -361,7 +361,7 @@ function aiPositionValue(position){
 // Compare complete legal turns, then check the opponent's possible dice replies
 // for the strongest candidate positions. Search never reads the next actual roll.
 let masterAI=null;
-fetch('/backgammon-play/master-net.json?v=nn1').then(r=>r.ok?r.json():null).then(j=>{if(j)masterAI=makeMaster(loadNet(j),{legalMoves,simulateDie,computerPositionKey});}).catch(()=>{});
+fetch('/NARDINO-BG/backgammon-play/master-net.json?v=nn1').then(r=>r.ok?r.json():null).then(j=>{if(j)masterAI=makeMaster(loadNet(j),{legalMoves,simulateDie,computerPositionKey});}).catch(()=>{});
 function planComputerTurn(position,choices,traditional){
  if(computer&&difficulty()==='master'&&masterAI){
   try{const seq=masterAI.plan(position,'b',traditional);
