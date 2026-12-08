@@ -1,5 +1,5 @@
-import {origin,key} from '/nardino-auth-config.mjs';
-import {verifiedSession} from '/portal-session.mjs';
+import {origin,key} from '/NARDINO-BG/nardino-auth-config.mjs';
+import {verifiedSession} from '/NARDINO-BG/portal-session.mjs';
 
 export async function friendlySession(){
  const session=await verifiedSession();
