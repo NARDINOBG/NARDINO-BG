@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-access="pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<title>NARDINO · Poker</title><link rel="stylesheet" href="./poker.css">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./rooms.css">
+<script type="module" src="./portal-gate.mjs"></script><link rel="stylesheet" href="./portal.css?v=transparent-brand"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="stylesheet" href="./backgammon-shell.css">
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>.poker-seat-icon{display:block;width:min(100%,230px);height:auto;filter:drop-shadow(0 8px 9px #0008)}</style></head>
+<body><p class="portal-auth-error" role="status"><span data-fa="بررسی ورود انجام نشد. صفحه را دوباره بارگذاری کن.">Could not verify sign-in. Reload to retry.</span></p><main class="card-lobby poker-page"><header data-game-header aria-label="NARDINO">
+<nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
+<div>
+<select class="language" aria-label="Language" data-fa-aria-label="زبان"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></div>
+</header><div class="game-section-title poker-lobby-title"><img src="./texas-holdem-emblem.webp" width="512" height="512" alt=""><h1 data-fa="تگزاس هولدم">Texas Hold’em</h1></div>
+<div class="poker-modes">
+<a href="./poker-table.html?seats=2"><svg class="poker-seat-icon" viewBox="0 0 384 384" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="poker-heads-up-wood" x2="1" y2="1"><stop stop-color="#eaba68"/><stop offset=".42" stop-color="#996726"/><stop offset=".68" stop-color="#e8b85f"/><stop offset="1" stop-color="#654015"/></linearGradient>
+  <radialGradient id="poker-heads-up-leather" cx=".45" cy=".3" r=".8"><stop stop-color="#642d39"/><stop offset="1" stop-color="#291017"/></radialGradient>
+  <clipPath id="poker-heads-up-dealer-chair"><path d="M27 137 25 86Q24 64 47 58 66 39 81 51L99 55Q116 60 116 81L113 147H28Z"/></clipPath>
+  <svg id="poker-heads-up-seat" x="-22" y="-22" width="44" height="49" viewBox="0 0 44 49" style="overflow:visible">
+   <path d="M7 31 6 46m31-15 1 15m-22-9-1 10m13-10 1 10" fill="none" stroke="url(#poker-heads-up-wood)" stroke-width="3" stroke-linecap="round"/>
+   <path d="M5 9Q6 2 22 1 38 2 39 9l-3 22H8Z" fill="url(#poker-heads-up-leather)" stroke="url(#poker-heads-up-wood)" stroke-width="3"/>
+   <path d="M22 8l7 7-7 7-7-7Z" fill="none" stroke="#bc8b47" stroke-width="1.5"/>
+   <path d="M8 29q14-5 28 0l2 7q-16 6-32 0Z" fill="#591f2b" stroke="url(#poker-heads-up-wood)" stroke-width="2"/>
+  </svg>
+  <clipPath id="poker-heads-up-table"><path d="M111 110H273V144H347Q388 196 362 251Q312 334 192 334Q72 334 22 251Q-4 196 36 144H111Z"/></clipPath>
+ </defs>
+
+ <g data-seat="dealer" transform="translate(139 12) scale(.75)"><image href="./poker-heads-up-emblem.webp" width="384" height="384" clip-path="url(#poker-heads-up-dealer-chair)"/></g>
+ <image href="./poker-heads-up-emblem.webp" width="384" height="384" clip-path="url(#poker-heads-up-table)"/>
+ <use href="#poker-heads-up-seat" x="94" y="316" transform="rotate(-19 94 316)" data-seat="player"/><use href="#poker-heads-up-seat" x="290" y="316" transform="rotate(19 290 316)" data-seat="player"/>
+</svg><strong data-fa="هدزآپ">Heads-up</strong></a>
+<a href="./poker-table.html?seats=9"><svg class="poker-seat-icon" viewBox="0 0 384 384" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="poker-nine-seat-wood" x2="1" y2="1"><stop stop-color="#eaba68"/><stop offset=".42" stop-color="#996726"/><stop offset=".68" stop-color="#e8b85f"/><stop offset="1" stop-color="#654015"/></linearGradient>
+  <radialGradient id="poker-nine-seat-leather" cx=".45" cy=".3" r=".8"><stop stop-color="#642d39"/><stop offset="1" stop-color="#291017"/></radialGradient>
+  <clipPath id="poker-nine-seat-dealer-chair"><path d="M27 137 25 86Q24 64 47 58 66 39 81 51L99 55Q116 60 116 81L113 147H28Z"/></clipPath>
+  <svg id="poker-nine-seat-seat" x="-22" y="-22" width="44" height="49" viewBox="0 0 44 49" style="overflow:visible">
+   <path d="M7 31 6 46m31-15 1 15m-22-9-1 10m13-10 1 10" fill="none" stroke="url(#poker-nine-seat-wood)" stroke-width="3" stroke-linecap="round"/>
+   <path d="M5 9Q6 2 22 1 38 2 39 9l-3 22H8Z" fill="url(#poker-nine-seat-leather)" stroke="url(#poker-nine-seat-wood)" stroke-width="3"/>
+   <path d="M22 8l7 7-7 7-7-7Z" fill="none" stroke="#bc8b47" stroke-width="1.5"/>
+   <path d="M8 29q14-5 28 0l2 7q-16 6-32 0Z" fill="#591f2b" stroke="url(#poker-nine-seat-wood)" stroke-width="2"/>
+  </svg>
+  <clipPath id="poker-nine-seat-table"><path d="M116 100H268Q306 104 327 130Q347 153 344 184Q343 219 319 240Q294 262 266 269H118Q85 264 64 245Q39 222 39 185Q38 155 58 132Q81 105 116 100Z"/></clipPath>
+ </defs>
+ <use href="#poker-nine-seat-seat" x="105" y="93" transform="rotate(-20 105 93)" data-seat="player"/><use href="#poker-nine-seat-seat" x="279" y="93" transform="rotate(20 279 93)" data-seat="player"/><use href="#poker-nine-seat-seat" x="38" y="148" transform="rotate(-41 38 148)" data-seat="player"/><use href="#poker-nine-seat-seat" x="346" y="148" transform="rotate(41 346 148)" data-seat="player"/>
+ <g data-seat="dealer" transform="translate(139 12) scale(.75)"><image href="./poker-heads-up-emblem.webp" width="384" height="384" clip-path="url(#poker-nine-seat-dealer-chair)"/></g>
+ <image href="./poker-nine-seat-emblem.webp" width="384" height="384" clip-path="url(#poker-nine-seat-table)"/>
+ <use href="#poker-nine-seat-seat" x="39" y="239" transform="rotate(-40 39 239)" data-seat="player"/><use href="#poker-nine-seat-seat" x="345" y="239" transform="rotate(40 345 239)" data-seat="player"/><use href="#poker-nine-seat-seat" x="108" y="291" transform="rotate(-20 108 291)" data-seat="player"/><use href="#poker-nine-seat-seat" x="192" y="316" transform="rotate(0 192 316)" data-seat="player"/><use href="#poker-nine-seat-seat" x="276" y="291" transform="rotate(20 276 291)" data-seat="player"/>
+</svg><strong data-fa="میز تا ۹ نفر">Up to nine players</strong></a>
+</div><nav class="guide-links poker-guide-links" aria-label="Poker guides"><a href="./poker-history.html"><span data-fa="تاریخچه" data-academy-ui="6">History</span></a><a href="./poker-training.html"><span data-fa="آموزش" data-academy-ui="7">Training</span></a><a href="./poker-rules.html"><span data-fa="قوانین" data-academy-ui="8">Rules</span></a></nav></main><script type="module" src="./language.mjs?v=academy-locale"></script></body></html>

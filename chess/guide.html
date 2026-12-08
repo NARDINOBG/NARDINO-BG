@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NARDINO · Chess Library</title><link rel="stylesheet" href="./chess.css?v=all-logo-touch"><script type="module" src="/brand-laurel/component.mjs?v=die-momentum"></script>
+<main><nav class="chess-brand-nav"><a href="./" data-fa="بازی شطرنج">Play chess</a><nardino-logo class="chess-home-logo"></nardino-logo><a href="../library.html" data-fa="کتابخانه ناردینو">NARDINO Library</a><label><span data-fa="زبان">Language</span> <select id="language"><option value="en">English</option><option value="fa">فارسی</option></select></label></nav>
+<h1 data-fa="راهنمای شطرنج">Chess guide</h1>
+<nav class="guide-links"><a href="#rules" data-fa="قوانین">Rules</a><a href="#learning" data-fa="آموزش">Learn</a><a href="#history" data-fa="تاریخچه">History</a></nav>
+<article id="rules"><h2 data-fa="قوانین بازی">Rules</h2>
+<ul>
+<li data-fa="سفید شروع می‌کند. هدف، کیش‌ومات است. یعنی شاه در کیش است و هیچ حرکت قانونی برای رفع کیش وجود ندارد.">White moves first. Checkmate ends the game when the checked king has no legal escape.</li>
+<li data-fa="شاه یک خانه، وزیر روی خط مستقیم و قطر، رخ روی خط مستقیم، فیل روی قطر و اسب به‌شکل L حرکت می‌کند. اسب از روی مهره‌ها می‌پرد.">The king moves one square. The queen moves along ranks, files and diagonals, the rook along ranks and files, and the bishop along diagonals. A knight moves in an L and can jump over pieces.</li>
+<li data-fa="سرباز مستقیم جلو می‌رود و مورب می‌زند. از خانهٔ آغاز می‌تواند دو خانه جلو برود اگر هر دو خالی باشند. سرباز در آخرین ردیف به وزیر، رخ، فیل یا اسب تبدیل می‌شود.">Pawns move forward, capture diagonally, and may advance two clear squares from their starting rank. At the far rank, promote to a queen, rook, bishop or knight.</li>
+<li data-fa="قلعه‌رفتن فقط وقتی مجاز است که شاه و رخ مربوطه حرکت نکرده باشند، خانه‌های بینشان خالی باشد و شاه در کیش نباشد، از خانهٔ تحت حمله عبور نکند و در آن فرود نیاید.">Castle only with an unmoved king and rook and a clear path. The king cannot castle out of, across or into check.</li>
+<li data-fa="آن‌پاسان فقط در نوبت بلافاصله پس از حرکت دوخانه‌ای سرباز حریف، از کنار سرباز شما، ممکن است. پات یعنی بازیکن نوبت‌دار در کیش نیست و حرکت قانونی ندارد و نتیجه مساوی است.">En passant is available only immediately after an adjacent enemy pawn advances two squares past your pawn. Stalemate is a draw when the side to move has no legal move but is not in check.</li>
+</ul><a href="https://handbook.fide.com/chapter/E012023" data-fa="قوانین رسمی فیده">Official FIDE Laws of Chess</a></article>
+<article id="learning"><h2 data-fa="آموزش و تمرین">Learn and practise</h2>
+<ol>
+<li data-fa="ابتدا مرکز را با سربازها کنترل کن و اسب و فیل‌ها را وارد بازی کن. شاه را زود به جای امن ببر.">Start by controlling the centre, developing knights and bishops, and getting your king to safety.</li>
+<li data-fa="قبل از هر حرکت، کیش‌ها، گرفتن مهره‌ها و تهدیدهای حریف را بررسی کن. سپس ببین مهره‌ای که می‌خواهی حرکت دهی پس از جابه‌جایی در امان است یا نه.">Before moving, look for your opponent’s checks, captures and threats. Then check whether your piece will be safe on its destination square.</li>
+<li data-fa="تمرین: پس از e4، e5، Nf3 و Nc6، یکی از فیل‌های سفید را وارد بازی کن. چرا رفتن به c4 مفید است؟">Exercise. After e4, e5, Nf3 and Nc6, develop a white bishop. Why is Bc4 a useful move?</li>
+</ol><details><summary data-fa="نمایش پاسخ">Show answer</summary><p data-fa="Bc4 فیل را فعال می‌کند و خانهٔ f7 را زیر نظر می‌گیرد. توسعهٔ مهره‌ها در گشایش از حملهٔ بی‌برنامه مهم‌تر است.">Bc4 develops a bishop and puts pressure on f7. Opening development matters more than an unsupported attack.</p></details>
+<a href="./" data-fa="تمرین مقابل کامپیوتر">Practise against the computer</a></article>
+<article id="history"><h2 data-fa="تاریخچهٔ شطرنج">Chess history</h2>
+<p data-fa="یکی از نیاکان شطرنج، چاتورانگا در هند بود. بازی در ایران با نام شطرنج شناخته شد و از مسیر جهان اسلام به اروپا رسید. قواعد حرکت وزیر و فیل در اواخر سدهٔ پانزدهم به شکل امروزی نزدیک شد.">An ancestor of chess was Indian chaturanga. The game became known as shatranj in Persia and reached Europe through the Islamic world. The movement of the queen and bishop took on its modern form near the end of the fifteenth century.</p>
+<p data-fa="فیده در ۱۹۲۴ در پاریس تأسیس شد و یکسان‌سازی قوانین از اهداف اولیهٔ آن بود.">FIDE was founded in Paris in 1924, with unifying the laws of the game among its original aims.</p>
+<a href="https://www.fide.com/docs/regulations/ARB%20Manual%202020.pdf" data-fa="راهنمای فیده و تاریخ قوانین">FIDE manual and history of the laws</a></article>
+</main><script>
+const language=document.querySelector('#language');
+const entries=[...document.querySelectorAll('[data-fa]')].map(node=>[node,node.textContent]);
+let code='en';try{code=localStorage.getItem('nardino-language')||'en'}catch{}
+language.value=code==='fa'?'fa':'en';
+function update(){const fa=language.value==='fa';document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';for(const [node,en] of entries)node.textContent=fa?node.dataset.fa:en;}
+language.addEventListener('change',()=>{try{localStorage.setItem('nardino-language',language.value)}catch{}update();});
+update();
+</script></html>

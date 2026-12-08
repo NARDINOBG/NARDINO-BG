@@ -1,0 +1,21 @@
+/* Redraw the two inner rails over the baked-in strokes. Their end points meet
+   the existing vertical frame, leaving the rounded outer frame intact. */
+.board-rails {
+ position: absolute;
+ inset: 0;
+ pointer-events: none;
+}
+.board-rails::before,
+.board-rails::after {
+ content: "";
+ position: absolute;
+ left: 12.35%;
+ right: 15.65%;
+ height: 1.174%;
+ background: linear-gradient(to bottom,
+  #36181b 0%, #64302c 28%, #a7774a 34%,
+  #e8ba78 46%, #e8ba78 55%, #a27249 61%,
+  #74353c 67%, #4b1b28 100%);
+}
+.board-rails::before { top: 9.86%; }
+.board-rails::after { bottom: 4.57%; transform: scaleY(-1); }

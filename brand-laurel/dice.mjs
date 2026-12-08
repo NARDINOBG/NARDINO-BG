@@ -1,0 +1,422 @@
+function enableBrandDice(root,onTap){
+ for(const die of root.querySelectorAll('.brand .dice')){
+  const cube=die.querySelector('.cube');
+  const shell=die.ownerDocument.createElement('div');
+  shell.className='nd-directional-shell';
+  cube.before(shell);
+  shell.append(cube);
+
+  const view=die.ownerDocument.defaultView;
+  const reducedMotion=view.matchMedia('(prefers-reduced-motion: reduce)');
+  const idleSpeed=.032;
+  const maxSpeed=2;
+  const friction=430;
+  const tapSlop=7;
+  const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
+  let pose=new Matrix();
+  let pointer=null,lastX=0,lastY=0,grabbedAt=0,touchGesture=false,dragged=false;
+  let gripSize=1, samples=[], carry=null;
+  let frame=0,previousFrame=0,spin=null;
+  die.setAttribute('role','button');
+  die.tabIndex=0;
+  die.setAttribute('aria-label',onTap?'NARDINO home — drag to spin the die':'Spin the NARDINO die');
+
+  function holdPose(){
+   cube.style.setProperty('animation-play-state','paused','important');
+  }
+  function turn(dx,dy){
+   const degrees=Math.hypot(dx,dy);
+   if(!degrees)return;
+   // Pre-multiply so finger motion always rotates around the screen axes.
+   pose=new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(pose);
+   shell.style.transform=pose.toString();
+  }
+  function stopFrame(){
+   view.cancelAnimationFrame(frame);
+   frame=0;
+  }
+  function coast(now){
+   frame=0;
+   if(reducedMotion.matches||!die.isConnected)return;
+   const elapsed=Math.min(40,now-previousFrame);
+   previousFrame=now;
+   const fade=Math.exp(-elapsed/friction);
+   const extra=spin.speed-idleSpeed;
+   turn(spin.x*(idleSpeed*elapsed+extra*friction*(1-fade)),
+        spin.y*(idleSpeed*elapsed+extra*friction*(1-fade)));
+   spin.speed=idleSpeed+extra*fade;
+   frame=view.requestAnimationFrame(coast);
+  }
+  function resume(){
+   if(reducedMotion.matches)return;
+   if(!spin){
+    cube.style.removeProperty('animation-play-state');
+    return;
+   }
+   previousFrame=view.performance.now();
+   if(!frame)frame=view.requestAnimationFrame(coast);
+  }
+  function launch(now){
+   const last=samples.at(-1);
+   const recent=samples.find(sample=>sample.time>=last.time-35&&sample!==last)||samples.at(-2);
+   const earlier=samples.find(sample=>sample.time>=last.time-82&&sample!==last)||recent;
+   const latestX=last.x-recent.x,latestY=last.y-recent.y;
+   const reversing=Math.hypot(latestX,latestY)>=3&&
+     (last.x-earlier.x)*latestX+(last.y-earlier.y)*latestY<=0;
+   const first=reversing?recent:earlier;
+   const dx=last.x-first.x,dy=last.y-first.y;
+   const distance=Math.hypot(dx,dy);
+   if(!distance)return;
+   const x=dx/distance,y=dy/distance;
+   const heldStill=Math.max(0,now-last.time-34);
+   const speed=distance*Math.min(1.35,115/gripSize)/Math.max(12,last.time-first.time);
+   // Another flick in the same direction adds to the exposed die's remaining momentum.
+   const aligned=carry ? Math.max(0,carry.x*x+carry.y*y) : 0;
+   const boost=aligned*Math.max(0,(carry?.speed||0)-idleSpeed)*.40*Math.exp(-(now-grabbedAt)/125);
+   spin={x,y,speed:Math.max(idleSpeed,Math.min(maxSpeed,(speed*1.32+boost)*Math.exp(-heldStill/76)))};
+  }
+  function release(allowTap=false){
+   if(pointer===null)return;
+   pointer=null;
+   die.classList.remove('nd-dragging');
+   const now=view.performance.now();
+   if(dragged){
+    spin=null;
+    launch(now);
+   } else if(allowTap&&now-grabbedAt<320&&onTap){
+    onTap();
+   } else if(allowTap&&now-grabbedAt<320&&touchGesture){
+    turn(16,-7);
+    spin={x:1,y:-.35,speed:.13};
+   } else if(spin){
+    spin={...spin,speed:idleSpeed};
+   }
+   touchGesture=false;
+   resume();
+  }
+  function beginDrag(id,x,y,isTouch){
+   touchGesture=isTouch;
+   if(!die.classList.contains('metal-rendered'))die.classList.add('legacy-die-drag');
+   pointer=id;
+   lastX=x;
+   lastY=y;
+   grabbedAt=view.performance.now();
+   gripSize=Math.max(70,die.clientWidth);
+   samples=[{x,y,time:grabbedAt}];
+   carry=spin;
+   dragged=false;
+   stopFrame();
+   holdPose();
+   die.classList.add('nd-dragging');
+  }
+  function dragTo(x,y){
+   const dx=x-lastX,dy=y-lastY;
+   const distance=Math.hypot(dx,dy);
+   if(!distance||(!dragged&&distance<(onTap?tapSlop:2)))return;
+   dragged=true;
+   const time=view.performance.now();
+   samples.push({x,y,time});
+   while(samples.length>2&&samples[1].time<time-82)samples.shift();
+   const gain=Math.min(1.35,115/gripSize);
+   turn(dx*gain,dy*gain);
+   lastX=x;
+   lastY=y;
+  }
+  die.addEventListener('pointerdown',event=>{
+   if(pointer!==null||(event.pointerType==='mouse'&&event.button!==0))return;
+   event.preventDefault();
+   beginDrag(event.pointerId,event.clientX,event.clientY,event.pointerType==='touch');
+   try { die.setPointerCapture(event.pointerId); } catch { /* Window events also track the drag. */ }
+  });
+  view.addEventListener('pointermove',event=>{
+   if(pointer===event.pointerId)dragTo(event.clientX,event.clientY);
+  });
+  for(const type of ['pointerup','pointercancel']){
+   view.addEventListener(type,event=>{
+    if(pointer!==event.pointerId)return;
+    if(type==='pointerup'&&!dragged)dragTo(event.clientX,event.clientY);
+    release(type==='pointerup');
+   });
+  }
+  die.addEventListener('lostpointercapture',event=>{if(pointer===event.pointerId)release();});
+
+  // WebKit touch events work even when the viewer cannot capture touch pointers.
+  const touchId=touch=>`touch:${touch.identifier}`;
+  const activeTouch=touches=>Array.from(touches).find(touch=>touchId(touch)===pointer);
+  die.addEventListener('touchstart',event=>{
+   if(event.touches.length!==1)return;
+   if(pointer!==null){
+    if(touchGesture&&event.cancelable)event.preventDefault();
+    return;
+   }
+   const touch=event.changedTouches[0];
+   if(!touch)return;
+   if(event.cancelable)event.preventDefault();
+   beginDrag(touchId(touch),touch.clientX,touch.clientY,true);
+  },{passive:false});
+  view.addEventListener('touchmove',event=>{
+   const touch=activeTouch(event.changedTouches);
+   if(!touch)return;
+   if(event.cancelable)event.preventDefault();
+   dragTo(touch.clientX,touch.clientY);
+  },{passive:false});
+  for(const type of ['touchend','touchcancel']){
+   view.addEventListener(type,event=>{
+    const touch=activeTouch(event.changedTouches);
+    if(!touch)return;
+    if(type==='touchend'&&!dragged)dragTo(touch.clientX,touch.clientY);
+    release(type==='touchend');
+   });
+  }
+  die.addEventListener('blur',()=>release());
+  const onMotionPreference=()=>{
+   if(reducedMotion.matches)stopFrame();
+   else if(pointer===null)resume();
+  };
+  if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',onMotionPreference);
+  else reducedMotion.addListener(onMotionPreference);
+
+  const arrowTurns={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+  die.addEventListener('keydown',event=>{
+   if(onTap&&(event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    onTap();
+    return;
+   }
+   if(!Object.hasOwn(arrowTurns,event.key))return;
+   event.preventDefault();
+   if (!die.classList.contains('metal-rendered')) die.classList.add('legacy-die-drag');
+   const [dx,dy]=arrowTurns[event.key];
+   stopFrame();
+   holdPose();
+   turn(dx,dy);
+   spin={x:dx/12,y:dy/12,speed:idleSpeed};
+   resume();
+  });
+ }
+}
+
+
+
+
+function enableLegacyLighting(root){
+  const cube = root.querySelector('.cube');
+  if(!cube)return;
+const shell = cube.parentElement;
+const Matrix = window.DOMMatrixReadOnly || window.WebKitCSSMatrix;
+if (!Matrix) return;
+const matrixFor = element => new Matrix(getComputedStyle(element).transform === 'none'
+  ? undefined : getComputedStyle(element).transform);
+const faces = [...cube.querySelectorAll('.face')].map(element => [element, matrixFor(element)]);
+const light = [-.43,-.68,.59];
+function paintRims() {
+  if (!cube.isConnected) return;
+  if (!document.hidden && shell.parentElement.classList.contains('legacy-die-drag')) {
+    const orientation = matrixFor(shell).multiply(matrixFor(cube));
+    for (const [face, local] of faces) {
+      const pose = orientation.multiply(local);
+      const x = light[0]*pose.m11 + light[1]*pose.m12 + light[2]*pose.m13;
+      const y = light[0]*pose.m21 + light[1]*pose.m22 + light[2]*pose.m23;
+      const angle = Math.atan2(x,-y)*180/Math.PI - 86;
+      face.style.setProperty('--rim-angle',angle.toFixed(2)+'deg');
+    }
+  }
+  requestAnimationFrame(paintRims);
+}
+requestAnimationFrame(paintRims);
+}
+
+function enableMetalDice(root) {
+  const die = root.querySelector('.dice');
+  if (!die) return;
+  const cube = die.querySelector('.cube');
+  const shell = cube.parentElement;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'die-metal';
+  canvas.setAttribute('aria-hidden', 'true');
+  const gl = canvas.getContext('webgl', {antialias:true, alpha:true});
+  const Matrix = window.DOMMatrixReadOnly || window.WebKitCSSMatrix;
+  if (!gl || !Matrix) return;
+
+  const vertexSource = `
+    attribute vec3 point, normal;
+    attribute vec2 markPosition;
+    attribute float faceNumber;
+    uniform mat4 orientation;
+    uniform float lift;
+    varying vec3 surface, position;
+    varying vec2 mark;
+    varying float number;
+    void main() {
+      position = (orientation * vec4(point, 1.)).xyz;
+      surface = (orientation * vec4(normal, 0.)).xyz;
+      mark = markPosition;
+      number = faceNumber;
+      float depth = 1. - position.z / 8.64;
+      gl_Position = vec4(position.x, -position.y + lift * depth, -position.z * .7, depth);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+    varying vec3 surface, position;
+    varying vec2 mark;
+    varying float number;
+
+    float pip(vec2 center) {
+      return 1. - smoothstep(.073, .086, distance(mark, center));
+    }
+    float band(float value, float center, float width) {
+      float offset = (value - center) / width;
+      return exp(-offset * offset);
+    }
+    void main() {
+      vec3 n = normalize(surface);
+      vec3 reflected = reflect(-normalize(vec3(0.,0.,8.64) - position), n);
+      float light = dot(reflected, normalize(vec3(-.55,-.73,.68)));
+      float strip = reflected.x * .75 + reflected.y * .51 + position.y * .74;
+      float brightPanel = band(strip, -.36, .29);
+      float shine = band(strip, -.48, .070);
+      float fill = band(reflected.x - .31 * reflected.y, .69, .22);
+      float darkPanel = band(reflected.y + reflected.x * .25, .67, .25);
+      float darkSeam = band(reflected.x - reflected.y * .69, -.87, .15);
+      vec3 base = mix(vec3(.42,.27,.10), vec3(.98,.76,.39),
+                      clamp(.61 + .20 * light + .16 * brightPanel,0.,1.));
+      float darkReflection = clamp(.83 * darkPanel + .44 * darkSeam,0.,.93);
+      vec3 gold = mix(base,vec3(.068,.044,.027),darkReflection);
+      gold = mix(gold,vec3(1.,.956,.79), clamp(.68 * brightPanel + .43 * shine + .25 * fill,0.,.98));
+      float value = floor(number + .5);
+      float ink = 0.;
+      if (value == 1. || value == 3. || value == 5.) ink = pip(vec2(0.));
+      if (value > 1.) ink = max(ink, max(pip(vec2(-.204)), pip(vec2(.204))));
+      if (value >= 4.) ink = max(ink, max(pip(vec2(.204,-.204)), pip(vec2(-.204,.204))));
+      if (value == 6.) ink = max(ink, max(pip(vec2(-.204,0.)), pip(vec2(.204,0.))));
+      float gemAngle = atan(mark.y,mark.x);
+      float facets = .5 + .5 * cos(gemAngle * 6. + .33);
+      float gemLight = .15 + .36 * facets + .16 * shine;
+      float gemFlash = band(mark.x + mark.y * .54, -.021, .014) * (.35 + .60 * shine);
+      vec3 ruby = mix(vec3(.24,.007,.030),vec3(.81,.031,.113),gemLight);
+      ruby = mix(ruby, vec3(1.,.48,.51), .30 * gemFlash);
+      vec3 pigment = value == 1. ? ruby
+                                : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
+      gl_FragColor = vec4(mix(gold, pigment, ink), 1.);
+    }
+  `;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return;
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+
+  // Sample a single smooth rounded cube. The shared curve avoids a shoulder at the corners.
+  const across = Array.from({length:53}, (_,index) => index / 52 - .5);
+  const sides = [
+    [1,(u,v)=>[u,v,.5]], [6,(u,v)=>[-u,v,-.5]],
+    [2,(u,v)=>[.5,v,-u]], [5,(u,v)=>[-.5,v,u]],
+    [3,(u,v)=>[u,-.5,v]], [4,(u,v)=>[u,.5,-v]],
+  ];
+  const vertices = [];
+  const indices = [];
+  const row = across.length;
+  for (const [number, map] of sides) {
+    const start = vertices.length / 9;
+    for (const v of across) {
+      for (const u of across) {
+        const point = map(u,v);
+        const distance = Math.pow(point.reduce((sum,c) => sum + c ** 6, 0), 1 / 6);
+        const surface = point.map(c => c * .5 / distance);
+        const gradient = point.map(c => c ** 5);
+        const length = Math.hypot(...gradient);
+        vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
+      }
+    }
+    for (let y=0; y<row-1; y++) {
+      for (let x=0; x<row-1; x++) {
+        const a=start+y*row+x, b=a+1, c=a+row, d=c+1;
+        indices.push(a,b,c,b,d,c);
+      }
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  for (const [name, size, offset] of [['point',3,0],['normal',3,3],['markPosition',2,6],['faceNumber',1,8]]) {
+    const location = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, gl.FLOAT, false, 36, offset*4);
+  }
+  const rotation = gl.getUniformLocation(program, 'orientation');
+  const lift = gl.getUniformLocation(program, 'lift');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const fields = ['m11','m12','m13','m14','m21','m22','m23','m24',
+                  'm31','m32','m33','m34','m41','m42','m43','m44'];
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0,0,0,0);
+  die.append(canvas);
+  const transformOf = element => {
+    const value = getComputedStyle(element).transform;
+    return value === 'none' ? new Matrix() : new Matrix(value);
+  };
+  let pixelSize = 0;
+  let lastTransform = '';
+  let elapsed = 0;
+  let previous = null;
+  let hoverTime = 0;
+  canvas.addEventListener('webglcontextlost', () => {
+    die.classList.remove('metal-rendered','legacy-die-drag');
+  });
+  function draw(now) {
+    if (!die.isConnected) return;
+    if (!document.hidden && die.clientWidth > 0 && !gl.isContextLost()) {
+      const paused = cube.style.animationPlayState === 'paused';
+      const reduced = reducedMotion.matches;
+      if (!reduced && !paused && previous !== null) elapsed += Math.min(40, now - previous);
+      if (!reduced && previous !== null && !die.classList.contains('nd-dragging')) hoverTime += Math.min(40, now-previous);
+      previous = now;
+      // Rotation speed and tilt join continuously at the end of each revolution.
+      const phase = (reduced ? 0 : elapsed % 11200) / 11200 * Math.PI * 2;
+      const roll = -7 + 12 * Math.sin(phase);
+      const pitch = -17 + 34 * Math.sin(phase) + 13 * (1 - Math.cos(phase));
+      const yaw = -20 + phase * 180 / Math.PI;
+      const pose = new Matrix().rotateAxisAngle(1,0,0,pitch)
+        .rotateAxisAngle(0,1,0,yaw).rotateAxisAngle(0,0,1,roll);
+      const matrix = transformOf(shell).multiply(pose);
+      const hover = reduced ? 0 : .025 * Math.sin(hoverTime / 810);
+      const transform = matrix.toString() + hover.toFixed(5);
+      const zoom = window.visualViewport?.scale || 1;
+      const density = Math.max(2.5, Math.min((window.devicePixelRatio || 1) * 1.5, 3.2));
+      const target = Math.min(1536, die.clientWidth * 2 * density * zoom);
+      const size = Math.max(64, Math.ceil(target / 64) * 64);
+      const resized = size !== pixelSize;
+      if (size && (resized || transform !== lastTransform)) {
+        if (resized) {
+          pixelSize = size;
+          canvas.width = canvas.height = size;
+          gl.viewport(0,0,size,size);
+        }
+        lastTransform = transform;
+        gl.uniformMatrix4fv(rotation,false,new Float32Array(fields.map(key => matrix[key])));
+        gl.uniform1f(lift,hover);
+        gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+        die.classList.add('metal-rendered');
+      }
+    } else previous = null;
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+ 
+export function mountLaurelDice(root,onTap){
+  const die=root.querySelector('.dice');
+  if(!die || die.querySelector('.nd-directional-shell'))return;
+  enableBrandDice(root,onTap);
+  enableMetalDice(root);
+  enableLegacyLighting(root);
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-access="pending">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<title>NARDINO · Card Games</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./rooms.css"><link rel="stylesheet" href="./card-menu-motion.css?v=quicker-suit-wave"><link rel="stylesheet" href="./poker.css">
+<script type="module" src="./portal-gate.mjs"></script><link rel="stylesheet" href="./portal.css?v=transparent-brand"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="stylesheet" href="./backgammon-shell.css">
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"></head>
+<body><p class="portal-auth-error" role="status"><span data-fa="بررسی ورود انجام نشد. صفحه را دوباره بارگذاری کن.">Could not verify sign-in. Reload to retry.</span></p><main class="card-lobby"><header data-game-header aria-label="NARDINO">
+<nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
+<div>
+<select class="language" aria-label="Language" data-fa-aria-label="زبان"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></div>
+</header>
+<h1><span data-fa="بازی‌های کارتی">Card Games</span></h1><div class="room-list"><a class="emblem" href="./hokm.html" aria-label="Hokm" data-fa-aria-label="حکم"><span class="emblem-art emblem-art--hokm" aria-hidden="true"><svg viewBox="0 0 300 300" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="hokm-ruby" cx=".35" cy=".25" r=".8"><stop stop-color="#ff8585"/><stop offset=".4" stop-color="#b91637"/><stop offset="1" stop-color="#53061a"/></radialGradient><image id="hokm-art" href="./hokm-emblem.webp" width="300" height="300"/><clipPath id="hokm-crown"><path d="M62 0H233V68L209 91Q204 87 195 85L113 75Q101 73 95 81L89 87L85 68Z"/></clipPath><mask id="hokm-base" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="white"/><path d="M62 0H233V68L209 91Q204 87 195 85L113 75Q101 73 95 81L89 87L85 68Z"/></mask></defs><use href="#hokm-art" mask="url(#hokm-base)"/><g class="emblem-motion-crown">
+ <use href="#hokm-art" clip-path="url(#hokm-crown)"/>
+ <ellipse cx="150" cy="66.8" rx="5.4" ry="6.3" fill="url(#hokm-ruby)"/>
+ <path d="M148.6 62.9q-2 1.2-2 3.3" fill="none" stroke="#ffd1c9" stroke-width=".9" stroke-linecap="round"/>
+</g></svg></span><span data-fa="حکم">Hokm</span></a><a class="emblem" href="./shalam.html" aria-label="Shelem" data-fa-aria-label="شلم"><span class="emblem-art emblem-art--shelem" aria-hidden="true"><svg viewBox="0 0 300 300" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><image id="shelem-art" href="./shelem-emblem.webp" width="300" height="300"/><clipPath id="shelem-discard"><path d="M0 0H300V191H258V156L245 145Q230 138 218 137L205 130 188 127 173 128 150 105 126 128 110 127 91 130 77 138Q56 138 39 155L34 172H0Z"/></clipPath><mask id="shelem-base" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="white"/><path d="M0 0H300V191H258V156L245 145Q230 138 218 137L205 130 188 127 173 128 150 105 126 128 110 127 91 130 77 138Q56 138 39 155L34 172H0Z"/></mask><g id="shelem-card">
+ <rect width="76" height="120" rx="7" fill="#8b1b25" stroke="#e5b963" stroke-width="3"/>
+ <rect x="5" y="5" width="66" height="110" rx="4" fill="url(#shelem-weave)" stroke="#b48541" stroke-width="2"/>
+ <path d="M38 24 58 60 38 96 18 60Z" fill="#741521" stroke="#d5a450" stroke-width="1.5"/>
+ <path d="M38 42Q46 51 47 60Q46 69 38 78Q30 69 29 60Q30 51 38 42Z" fill="#d5a450"/>
+ <circle cx="38" cy="60" r="5" fill="#7c1a26"/>
+</g>
+<pattern id="shelem-weave" width="12" height="12" patternUnits="userSpaceOnUse">
+ <rect width="12" height="12" fill="#601019"/>
+ <path d="M6 1 11 6 6 11 1 6Z" fill="none" stroke="#b8883c" stroke-width=".7"/>
+</pattern></defs>
+<g class="emblem-motion-cards-left">
+ <use href="#shelem-card" transform="translate(13 58) rotate(-21)"/>
+ <use href="#shelem-card" transform="translate(55 31) rotate(-13)"/>
+</g>
+<g class="emblem-motion-cards-right">
+ <use href="#shelem-card" transform="translate(208 31) rotate(21)"/>
+ <use href="#shelem-card" transform="translate(159 14) rotate(13)"/>
+</g><use href="#shelem-art" mask="url(#shelem-base)"/>
+<g class="emblem-suits">
+ <rect x="76" y="140" width="147" height="67" rx="16" fill="#500b16" stroke="#a77536" stroke-width="1"/>
+ <g class="emblem-suit-wave" text-anchor="middle" fill="#f6d47d" stroke="#5a1119" stroke-width=".8" paint-order="stroke" font-family="Georgia,serif" font-size="52">
+ <text x="96" y="195">♦</text><text x="132" y="195">♣</text>
+ <text x="168" y="195">♥</text><text x="204" y="195">♠</text>
+</g>
+</g></svg></span><span data-fa="شلم">Shelem</span></a><a class="emblem" href="./blackjack.html" aria-label="Blackjack" data-fa-aria-label="بلک‌جک"><span class="emblem-art emblem-art--blackjack" aria-hidden="true"><svg viewBox="0 0 300 300" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><image id="blackjack-art" href="./blackjack-emblem.webp" width="300" height="300"/><clipPath id="blackjack-two"><path transform="translate(80 122) scale(.25)" d="M40 354L43 318 111 256Q185 193 199 148Q220 86 184 72Q145 52 116 95Q148 114 142 148Q129 190 82 178Q42 168 48 117Q58 57 127 41Q194 22 248 58Q303 84 298 143Q297 195 231 233L130 288H233Q280 288 296 253Q306 241 319 254L283 361Z"/></clipPath><clipPath id="blackjack-one"><path transform="translate(80 122) scale(.25)" d="M334 361L335 337Q378 333 379 298L379 111Q377 89 321 113L320 91 456 35Q466 31 468 48L471 294Q472 331 511 339L512 361Z"/></clipPath><mask id="blackjack-base" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="white"/><path transform="translate(80 122) scale(.25)" d="M40 354L43 318 111 256Q185 193 199 148Q220 86 184 72Q145 52 116 95Q148 114 142 148Q129 190 82 178Q42 168 48 117Q58 57 127 41Q194 22 248 58Q303 84 298 143Q297 195 231 233L130 288H233Q280 288 296 253Q306 241 319 254L283 361Z"/><path transform="translate(80 122) scale(.25)" d="M334 361L335 337Q378 333 379 298L379 111Q377 89 321 113L320 91 456 35Q466 31 468 48L471 294Q472 331 511 339L512 361Z"/></mask><linearGradient id="jack-under" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#aa916b"/><stop offset=".44" stop-color="#5b3a20"/><stop offset="1" stop-color="#2a180c"/></linearGradient></defs><g fill="url(#jack-under)"><path transform="translate(80 122) scale(.25)" d="M40 354L43 318 111 256Q185 193 199 148Q220 86 184 72Q145 52 116 95Q148 114 142 148Q129 190 82 178Q42 168 48 117Q58 57 127 41Q194 22 248 58Q303 84 298 143Q297 195 231 233L130 288H233Q280 288 296 253Q306 241 319 254L283 361Z"/><path transform="translate(80 122) scale(.25)" d="M334 361L335 337Q378 333 379 298L379 111Q377 89 321 113L320 91 456 35Q466 31 468 48L471 294Q472 331 511 339L512 361Z"/></g><use href="#blackjack-art" mask="url(#blackjack-base)"/><g class="emblem-motion-two"><use href="#blackjack-art" clip-path="url(#blackjack-two)"/></g><g class="emblem-motion-one"><use href="#blackjack-art" clip-path="url(#blackjack-one)"/></g></svg></span><span data-fa="بلک‌جک">Blackjack</span></a><a class="emblem poker-emblem" href="./poker.html" aria-label="Poker" data-fa-aria-label="پوکر"><span class="emblem-art emblem-art--poker" aria-hidden="true"><svg viewBox="0 0 300 300" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+ <radialGradient id="poker-navy-face" cx=".65" cy=".35" r=".75">
+  <stop stop-color="#354967"/><stop offset=".6" stop-color="#172840"/><stop offset="1" stop-color="#081327"/>
+ </radialGradient>
+ <linearGradient id="poker-back-blend" gradientUnits="userSpaceOnUse" x1="165" x2="199">
+  <stop stop-color="black"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <mask id="poker-back-detail" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">
+  <rect width="300" height="300" fill="url(#poker-back-blend)"/>
+ </mask>
+ <image id="poker-art" href="./poker-nardino-true-dice.webp" width="300" height="300"/><clipPath id="poker-chip-front"><path d="M25 177Q11 152 18 119Q26 70 58 44Q92 17 131 26Q168 35 175 73Q191 121 164 161Q150 185 120 199L57 201Q43 195 25 177Z"/></clipPath><clipPath id="poker-back"><path d="M144 42Q170 9 206 16Q253 18 271 62Q289 94 282 135Q278 172 259 191L237 201H120L148 177Q181 147 178 110Q182 73 144 42Z"/></clipPath><mask id="poker-base" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="white"/><path d="M25 177Q11 152 18 119Q26 70 58 44Q92 17 131 26Q168 35 175 73Q191 121 164 161Q150 185 120 199L57 201Q43 195 25 177Z"/><path d="M144 42Q170 9 206 16Q253 18 271 62Q289 94 282 135Q278 172 259 191L237 201H120L148 177Q181 147 178 110Q182 73 144 42Z"/></mask></defs>
+<g class="emblem-motion-chip-back">
+ <g transform="rotate(-13 204 111)">
+  <ellipse cx="204" cy="111" rx="72" ry="94" fill="url(#poker-navy-face)" stroke="#72512d" stroke-width="2"/>
+  <ellipse cx="204" cy="111" rx="65" ry="87" fill="none" stroke="#d4a74f" stroke-width="13" stroke-dasharray="27 36"/>
+  <ellipse cx="204" cy="111" rx="57" ry="78" fill="none" stroke="#80592d" stroke-width="2"/>
+  <ellipse cx="204" cy="111" rx="50" ry="69" fill="none" stroke="#e0b969" stroke-width="2"/>
+ </g>
+ <g mask="url(#poker-back-detail)"><use href="#poker-art" clip-path="url(#poker-back)"/></g>
+</g><use href="#poker-art" mask="url(#poker-base)"/><g class="emblem-motion-chip-front"><use href="#poker-art" clip-path="url(#poker-chip-front)"/></g></svg></span><span data-fa="پوکر">Poker</span></a></div></main><script type="module" src="./language.mjs?v=academy-locale"></script></body></html>

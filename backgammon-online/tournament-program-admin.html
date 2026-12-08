@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Tournament administration</title>
+<link rel="stylesheet" href="/backgammon-shell.css">
+<style>
+.admin-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-block:12px}
+.admin-fields label{display:grid;gap:5px}.admin-fields :is(input,select,textarea),.admin-select{max-width:100%;padding:8px;background:#142137;color:#fff2cd;border:1px solid #906e44;border-radius:7px;font:inherit}
+.admin-fields input[type=checkbox]{justify-self:start}.bg-panel form{margin-block:12px}.bg-panel button{margin-inline-end:8px}
+</style><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script></head>
+<body class="bg-page"><main class="bg-wrap">
+<header data-game-header data-back="./tournaments.html"></header>
+<h1 class="bg-title">Tournament administration</h1>
+<p id="notice" role="status"></p><a id="login" class="bg-button" hidden>Sign in as tournament administrator</a>
+<section class="bg-panel" id="schedulePanel" hidden>
+<h2>Recurring tournaments</h2><p>Schedule time zone · Australia/Melbourne</p>
+<form id="templateForm"><div class="admin-fields">
+<label>Series<select name="series"></select></label><label>Starts<input name="start" type="time" required></label><label>Ends<input name="end" type="time" required></label>
+<label>Generate future tournaments<input name="enabled" type="checkbox"></label>
+</div><button class="bg-button">Save recurring schedule</button></form>
+</section>
+<section class="bg-panel" id="eventsPanel" hidden>
+<h2>Free tournaments</h2><label>Tournament <select id="event" class="admin-select"></select></label>
+<form id="eventForm"><div class="admin-fields">
+<label>Name<input name="title" minlength="3" maxlength="100" required></label>
+<label>Starts (GMT)<input name="start" type="datetime-local" required></label><label>Ends (GMT)<input name="end" type="datetime-local" required></label>
+<label>Registration opens (GMT)<input name="opens" type="datetime-local" required></label><label>Registration closes (GMT)<input name="closes" type="datetime-local" required></label>
+<label>Draw format<select name="format"><option value="">Automatic</option><option value="league">Round robin</option><option value="double_elimination">Double elimination</option><option value="single_elimination">Single elimination</option></select></label>
+<label>Match target<select name="target"><option value="">Automatic</option><option value="1">Single game</option><option value="3">3 points</option><option value="5">5 points</option><option value="9">9 points</option></select></label>
+<label>Tournament rules<textarea name="rules" maxlength="2000"></textarea></label>
+</div><button class="bg-button" id="saveEvent">Save tournament</button><button type="button" class="bg-button" id="archiveEvent">Remove from schedule</button></form>
+<div id="results"></div>
+</section>
+<section class="bg-panel" id="delegatesPanel" hidden>
+<h2>Delegate access</h2><ul id="delegates"></ul>
+<form id="delegateForm"><div class="admin-fields"><label>Verified account email<input type="email" name="email" required></label>
+<label>Manage scheduling and rules<input type="checkbox" name="schedule"></label><label>Adjudicate pending matches<input type="checkbox" name="results"></label>
+</div><button class="bg-button">Save access</button><button type="button" class="bg-button" id="removeAccess">Revoke access</button></form>
+</section>
+<section class="bg-panel" id="paidPanel" hidden>
+<h2>Paid tournament drafts</h2><p>Planning only. No charges, player balances, or payouts are enabled.</p>
+<label>Draft <select id="paid" class="admin-select"></select></label><form id="paidForm"><div class="admin-fields">
+<label>Name<input name="title" minlength="3" maxlength="100" required></label><label>Entry fee (USD)<input name="fee" type="number" min="1" max="1000" step=".01" required></label>
+<label>Winner (%)<input name="first" type="number" min="0" max="100" required></label><label>Runner-up (%)<input name="second" type="number" min="0" max="100" required></label>
+<label>Organizer (%)<input name="commission" type="number" min="0" max="100" required></label>
+</div><button class="bg-button">Save draft</button><button type="button" class="bg-button" id="removeDraft">Delete draft</button></form>
+</section>
+</main><script src="/vendor/supabase-js-2.57.0.js"></script><script type="module" src="./tournament-program-admin.mjs"></script></body></html>

@@ -1,0 +1,141 @@
+@import url("/backgammon-online/friendly-rooms.css");
+[hidden]{display:none!important}
+body.bg-page{margin:0;background:#0b162b;color:#f1e4ca;font:16px/1.5 system-ui,sans-serif}
+.bg-wrap{box-sizing:border-box;width:min(100%,1050px);margin:auto;padding:0 18px 40px}
+[data-game-header]{display:flex;direction:ltr;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #b992514f;margin-bottom:22px;min-height:100px}
+[data-game-header] nardino-logo{border:0;background:transparent;width:min(43vw,190px);height:auto;aspect-ratio:3/2}
+[data-game-header]>div{display:grid;justify-items:end;gap:6px}
+.bg-button,[data-game-header] select{padding:7px 13px;border-radius:8px;border:1px solid #be9750;background:#15233a;color:#fff1d0;text-decoration:none;font:inherit}
+.bg-back{background:#dcb874!important;color:#152031!important;font-weight:750}
+.bg-title{display:flex;align-items:center;justify-content:center;gap:18px;border-bottom:1px solid #b992514f;padding:0 0 20px;color:#f5d486;flex-direction:row;direction:ltr}
+.bg-choices,.bg-list{display:grid;gap:14px}.bg-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.bg-choice{display:grid;text-align:center;justify-items:center;gap:7px;padding:24px 12px;background:#50202b;color:#ffe0a1;border:1px solid #be9750;border-radius:14px;font-weight:750;text-decoration:none}
+.bg-choice span[aria-hidden]{font-size:1.75rem}
+.bg-panel{border:1px solid #b9925159;border-radius:12px;padding:16px;margin:14px 0;background:#142039}
+.bg-panel h2{font-size:1.15rem;margin-top:0;color:#f5d486}.bg-table{overflow:auto}.bg-table table{border-collapse:collapse;width:100%}.bg-table td,.bg-table th{padding:7px 10px;border-bottom:1px solid #7a684c55;text-align:start}
+.bg-bracket{display:flex;gap:12px;overflow:auto}.bg-bracket section{min-width:185px}.bg-bracket p{border:1px solid #b9925155;padding:8px;border-radius:7px}
+
+.bg-room-avatar{display:inline-block;vertical-align:middle;margin-inline-end:7px;width:32px;height:32px;border-radius:50%;object-fit:cover}
+span.bg-room-avatar{background:#60432d;color:#ffe0a1;text-align:center;line-height:32px;font-weight:700}
+.bg-bar{height:9px;accent-color:#d6ad65;max-width:100%;width:340px}
+.bg-member{display:flex;gap:8px;align-items:center}
+.bg-member img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+
+.event-categories{display:grid;gap:14px}
+.event-choice{position:relative;display:flex;justify-content:center;align-items:center;gap:14px;min-height:86px;font-size:clamp(1rem,4vw,1.28rem)}
+.event-icon{display:inline-grid;place-items:center;width:clamp(50px,13vw,68px);height:48px;flex:none;color:#edcf8d}
+.event-symbol{display:block;width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion: no-preference) {
+  .event-symbol--handshake { animation: backgammon-handshake 3.3s ease-in-out var(--event-start,0ms) infinite; }
+  .event-symbol--trophy {
+    transform-origin: 50% 87.5%;
+    animation: backgammon-trophy-rock 3.9s ease-in-out var(--event-start,600ms) infinite;
+  }
+}
+.event-book-page{visibility:hidden;transform-origin:50% 50%}
+@media (prefers-reduced-motion: no-preference) {
+  .event-daily-check{stroke-dasharray:1;animation:backgammon-check 2.9s ease-in-out var(--event-start,0ms) infinite}
+  .event-player-nod{animation:backgammon-nod 3.5s ease-in-out var(--event-start,0ms) infinite}
+  .event-player-nod--reply{animation-delay:calc(var(--event-start,0ms) + 220ms)}
+  .event-player-hand{
+   transform-origin:18.75% 41.667%;
+   animation:backgammon-hand-gesture 3.5s ease-in-out var(--event-start,0ms) infinite;
+  }
+  .event-player-hand--reply{
+   transform-origin:81.25% 41.667%;
+   animation-delay:calc(var(--event-start,0ms) + 680ms);
+  }
+  .event-book-page{animation:backgammon-page 4.1s ease-in-out var(--event-start,600ms) infinite}
+  .event-history-hands{transform-origin:66.667% 62.5%;animation:backgammon-history-clock 3.7s ease-in-out var(--event-start,600ms) infinite}
+}
+@keyframes backgammon-check{
+  0%, 24%, 100%{stroke-dashoffset:0;opacity:1}
+  5%{stroke-dashoffset:0;opacity:0}
+  6%, 8%{stroke-dashoffset:1;opacity:0}
+  9%{stroke-dashoffset:1;opacity:1}
+}
+@keyframes backgammon-nod{
+  0%, 24%, 100%{transform:none}
+  8%, 16%{transform:translateY(1px)}
+  12%, 20%{transform:translateY(-.5px)}
+}
+@keyframes backgammon-hand-gesture{
+  0%, 17%, 100%{transform:none}
+  7%{transform:rotate(-18deg)}
+  12%{transform:rotate(6deg)}
+}
+@keyframes backgammon-page{
+  0%, 5%{visibility:hidden;transform:scaleX(1)}
+  6%{visibility:visible;transform:scaleX(1)}
+  23%{visibility:visible;transform:scaleX(-1)}
+  24%, 100%{visibility:hidden;transform:scaleX(-1)}
+}
+@keyframes backgammon-history-clock{
+  0%, 4%{transform:rotate(0)}
+  24%, 100%{transform:rotate(360deg)}
+}
+@keyframes backgammon-handshake {
+  0%, 24%, 100% { transform: none; }
+  5%, 15% { transform: translateY(-4px) rotate(-6deg); }
+  10%, 20% { transform: translateY(2px) rotate(4deg); }
+}
+@keyframes backgammon-trophy-rock {
+  0%, 24%, 100% { transform: none; }
+  5%, 15% { transform: rotate(-10deg); }
+  10%, 20% { transform: rotate(10deg); }
+}
+.event-roll{display:flex;gap:5px;perspective:120px}
+.event-die{width:clamp(23px,6vw,31px);overflow:visible;fill:none;stroke:currentColor;stroke-width:1.65;animation:event-die-tumble 8s ease-out infinite}
+.event-die:nth-child(2){--lean:-38deg;--spin:-29deg;transform-origin:30% 75%}
+.event-die-face{fill:currentColor;stroke:none;visibility:hidden}
+.face-1{animation:event-face-one 8s steps(1,end) infinite}
+.face-2{animation:event-face-two 8s steps(1,end) infinite}
+.face-3{animation:event-face-three 8s steps(1,end) infinite}
+.face-4{animation:event-face-four 8s steps(1,end) infinite}
+@keyframes event-die-tumble{
+ 0%,9%,25%,34%,50%,59%,75%,84%,100%{transform:none}
+ 3%,28%,53%,78%{transform:translateY(-8px) rotateX(42deg) rotateY(var(--lean,38deg)) rotateZ(var(--spin,29deg))}
+ 6%,31%,56%,81%{transform:translateY(1px) rotateX(-16deg) rotateY(-14deg) rotateZ(-8deg)}
+}
+@keyframes event-face-one{0%,78%{visibility:visible}3%{visibility:hidden}}
+@keyframes event-face-two{0%,28%{visibility:hidden}3%{visibility:visible}}
+@keyframes event-face-three{0%,53%{visibility:hidden}28%{visibility:visible}}
+@keyframes event-face-four{0%,78%{visibility:hidden}53%{visibility:visible}}
+.event-clock,.event-medal{width:42px;height:42px;display:block}
+.event-clock,.event-medal svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.event-clock-second,.event-clock-minute{transform-origin:24px 24px}
+.event-clock-second{stroke-width:2.5;animation:event-clock-tick 12s steps(12,end) infinite}
+.event-clock-minute{animation:event-clock-tick 84s linear infinite}
+@keyframes event-clock-tick{to{transform:rotate(360deg)}}
+.event-medal{position:relative;overflow:hidden;border-radius:50%}
+.event-medal svg{display:block;width:100%;height:100%}
+.event-medal::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff1ad85 50%,transparent 70%);animation:event-medal-glint 4.5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion: no-preference){
+ .event-medal-star{
+  transform-box:fill-box;transform-origin:center;
+  animation:event-medal-star-rock 4.5s ease-in-out infinite;
+ }
+}
+@keyframes event-medal-star-rock{
+ 0%,64%,94%,100%{transform:none}
+ 72%{transform:translateY(-1px) rotate(-8deg)}
+ 83%{transform:rotate(8deg)}
+}
+@keyframes event-medal-glint{0%,65%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
+.event-countdown{display:block;margin:7px 0 14px;color:#f6cb73;direction:ltr;width:max-content;max-width:100%;font:700 clamp(1rem,4vw,1.35rem) ui-monospace,monospace;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.event-clock-second,.event-clock-minute,.event-medal::after,.event-die,.event-die-face,.bg-heading-dice .cube{animation:none!important}.event-die .face-1{visibility:visible}}
+
+.room.is-paused{background:#0b1528;border-color:#6b59495e;flex-wrap:wrap}
+.room.is-paused>:first-child{opacity:.65}
+.room.is-paused .room-pause-label{flex-basis:100%;margin:3px 0 0;color:#f0cd86;font-weight:650}
+
+.game-menu .event-choice{direction:ltr;justify-content:space-between;box-sizing:border-box;min-height:88px;padding:12px clamp(14px,4vw,28px);gap:10px}
+.game-menu-label{display:grid;gap:6px;text-align:left}
+.game-menu-label strong{font-size:clamp(1.17rem,4.5vw,1.57rem);font-weight:800}
+.game-menu-label small{font-size:clamp(.72rem,2.8vw,.9rem);font-weight:400;opacity:.70}
+.game-menu .event-icon{width:clamp(49px,12vw,68px);height:clamp(43px,11vw,54px)}
+.game-menu .event-icon .event-symbol{width:100%;height:100%;max-width:48px;max-height:48px}
+
+.game-menu .game-menu-learning{min-height:58px;background:#182333;justify-content:space-between;text-align:start}
+.game-menu .game-menu-learning .event-icon{height:30px}
+.game-menu .game-menu-learning .event-symbol{max-width:30px}

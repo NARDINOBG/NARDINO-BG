@@ -1,0 +1,75 @@
+<script type="module" src="/brand-component.mjs?v=rtl-fix"></script><!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fa="ناردینو | میز تمرین حکم">NARDINO · Hokm</title><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./rooms.css?v=shelem-profiles"><link rel="stylesheet" href="./poker.css">
+<link rel="stylesheet" href="./backgammon-shell.css">
+<style>#mic .mic-slash{display:none}#mic[data-muted="true"] .mic-slash{display:initial}#mic[aria-pressed="true"]{color:#ff6969}</style>
+<main><header data-game-header aria-label="NARDINO">
+<nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
+<div>
+<select class="language" aria-label="Language" data-fa-aria-label="زبان"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></div>
+</header>
+<div class="table-workspace">
+<section id="table" data-idle="true" dir="ltr">
+ <header><div class="tableControls"><button id="settings"><span data-fa="تنظیم میز">Settings</span></button><button id="pauseMatch"><span data-fa="توقف">Pause</span></button></div><span class="brand">NARDINO</span><div class="tableComms"><span id="clock"></span>
+  <button id="messages" type="button" aria-expanded="false" aria-controls="chatPanel"><span data-fa="پیام">Chat</span></button>
+  <button id="mic" type="button" title="Hold to record" data-fa-title="برای ضبط نگه دار" aria-label="Microphone, hold to record" data-fa-aria-label="میکروفن، برای ضبط نگه دار" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/><path class="mic-slash" d="m3 3 18 18"/></svg></button>
+ </div>
+ <section id="chatPanel" hidden aria-label="Chat panel" data-fa-aria-label="باکس پیام"><div id="quickWords"></div><div id="quickEmoji"></div></section>
+ </header>
+ <p id="micStatus" dir="auto" role="status" hidden></p>
+ <div id="score"></div>
+ <div id="holdNotice" role="status" hidden></div>
+ <div id="felt">
+  <div id="seats"></div>
+  <div id="shuffle" hidden>
+   <p id="shuffleTitle" dir="auto" role="status"></p>
+   <div id="shuffleCards" aria-hidden="true"></div>
+  </div>
+  <span id="trumpMark" aria-hidden="true"></span>
+  <div id="captures" aria-hidden="true"></div><div id="drop" aria-label="Card drop area" data-fa-aria-label="محل رها کردن ورق"></div>
+  <div id="trump" class="suitBadge"></div><div id="ledSuit" class="suitBadge"></div><div id="actions"></div>
+ </div>
+ <div class="tableStatus">
+  <p id="status" dir="auto" role="status"></p>
+  <button id="tableSound" type="button" aria-label="Game sound" data-fa-aria-label="صدای بازی" aria-pressed="true">🔊</button>
+ </div>
+ <div id="hand" aria-label="Your hand" data-fa-aria-label="ورق‌های شما"></div>
+</section><section id="setup" class="table-options">
+ <div class="game-section-title"><img src="./hokm-emblem.webp" width="724" height="724" alt=""><h1><span data-fa="میز تمرین حکم">Hokm</span></h1></div><nav class="guide-links poker-guide-links" aria-label="Game guides"><a href="./library.html?section=articles&amp;group=cards&amp;game=hokm" data-academy-ui="6">History</a><a href="./library.html?section=learning&amp;group=cards&amp;game=hokm" data-academy-ui="7">Training</a><a href="./library.html?section=rules&amp;group=cards&amp;game=hokm" data-academy-ui="8">Rules</a></nav>
+ <fieldset><legend><span data-fa="رنگ زمینه">Table color</span></legend><div id="themes">
+ <label><input type="radio" name="theme" value="traditional" checked><span class="sample traditional"></span><span data-fa="سبز زمردی">Emerald</span></label>
+ <label><input type="radio" name="theme" value="classic"><span class="sample classic"></span><span data-fa="آبی کلاسیک">Classic blue</span></label>
+ <label><input type="radio" name="theme" value="minimal"><span class="sample minimal"></span><span data-fa="ذغالی تیره">Charcoal</span></label>
+ </div></fieldset>
+ <fieldset><legend><span data-fa="طرح پشت ورق">Card back</span></legend><div id="backs">
+ <label><input type="radio" name="back" value="ruby" checked><span class="back ruby">✦</span><span data-fa="زرشکی">Burgundy</span></label>
+ <label><input type="radio" name="back" value="sky"><span class="back sky">✧</span><span data-fa="فیروزه‌ای">Turquoise</span></label>
+ <label><input type="radio" name="back" value="onyx"><span class="back onyx">◇</span><span data-fa="سرمه‌ای">Navy</span></label>
+ </div><small id="backNote" hidden role="status"><span data-fa="برای زمینهٔ آبی، پشت‌ورق زرشکی یا سرمه‌ای انتخاب کن.">Choose burgundy or navy for the blue table.</span></small></fieldset>
+ <fieldset><legend><span data-fa="طرح روی ورق">Card face</span></legend><div id="faces">
+ <div class="face-option" data-face="nard"><label><input type="radio" name="face" value="nard" checked><span data-fa="ناردینو">NARDINO</span></label><div class="face-row"></div></div>
+ <div class="face-option" data-face="original"><label><input type="radio" name="face" value="original">Original</label><div class="face-row"></div></div>
+ <div class="face-option" data-face="clean"><label><input type="radio" name="face" value="clean"><span data-fa="ساده">Simple</span></label><div class="face-row"></div></div>
+ </div></fieldset>
+ <dialog id="faceDialog">
+ <h2 id="faceTitle"></h2><div id="faceGallery" class="face-row"></div>
+ <div class="dialog-actions"><button id="closeFaces"><span data-fa="بستن">Close</span></button><button id="selectFace"><span data-fa="انتخاب این طرح">Select this design</span></button></div>
+ </dialog>
+ <fieldset><legend><span data-fa="نوع بازی">Game mode</span></legend>
+ <select id="gameMode" aria-label="Game mode" data-fa-aria-label="نوع بازی">
+  <option value="classic" data-fa="حکم معمولی">Classic Hokm</option><option value="sars" data-fa="سرس (سراس)">Sars</option>
+  <option value="nars" data-fa="نرس">Nars</option><option value="aceNars" data-fa="آس‌نرس">Ace Nars</option>
+ </select>
+ <small id="modeNote"></small></fieldset>
+ <fieldset><legend><span data-fa="زمان بازی">Turn timer</span></legend>
+ <label class="toggle"><input id="autoPlay" type="checkbox" checked><span data-fa="بازی خودکار بعد از ۱۰ ثانیه">Auto-play after 10 seconds</span></label>
+ <small id="bankNote" hidden><span data-fa="بانک زمان هر بازیکن برای کل ست دو دقیقه است">Each player has a two-minute time bank per set.</span></small>
+ </fieldset>
+ <button id="enter" class="primary"><span data-fa="بازی با سیستم">Play the system</span></button>
+</section></div>
+<details id="connectionTest" hidden><summary><span data-fa="شبیه‌سازی قطع اتصال">Simulate disconnection</span></summary><div id="connectionButtons"></div></details>
+</main>
+<script type="module" src="./game.mjs?v=resume"></script>
+<script type="module" src="./private-table.mjs?v=resume"></script></html>

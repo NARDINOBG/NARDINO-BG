@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NARDINO · Chess</title><link rel="stylesheet" href="./chess.css?v=all-logo-touch"><script type="module" src="/brand-laurel/component.mjs?v=die-momentum"></script></head>
+<body><main>
+<nav class="chess-brand-nav"><a href="../?menu=1" data-fa="منوی اصلی">Main menu</a><nardino-logo class="chess-home-logo"></nardino-logo><label><span data-fa="زبان">Language</span> <select id="language"><option value="en">English</option><option value="fa">فارسی</option></select></label></nav>
+<header><h1 data-fa="شطرنج">Chess</h1><div class="guide-links"><a href="./guide.html#rules" data-fa="قوانین">Rules</a><a href="./guide.html#learning" data-fa="آموزش">Learn</a><a href="./guide.html#history" data-fa="تاریخچه">History</a></div></header>
+<fieldset class="modes"><legend data-fa="نوع بازی">Game mode</legend>
+<button type="button" data-mode="computer" data-fa="بازی با کامپیوتر">Computer</button><button type="button" data-mode="daily" data-fa="بازی روزانه">Daily game</button><button type="button" data-mode="room" data-fa="اتاق دوستانه">Friendly room</button><button type="button" data-mode="tournament" data-fa="تورنمنت تمرینی">Practice tournament</button></fieldset>
+<section class="layout">
+<div class="stage" id="stage" data-theme="classic" data-view="2d"><div id="board" role="group" aria-label="Chess board"></div></div>
+<aside>
+<div class="settings"><label><span data-fa="طرح">Theme</span><select id="theme"><option value="classic" data-fa="کلاسیک">Classic</option><option value="modern" data-fa="مدرن">Modern</option></select></label>
+<label><span data-fa="نما">View</span><select id="view"><option value="2d" data-fa="دوبعدی">2D</option><option value="3d" data-fa="سه‌بعدی">3D</option></select></label>
+<label><span data-fa="درجه سختی">Difficulty</span><select id="difficulty"><option value="easy" data-fa="آسان">Easy</option><option value="medium" data-fa="متوسط">Medium</option><option value="hard" data-fa="سخت">Hard</option><option value="expert" data-fa="استاد">Expert</option></select></label></div>
+<section id="room-controls" hidden><div class="room-actions"><button id="host-room" data-fa="ساخت اتاق آنلاین">Create online room</button><button id="local-room" data-fa="دونفره روی همین دستگاه">Play on this device</button></div><form id="join-room"><input id="room-code" required placeholder="Room code" aria-label="Room code"><button data-fa="ورود">Join</button></form><button id="copy-room" hidden data-fa="کپی لینک اتاق">Copy room link</button><p id="room-notice" role="status"></p></section>
+<p id="status" role="status" aria-live="polite"></p><p id="engine-status" role="status"></p>
+<div class="actions"><button id="new-game" data-fa="بازی تازه">New game</button><button id="next-round" hidden data-fa="دور بعد">Next round</button></div>
+<ol id="moves" aria-label="Moves"></ol>
+</aside></section>
+<dialog id="promotion"><form method="dialog"><p data-fa="مهرهٔ ارتقا را انتخاب کن">Choose a promotion piece</p><button value="q" aria-label="Queen">♛</button><button value="r" aria-label="Rook">♜</button><button value="b" aria-label="Bishop">♝</button><button value="n" aria-label="Knight">♞</button></form></dialog>
+<footer><a href="./vendor/README.md">Stockfish.js 19</a> · <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.0">Source and GPLv3</a></footer>
+</main><script type="module" src="./chess.mjs"></script></body></html>

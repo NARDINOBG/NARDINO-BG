@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NARDINO · Join request</title>
+<style>
+body{margin:0;background:#081322;color:#ffe2a6;min-height:100dvh;display:grid;place-items:center;font:16px/1.5 system-ui}
+main{width:min(90%,450px);padding:20px;box-sizing:border-box}
+a,button{color:#ffe2a6}button{background:#17253e;border:1px solid #bfa168;border-radius:6px;padding:6px 9px;font:inherit;touch-action:manipulation}
+</style>
+<script src="/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script>
+<script type="module" src="./join-pending.mjs"></script>
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script></head>
+<body><main><p id="status" role="status">Waiting for the host…</p><button type="button" id="refresh">Refresh</button> <button type="button" id="cancel">Cancel request</button> <a id="rooms" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></main></body>
+</html>

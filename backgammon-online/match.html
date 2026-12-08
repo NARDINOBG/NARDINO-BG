@@ -1,0 +1,1564 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><title>NARDINO | Match</title><link rel="stylesheet" href="/backgammon-play/match-result.css?v=crowd-replay"><style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
+button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px clamp(5px,1.4vw,20px);overflow:hidden}
+.desktop-top{width:min(100%,1540px);height:clamp(34px,6.5vh,70px);min-height:34px;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.match-brand{height:100%;width:min(240px,26vw);position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.match-brand img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 0 5px #cf9e3e66)}
+.brand-die{position:absolute;font-family:Arial,sans-serif;font-size:clamp(8px,1.05vw,15px);line-height:1;color:#ffd86a;text-shadow:0 1px 3px #000,0 0 3px #fbbf49;top:32%;transform-style:preserve-3d;animation:nardino-match-dice 7s linear infinite}
+.brand-die-one{left:40%}.brand-die-two{right:39%;animation-delay:-3.5s;animation-direction:reverse}
+@keyframes nardino-match-dice{0%{transform:rotateX(0) rotateY(0) rotateZ(-14deg)}50%{transform:rotateX(180deg) rotateY(180deg) rotateZ(18deg)}100%{transform:rotateX(360deg) rotateY(360deg) rotateZ(-14deg)}}
+.back{position:absolute;left:3px;top:50%;transform:translateY(-50%);color:#f5ce77;text-decoration:none;font-size:clamp(10px,1.05vw,14px);font-weight:750;padding:7px 11px;border:1px solid #a87d3e;border-radius:9px;background:#091c2bde}
+.stage{position:relative;width:min(100%,1600px);max-height:calc(100dvh - 83px);min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.scorebar{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(3px,1vw,13px);align-items:center;min-height:clamp(44px,8vh,88px);flex:none}
+.player{height:100%;min-width:0;border:1.6px solid #bd8529;border-radius:100px;background:linear-gradient(155deg,#17253b 0%,#061020 45%,#040d17 100%);box-shadow:inset 0 0 0 1px #e6bc582b,0 4px 12px #0009;display:flex;align-items:center;gap:clamp(4px,.8vw,14px);padding:3px clamp(5px,.9vw,15px);position:relative}
+.player.black{flex-direction:row-reverse}.avatar{flex:none;width:clamp(35px,5.8vh,67px);height:clamp(35px,5.8vh,67px);border:2.5px solid #f1b534;border-radius:50%;background:linear-gradient(145deg,#374f64,#0a1a29);display:grid;place-items:center;color:#fbe2a5;font-size:clamp(17px,2.4vw,30px);font-weight:900;box-shadow:0 0 0 2px #0009,0 0 13px #dba12b55;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}.identity{min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.1}.identity strong{color:#fff;font-size:clamp(12px,1.6vw,23px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:24ch}.identity small{color:#f2d6a5;font-size:clamp(9px,.9vw,13px);margin-top:4px}
+.pip{margin-left:auto;min-width:0;display:flex;align-items:center;gap:clamp(3px,.7vw,12px)}.player.black .pip{margin-left:0;margin-right:auto;flex-direction:row-reverse}.pip strong{font-size:clamp(14px,2vw,30px);font-variant-numeric:tabular-nums;line-height:1;color:#35eaf4;text-shadow:0 0 7px #00d9ff80}.player.black .pip strong{color:#ff4756;text-shadow:0 0 7px #f2003680}
+.pip-bars{display:flex;gap:2px;align-items:center;overflow:hidden;max-width:clamp(30px,10vw,155px)}.pip-bars i{display:block;width:clamp(3px,.65vw,9px);height:clamp(12px,2.7vw,36px);border-radius:3px;transform:skew(15deg);background:linear-gradient(#4ef9ff,#08a8c8);box-shadow:0 0 3px #27ffff66}.player.black .pip-bars i{background:linear-gradient(#ff5b6b,#bd1127);box-shadow:0 0 3px #ff334466}
+.center-score{min-width:clamp(67px,10vw,136px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transform:translateY(1px)}.center-score .vs{font-size:clamp(12px,1.9vw,27px);font-weight:1000;color:#f5bc42;line-height:1}.center-score strong{border:2px solid #d79b26;border-radius:100px;padding:0px 13px;min-width:85%;font-size:clamp(16px,2.3vw,32px);color:#ffda77;text-align:center;font-variant-numeric:tabular-nums;background:linear-gradient(#102238,#040b13);line-height:1.3;white-space:nowrap}
+.board-frame{width:100%;min-height:0;max-height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation}.board-frame svg{display:block;width:100%;height:auto;max-width:100%;max-height:100%;aspect-ratio:auto;filter:drop-shadow(0 8px 12px #000c);touch-action:manipulation;user-select:none;-webkit-user-select:none}.board-frame svg [data-point],.board-frame svg [data-special]{cursor:pointer;touch-action:manipulation}.board-frame svg [data-ui]{cursor:pointer;touch-action:manipulation}.board-frame svg [data-point]:focus-visible,.board-frame svg [data-special]:focus-visible,.board-frame svg [data-ui]:focus-visible{outline:none;filter:drop-shadow(0 0 6px #38ebc7)}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}.hidden{display:none!important}
+.toast{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#091a2ff5;color:#ffdf9c;border:1px solid #b68b44;border-radius:10px;padding:8px 14px;max-width:min(92vw,700px);text-align:center;font-size:13px;z-index:30;pointer-events:none}.toast:empty{display:none}
+#openChoice[hidden],.game-controls[hidden],#rollButton[hidden],#resetSelection[hidden]{display:none!important}.opening-choice{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:10px;border:2px solid #e1b64c;border-radius:13px;background:#081624f0;box-shadow:0 8px 28px #000a}.opening-choice select,.opening-choice button{font:700 13px system-ui;padding:8px 10px;border-radius:7px}.opening-choice button{border:1px solid #e3bd6b;background:#d9aa4a;color:#17100a;cursor:pointer}.opening-choice select{background:#f8e3b9;color:#1c2430}.game-controls{position:absolute;left:-9999px;top:-9999px;visibility:hidden}.game-controls button{min-width:30px}.die-chip.selected{outline:2px solid cyan}
+@media (orientation:landscape) and (max-height:600px){main{justify-content:flex-start;padding:2px 4px;gap:0}.desktop-top{display:none}.stage{height:100%;max-height:100%;gap:1px;justify-content:space-between}.scorebar{min-height:0;height:clamp(34px,12vh,49px);gap:4px}.player{padding:1px 5px;gap:4px;border-width:1px}.avatar{width:clamp(28px,10vh,40px);height:clamp(28px,10vh,40px);font-size:16px;border-width:1.5px}.identity strong{font-size:clamp(10px,2.6vw,16px)}.identity small{font-size:9px;margin-top:2px}.pip strong{font-size:clamp(12px,3vw,19px)}.pip-bars{max-width:75px;gap:1px}.pip-bars i{width:4px;height:17px}.center-score{min-width:65px}.center-score .vs{font-size:13px}.center-score strong{font-size:18px;border-width:1px;padding:0 5px}.board-frame{flex:1;min-height:0;max-height:calc(100% - 39px)}.board-frame svg{height:100%;width:100%;max-height:100%;object-fit:contain}}
+@media (orientation:portrait) and (max-width:720px){main{padding:5px 3px;justify-content:center}.desktop-top{display:none}.stage{width:100%;max-height:100%;gap:5px}.scorebar{min-height:42px}.avatar{width:32px;height:32px;font-size:15px}.identity strong{font-size:11px}.identity small{font-size:9px}.pip-bars{display:none}.pip strong{font-size:14px}.center-score{min-width:53px}.center-score .vs{font-size:12px}.center-score strong{font-size:15px;padding:1px 5px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* v76: symmetrical portraits inset to the actual playing surface. */
+.scorebar{width:90%;transition:width .12s ease;direction:ltr}
+.player{transition:opacity .25s ease,box-shadow .25s ease,filter .25s ease,border-color .25s ease}
+.player.is-inactive{opacity:.52;filter:saturate(.5) brightness(.73);box-shadow:inset 0 0 0 1px #e6bc5820}
+.player.is-active.white{border-color:#3ef7ff;box-shadow:0 0 18px #02d9ff80,inset 0 0 18px #00cfff2a}
+.player.is-active.black{border-color:#ff4659;box-shadow:0 0 18px #f3205280,inset 0 0 18px #ff214b2a}
+.player.is-active .avatar{box-shadow:0 0 0 2px #0009,0 0 16px currentColor}
+.player.white.is-active .avatar{color:#37e6ff}.player.black.is-active .avatar{color:#ff4a5e}
+.pip-bars i{opacity:.13;filter:grayscale(1);transition:opacity .2s ease,filter .2s ease}
+.pip-bars i.lit{opacity:1;filter:none}
+.bank{font-size:clamp(9px,.82vw,12px)!important;color:#dcb76d!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bank.is-spending{color:#ffb64d!important;text-shadow:0 0 6px #ff9a00}
+.opening-announcement{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;text-align:center;padding:12px 23px;border:2px solid #f3c65a;border-radius:14px;background:#071b2ee8;color:#ffe39a;font-weight:900;font-size:clamp(15px,2.1vw,27px);text-shadow:0 2px 6px #000;box-shadow:0 0 28px #0009;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.opening-announcement.dice-ceremony{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:min(260px,76vw);white-space:normal}
+.opening-announcement.dice-ceremony::before{content:'🎲 🎲';display:block;font-size:clamp(23px,4.8vw,44px);line-height:1.2;letter-spacing:.12em;animation:openingDiceCeremony 2.8s cubic-bezier(.22,.7,.3,1) both}
+@keyframes openingDiceCeremony{0%{transform:translateY(-12px) rotate(-24deg) scale(.65);opacity:.3}20%{transform:translateY(10px) rotate(28deg) scale(1.2);opacity:1}43%{transform:translateY(-7px) rotate(-22deg) scale(.9)}67%{transform:translateY(5px) rotate(15deg) scale(1.08)}85%,100%{transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.opening-announcement.dice-ceremony::before{animation:none}}
+.offer-overlay{position:fixed;inset:0;z-index:90;background:#020a13bd;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(4px)}
+.offer-dialog{width:min(95vw,420px);max-height:95dvh;overflow:auto;border:2px solid #bd9143;border-radius:17px;background:linear-gradient(145deg,#152e44,#071525);box-shadow:0 15px 65px #000c;padding:clamp(12px,3vw,22px);text-align:center;direction:rtl}
+.offer-dialog h2{font-size:clamp(16px,2vw,21px);margin:0 0 8px;color:#ffe0a1}.offer-dialog p{font-size:clamp(12px,1.4vw,15px);line-height:1.6;margin:0 0 12px;color:#f2e1bd}
+.offer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.offer-actions button,.offer-close{font:750 13px system-ui;min-height:39px;padding:9px 13px;border:1px solid #d5a74e;border-radius:10px;color:#f8dfaa;background:#142c41;cursor:pointer;touch-action:manipulation}
+.offer-actions .accept{background:#1d754f;border-color:#7cdd97;color:#fff}.offer-actions .reject{background:#7a2431;border-color:#f8a2a4;color:#fff}.offer-close{margin-top:12px;background:transparent;font-size:12px}
+@media(orientation:landscape) and (max-height:600px){.offer-dialog{max-width:380px;padding:10px 14px}.offer-dialog p{margin-bottom:6px}.offer-actions button,.offer-close{min-height:33px;padding:6px 9px}}
+.connection-panel{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,470px);padding:22px;border:2px solid #dba344;border-radius:17px;background:#0b1a2bf2;color:#f6e5c2;box-shadow:0 20px 60px #000b;text-align:center}
+.connection-panel p{line-height:1.5;overflow-wrap:anywhere}
+.connection-panel button,.connection-panel a{display:inline-block;margin:6px;padding:9px 13px;border-radius:9px;border:1px solid #dba344;background:#18364a;color:#ffe6a6;font:700 13px system-ui;text-decoration:none;cursor:pointer}
+@media(orientation:landscape) and (max-height:600px){.bank{font-size:8px!important}.scorebar{width:96%}}
+
+/* Match result over the final position. */
+.result-overlay{position:fixed;inset:0;z-index:130;display:grid;place-content:center;justify-items:center;gap:clamp(8px,2dvh,18px);padding:12px;overflow:hidden;background:radial-gradient(ellipse at center,#10203360,#030914c9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);isolation:isolate}
+.result-overlay.hidden,.result-overlay [hidden]{display:none!important}
+.result-scene{position:relative;display:grid;place-items:center;z-index:1}
+.result-logo{width:min(64vw,460px,76dvh);height:auto;display:block;filter:drop-shadow(0 12px 18px #000b);animation:nardino-result-drop 920ms cubic-bezier(.18,.7,.31,1) both}
+.result-ribbon{position:relative;margin-top:-7%;min-width:47%;padding:.14em .9em .22em;background:linear-gradient(#a82732,#590915);border-block:2px solid #f7cd67;box-shadow:0 8px 18px #0009;font:900 clamp(28px,6vw,76px) Georgia,serif;color:#ffe4a0;text-align:center;letter-spacing:.11em;text-shadow:0 3px 0 #4a1409;animation:nardino-result-reveal 280ms 730ms both}
+.result-goodgame-title{padding:.24em .65em;border-block:1px solid #d0b77888;font:900 clamp(29px,6vw,76px) Georgia,serif;text-align:center;color:#f8e4b5;text-shadow:0 3px 9px #000;animation:nardino-result-reveal 430ms both}
+.result-score{z-index:1;font:800 clamp(13px,2.6vw,24px) system-ui,sans-serif;color:#f9e3ac;background:#07182bee;border:1px solid #bd913c;border-radius:100px;padding:5px clamp(14px,2vw,27px);text-align:center;font-variant-numeric:tabular-nums;animation:nardino-result-reveal 320ms both}
+.result-overlay.win .result-score{animation-delay:860ms}
+.result-score small{display:block;color:#e8d6b5;font-size:.72em;font-weight:600;margin-top:2px}
+@keyframes nardino-result-drop{0%{transform:translateY(-110dvh)}68%{transform:translateY(0) scale(1.045,.96)}82%{transform:translateY(-6dvh)}100%{transform:translateY(0)}}
+@keyframes nardino-result-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.result-confetti i{position:absolute;top:-15%;left:var(--left);width:clamp(5px,1vw,11px);height:clamp(8px,1.6vw,15px);background:var(--piece-color);opacity:0;animation:nardino-confetti-fall var(--fall-time) var(--delay) ease-in forwards}
+@keyframes nardino-confetti-fall{0%{opacity:1;transform:translate3d(0,-10dvh,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),120dvh,0) rotate(var(--turn))}}
+@media(prefers-reduced-motion:reduce){.result-overlay *{animation:none!important}}
+/* v87 TEST: keep player names and scores clear of phone notches / browser chrome. */
+@media (orientation:landscape) and (max-height:600px){
+ main{padding-top:max(9px,env(safe-area-inset-top,0px));padding-bottom:max(5px,env(safe-area-inset-bottom,0px));padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+ .stage{height:auto;min-height:0;flex:1;max-height:100%;justify-content:space-between}
+ .scorebar{height:clamp(39px,13vh,53px);min-height:39px;flex:none}
+ .board-frame{flex:1;min-height:0;max-height:none}
+}
+@media (orientation:portrait) and (max-width:720px){
+ main{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+ .scorebar{min-height:45px}
+}
+#rotateMatch{display:none}
+@media (orientation:portrait) and (max-width:720px) and (pointer:coarse){
+ #rotateMatch{display:none}
+}
+/* The chat is an overlay: it must never resize the board or scorebar. */
+.scorebar{position:relative;z-index:20}
+.quick-chat-menu{position:absolute;z-index:31;right:clamp(4px,1vw,12px);top:100%;width:min(285px,92vw);max-height:min(60dvh,380px);overflow-y:auto;overscroll-behavior:contain;padding:9px;border:1px solid #dba43e;border-radius:0 0 13px 13px;background:rgba(246,250,255,.82);-webkit-backdrop-filter:blur(11px) saturate(125%);backdrop-filter:blur(11px) saturate(125%);box-shadow:0 8px 28px #0008;animation:quickChatDrop .16s ease-out;transform-origin:top right}
+@keyframes quickChatDrop{from{opacity:0;transform:scaleY(.88)}to{opacity:1;transform:scaleY(1)}}
+@media (hover:none) and (pointer:coarse), (max-width:720px){
+ .quick-chat-menu{right:2px;top:100%;width:min(185px,39vw);max-height:min(50dvh,270px);padding:6px;border-radius:0 0 10px 10px}
+ .quick-chat-grid{gap:4px;margin-bottom:6px}
+ .quick-chat-grid button{min-height:28px;padding:5px 3px;font-size:10px}
+ .quick-chat-grid.emoji button{font-size:19px;min-height:30px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .quick-chat-menu{right:max(46px,6vw)}
+}
+@media (prefers-reduced-motion:reduce){.quick-chat-menu{animation:none}}
+.quick-chat-menu[hidden],.quick-chat-bubble[hidden]{display:none!important}
+.quick-chat-heading{font-size:11px;color:#30415a;margin:2px 0 6px;font-weight:800}
+.quick-chat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.quick-chat-grid button{border:1px solid #91a4b9;background:rgba(255,255,255,.7);color:#142638;border-radius:9px;padding:7px 5px;min-height:32px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.quick-chat-grid.emoji button{font-size:21px;min-height:36px}
+.quick-chat-grid button:active{transform:scale(.94);background:rgba(133,172,211,.75)}
+.quick-chat-grid button:disabled{opacity:.55}
+.quick-chat-bubble{position:absolute;z-index:14;top:100%;max-width:44%;padding:5px 9px;border-radius:12px;background:#fff2cf;color:#142435;font-size:12px;font-weight:800;overflow-wrap:anywhere;box-shadow:0 4px 14px #0008;pointer-events:none}
+.quick-chat-bubble.white{left:8px}.quick-chat-bubble.black{right:8px}
+
+/* Desktop resignation stays top-left; mobile uses the flag beside the cube on board. */
+@media (orientation:landscape) and (max-height:600px){.scorebar{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}}
+@media (orientation:landscape) and (max-height:600px){main{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
+</style><style id="nardino-v84-shared-compact-logo">
+/* Integrated NARDINO logo animation — homepage preserved */
+.nardino-compact-logo{position:relative;width:100%;aspect-ratio:3/2;container-type:inline-size;isolation:isolate;flex:none}
+.nardino-compact-logo img.base{display:block;width:100%;height:auto;filter:none}
+.nardino-compact-logo img.lit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0;filter:none!important;animation:letterLightning 6s steps(1,end) infinite!important;animation-delay:calc(var(--i)*.092s)!important}
+/* seven letters illuminate sequentially in ~0.65 seconds, once every six seconds */
+@keyframes letterLightning{0%,1.53%{opacity:1}1.56%,100%{opacity:0}}
+.nardino-compact-logo .dice{position:absolute;top:32.5%;width:8.1%;height:auto;aspect-ratio:1;perspective:700px;pointer-events:none;z-index:3;filter:none}
+.nardino-compact-logo .dice.left{left:30.1%}.nardino-compact-logo .dice.right{right:30.1%}
+.nardino-compact-logo .dice .cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:none!important;will-change:transform;animation:gentleLeft 13.5s linear infinite!important}
+.nardino-compact-logo .dice.right .cube{animation:gentleRight 15.5s linear infinite!important}
+@keyframes gentleLeft{0%{transform:rotateX(-17deg) rotateY(-18deg) rotateZ(-8deg)}25%{transform:rotateX(70deg) rotateY(65deg) rotateZ(5deg)}50%{transform:rotateX(155deg) rotateY(155deg) rotateZ(-7deg)}75%{transform:rotateX(235deg) rotateY(255deg) rotateZ(7deg)}100%{transform:rotateX(343deg) rotateY(342deg) rotateZ(-8deg)}}
+@keyframes gentleRight{0%{transform:rotateX(-20deg) rotateY(22deg) rotateZ(7deg)}25%{transform:rotateX(-95deg) rotateY(-65deg) rotateZ(-5deg)}50%{transform:rotateX(-180deg) rotateY(-150deg) rotateZ(8deg)}75%{transform:rotateX(-260deg) rotateY(-245deg) rotateZ(-6deg)}100%{transform:rotateX(-380deg) rotateY(-338deg) rotateZ(7deg)}}
+.nardino-compact-logo .dice .face{position:absolute;inset:0;border-radius:29%;background:linear-gradient(145deg,#b48a35 0%,#e7c67a 30%,#a36b22 76%,#69451b 100%);border:2px solid #a87730;box-shadow:inset 0 2px 5px #fff4c2a3,inset 0 -5px 8px #5130119c,0 3px 7px #0009;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:16%;gap:4%;backface-visibility:visible}
+.nardino-compact-logo .dice .pip{border-radius:50%;background:radial-gradient(circle at 32% 30%,#493019,#130c06 72%);box-shadow:inset 1px 2px 2px #000a,0 0 1px #fff1bd80}
+.nardino-compact-logo .dice .face:nth-child(1){transform:translateZ(var(--depth))}.nardino-compact-logo .dice .face:nth-child(2){transform:rotateY(180deg) translateZ(var(--depth))}.nardino-compact-logo .dice .face:nth-child(3){transform:rotateY(90deg) translateZ(var(--depth))}.nardino-compact-logo .dice .face:nth-child(4){transform:rotateY(-90deg) translateZ(var(--depth))}.nardino-compact-logo .dice .face:nth-child(5){transform:rotateX(90deg) translateZ(var(--depth))}.nardino-compact-logo .dice .face:nth-child(6){transform:rotateX(-90deg) translateZ(var(--depth))}
+.nardino-compact-logo .cup-glint{position:absolute;left:32.5%;top:8.2%;width:1.65%;aspect-ratio:1;pointer-events:none;z-index:4;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fffef2 10%,#fff1ae 22%,#ffd75b55 43%,transparent 72%);filter:drop-shadow(0 0 3px #fff5ce) drop-shadow(0 0 8px #ffdb74);animation:naturalTwinkle 2.8s ease-in-out infinite}
+.nardino-compact-logo .cup-glint::before,.nardino-compact-logo .cup-glint::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fffce8 0%,#ffe49b88 26%,transparent 73%);pointer-events:none}
+.nardino-compact-logo .cup-glint::before{width:18%;height:115%}.nardino-compact-logo .cup-glint::after{width:115%;height:18%}
+@keyframes naturalTwinkle{0%,100%{opacity:.42;transform:scale(.76)}48%{opacity:1;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.nardino-compact-logo img.lit,.nardino-compact-logo .dice .cube,.nardino-compact-logo .cup-glint{animation:none!important}.nardino-compact-logo .cup-glint{opacity:.65}}
+
+/* NARDINO v9: brighter cool-white contained lettering, slightly quicker chase */
+.nardino-compact-logo img.lit{
+  mix-blend-mode:screen!important;
+  filter:brightness(0) invert(1) brightness(1.9)!important;
+  animation:letterLightningV9 6s steps(1,end) infinite!important;
+  animation-delay:calc(var(--i)*.075s)!important;
+  clip-path:inset(54% 0 23% 0);
+}
+@keyframes letterLightningV9{0%,1.24%{opacity:.98}1.26%,100%{opacity:0}}
+/* Dice keep exactly the same gentle independent rotations */
+.nardino-compact-logo .dice .face{border-radius:36%!important;padding:12%!important;gap:1%!important}
+.nardino-compact-logo .dice .pip{transform:scale(1.19);background:radial-gradient(circle at 32% 30%,#292019,#050403 74%)!important}
+@media(prefers-reduced-motion:reduce){.nardino-compact-logo img.lit{animation:none!important;opacity:0}}
+
+/* v10 — full-letter white lightning; all seven original alpha-masked letters preserved */
+.nardino-compact-logo img.lit{
+  clip-path:none!important;
+  mix-blend-mode:screen!important;
+  filter:brightness(0) invert(1) brightness(2.5)!important;
+  animation:letterLightningV10 5s steps(1,end) infinite!important;
+  animation-delay:calc(var(--i)*.058s)!important;
+}
+/* 0.075s flash per letter, ~0.42s complete chase, five-second repeat */
+@keyframes letterLightningV10{
+  0%,1.48%{opacity:1}
+  1.52%,100%{opacity:0}
+}
+/* Slightly fuller original left-handle pinpoint, without relocating it */
+.nardino-compact-logo .cup-glint{
+  width:2.05%!important;
+  filter:drop-shadow(0 0 4px #fffbe8) drop-shadow(0 0 9px #ffe6a1)!important;
+  animation:naturalTwinkleV10 2.8s ease-in-out infinite!important;
+}
+@keyframes naturalTwinkleV10{
+  0%,100%{opacity:.55;transform:scale(.83)}
+  48%{opacity:1;transform:scale(1.18)}
+}
+/* Small glint inside the red diamond at the bottom of the original artwork */
+.nardino-compact-logo .diamond-glint{
+  position:absolute;left:49.3%;top:87.1%;width:1.35%;aspect-ratio:1;
+  z-index:4;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#fff3e6 12%,#ffb5b1 30%,#ff454555 52%,transparent 73%);
+  filter:drop-shadow(0 0 2px #fff4ef);
+  opacity:.10;animation:diamondShimmer 5.7s ease-in-out infinite;
+}
+.nardino-compact-logo .diamond-glint::before,.nardino-compact-logo .diamond-glint::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(ellipse,#fff8f2 0%,#ffd6cc80 24%,transparent 75%);
+}
+.nardino-compact-logo .diamond-glint::before{width:12%;height:105%}
+.nardino-compact-logo .diamond-glint::after{width:105%;height:12%}
+@keyframes diamondShimmer{
+  0%,37%,65%,100%{opacity:.10;transform:scale(.58)}
+  48%{opacity:.94;transform:scale(1.08)}
+  54%{opacity:.55;transform:scale(.86)}
+}
+@media(prefers-reduced-motion:reduce){
+  .nardino-compact-logo img.lit,.nardino-compact-logo .cup-glint,.nardino-compact-logo .diamond-glint{animation:none!important}
+  .nardino-compact-logo img.lit{opacity:0!important}
+  .nardino-compact-logo .diamond-glint{opacity:.18}
+}
+
+
+/* Restore the missing geometric depth to the ORIGINAL gold logo dice.
+   Do not change their faces, colors, positions, timing or keyframes. */
+.nardino-compact-logo .dice { --depth: 4.05cqw; }
+/* Prevent the back of a face showing through as the original dice turn.
+   Keep the softly rounded corners, but avoid disconnected-looking faces. */
+.nardino-compact-logo .dice .face {
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  border-radius:20%!important;
+}
+/* The original warm gold is unchanged; restore the reflective beveled rim. */
+.nardino-compact-logo .dice .face::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 2px 2px 3px #fff9d6a8,
+             inset -3px -4px 5px #57340d77,
+             inset 0 0 0 1px #ffe3a66b;
+}
+
+/* NARDINO v84: keep the same logo and animation in compact headers without changing layout. */
+.mini-logo .nardino-compact-logo{width:78px;height:auto}
+.match-brand .nardino-compact-logo{height:100%;width:auto;max-width:100%;aspect-ratio:3/2}
+@media(prefers-reduced-motion:reduce){.nardino-compact-logo .dice .cube,.nardino-compact-logo img.lit,.nardino-compact-logo .cup-glint,.nardino-compact-logo .diamond-glint{animation:none!important}}
+
+</style>
+<!-- NARDINO v86: standalone installable mobile app -->
+
+
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NARDINO">
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="theme-color" content="#08132d"><style id="nardino-local-perspective-v89">
+.scorebar .player.local-player{grid-column:1;grid-row:1;flex-direction:row;padding-left:8px}
+.scorebar .center-score{grid-column:2;grid-row:1}
+.scorebar .player.remote-player{grid-column:3;grid-row:1;flex-direction:row-reverse;padding-right:8px}
+.scorebar .local-player .pip{margin-left:auto;margin-right:0;flex-direction:row}
+.scorebar .remote-player .pip{margin-right:auto;margin-left:0;flex-direction:row-reverse}
+.quick-chat-bubble.local-player{left:8px;right:auto}
+.quick-chat-bubble.remote-player{right:8px;left:auto}
+.quick-chat-grid.emoji button{font-size:28px;min-height:40px}
+@media(orientation:landscape) and (max-height:600px){.quick-chat-grid.emoji button{font-size:25px;min-height:34px}}
+</style><style>
+#match-intro[hidden]{display:none}
+#match-intro{position:fixed;inset:0;z-index:100;display:grid;align-content:center;gap:6vh;text-align:center;color:#efd090;background:radial-gradient(ellipse at center,#172944,#07111f 74%);border:2px solid #b68743;padding:5vh 8vw;font-family:Georgia,serif}
+.match-intro-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4vw}
+.match-intro-player{min-width:0;display:grid;justify-items:center;gap:1.5vh;font-size:clamp(18px,4vw,48px);overflow-wrap:anywhere}
+.match-intro-avatar{display:grid;place-items:center;width:min(18vw,28vh);aspect-ratio:1;border:2px solid #d4ae64;border-radius:50%;background:#244567;font-size:clamp(24px,7vw,70px)}
+.match-intro-avatar{overflow:hidden}.match-intro-avatar img{width:100%;height:100%;object-fit:cover}
+.match-intro-player:last-child .match-intro-avatar{background:#653b62}
+.match-intro-vs{font-size:clamp(36px,10vw,130px)}
+#match-intro-progress{direction:ltr;width:min(66vw,750px);height:8px;accent-color:#e9b759;justify-self:center}
+</style><style>
+html.approved-online main{padding:0;width:100%;height:100dvh;max-height:100dvh}
+html.approved-online .stage{position:static;width:100%;height:100%;max-height:none;gap:0}
+html.approved-online .desktop-top,html.approved-online .scorebar{display:none}
+html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-height:none}
+.forced-move-setting{position:fixed;top:calc(env(safe-area-inset-top,0px) + 5px);right:max(8px,env(safe-area-inset-right,0px));z-index:8;display:flex;align-items:center;gap:5px;padding:3px 8px;background:#101d33;color:#ffe5ae;border:1px solid #9f7a45;border-radius:7px;font:600 clamp(11px,1.65vw,14px)/1.25 system-ui;white-space:nowrap}
+.forced-move-setting[hidden],html.approved-online .forced-move-setting{display:none}
+.forced-move-setting input{accent-color:#e7b966;margin:2px}
+#approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
+</style><script src="./resume.js?v=reconnect-clock"></script><style>
+
+.result-overlay{overflow:auto}
+html:not(.approved-online) #matchPageBack{display:none}
+html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.hidden)) #matchPageBack{display:none}
+.match-review-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;z-index:2;position:relative}
+.match-review-actions button,.match-review-actions a,#reviewToolbar button{padding:.4em .75em;background:#382735;border:1px solid #bc9257;border-radius:6px;color:#ffe1a0;font:600 13px system-ui;text-decoration:none}
+#reviewToolbar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:6px;padding:5px;background:#101b30;color:#ffe1a0;border-radius:8px;white-space:nowrap;font:12px system-ui}
+#reviewToolbar[hidden],#reviewPlay[hidden]{display:none}
+#resultConfetti{pointer-events:none}
+#resultClose{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.13em .54em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:700 clamp(19px,4dvh,29px) system-ui;cursor:pointer}
+.match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#reopenResult{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 6px);z-index:12;padding:.35em .8em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:600 13px system-ui}
+#reviewAnalysisPanel{position:fixed;z-index:12;right:calc(env(safe-area-inset-right,0px) + 8px);top:50%;transform:translateY(-50%);max-height:70dvh;overflow:auto;width:min(260px,37vw);padding:10px;background:#101b30ee;border:1px solid #bc9257;border-radius:8px;color:#ffe1a0;font:clamp(11px,2vw,14px) system-ui}
+#reviewAnalysisPanel h2{font-size:1em;margin:0 0 .5em}
+#reviewAnalysisPanel p{margin:.35em 0}
+#reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
+@media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
+#reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
+</style><link rel="stylesheet" href="/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="stylesheet" href="/backgammon-landscape.css?v=island-gutter"></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
+<svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <rect x="15" y="12" width="25" height="43" rx="5"/><path d="M23 48h9"/>
+ <rect x="45" y="49" width="42" height="24" rx="5"/><path d="M80 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9"/>
+</svg>
+<p class="rotate-en">Turn your phone sideways to play.</p><p class="rotate-fa">برای بازی، گوشی را افقی بگیر.</p>
+</div><section id="match-intro" hidden aria-label="Matchup">
+<div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><strong class="match-intro-vs">VS</strong><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
+<div><progress dir="ltr" id="match-intro-progress" aria-label="Match loading" max="100" value="0"></progress><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
+<main id="app"><p id="disconnectClock" role="status" hidden></p><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
+<button id="reopenResult" type="button" hidden>Result</button><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
+<section class="stage"><header class="scorebar" aria-label="Match players and score">
+<div class="player white"><div class="avatar" id="whiteAvatar">W</div><div class="identity"><strong id="whiteName">AliReza</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">10:00</small></div><div class="pip"><strong id="whitePip">167</strong><span class="pip-bars" id="whiteBars"></span></div></div>
+<div class="center-score"><span class="vs">VS</span><strong id="matchScore">0 - 0</strong></div>
+<div class="player black"><div class="avatar" id="blackAvatar">B</div><div class="identity"><strong id="blackName">Morteza</strong><small id="blackLabel">Black · Guest</small><small class="bank" id="blackBank">10:00</small></div><div class="pip"><strong id="blackPip">167</strong><span class="pip-bars" id="blackBars"></span></div></div>
+<div id="quickChatMenu" class="quick-chat-menu" hidden></div>
+<div id="quickChatBubbleW" class="quick-chat-bubble white" role="status" hidden></div>
+<div id="quickChatBubbleB" class="quick-chat-bubble black" role="status" hidden></div>
+</header><div class="board-frame" id="board" aria-label="Interactive backgammon board"></div><div id="openChoice" class="opening-choice" hidden><select id="openRule"><option value="1">Higher roll starts</option><option value="2">Lower roll starts</option></select><button id="setOpening">Set opening rule</button></div></section>
+<div id="toast" class="toast" aria-live="polite"></div><div id="openingAnnouncement" class="opening-announcement hidden" aria-live="polite"></div>
+<p id="rotateMatch" hidden></p>
+<div id="matchResultOverlay" class="result-overlay hidden" role="dialog" aria-modal="true" aria-label="Match result">
+ <button type="button" id="resultClose" aria-label="Close result">×</button>
+ <div id="resultWinner" class="victory-mark" hidden>
+  <nardino-logo interactive-dice role="img" aria-label="NARDINO"></nardino-logo>
+  <strong class="victory-flag">WIN</strong>
+ </div>
+ <div id="resultGoodGame" class="result-goodgame-title" hidden>WELL PLAYED</div>
+ <div id="resultScore" class="result-score"></div>
+ <div class="match-review-actions"><button type="button" id="reviewOpen">Review</button><button type="button" id="analysisOpen">Analysis</button><a id="reviewBack" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></div>
+ <div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
+</div>
+<div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
+<div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
+<div class="game-controls" id="gameControls" hidden><div id="turnInfo"></div><div id="diceRow"></div><button id="rollButton" hidden>Roll</button><button id="resetSelection" hidden>Clear selection</button><div id="moveHint"></div></div>
+</main><script src="/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script>
+const scenarios={
+ setup:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5}},
+ opening:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5},dice:[5,3]},
+ moveBefore:{w:{13:2,8:3,6:4,24:2,10:4},b:{1:2,12:5,17:3,19:5},dice:[5,3]},
+ moveAfter:{w:{8:4,6:4,24:2,10:4,13:1},b:{1:2,12:5,17:3,19:5},dice:[5,3],arrows:[[13,8]]},
+ hitBefore:{w:{9:1,8:2,13:8,24:2,5:2},b:{6:1,1:2,12:5,17:3,19:4},dice:[3,2]},
+ hitAfter:{w:{6:2,8:1,13:8,24:2,5:2},b:{1:2,12:5,17:3,19:4},barB:1,dice:[3,2],arrows:[[9,6],[8,6]]},
+ blocked:{w:{6:4,8:3,13:5,24:1},barW:2,b:{19:2,20:2,21:1,22:2,23:2,24:2,1:2,12:2},dice:[5,4],highlights:[20,21]},
+ entry:{w:{6:4,8:3,13:5,24:1,21:1},barW:1,b:{19:2,20:2,22:2,23:2,24:2,1:2,12:2},barB:1,dice:[5,4],arrows:[['barW',21]],highlights:[20,21]},
+ bearBefore:{w:{6:3,5:3,4:2,3:3,2:2,1:2},b:{19:3,20:3,21:3,22:2,23:2,24:2},dice:[5,3]},
+ bearAfter:{w:{6:3,5:2,4:2,3:2,2:2,1:2},b:{19:3,20:3,21:3,22:2,23:2,24:2},dice:[5,3],offW:2,arrows:[[5,'offW'],[3,'offW']]},
+ iranBefore:{w:{6:1,8:3,13:5,24:2,10:4},b:{5:1,4:1,3:1,2:1,1:2,12:5,17:3,19:1},dice:[1,1]},
+ iranAfter:{w:{2:1,8:3,13:5,24:2,10:4},b:{1:2,12:5,17:3,19:1},barB:4,dice:[1,1],arrows:[[6,5],[5,4],[4,3],[3,2]]},
+ safe:{w:{5:1,8:3,13:5,24:2,10:4},b:{1:2,12:5,17:3,19:5},dice:[2,1]},
+ covered:{w:{5:2,8:2,13:5,24:2,10:4},b:{1:2,12:5,17:3,19:5},dice:[2,1],arrows:[[8,5]]},
+ lastBefore:{w:{10:1,6:2,5:4,4:2,3:2,2:2,1:2},b:{1:2,19:3,20:2,21:2,22:2,23:2,24:2},dice:[5,4],highlights:[1]},
+ lastAfter:{w:{6:1,5:5,4:2,3:2,2:3,1:2},b:{1:2,19:3,20:2,21:2,22:2,23:2,24:2},dice:[5,4],arrows:[[10,5],[6,2]],highlights:[1]}
+};
+// NARDINO v74 - one responsive, vector board used by desktop and mobile.
+// Each tray is only about one checker wide; the center bar is geometrically centered.
+const IS_COMPACT=()=>matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+const BOARD_W=1200;
+const geom=()=>{
+ const compact=IS_COMPACT(),H=compact?485:610,trayW=compact?52:62;
+ const playL=18+trayW+10,playR=1200-playL,barL=574,barR=626;
+ const step=(barL-playL)/6,top=compact?28:33,bottom=H-top;
+ const r=compact?21.5:27.5,spacing=compact?36:52,cyTop=compact?52:68,cyBottom=H-cyTop;
+ const rightTrayX=1200-18-trayW, capturedWidth=trayW*.56;
+ return {compact,H,trayW,playL,playR,barL,barR,step,top,bottom,r,spacing,cyTop,cyBottom,rightTrayX,capturedWidth};
+};
+let MATCH_VIEW_SIDE='w';
+const displayPoint=n=>MATCH_VIEW_SIDE==='b'?25-n:n;
+const X=n=>{n=displayPoint(n);const g=geom();return n>=13&&n<=18?g.playL+(n-12.5)*g.step:n>=19&&n<=24?g.barR+(n-18.5)*g.step:n>=7&&n<=12?g.playL+(12.5-n)*g.step:g.barR+(6.5-n)*g.step};
+const Y=n=>displayPoint(n)>=13?geom().cyTop:geom().cyBottom;
+const escapeText=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DICE_PIPS={1:[[0,0]],2:[[-.24,-.24],[.24,.24]],3:[[-.24,-.24],[0,0],[.24,.24]],4:[[-.24,-.24],[.24,-.24],[-.24,.24],[.24,.24]],5:[[-.24,-.24],[.24,-.24],[0,0],[-.24,.24],[.24,.24]],6:[[-.24,-.25],[.24,-.25],[-.24,0],[.24,0],[-.24,.25],[.24,.25]]};
+function boardSVG(id,{traditional=false,ui=null}={}){
+ const g=geom(),s=scenarios[id]||scenarios.setup;
+ const {H,playL,playR,barL,barR,step,top,bottom,r,spacing,cyTop,cyBottom,compact}=g;
+ const leftTrayX=18,{rightTrayX,capturedWidth}=g,mid=H/2;
+ const defs=`<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#fff2a3"/><stop offset=".16" stop-color="#eebc33"/><stop offset=".38" stop-color="#8e5005"/><stop offset=".62" stop-color="#ffda55"/><stop offset=".84" stop-color="#c58a13"/><stop offset="1" stop-color="#5c3408"/></linearGradient>
+ <linearGradient id="mahogany" x1="0" y1="0" x2=".21" y2="1"><stop stop-color="#622d22"/><stop offset=".18" stop-color="#3d170f"/><stop offset=".45" stop-color="#4d2117"/><stop offset=".78" stop-color="#2c100d"/><stop offset="1" stop-color="#55271b"/></linearGradient>
+ <linearGradient id="rubyPoint" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#510814"/><stop offset=".48" stop-color="#9e2530"/><stop offset="1" stop-color="#5e0b19"/></linearGradient>
+ <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffebc8"/><stop offset=".5" stop-color="#f9dba8"/><stop offset="1" stop-color="#ffeac6"/></linearGradient>
+ <radialGradient id="whiteC" cx=".35" cy=".2" r=".9"><stop stop-color="#fff"/><stop offset=".58" stop-color="#fffaf0"/><stop offset="1" stop-color="#b4a38c"/></radialGradient>
+ <radialGradient id="blackC" cx=".32" cy=".2" r=".88"><stop stop-color="#525459"/><stop offset=".4" stop-color="#181b1d"/><stop offset=".88" stop-color="#010203"/><stop offset="1" stop-color="#45413b"/></radialGradient>
+ <linearGradient id="diceGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2a4"/><stop offset=".27" stop-color="#fbd34c"/><stop offset=".7" stop-color="#b7770d"/><stop offset="1" stop-color="#7b4407"/></linearGradient>
+ <radialGradient id="blueGlass" cx=".34" cy=".24" r=".86"><stop stop-color="#79d4ff" stop-opacity=".72"/><stop offset=".35" stop-color="#1579d7" stop-opacity=".56"/><stop offset=".82" stop-color="#063e9a" stop-opacity=".6"/><stop offset="1" stop-color="#001a48" stop-opacity=".68"/></radialGradient>
+ <radialGradient id="greenGlass" cx=".34" cy=".24" r=".86"><stop stop-color="#a5ffc0" stop-opacity=".66"/><stop offset=".35" stop-color="#1ac966" stop-opacity=".5"/><stop offset=".82" stop-color="#006d36" stop-opacity=".6"/><stop offset="1" stop-color="#00351b" stop-opacity=".68"/></radialGradient>
+ <radialGradient id="orangeGlass" cx=".34" cy=".24" r=".86"><stop stop-color="#fff1bd" stop-opacity=".75"/><stop offset=".4" stop-color="#ff9b15" stop-opacity=".58"/><stop offset=".83" stop-color="#b24b05" stop-opacity=".63"/><stop offset="1" stop-color="#702100" stop-opacity=".68"/></radialGradient>
+ <radialGradient id="offGlass"><stop stop-color="#222f3b" stop-opacity=".78"/><stop offset="1" stop-color="#020a0f" stop-opacity=".8"/></radialGradient>
+ <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="2"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <marker id="nl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2cddb2"/></marker>
+ </defs>`;
+ let base=`<rect x="2" y="2" width="1196" height="${H-4}" rx="27" fill="url(#gold)" stroke="#422400" stroke-width="3"/>
+ <rect x="10" y="10" width="1180" height="${H-20}" rx="19" fill="url(#mahogany)" stroke="#f6c84b" stroke-width="3"/>
+ <rect x="${playL-3}" y="${top-7}" width="${playR-playL+6}" height="${bottom-top+14}" rx="5" fill="url(#mahogany)" stroke="#8e522e" stroke-width="2"/>
+ <rect data-cube-well-bottom aria-hidden="true" pointer-events="none" fill="none" x="${leftTrayX}" y="${H*.85-g.trayW/2}" width="${g.trayW}" height="${g.trayW}"/>
+ <rect x="${leftTrayX}" y="19" width="${g.trayW}" height="${H-38}" rx="15" fill="#03080c" stroke="url(#gold)" stroke-width="4"/>
+ <rect x="${rightTrayX}" y="19" width="${g.trayW}" height="${H-38}" rx="15" fill="#451720" stroke="url(#gold)" stroke-width="4"/>
+ <rect x="${barL}" y="${top-7}" width="${barR-barL}" height="${bottom-top+14}" fill="#08090b" stroke="#3b2813" stroke-width="3"/>
+ <rect x="${barL+5}" y="${top-6}" width="5" height="${bottom-top+12}" fill="#ffffff" opacity=".05"/>
+ <path d="M${rightTrayX+capturedWidth} ${top}V${mid-61}m0 122V${bottom}" fill="none" stroke="#a46a3b" opacity=".65"/>`;
+ const engravedWing=`<path d="M-6 0Q-23 2-45-9l8 9 9 4 9 2 12-2M-11 6Q-26 9-40 1m26 9Q-24 12-33 7m16 7Q-23 15-26 13"/>`;
+ base+=`<g transform="translate(${barL+g.step*1.75} ${mid})" stroke="#e6b655" fill="none" stroke-width="1.2" opacity=".38" aria-hidden="true">${engravedWing}<g transform="scale(-1 1)">${engravedWing}</g><circle cy="4" r="8"/><path d="M-5 11l-7 13 12-5 12 5-7-13M-3-3l1-9 6-2 4-7m-7 9 8-1 5-6"/><circle cx="5" cy="-18" r="3"/></g>`;
+ for(const y of [H*.36,H*.64]){
+  const petals=Array.from({length:12},(_,i)=>`<ellipse cy="-8" rx="2" ry="4" transform="rotate(${i*30})"/>`).join('');
+  base+=`<g transform="translate(${leftTrayX+g.trayW/2} ${y})" fill="#b47a38" opacity=".72" aria-hidden="true">${petals}<circle r="3"/></g>`;
+ }
+ let triangles='';
+ for(let n=1;n<=24;n++){
+  const x=X(n),isTop=displayPoint(n)>=13,tri=isTop?`${x-step/2+1},${top} ${x+step/2-1},${top} ${x},${compact?H*.43:H*.45}`:`${x-step/2+1},${bottom} ${x+step/2-1},${bottom} ${x},${compact?H*.57:H*.55}`;
+  triangles+=`<polygon points="${tri}" fill="url(#${n%2?'bone':'rubyPoint'})" stroke="${n%2?'#d5a859':'#ba4549'}" stroke-width=".9"/>`;
+ }
+ let checkers='';
+ const circle=(x,y,side,idx,extra=false)=>{side=side===MATCH_VIEW_SIDE?'b':'w';return `<g filter="url(#shadow)"><circle cx="${x}" cy="${y}" r="${r+1.2}" fill="#5a3408" stroke="#f3ce6b" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r-2}" fill="url(#${side==='w'?'whiteC':'blackC'})" stroke="url(#gold)" stroke-width="${compact?3:3.5}"/><ellipse cx="${x-r*.19}" cy="${y-r*.34}" rx="${r*.56}" ry="${r*.19}" fill="#fff" opacity="${side==='w'?'.65':'.13'}"/><circle cx="${x}" cy="${y}" r="${r-6}" fill="none" stroke="${side==='w'?'#a99267':'#55575b'}" stroke-opacity=".45" stroke-width="1.1"/></g>`;};
+ for(const side of ['w','b'])for(const [point,count] of Object.entries(s[side]||{})){
+  if(!/^\d+$/.test(point))continue;const n=+point,x=X(n),isTop=displayPoint(n)>=13;
+  for(let i=0;i<count;i++){
+   // First five form a normal row; sixth overlays fifth, seventh fourth, eighth third, etc.
+   const pos=i<5?i:4-((i-5)%5),layer=i>=5?Math.floor((i-5)/5)+1:0;
+   const y=(isTop?cyTop+pos*spacing:cyBottom-pos*spacing)+(layer*(isTop?-3:3));
+   checkers+=circle(x+(layer?2:0),y,side,i,layer>0);
+  }
+ }
+ let barCheckers='',offCheckers='';
+ const smallCheckerRadius=capturedWidth*.37;
+ const trayCenter=rightTrayX+g.trayW/2;
+ for(const side of ['w','b']){
+  const isLocal=side===MATCH_VIEW_SIDE;
+  const count=s[side==='w'?'barW':'barB']||0;
+  const borneOff=s[side==='w'?'offW':'offB']||0;
+  const fill=isLocal?'blackC':'whiteC';
+  const badgeY=isLocal?bottom-9:top+9;
+  offCheckers+=`<g aria-label="${borneOff} checkers borne off"><rect x="${trayCenter-19}" y="${badgeY-9}" width="38" height="18" rx="7" fill="#4c200f" stroke="#dbad59"/><text x="${trayCenter}" y="${badgeY+4}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff0c1">${borneOff||'BOT'}</text></g>`;
+  for(let i=0;i<count;i++){
+   const y=isLocal?bottom-33-i*5.5:top+33+i*5.5;
+   barCheckers+=`<circle cx="${rightTrayX+capturedWidth/2}" cy="${y}" r="${smallCheckerRadius}" fill="url(#${fill})" stroke="url(#gold)" stroke-width="1.4"/>`;
+  }
+  for(let i=0;i<borneOff;i++){
+   const y=isLocal?bottom-30-i*6:top+24+i*6;
+   offCheckers+=`<rect x="${rightTrayX+capturedWidth+3}" y="${y}" width="${g.trayW-capturedWidth-7}" height="6" rx="3" fill="url(#${fill})" stroke="url(#gold)" stroke-width="1.25"/>`;
+  }
+ }
+ const cubeSize=g.trayW-4,cubeX=leftTrayX+(g.trayW-cubeSize)/2,cubeY=(ui?.cubeOwner==='w'||ui?.cubeOwner==='b')?(ui.cubeOwner===MATCH_VIEW_SIDE?H*.85-cubeSize/2:H*.15-cubeSize/2):mid-cubeSize/2;
+ const cubeLocked=!!ui?.cubeLocked;
+ const cube=(traditional||ui?.cubeLockReason==='room-disabled')?'':`<g data-ui="cube" role="button" tabindex="0" aria-disabled="${cubeLocked}" aria-label="${cubeLocked?(ui?.cubeLockReason==='single'?'One-point match: doubling locked':ui?.cubeLockReason==='crawford'?'Crawford game: doubling locked':ui?.cubeLockReason==='not-owner'?'Opponent owns the doubling cube':'Doubling not available now'):'Doubling cube'}" filter="url(#shadow)" style="cursor:${cubeLocked?'not-allowed':'pointer'}"><rect x="${cubeX}" y="${cubeY}" width="${cubeSize}" height="${cubeSize}" rx="8" fill="${cubeLocked?'#34414d':'url(#diceGold)'}" stroke="${cubeLocked?'#8394a4':'#ffe88c'}" stroke-width="2"/><text x="${cubeX+cubeSize/2}" y="${cubeY+cubeSize*.68}" font-family="Arial" text-anchor="middle" font-weight="900" font-size="${cubeSize*.53}" fill="${cubeLocked?'#d7e1e8':'#1b1406'}">${ui?.cubeValue>1?ui.cubeValue:64}</text></g>`;
+ const diceSize=compact?42:50;
+ // Persistent white-flag control, with a larger invisible touch target for phones.
+ const flag=ui?.showFlag?(()=>{const fx=trayCenter,fy=mid+77,r=16,enabled=ui.canResign;
+  return `<g data-ui="flag" role="button" tabindex="${enabled?0:-1}" aria-disabled="${!enabled}" aria-label="White flag: offer single loss, gammon, backgammon or forfeit match" style="cursor:${enabled?'pointer':'default'};opacity:${enabled?1:.5}" filter="url(#shadow)"><circle cx="${fx}" cy="${fy}" r="23" fill="transparent"/><circle cx="${fx}" cy="${fy}" r="${r}" fill="#5e202b" stroke="#ffe18a" stroke-width="3"/><circle cx="${fx}" cy="${fy}" r="${r-4}" fill="none" stroke="#fff2c3" stroke-opacity=".27" stroke-width="1"/><path d="M${fx-8} ${fy+13} V${fy-15}" stroke="#f9ce69" stroke-width="3.2" stroke-linecap="round"/><path d="M${fx-7} ${fy-15} Q${fx+1} ${fy-20} ${fx+11} ${fy-14} L${fx+11} ${fy-2} Q${fx+2} ${fy-7} ${fx-7} ${fy-2} Z" fill="#fff9e9" stroke="#dfbd75" stroke-width="1.2"/><circle cx="${fx}" cy="${fy}" r="${r+2}" fill="none" stroke="#f7c85c" stroke-opacity=".35" stroke-width="1.5"/></g>`;
+ })():'';
+ let dice='';if(s.dice)for(let [i,n] of s.dice.entries()){
+  const cx=(compact?820:820)+(s.dice.length===1?(compact?94:92):i*(compact?94:92)),cy=mid+(i?12:-7),angle=i?17:-15;
+  dice+=`<g transform="translate(${cx} ${cy}) rotate(${angle})" data-die="${n}" role="button" tabindex="0" aria-label="Die ${n}" style="cursor:pointer" filter="url(#shadow)"><rect x="${-diceSize/2+3}" y="${-diceSize/2+5}" width="${diceSize}" height="${diceSize}" rx="8" fill="#895007" stroke="#583009" stroke-width="2"/><rect x="${-diceSize/2}" y="${-diceSize/2}" width="${diceSize}" height="${diceSize}" rx="8" fill="url(#diceGold)" stroke="#fff09a" stroke-width="2.2"/>`;
+  for(const [px,py] of DICE_PIPS[n]||[])dice+=`<circle cx="${px*diceSize}" cy="${py*diceSize}" r="${diceSize*.085}" fill="#080a0d" stroke="#a2670d" stroke-width=".6"/>`;
+  dice+='</g>';
+ }
+ if(s.diceRemaining>2&&s.dice?.length===2&&s.dice[0]===s.dice[1])dice+=`<text x="${compact?944:944}" y="${mid-36}" text-anchor="middle" font-family="Arial" font-size="19" font-weight="900" fill="#4c2b00" stroke="#ffe39c" stroke-width="3" paint-order="stroke">×${s.diceRemaining}</text>`;
+ let arrows='';for(const [a,b] of (s.arrows||[])){
+  const x1=typeof a==='number'?X(a):rightTrayX+capturedWidth/2,y1=typeof a==='number'?Y(a):bottom-33,x2=typeof b==='number'?X(b):rightTrayX+g.trayW/2,y2=typeof b==='number'?Y(b):mid+70;
+  arrows+=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.min(y1,y2)-55} ${x2} ${y2}" fill="none" stroke="#2cddb2" stroke-width="5" marker-end="url(#nl-arrow)"/>`;
+ }
+ let highlights='';for(const n of s.highlights||[])highlights+=`<circle cx="${X(n)}" cy="${Y(n)}" r="${r+6}" fill="none" stroke="#f6d255" stroke-width="4" stroke-dasharray="5 4"/>`;
+ let controls='';
+ if(ui){
+  const active=ui.active!==false,rolled=ui.rolled===true,remaining=Math.max(0,Math.min(12,Number(ui.seconds??12))),cx=trayCenter,cy=mid-8,rad=compact?29:36;
+  const ring=active?(ui.bankCritical?'#ff334d':ui.bankMode?'#ffbd39':'#5aff2e'):'#52636d';
+  const dash=2*Math.PI*(rad-3),progress=active?(ui.bankMode?ui.bankProgress:remaining/12):0;
+  controls+=`<g data-ui="timer" role="button" tabindex="0" aria-label="${active?(rolled?'Finish turn':'Roll dice'):'Waiting for opponent'}" style="cursor:${active?'pointer':'default'}"><circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#050d13" fill-opacity="${active?'.24':'.84'}" stroke="#1b2c38" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${rad-3}" fill="#5e202b" stroke="${active?'#7dfd84':'#364e59'}" stroke-opacity=".65" stroke-width="3"/><circle id="timerArc" cx="${cx}" cy="${cy}" r="${rad+1}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash*(1-progress)}" transform="rotate(-90 ${cx} ${cy})" ${active?'filter="url(#glow)"':''}/><text id="timerText" x="${cx}" y="${cy+(rolled?11:4)}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ui.bankMode?rad*.45:(rolled?rad*.78:rad*.45)}" fill="${active?'#fff':'#6b7b81'}">${active?(ui.bankMode?ui.bankLabel:(rolled?Math.ceil(remaining):'ROLL')):'—'}</text>${active&&!rolled?`<text id="timerSmall" x="${cx}" y="${cy+rad*.52}" text-anchor="middle" font-family="Arial" font-size="${rad*.35}" font-weight="900" fill="#fff">${Math.ceil(remaining)}</text>`:''}</g>`;
+  if(ui.showChat){
+   const chatY=mid-64;
+   controls+=`<g data-ui="chat" role="button" tabindex="0" aria-label="Quick chat" aria-controls="quickChatMenu" aria-expanded="${ui.chatOpen}" style="cursor:pointer"><circle cx="${cx}" cy="${chatY}" r="23" fill="transparent"/><circle cx="${cx}" cy="${chatY}" r="17" fill="#5e202b" stroke="#ffe18a" stroke-width="2"/><path d="M${cx-8} ${chatY-6}h16v11h-8l-5 4v-4h-3z" fill="#f7e7ba"/></g>`;
+  }
+  if(active&&ui.showUndo&&!traditional){const ux=trayCenter,uy=mid+42,ur=15;
+   controls+=`<g data-ui="undo" role="button" tabindex="0" aria-label="Undo last move" style="cursor:pointer" filter="url(#shadow)"><circle cx="${ux}" cy="${uy}" r="${ur}" fill="#5e202b" stroke="#fff08a" stroke-width="4"/><path d="M${ux+ur*.43} ${uy+ur*.19} Q${ux+ur*.48} ${uy-ur*.38} ${ux-ur*.14} ${uy-ur*.38} L${ux-ur*.14} ${uy-ur*.59} L${ux-ur*.56} ${uy-ur*.16} L${ux-ur*.1} ${uy+ur*.1} L${ux-ur*.1} ${uy-ur*.14} Q${ux+ur*.27} ${uy-ur*.12} ${ux+ur*.23} ${uy+ur*.19} Q${ux+ur*.15} ${uy+ur*.45} ${ux-ur*.17} ${uy+ur*.42}" fill="none" stroke="#fff" stroke-width="${compact?4:5}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+ }
+ return `<svg class="nl-lesson-svg" viewBox="0 0 1200 ${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="NARDINO live backgammon board, 15 checkers per side" preserveAspectRatio="xMidYMid meet">${defs}${base}${triangles}${checkers}${barCheckers}${offCheckers}${cube}${flag}${dice}${highlights}${arrows}${controls}</svg>`;
+}
+(function(){
+ 'use strict';
+ const params=new URLSearchParams(location.search),roomId=params.get('room'),demo=params.get('preview')==='1';
+ const stored=(()=>{try{return localStorage.getItem('nardino_lang')}catch(e){return null}})();
+ const lang=(params.get('lang')||stored||'en').toLowerCase(),fa=lang.startsWith('fa');
+ document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
+ const I={
+ title:fa?'مسابقه آنلاین':'Online match',waiting:fa?'در حال اتصال به بازی…':'Connecting to match…',
+ lobby:fa?'بازگشت به اتاق‌ها':'Back to rooms',white:fa?'سفید · میزبان':'White · Host',black:fa?'سیاه · مهمان':'Black · Guest',
+ active:fa?'هر دو بازیکن تأیید شدند':'Both players accepted',need:fa?'اتاق هنوز آماده نیست.':'The room is not ready yet.',
+ closed:fa?'اتاق در دسترس نیست.':'Room is no longer available.',deny:fa?'به این مسابقه دسترسی ندارید.':'You are not a participant in this match.',
+ offline:fa?'اتصال به سرور برقرار نیست.':'Cannot connect to the game server.',invalid:fa?'لینک مسابقه معتبر نیست.':'Invalid match link.',
+ modern:fa?'بین‌المللی (WBGF)':'International (WBGF)',iran:fa?'سنتی ایرانی (IRN)':'Traditional (IRN)',
+ roll:fa?'تاس بینداز':'Roll dice',openingRoll:fa?'یک تاس شروع بازی بینداز':'Roll one opening die',
+ turn:fa?'نوبت':'Turn',you:fa?'نوبت شماست':'Your turn',other:fa?'منتظر حرکت حریف':'Waiting for opponent',
+ select:fa?'برای حرکت فقط روی مهره بزن؛ با لمس تاس‌ها اولویت جابه‌جا می‌شود.':'Tap a checker to move automatically. Tap a die to swap priority.',
+ clear:fa?'لغو انتخاب':'Clear selection',move:fa?'حرکت':'Move',noDice:fa?'در انتظار تاس بعدی':'Waiting for next roll',
+ opening:fa?'هر بازیکن باید یک تاس برای تعیین شروع بازی بیندازد.':'Each player rolls one die to decide who starts.',
+ finished:fa?'بازی تمام شد؛ برنده':'Game over. Winner:',
+ board:fa?'برای حرکت فقط مهره خودت را لمس کن.':'Tap your checker to move automatically.',
+ rule:fa?'روش شروع بازی':'Opening choice',high:fa?'عدد بیشتر':'Higher die',low:fa?'عدد کمتر':'Lower die',
+ setRule:fa?'ثبت قانون شروع':'Set opening rule',bar:fa?'مهره خورده‌شده':'Bar',off:fa?'خارج کردن مهره':'Bear off',
+ server:fa?'وضعیت بازی با سرور هماهنگ است.':'Game state synchronized with server.',
+ traditionalCaveat:fa?'این نسخه آزمایشی است: قواعد ویژه سنتی ایرانی هنوز کامل اعمال نشده‌اند؛ برای بازی رقابتی از قوانین مدرن استفاده کن.':'Preview: special Traditional Iranian restrictions are not fully enforced. Use Modern International for competitive testing.',
+ modernCaveat:fa?'داو، درخواست واگذاری و امتیازدهی چنددستی به سرور متصل‌اند؛ نسخه آزمایشی است.':'Doubling, resignation offers and multi-game scoring are server-connected; TEST build.'
+ };
+ const $=x=>document.getElementById(x),set=(id,val)=>{const e=$(id);if(e)e.textContent=val};
+ set('rotateMatch',fa?'برای بازی گوشی را افقی بگیر.':'Rotate your phone to play in landscape.');
+ set('title',I.title);set('subtitle',I.waiting);set('whiteLabel',I.white);set('blackLabel',I.black);
+ const tournamentId=params.get('tournament');
+ const tournamentMatch=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tournamentId||'');
+ const back=new URL(tournamentMatch?'./tournaments.html':'./play.html',location.href);
+ if(tournamentMatch)back.searchParams.set('t',tournamentId);
+ if(params.has('booking'))back.href='./friendly-invitations.html?booking='+encodeURIComponent(params.get('booking'));
+ else{
+  back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
+  back.searchParams.set('lang',lang.slice(0,2));
+ }
+ for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
+ set('note',I.modernCaveat);set('roomTag',I.waiting);
+ if(!demo&&(!roomId||!/^[0-9a-f-]{36}$/i.test(roomId))){set('subtitle',I.invalid);document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('connectionPanel');if(e){document.getElementById('connectionMessage').textContent=I.invalid;e.classList.remove('hidden')}});return}
+ if(!demo&&!window.supabase){set('subtitle',I.offline);return}
+ const sb=demo?null:window.nardinoMatchSession.create(roomId);
+ let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
+ const CHAT_WORDS=['Good luck','Thanks','Well played','So lucky','Go...'];
+ const CHAT_EMOJIS=['😂','😭','😠','😬','👏','😴','😲','🤑'];
+ const CHAT_PHRASES=[...CHAT_WORDS,...CHAT_EMOJIS];
+ let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null},chatLastSentAt=0,chatSentHand=0,chatSentCount=0;
+ function showQuickChatBubble(side,phrase){
+   if(!CHAT_PHRASES.includes(phrase))return;
+   const el=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');
+   clearTimeout(chatBubbleTimeouts[side]);el.textContent=phrase;el.hidden=false;
+   chatBubbleTimeouts[side]=setTimeout(()=>{el.hidden=true},5000);
+ }
+ function setQuickChatMenu(open){
+   $('quickChatMenu').hidden=!open;
+   $('board').querySelector('[data-ui=chat]')?.setAttribute('aria-expanded',String(open));
+ }
+ function disableQuickChat(){
+   chatSupported=false;setQuickChatMenu(false);$('board').querySelector('[data-ui=chat]')?.remove();
+ }
+ async function pollQuickChat(){
+   if(demo||!room||!uid||!chatSupported||chatFetchBusy||document.hidden||navigator.onLine===false)return;
+   chatFetchBusy=true;
+   try{
+     const {data,error}=await sb.rpc('nardino_quick_chat_recent',{p_room_id:roomId,p_after_id:chatCursor});
+     if(error){
+       if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();
+       return;
+     }
+     if(!Array.isArray(data))return;
+     for(const msg of data){
+       const id=Number(msg.id);
+       if(!Number.isSafeInteger(id)||id<=chatCursor)continue;
+       chatCursor=id;
+       if(msg.sender_id===uid)continue;
+       if(msg.sender_id===room.host_id)showQuickChatBubble('w',msg.phrase);
+       else if(msg.sender_id===room.guest_id)showQuickChatBubble('b',msg.phrase);
+     }
+   }catch(_e){}finally{chatFetchBusy=false}
+ }
+ async function sendQuickChat(phrase){
+   if(demo||!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
+   const hand=Math.max(1,Number(game?.gameNumber)||1);
+   if(chatSentHand!==hand){chatSentHand=hand;chatSentCount=0}
+   if(chatSentCount>=10){toast(fa?'سهمیه ۱۰ پیام این دست تمام شده؛ دست بعد دوباره فعال می‌شود.':'10 quick chats used this game. Available again next game.');return}
+   const wait=Math.ceil((1000-(Date.now()-chatLastSentAt))/1000);
+   if(wait>0){toast(fa?`برای پیام بعدی ${wait} ثانیه صبر کنید.`:`Wait ${wait} seconds before another message.`);return}
+   chatSendBusy=true;setQuickChatMenu(false);
+   try{
+     const {data,error}=await sb.rpc('nardino_web_quick_chat',{p_room_id:roomId,p_phrase:phrase});
+     if(error){if(error.code==='PGRST202'||error.code==='42883')disableQuickChat();else toast(error.message|| (fa?'ارسال پیام ممکن نیست':'Cannot send quick chat'));return}
+     if(!error){chatLastSentAt=Date.now();chatSentCount++;showQuickChatBubble(role,phrase);
+       if(chatSentCount>=10)toast(fa?'۱۰ پیام این دست استفاده شد.':'10 quick chats used this game.');
+     }
+   }catch(_e){}finally{chatSendBusy=false}
+ }
+ for(const [title,phrases,isEmoji] of [['Quick messages',CHAT_WORDS,false],['Emojis',CHAT_EMOJIS,true]]){
+   const heading=document.createElement('div');heading.className='quick-chat-heading';heading.textContent=title;
+   const grid=document.createElement('div');grid.className='quick-chat-grid'+(isEmoji?' emoji':'');
+   for(const phrase of phrases){
+     const button=document.createElement('button');button.type='button';button.textContent=phrase;
+     button.addEventListener('click',()=>sendQuickChat(phrase));grid.appendChild(button);
+   }
+   $('quickChatMenu').appendChild(heading);$('quickChatMenu').appendChild(grid);
+ }
+ // Invalidates any in-flight match read when a newer action commits locally.
+ let authoritativeActionRevision=0;
+ let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
+ let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
+ let serverOffsetMs=0;
+ let resultPresentationKey=null,matchAudio=null;
+ const celebration=import('/backgammon-play/match-result.mjs?v=concert-cheer');
+ let replay;
+ void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
+ let matchProgress;
+ function loadMatchProgress(){
+  if(demo)return;
+  void sb.rpc('nardino_backgammon_match_progress',{p_room_id:roomId}).then(({data,error})=>{
+   if(!error&&data)matchProgress=data;
+  }).catch(()=>{});
+ }
+ let serverFramesLoaded=false,reviewAnalysis=false;
+ function resultAudioContext(){
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return null;
+  try{if(!matchAudio)matchAudio=new AudioCtx();if(matchAudio.state==='suspended')matchAudio.resume().catch(()=>{});return matchAudio}catch(e){return null}
+ }
+ window.addEventListener('pointerdown',resultAudioContext,{capture:true});
+ window.addEventListener('keydown',resultAudioContext,{capture:true});
+ const reviewKey='nardino-match-review:'+roomId;
+ let reviewHistory=[],reviewIndex=null,reviewVersion;
+ if(!demo){try{const saved=JSON.parse(sessionStorage.getItem(reviewKey));if(Array.isArray(saved))reviewHistory=saved;}catch{}}
+ function recordReviewPosition(){
+  if(serverFramesLoaded||!game||!Array.isArray(game.points)||game.points.length!==24||reviewVersion===version)return;
+  reviewVersion=version;
+  const {points,barW,barB,offW,offB,turn,phase,dice,remaining,cubeOwner,cubeValue,gameNumber,scoreWhite,scoreBlack,matchFinished}=game;
+  const frame={points:points.slice(),barW,barB,offW,offB,turn,phase,dice,remaining,cubeOwner,cubeValue,gameNumber,scoreWhite,scoreBlack,matchFinished};
+  if(JSON.stringify(reviewHistory.at(-1))===JSON.stringify(frame))return;
+  reviewHistory.push(frame);
+  if(reviewHistory.length>450)reviewHistory.shift();
+  if(!demo){try{sessionStorage.setItem(reviewKey,JSON.stringify(reviewHistory))}catch{}}
+ }
+ function reviewText(en,persian){return fa?persian:en;}
+ function updateAnalysis(position){
+  const panel=$('reviewAnalysisPanel');
+  panel.hidden=!reviewAnalysis;
+  if(panel.hidden)return;
+  const heading=document.createElement('h2');
+  heading.textContent=reviewText('Position analysis','تحلیل موقعیت');
+  const lines=[];
+  for(const side of [role,role==='w'?'b':'w']){
+   const sign=side==='w'?1:-1;
+   const home=side==='w'?position.points.slice(0,6):position.points.slice(18);
+   const blots=position.points.filter(count=>count===sign).length;
+   const closed=home.filter(count=>count*sign>=2).length;
+   const owner=side===role?reviewText('You','شما'):reviewText('Opponent','حریف');
+   const off=side==='w'?position.offW:position.offB;
+   const bar=side==='w'?position.barW:position.barB;
+   lines.push(owner+' · '+pipCount(position,side)+' '+reviewText('pips','پیپ')+' · '+
+    (off||0)+' '+reviewText('off','خارج')+' · '+(bar||0)+' '+reviewText('on bar','روی بار')+' · '+
+    blots+' '+reviewText('blots','تک‌مهره')+' · '+closed+' '+reviewText('made home points','خانهٔ بسته'));
+  }
+  const white=pipCount(position,'w'),black=pipCount(position,'b');
+  if(white!==black){
+   const ahead=(white<black?'w':'b')===role;
+   lines.push((ahead?reviewText('Your pip lead','برتری پیپ شما'):reviewText('Opponent pip lead','برتری پیپ حریف'))+' · '+Math.abs(white-black));
+  }else lines.push(reviewText('Pip counts are tied.','تعداد پیپ‌ها برابر است.'));
+  const before=reviewHistory[reviewIndex-1];
+  if(before&&before.turn===position.turn&&before.gameNumber===position.gameNumber&&before.remaining?.length===position.remaining?.length+1){
+   const sign=before.turn==='w'?1:-1;
+   const from=position.points.findIndex((count,i)=>(count-before.points[i])*sign<0)+1;
+   const to=position.points.findIndex((count,i)=>(count-before.points[i])*sign>0)+1;
+   lines.push(reviewText('Last move','آخرین حرکت')+' · '+(from||reviewText('Bar','بار'))+' → '+(to||reviewText('Off','خروج')));
+  }
+  panel.replaceChildren(heading,...lines.map(line=>{
+   const p=document.createElement('p');p.textContent=line;return p;
+  }));
+ }
+ function selectReview(index){
+  if(!reviewHistory.length)return;
+  reviewIndex=Math.max(0,Math.min(index,reviewHistory.length-1));
+  const position=reviewHistory[reviewIndex];
+  $('reviewPrevious').disabled=reviewIndex===0;$('reviewNext').disabled=reviewIndex===reviewHistory.length-1;
+  $('reviewPlay').disabled=reviewHistory.length<2;
+  set('reviewStep',(reviewIndex+1)+' / '+reviewHistory.length+' · '+reviewText('Game ','دست ')+(position.gameNumber||1)+' · '+(position.scoreWhite||0)+'–'+(position.scoreBlack||0));
+  $('reviewToolbar').hidden=false;
+  $('reopenResult').hidden=true;
+  updateAnalysis(position);
+  renderBoard();
+ }
+ function useServerReplay(replay){
+  if(!Array.isArray(replay?.frames)||!replay.frames.length)return false;
+  const frames=replay.frames.filter(frame=>frame?.points?.length===24);
+  if(!frames.length)return false;
+  reviewHistory=frames;
+  serverFramesLoaded=true;
+  if(reviewIndex!==null)selectReview(reviewIndex);
+  return true;
+ }
+ async function loadServerReplay(){
+  if(demo||serverFramesLoaded)return null;
+  const {data,error}=await sb.rpc('nardino_app_match_replay',{p_room_id:roomId});
+  return error?null:data;
+ }
+ function closeResult(){
+  $('matchResultOverlay').classList.add('hidden');
+  $('resultConfetti').replaceChildren();
+  $('reopenResult').hidden=false;
+ }
+ function openResult(confetti=true){
+  replay?.stop();
+  reviewIndex=null;reviewAnalysis=false;
+  $('reviewToolbar').hidden=true;
+  $('reviewAnalysisPanel').hidden=true;
+  $('reopenResult').hidden=true;
+  renderBoard();
+  const overlay=$('matchResultOverlay');
+  overlay.classList.remove('hidden');
+  $('resultClose').focus();
+  if(confetti&&game.winner===role)void celebration.then(({celebrate})=>{
+   if(!overlay.classList.contains('hidden'))celebrate($('resultConfetti'),true);
+  });
+ }
+ function openReview(analysis){
+  closeResult();
+  replay?.stop();
+  reviewAnalysis=analysis;
+  $('reviewPlay').hidden=analysis;
+  set('reviewPlay',reviewText('Play','پخش'));
+  selectReview(analysis?reviewHistory.length-1:0);
+  void loadServerReplay().then(useServerReplay).catch(()=>{});
+ }
+ $('matchPageBack').href=back.href;
+ $('reviewBack').href=back.href;
+ set('matchPageBackLabel',reviewText('Back to rooms','بازگشت به اتاق‌ها'));
+ set('reviewOpen',reviewText('Review','مرور بازی'));
+ set('analysisOpen',reviewText('Analysis','تحلیل بازی'));
+ $('resultClose').setAttribute('aria-label',reviewText('Close result','بستن نتیجه'));
+ set('reviewBack',reviewText('Back to rooms','بازگشت به اتاق‌ها'));
+ set('reviewResult','×');
+ $('reviewResult').setAttribute('aria-label',reviewText('Back to result','بازگشت به نتیجه'));
+ set('reopenResult',reviewText('Result','نتیجه'));
+ $('reviewOpen').onclick=()=>openReview(false);
+ $('analysisOpen').onclick=()=>openReview(true);
+ $('reviewPrevious').onclick=()=>{replay?.stop();selectReview(reviewIndex-1);};
+ $('reviewNext').onclick=()=>{replay?.stop();selectReview(reviewIndex+1);};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)replay?.stop();});
+ $('reviewResult').onclick=()=>openResult();
+ $('reopenResult').onclick=()=>openResult();
+ $('resultClose').onclick=closeResult;
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  if(reviewIndex!==null)openResult();
+  else if(!$('matchResultOverlay').classList.contains('hidden'))closeResult();
+ });
+ function showFinalMatchResult(){
+  if(!game||!game.matchFinished||game.phase!=='finished'||!['w','b'].includes(game.winner)||!role)return;
+  const key=[uid,roomId||'demo',game.gameNumber||1,game.winner,game.scoreWhite||0,game.scoreBlack||0].join(':');
+  if(resultPresentationKey===key)return;
+  resultPresentationKey=key;
+  let firstPresentation=true;
+  if(!demo){
+   window.nardinoMatchResume?.clear(roomId);
+   try{
+    firstPresentation=sessionStorage.getItem('nardino_result_seen_'+key)!=='1';
+    sessionStorage.setItem('nardino_result_seen_'+key,'1');
+   }catch{}
+  }
+  const won=game.winner===role,overlay=$('matchResultOverlay');
+  overlay.classList.toggle('win',won);overlay.classList.toggle('goodgame',!won);
+  $('resultWinner').hidden=!won;
+  $('resultGoodGame').hidden=won;
+  set('resultGoodGame',fa?'خوب بازی کردی':'WELL PLAYED');
+  const white=room?.host_name||'White',black=room?.guest_name||'Black';
+  const title=won?(fa?'شما برنده شدید':'You won'):(fa?'ممنون برای بازی خوبت':'Thanks for a great match');
+  const ownScore=role==='w'?game.scoreWhite:game.scoreBlack;
+  const opponentScore=role==='w'?game.scoreBlack:game.scoreWhite;
+  $('resultScore').replaceChildren();
+  const head=document.createElement('span');head.textContent=title+' · '+(ownScore??0)+' – '+(opponentScore??0);
+  const detail=document.createElement('small');detail.textContent=(fa?'برنده مسابقه: ':'Match winner: ')+(game.winner==='w'?white:black);
+  $('resultScore').append(head,detail);
+  loadMatchProgress();
+  if(params.get('review')==='1')openReview(false);
+  else if(firstPresentation){
+   openResult();
+   if(won)void celebration.then(({playVictory})=>playVictory(matchAudio,key));
+  }else $('reopenResult').hidden=false;
+  void loadServerReplay().then(useServerReplay).catch(()=>{});
+ }
+
+ const toast=(s)=>{set('toast',s);clearTimeout(toast.t);toast.t=setTimeout(()=>set('toast',''),4000)};
+ const pipCount=(state,side)=>state.points.reduce((sum,n,i)=>sum+(side==='w'?Math.max(0,n)*(i+1):Math.max(0,-n)*(24-i)),0)+(side==='w'?state.barW||0:state.barB||0)*25;
+ let profilePhotos={};
+ const renderedPortraits=new Map();
+ function setPortrait(element,name,photo,fallback){
+  const initial=(Array.from(name.trim())[0]||fallback).toUpperCase();
+  const url=typeof photo==='string'&&photo.startsWith('https://')?photo:'';
+  const previous=renderedPortraits.get(element);
+  if(previous?.url===url&&previous.initial===initial)return;
+  renderedPortraits.set(element,{url,initial});
+  element.textContent=initial;
+  if(!url)return;
+  const image=document.createElement('img');
+  image.alt='';image.referrerPolicy='no-referrer';
+  image.onload=()=>{if(renderedPortraits.get(element)?.url===url)element.replaceChildren(image);};
+  image.src=url;
+ }
+ const setAvatars=()=>{
+  setPortrait($('whiteAvatar'),$('whiteName').textContent,profilePhotos.white,'W');
+  setPortrait($('blackAvatar'),$('blackName').textContent,profilePhotos.black,'B');
+ };
+ const refreshClockIdentity=()=>{if(!game)return;const key=game.phase==='opening'?'opening:'+role:game.turn;
+   if(turnIdentity!==key){turnIdentity=key;turnStartedAt=Date.now();movedThisTurn=false;}
+ };
+ const parseServerTime=(s)=>Date.parse(String(s).replace(' ','T').replace(/([+-]\d{2})$/,'$1:00'));
+ const clockElapsed=()=>{const start=game?.turnStartedAt?parseServerTime(game.turnStartedAt):NaN;const pending=game?.pendingOffer&&game?.offerPausedAt?parseServerTime(game.offerPausedAt):NaN;const disconnected=parseServerTime(game?.webDisconnectAt);const now=Number.isFinite(pending)?pending:Number.isFinite(disconnected)?disconnected:Date.now()+serverOffsetMs;return Math.max(0,(now-(Number.isFinite(start)?start:turnStartedAt))/1000)};
+ const clockSecs=()=>Math.max(0,12-clockElapsed());
+ const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(matchTarget()*120)));
+ const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(game?.turn===side?Math.max(0,clockElapsed()-12):0));
+ const fmtTime=(n)=>{const sec=Math.max(0,Math.ceil(n));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+ const matchTarget=()=>Math.max(1,Number.parseInt(String(room?.match_length||'1:1').split(':')[0],10)||1);
+ // Test-site match cap requested by NARDINO: 3-point -> max 2, 5-point -> max 4, 9-point -> max 8.
+ // The live Supabase RPC also needs this same cap to enforce it for every client.
+ const cubeMaxForMatch=()=>{const target=matchTarget();return target<=1?1:Math.min(64,2**Math.floor(Math.log2(target)))};
+ const cubeLockReason=()=>{if(room?.board_style!=='modern')return 'traditional';if(room?.doubling_enabled===false)return 'room-disabled';if(matchTarget()<=1)return 'single';if(game?.crawfordThisGame)return 'crawford';if(!game||game.phase==='finished'||game.matchFinished)return 'finished';if(game.pendingOffer)return 'pending';if(game.phase!=='roll'||game.turn!==role)return 'not-turn';if(game.cubeOwner&&game.cubeOwner!==role)return 'not-owner';if(Number(game.cubeValue||1)>=64)return 'max';if(Number(game.cubeValue||1)>=cubeMaxForMatch())return 'match-limit';return null;};
+ const uiState=()=>{const active=!!game&&!barFullyBlocked(role)&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,canResign:isResignationTurn(),showChat:chatSupported,chatOpen:!$('quickChatMenu').hidden,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
+ // The final 30 seconds refer only to the MATCH BANK, not the 12-second turn allowance.
+ const criticalTimerStyles=document.createElement('style');
+ criticalTimerStyles.textContent=`@keyframes nardino-bank-heartbeat{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ff334d)}45%{opacity:.48;filter:drop-shadow(0 0 10px #ff334d)}} #board .bank-critical-pulse{animation:nardino-bank-heartbeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center} @media(prefers-reduced-motion:reduce){#board .bank-critical-pulse{animation:none}}`;
+ document.head.append(criticalTimerStyles);
+ let lastCriticalBeepKey='';
+ function playCriticalTimeBeep(){
+   // Critical match-time alarm ignores ordinary game-sound preferences.
+   if(document.hidden)return;
+   const ctx=resultAudioContext();if(!ctx||ctx.state!=='running')return;
+   try{const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime;
+     osc.type='sine';osc.frequency.setValueAtTime(740,at);
+     gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.018,at+.018);
+     gain.gain.exponentialRampToValueAtTime(.0001,at+.19);
+     osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+.20);
+   }catch(e){}
+ }
+ const updateClock=()=>{const a=$('board').querySelector('#timerArc'),t=$('board').querySelector('#timerText'),sm=$('board').querySelector('#timerSmall');if(!a||!t||!game)return;const u=uiState(),g=geom(),rad=g.compact?43:53,dash=2*Math.PI*(rad-3);
+   if(!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt<CONNECTION_STALE_MS&&u.active&&u.bankCritical&&u.bankLabel!=='0:00'){
+     const key=String(game?.turnStartedAt)+'|'+role+'|'+Math.ceil(bankLeft(role));
+     if(key!==lastCriticalBeepKey){lastCriticalBeepKey=key;playCriticalTimeBeep()}
+   }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);t.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);a.style.opacity=connectionLost?'.25':'1';t.setAttribute('fill',u.bankCritical?'#ff334d':u.active?'#fff':'#6b7b81');t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>12)}};
+ setInterval(updateClock,250);setInterval(()=>{if(game?.openingAnnouncementAt&&openingNoticeUntil&&Date.now()>openingNoticeUntil)$('openingAnnouncement').classList.add('hidden')},300);
+ for(const el of ['whiteBars','blackBars'])$(el).innerHTML='<i></i>'.repeat(10);
+ function syncHeaderWidth(){const svg=$('board').querySelector('svg');if(svg){const w=svg.getBoundingClientRect().width;if(w>100)document.querySelector('.scorebar').style.width=Math.max(0,w*(IS_COMPACT()?.94:.90))+'px'}}
+ window.addEventListener('resize',()=>{if(game)renderBoard();requestAnimationFrame(syncHeaderWidth)});
+ const dots=(p,side)=>side==='w'?p>0:p<0;
+ function gameScenario(state){
+   const sc={w:{},b:{},barW:state.barW||0,barB:state.barB||0,offW:state.offW||0,offB:state.offB||0};
+   state.points.forEach((n,i)=>{if(n>0)sc.w[i+1]=n;else if(n<0)sc.b[i+1]=-n});
+   if(state.phase==='move'&&state.remaining?.length){
+     const remaining=state.remaining.map(Number);
+     const distinct=[...new Set(remaining)].sort((a,b)=>a-b);
+     sc.dice=distinct.length===1?(remaining.length===1?[distinct[0]]:[distinct[0],distinct[0]]):(preferLowDie?distinct.slice().reverse():distinct);
+     sc.diceRemaining=remaining.length;
+   }else if(state.dice?.length)sc.dice=state.dice.slice(0,2).sort((a,b)=>a-b);
+   return sc;
+ }
+ function possibleForDie(s,side,die){
+  const p=s.points,bar=(side==='w'?s.barW:s.barB)||0,home=side==='w'?[1,6]:[19,24];
+  const can=n=>side==='w'?p[n-1]>-2:p[n-1]<2;
+  if(bar){let n=side==='w'?25-die:die;return can(n)?[[0,n,die]]:[]}
+  const owned=n=>side==='w'?p[n-1]>0:p[n-1]<0;
+  const allHome=p.every((n,i)=>!owned(i+1)||((i+1)>=home[0]&&(i+1)<=home[1]));
+  const furthest=side==='w'?Math.max(0,...p.map((v,i)=>owned(i+1)?i+1:0)):Math.min(25,...p.map((v,i)=>owned(i+1)?i+1:25));
+  const out=[];
+  for(let n=1;n<=24;n++){
+    if(!owned(n))continue;
+    const target=n+(side==='w'?-die:die);
+    if(target>=1&&target<=24){if(can(target))out.push([n,target,die])}
+    else if(allHome&&n>=home[0]&&n<=home[1]&&(side==='w'?(target===0||n===furthest):(target===25||n===furthest)))out.push([n,25,die]);
+  }
+  return out;
+ }
+ // A single tap on a checker plays its preferred legal die. The server remains authoritative.
+ function localSimulate(s,side,from,to){
+   const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
+   if(from>0&&n.traditionalHitPoint===from)n.traditionalHitPoint=to===25?0:to;
+   if(to>=1&&to<=24&&s.points[to-1]===-step&&((side==='w'&&to<=6)||(side==='b'&&to>=19)))n.traditionalHitPoint=to;
+   if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
+   else n.points[from-1]-=step;
+   if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
+   else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
+   else n.points[to-1]+=step;
+   return n;
+ }
+ function localMaxMoves(s,side,dice,memo){
+   if(!dice.length)return 0;
+   const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+(s.traditionalHitPoint||0)+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
+   if(memo.has(key))return memo.get(key);
+   let best=0;
+   for(const die of new Set(dice)){
+     const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+     for(const [from,to] of possibleForDie(s,side,die)){
+       if(room?.board_style==='traditional'&&from>0&&Number(s.traditionalHitPoint)===from&&to>=1&&to<=24&&s.points[to-1]*(side==='w'?1:-1)>0)continue;
+       best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo));
+       if(best===dice.length){memo.set(key,best);return best}
+     }
+   }
+   memo.set(key,best);return best;
+ }
+ function moves(){
+   if(!game||game.phase!=='move'||game.turn!==role)return [];
+   const dice=(game.remaining||[]).map(Number),memo=new Map();
+   if(!dice.length)return [];
+   const max=localMaxMoves(game,role,dice,memo);
+   const distinct=[...new Set(dice)];
+   const higherLegal=Math.max(0,...distinct.filter(d=>possibleForDie(game,role,d).length>0));
+   const all=[];
+   for(const die of distinct){
+     // When only one die can be played, the larger playable die is mandatory.
+     if(max===1&&dice.length>1&&die<higherLegal)continue;
+     const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+     for(const [from,to] of possibleForDie(game,role,die)){
+       // A checker that hit inside its home board may not escape onto a friendly stack.
+       if(room?.board_style==='traditional'&&from>0&&Number(game?.traditionalHitPoint)===from&&to>=1&&to<=24&&game.points[to-1]*(role==='w'?1:-1)>0)continue;
+       if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
+     }
+   }
+   return all;
+ }
+ function preferredDie(){
+   const dice=[...new Set((game?.remaining||[]).map(Number))].sort((a,b)=>a-b);
+   return preferLowDie?dice[0]:dice[dice.length-1];
+ }
+ function closeOfferDialog(){modalMode=null;modalPendingKey=null;$('offerOverlay').classList.add('hidden')}
+ function showDialog(title,description,buttons,mode='manual'){
+   modalMode=mode;$('offerOverlay').classList.remove('hidden');set('offerTitle',title);set('offerDescription',description);
+   const actions=$('offerActions');actions.replaceChildren();
+   for(const b of buttons){const el=document.createElement('button');el.type='button';el.textContent=b.label;if(b.style)el.classList.add(b.style);
+    el.addEventListener('click',()=>{if(b.close!==false)closeOfferDialog();b.run?.()});actions.append(el)}
+   $('offerClose').hidden=mode==='pending';
+ }
+ function openCubeDialog(){
+   if(!game||!room||busy||game.phase==='finished')return;
+   if(room.board_style==='traditional'){toast(fa?'در قوانین سنتی ایرانی داو وجود ندارد.':'No cube in Traditional Iranian rules.');return}if(room.doubling_enabled===false){toast(fa?'داو هنگام ساخت اتاق غیرفعال شده است.':'Doubling was disabled when this room was created.');return}
+   if(game.pendingOffer){renderOffer();return}
+   if(cubeLockReason()==='single'){toast(fa?'مسابقه یک‌امتیازی است؛ داو از ابتدا قفل است.':'One-point match: doubling is locked from the start.');return}
+   if(cubeLockReason()==='crawford'){toast(fa?'دست کراسفورد است؛ داو در این دست قفل است.':'Crawford game: doubling is locked for this game.');return}
+   if(game.phase!=='roll'||game.turn!==role){toast(fa?'داو فقط پیش از تاس نوبت خودت مجاز است.':'You may double only before rolling on your turn.');return}
+   if(game.cubeOwner&&game.cubeOwner!==role){toast(fa?'مالک داو حریف است.':'Your opponent owns the cube.');return}
+   if((game.cubeValue||1)>=64){toast(fa?'داو به سقف ۶۴ رسیده است.':'Cube has reached 64.');return}
+   if((game.cubeValue||1)>=cubeMaxForMatch()){toast(fa?`سقف داو برای این مسابقه ${cubeMaxForMatch()} است.`:`This match has a maximum cube of ${cubeMaxForMatch()}.`);return}
+   const next=(game.cubeValue||1)*2;
+   showDialog(fa?'پیشنهاد داو':'Offer a double',fa?`داو ${next} را به حریف پیشنهاد می‌دهی؟ در صورت رد، با ارزش فعلی داو می‌بازد.`:`Offer x${next}? If refused, opponent loses at the current cube value.`,[
+    {label:fa?'پیشنهاد داو':'Offer double',style:'accept',run:()=>action('offer_double')},
+    {label:fa?'انصراف':'Cancel',run:()=>{}}
+   ]);
+ }
+ function isResignationTurn(){
+   return !!game&&!game.matchFinished&&game.turn===role&&['roll','move','ready_end'].includes(game.phase);
+ }
+ function canResign(){
+   return isResignationTurn()&&!busy&&!game.pendingOffer&&!game.webDisconnectAt&&!connectionLost&&!openingDisplayActive();
+ }
+ function openResignDialog(){
+   if(!room||!canResign())return;
+   const min=Number(game[role==='w'?'resignMinW':'resignMinB']||1);
+   const labels=fa?['','باخت تک','مارس (دو برابر)','سگ‌مارس (سه برابر)']:['','Single loss','Gammon (2×)','Backgammon (3×)'];
+   const options=[1,2,3].map(n=>({
+     label:labels[n],run:()=>{
+      if(n>=min)action('offer_resign',{choice:String(n)});
+      else toast(fa?'حریف قبلاً این امتیاز را رد کرده است.':'The opponent already declined this level.');
+     }
+    }));
+   const forfeitLabel=fa?'واگذاری کل مسابقه':'Forfeit match';
+   if(!tournamentMatch)options.push({label:forfeitLabel,run:()=>showDialog(forfeitLabel,
+    fa?'با تأیید، حریف برندهٔ کل مسابقه می‌شود.':'Confirm to award the entire match to your opponent.',[
+     {label:forfeitLabel,style:'decline',run:()=>action('forfeit_match')},
+     {label:fa?'انصراف':'Cancel',run:()=>{}}
+    ],'resign')});
+   showDialog(fa?'پرچم سفید · واگذاری':'White flag · Resign',
+    fa?'نوع باخت را انتخاب کن. حریف پیشنهاد را قبول یا رد می‌کند.':'Choose a loss level for your opponent to accept or decline.',options,'resign');
+ }
+ function renderOffer(){
+   const pending=game?.pendingOffer;
+   if(!pending){if(modalMode==='pending')closeOfferDialog();return}
+   const key=JSON.stringify(pending)+'|'+(game?.gameNumber||1);
+   if(modalMode==='pending'&&modalPendingKey===key)return;
+   modalPendingKey=key;
+   const mine=pending.by===role,kind=pending.kind;
+   const level=Number(pending.level||1),value=Number(pending.value||2);
+   const desc=kind==='double'?(fa?`حریف پیشنهاد داو ${value} داده است. اگر رد کنی، با ارزش فعلی داو می‌بازی.`:`Opponent offers x${value}. If you decline, you lose at the current cube value.`):
+    (fa?`حریف درخواست واگذاری باخت ${level===1?'تک':level===2?'مارس':'سگ‌مارس'} داده است. قبول می‌کنی؟`:`Opponent offers to resign ${level===1?'single':level===2?'gammon':'backgammon'}. Accept?`);
+   if(mine)showDialog(fa?'منتظر پاسخ حریف':'Waiting for opponent',fa?'پیشنهاد ارسال شد. منتظر قبول یا رد حریف هستیم.':'Offer sent. Waiting for opponent to accept or decline.',[
+    {label:fa?'لغو پیشنهاد':'Withdraw offer',run:()=>action('cancel_offer')}
+   ],'pending');
+   else showDialog(kind==='double'?(fa?'پیشنهاد داو':'Doubling offer'):(fa?'پیشنهاد واگذاری':'Resignation offer'),desc,[
+    {label:kind==='double'?(fa?'بله · Yes':'Yes'):fa?'قبول':'Accept',style:'accept',run:()=>action('accept_offer')},
+    {label:kind==='double'?(fa?'خیر · No':'No'):fa?'رد':'Decline',style:'reject',run:()=>action('decline_offer')}
+   ],'pending');
+ }
+ $('offerClose').addEventListener('click',closeOfferDialog);
+ $('offerOverlay').addEventListener('click',e=>{if(e.target===$('offerOverlay')&&modalMode!=='pending')closeOfferDialog()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalMode&&modalMode!=='pending')closeOfferDialog()});
+ // Forced single legal move: signal the only point, then submit it to the authoritative server.
+ let forcedMoveTimer=null;
+ const forcedMovePreference='nardino-backgammon-auto-forced-move';
+ const autoForcedMove=$('autoForcedMove');
+ autoForcedMove.checked=true;
+ try{autoForcedMove.checked=localStorage.getItem(forcedMovePreference)!=='off'}catch{}
+ $('forcedMoveSetting').querySelector('span').textContent=fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
+ autoForcedMove.addEventListener('change',()=>{
+   try{localStorage.setItem(forcedMovePreference,autoForcedMove.checked?'on':'off')}catch{}
+   scheduleForcedMove();
+ });
+ const forcedMoveStyle=document.createElement('style');
+ forcedMoveStyle.textContent=`@keyframes nardino-forced-point{0%,100%{opacity:.22;stroke-width:3}50%{opacity:1;stroke-width:8}} #board .forced-move-point{animation:nardino-forced-point .42s ease-in-out 3;pointer-events:none} @media(prefers-reduced-motion:reduce){#board .forced-move-point{animation:none;opacity:1}}`;
+ document.head.append(forcedMoveStyle);
+ let forcedMoveSuppressed=false;
+ const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
+ function needsBarPass(){
+   return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
+    Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
+ }
+ function scheduleForcedMove(){
+   if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
+   if(!game||!room||game.webDisconnectAt||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   if(openingDisplayActive()){
+    forcedMoveTimer=setTimeout(scheduleForcedMove,Math.max(20,parseServerTime(game.openingDisplayUntil)-Date.now()-serverOffsetMs+30));
+    return;
+   }
+   if(needsBarPass()){
+    const stamp=version;
+    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&needsBarPass())action('end_turn');},550);
+    return;
+   }
+   if(!autoForcedMove.checked||game.phase!=='move'||forcedMoveSuppressed)return;
+   const choices=moves();
+   if(choices.length!==1)return;
+   const [from,to,die]=choices[0],scheduledVersion=version;
+   forcedMoveTimer=setTimeout(()=>{
+    forcedMoveTimer=null;
+    if(!autoForcedMove.checked||busy||connectionLost||document.hidden||forcedMoveSuppressed||!game||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
+    const now=moves();
+    if(now.length===1&&now[0][0]===from&&now[0][1]===to&&now[0][2]===die)action('move',{from,to,die});
+   },850);
+ }
+ function barFullyBlocked(side){
+   if(!game||!Array.isArray(game.points)||(side==='w'?Number(game.barW||0):Number(game.barB||0))<=0)return false;
+   const start=side==='w'?19:1,end=side==='w'?24:6;
+   for(let p=start;p<=end;p++)if((side==='w'?-1:1)*Number(game.points[p-1])<2)return false;
+   return true;
+ }
+ function renderApprovedOnlineBoard(){
+  if(demo&&reviewIndex===null&&!$('approved-online-board'))return false;
+  const host=$('board');
+  if(!$('approved-online-board')){
+   let cachedGame,cachedMoves;
+   window.nardinoOnlineBoard={
+    read(){
+     if(!game||!room||!role)return null;
+     if(reviewIndex!==null){
+      const position=reviewHistory[reviewIndex];
+      return {game:position,role,version:'review-'+reviewIndex,readOnly:true,fa,
+       traditional:room.board_style==='traditional',moves:[],messages:{w:'',b:''},
+       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
+       pips:{w:pipCount(position,'w'),b:pipCount(position,'b')}};
+     }
+     if(cachedGame!==game){cachedGame=game;cachedMoves=moves()}
+     const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
+     return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,fa,canResign:canResign(),traditional:room.board_style==='traditional',
+      cubeLocked:cubeLockReason(),moves:cachedMoves,openingDisplay:openingDisplayActive(),
+      barPass:game.phase!=='finished'&&barFullyBlocked(role)&&game.turn!==role,
+      names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
+      pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
+      messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
+      clock:()=>({seconds:clockSecs(),bank:bankLeft(role),bankLabel:fmtTime(bankLeft(role))})};
+    },
+    action,
+    get profiles(){return matchProgress;},
+    get autoForcedMove(){return autoForcedMove.checked;},
+    setAutoForcedMove(enabled){
+     autoForcedMove.checked=enabled;
+     autoForcedMove.dispatchEvent(new Event('change'));
+    },
+    resign:openResignDialog,
+    chat:sendQuickChat,
+    phrases:CHAT_PHRASES.slice()
+   };
+   const frame=document.createElement('iframe');
+   frame.id='approved-online-board';
+   frame.title='NARDINO online backgammon';
+   frame.src='./board-preview/index.html?online=1&rev=single-level';
+   host.replaceChildren(frame);
+   document.documentElement.classList.add('approved-online');
+  }
+  return true;
+ }
+ function renderBoard(){
+  if(!game||renderApprovedOnlineBoard())return;
+  scenarios.live=gameScenario(game);
+  let svg=boardSVG('live',{traditional:room.board_style==='traditional',ui:uiState()});
+  const all=game.phase==='move'&&game.turn===role?moves():[],mine=game.turn===role;
+  let layers='';
+  if(mine&&game.phase==='move'){
+   const forced=all.length===1&&source===null;
+   const origins=source===null?(forced?new Set([all[0][0]]):new Set()):new Set([source]);
+   const targets=source!==null?new Set(all.filter(a=>a[0]===source).map(a=>a[1])):new Set();
+   const g=geom(),top=g.top,bottom=g.bottom;
+   for(const p of origins){if(p===0)layers+=`<rect x="${g.rightTrayX+2}" y="${g.H/2+101}" width="${g.capturedWidth-4}" height="${bottom-g.H/2-101}" rx="8" fill="#3edab7" fill-opacity=".12" stroke="#3edab7" stroke-width="3" class="${forced?'forced-move-point':''}"/>`;
+    else layers+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${g.r+6}" fill="#36d1b0" fill-opacity=".14" stroke="#36d1b0" stroke-width="3" class="${forced?'forced-move-point':''}"/>`}
+   for(const p of targets){if(p===25)layers+=`<rect x="${g.rightTrayX+g.capturedWidth+2}" y="${g.H/2+101}" width="${g.trayW-g.capturedWidth-4}" height="${bottom-g.H/2-101}" rx="8" fill="#39cdaa" fill-opacity=".16" stroke="#39cdaa" stroke-width="3"/>`;
+    else layers+=`<circle cx="${X(p)}" cy="${Y(p)}" r="${g.r+6}" fill="#fff3ac" fill-opacity=".15" stroke="#fff3ac" stroke-width="3"/>`}
+   for(let p=1;p<=24;p++)layers+=`<rect data-point="${p}" role="button" tabindex="0" aria-label="Point ${p}" x="${X(p)-g.step/2}" y="${displayPoint(p)>=13?g.top:g.H*.53}" width="${g.step}" height="${g.H*.47-g.top}" fill="transparent"/>`;
+   layers+=`<rect data-special="bar" role="button" tabindex="0" aria-label="Enter checker from the bar" x="${g.rightTrayX}" y="${g.H/2+100}" width="${g.capturedWidth}" height="${g.bottom-g.H/2-100}" fill="transparent"/><rect data-special="off" role="button" tabindex="0" aria-label="Bear off" x="${g.rightTrayX+g.capturedWidth}" y="${g.H/2+100}" width="${g.trayW-g.capturedWidth}" height="${g.bottom-g.H/2-100}" fill="transparent"/>`;
+  }
+  if(barFullyBlocked(role)&&game.phase!=='finished'){
+    const g=geom(),message=fa?'شما حرکتی ندارید':'You have no legal moves';
+    layers+=`<g pointer-events="none"><rect x="390" y="${g.H/2-31}" width="420" height="62" rx="15" fill="#081827" fill-opacity=".92" stroke="#f0b748" stroke-width="2"/><text x="600" y="${g.H/2+9}" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="800" fill="#fff1c7">${message}</text></g>`;
+  }
+  svg=svg.replace('</svg>',layers+'</svg>');
+  // Keep timer, cube and undo above transparent point hit targets.
+  $('board').innerHTML=svg;
+  const root=$('board').querySelector('svg');
+  for(const el of Array.from(root.querySelectorAll('[data-ui],[data-die]')))root.appendChild(el);
+  $('board').querySelectorAll('[data-point],[data-special]').forEach(el=>{
+    const action=()=>pointClicked(el.dataset.point?Number(el.dataset.point):el.dataset.special==='bar'?0:25);
+    el.addEventListener('click',action);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});
+  });
+  $('board').querySelectorAll('[data-ui]').forEach(el=>{const run=()=>{
+    if(el.dataset.ui==='timer'){
+      if(!uiState().active||busy)return;
+      if(game.phase==='opening')action('opening_roll');else if(game.phase==='roll'&&!barFullyBlocked(role))action('roll');
+      else if(game.phase==='move'||game.phase==='ready_end'){
+       if(game.phase==='move'&&moves().length)toast(fa?'ابتدا حرکت‌های مجاز را انجام بده.':'Play your legal moves first.');
+       else action('end_turn');
+      }
+    }else if(el.dataset.ui==='undo'&&(game?.undoStack?.length||movedThisTurn))action('undo');
+    else if(el.dataset.ui==='cube')openCubeDialog();
+    else if(el.dataset.ui==='flag')openResignDialog();
+    else if(el.dataset.ui==='chat')setQuickChatMenu($('quickChatMenu').hidden);
+   };if(el.dataset.ui==='timer'){el.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();run()},{passive:false})}else el.addEventListener('click',run);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run()}})});
+  $('board').querySelectorAll('[data-die]').forEach(el=>{const flip=()=>{
+     if(busy||game?.turn!==role||game?.phase!=='move'||new Set(game.remaining||[]).size<2)return;
+     const allowed=moves();
+     const low=Math.min(...(game.remaining||[]).map(Number));
+     if(!preferLowDie&&!allowed.some(m=>m[2]===low)){
+       toast(fa?'تاس کوچک در این وضعیت مجاز نیست؛ ابتدا تاس بزرگ را بازی کنید.':'The smaller die is not legal here; play the larger die first.');
+       return;
+     }
+     preferLowDie=!preferLowDie;
+     toast(preferLowDie?(fa?'تاس کوچک برای حرکت بعدی انتخاب شد.':'Smaller die selected for the next move.'):(fa?'تاس بزرگ برای حرکت بعدی انتخاب شد.':'Larger die selected for the next move.'));
+     renderBoard();
+   };el.addEventListener('click',flip);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}})});
+ }
+ function showOpeningAnnouncement(){
+   const el=$('openingAnnouncement');
+   const side=game?.openingAnnouncementSide;
+   if(!side||!game?.openingAnnouncementAt){el.classList.add('hidden');el.classList.remove('dice-ceremony');return}
+   const key=String(game.gameNumber||1)+'/'+game.openingAnnouncementAt;
+   if(openingNoticeKey!==key){
+     openingNoticeKey=key;openingNoticeUntil=Date.now()+3300;
+     // Restart the decorative dice ceremony for each new authoritative
+     // opening. The server has already determined who starts.
+     el.classList.remove('dice-ceremony');
+     void el.offsetWidth;
+     el.classList.add('dice-ceremony');
+   }
+   if(Date.now()>openingNoticeUntil){el.classList.add('hidden');return}
+   el.textContent=side===role?(fa?'شما بازی را شروع می‌کنید':'You start the game'):(fa?'حریف بازی را شروع می‌کند':'Your opponent starts the game');
+   el.classList.remove('hidden');
+ }
+ function render(){
+   if(!game||!room)return;
+   if(modalMode==='resign'&&!isResignationTurn())closeOfferDialog();
+   if(!connectionLost)$('connectionPanel').classList.add('hidden');
+   $('gameControls').hidden=false;
+   set('whiteName',room.host_name||'Host');set('blackName',room.guest_name||'Guest');setAvatars();
+   const wp=pipCount(game,'w'),bp=pipCount(game,'b');set('whitePip',wp);set('blackPip',bp);
+   for(const [id,val] of [['whiteBars',wp],['blackBars',bp]])Array.from($(id).children).forEach((e,i)=>e.classList.toggle('lit',i<Math.max(0,Math.min(10,Math.floor((167-val)/167*10)))));
+   const activeSide=game.phase==='finished'?null:game.phase==='opening'?(game.openingWhite!==null&&game.openingBlack===null?'b':game.openingBlack!==null&&game.openingWhite===null?'w':null):game.turn;for(const [side,el] of [['w',document.querySelector('.player.white')],['b',document.querySelector('.player.black')]]){el.classList.toggle('is-active',activeSide===side);el.classList.toggle('is-inactive',activeSide!==null&&activeSide!==side)};
+   movedThisTurn=!!(game.undoStack?.length);updateClock();requestAnimationFrame(syncHeaderWidth);
+   for(const [side,el] of [['w',document.querySelector('.player.white')],['b',document.querySelector('.player.black')],['w',$('quickChatBubbleW')],['b',$('quickChatBubbleB')]]){el.classList.toggle('local-player',side===role);el.classList.toggle('remote-player',side!==role);}
+   set('whiteLabel',role==='w'?(fa?'شما · مشکی':'You · Black'):(fa?'حریف · سفید':'Opponent · White'));
+   set('blackLabel',role==='b'?(fa?'شما · مشکی':'You · Black'):(fa?'حریف · سفید':'Opponent · White'));
+   set('matchScore',role==='w'?(game.scoreWhite??0)+' - '+(game.scoreBlack??0):(game.scoreBlack??0)+' - '+(game.scoreWhite??0));
+   if(room.board_style==='modern'&&cubeLockReason()){
+     set('note',cubeLockReason()==='single'?(fa?'مسابقه یک‌امتیازی: داو غیرفعال و قفل است.':'One-point match: doubling cube is locked.'):(fa?'دست کراسفورد: داو فقط در این دست قفل است.':'Crawford game: doubling is locked for this game only.'));
+   }else set('note',room.board_style==='traditional'?I.traditionalCaveat:I.modernCaveat);
+   refreshClockIdentity();
+   set('subtitle',I.active);set('roomTag',I.active);
+   set('meta',(room.board_style==='traditional'?I.iran:I.modern)+' · '+room.match_length);
+   const turn=game.turn==='w'?(room.host_name||'White'):(room.guest_name||'Black');
+   set('turnInfo',game.phase==='opening'?I.opening:game.phase==='finished'?I.finished+' '+turn:(game.turn===role?I.you:I.other)+' · '+I.turn+': '+turn);
+   const row=$('diceRow');row.replaceChildren();
+   const available=game.phase==='move'?(game.remaining||[]):[];
+   const legalDice=new Set(game.phase==='move'?moves().map(m=>m[2]):[]);
+   available.forEach((die,i)=>{const b=document.createElement('button');b.type='button';b.className='die-chip'+(preferredDie()===Number(die)?' selected':'');b.textContent=die;const allowed=legalDice.has(Number(die));b.disabled=game.turn!==role||busy||!allowed;b.setAttribute('aria-label',I.move+' '+die);if(!allowed)b.title=fa?'این تاس فعلاً قابل بازی نیست':'This die cannot be played yet';b.addEventListener('click',()=>{if(!allowed)return;preferLowDie=Number(die)===Math.min(...available.map(Number));render()});row.append(b)});
+   if(game.phase==='opening'){
+      ['w','b'].forEach((side)=>{const sp=document.createElement('span');sp.className='tag';sp.textContent=(side==='w'?I.white:I.black)+': '+(game[side==='w'?'openingWhite':'openingBlack']??'—');row.append(sp)})
+   }
+   $('rollButton').hidden=true;
+   if(game.phase==='opening')$('rollButton').hidden=game[role==='w'?'openingWhite':'openingBlack']!=null;
+   if(game.phase==='roll')$('rollButton').hidden=game.turn!==role||barFullyBlocked(role);
+   if(game.phase==='move'||game.phase==='ready_end'||game.phase==='finished')$('rollButton').hidden=true;
+   $('rollButton').textContent=game.phase==='opening'?I.openingRoll:I.roll;$('rollButton').disabled=busy;
+   $('openChoice').hidden=true;
+   $('setOpening').textContent=I.setRule;$('openRule').options[0].text=I.high;$('openRule').options[1].text=I.low;
+   $('resetSelection').hidden=source===null;$('resetSelection').textContent=I.clear;
+   set('moveHint',game.phase==='move'&&game.turn===role?I.board:game.last||I.noDice);
+   set('serverState',I.server);recordReviewPosition();$('forcedMoveSetting').hidden=!!game.matchFinished;renderBoard();renderOffer();scheduleForcedMove();showOpeningAnnouncement();requestAnimationFrame(syncHeaderWidth);showFinalMatchResult();
+ }
+ async function action(kind,more={}){
+   if(busy||!room)return;
+   if((kind==='offer_resign'||kind==='forfeit_match')&&!canResign())return;
+   if(kind!=='open'&&openingDisplayActive())return;
+   if(kind==='undo')forcedMoveSuppressed=true;
+   if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
+   if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
+   if(kind==='offer_double'&&cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}
+   if(demo){
+     if(kind==='offer_double'){if(cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}game.pendingOffer={kind:'double',by:role,value:(game.cubeValue||1)*2};}
+     else if(kind==='offer_resign'){game.pendingOffer={kind:'resign',by:role,level:Number(more.choice)};}
+     else if(kind==='cancel_offer'){game.pendingOffer=null;}
+     else if(kind==='accept_offer'){if(game.pendingOffer?.kind==='double'){game.cubeValue=game.pendingOffer.value;game.cubeOwner=role==='w'?'b':'w';}game.pendingOffer=null;}
+     else if(kind==='decline_offer'){game.pendingOffer=null;}
+     else if(kind==='forfeit_match'){game.phase='finished';game.winner=role==='w'?'b':'w';game.matchFinished=true;}
+     else if(kind==='roll'||kind==='opening_roll'){game.phase='move';game.turn=role;game.dice=[5,3];game.remaining=[5,3];turnStartedAt=Date.now()-6000;toast(fa?'تاس ریخته شد؛ ساعت ادامه دارد.':'Dice rolled; timer continues.');}
+     else if(kind==='move'){demoHistory.push(JSON.parse(JSON.stringify(game)));const from=more.from,to=more.to,side=role,sign=side==='w'?1:-1;
+       if(from===0){if(side==='w')game.barW--;else game.barB--;}else game.points[from-1]-=sign;
+       if(to===25){if(side==='w')game.offW++;else game.offB++;}else if(game.points[to-1]===-sign){game.points[to-1]=sign;if(side==='w')game.barB++;else game.barW++;}else game.points[to-1]+=sign;
+       const idx=game.remaining.indexOf(more.die);if(idx>=0)game.remaining.splice(idx,1);movedThisTurn=true;game.undoStack=demoHistory.slice();if(!game.remaining.length)game.phase='ready_end';
+     }else if(kind==='undo'){if(!demoHistory.length)return;game=demoHistory.pop();game.undoStack=demoHistory.slice();movedThisTurn=demoHistory.length>0;}
+     else if(kind==='end_turn'){game.turn=role==='w'?'b':'w';game.phase='roll';game.dice=[];game.remaining=[];game.undoStack=[];movedThisTurn=false;}
+     render();return;
+   }
+   busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
+   const actionRequestStartedAt=Date.now();
+   try{
+    const {data,error}=await sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
+    if(error)throw error;
+    const actionResponseReceivedAt=Date.now();
+    lastServerSuccessAt=actionResponseReceivedAt;
+    consecutivePollFailures=0;
+    if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)
+      serverOffsetMs=Number(data.serverTimeMs)-(actionRequestStartedAt+actionResponseReceivedAt)/2;
+    connectionRestored();
+    // An action can finish after a newer Realtime/poll response. Never
+    // roll the board back to an older server version.
+    const actionVersion=Number(data.version);
+    if(!Number.isFinite(actionVersion)||!data.state)throw new Error('Invalid match response');
+    if(actionVersion<version){
+      // Keep the newer authoritative state already shown on this client.
+      // No optimistic replay: the server remains the source of truth.
+      return;
+    }
+    authoritativeActionRevision++;
+    game=data.state;version=actionVersion;source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
+    if(kind==='move')movedThisTurn=true;
+    if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
+    render();
+   }catch(e){
+     if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){
+       showMatchConflict();
+       if(kind==='open'&&!game)throw e;
+       return;
+     }
+     // Do not expose raw PostgreSQL/RPC error details to other players.
+     const message=fa?'درخواست انجام نشد؛ وضعیت بازی دوباره بررسی می‌شود.':'Request failed; checking the latest match state.';
+     set('serverState',I.offline);
+     $('serverState').classList.add('error');
+     toast(message);
+     if(kind==='open'){
+       showConnectionLost(message);
+       setTimeout(refreshGame,450);
+     }else setTimeout(refreshGame,350);
+   }
+   finally{busy=false;$('rollButton').disabled=false}
+ }
+ function pointClicked(p){
+   if(busy||!game||game.turn!==role||game.phase!=='move')return;
+   const all=moves(),candidates=all.filter(m=>m[0]===p);
+   if(!candidates.length){
+     if((role==='w'?game.barW:game.barB)>0&&p!==0)toast(fa?'ابتدا مهرهٔ خورده‌شده را از سمت راست تخته وارد کن.':'Enter your checker from the bar first.');
+     return;
+   }
+   const first=preferredDie();
+   const move=candidates.find(m=>m[2]===first)||candidates.sort((a,b)=>preferLowDie?a[2]-b[2]:b[2]-a[2])[0];
+   action('move',{from:move[0],to:move[1],die:move[2]});
+ }
+
+ let connectionLost=false, localDisconnectAt=0, opponentDisconnectAt=0;
+ function renderDisconnectClock(){
+  const clock=$('disconnectClock');
+  const local=connectionLost&&localDisconnectAt;
+  const paused=parseServerTime(game?.webDisconnectAt);
+  const start=local||(Number.isFinite(paused)?paused-serverOffsetMs:opponentDisconnectAt);
+  clock.hidden=!start||!!game?.matchFinished;
+  if(clock.hidden)return;
+  const remaining=Math.max(0,180-Math.floor((Date.now()-start)/1000));
+  const text=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(remaining);
+  if(clock.textContent!==text)clock.textContent=text;
+ }
+ setInterval(renderDisconnectClock,250);
+ let lastServerSuccessAt=Date.now();
+ const CONNECTION_STALE_MS=12000;
+ const conflictMessage=fa?'یکی از بازیکنان هنوز در مسابقهٔ آنلاین دیگری است. پس از پایان آن مسابقه دوباره وارد شوید.':'A player is already in another online match. Try again after that match ends.';
+ function showMatchConflict(){
+   window.nardinoMatchResume?.clear(roomId);
+   set('subtitle',conflictMessage);set('serverState',conflictMessage);
+   $('connectionTitle').textContent=fa?'مسابقهٔ دیگری فعال است':'Another match is active';
+   $('connectionMessage').textContent=conflictMessage;
+   $('connectionPanel').classList.remove('hidden');
+ }
+ function showConnectionLost(message){
+   if(demo||!room)return;
+   if(!connectionLost)localDisconnectAt=Date.now();
+   connectionLost=true;renderDisconnectClock();
+   $('connectionTitle').textContent=fa?'ارتباط با مسابقه قطع شده':'Match connection lost';
+   $('connectionMessage').textContent=message||(fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.');
+   $('connectionPanel').classList.remove('hidden');
+   set('serverState',fa?'در حال اتصال مجدد…':'Reconnecting…');
+ }
+ function connectionRestored(){
+   const recovering=connectionLost;
+   connectionLost=false;localDisconnectAt=0;renderDisconnectClock();
+   $('connectionPanel').classList.add('hidden');
+   $('serverState').classList.remove('error');
+   set('serverState',I.server);
+   if(recovering)toast(fa?'ارتباط با مسابقه دوباره برقرار شد.':'Match connection restored.');
+ }
+ window.addEventListener('offline',()=>showConnectionLost());
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
+ window.addEventListener('online',()=>{if(!demo&&room){refreshGame();sendPresenceHeartbeat();pollQuickChat()}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollQuickChat()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
+ let consecutivePollFailures=0;
+ async function refreshGame(){
+   // Background tabs must not hammer the authoritative game RPC. Safari
+   // resumes with an immediate refresh on visibilitychange/pageshow.
+   if(document.hidden||fetchBusy||!uid||!room||busy)return;
+   fetchBusy=true;
+   const requestRevision=authoritativeActionRevision;
+   const requestStartedAt=Date.now();
+   try{const {data,error}=await sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:'open'});if(error)throw error;
+     // A slow poll must never overwrite a more recent successful move.
+     if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
+     if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
+     const responseReceivedAt=Date.now();
+     lastServerSuccessAt=responseReceivedAt;
+     consecutivePollFailures=0;
+     if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
+     const wasDisconnected=connectionLost;
+     connectionRestored();
+     if(wasDisconnected)sendPresenceHeartbeat();
+     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
+   }catch(e){
+     if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){showMatchConflict();return;}
+     consecutivePollFailures=Math.min(6,consecutivePollFailures+1);
+     // One transient RPC failure is not evidence that the match connection is
+     // lost. Preserve the last authoritative state until repeated failures
+     // or the last successful server response is genuinely stale.
+     const stale=!lastServerSuccessAt||Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS;
+     if(consecutivePollFailures>=2||stale||navigator.onLine===false){
+       showConnectionLost();
+       set('serverState',I.offline);
+       $('serverState').classList.add('error');
+     }
+   }
+   finally{fetchBusy=false}
+ }
+ // Optional presence heartbeat: enabled only after the staged SQL migration
+ // is deployed. Absence of the RPC must never interrupt an existing match.
+ let presenceHeartbeatSupported=true;
+ let presenceHeartbeatBusy=false;
+ let heartbeatFailureCount=0;
+ async function sendPresenceHeartbeat(){
+   if(demo||!room||!uid||document.hidden||navigator.onLine===false||
+      !presenceHeartbeatSupported||presenceHeartbeatBusy||connectionLost)return;
+   presenceHeartbeatBusy=true;
+   try{
+     const {data,error}=await sb.rpc('nardino_web_match_presence',{p_room_id:roomId});
+     if(!error){
+      const start=Date.parse(data?.disconnectedAt), now=Date.parse(data?.serverTime);
+      opponentDisconnectAt=Number.isFinite(start)&&Number.isFinite(now)?Date.now()-Math.max(0,now-start):0;
+      renderDisconnectClock();
+     }
+     if(error){
+       if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
+       heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
+       // Heartbeat failures are advisory; the authoritative match RPC remains
+       // the only source of truth for connection restoration and game clocks.
+     }else heartbeatFailureCount=0;
+   }catch(_e){
+     heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
+     // Never treat a failed presence ping as a confirmed player disconnect.
+   }finally{presenceHeartbeatBusy=false}
+ }
+ async function enterMatchWithIntro(){
+   const own=role==='w'?room.host_name:room.guest_name;
+   const other=role==='w'?room.guest_name:room.host_name;
+   for(const [slot,value] of [['own',own||I.you],['other',other||(fa?'حریف':'Opponent')]]){
+    set('match-intro-'+slot,value);
+    const side=(slot==='own')===(role==='w')?'white':'black';
+    setPortrait($('match-intro-'+slot+'-initial'),value,profilePhotos[side],'•');
+   }
+   const panel=$('match-intro'),progress=$('match-intro-progress');
+   const draw=value=>{progress.value=value;set('match-intro-percent',value+'%')};
+   panel.hidden=false;
+   const minimumIntroMs=4000,completeHoldMs=120;
+   const start=performance.now();
+   const timer=setInterval(()=>draw(Math.min(95,Math.floor((performance.now()-start)*95/(minimumIntroMs-completeHoldMs)))),45);
+   try{
+    await action('open');
+    if(game){
+     await new Promise(resolve=>setTimeout(resolve,Math.max(0,minimumIntroMs-completeHoldMs-(performance.now()-start))));
+     clearInterval(timer);
+     draw(100);
+     await new Promise(resolve=>setTimeout(resolve,completeHoldMs));
+    }
+   }finally{clearInterval(timer);panel.hidden=true}
+ }
+ async function init(){
+   try{
+    const booking=params.get('booking');
+    if(booking){
+     const {accountURL,verifiedSession}=await import('/portal-session.mjs');
+     const verified=await verifiedSession();
+     if(!verified){location.replace(accountURL(location.pathname+location.search));return;}
+     const {friendlySession}=await import('./friendly-api.mjs');
+     const api=await friendlySession();
+     const [invite]=await api.rpc('invitations',{p_booking:booking});
+     if(invite?.expired||invite?.finished||!invite?.room||invite.room!==roomId||invite.role==='viewer'){
+      window.nardinoMatchResume?.clear(roomId);
+      location.replace('./friendly-invitations.html?booking='+encodeURIComponent(booking));
+      return;
+     }
+     const previous=await sb.auth.getSession();
+     if(previous.data.session?.user?.id!==verified.user.id){
+      const {error}=await sb.auth.setSession({access_token:verified.token,refresh_token:verified.session.refresh_token});
+      if(error)throw error;
+     }
+    }
+    let {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(!data.session){
+     const {verifiedSession}=await import('/portal-session.mjs');
+     const verified=await verifiedSession();
+     if(verified){
+      const signedIn=await sb.auth.setSession({access_token:verified.token,refresh_token:verified.session.refresh_token});
+      if(signedIn.error)throw signedIn.error;
+      data=signedIn.data;
+     }
+    }
+    uid=data.session?.user?.id;
+    if(!uid)throw new Error(I.deny);
+    const archived=await loadServerReplay().catch(()=>null);
+   if(archived&&useServerReplay(archived)){
+    room={id:roomId,host_name:archived.host_name,guest_name:archived.guest_name,
+     board_style:archived.mode,match_length:archived.target};
+    role=archived.side; MATCH_VIEW_SIDE=role;
+    game={...reviewHistory.at(-1),phase:'finished',matchFinished:true,winner:archived.winner,
+     scoreWhite:archived.score_w,scoreBlack:archived.score_b};
+    version=0;
+    render();
+    return;
+   }
+    let r;
+    for(let attempt=0;attempt<4;attempt++){
+     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,status,friendly_private').eq('id',roomId).maybeSingle();
+     if(r.error)throw r.error;
+     if(r.data?.status==='active'&&[r.data.host_id,r.data.guest_id].includes(uid))break;
+     if(attempt<3)await new Promise(resolve=>setTimeout(resolve,650));
+    }
+   if(!r.data||![r.data.host_id,r.data.guest_id].includes(uid)){
+     window.nardinoMatchResume?.clear(roomId);
+     throw new Error(fa?'این نشست یکی از دو بازیکن مسابقه نیست یا اتاق بسته شده است. برای تماشا از View وارد شو.':'This browser session is not a player in this match, or the room has closed. Use View to watch a live match.');
+    }
+    if(r.data.status!=='active'){window.nardinoMatchResume?.clear(roomId);throw new Error(I.need);}
+    room=r.data;
+    loadMatchProgress();
+    if(room.friendly_private){
+     disableQuickChat();
+     import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(roomId)).catch(()=>{});
+    }
+    void import('/player-friends.mjs').then(({bindPlayerProfile,recordPlayerGame})=>{
+     void recordPlayerGame('backgammon',roomId).catch(()=>{});
+     for(const [side,participant] of [['white','host'],['black','guest']]){
+      for(const suffix of ['Avatar','Name']){
+       const node=$(side+suffix);
+       if(node&&!node.dataset.friendProfile){
+        node.dataset.friendProfile='1';
+        bindPlayerProfile(node,()=>({userId:room[participant+'_id'],name:room[participant+'_name']}));
+       }
+      }
+     }
+    });
+    role=uid===room.host_id?'w':'b';MATCH_VIEW_SIDE=role;
+    void sb.rpc('nardino_backgammon_match_avatars',{p_room_id:roomId}).then(({data:photos,error})=>{
+     if(error||!photos)return;
+     profilePhotos=photos;
+     setAvatars();
+     for(const slot of ['own','other']){
+      const name=$('match-intro-'+slot).textContent;
+      const side=(slot==='own')===(role==='w')?'white':'black';
+      if(name)setPortrait($('match-intro-'+slot+'-initial'),name,photos[side],'•');
+     }
+    }).catch(()=>{});
+    const resuming=window.nardinoMatchResume?.current()?.room===roomId;
+    const touchTab=()=>{try{localStorage.setItem('nardino_match_tab:'+roomId,String(Date.now()));}catch{}};
+    touchTab();setInterval(touchTab,4000);
+    window.nardinoMatchResume?.remember(location.href);
+    await sendPresenceHeartbeat();
+    if(resuming)await action('open');else await enterMatchWithIntro();
+    sendPresenceHeartbeat();
+    let presenceToken=data.session?.access_token;
+    sb.auth.onAuthStateChange((_,session)=>{presenceToken=session?.access_token;});
+    window.addEventListener('pagehide',()=>{
+     if(!game?.matchFinished){
+      const token=presenceToken;
+      if(!token)return;
+      fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_web_match_presence',{method:'POST',keepalive:true,
+        headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({p_room_id:roomId,p_departed:true})}).catch(()=>{});
+     }
+    });
+    // Lightweight fallback polling; the chat table is intentionally not exposed
+    // through direct SELECT or a public Realtime publication.
+    pollQuickChat();
+    const scheduleChatPoll=()=>{
+      if(!chatSupported)return;
+      setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},900);
+    };
+    scheduleChatPoll();
+    // Coalesce bursts of Realtime row notifications into a single server
+    // refresh. A room may emit multiple events for one logical turn.
+    let realtimeRefreshTimer=null;
+    const onRealtimeChange=()=>{
+      if(document.hidden)return;
+      // Leading-edge coalescing: unlike debounce, a continuous event stream
+      // cannot postpone refresh indefinitely.
+      if(realtimeRefreshTimer!==null)return;
+      realtimeRefreshTimer=setTimeout(()=>{
+        realtimeRefreshTimer=null;
+        refreshGame();
+      },150);
+    };
+    sb.channel('nardino-live-game-'+roomId).on('postgres_changes',{event:'*',schema:'public',table:'nardino_live_matches',filter:'room_id=eq.'+roomId},onRealtimeChange).subscribe();
+    // Stagger client polling to avoid synchronized database spikes when many
+    // players enter matches together. Realtime still refreshes immediately.
+    // Keep a modest fallback cadence for dropped websocket notifications.
+    const scheduleMatchPoll=()=>{
+      // On outages, exponential backoff prevents every client from repeatedly
+      // hammering PostgREST. Full jitter avoids a reconnect stampede.
+      const base=consecutivePollFailures
+        ?Math.min(30000,3000*Math.pow(2,consecutivePollFailures))
+        :2800;
+      const delay=consecutivePollFailures
+        ?Math.max(1500,Math.floor(base*(.5+Math.random())))
+        :base+Math.floor(Math.random()*1400);
+      setTimeout(()=>{
+        if(!document.hidden)refreshGame();
+        scheduleMatchPoll();
+      },delay);
+    };
+    scheduleMatchPoll();
+    // Jitter each heartbeat independently to avoid synchronized bursts
+    // across hundreds of clients. Failed pings slow down temporarily, while
+    // the authoritative match poll controls reconnection state.
+    const scheduleHeartbeat=()=>{
+      if(!presenceHeartbeatSupported)return;
+      const delay=heartbeatFailureCount
+        ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
+        :4500+Math.floor(Math.random()*1000);
+      setTimeout(async()=>{
+        await sendPresenceHeartbeat();
+        scheduleHeartbeat();
+      },delay);
+    };
+    scheduleHeartbeat();
+    setInterval(()=>{if(!demo&&room&&!document.hidden&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
+   }catch(e){
+    if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){showMatchConflict();return;}
+    const message=e.message==='NARDINO_ROOM_ADULT_REQUIRED'
+     ?(fa?'برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.':'You must be 18 or older to access this section.')
+     :e.message||I.offline;
+    set('subtitle',message);set('serverState',message);$('serverState').classList.add('error');
+    $('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=message;$('connectionPanel').classList.remove('hidden')}
+ }
+ for(const id of ['back','returnLobby','lobbyLink','matchPageBack','reviewBack'])$(id)?.addEventListener('click',()=>{
+  window.nardinoMatchResume?.clear(roomId);
+  try{sessionStorage.setItem('nardino_manual_lobby','1')}catch{}
+ });
+ window.addEventListener('online',()=>{if(!demo&&!room)location.reload()});
+ $('retryMatch').addEventListener('click',()=>{if(room&&uid&&game){sendPresenceHeartbeat();refreshGame();}else location.reload();});
+ $('rollButton').addEventListener('click',()=>game?.phase==='opening'?action('opening_roll'):game?.phase==='roll'?action('roll'):refreshGame());
+ $('resetSelection').addEventListener('click',()=>{source=null;render()});
+ $('setOpening').addEventListener('click',()=>action('opening_rule',{die:Number($('openRule').value)}));
+ $('board').innerHTML=boardSVG('setup',{traditional:false,ui:{active:false,rolled:false,seconds:12}});
+ if(demo){
+   room={host_name:'AliReza',guest_name:'Morteza',board_style:'modern',match_length:params.get('length')||'5:9'};role=(params.get('side')==='b'?'b':'w');MATCH_VIEW_SIDE=role;uid='demo';
+   game={points:Array(24).fill(0),barW:0,barB:0,offW:0,offB:0,phase:'move',turn:role,dice:[5,3],remaining:[5,3],bankW:600,bankB:600,undoStack:[],last:'',cubeValue:1,cubeOwner:null,scoreWhite:0,scoreBlack:0};
+   for(const [n,c] of Object.entries(scenarios.setup.w))game.points[Number(n)-1]=c;
+   for(const [n,c] of Object.entries(scenarios.setup.b))game.points[Number(n)-1]=-c;
+   if(params.get('crawford')==='1'){game.crawfordThisGame=true;game.crawfordUsed=true;game.gameNumber=2;game.scoreWhite=4;game.scoreBlack=2;}
+   if(['win','goodgame'].includes(params.get('result'))){game.phase='finished';game.matchFinished=true;game.winner=params.get('result')==='win'?role:(role==='w'?'b':'w');game.scoreWhite=game.winner==='w'?5:3;game.scoreBlack=game.winner==='b'?5:3;}
+   render();turnStartedAt=Date.now()-6000;updateClock();
+  }else init();
+})();
+
+</script></body></html>

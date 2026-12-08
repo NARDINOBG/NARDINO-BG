@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-access="pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NARDINO · Backgammon</title>
+  <link rel="stylesheet" href="/portal.css">
+  <link rel="stylesheet" href="/backgammon-shell.css?v=staggered-menu">
+  <link rel="stylesheet" href="/backgammon-dice.css">
+  <script type="module" src="/portal-gate.mjs"></script>
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script></head>
+<body class="bg-page">
+  <script src="/backgammon-online/resume.js?v=reconnect-clock" data-restore-match></script>
+  <p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p>
+  <main class="bg-wrap">
+    <header data-game-header data-back="/index.html?menu=1" data-main></header>
+    <h1 class="bg-title"><span data-word="2">Backgammon</span></h1>
+    <nav class="event-categories game-menu">
+      <a class="bg-choice event-choice" href="/backgammon-board.html?computer=1&amp;daily=1">
+        <span class="game-menu-label" dir="auto"><strong data-word="10">Daily Game</strong><small data-caption-en="Unlimited – Free" data-caption-fa="نامحدود – رایگان">(Unlimited – Free)</small></span>
+        <span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol" viewBox="0 0 24 24" focusable="false">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M7 3v4m10-4v4M3 10h18"/>
+            <path class="event-daily-check" pathLength="1" d="m9 15 2 2 4-4"/>
+          </svg>
+        </span>
+      </a>
+      <a class="bg-choice event-choice" href="/backgammon-online/friendly.html">
+        <span class="game-menu-label" dir="auto"><strong data-word="3">Friendly Game</strong><small data-caption-en="Play with friends" data-caption-fa="با دوستانت بازی کن">(Play with friends)</small></span>
+        <span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol event-symbol--handshake" viewBox="0 0 24 24" focusable="false">
+            <path d="M3 4 2 14h2l6.4 6.4a2 2 0 0 0 2.8-2.8M21 4l1 10h-2"/>
+            <path d="M3 5h7m11 0-2.6.7a2 2 0 0 1-1.5-.2l-2-1.1a4 4 0 0 0-4.7.7L6.8 8.5a2 2 0 0 0 2.8 2.8l1.1-1.1a2 2 0 0 1 2.8 0l4.8 4.8a2 2 0 0 1-2.8 2.8L12 14.3"/>
+            <path d="m12 16.4 2.3 2.3a2 2 0 0 0 2.8 0l.4-.4"/>
+          </svg>
+        </span>
+      </a>
+      <a class="bg-choice event-choice" href="/backgammon-online/tournaments.html">
+        <span class="game-menu-label" dir="auto"><strong data-word="6">Tournaments</strong><small data-caption-en="Compete for the title" data-caption-fa="برای قهرمانی رقابت کن">(Compete for the title)</small></span>
+        <span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol event-symbol--trophy" viewBox="0 0 24 24" focusable="false">
+            <path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/>
+            <path d="M7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v4m-4 3h8m-6-3h4l2 3H8l2-3Z"/>
+          </svg>
+        </span>
+      </a>
+      <a class="bg-choice event-choice" href="/news.html?category=in_person">
+        <span class="game-menu-label" dir="auto"><strong id="inPersonLabel">In-Person Tournaments</strong><small id="inPersonCaption">Meet and compete locally</small></span>
+        <span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol" viewBox="0 0 24 24" focusable="false">
+            <circle class="event-player-nod" cx="4.5" cy="5.5" r="2"/>
+            <circle class="event-player-nod event-player-nod--reply" cx="19.5" cy="5.5" r="2"/>
+            <path d="M3 10v6h4l2 4M21 10v6h-4l-2 4M2 17h4m12 0h4"/>
+            <path class="event-player-hand" d="M4.5 10l2 3H9"/>
+            <path class="event-player-hand event-player-hand--reply" d="M19.5 10l-2 3H15"/>
+            <path d="M8 15h8"/>
+          </svg>
+        </span>
+      </a>
+      <a class="bg-choice event-choice game-menu-learning" id="backgammonLearning" href="/library.html?section=learning&amp;group=backgammon">
+        <span id="backgammonLearningLabel">Learning &amp; Rules</span>
+        <span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol" viewBox="0 0 24 24" focusable="false">
+            <path d="M12 6v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v15h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3z"/>
+            <path d="M6 9h3m-3 4h3m6-4h3m-3 4h3"/>
+            <path class="event-book-page" d="M12 6a5 5 0 0 1 7-3v14a5 5 0 0 0-7 4" fill="#13233b"/>
+          </svg>
+        </span>
+      </a>
+      <a class="bg-choice event-choice game-menu-learning" id="backgammonHistory" href="/backgammon-history.html"><span>Match History</span><span class="event-icon" aria-hidden="true">
+          <svg class="event-symbol" viewBox="0 0 24 24" focusable="false">
+            <path d="M11 3H4v17h6M7 7h6M7 11h3M7 15h2"/>
+            <circle cx="16" cy="15" r="6"/>
+            <path class="event-history-hands" d="M16 11v4l3 2"/>
+          </svg>
+        </span></a>
+    </nav>
+  </main>
+  <script type="module" src="/backgammon-shell.mjs?v=rtl-fix"></script>
+<script type="module">
+import {local} from '/backgammon-shell.mjs?v=rtl-fix';
+import {labels} from '/academy-locales.mjs';
+const paint=()=>{
+ document.querySelectorAll('[data-caption-en]').forEach(n=>n.textContent='('+local(n.dataset.captionEn,n.dataset.captionFa)+')');
+ const lang=document.documentElement.lang;
+ document.querySelector('#inPersonLabel').textContent=local('In-Person Tournaments','مسابقات حضوری');
+ document.querySelector('#inPersonCaption').textContent=local('Meet and compete locally','دیدار و رقابت حضوری');
+ document.querySelector('#backgammonLearningLabel').textContent=lang==='en'?'Learning & Rules':(labels[lang]||labels.en)[1];
+ const history=document.querySelector('#backgammonHistory');history.querySelector('span').textContent=local('Match History','سابقهٔ بازی‌ها');history.href='/backgammon-history.html?'+new URLSearchParams({lang});
+ document.querySelector('#backgammonLearning').href='/library.html?'+new URLSearchParams({section:'learning',group:'backgammon',lang});
+};
+paint();document.addEventListener('backgammonlanguage',paint);
+
+const icons=[...document.querySelectorAll('.game-menu .event-symbol')];
+const delays=icons.map((_,index)=>index*125);
+for(let index=delays.length-1;index>0;index--){
+ const other=Math.floor(Math.random()*(index+1));
+ [delays[index],delays[other]]=[delays[other],delays[index]];
+}
+icons.forEach((icon,index)=>icon.style.setProperty('--event-start',delays[index]+'ms'));
+</script></body>
+</html>

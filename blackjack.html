@@ -1,0 +1,27 @@
+<!doctype html><html lang="en" data-access="pending"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-fa="ناردینو · بلک‌جک">NARDINO · Blackjack</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./rooms.css"><link rel="stylesheet" href="./poker.css"><link rel="stylesheet" href="./blackjack.css">
+<script type="module" src="./portal-gate.mjs"></script><link rel="stylesheet" href="./portal.css?v=transparent-brand"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="stylesheet" href="./backgammon-shell.css">
+<link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"></head><body><p class="portal-auth-error" role="status"><span data-fa="بررسی ورود انجام نشد. صفحه را دوباره بارگذاری کن.">Could not verify sign-in. Reload to retry.</span></p><main>
+<header data-game-header aria-label="NARDINO">
+<nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
+<div>
+<select class="language" aria-label="Language" data-fa-aria-label="زبان"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></div>
+</header>
+<section class="practice-room blackjack-room">
+<div class="game-section-title"><img src="./blackjack-emblem.webp" width="724" height="724" alt=""><h1 data-fa="بلک‌جک">Blackjack</h1></div>
+<div class="table-workspace blackjack-workspace"><div id="game" class="practice-felt blackjack-table" data-face="nard" data-back="ruby"></div>
+<aside class="table-options" id="blackjackOptions"><h2 data-fa="تنظیمات میز">Table options</h2><button id="tableSound" type="button" aria-label="Game sound" data-fa-aria-label="صدای بازی">🔊</button></aside></div>
+</section>
+<nav class="guide-links poker-guide-links" aria-label="Blackjack guides"><a href="#history" data-fa="تاریخچه" data-academy-ui="6">History</a><a href="#training" data-fa="آموزش" data-academy-ui="7">Training</a><a href="#rules" data-fa="قوانین" data-academy-ui="8">Rules</a></nav>
+<section class="guide" id="history"><h2 data-fa="تاریخچهٔ بلک‌جک" data-academy-ui="6" data-academy-game="Blackjack">Blackjack History</h2><p data-fa="بلک‌جک از خانوادهٔ بازی‌های بیست‌ویک است که در اروپا با نام‌هایی مانند وَن‌اِ‌اَن بازی می‌شدند. بازی در آمریکا به شکل امروزی بلک‌جک درآمد.">Blackjack developed from European twenty-one games such as vingt-et-un. It took its modern blackjack form in the United States.</p><a href="https://parlettgames.uk/histocs/blackjack.html" data-fa="تاریخچهٔ بازی نوشتهٔ دیوید پارلت">David Parlett’s history of blackjack</a></section>
+<section class="guide" id="training"><h2 data-fa="آموزش بلک‌جک" data-academy-ui="7" data-academy-game="Blackjack">Blackjack Training</h2><p data-fa="روی ژتون‌ها بزن تا شرط جمع شود. اگر اشتباه کردی، پیش از تأیید شرط می‌توانی آن را پاک کنی. با تأیید، دو کارت می‌گیری. بعد Hit یعنی یک کارت دیگر و Stand یعنی ایستادن با همین دست.">Tap chips to build your wager. Clear it if needed, then confirm it to receive your first two cards. Choose Hit to take another card or Stand to keep your total.</p><p data-fa="مثال: اگر ۱۶ داری و ورق ۶ بگیری، مجموع ۲۲ می‌شود و آن دست می‌سوزد.">Example: if you have 16 and hit a six, your total is 22 and the hand busts.</p></section>
+<section class="guide" id="rules"><h2 data-fa="قوانین این میز" data-academy-ui="8" data-academy-game="Blackjack">Table Rules</h2><ul>
+<li data-fa="آس ۱ یا ۱۱ است. شاه، بی‌بی و سرباز ۱۰ امتیاز دارند. بالاتر از ۲۱ یعنی باخت همان دست.">An ace counts as 1 or 11. Face cards count as 10. A total over 21 loses that hand.</li>
+<li data-fa="دیلر تا ۱۶ کارت می‌گیرد و روی هر ۱۷ می‌ایستد. اگر همهٔ دست‌های بازیکن سوخته باشند، دیلر کارت اضافه نمی‌کشد.">The dealer hits through 16 and stands on every 17. When all player hands bust, the dealer draws no additional cards.</li>
+<li data-fa="بلک‌جک با دو کارت اولیه، آس و یک کارت ده‌امتیازی، ۳ به ۲ می‌پردازد. برد معمولی ۱ به ۱ است و در مساوی اصل شرط برمی‌گردد.">A natural blackjack is an ace and a ten-value card in the initial deal and pays 3:2. A regular win pays 1:1. A push returns the wager.</li>
+<li data-fa="Double شرط را دو برابر می‌کند و فقط یک کارت دیگر می‌دهد. Split دو کارت هم‌ارزش را به دو دست با شرط جداگانه تبدیل می‌کند.">Double doubles the wager and gives you one more card. Split separates equal-value cards into two hands with separate wagers.</li>
+</ul></section>
+</main><script type="module" src="./blackjack.mjs?v=resume"></script><script type="module" src="./private-table.mjs?v=resume"></script></body></html>

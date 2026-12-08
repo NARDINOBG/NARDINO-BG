@@ -1,0 +1,50 @@
+.card-lobby .emblem-art{
+ display:block;width:100%;
+ filter:drop-shadow(0 7px 8px #0009);
+}
+.card-lobby .emblem-art svg{display:block;width:100%;height:auto}
+.emblem-motion-crown{transform-origin:50% 27%}
+.emblem-motion-two{transform-origin:40% 69%}
+.emblem-motion-one{transform-origin:61% 69%}
+.emblem-motion-cards-left{transform-origin:37% 47%}
+.emblem-motion-cards-right{transform-origin:65% 47%}
+.emblem-motion-chip-front{transform-origin:37% 64%}
+.emblem-motion-chip-back{transform-origin:71% 64%}
+@media (prefers-reduced-motion:no-preference){
+ .emblem-suit-wave text{
+  transform-box:fill-box;transform-origin:center bottom;
+  animation:emblem-suit-rise 4s ease-in-out infinite;
+ }
+ .emblem-suit-wave text:nth-child(2){animation-delay:155ms}
+ .emblem-suit-wave text:nth-child(3){animation-delay:310ms}
+ .emblem-suit-wave text:nth-child(4){animation-delay:465ms}
+ .emblem-motion-crown{animation:emblem-crown-sway 4s ease-in-out .15s infinite}
+ .emblem-motion-two{animation:emblem-number 3.7s ease-in-out .2s infinite}
+ .emblem-motion-one{animation:emblem-number 3.7s ease-in-out .85s infinite}
+ .emblem-motion-cards-left{animation:emblem-card-fan 4.3s ease-in-out .4s infinite;--fan-angle:-3deg}
+ .emblem-motion-cards-right{animation:emblem-card-fan 4.3s ease-in-out .95s infinite;--fan-angle:3deg}
+ .emblem-motion-chip-front{animation:emblem-chip 4s ease-in-out .55s infinite;--chip-offset:-1.25%;--chip-turn:-3deg}
+ .emblem-motion-chip-back{animation:emblem-chip 4s ease-in-out .55s infinite;--chip-offset:1.25%;--chip-turn:3deg}
+}
+@keyframes emblem-suit-rise{
+ 0%,9%,100%{transform:none}
+ 4%{transform:translateY(-9px) scale(1.36)}
+}
+@keyframes emblem-crown-sway{
+ 0%,30%,100%{transform:none}
+ 7%{transform:translateY(-2.3%) rotate(-4deg)}
+ 14%{transform:translateY(-1.9%) rotate(4deg)}
+ 21%{transform:translateY(-1.1%) rotate(-2deg)}
+}
+@keyframes emblem-card-fan{
+ 0%,22%,100%{transform:none}
+ 9%{transform:translateY(-1%) rotate(var(--fan-angle))}
+}
+@keyframes emblem-number{
+ 0%,17%,100%{transform:none}
+ 8%{transform:scale(1.1)}
+}
+@keyframes emblem-chip{
+ 0%,23%,100%{transform:none}
+ 10%{transform:translateX(var(--chip-offset)) rotate(var(--chip-turn))}
+}

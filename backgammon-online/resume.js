@@ -1,0 +1,45 @@
+(() => {
+ const key='nardino-active-backgammon';
+ const read=()=>{
+  try{
+   const saved=JSON.parse(localStorage.getItem(key));
+   if(saved&&typeof saved.room==='string'&&/^[0-9a-f-]{36}$/i.test(saved.room))return saved;
+  }catch{}
+  return null;
+ };
+ const roomFor=route=>{
+  if(route.origin!==location.origin)return null;
+  if(route.pathname==='/backgammon-online/match.html')return route.searchParams.get('room');
+  if(route.pathname==='/backgammon-board.html'&&/^[012]$/.test(route.searchParams.get('computer')||''))return route.searchParams.get('computerMatch');
+  return null;
+ };
+ const save=()=>({
+  current:read,
+  remember(url){
+   const route=new URL(url,location.href);
+   const room=roomFor(route);
+   if(!room||!/^[0-9a-f-]{36}$/i.test(room))return;
+   try{localStorage.setItem(key,JSON.stringify({room,path:route.pathname+route.search}));}catch{}
+  },
+  clear(room){
+   try{if(read()?.room===room)localStorage.removeItem(key);}catch{}
+  }
+ });
+ window.nardinoMatchResume=save();
+ const script=document.currentScript;
+ if(!script?.hasAttribute('data-restore-match'))return;
+ const restore=()=>{
+  const saved=read();
+  if(!saved)return;
+  try{if(sessionStorage.getItem('nardino_match_open_elsewhere')===saved.room&&Date.now()-Number(localStorage.getItem('nardino_match_tab:'+saved.room))<15000)return;}catch{}
+  try{
+   const route=new URL(saved.path,location.origin);
+   if(roomFor(route)===saved.room&&route.href!==location.href)location.replace(route.href);
+  }catch{}
+ };
+ restore();
+ addEventListener('pageshow',event=>{restore();});
+ addEventListener('online',restore);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore();});
+ addEventListener('storage',event=>{if(event.key===key&&event.newValue)restore();});
+})();

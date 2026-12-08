@@ -1,0 +1,76 @@
+import {documents,documentStatus} from './legal-documents.mjs?v=room-age-access';
+
+const t=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
+function node(tag,text,cls){
+ const element=document.createElement(tag);
+ if(text)element.textContent=text;
+ if(cls)element.className=cls;
+ return element;
+}
+function policyText(headingLevel){
+ const content=node('div',null,'legal-text');
+ for(const [id,en,fa,sections] of documents){
+  const section=node('section');
+  section.id='policy-'+id;
+  section.append(node('h'+headingLevel,t(en,fa)),node('p',documentStatus,'legal-draft'));
+  for(const [heading,headingFa,body,bodyFa] of sections){
+   section.append(node('h'+(headingLevel+1),t(heading,headingFa)),node('p',t(body,bodyFa)));
+  }
+  content.append(section);
+ }
+ return content;
+}
+export function legalPage(){
+ const panel=node('section',null,'legal-panel');
+ panel.append(node('h1',t('Legal & Policies','قوانین و سیاست‌ها')),policyText(2));
+ return panel;
+}
+export function registrationPolicies(consent){
+ const panel=node('section',null,'legal-panel legal-registration');
+ const opener=node('button',t('Read Legal & Policies','مطالعهٔ قوانین و سیاست‌ها'));
+ opener.type='button';
+ const status=node('small');
+ status.setAttribute('aria-live','polite');
+ const updateStatus=()=>status.textContent=consent.accepted?t('Accepted','پذیرفته شد'):documentStatus;
+ updateStatus();
+ const dialog=node('dialog',null,'legal-dialog');
+ const title=node('h2',t('Legal & Policies','قوانین و سیاست‌ها'));
+ title.id='legal-dialog-title';
+ dialog.setAttribute('aria-labelledby',title.id);
+ const scroll=node('div',null,'legal-scroll');
+ scroll.tabIndex=0;
+ scroll.append(policyText(3),node('p',t('End of Legal & Policies','پایان قوانین و سیاست‌ها'),'legal-draft'));
+ const label=node('label',null,'legal-acceptance');
+ const checkbox=node('input');
+ checkbox.type='checkbox';
+ checkbox.checked=consent.accepted;
+ checkbox.disabled=!consent.accepted;
+ checkbox.addEventListener('change',()=>{
+  consent.accepted=checkbox.checked;
+  updateStatus();
+ });
+ label.append(checkbox,node('span',t('I accept all ten documents','همهٔ ده سند را می‌پذیرم')));
+ const hint=node('small',t('Scroll to the end to enable acceptance.','برای فعال شدن پذیرش، تا انتهای متن اسکرول کن.'));
+ const close=node('button',t('Done','تمام'));
+ close.type='button';
+ close.addEventListener('click',()=>dialog.close());
+ const actions=node('div',null,'legal-actions');
+ actions.append(close);
+ dialog.append(title,scroll,hint,label,actions);
+ const unlock=()=>{
+  if(scroll.clientHeight&&scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-2){
+   checkbox.disabled=false;
+   hint.hidden=true;
+  }
+ };
+ scroll.addEventListener('scroll',unlock);
+ opener.addEventListener('click',()=>{
+  dialog.showModal();
+  scroll.scrollTop=0;
+  scroll.focus();
+  requestAnimationFrame(unlock);
+ });
+ dialog.addEventListener('close',()=>opener.focus());
+ panel.append(opener,status,dialog);
+ return panel;
+}

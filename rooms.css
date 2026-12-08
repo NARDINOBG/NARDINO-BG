@@ -1,0 +1,146 @@
+.game-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 12px;border-bottom:1px solid #a8874f66}
+.logo-link{flex:none;display:grid;place-items:center}
+.logo-link img{width:clamp(50px,9vw,80px);height:auto;object-fit:contain}
+.nav-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px}
+.game-nav a,.guide-links a{color:#ffdf96;font-weight:650;text-decoration:none}
+.game-nav a:hover,.guide-links a:hover{text-decoration:underline}
+.language-label{display:flex;align-items:center;gap:8px;border:0;padding:0}
+.language-label select,.practice-felt select{font:inherit;color:inherit;background:#172438;border:1px solid #866b45;border-radius:8px;padding:8px}
+.card-lobby{padding:clamp(12px,4vw,32px)}
+.card-lobby h1,.practice-room h1{font-family:Georgia,serif;color:#ffdf96;margin:24px 0}
+.room-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,2vw,20px);margin-bottom:32px}
+.emblem{display:grid;justify-items:center;align-content:end;gap:6px;padding:4px;border-radius:14px;color:#ffdf96;text-decoration:none;font-weight:650}
+.emblem img{width:100%;height:auto;filter:drop-shadow(0 7px 8px #0009);transition:transform .2s}
+.emblem:hover img,.emblem:focus-visible img{transform:translateY(-4px)}
+.emblem:focus-visible,.nav-links a:focus-visible,.guide-links a:focus-visible{outline:2px solid #ffdf96;outline-offset:4px}
+.guide,.practice-room{margin-block:18px;padding:clamp(14px,3vw,26px);border:1px solid #866b45;border-radius:16px;background:#101e30}
+.guide h2,.guide h3{color:#ffdf96;margin-block:0 12px}
+.guide h3{margin-top:20px;font-size:1.05rem}
+.guide p{line-height:1.65}
+.guide-links{display:flex;flex-wrap:wrap;gap:12px}
+.guide-links a{padding:10px 14px;border:1px solid #866b45;border-radius:8px}
+.practice-room h1{margin-top:0}
+.practice-felt{min-height:350px;padding:clamp(14px,4vw,38px);text-align:center;border:4px double #d5b174;border-radius:clamp(22px,7vw,64px);background:radial-gradient(ellipse,#245846,#092923);box-shadow:inset 0 0 26px #0008,0 0 0 5px #422c20,0 10px 18px #0008}
+.blackjack-room .practice-felt{background:radial-gradient(ellipse,#264d54,#0b242f)}
+.practice-felt p{margin:12px 0}.practice-felt h2{font-size:1rem;margin:14px 0 8px}
+.practice-hand,.practice-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.practice-actions button{min-height:44px;border-color:#c5a166;background:linear-gradient(#253b51,#112438);color:#fff1ca}
+.practice-felt button:disabled{opacity:.55;cursor:default}
+.practice-card{display:inline-grid;place-content:center;min-width:44px;min-height:62px;padding:4px;color:#182032;background:linear-gradient(#fffdf3,#f0dfbd);font:700 clamp(1.15rem,3.4vw,1.55rem) Georgia;border:1px solid #b99760;border-radius:7px;direction:ltr;box-shadow:0 3px 5px #0005}
+.practice-card.red{color:#a1223d}.practice-card.selected{outline:2px solid #ffd875;translate:0 -4px}
+.practice-card.back{background:repeating-linear-gradient(45deg,#ffffff16 0 1px,transparent 1px 6px),#70233b;color:#f6dc9b;width:auto;height:auto}
+.practice-card:disabled{opacity:.55}
+.practice-active{color:#ffe9a4}.practice-status{color:#ffe9a4;min-height:2.4em}
+.practice-score,.practice-seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-seats{grid-template-columns:repeat(3,minmax(0,1fr));margin-block:10px}
+.practice-seats>span,.practice-score>span{padding:7px;background:#091c1b77;border-radius:6px}
+.trick-card{display:grid;justify-items:center;gap:4px}
+#table{height:calc(100svh - 105px)}
+@media(max-width:950px) and (pointer:coarse){#table{height:auto;min-height:calc(100svh - 105px)}}
+@media(max-width:640px){.game-nav{flex-wrap:wrap}.nav-links{order:3;flex-basis:100%;gap:8px 14px}.nav-links a{padding-block:6px}}
+@media(prefers-reduced-motion:reduce){.emblem img{transition:none}}
+#table.shalam-table{min-height:620px;height:calc(100svh - 105px);max-height:none}
+.shalam-table #score{display:block}
+.shalam-controls{display:grid;justify-items:center;gap:3px;padding:2px 0}
+.shalam-controls .practice-status{min-height:0;margin:0;text-align:center}
+.shalam-controls .practice-actions{margin:0}
+.shalam-controls button,.shalam-controls select{min-height:36px}
+.shalam-controls select{font:inherit;padding:4px;background:#172438;color:inherit;border:1px solid #866b45;border-radius:8px}
+.shalam-table #hand{--shalam-card:clamp(34px,7.3vw,68px);position:relative;height:calc((var(--shalam-card) * 1.5 + 5px) * var(--rows, 1));max-width:none;display:block;overflow:visible}
+.shalam-table #hand .card{position:absolute;width:var(--shalam-card);left:calc(50% - var(--shalam-card) / 2 + var(--slot) * var(--shalam-card) * 1.06);top:calc(var(--row) * (var(--shalam-card) * 1.5 + 5px));transform:none}
+.shalam-table #hand .card[aria-pressed=true]{outline:2px solid #ffd875;transform:translateY(-4px)}
+.blackjack-room .blackjack-table{background:radial-gradient(ellipse at top,#236451,#133e34 65%,#092920);position:relative}
+.bj-seat{min-width:0;padding:4px 6px 8px;border:1px solid transparent;border-radius:14px}
+.bj-seat h2{color:#ffdf96;text-transform:uppercase;letter-spacing:.08em}
+.bj-active{border-color:#deb977;background:#0b322750}
+.bj-player{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bj-status{color:#fff1c8;font-weight:700}
+.bj-balance{color:#ffdf96;font-variant-numeric:tabular-nums}
+.bj-wager{color:#ffe4a8;font-weight:650}
+.bj-result:empty,.bj-wager:empty,.bj-player:empty{display:none}
+.bj-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:clamp(66px,15vw,105px)}
+.bj-card,.bj-card.back{position:relative;width:clamp(42px,10vw,68px);height:auto;aspect-ratio:2/3;border-radius:6px}
+.bj-card .card{width:100%;height:100%;inset:0;pointer-events:none}
+.bj-arrival{animation:bj-deal .38s ease-out both}
+@keyframes bj-deal{from{transform:translate(60px,-35px) rotate(11deg);opacity:0}to{transform:none;opacity:1}}
+.blackjack-table .bj-chip{width:50px;height:50px;padding:0;border:3px dashed #ffdc93;border-radius:50%;background:#742f45;box-shadow:inset 0 0 0 2px #401b2d}
+.blackjack-table .bj-chip:nth-child(even){background:#173b57;box-shadow:inset 0 0 0 2px #0d2232}
+.bj-rule{font-size:.86rem;color:#ded4bf}
+.blackjack-room #tableSound{margin-top:14px}
+@media(prefers-reduced-motion:reduce){.bj-arrival{animation:none}}
+
+.shalam-arrival{animation:shalam-play .2s ease-out both}
+@keyframes shalam-play{from{transform:translateY(11px) scale(.94);opacity:.25}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.shalam-arrival{animation:none}}
+.table-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,245px);gap:14px;align-items:start;margin-block:12px}
+.table-options, #setup.table-options{position:relative;width:100%;min-width:0;margin:0;padding:14px;border:1px solid #a2804b;border-radius:15px;background:#111e30;box-shadow:none}
+.table-options h1,.table-options h2,.table-options h3{color:#ffdb93;margin-block:0 12px;font-size:1rem}
+.table-options h3{font-size:.9rem}
+.table-options fieldset{margin-block-end:14px}
+.table-options legend{font-size:.85rem}
+.table-options #faces{grid-template-columns:1fr}
+.table-options .face-option{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+.table-options .face-option .face-row{display:none}
+.table-options:has(#faces) .sample{height:22px}
+.table-options label{font-size:.8rem}
+#table[data-idle] #drop{border-color:#efd29539}
+#table[data-idle] #pauseMatch,#table[data-idle] #messages,#table[data-idle] #mic{visibility:hidden}
+#table[data-idle] #felt::after{content:'NARDINO';position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);font:700 16px Georgia;letter-spacing:.2em;color:#ecd29466;pointer-events:none}
+.table-workspace #felt{min-height:255px}
+.blackjack-workspace .practice-actions{justify-content:start}
+@media(max-width:650px){
+ .table-workspace{grid-template-columns:minmax(0,1fr);gap:10px}
+ .table-workspace .table-options{order:1}
+ .table-options #faces{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .table-options .face-option{display:block}
+}
+.account-box{width:min(100%,440px);margin:22px auto;padding:22px;border:1px solid #a88650;border-radius:18px;background:#111e30}
+.account-box form{display:grid;gap:12px;margin-bottom:12px}
+.account-field{display:grid;justify-items:stretch;gap:5px;text-align:start;border:0;padding:0;color:#ffdf96}
+.account-field input:not([type=checkbox]){position:static;opacity:1;min-height:44px;border:1px solid #a88650;border-radius:8px;background:#0c1829;color:#fff3d6;padding:8px;font:inherit}
+.account-field:has([type=checkbox]){display:flex;align-items:center;gap:8px}
+.account-field input[type=checkbox]{position:static;opacity:1;width:18px;height:18px}
+.account-message{color:#ffdf96}
+.game-section-title{display:flex;align-items:center;gap:clamp(8px,2vw,16px);margin:12px 0}
+.game-section-title img{width:clamp(52px,11vw,100px);height:auto;flex:none;filter:drop-shadow(0 4px 5px #0007)}
+.game-section-title h1,#setup .game-section-title h1{margin:0}
+#setup .game-section-title{margin:0 0 10px}
+#setup .game-section-title img{width:60px}
+
+/* Hokm and Shelem table profiles and card sizing. */
+#table .seat .avatar,.trick-room-felt .private-seat .avatar{
+ width:clamp(34px,7vw,49px);height:clamp(34px,7vw,49px);
+ border:2px solid #af8b53;border-radius:50%;box-sizing:border-box;
+}
+#table .seat .avatar{
+ background:#132435 var(--seat-photo) center / cover no-repeat;
+ font-size:0;
+}
+#table .seat.you{--seat-photo:url('./poker-avatar-2.webp')}
+#table .seat.right{--seat-photo:url('./poker-avatar-3.webp')}
+#table .seat.top{--seat-photo:url('./poker-avatar-4.webp')}
+#table .seat.left{--seat-photo:url('./poker-avatar-5.webp')}
+#table.shalam-table{height:auto;grid-template-rows:auto auto minmax(280px,1fr) auto auto}
+.shalam-table #hand{--shalam-card:clamp(27px,7.8vw,68px)}
+.shalam-table #hand .card{padding:1px}
+#table.shalam-table #hand .card .corner{font-size:clamp(10px,32cqw,20px);width:31%}
+#table.shalam-table #hand .card .face-art{inset:14% 29%}
+#table #drop .card .corner{font-size:clamp(11px,30cqw,21px);width:30%}
+.trick-room-felt{border-radius:clamp(16px,5vw,42px);border:2px solid #8c6b3e;min-height:360px}
+.trick-room-felt[data-theme="traditional"]{background:radial-gradient(ellipse,#336753,#164333);box-shadow:inset 0 0 0 3px #523224,inset 0 0 0 5px #8c6b3e}
+.trick-room-felt[data-theme="classic"]{background:radial-gradient(ellipse,#284c69,#142842)}
+.trick-room-felt[data-theme="minimal"]{background:#242b36}
+.trick-room-felt .private-seat{width:max-content;max-width:24%;min-width:48px;overflow-wrap:anywhere}
+.trick-room-felt .poker-stage .poker-card,.trick-room-hand>.poker-hole .poker-card{width:clamp(27px,8vw,56px)}
+.trick-room-hand>.poker-hole .poker-card .corner,.trick-room-felt .poker-stage .poker-card .corner{font-size:clamp(10px,29cqw,20px);width:31%}
+.trick-room-hand>.poker-hole{flex-wrap:wrap;gap:4px;padding:6px 0}
+.trick-room-felt::after{content:none}
+.trick-room-felt .poker-stage{top:50%;transform:translateY(-50%);gap:4px}
+.trick-room-drop{position:relative;width:clamp(100px,42vw,220px);aspect-ratio:1}
+.trick-room-drop .poker-card{position:absolute}
+.trick-room-drop .played0,.trick-room-drop .played2{left:50%;translate:-50% 0}
+.trick-room-drop .played0{bottom:0}
+.trick-room-drop .played2{top:0}
+.trick-room-drop .played1,.trick-room-drop .played3{top:50%;translate:0 -50%}
+.trick-room-drop .played1{right:0}
+.trick-room-drop .played3{left:0}

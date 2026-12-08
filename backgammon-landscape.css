@@ -1,0 +1,71 @@
+.board-rotate-guide{display:none}
+@media (orientation:portrait) and (max-width:900px) and (any-pointer:coarse){
+ body.backgammon-landscape-only>main,
+ body.backgammon-landscape-only>section,
+ body.backgammon-landscape-only>dialog,
+ body.backgammon-landscape-only>.nardino-toolbar-button{display:none!important}
+ body.backgammon-landscape-only>.board-rotate-guide{
+  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;
+  padding:24px;text-align:center;background:#081321;color:#e8c477;
+  font:700 16px/1.5 system-ui,sans-serif;z-index:100002
+ }
+ .board-rotate-guide svg{width:100px;height:84px;display:block}
+ .board-rotate-guide p{margin:0}
+ .board-rotate-guide .rotate-fa,[lang=fa] .board-rotate-guide .rotate-en{display:none}
+ [lang=fa] .board-rotate-guide .rotate-fa{display:block}
+}
+
+ .board-island-actions{display:none}
+
+ body.backgammon-landscape-only .board-island-actions button{
+  /* The cube well starts at 5.83% and the gold board edge at 4.225%. */
+  position:absolute;right:calc(100% + 1.605cqw + 3px);
+  top:50%;transform:translateY(-50%);
+  width:33px;height:33px;margin:0;padding:0;display:grid;place-items:center;
+  z-index:32;pointer-events:auto;touch-action:manipulation;
+  border:1px solid #bb9257;border-radius:6px;color:#ffdf96;
+  background:linear-gradient(145deg,#742933,#47151f);
+ }
+ .board-island-actions svg{display:block;width:17px;height:17px;pointer-events:none}
+/* Desktop controls use the same cube-well anchors as the phone layout. */
+@media (orientation:landscape) and (any-pointer:fine){
+ body.backgammon-landscape-only:has(.board-island-actions) :is(.site-back-button,[data-nardino-page-share]){display:none!important}
+ body.backgammon-landscape-only .board-island-actions{display:contents}
+}
+
+/* Keep the gold edge and the two navigation buttons clear of the iPhone cutout. */
+@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse){
+ body.backgammon-landscape-only{
+  --board-left-gutter:max(52px, calc(env(safe-area-inset-left,0px) + 3px));
+  --board-right-gutter:max(5px, env(safe-area-inset-right,0px));
+ }
+ body.backgammon-landscape-only>main{
+  box-sizing:border-box;
+  width:calc(100% - var(--board-left-gutter) - var(--board-right-gutter))!important;
+  margin-left:var(--board-left-gutter)!important;
+  margin-right:var(--board-right-gutter)!important;
+ }
+ body.backgammon-landscape-only:has(.board-island-actions)>main{
+  /* The gold edge is inset about 4% in the board artwork itself. */
+  --board-gold-edge:max(0px, calc(env(safe-area-inset-left,0px) - 10px));
+  --board-left-inset:max(0px, calc((var(--board-gold-edge) - (100vw - var(--board-right-inset)) * .04225) / .95775));
+  --board-right-inset:max(0px, calc(var(--board-right-gutter) - 3.8vw));
+  width:calc(100vw - var(--board-left-inset) - var(--board-right-inset))!important;
+  margin-left:var(--board-left-inset)!important;
+  margin-right:var(--board-right-inset)!important;
+ }
+ body.backgammon-landscape-only:has(.board-island-actions) :is(.site-back-button,[data-nardino-page-share]){display:none!important}
+ body.backgammon-landscape-only .board-island-actions{display:contents}
+ body.backgammon-landscape-only>button.nardino-toolbar-button:is(.site-back-button,[data-nardino-page-share]){
+  position:fixed!important;
+  left:calc(var(--board-left-gutter) / 2)!important;right:auto!important;bottom:auto!important;
+  width:27px!important;height:27px!important;min-width:0!important;min-height:0!important;
+  transform:translate(-50%,-50%)!important;z-index:32!important;
+  border:1px solid #bb9257;padding:0;display:grid;place-items:center;color:#ffdf96;
+  border-radius:6px;background:linear-gradient(145deg,#742933,#47151f)
+ }
+ body.backgammon-landscape-only>button.nardino-toolbar-button.site-back-button{top:16dvh!important}
+ body.backgammon-landscape-only>button.nardino-toolbar-button[data-nardino-page-share]{top:77dvh!important}
+ body.backgammon-landscape-only>button.nardino-toolbar-button>.nardino-toolbar-icon{width:15px;height:15px;bottom:0}
+ body.backgammon-landscape-only .site-back-label{display:none}
+}
