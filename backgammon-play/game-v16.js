@@ -1190,10 +1190,10 @@ if(daily){
  showDailySettings();
  chooser.onclick=event=>{
   const button=event.target.closest('[data-daily-level]');
-  if(!button||button.disabled||!account||chooser.hidden)return;
+  if(!button||button.disabled||chooser.hidden)return;
   const newMatch=game.phase==='finished'&&isFinal();
   dailyLevel=button.dataset.dailyLevel;
-  dailyEngine='classic';
+  dailyEngine=el('daily-engine').value==='ai'?'ai':'classic';
   traditional=style.value==='traditional';
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
