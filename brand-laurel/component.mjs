@@ -1,6 +1,6 @@
 import {mountLaurelDice} from './dice.mjs?v=die-momentum';
 
-const sourceURL='/brand-logo.html?v=die-momentum';
+const sourceURL='/NARDINO-BG/brand-logo.html?v=die-momentum';
 let templatePromise;
 function getTemplate(){
  if(!templatePromise)templatePromise=fetch(sourceURL).then(async response=>{
@@ -68,7 +68,7 @@ export class NardinoLogo extends HTMLElement{
    mountLaurelDice(root,returnToMenu);
   }catch{
    const fallback=document.createElement('img');
-   fallback.src='/nardino-logo.png';fallback.alt='NARDINO';
+   fallback.src='/NARDINO-BG/nardino-logo.png';fallback.alt='NARDINO';
    fallback.style.cssText='display:block;width:100%;height:100%;object-fit:contain';
    root.append(fallback);
   }
