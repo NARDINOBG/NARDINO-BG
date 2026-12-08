@@ -1156,8 +1156,9 @@ document.addEventListener?.('click',()=>{
 },{capture:true});
 updateForcedButton();
 const board=el('board');
-board.addEventListener('practice-account-ready',event=>{
- account=event.detail;
+function onPracticeAccount(api){
+ if(account)return;
+ account=api;
  void account.request('rpc/nardino_backgammon_progress',{}).then(data=>{if(!progress)setProgress(data);}).catch(()=>{});
  void syncPractice();
  if(!daily){
@@ -1168,7 +1169,8 @@ board.addEventListener('practice-account-ready',event=>{
   el('daily-level').hidden=true;
   board.inert=false;
  }
-},{once:true});
+}
+board.addEventListener('practice-account-ready',event=>onPracticeAccount(event.detail));
 function showDailySettings(){
  closeResult();
  board.inert=true;
@@ -1200,6 +1202,7 @@ if(daily){
   el('go').focus();
  };
 }else if(!restoreComputer())reset();
+if(board.practiceAccount)onPracticeAccount(board.practiceAccount);
 if(persistentComputer){
  touchComputerTab();
  if(Math.max(scores.w,scores.b)<target)window.nardinoMatchResume?.remember(location.href);
