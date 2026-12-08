@@ -5,7 +5,7 @@
   .art,.ruby-setting,.ruby-grade { position:absolute; inset:0; width:100%; height:100%;
     pointer-events:none; mix-blend-mode:screen; }
   .art.matte-removed,.ruby-setting.matte-removed,.ruby-grade.matte-removed { mix-blend-mode:normal; }
-  .ruby-setting,.ruby-grade { background:url("/brand-laurel/ruby.png") center /100% 100% no-repeat; }
+  .ruby-setting,.ruby-grade { background:url("/NARDINO-BG/brand-laurel/ruby.png") center /100% 100% no-repeat; }
 
 .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none;mix-blend-mode:screen}
 .ruby-light i{position:absolute;inset:0;clip-path:var(--cut);background:linear-gradient(132deg,var(--bright),var(--deep) 64%,transparent);animation:refraction 6.8s ease-in-out infinite;animation-delay:var(--delay);opacity:0}

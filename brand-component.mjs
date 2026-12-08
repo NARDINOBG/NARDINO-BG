@@ -33,7 +33,7 @@ export function pageShareURL(source=location.href){
  for(const key of [...url.searchParams.keys()]){
   if(/^(?:access_token|refresh_token|token|token_hash|code|password|session|return|redirect_to)$/i.test(key))url.searchParams.delete(key);
  }
- if(url.pathname==='/'||url.pathname==='/index.html')url.searchParams.set('menu','1');
+ if(url.pathname==='/'||url.pathname==='/NARDINO-BG/index.html')url.searchParams.set('menu','1');
  return url.href;
 }
 
@@ -97,5 +97,5 @@ function installPageShare(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPageShare,{once:true});else installPageShare();
 
 
-void import("/site-notifications.mjs?v=rtl-fix");
-void import("/site-presence.mjs");
+void import("/NARDINO-BG/site-notifications.mjs?v=rtl-fix");
+void import("/NARDINO-BG/site-presence.mjs");

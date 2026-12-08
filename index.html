@@ -85,7 +85,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 const menuOnly=new URLSearchParams(location.search).has('menu')||
  matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('nardino-intro-seen')==='1';
 if(menuOnly)document.documentElement.classList.add('menu-only');
-</script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/backgammon-online/resume.js?v=reconnect-clock" data-restore-match></script><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
+</script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=rtl-fix"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
 <nav aria-label="Site menu">
 <nardino-logo class="drawer-brand"></nardino-logo>
@@ -240,7 +240,7 @@ iframe.onload=async()=>{
  }catch(e){console.error('Logo preparation:',e)}
  finishLoader();
 };
-iframe.src='/brand-logo.html?v=die-momentum';
+iframe.src='/NARDINO-BG/brand-logo.html?v=die-momentum';
 // Reuse a soft sprite for the cloud that rises from the base of the logo.
 const dustSprite=document.createElement('canvas');
 dustSprite.width=dustSprite.height=128;
@@ -434,4 +434,4 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{
  if(drawer.open&&!drawer.contains(event.target))drawer.open=false;
 });
-</script><link rel="stylesheet" href="/backgammon-online/friendly-rooms.css"><script type="module" src="/backgammon-online/friendly-reminders.mjs?v=check-in"></script><script type="module" src="./language.mjs?v=academy-locale"></script><script defer src="./game-card-interactions.js?v=landscape-and-checkers"></script></body></html>
+</script><link rel="stylesheet" href="/NARDINO-BG/backgammon-online/friendly-rooms.css"><script type="module" src="/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=check-in"></script><script type="module" src="./language.mjs?v=academy-locale"></script><script defer src="./game-card-interactions.js?v=landscape-and-checkers"></script></body></html>

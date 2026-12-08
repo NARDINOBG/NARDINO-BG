@@ -79,6 +79,6 @@ export async function sendSupport(category,subject,message){
  return true;
 }
 export function accountURL(destination){
- return '/account.html?return='+encodeURIComponent(destination);
+ return '/NARDINO-BG/account.html?return='+encodeURIComponent(destination);
 }
 export const contactsKey=id=>'nardino-invite-contacts:'+id;
