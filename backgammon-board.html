@@ -387,7 +387,7 @@ if(new URLSearchParams(location.search).get('daily')==='1'){
 <div><button id=flag-confirm hidden>Accept</button><button id=flag-cancel>Cancel</button></div></div>
 <span id=chat-white class="chat-text chat-white" role=status></span><span id=chat-black class="chat-text chat-black" role=status></span>
 <button id=go class=go><span id=go-label>ROLL</span><small id=go-time>12</small></button><div class=dice id=dice></div></div>
-<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=nn1"></script><script type="module">
+<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=nn1-startfix"></script><script type="module">
 import {accountURL} from '/NARDINO-BG/portal-session.mjs';
 import {friendlySession} from '/NARDINO-BG/backgammon-online/friendly-api.mjs';
 const boardParams=new URLSearchParams(location.search);
@@ -423,13 +423,13 @@ if(boardParams.has('computer')){
   if(checking)return checking;
   checking=(async()=>{
    const api=await friendlySession();
-   const profiles=api?await api.request('nardino_card_player_profiles?select=username,avatar_url,public_player_id&user_id=eq.'+api.user.id):[];
-   const profile=profiles[0];
-   if(!api||!profile){
+   if(!api){
     if(daily){startSignIn.hidden=false;if(openIfNeeded)openSignIn();}
     return;
    }
    if(ready)return;
+   const profiles=await api.request('nardino_card_player_profiles?select=username,avatar_url,public_player_id&user_id=eq.'+api.user.id).catch(()=>[]);
+   const profile=profiles?.[0]||{username:api.user.user_metadata?.username||'Player'};
    ready=true;startSignIn.hidden=true;status.textContent='';modal?.close();
     const persian=fa();
 
@@ -445,6 +445,7 @@ if(boardParams.has('computer')){
      };
      portrait.src=profile.avatar_url;
     }
+    board.practiceAccount=api;
     board.dispatchEvent(new CustomEvent('practice-account-ready',{detail:api}));
     document.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
   })().catch(()=>{status.textContent=fa()?'بررسی حساب انجام نشد. دوباره تلاش کن.':'Could not verify your account. Try again.';if(daily)startSignIn.hidden=false;})
