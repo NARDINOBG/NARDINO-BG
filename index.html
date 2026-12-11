@@ -103,7 +103,7 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 
 <nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><iframe title="Interactive Backgammon" src="./backgammon-icon/?embed=1&v=rounded-dice-v1" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><iframe title="Interactive Card Games" src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><iframe title="Chess preview" src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <div id="preloader" role="status" aria-label="Loading"><div class="preloader-stack"><div class="brand-name">NARDINO</div><div class="inner"><div class="loading-word">LOADING <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="glass-shell"><div class="track"><div class="fill" id="loadingFill"></div></div></div><div class="percent" id="loadingPercent">0%</div></div></div></div>
-<audio id="rainAmbience" src="./audio/main-rain.m4a?v=sea-breeze" loop preload="auto"></audio><script src="./storm-sound.js?v=vol-fix"></script><script>
+<audio id="rainAmbience" src="./audio/main-rain.m4a?v=sea-breeze" loop preload="auto"></audio><script src="./storm-sound.js?v=v249"></script><script>
 'use strict';
 
 const preloader=document.getElementById('preloader');
@@ -137,7 +137,7 @@ const stormVideo=menuStorm.querySelector('video');
 const reduceStormMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let stormStarted=false;
 const playRain=attachStormSound(document.getElementById('rainAmbience'),{
- ready:menuOnly,onMute:stopImpact,frame:document.getElementById('logoFrame')
+ onMute:stopImpact,frame:document.getElementById('logoFrame')
 });
 playRain();
 function startStormVideo(){
