@@ -105,13 +105,27 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <style>
 #stage::before,#stage::after,#glow,#flash,#fx{display:none!important}
 #menuStorm{opacity:1!important}
+body.signature-entry #logoFrame{transform:translate(-50%,calc(50dvh - var(--menu-logo-top) - 3dvh - var(--menu-logo-height)/2)) scale(1.3);pointer-events:none}
+#logoFrame{transition:transform .48s cubic-bezier(.2,.7,.2,1)}
+body.signature-entry #gameChoices{opacity:0!important;pointer-events:none!important}
+body.signature-entry #mainDrawer{visibility:hidden}
+body.signature-entry #logoFrame:not(.signature-ready){opacity:0}
+@media(prefers-reduced-motion:reduce){#logoFrame{transition:none}}
 body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!important;transform:none!important}
 </style><script>
 'use strict';
 document.documentElement.classList.add('menu-only');
 document.body.classList.add('games-visible');
 const logo=document.getElementById('logoFrame');
-logo.src='./brand-logo.html?v=die-momentum';
+const signature=!menuOnly&&!matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+if(signature){
+ document.body.classList.add('signature-entry');
+ const finish=()=>document.body.classList.remove('signature-entry');
+ logo.addEventListener('load',()=>{logo.classList.add('signature-ready');setTimeout(finish,1870);},{once:true});
+ setTimeout(finish,3000);
+}
+logo.src='./brand-logo.html?v=257'+(signature?'&signature=1':'');
+try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
 const storm=document.querySelector('#menuStorm video');
 if(storm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){storm.muted=true;storm.play().catch(()=>{});}
 const drawer=document.getElementById('mainDrawer');
