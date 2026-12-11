@@ -57,6 +57,9 @@ body button.nardino-toolbar-button>.nardino-toolbar-icon{
 `;
 document.head.append(style);
 
+const siteBase=new URL('./',import.meta.url);
+const localPath=path=>path.startsWith(siteBase.pathname)?'/'+path.slice(siteBase.pathname.length):path;
+const siteURL=path=>new URL(path.replace(/^\//,''),siteBase).href;
 const home='/index.html?menu=1';
 const parentPages={
  '/backgammon.html':home,
@@ -85,7 +88,7 @@ const matchPages={
 };
 export function isBackgammonBoard(path=location.pathname){
  return ['/backgammon-board.html','/backgammon-online/match.html',
-  '/backgammon-online/watch.html','/backgammon-online/board-preview/','/backgammon-online/board-preview/index.html'].includes(path);
+  '/backgammon-online/watch.html','/backgammon-online/board-preview/','/backgammon-online/board-preview/index.html'].includes(localPath(path));
 }
 const boardControls=new Map();
 let boardLayoutFrame=0,boardObserver;
@@ -152,7 +155,7 @@ function backThroughHistory(source){
  return true;
 }
 function installToolbarBack(){
- const path=location.pathname;
+ const path=localPath(location.pathname);
  if(path==='/'||path==='/index.html'||path==='/brand-logo.html'||document.querySelector('.site-back-button'))return;
  const params=new URLSearchParams(location.search);
  const legacySelector='.poker-back,[data-game-header] a.bg-back,a.portal-home,a.bg-back';
@@ -175,7 +178,7 @@ function installToolbarBack(){
   const source=existingBack(path);
   if(backThroughHistory(source))return;
   if(path==='/backgammon-board.html'){
-   const parent=new URL('/backgammon.html',location.origin);
+   const parent=new URL(siteURL('/backgammon.html'));
    if(params.has('lang'))parent.searchParams.set('lang',params.get('lang'));
    if(source){
     source.href=parent.href;
@@ -184,13 +187,13 @@ function installToolbarBack(){
    return;
   }
   if(path==='/news.html'&&params.get('category')==='in_person'){
-   location.assign('/backgammon.html');return;
+   location.assign(siteURL('/backgammon.html'));return;
   }
   if(params.has('room')&&['/hokm.html','/shalam.html','/blackjack.html','/poker-table.html'].includes(path)){
    const lobby=new URL(location.href);lobby.searchParams.delete('room');location.assign(lobby.href);return;
   }
   if(source?.getAttribute('href')){source.click();return;}
-  location.assign(parentPages[path]||home);
+  location.assign(siteURL(parentPages[path]||home));
  });
  const place=()=>{
   button.classList.toggle('site-back-next-to-share',!isBackgammonBoard()&&Boolean(document.querySelector('[data-nardino-page-share]')));
