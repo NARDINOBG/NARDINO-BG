@@ -47,20 +47,17 @@ let ctx,ready,started=false;
 try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
- let source;
- const timeout=ms=>new Promise((_,reject)=>setTimeout(()=>reject(Error('audio timeout')),ms));
- try{
-  if(ctx&&ready){
-   const resume=ctx.resume();
-   const [,b]=await Promise.race([Promise.all([resume,ready]),timeout(1800)]);
-   if(ctx.state!=='running')throw Error('audio locked');
-   source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);
-  }else await Promise.race([audio.play(),timeout(1800)]);
- }catch{audio.pause();}
- document.body.classList.remove('waiting');
+ const waveStart=performance.now();
+ gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
- if(source)source.start(0);
+ let source,gain;
+ try{
+  if(ctx&&ready){await ctx.resume();const b=await ready;if(ctx.state!=='running')throw Error('audio locked');source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
+ }catch{}
+ await new Promise(resolve=>setTimeout(resolve,Math.max(0,1350-(performance.now()-waveStart))));
+ document.body.classList.remove('waiting');
+ gate.remove();
+ if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1,t+.85);source.start(t);}
  replay(false);
  parent.postMessage('nardino-intro-started',location.origin);
- setTimeout(()=>gate.remove(),650);
 },{once:true});
