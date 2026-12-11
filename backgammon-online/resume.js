@@ -7,10 +7,16 @@
   }catch{}
   return null;
  };
+ const base=new URL('../',document.currentScript.src);
+ const normalize=route=>{
+  if(route.origin===base.origin&&base.pathname!=='/'&&/^\/(backgammon-online\/match\.html|backgammon-board\.html)$/.test(route.pathname))route.pathname=base.pathname+route.pathname.slice(1);
+  return route;
+ };
  const roomFor=route=>{
+  normalize(route);
   if(route.origin!==location.origin)return null;
-  if(route.pathname==='/backgammon-online/match.html')return route.searchParams.get('room');
-  if(route.pathname==='/backgammon-board.html'&&/^[012]$/.test(route.searchParams.get('computer')||''))return route.searchParams.get('computerMatch');
+  if(route.pathname===base.pathname+'backgammon-online/match.html')return route.searchParams.get('room');
+  if(route.pathname===base.pathname+'backgammon-board.html'&&/^[012]$/.test(route.searchParams.get('computer')||''))return route.searchParams.get('computerMatch');
   return null;
  };
  const save=()=>({
