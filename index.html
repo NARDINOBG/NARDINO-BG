@@ -117,15 +117,24 @@ body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!
 document.documentElement.classList.add('menu-only');
 document.body.classList.add('games-visible');
 const logo=document.getElementById('logoFrame');
-const signature=!menuOnly&&!matchMedia('(orientation:landscape) and (max-height:540px)').matches;
-if(signature){
- document.body.classList.add('signature-entry');
- const finish=()=>document.body.classList.remove('signature-entry');
- logo.addEventListener('load',()=>{logo.classList.add('signature-ready');setTimeout(finish,1870);},{once:true});
- setTimeout(finish,3000);
+logo.src='./brand-logo.html?v=257';
+if(!menuOnly){
+ const entry=document.createElement('iframe');
+ entry.title='NARDINO introduction';
+ entry.src='./intro-final/index.html?v=final258';
+ entry.allow='autoplay';
+ entry.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#080d19';
+ document.body.append(entry);
+ entry.addEventListener('load',()=>{
+  try{
+   const doc=entry.contentDocument, audio=doc.getElementById('impact');
+   const finish=()=>{entry.style.opacity='0';entry.style.pointerEvents='none';entry.style.transition='opacity .35s ease';try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}};
+   audio.addEventListener('ended',finish,{once:true});
+   audio.addEventListener('error',finish,{once:true});
+   if(audio.error)finish();
+  }catch{entry.remove();}
+ },{once:true});
 }
-logo.src='./brand-logo.html?v=257'+(signature?'&signature=1':'');
-try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
 const storm=document.querySelector('#menuStorm video');
 if(storm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){storm.muted=true;storm.play().catch(()=>{});}
 const drawer=document.getElementById('mainDrawer');
