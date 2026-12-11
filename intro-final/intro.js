@@ -41,8 +41,7 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
  }
  raf=requestAnimationFrame(frame);
 }
-const button=document.querySelector('#replay');
-button.hidden=true;button.style.display='none';
+
 autoStart=performance.now();
 rain.volume=0;
 rain.play().catch(()=>{});
