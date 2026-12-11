@@ -1,7 +1,7 @@
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
-import {loadNet,makeMaster} from './master-nn.mjs?v=nn1';
+import {loadNet,makeMaster} from './master-nn.mjs?v=nn2';
 
 // Client-side move guidance. The server validates and applies every move.
 function possibleForDie(s,side,die){
@@ -363,10 +363,10 @@ function aiPositionValue(position){
 // Compare complete legal turns, then check the opponent's possible dice replies
 // for the strongest candidate positions. Search never reads the next actual roll.
 let masterAI=null;
-fetch('/NARDINO-BG/backgammon-play/master-net.json?v=nn1').then(r=>r.ok?r.json():null).then(j=>{if(j)masterAI=makeMaster(loadNet(j),{legalMoves,simulateDie,computerPositionKey});}).catch(()=>{});
+fetch('/backgammon-play/master-net.json?v=nn2').then(r=>r.ok?r.json():null).then(j=>{if(j)masterAI=makeMaster(loadNet(j),{legalMoves,simulateDie,computerPositionKey});}).catch(()=>{});
 function planComputerTurn(position,choices,traditional){
  if(computer&&difficulty()==='master'&&masterAI){
-  try{const seq=masterAI.plan(position,'b',traditional);
+  try{const seq=masterAI.plan(position,'b',traditional,{gammon:{b:target-scores.b>1?1:0,w:target-scores.w>1?1:0}});
    if(seq.length&&choices.some(move=>move.every((value,i)=>value===seq[0][i])))return seq;}catch(error){console.warn('master net unavailable',error);}
  }
  const ai=daily&&dailyEngine==='ai';
