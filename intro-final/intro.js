@@ -48,10 +48,15 @@ try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
  let source;
+ const timeout=ms=>new Promise((_,reject)=>setTimeout(()=>reject(Error('audio timeout')),ms));
  try{
-  if(ctx&&ready){await ctx.resume();const b=await ready;if(ctx.state!=='running')throw Error('audio locked');source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);}
-  else {await audio.play();}
- }catch{}
+  if(ctx&&ready){
+   const resume=ctx.resume();
+   const [,b]=await Promise.race([Promise.all([resume,ready]),timeout(1800)]);
+   if(ctx.state!=='running')throw Error('audio locked');
+   source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);
+  }else await Promise.race([audio.play(),timeout(1800)]);
+ }catch{audio.pause();}
  document.body.classList.remove('waiting');
  gate.classList.add('awakening');gate.disabled=true;
  if(source)source.start(0);
