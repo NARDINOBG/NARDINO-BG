@@ -111,7 +111,7 @@ const loadingFill=document.getElementById('loadingFill');
 const loadingPercent=document.getElementById('loadingPercent');
 const LOADER_DURATION_MS=6100;
 const LOADER_HOLD_MS=1000;
-const loaderBegan=performance.now();
+let loaderBegan=performance.now();
 let assetsReady=false,loaderDone=false;
 const milestones=[[0,0],[430,10],[920,10],[1590,40],[1940,40],[2510,50],[3000,60],[3530,70],[4100,80],[4650,93],[5650,93],[6100,100]];
 function stagedProgress(ms){
@@ -131,7 +131,7 @@ function drawLoader(now){
  loadingPercent.textContent=Math.floor(progress)+'%';
  requestAnimationFrame(drawLoader);
 }
-if(!menuOnly)requestAnimationFrame(drawLoader);
+
 const menuStorm=document.getElementById('menuStorm');
 const stormVideo=menuStorm.querySelector('video');
 const reduceStormMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,7 +139,23 @@ let stormStarted=false;
 const playRain=attachStormSound(document.getElementById('rainAmbience'),{
  onMute:stopImpact,frame:document.getElementById('logoFrame')
 });
-playRain();
+const entryGate=document.createElement('button');
+entryGate.type='button';
+entryGate.setAttribute('aria-label','Enter NARDINO');
+entryGate.style.cssText='position:fixed;inset:0;z-index:100000;width:100%;height:100%;border:0;background:radial-gradient(ellipse at 50% 32%,#81436e,#25122d);color:#f5cc80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;cursor:pointer;font-family:Georgia,serif';
+entryGate.innerHTML='<img src="./icons/nardino-512.png" alt="NARDINO" style="width:min(48vw,220px);height:auto"><span style="font-size:clamp(16px,4vw,22px);letter-spacing:.12em">TAP TO ENTER</span>';
+let enterResolve;
+const entryReady=new Promise(resolve=>{enterResolve=resolve;});
+if(!menuOnly){
+ document.body.append(entryGate);
+ entryGate.addEventListener('click',()=>{
+  playRain();
+  loaderBegan=performance.now();
+  entryGate.remove();
+  requestAnimationFrame(drawLoader);
+  enterResolve();
+ },{once:true});
+}else{playRain();enterResolve();}
 function startStormVideo(){
  if(stormStarted||reduceStormMotion.matches)return;
  stormStarted=true;
@@ -216,6 +232,7 @@ async function finishLoader(){
  finishingLoader=true;
  clearTimeout(logoReadyTimer);
  assetsReady=true;
+ await entryReady;
  await wait(Math.max(0,LOADER_DURATION_MS-(performance.now()-loaderBegan)));
  preloader.style.setProperty('--loading-shade','1');
  loadingFill.style.width='100%';loadingPercent.textContent='100%';
