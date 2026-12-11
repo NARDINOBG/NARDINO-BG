@@ -83,7 +83,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 @media (min-width:651px){#backgammonArt{width:82%;margin-inline:auto}}
 </style><script>
 const menuOnly=new URLSearchParams(location.search).has('menu')||
- matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('nardino-intro-seen')==='1';
+ matchMedia('(prefers-reduced-motion: reduce)').matches||(()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1'}catch{return false}})();
 if(menuOnly)document.documentElement.classList.add('menu-only');
 </script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=252" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=254"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
@@ -99,350 +99,42 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./admin.html" data-fa="مدیریت" data-menu-label="5">Admin</a>
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="auto" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div><nardino-logo id="landscapeMenuLogo" interactive-dice role="img" aria-label="NARDINO"></nardino-logo>
+</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div><nardino-logo id="landscapeMenuLogo" interactive-dice role="img" aria-label="NARDINO"></nardino-logo>
 
-<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><iframe title="Interactive Backgammon" src="./backgammon-icon/?embed=1&v=rounded-dice-v1" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><iframe title="Interactive Card Games" src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><iframe title="Chess preview" src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
-<div id="preloader" role="status" aria-label="Loading"><div class="preloader-stack"><div class="brand-name">NARDINO</div><div class="inner"><div class="loading-word">LOADING <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="glass-shell"><div class="track"><div class="fill" id="loadingFill"></div></div></div><div class="percent" id="loadingPercent">0%</div></div></div></div>
-<audio id="rainAmbience" src="./audio/main-rain.m4a?v=sea-breeze" loop preload="auto"></audio><script src="./storm-sound.js?v=v249"></script><script>
+<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><iframe title="Interactive Backgammon" data-src="./backgammon-icon/?embed=1&v=rounded-dice-v1" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
+<div id="lightIntro" aria-hidden="true"><img src="./icons/nardino-512.png" alt=""></div>
+<style>
+#lightIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 32%,#81436e,#25122d);pointer-events:none;transition:opacity .45s ease}
+#lightIntro img{width:min(48vw,220px);height:auto;transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .45s ease}
+#lightIntro.out{opacity:0}#lightIntro.out img{transform:translateY(-12vh) scale(.58);opacity:0}
+.menu-only #lightIntro{display:none}
+#stage::before,#glow,#flash,#fx{display:none!important}
+#menuStorm{background-image:url('./main-storm-poster.webp?v=storm-rain');background-size:cover;background-position:center}
+#menuStorm video{display:none!important}
+body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){#lightIntro,#lightIntro img{transition:none}}
+</style>
+<script>
 'use strict';
-
-const preloader=document.getElementById('preloader');
-const loadingFill=document.getElementById('loadingFill');
-const loadingPercent=document.getElementById('loadingPercent');
-const LOADER_DURATION_MS=6100;
-const LOADER_HOLD_MS=1000;
-let loaderBegan=performance.now();
-let assetsReady=false,loaderDone=false;
-const milestones=[[0,0],[430,10],[920,10],[1590,40],[1940,40],[2510,50],[3000,60],[3530,70],[4100,80],[4650,93],[5650,93],[6100,100]];
-function stagedProgress(ms){
- for(let i=1;i<milestones.length;i++){
-  const [endT,endP]=milestones[i], [startT,startP]=milestones[i-1];
-  if(ms<=endT){const ratio=Math.max(0,Math.min(1,(ms-startT)/(endT-startT)));return startP+(endP-startP)*(ratio*ratio*(3-2*ratio));}
- }
- return 100;
-}
-function drawLoader(now){
- if(loaderDone)return;
- const elapsed=now-loaderBegan;
- // Hold at 93% if the real logo assets are not ready; never show 100 prematurely.
- const progress=Math.min(stagedProgress(elapsed),assetsReady?100:93);
- preloader.style.setProperty('--loading-shade',String(progress/100));
- loadingFill.style.width=progress.toFixed(2)+'%';
- loadingPercent.textContent=Math.floor(progress)+'%';
- requestAnimationFrame(drawLoader);
-}
-
-const menuStorm=document.getElementById('menuStorm');
-const stormVideo=menuStorm.querySelector('video');
-const reduceStormMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let stormStarted=false;
-const playRain=attachStormSound(document.getElementById('rainAmbience'),{
- onMute:stopImpact,frame:document.getElementById('logoFrame')
-});
-const entryGate=document.createElement('button');
-entryGate.type='button';
-entryGate.setAttribute('aria-label','Enter NARDINO');
-entryGate.style.cssText='position:fixed;inset:0;z-index:100000;width:100%;height:100%;border:0;background:radial-gradient(ellipse at 50% 32%,#81436e,#25122d);color:#f5cc80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;cursor:pointer;font-family:Georgia,serif';
-entryGate.innerHTML='<img src="./icons/nardino-512.png" alt="NARDINO" style="width:min(48vw,220px);height:auto"><span style="font-size:clamp(16px,4vw,22px);letter-spacing:.12em">TAP TO ENTER</span>';
-let enterResolve;
-const entryReady=new Promise(resolve=>{enterResolve=resolve;});
-if(!menuOnly){
- document.body.append(entryGate);
- entryGate.addEventListener('click',()=>{
-  playRain();
-  loaderBegan=performance.now();
-  entryGate.remove();
-  requestAnimationFrame(drawLoader);
-  enterResolve();
- },{once:true});
-}else{playRain();enterResolve();}
-function startStormVideo(){
- if(stormStarted||reduceStormMotion.matches)return;
- stormStarted=true;
- stormVideo.play().catch(()=>{stormStarted=false;});
-}
-reduceStormMotion.addEventListener('change',()=>{
- if(reduceStormMotion.matches){stormVideo.pause();stormStarted=false;}
- else if(document.body.classList.contains('games-visible'))startStormVideo();
-});
-document.addEventListener('pointerdown',()=>{
- if(document.body.classList.contains('games-visible'))startStormVideo();
-},{passive:true});
-
-const iframe=document.getElementById('logoFrame'),canvas=document.getElementById('fx'),ctx=canvas.getContext('2d'),flash=document.getElementById('flash'),glow=document.getElementById('glow');
-const stage=document.getElementById("stage");
-const logoStyle=document.body.style;
-let start,last,hasLanded=false,emitAccum=0;
-const particles=[], dust=[], stones=[];
-const impactPath='./audio/main-logo-impact.mp3';
-const impactAudio=new Audio();
-let impactContext, impactBuffer, impactSource;
-if(!menuOnly){
- impactAudio.preload='auto';
- impactAudio.src=impactPath;
- const unlockImpact=()=>{
-  if(hasLanded)return;
-  const AudioContext=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContext)return;
-  try{
-   if(!impactContext){
-    impactContext=new AudioContext();
-    fetch(impactPath).then(response=>response.arrayBuffer())
-     .then(bytes=>impactContext.decodeAudioData(bytes))
-     .then(buffer=>{impactBuffer=buffer;}).catch(()=>{});
-   }
-   void impactContext.resume().catch(()=>{});
-  }catch{}
- };
- document.addEventListener('pointerup',unlockImpact,{passive:true});
- document.addEventListener('keydown',unlockImpact);
-}
-function playImpact(){
- try{if(localStorage.getItem('nardino-storm-sound')==='off')return;}catch{}
- if(impactContext?.state==='running'&&impactBuffer){
-  const sound=impactContext.createBufferSource();
-  sound.buffer=impactBuffer;
-  sound.connect(impactContext.destination);
-  impactSource=sound;
-  sound.onended=()=>{impactSource=null;};
-  sound.start();
- }else void impactAudio.play().catch(()=>{});
-}
-function stopImpact(){
- impactAudio.pause();
- if(impactSource){impactSource.stop();impactSource=null;}
-}
-window.addEventListener('pagehide',()=>{
- stopImpact();
- if(impactContext&&impactContext.state!=='closed')void impactContext.close().catch(()=>{});
-});
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-function fit(){const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',fit);fit();
-// Keep the complete, byte-for-byte approved HTML logo as the iframe document.
-// Only the surrounding demo's background is made transparent; the logo itself is untouched.
-const LOGO_READY_TIMEOUT_MS=8500;
-let finishingLoader=false;
-const logoReadyTimer=setTimeout(finishLoader,LOGO_READY_TIMEOUT_MS);
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function paintOrTimeout(){
- return Promise.race([new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))),wait(160)]);
-}
-async function finishLoader(){
- if(finishingLoader||menuOnly)return;
- finishingLoader=true;
- clearTimeout(logoReadyTimer);
- assetsReady=true;
- await entryReady;
- await wait(Math.max(0,LOADER_DURATION_MS-(performance.now()-loaderBegan)));
- preloader.style.setProperty('--loading-shade','1');
- loadingFill.style.width='100%';loadingPercent.textContent='100%';
- await paintOrTimeout();
- await wait(LOADER_HOLD_MS);
- requestAnimationFrame(frame);
- await paintOrTimeout();
- loaderDone=true;
- preloader.classList.add('is-hidden');
- await wait(680);
- preloader.remove();
-}
-const compactLandscape=matchMedia('(orientation:landscape) and (max-height:540px)');
-iframe.onload=async()=>{
- try{
-  const doc=iframe.contentDocument;
- const images=Array.from(doc.images||[]);
-  await Promise.allSettled([doc.fonts?.ready||Promise.resolve(),...images.map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve())]);
-  void doc.body.offsetHeight;
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  await new Promise(resolve=>setTimeout(resolve,220));
- }catch(e){console.error('Logo preparation:',e)}
- finishLoader();
-};
-iframe.src='/NARDINO-BG/brand-logo.html?v=die-momentum';
-// Reuse a soft sprite for the cloud that rises from the base of the logo.
-const dustSprite=document.createElement('canvas');
-dustSprite.width=dustSprite.height=128;
-const dustContext=dustSprite.getContext('2d');
-const dustGradient=dustContext.createRadialGradient(64,64,0,64,64,64);
-dustGradient.addColorStop(0,'rgba(240,221,230,.30)');
-dustGradient.addColorStop(.42,'rgba(224,199,224,.16)');
-dustGradient.addColorStop(1,'rgba(206,183,211,0)');
-dustContext.fillStyle=dustGradient;
-dustContext.fillRect(0,0,128,128);
-function impactDust(x,y,width){
- for(let i=0;i<96;i++){
-  const side=rand(-1,1);
-  dust.push({
-   x:x+side*width*.34,y:y+rand(-5,6),
-   vx:side*rand(.4,2.3)*width/250,vy:-rand(.32,1.85)*width/250,
-   radius:rand(.030,.115)*width,age:-rand(0,13),life:rand(62,142)
-  });
- }
-}
-function drawDust(p,dt,fade){
- p.age+=dt;
- if(p.age<0)return;
- const progress=clamp(p.age/p.life),radius=p.radius*(.7+2.1*progress);
- p.x+=p.vx*dt;
- p.y+=p.vy*dt;
- p.vx*=Math.pow(.99,dt);
- ctx.globalAlpha=fade*clamp(p.age/8)*Math.pow(1-progress,1.6);
- ctx.drawImage(dustSprite,p.x-radius,p.y-radius*.64,radius*2,radius*1.28);
- ctx.globalAlpha=1;
-}
-function scatterStones(x,y,width){
- const unit=clamp(width/260,.65,2.4);
- const tones=['#877779','#a59492','#6c6067','#b19e9a'];
- for(let i=0;i<32;i++){
-  const side=i%2===0?-1:1;
-  const floor=y+rand(-4,11)*unit;
-  stones.push({
-   x:x+side*rand(.06,.32)*width,y:floor,floor,
-   vx:side*rand(1.3,5.5)*unit,vy:-rand(1.6,5.2)*unit,
-   size:rand(.8,3.1)*unit,angle:rand(0,Math.PI*2),spin:rand(-.18,.18),
-   age:0,life:rand(41,69),tone:tones[i%tones.length]
-  });
- }
-}
-function drawStone(p,dt,fade){
- p.age+=dt;
- p.x+=p.vx*dt;
- p.y+=p.vy*dt;
- p.vy+=.26*dt;
- if(p.y>p.floor){
-  p.y=p.floor;
-  p.vy=-Math.abs(p.vy)*.29;
-  p.vx*=.73;
- }
- p.angle+=p.spin*dt;
- ctx.save();
- ctx.globalAlpha=fade*clamp((1-p.age/p.life)*2);
- ctx.translate(p.x,p.y);
- ctx.rotate(p.angle);
- const r=p.size;
- ctx.fillStyle=p.tone;
- ctx.beginPath();
- ctx.moveTo(-r,-r*.16);
- ctx.lineTo(-r*.28,-r*.82);
- ctx.lineTo(r*.68,-r*.56);
- ctx.lineTo(r,r*.38);
- ctx.lineTo(-r*.35,r*.65);
- ctx.closePath();
- ctx.fill();
- ctx.restore();
-}
-// Both emitters sit just outside the lower corners of the viewport.
-function fountain(width,height,count,intensity){
- for(const side of [1,-1]){
-  const x=side===1?-6:width+6;
-  for(let i=0;i<count;i++){
-   const angle=rand(.42,1.2),speed=rand(4.4,10.5)*intensity;
-   particles.push({
-    x:x+rand(-5,5),y:height*.91+rand(-8,8),
-    vx:side*Math.cos(angle)*speed,vy:-Math.sin(angle)*speed,
-    age:0,life:rand(115,195),r:rand(5.5,10.5),tone:Math.random(),trail:[]
-   });
-  }
- }
-}
-function particle(p,dt){
- p.age+=dt;let f=clamp(p.age/p.life),alpha=Math.pow(1-f,1.4);
-  p.trail.push([p.x,p.y]);if(p.trail.length>9)p.trail.shift();p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=Math.pow(.996,dt);
-  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(p.x,p.y,p.x-p.vx*4,p.y-p.vy*4);g.addColorStop(0,`rgba(${p.tone<.34?'255,210,78':p.tone<.68?'255,96,31':'237,42,22'},${alpha})`);g.addColorStop(.4,`rgba(${p.tone<.5?'255,110,21':'201,31,18'},${alpha*.92})`);g.addColorStop(1,'rgba(119,9,17,0)');ctx.strokeStyle=g;ctx.lineWidth=p.r*(.6+alpha*.75);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=p.trail.length-1;i>=0;i--)ctx.lineTo(p.trail[i][0],p.trail[i][1]);ctx.stroke();ctx.fillStyle=`rgba(${p.tone<.34?'255,205,95':p.tone<.68?'255,94,29':'235,38,23'},${alpha*.88})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r*.75,0,Math.PI*2);ctx.fill();ctx.restore();
-}
-function frame(now){
- start??=now;
- last??=now;
- // Bound physics steps on slower devices while keeping the scene on its timeline.
- const dt=Math.min(Math.max(now-last,0),34)/16.67;
- const t=(now-start)/1000,w=innerWidth,h=innerHeight;
- last=now;
-
- const landing=3.65;
- const settleDelay=.50;
- const settleDuration=2.25;
- const menuReveal=settleDelay+settleDuration+.16;
- const landed=t>=landing;
- const since=landed?t-landing:0;
- const settle=clamp((since-settleDelay)/settleDuration);
- const settleEase=settle*settle*(3-2*settle);
- const entry=clamp(t/landing);
- const approach=1-Math.pow(1-entry,2);
- const width=iframe.offsetWidth,height=iframe.offsetHeight;
- const finalCenter=stage.offsetTop+iframe.offsetTop+height/2;
- const contactCenter=h*(compactLandscape.matches?.52:.51);
- const entryScale=compactLandscape.matches?2.13:w*3.65/width;
- const contactScale=.76;
- const recoil=landed?Math.sin(Math.PI*clamp(since/settleDelay)):0;
- const center=landed
-  ?contactCenter+(finalCenter-contactCenter)*settleEase+h*.008*recoil
-  :h*.50+(contactCenter-h*.50)*approach;
- const scale=landed
-  ?contactScale+(1-contactScale)*settleEase-.035*recoil
-  :entryScale+(contactScale-entryScale)*approach;
- const stormProgress=clamp(since/1.85);
- const stormBlend=1-Math.pow(1-stormProgress,2);
-
- if(!document.body.classList.contains('games-visible')){
-  logoStyle.setProperty('--logo-shift',(center-finalCenter)+'px');
-  logoStyle.setProperty('--logo-scale',scale);
-  logoStyle.setProperty('--logo-opacity',clamp(t/.18));
-  logoStyle.setProperty('--logo-filter',settle===1?'none':
-   `blur(${(1-approach)*26}px) drop-shadow(0 0 ${15+(1-approach)*75}px rgba(236,76,154,${.85*(1-settleEase)}))`);
- }
-
- menuStorm.style.opacity=String(stormBlend);
- stage.style.setProperty('--storm-progress',String(stormBlend));
- glow.style.opacity=String(((1-approach)*.8+.13)*(1-stormBlend));
- if(landed){
-  if(!hasLanded){
-   hasLanded=true;
-   startStormVideo();
-   const ground=contactCenter+height*contactScale*.39;
-   const contactWidth=width*contactScale;
-   playImpact();
-   impactDust(w/2,ground,contactWidth);
-   scatterStones(w/2,ground,contactWidth);
-   fountain(w,h,45,1.10);
-  }
-  const sh=since<1?Math.pow(1-since,1.1)*14:0;
-  stage.style.transform=sh?`translate3d(${rand(-sh,sh)}px,${rand(-sh,sh)}px,0)`:'translate3d(0,0,0)';
-  // Keep the corner sparks independent of the dust under the trophy.
-  const envelope=since<.42?(.55+.45*since/.42):since<1.55?1:Math.pow(clamp((3.65-since)/2.10),1.5);
-  emitAccum+=envelope*3.6*dt;
-  while(emitAccum>=1){fountain(w,h,1,.80+envelope*.24);emitAccum-=1}
-  flash.style.opacity=String(Math.pow(clamp(1-since/.65),2)*.97);
-  flash.style.transform=`translate(-50%,-50%) scale(${1+since*2.4})`;
- }
-
- ctx.clearRect(0,0,w,h);
- const dustFade=clamp((menuReveal-since)/1.35);
- for(let i=dust.length-1;i>=0;i--){
-  drawDust(dust[i],dt,dustFade);
-  if(dust[i].age>=dust[i].life)dust.splice(i,1);
- }
- for(let i=stones.length-1;i>=0;i--){
-  drawStone(stones[i],dt,dustFade);
-  if(stones[i].age>=stones[i].life)stones.splice(i,1);
- }
- ctx.globalAlpha=clamp((menuReveal+.28-since)/.92);
- for(let i=particles.length-1;i>=0;i--){
-  particle(particles[i],dt);
-  if(particles[i].age>=particles[i].life)particles.splice(i,1);
- }
- ctx.globalAlpha=1;
- if(since>=menuReveal&&!document.body.classList.contains('games-visible')){
-  document.body.classList.add('games-visible');
-  for(const variable of ['--logo-shift','--logo-scale','--logo-opacity','--logo-filter'])logoStyle.removeProperty(variable);
-  sessionStorage.setItem('nardino-intro-seen','1');
- }
- if(since<menuReveal+.30)requestAnimationFrame(frame);
-}
-
-if(menuOnly){
- startStormVideo();
- clearTimeout(logoReadyTimer);
- preloader.remove();
+const intro=document.getElementById('lightIntro');
+const logo=document.getElementById('logoFrame');
+function showMenu(){
+ document.documentElement.classList.add('menu-only');
  document.body.classList.add('games-visible');
+ logo.src='./brand-logo.html?v=die-momentum';
+ document.querySelectorAll('#gameChoices iframe[data-src]').forEach((frame,i)=>setTimeout(()=>{frame.src=frame.dataset.src;},i*120));
+ try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
+}
+if(menuOnly){showMenu();intro.remove();}
+else{
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  setTimeout(()=>{
+   showMenu();
+   document.documentElement.classList.remove('menu-only');
+   intro.classList.add('out');
+   setTimeout(()=>{intro.remove();document.documentElement.classList.add('menu-only');},500);
+  },180);
+ }));
 }
 const drawer=document.getElementById('mainDrawer');
 document.addEventListener('keydown',event=>{
