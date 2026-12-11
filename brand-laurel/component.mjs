@@ -33,7 +33,7 @@ function getTemplate(){
  });
  return templatePromise;
 }
-export const HOME_URL='/index.html?menu=1';
+export const HOME_URL=new URL('../index.html?menu=1',import.meta.url).pathname+'?menu=1';
 export function goHome(){
  const home=new URL(HOME_URL,location.origin);
  if((location.pathname==='/'||location.pathname===home.pathname||location.pathname==='/index')&&location.search===home.search&&!location.hash)return;
