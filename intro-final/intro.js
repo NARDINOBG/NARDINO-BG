@@ -45,12 +45,24 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
 autoStart=performance.now();
 rain.volume=0;
 rain.play().catch(()=>{});
-audio.play().catch(()=>{});
 replay(false);
-document.addEventListener('pointerdown',()=>{
- const t=(performance.now()-autoStart)/1000;
- if(audio.paused&&t<7.8){
-  audio.play().then(()=>{audio.currentTime=Math.min((performance.now()-autoStart)/1000,audio.duration||t);}).catch(()=>{});
- }
- if(rain.paused)rain.play().catch(()=>{});
-},{once:true});
+let ctx,buffer,source;
+try{
+ ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio fetch');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffer=b;return b;});
+ ready.catch(()=>{});
+ const startSound=async()=>{
+  try{
+   await ctx.resume();
+   const b=buffer||await ready;
+   if(source||ctx.state!=='running')return;
+   const offset=(performance.now()-autoStart)/1000;
+   if(offset>=Math.min(b.duration,7.8))return;
+   source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);source.start(0,offset);
+  }catch{}
+ };
+ ready.then(()=>{if(ctx.state==='running')startSound();}).catch(()=>{});
+ document.addEventListener('pointerdown',()=>{startSound();if(rain.paused)rain.play().catch(()=>{});},{once:true});
+}catch{
+ document.addEventListener('pointerdown',()=>{if(rain.paused)rain.play().catch(()=>{});},{once:true});
+}
