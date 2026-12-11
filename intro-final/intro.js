@@ -4,13 +4,13 @@ const emblem=document.querySelector('#emblem'),games=document.querySelector('#ga
 const parts=[
  ['.word',.50,.73,0,.16,.22,.19],['.line',.50,.81,.12,.84,.77,-.16],['.right',.73,.37,.24,.87,.18,.16],['.left',.27,.37,.36,.09,.68,-.18],['.gem',.50,.60,.48,.44,.09,.22],['.dice',.50,.325,.60,.76,.48,-.21],['.crown',.50,.04,.72,.24,.85,.19]
 ].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
-let raf=0;const clamp=v=>Math.max(0,Math.min(1,v));
+let raf=0;let autoStart=0;const clamp=v=>Math.max(0,Math.min(1,v));
 const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
 const rain=document.querySelector("#rain");
 let stormStarted=false;
 function startStorm(){if(stormStarted)return;stormStarted=true;rain.volume=.075;if(rain.paused)rain.play().catch(()=>{});}
 function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- function frame(now){const t=reduced?10:(withSound?audio.currentTime:(now-start)/1000);const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
+ function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
  for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
  if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
  const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;
@@ -37,16 +37,19 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
  const g=clamp((t-7.05)/.65);games.style.opacity=g;games.style.transform=`translate(-50%,${20*(1-g)}px)`;
  if(!stormStarted) rain.volume=.075*clamp((t-4.32)/3);
  if(t>=7.32)startStorm();
- if(t<9.0 && !audio.ended)raf=requestAnimationFrame(frame);
+ if(t<9.0)raf=requestAnimationFrame(frame);else parent.postMessage('nardino-intro-finished',location.origin);
  }
  raf=requestAnimationFrame(frame);
 }
 const button=document.querySelector('#replay');
-button.addEventListener('click',()=>{
- stormStarted=false;rain.pause();rain.currentTime=0;rain.volume=0;rain.play().catch(()=>{});audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=1;
- button.textContent='Starting audio…';
- audio.play().then(()=>{button.textContent='Replay intro ♫';replay(true);}).catch(err=>{button.textContent='Audio failed — tap to retry';document.querySelector('#status').textContent=err.message;});
-});
-audio.addEventListener('error',()=>{document.querySelector('#status').textContent='Audio file could not be opened. Extract the entire ZIP first.';});
-
-
+button.hidden=true;button.style.display='none';
+autoStart=performance.now();
+rain.volume=0;
+rain.play().catch(()=>{});
+audio.play().catch(()=>{});
+replay(false);
+document.addEventListener('pointerdown',()=>{
+ const t=(performance.now()-autoStart)/1000;
+ if(audio.paused&&t<7.8){audio.currentTime=t;audio.play().catch(()=>{});}
+ if(rain.paused)rain.play().catch(()=>{});
+},{once:true});
