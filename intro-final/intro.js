@@ -6,9 +6,9 @@ const parts=[
 ].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
 let raf=0;let autoStart=0;const clamp=v=>Math.max(0,Math.min(1,v));
 const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
-const rain=document.querySelector("#rain");
+
 let stormStarted=false;
-function startStorm(){if(stormStarted)return;stormStarted=true;rain.volume=.075;if(rain.paused)rain.play().catch(()=>{});}
+function startStorm(){stormStarted=true;}
 function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
  for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
@@ -35,7 +35,7 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
 
  const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
  const g=clamp((t-7.05)/.65);games.style.opacity=g;games.style.transform=`translate(-50%,${20*(1-g)}px)`;
- if(!stormStarted) rain.volume=.075*clamp((t-4.32)/3);
+ 
  if(t>=7.32)startStorm();
  if(t<9.0)raf=requestAnimationFrame(frame);else parent.postMessage('nardino-intro-finished',location.origin);
  }
@@ -43,8 +43,7 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
 }
 
 autoStart=performance.now();
-rain.volume=0;
-rain.play().catch(()=>{});
+
 replay(false);
 let ctx,buffer,source;
 try{
@@ -62,7 +61,7 @@ try{
   }catch{}
  };
  ready.then(()=>{if(ctx.state==='running')startSound();}).catch(()=>{});
- document.addEventListener('pointerdown',()=>{startSound();if(rain.paused)rain.play().catch(()=>{});},{once:true});
+ document.addEventListener('pointerdown',()=>{startSound();},{once:true});
 }catch{
- document.addEventListener('pointerdown',()=>{if(rain.paused)rain.play().catch(()=>{});},{once:true});
+ document.addEventListener('pointerdown',()=>{},{once:true});
 }
