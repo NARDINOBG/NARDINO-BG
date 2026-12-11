@@ -83,7 +83,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 @media (min-width:651px){#backgammonArt{width:82%;margin-inline:auto}}
 </style><script>
 const menuOnly=new URLSearchParams(location.search).has('menu')||
- matchMedia('(prefers-reduced-motion: reduce)').matches||(()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1'}catch{return false}})();
+ matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('nardino-intro-seen')==='1';
 if(menuOnly)document.documentElement.classList.add('menu-only');
 </script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=252" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=254"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
@@ -99,43 +99,21 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./admin.html" data-fa="مدیریت" data-menu-label="5">Admin</a>
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div><nardino-logo id="landscapeMenuLogo" interactive-dice role="img" aria-label="NARDINO"></nardino-logo>
+</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="metadata" autoplay muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div><nardino-logo id="landscapeMenuLogo" interactive-dice role="img" aria-label="NARDINO"></nardino-logo>
 
-<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><iframe title="Interactive Backgammon" data-src="./backgammon-icon/?embed=1&v=rounded-dice-v1" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
-<div id="lightIntro" aria-hidden="true"><img src="./icons/nardino-512.png" alt=""></div>
+<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><iframe title="Interactive Backgammon" src="./backgammon-icon/?embed=1&v=rounded-dice-v1" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><iframe title="Interactive Card Games" src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><iframe title="Chess preview" src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <style>
-#lightIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 32%,#81436e,#25122d);pointer-events:none;transition:opacity .45s ease}
-#lightIntro img{width:min(48vw,220px);height:auto;transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .45s ease}
-#lightIntro.out{opacity:0}#lightIntro.out img{transform:translateY(-12vh) scale(.58);opacity:0}
-.menu-only #lightIntro{display:none}
-#stage::before,#glow,#flash,#fx{display:none!important}
-#menuStorm{background-image:url('./main-storm-poster.webp?v=storm-rain');background-size:cover;background-position:center}
-#menuStorm video{display:none!important}
+#stage::before,#stage::after,#glow,#flash,#fx{display:none!important}
+#menuStorm{opacity:1!important}
 body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!important;transform:none!important}
-@media(prefers-reduced-motion:reduce){#lightIntro,#lightIntro img{transition:none}}
-</style>
-<script>
+</style><script>
 'use strict';
-const intro=document.getElementById('lightIntro');
+document.documentElement.classList.add('menu-only');
+document.body.classList.add('games-visible');
 const logo=document.getElementById('logoFrame');
-function showMenu(){
- document.documentElement.classList.add('menu-only');
- document.body.classList.add('games-visible');
- logo.src='./brand-logo.html?v=die-momentum';
- document.querySelectorAll('#gameChoices iframe[data-src]').forEach((frame,i)=>setTimeout(()=>{frame.src=frame.dataset.src;},i*120));
- try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
-}
-if(menuOnly){showMenu();intro.remove();}
-else{
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  setTimeout(()=>{
-   showMenu();
-   document.documentElement.classList.remove('menu-only');
-   intro.classList.add('out');
-   setTimeout(()=>{intro.remove();document.documentElement.classList.add('menu-only');},500);
-  },180);
- }));
-}
+logo.src='./brand-logo.html?v=die-momentum';
+const storm=document.querySelector('#menuStorm video');
+if(storm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){storm.muted=true;storm.play().catch(()=>{});}
 const drawer=document.getElementById('mainDrawer');
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&drawer.open){drawer.open=false;drawer.querySelector('summary').focus();}
