@@ -50,6 +50,8 @@ audio.play().catch(()=>{});
 replay(false);
 document.addEventListener('pointerdown',()=>{
  const t=(performance.now()-autoStart)/1000;
- if(audio.paused&&t<7.8){audio.currentTime=t;audio.play().catch(()=>{});}
+ if(audio.paused&&t<7.8){
+  audio.play().then(()=>{audio.currentTime=Math.min((performance.now()-autoStart)/1000,audio.duration||t);}).catch(()=>{});
+ }
  if(rain.paused)rain.play().catch(()=>{});
 },{once:true});
