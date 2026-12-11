@@ -42,26 +42,20 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
  raf=requestAnimationFrame(frame);
 }
 
-autoStart=performance.now();
-
-replay(false);
-let ctx,buffer,source;
-try{
- ctx=new (window.AudioContext||window.webkitAudioContext)();
- const ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio fetch');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffer=b;return b;});
- ready.catch(()=>{});
- const startSound=async()=>{
-  try{
-   await ctx.resume();
-   const b=buffer||await ready;
-   if(source||ctx.state!=='running')return;
-   const offset=(performance.now()-autoStart)/1000;
-   if(offset>=Math.min(b.duration,7.8))return;
-   source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);source.start(0,offset);
-  }catch{}
- };
- ready.then(()=>{if(ctx.state==='running')startSound();}).catch(()=>{});
- document.addEventListener('pointerdown',()=>{startSound();},{once:true});
-}catch{
- document.addEventListener('pointerdown',()=>{},{once:true});
-}
+const gate=document.getElementById('awaken');
+let ctx,ready,started=false;
+try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
+gate.addEventListener('click',async()=>{
+ if(started)return;started=true;
+ let source;
+ try{
+  if(ctx&&ready){await ctx.resume();const b=await ready;if(ctx.state!=='running')throw Error('audio locked');source=ctx.createBufferSource();source.buffer=b;source.connect(ctx.destination);}
+  else {await audio.play();}
+ }catch{}
+ document.body.classList.remove('waiting');
+ gate.classList.add('awakening');gate.disabled=true;
+ if(source)source.start(0);
+ replay(false);
+ parent.postMessage('nardino-intro-started',location.origin);
+ setTimeout(()=>gate.remove(),650);
+},{once:true});
