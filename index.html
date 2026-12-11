@@ -83,7 +83,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 @media (min-width:651px){#backgammonArt{width:82%;margin-inline:auto}}
 </style><script>
 const menuOnly=new URLSearchParams(location.search).has('menu')||
- matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('nardino-intro-seen')==='1';
+ matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(menuOnly)document.documentElement.classList.add('menu-only');
 </script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=252" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=254"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
@@ -121,7 +121,7 @@ logo.src='./brand-logo.html?v=257';
 if(!menuOnly){
  const entry=document.createElement('iframe');
  entry.title='NARDINO introduction';
- entry.src='./intro-final/index.html?v=final258';
+ entry.src='./intro-final/index.html?v=final259';
  entry.allow='autoplay';
  entry.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#080d19';
  document.body.append(entry);
@@ -129,7 +129,8 @@ if(!menuOnly){
   try{
    const doc=entry.contentDocument, audio=doc.getElementById('impact');
    const finish=()=>{entry.style.opacity='0';entry.style.pointerEvents='none';entry.style.transition='opacity .35s ease';try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}};
-   audio.addEventListener('ended',finish,{once:true});
+   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===entry.contentWindow&&event.data==='nardino-intro-finished')finish();});
+   setTimeout(finish,12000);
    audio.addEventListener('error',finish,{once:true});
    if(audio.error)finish();
   }catch{entry.remove();}
