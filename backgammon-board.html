@@ -454,7 +454,7 @@ if(boardParams.has('computer')&&!(boardParams.get('daily')==='1'&&boardParams.ge
  }
  addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame?.contentWindow)return;
-  if(event.data?.type==='nardino-daily-auth-complete')void checkAccount(false);
+  if(event.data?.type==='nardino-daily-auth-complete'){modal?.close();void Promise.resolve(checking).then(()=>checkAccount(false));}
   if(event.data?.type==='nardino-daily-auth-dismiss'){modal?.close();void checkAccount(false);}
  });
  addEventListener('pageshow',event=>{if(event.persisted&&!ready)void checkAccount(false);});
