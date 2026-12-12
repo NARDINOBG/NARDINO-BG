@@ -1,8 +1,8 @@
 import './brand-component.mjs?v=290';
 import {languages} from './academy-locales.mjs';
 const words={
- en:['Main Menu','Back','Backgammon','Friendly Game','Create Room','Joined Rooms','Tournaments','Active Tournaments','Upcoming Tournaments','Completed Tournaments','Daily Game'],
- fa:['منوی اصلی','برگشت','تخته‌نرد','بازی دوستانه','ساخت اتاق','اتاق‌ها','تورنمنت‌ها','تورنمنت‌های فعال','تورنمنت‌های آینده','تورنمنت‌های پایان‌یافته','بازی روزانه'],
+ en:['Main Menu','Back','Backgammon','Online Game','Create Room','Joined Rooms','Tournaments','Active Tournaments','Upcoming Tournaments','Completed Tournaments','Daily Game'],
+ fa:['منوی اصلی','برگشت','تخته‌نرد','بازی آنلاین','ساخت اتاق','اتاق‌ها','تورنمنت‌ها','تورنمنت‌های فعال','تورنمنت‌های آینده','تورنمنت‌های پایان‌یافته','بازی روزانه'],
  ar:['القائمة الرئيسية','رجوع','الطاولة','مباراة ودية','إنشاء غرفة','الغرف','البطولات','البطولات الجارية','البطولات القادمة','البطولات المكتملة','اللعبة اليومية'],
  tr:['Ana Menü','Geri','Tavla','Dostluk Maçı','Oda Oluştur','Odalar','Turnuvalar','Aktif Turnuvalar','Yaklaşan Turnuvalar','Tamamlanan Turnuvalar','Günlük Oyun'],
  de:['Hauptmenü','Zurück','Backgammon','Freundschaftsspiel','Raum erstellen','Räume','Turniere','Laufende Turniere','Kommende Turniere','Abgeschlossene Turniere','Tagesspiel'],
