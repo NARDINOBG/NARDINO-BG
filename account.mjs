@@ -241,8 +241,8 @@ function refreshProviderButtons(){
 }
 const accountBase=new URL('./',location.href);
 function safeDestination(value){
- if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return null;
- try{const url=new URL(value,location.origin);
+ if(typeof value!=='string'||!value||value.startsWith('//'))return null;
+ try{const url=new URL(value,accountBase);
   const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
   const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
@@ -265,8 +265,8 @@ function continueToDestination(){
  if(dailySignInFrame){
   window.parent.postMessage({type:'nardino-daily-auth-complete'},location.origin);return;
  }
- if(!destination)return;
- localStorage.removeItem(sessionKey+'-return');location.replace(destination);
+ const next=destination||referrerDestination||new URL('index.html?menu=1',accountBase).href;
+ localStorage.removeItem(sessionKey+'-return');location.replace(next);
 }
 async function startProvider(provider){
  if(!providerSettings?.[provider]||busy)return;
