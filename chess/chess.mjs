@@ -118,7 +118,9 @@ function reset(next,{keepRound=false}={}){
  render();
  if(game.turn()==='b')void think();
 }
-for(const b of modes)b.addEventListener('click',()=>reset(b.dataset.mode));
+function showChessPlay(){ $('chess-lobby').hidden=true;$('chess-play').hidden=false;$('chess-play-back').hidden=false; }
+for(const b of modes)b.addEventListener('click',()=>{showChessPlay();reset(b.dataset.mode);});
+$('chess-play-back').addEventListener('click',()=>{reset('computer');$('chess-lobby').hidden=false;$('chess-play').hidden=true;$('chess-play-back').hidden=true;});
 $('new-game').addEventListener('click',()=>{
  if(mode==='daily')save(dailyKey,'');
  reset(mode,{keepRound:true});
@@ -233,4 +235,4 @@ function switchClock(mover){if(!clock)return;tickClock();if(clockExpired||game.i
 $('start-local').addEventListener('click',()=>{const preset=$('clock-preset').value;const [m,i]=preset==='custom'?[Number($('clock-minutes').value),Number($('clock-increment').value)]:preset.split(',').map(Number);if(!Number.isFinite(m)||!Number.isFinite(i)||m<0||m>1440||i<0||i>600||(preset==='custom'&&m<1))return;reset('local');if(m>0){clock={left:{w:m*60000,b:m*60000},turn:'w',last:performance.now(),increment:i*1000};$('chess-clocks').hidden=false;tickClock();clockTimer=setInterval(tickClock,100);}});
 translate();
 const invitation=new URL(location.href).searchParams.get('room');
-if(invitation)void openRoom(invitation);
+if(invitation){showChessPlay();void openRoom(invitation);}
