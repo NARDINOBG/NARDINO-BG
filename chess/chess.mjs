@@ -23,7 +23,7 @@ const computerModes=['computer','daily','tournament'];
 
 function translate(){
  document.documentElement.lang=tr('en','fa');
- document.documentElement.dir=tr('ltr','rtl');
+ document.documentElement.dir='ltr';
  $('language').value=tr('en','fa');
  for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);
  $('room-code').placeholder=tr('Room code','کد اتاق');
@@ -42,11 +42,11 @@ for(const [id,allowed] of [['theme',['classic','modern']],['view',['2d','3d']],[
 function canPlay(){
  if(pending||game.isGameOver())return false;
  if(room)return room.ready&&game.turn()===room.color;
- return mode==='room'||game.turn()==='w';
+ return !clockExpired&&(mode==='local'||(mode!=='room'&&game.turn()==='w'));
 }
 function render(){
  const color=game.turn()==='w'?tr('White','سفید'):tr('Black','مشکی');
- if(mode==='room')$('room-controls').hidden=false;else $('room-controls').hidden=true;
+ $('room-controls').hidden=mode!=='room';$('local-controls').hidden=mode!=='local';
  $('difficulty').disabled=mode==='room'||mode==='tournament';
  $('new-game').hidden=Boolean(room);
  $('copy-room').hidden=!room;
@@ -105,7 +105,7 @@ async function think(){
  }finally{if(epoch===id){pending=false;render();}}
 }
 function reset(next,{keepRound=false}={}){
- epoch++;clearTimeout(poll);room=null;mode=next;selected=null;pending=false;error='';promotion=null;
+ stopClock();epoch++;clearTimeout(poll);room=null;mode=next;selected=null;pending=false;error='';promotion=null;
  if($('promotion').open)$('promotion').close();
  if(!keepRound)round=1;
  notice.textContent='';
@@ -155,7 +155,7 @@ async function play(move){
   finally{if(room===current){pending=false;render();}}
   return;
  }
- game.move(move);persist();render();void think();
+ const mover=game.turn();game.move(move);if(mode==='local')switchClock(mover);persist();render();void think();
 }
 
 async function request(path,data){
@@ -218,7 +218,7 @@ async function openRoom(id){
  }
 }
 $('host-room').addEventListener('click',()=>void openRoom(null));
-$('local-room').addEventListener('click',()=>reset('room'));
+$('local-room').addEventListener('click',()=>reset('local'));
 $('join-room').addEventListener('submit',event=>{event.preventDefault();void openRoom($('room-code').value.trim());});
 $('copy-room').addEventListener('click',async()=>{
  if(!room)return;
@@ -226,6 +226,11 @@ $('copy-room').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(url.href);notice.textContent=tr('Room link copied','لینک اتاق کپی شد');}
  catch{notice.textContent=url.href;}
 });
+let clockExpired=false,clock=null,clockTimer=null;
+function stopClock(){clearInterval(clockTimer);clockTimer=null;clock=null;clockExpired=false;$('chess-clocks').hidden=true;}
+function tickClock(){if(!clock)return;const now=performance.now();clock.left[clock.turn]=Math.max(0,clock.left[clock.turn]-(now-clock.last));clock.last=now;for(const [color,id] of [['w','white-clock'],['b','black-clock']]){const sec=Math.ceil(clock.left[color]/1000);$(id).textContent=(color==='w'?'White ':'Black ')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}if(clock.left[clock.turn]<=0){clockExpired=true;clearInterval(clockTimer);status.textContent=(clock.turn==='w'?'Black':'White')+' wins on time (subject to mating possibility)';}}
+function switchClock(mover){if(!clock)return;tickClock();if(clockExpired||game.isGameOver()){clearInterval(clockTimer);return;}clock.left[mover]+=clock.increment;clock.turn=game.turn();clock.last=performance.now();tickClock();}
+$('start-local').addEventListener('click',()=>{const preset=$('clock-preset').value;const [m,i]=preset==='custom'?[Number($('clock-minutes').value),Number($('clock-increment').value)]:preset.split(',').map(Number);if(!Number.isFinite(m)||!Number.isFinite(i)||m<0||m>1440||i<0||i>600||(preset==='custom'&&m<1))return;reset('local');if(m>0){clock={left:{w:m*60000,b:m*60000},turn:'w',last:performance.now(),increment:i*1000};$('chess-clocks').hidden=false;tickClock();clockTimer=setInterval(tickClock,100);}});
 translate();
 const invitation=new URL(location.href).searchParams.get('room');
 if(invitation)void openRoom(invitation);
