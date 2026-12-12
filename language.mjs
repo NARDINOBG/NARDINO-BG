@@ -123,6 +123,7 @@ export const bilingual=(en,fa)=>language==='fa'?fa:en;
 const originals=new WeakMap();
 const menuOriginals=new WeakMap();
 function apply(){
+ for(const select of document.querySelectorAll('select.language')){if(!select.closest('.menu-language-row')){const control=select.closest('label')||select;control.hidden=true;control.style.setProperty('display','none','important');}}
  document.documentElement.lang=language;
  document.documentElement.dir='ltr';
  document.documentElement.style.direction='ltr';
