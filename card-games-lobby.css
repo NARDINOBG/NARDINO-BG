@@ -1,4 +1,4 @@
-/* V304 — match the Backgammon and Chess lobby canvas on iPhone, iPad and desktop. */
+/* V305 — match the Backgammon and Chess lobby canvas on iPhone, iPad and desktop. */
 html.card-games-lobby,
 body.card-games-page{
  background:#0b162b;
@@ -86,128 +86,51 @@ html[dir="rtl"] .card-games-title-text{direction:rtl}
 }
 .card-games-page .room-list .emblem-art svg{display:block;width:100%;height:auto}
 
-/* Two miniature NARDINO-style cards with a flexible lower edge.
-   Each card rests flat, peeks from the table, curls its edge, and settles. */
-.card-title-ornament{
- display:block;
- position:relative;
+/* Four traditional suit symbols, with the same spring rhythm as the chess pieces. */
+.card-title-suit-pair{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
  flex:none;
- width:clamp(35px,10vw,57px);
- aspect-ratio:2/3;
- perspective:240px;
- --ink:#231e23;
- --edge:#bd9452;
- --lean:-8deg;
- --lift-lean:-2deg;
- --delay:0s;
+ gap:clamp(3px,.7vw,7px);
+ height:calc(clamp(35px,10vw,57px)*1.5);
+ --spring:-1;
+ --lean:-11deg;
+ --travel:clamp(6px,2vw,12px);
 }
-.card-title-king{
- --ink:#982238;
- --lean:8deg;
- --lift-lean:2deg;
- --delay:.22s;
-}
-.card-title-ornament::before{
- content:"";
- position:absolute;
- width:91%;
- height:18%;
- left:5%;
- bottom:-2%;
- background:#02060d99;
- border-radius:50%;
- filter:blur(4px);
- transform:rotate(var(--lean));
-}
-.card-title-paper{
- position:absolute;
- inset:0;
+.card-title-suit-pair--right{--spring:1;--lean:11deg}
+.card-title-suit{
  display:block;
- transform:rotate(var(--lean));
- transform-origin:center 28%;
- transform-style:preserve-3d;
+ width:clamp(20px,6.3vw,42px);
+ aspect-ratio:48/52;
+ flex:none;
+ transform-origin:50% 100%;
+ --suit-fill:#12151c;
 }
-.card-title-face,
-.card-title-curl{
- position:absolute;
+.card-title-suit--red{--suit-fill:#c0253d}
+.card-title-suit svg{
  display:block;
  width:100%;
- background:linear-gradient(125deg,#fff8e6 8%,#f0dfb6 83%);
- border:1px solid var(--edge);
- box-shadow:inset 0 0 0 1px #d6b16d85;
- color:var(--ink);
- box-sizing:border-box;
+ height:100%;
+ overflow:visible;
+ filter:drop-shadow(0 1px 1px #0008) drop-shadow(0 0 1px #e5bc6860);
 }
-.card-title-face{
- top:0;
- height:72%;
- border-radius:6px 6px 0 0;
- border-bottom:0;
-}
-.card-title-curl{
- top:72%;
- height:28%;
- border-radius:0 0 6px 6px;
- border-top:0;
- transform-origin:center top;
- background:linear-gradient(165deg,#f9edd3,#ecd7a4);
- box-shadow:inset 1px -1px 0 #d6b16d85,inset -1px 0 0 #d6b16d85;
- backface-visibility:hidden;
-}
-.card-title-rank,
-.card-title-inverted{
- position:absolute;
- top:7%;
- left:8%;
- display:flex;
- flex-direction:column;
- align-items:center;
- font:750 clamp(10px,2.9vw,15px)/.84 Georgia,serif;
-}
-.card-title-rank small,.card-title-inverted small{font:inherit;font-size:.9em;line-height:1.05}
-.card-title-inverted{
- top:auto;
- left:auto;
- bottom:12%;
- right:8%;
- transform:rotate(180deg);
- font-size:clamp(8px,2.4vw,12px);
-}
-.card-title-pip{
- position:absolute;
- display:grid;
- place-items:center;
- inset:22% 13% 3%;
- font:400 clamp(23px,6.8vw,39px)/1 Georgia,"Apple Symbols",serif;
-}
-.card-title-crown{
- position:absolute;
- width:68%;
- height:auto;
- left:19%;
- top:31%;
- filter:drop-shadow(0 1px 0 #80521d40);
+.card-title-suit svg path{
+ fill:var(--suit-fill);
+ stroke:#e5bc68;
+ stroke-width:1.7;
+ stroke-linejoin:round;
 }
 @media(prefers-reduced-motion:no-preference){
- .card-title-paper{animation:card-title-peek 4.8s cubic-bezier(.4,0,.2,1) var(--delay) infinite}
- .card-title-curl{animation:card-title-curl 4.8s cubic-bezier(.4,0,.2,1) var(--delay) infinite}
- .card-title-ornament::before{animation:card-title-shadow 4.8s ease-in-out var(--delay) infinite}
+ .card-title-suit{animation:card-suit-spring 4s cubic-bezier(.2,.75,.35,1) infinite}
 }
-@keyframes card-title-peek{
- 0%,47%,100%{transform:rotate(var(--lean)) translateY(0)}
- 12%,23%{transform:rotate(var(--lift-lean)) translateY(-5px) rotateX(-9deg)}
- 33%{transform:rotate(var(--lean)) translateY(1px)}
- 39%{transform:rotate(var(--lean)) translateY(-2px)}
-}
-@keyframes card-title-curl{
- 0%,44%,100%{transform:rotateX(0deg);filter:brightness(1)}
- 12%,22%{transform:rotateX(64deg);filter:brightness(.87)}
- 31%{transform:rotateX(0deg);filter:brightness(1)}
- 36%{transform:rotateX(17deg);filter:brightness(.96)}
-}
-@keyframes card-title-shadow{
- 0%,44%,100%{transform:rotate(var(--lean)) scaleX(1);opacity:1}
- 12%,22%{transform:rotate(var(--lift-lean)) scaleX(.82);opacity:.45}
+@keyframes card-suit-spring{
+ 0%,46%,100%{transform:translate(0,0) scale(1)}
+ 8%{transform:translateX(calc(var(--spring)*5px)) translateY(1px) scale(1.12,.82)}
+ 16%{transform:translateX(calc(var(--spring)*var(--travel))) translateY(-8px) rotate(var(--lean)) scale(.8,1.22)}
+ 24%{transform:translateX(calc(var(--spring)*-3px)) translateY(2px) scale(1.12,.88)}
+ 32%{transform:translateX(calc(var(--spring)*4px)) translateY(-3px) scale(.94,1.07)}
+ 40%{transform:translate(0,0) scale(1)}
 }
 @media(max-width:760px),(max-width:1100px) and (orientation:portrait){
  .card-games-page .card-lobby>.room-list{
@@ -236,14 +159,14 @@ html[dir="rtl"] .card-games-title-text{direction:rtl}
  .card-games-page .card-lobby>.room-list{gap:8px;padding-block:12px 5px}
 }
 @media(prefers-reduced-motion:reduce){
- .card-title-paper,.card-title-curl,.card-title-ornament::before{animation:none}
+ .card-title-suit{animation:none}
 }
 
 @media(max-height:500px) and (orientation:landscape){
  .card-games-page [data-game-header]{min-height:70px}
  .card-games-page [data-game-header] nardino-logo{width:100px!important}
  .card-games-page .card-lobby .card-games-title{padding-block:8px;font-size:clamp(1.3rem,3vw,1.8rem)}
- .card-title-ornament{width:36px}
+ .card-title-suit-pair{height:54px}.card-title-suit{width:28px}
  .card-games-page .card-lobby>.room-list{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);padding-block:12px 4px;gap:10px}
  .card-games-page .room-list .emblem-art{width:min(100%,clamp(74px,calc(100dvh - 201px),220px))}
  .card-games-page .room-list>.emblem{gap:6px;font-size:clamp(.84rem,2.5vw,1.05rem)}
