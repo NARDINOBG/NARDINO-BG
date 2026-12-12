@@ -124,7 +124,8 @@ const originals=new WeakMap();
 const menuOriginals=new WeakMap();
 function apply(){
  document.documentElement.lang=language;
- document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
+ document.documentElement.dir='ltr';
+ document.documentElement.style.direction='ltr';
  for(const node of document.querySelectorAll('[data-fa],[data-fa-aria-label],[data-fa-title]')){
   if(!originals.has(node))originals.set(node,{text:node.textContent,label:node.getAttribute('aria-label'),title:node.title});
   const original=originals.get(node);
