@@ -25,7 +25,7 @@
    const route=new URL(url,location.href);
    const room=roomFor(route);
    if(!room||!/^[0-9a-f-]{36}$/i.test(room))return;
-   try{localStorage.setItem(key,JSON.stringify({room,path:route.pathname+route.search}));}catch{}
+   try{sessionStorage.removeItem('nardino-resume-dismissed');localStorage.setItem(key,JSON.stringify({room,path:route.pathname+route.search}));}catch{}
   },
   clear(room){
    try{if(read()?.room===room)localStorage.removeItem(key);}catch{}
@@ -37,6 +37,7 @@
  const restore=()=>{
   const saved=read();
   if(!saved)return;
+  try{if(sessionStorage.getItem('nardino-resume-dismissed')===saved.room)return;}catch{}
   try{if(sessionStorage.getItem('nardino_match_open_elsewhere')===saved.room&&Date.now()-Number(localStorage.getItem('nardino_match_tab:'+saved.room))<15000)return;}catch{}
   try{
    const route=new URL(saved.path,location.origin);
