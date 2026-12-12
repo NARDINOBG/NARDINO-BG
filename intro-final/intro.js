@@ -4,6 +4,7 @@ const emblem=document.querySelector('#emblem'),games=document.querySelector('#ga
 const parts=[
  ['.word',.50,.73,0,.16,.22,.19],['.line',.50,.81,.12,.84,.77,-.16],['.right',.73,.37,.24,.87,.18,.16],['.left',.27,.37,.36,.09,.68,-.18],['.gem',.50,.60,.48,.44,.09,.22],['.dice',.50,.325,.60,.76,.48,-.21],['.crown',.50,.04,.72,.24,.85,.19]
 ].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
+const dieImage=emblem.querySelector('.dice img');const spinPreload=new Image();spinPreload.src='assets/die.webp';let dieSpinning=false;
 let raf=0;let autoStart=0;const clamp=v=>Math.max(0,Math.min(1,v));
 const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
 
@@ -11,6 +12,7 @@ let stormStarted=false;
 function startStorm(){stormStarted=true;}
 function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
+ if(t>=3.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
  for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
  if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
  const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;
