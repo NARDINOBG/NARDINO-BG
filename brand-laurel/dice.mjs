@@ -380,14 +380,18 @@ function enableMetalDice(root) {
       if (!reduced && previous !== null && !die.classList.contains('nd-dragging')) hoverTime += Math.min(40, now-previous);
       previous = now;
       // Rotation speed and tilt join continuously at the end of each revolution.
-      const phase = (reduced ? 0 : elapsed % 11200) / 11200 * Math.PI * 2;
+      const epoch=window.parent.__nardinoDiceEpoch;
+      const age=typeof epoch==='number'?Math.max(0,(performance.timeOrigin+now-epoch)/1000-.6):null;
+      const approach=age===null?0:Math.min(3,age);
+      const shared=age===null?elapsed:1000*(age+1.5*(approach-approach*approach/6));
+      const phase = (reduced ? 0 : shared % 11200) / 11200 * Math.PI * 2;
       const roll = -7 + 12 * Math.sin(phase);
       const pitch = -17 + 34 * Math.sin(phase) + 13 * (1 - Math.cos(phase));
       const yaw = -20 + phase * 180 / Math.PI;
       const pose = new Matrix().rotateAxisAngle(1,0,0,pitch)
         .rotateAxisAngle(0,1,0,yaw).rotateAxisAngle(0,0,1,roll);
       const matrix = transformOf(shell).multiply(pose);
-      const hover = reduced ? 0 : .025 * Math.sin(hoverTime / 810);
+      const hover = reduced ? 0 : .025 * Math.sin((age===null?hoverTime:age*1000) / 810);
       const transform = matrix.toString() + hover.toFixed(5);
       const zoom = window.visualViewport?.scale || 1;
       const density = Math.max(2.5, Math.min((window.devicePixelRatio || 1) * 1.5, 3.2));
