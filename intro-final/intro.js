@@ -50,14 +50,19 @@ gate.addEventListener('click',async()=>{
  const waveStart=performance.now();
  gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
- let source,gain;
- try{
-  if(ctx&&ready){await ctx.resume();const b=await ready;if(ctx.state!=='running')throw Error('audio locked');source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
- }catch{}
- await new Promise(resolve=>setTimeout(resolve,Math.max(0,1350-(performance.now()-waveStart))));
+ let source,gain,unlocked=false;
+ // Unlock native media synchronously during the gesture as a fallback.
+ audio.volume=0;const native=audio.play().then(()=>{unlocked=true;audio.pause();audio.currentTime=0;}).catch(()=>{});
+ const resume=ctx?ctx.resume().catch(()=>{}):Promise.resolve();
+ await new Promise(resolve=>setTimeout(resolve,1450));
+ try{await resume;if(ctx&&ready&&ctx.state==='running'){
+ const b=await Promise.race([ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('decode timeout')),500))]);
+ source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);
+ }}catch{}
  document.body.classList.remove('waiting');
- gate.remove();
  if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1,t+.85);source.start(t);}
+ else {await native;audio.currentTime=0;audio.volume=1;audio.play().catch(()=>{});}
  replay(false);
  parent.postMessage('nardino-intro-started',location.origin);
+ setTimeout(()=>gate.remove(),500);
 },{once:true});
