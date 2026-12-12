@@ -10,7 +10,7 @@ const audio=document.querySelector("#impact"),glitch=document.querySelector("#gl
 
 let stormStarted=false;
 function startStorm(){stormStarted=true;}
-function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();parent.__nardinoDiceEpoch=performance.timeOrigin+start;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
  if(t>=0.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
  for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
