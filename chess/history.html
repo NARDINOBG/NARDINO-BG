@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NARDINO · Chess Match History</title><link rel="stylesheet" href="./chess.css?v=292"><link rel="stylesheet" href="../portal.css"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=300"><script type="module" src="../brand-component.mjs?v=293"></script><script type="module" src="../portal-gate.mjs?v=298"></script></head>
+<body class="bg-page chess-page"><p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p><main class="bg-wrap"><header data-game-header><nardino-logo class="nardino-brand chess-home-logo"></nardino-logo><div><a class="bg-button bg-back" href="./index.html" data-fa="بازگشت">Back</a><div hidden><select id="language" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option></select></div></div></header>
+<h1 class="bg-title" id="history-title">Match History</h1><p id="history-note" class="history-meta"></p><section id="history-list" class="history-list" aria-live="polite"></section>
+</main><script type="module">
+import {readHistory} from './match-history.mjs?v=300';
+let fa=false;try{fa=localStorage.getItem('nardino-language')==='fa';}catch{}
+document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';document.dispatchEvent(new Event('languagechange'));
+const t=(en,farsi)=>fa?farsi:en;
+document.querySelector('#history-title').textContent=t('Match History','سابقهٔ بازی‌ها');
+document.querySelector('.bg-back').textContent=t('Back','بازگشت');
+document.querySelector('#history-note').textContent=t('Completed chess matches saved on this device for your account.','بازی‌های پایان‌یافتهٔ شطرنج که برای حساب شما در این دستگاه ذخیره شده‌اند.');
+function show(){
+ const list=document.querySelector('#history-list'), records=readHistory();list.replaceChildren();
+ if(!records.length){const p=document.createElement('p');p.textContent=t('No completed matches yet.','هنوز بازی پایان‌یافته‌ای ثبت نشده است.');list.append(p);return;}
+ const names={daily:t('Daily Game','بازی روزانه'),room:t('Online Game','بازی آنلاین'),tournament:t('Tournament','تورنمنت'),computer:t('Computer','کامپیوتر'),local:t('Local Game','بازی محلی')};
+ const outcomes={win:t('Win','برد'),loss:t('Loss','باخت'),draw:t('Draw','مساوی'),white:t('White wins','برد سفید'),black:t('Black wins','برد مشکی')};
+ for(const record of records){const article=document.createElement('article'),title=document.createElement('strong'),details=document.createElement('p');title.textContent=(names[record.mode]||t('Chess','شطرنج'))+' · '+(outcomes[record.result]||'');details.className='history-meta';details.textContent=new Date(record.date).toLocaleString(fa?'fa-IR':'en-AU')+' · '+record.plies+' '+t('half-moves','نیم‌حرکت');article.append(title,details);list.append(article);}
+}
+show();new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
+</script></body></html>

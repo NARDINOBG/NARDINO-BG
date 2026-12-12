@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NARDINO · Chess Library</title><link rel="stylesheet" href="./chess.css?v=all-logo-touch"><script type="module" src="/NARDINO-BG/brand-laurel/component.mjs?v=die-momentum"></script>
-<main><nav class="chess-brand-nav"><a href="./" data-fa="بازی شطرنج">Play chess</a><nardino-logo class="chess-home-logo"></nardino-logo><a href="../library.html" data-fa="کتابخانه ناردینو">NARDINO Library</a><label><span data-fa="زبان">Language</span> <select id="language"><option value="en">English</option><option value="fa">فارسی</option></select></label></nav>
-<h1 data-fa="راهنمای شطرنج">Chess guide</h1>
-<nav class="guide-links"><a href="#rules" data-fa="قوانین">Rules</a><a href="#learning" data-fa="آموزش">Learn</a><a href="#history" data-fa="تاریخچه">History</a></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NARDINO · Chess Library</title><link rel="stylesheet" href="./chess.css?v=all-logo-touch"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=300"><script type="module" src="../brand-component.mjs?v=293"></script>
+</head><body class="bg-page chess-page"><main class="bg-wrap"><header data-game-header><nardino-logo class="nardino-brand chess-home-logo"></nardino-logo><div><a class="bg-button bg-back" href="./index.html" data-fa="بازگشت">Back</a><div hidden><select id="language" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option></select></div></div></header>
+<h1 class="bg-title" data-fa="آموزش و قوانین شطرنج">Learning &amp; Rules</h1>
+
 <article id="rules"><h2 data-fa="قوانین بازی">Rules</h2>
 <ul>
 <li data-fa="سفید شروع می‌کند. هدف، کیش‌ومات است. یعنی شاه در کیش است و هیچ حرکت قانونی برای رفع کیش وجود ندارد.">White moves first. Checkmate ends the game when the checked king has no legal escape.</li>
@@ -27,7 +27,7 @@ const language=document.querySelector('#language');
 const entries=[...document.querySelectorAll('[data-fa]')].map(node=>[node,node.textContent]);
 let code='en';try{code=localStorage.getItem('nardino-language')||'en'}catch{}
 language.value=code==='fa'?'fa':'en';
-function update(){const fa=language.value==='fa';document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';for(const [node,en] of entries)node.textContent=fa?node.dataset.fa:en;}
+function update(){const fa=language.value==='fa';document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';document.dispatchEvent(new Event('languagechange'));for(const [node,en] of entries)node.textContent=fa?node.dataset.fa:en;}
 language.addEventListener('change',()=>{try{localStorage.setItem('nardino-language',language.value)}catch{}update();});
 update();
-</script></html>
+</script></body></html>

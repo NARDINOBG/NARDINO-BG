@@ -2,6 +2,7 @@ import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
 import {refreshStoredSession} from '../portal-session.mjs';
+import {recordMatch} from './match-history.mjs?v=300';
 
 const $=id=>document.getElementById(id);
 const stage=$('stage'), board=$('board'), status=$('status'), notice=$('room-notice');
@@ -15,6 +16,8 @@ const tr=(en,fa)=>language==='fa'?fa:en;
 const translations=[...document.querySelectorAll('[data-fa]')].map(n=>[n,n.textContent]);
 let game=new Chess(), mode='computer', selected=null, pending=false, epoch=0, round=1, room=null, poll=null;
 let error='', promotion=null;
+let matchId='', recordEligible=false, recorded=false;
+const newMatchId=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 const melbourneDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',dateStyle:'short'});
 const dailyKey='nardino-chess-daily-'+melbourneDate.format(new Date());
 const dailyStarts=[[],['e4','e5'],['d4','d5'],['c4','e5'],['Nf3','d5'],['e4','c5'],['e4','e6']];
@@ -27,6 +30,7 @@ function translate(){
  $('language').value=tr('en','fa');
  for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);
  $('room-code').placeholder=tr('Room code','کد اتاق');
+ document.dispatchEvent(new Event('languagechange'));
  render();
 }
 $('language').addEventListener('change',e=>{
@@ -44,7 +48,14 @@ function canPlay(){
  if(room)return room.ready&&game.turn()===room.color;
  return !clockExpired&&(mode==='local'||(mode!=='room'&&game.turn()==='w'));
 }
+function recordFinished(){
+ if(recorded||!recordEligible||!game.isGameOver()||document.documentElement.dataset.access!=='allowed')return;
+ const winner=game.isCheckmate()?(game.turn()==='b'?'w':'b'):null;
+ const result=winner===null?'draw':mode==='local'?(winner==='w'?'white':'black'):winner===(room?.color||'w')?'win':'loss';
+ recorded=recordMatch({id:room?'online-'+room.id:matchId,mode,result,date:new Date().toISOString(),plies:game.history().length});
+}
 function render(){
+ recordFinished();
  const color=game.turn()==='w'?tr('White','سفید'):tr('Black','مشکی');
  $('room-controls').hidden=mode!=='room';$('local-controls').hidden=mode!=='local';
  $('difficulty').disabled=mode==='room'||mode==='tournament';
@@ -105,7 +116,7 @@ async function think(){
  }finally{if(epoch===id){pending=false;render();}}
 }
 function reset(next,{keepRound=false}={}){
- stopClock();epoch++;clearTimeout(poll);room=null;mode=next;selected=null;pending=false;error='';promotion=null;
+ stopClock();epoch++;clearTimeout(poll);room=null;mode=next;selected=null;pending=false;error='';promotion=null;matchId=newMatchId();recordEligible=false;recorded=false;
  if($('promotion').open)$('promotion').close();
  if(!keepRound)round=1;
  notice.textContent='';
@@ -118,9 +129,15 @@ function reset(next,{keepRound=false}={}){
  render();
  if(game.turn()==='b')void think();
 }
-function showChessPlay(){ $('chess-lobby').hidden=true;$('chess-play').hidden=false;$('chess-play-back').hidden=false; }
+function showChessPlay(){ $('chess-lobby').hidden=true;$('chess-play').hidden=false;$('chess-credits').hidden=false; }
+function showChessMenu(){reset('computer');$('chess-lobby').hidden=false;$('chess-play').hidden=true;$('chess-credits').hidden=true;}
+document.addEventListener('click',event=>{
+ if(!$('chess-play').hidden&&event.target.closest('.site-back-button,.bg-back')){
+  event.preventDefault();event.stopImmediatePropagation();showChessMenu();
+ }
+},true);
 for(const b of modes)b.addEventListener('click',()=>{showChessPlay();reset(b.dataset.mode);});
-$('chess-play-back').addEventListener('click',()=>{reset('computer');$('chess-lobby').hidden=false;$('chess-play').hidden=true;$('chess-play-back').hidden=true;});
+
 $('new-game').addEventListener('click',()=>{
  if(mode==='daily')save(dailyKey,'');
  reset(mode,{keepRound:true});
@@ -157,7 +174,7 @@ async function play(move){
   finally{if(room===current){pending=false;render();}}
   return;
  }
- const mover=game.turn();game.move(move);if(mode==='local')switchClock(mover);persist();render();void think();
+ const mover=game.turn();game.move(move);recordEligible=true;if(mode==='local')switchClock(mover);persist();render();void think();
 }
 
 async function request(path,data){
@@ -179,7 +196,7 @@ async function syncRoom(current){
  current.ready=Boolean(row.black_id);
  current.color=row.white_id===current.user?'w':'b';
  if(next.fen()!==game.fen())selected=null;
- game=next;render();
+ game=next;recordEligible=true;render();
 }
 function pollRoom(current){
  clearTimeout(poll);

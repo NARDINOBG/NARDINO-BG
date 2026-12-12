@@ -1,0 +1,18 @@
+/* V300: Use the same full-width game menu and header as Backgammon. */
+body.chess-page{min-height:100dvh}
+.chess-page .bg-wrap{width:100%;max-width:none;margin:0 auto;padding:0 18px 40px;box-sizing:border-box}
+.chess-page [data-game-header]{width:100%;flex-wrap:nowrap}
+.chess-page [data-game-header] nardino-logo{flex:none;margin-right:auto}
+.chess-page .bg-title{font:700 clamp(1.55rem,5vw,2rem)/1.5 system-ui,sans-serif;margin:.67em 0;letter-spacing:normal}
+.chess-page .game-menu{display:grid;gap:14px;width:100%;align-items:stretch;justify-content:stretch}
+.chess-page .game-menu .event-choice{width:100%;min-width:0;color:#ffe0a1;font-family:system-ui,sans-serif;letter-spacing:normal;flex-wrap:nowrap;text-align:start}
+.chess-page .game-menu .game-menu-label strong{font-family:system-ui,sans-serif;letter-spacing:normal}
+.chess-page .game-menu button.event-choice{background:#50202b;color:#ffe0a1}
+.chess-page .game-menu .game-menu-learning{background:#182333}
+.chess-page .game-menu .event-choice:focus-visible{outline:2px solid #ffd380;outline-offset:2px}
+.chess-page .game-menu .event-choice:active{filter:brightness(1.12)}
+.chess-page .history-list{display:grid;gap:10px}
+.chess-page .history-list article{margin:0;display:grid;gap:5px;background:#182333;border-color:#b9925159}
+.chess-page .history-list article p{margin:0}
+.chess-page .history-meta{color:#d0c7b4;font-size:.9rem}
+@media(min-width:900px){.chess-page .bg-wrap{padding-inline:24px}}
