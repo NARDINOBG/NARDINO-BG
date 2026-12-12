@@ -1,4 +1,4 @@
-import './brand-component.mjs?v=rtl-fix';
+import './brand-component.mjs?v=286';
 import {languages} from './academy-locales.mjs';
 const words={
  en:['Main Menu','Back','Backgammon','Friendly Game','Create Room','Joined Rooms','Tournaments','Active Tournaments','Upcoming Tournaments','Completed Tournaments','Daily Game'],
