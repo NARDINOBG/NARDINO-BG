@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en" data-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NARDINO · Chess Match History</title><link rel="stylesheet" href="./chess.css?v=292"><link rel="stylesheet" href="../portal.css"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=300"><script type="module" src="../brand-component.mjs?v=293"></script><script type="module" src="../portal-gate.mjs?v=298"></script></head>
+<title>NARDINO · Chess Match History</title><link rel="stylesheet" href="./chess.css?v=292"><link rel="stylesheet" href="../portal.css"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=302"><script type="module" src="../brand-component.mjs?v=293"></script><script type="module" src="../portal-gate.mjs?v=298"></script><link rel="manifest" href="../nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="../favicon.ico?v=302" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="../icons/nardino-48.png?v=302" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=302" sizes="180x180"><meta name="theme-color" content="#26112c"></head>
 <body class="bg-page chess-page"><p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p><main class="bg-wrap"><header data-game-header><nardino-logo class="nardino-brand chess-home-logo"></nardino-logo><div><a class="bg-button bg-back" href="./index.html" data-fa="بازگشت">Back</a><div hidden><select id="language" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option></select></div></div></header>
 <h1 class="bg-title" id="history-title">Match History</h1><p id="history-note" class="history-meta"></p><section id="history-list" class="history-list" aria-live="polite"></section>
 </main><script type="module">
-import {readHistory} from './match-history.mjs?v=300';
+import {readHistory,readSyncedHistory} from './match-history.mjs?v=302';
 let fa=false;try{fa=localStorage.getItem('nardino-language')==='fa';}catch{}
 document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';document.dispatchEvent(new Event('languagechange'));
 const t=(en,farsi)=>fa?farsi:en;
 document.querySelector('#history-title').textContent=t('Match History','سابقهٔ بازی‌ها');
 document.querySelector('.bg-back').textContent=t('Back','بازگشت');
-document.querySelector('#history-note').textContent=t('Completed chess matches saved on this device for your account.','بازی‌های پایان‌یافتهٔ شطرنج که برای حساب شما در این دستگاه ذخیره شده‌اند.');
-function show(){
- const list=document.querySelector('#history-list'), records=readHistory();list.replaceChildren();
- if(!records.length){const p=document.createElement('p');p.textContent=t('No completed matches yet.','هنوز بازی پایان‌یافته‌ای ثبت نشده است.');list.append(p);return;}
+document.querySelector('#history-note').textContent=t('Chess games and moves retained for your account; saved locally when offline and synced when connected.','بازی‌ها و حرکت‌ها برای حساب شما حفظ می‌شوند؛ پس از اتصال روی سرور ذخیره می‌شوند.');
+function show(records=readHistory()){
+ const list=document.querySelector('#history-list');list.replaceChildren();
+ if(!records.length){const p=document.createElement('p');p.textContent=t('No matches recorded yet.','هنوز بازی‌ای ثبت نشده است.');list.append(p);return;}
  const names={daily:t('Daily Game','بازی روزانه'),room:t('Online Game','بازی آنلاین'),tournament:t('Tournament','تورنمنت'),computer:t('Computer','کامپیوتر'),local:t('Local Game','بازی محلی')};
- const outcomes={win:t('Win','برد'),loss:t('Loss','باخت'),draw:t('Draw','مساوی'),white:t('White wins','برد سفید'),black:t('Black wins','برد مشکی')};
- for(const record of records){const article=document.createElement('article'),title=document.createElement('strong'),details=document.createElement('p');title.textContent=(names[record.mode]||t('Chess','شطرنج'))+' · '+(outcomes[record.result]||'');details.className='history-meta';details.textContent=new Date(record.date).toLocaleString(fa?'fa-IR':'en-AU')+' · '+record.plies+' '+t('half-moves','نیم‌حرکت');article.append(title,details);list.append(article);}
+ const outcomes={abandoned:t('Ended — both disconnected','پایان به علت قطع اتصال هر دو'),unfinished:t('In progress / saved','در جریان / ذخیره‌شده'),win:t('Win','برد'),loss:t('Loss','باخت'),draw:t('Draw','مساوی'),white:t('White wins','برد سفید'),black:t('Black wins','برد مشکی')};
+ for(const record of records){const article=document.createElement('article'),title=document.createElement('strong'),details=document.createElement('p');title.textContent=(names[record.mode]||t('Chess','شطرنج'))+' · '+(outcomes[record.result]||'');details.className='history-meta';details.textContent=new Date(record.date).toLocaleString(fa?'fa-IR':'en-AU')+' · '+record.plies+' '+t('half-moves','نیم‌حرکت');article.append(title,details);if(Array.isArray(record.moves)&&record.moves.length){const d=document.createElement('details'),sum=document.createElement('summary'),log=document.createElement('ol');sum.textContent=t('View move log','مشاهدهٔ حرکت‌ها');for(const m of record.moves){const li=document.createElement('li');li.textContent=(m.color==='w'?t('White','سفید'):t('Black','سیاه'))+' · '+m.san+' · '+m.from+' → '+m.to;log.append(li);}d.append(sum,log);article.append(d);}if(record.mode==='room'&&record.id.startsWith('online-')){const link=document.createElement('a');link.href='./index.html?view=play&room='+encodeURIComponent(record.id.slice(7));link.className='bg-button';link.textContent=t('Open saved game','باز کردن بازی ذخیره‌شده');article.append(link);}list.append(article);}
 }
-show();new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
+show();async function sync(){show(await readSyncedHistory());}if(document.documentElement.dataset.access==='allowed')void sync();else new MutationObserver((_,o)=>{if(document.documentElement.dataset.access==='allowed'){o.disconnect();void sync();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
 </script></body></html>

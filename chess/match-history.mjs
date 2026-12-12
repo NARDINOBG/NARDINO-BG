@@ -1,11 +1,16 @@
-import {storedSession} from '../portal-session.mjs';
-const key=()=>{const id=storedSession()?.session?.user?.id;return id?'nardino-chess-match-history:'+id:null;};
-export function readHistory(){
- const k=key();if(!k)return [];
- try{const records=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(records)?records:[];}catch{return [];}
-}
-export function recordMatch(record){
- const k=key();if(!k)return false;
- try{const records=readHistory();if(records.some(r=>r.id===record.id))return true;
- localStorage.setItem(k,JSON.stringify([record,...records].slice(0,200)));return true;}catch{return false;}
-}
+import {storedSession,refreshStoredSession} from '../portal-session.mjs';
+import {origin,key as apiKey} from '../nardino-auth-config.mjs';
+const player=()=>storedSession()?.session?.user?.id;
+const key=()=>{const id=player();return id?'nardino-chess-match-history:'+id:null;};
+export function readHistory(){const k=key();if(!k)return [];try{const r=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(r)?r:[];}catch{return [];}}
+function prefer(a,b){if(!a)return b;if((a.plies||0)>(b.plies||0))return a;if((a.plies||0)<(b.plies||0))return b;if(a.result!=='unfinished'&&b.result==='unfinished')return a;return Date.parse(b.date)>=Date.parse(a.date)?b:a;}
+function write(records){const k=key();if(k)try{localStorage.setItem(k,JSON.stringify(records));}catch{}}
+let timer,flushing=false;const queued=new Map();
+function enqueue(record){const id=player();if(!id)return;queued.set(id+':'+record.id,{owner:id,record});clearTimeout(timer);timer=setTimeout(()=>void flushHistory(),300);}
+export function recordMatch(record){if(!key())return false;const records=readHistory(),value=prefer(records.find(r=>r.id===record.id),record);write([value,...records.filter(r=>r.id!==record.id)]);enqueue(value);return true;}
+async function api(path,method='GET',body,owner=player()){const session=await refreshStoredSession();if(!session?.access_token||session.user?.id!==owner)throw Error('SIGN_IN');const headers={apikey:apiKey,Authorization:'Bearer '+session.access_token};if(method==='POST'){headers['Content-Type']='application/json';headers.Prefer='resolution=merge-duplicates,return=minimal';}const response=await fetch(origin+'/rest/v1/'+path,{method,headers,body:body?JSON.stringify(body):undefined});if(!response.ok)throw Error('HISTORY');return method==='GET'?response.json():null;}
+export async function flushHistory(){if(flushing||!navigator.onLine)return;const owner=player();if(!owner)return;const rows=[...queued.entries()].filter(([,r])=>r.owner===owner);if(!rows.length)return;flushing=true;try{for(let i=0;i<rows.length;i+=20){const batch=rows.slice(i,i+20);await api('nardino_chess_game_history?on_conflict=player_id,match_id','POST',batch.map(([,x])=>({match_id:x.record.id,record:x.record})),owner);for(const [k,value] of batch)if(queued.get(k)===value)queued.delete(k);}}catch{}finally{flushing=false;if([...queued.values()].some(x=>x.owner===owner)&&navigator.onLine){clearTimeout(timer);timer=setTimeout(()=>void flushHistory(),10000);}}}
+export async function readSyncedHistory(){const owner=player();if(!owner)return readHistory();try{const rows=await api('nardino_chess_game_history?select=record&order=updated_at.desc&limit=1000','GET',undefined,owner);if(player()!==owner)return [];const map=new Map(readHistory().map(r=>[r.id,r]));for(const row of rows)if(row.record?.id)map.set(row.record.id,prefer(map.get(row.record.id),row.record));const result=[...map.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));write(result);return result;}catch{return readHistory();}}
+function initialSync(){for(const record of readHistory())enqueue(record);void flushHistory();}
+addEventListener('online',initialSync);
+if(document.documentElement.dataset.access==='allowed')initialSync();else new MutationObserver((_,o)=>{if(document.documentElement.dataset.access==='allowed'){o.disconnect();initialSync();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});

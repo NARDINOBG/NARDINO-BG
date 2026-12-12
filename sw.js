@@ -1,6 +1,6 @@
 /* NARDINO v87 - installable app shell; live match pages always fetched from network. */
-const CACHE = 'nardino-v87-static';
-const ASSETS = ['./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png','./nardino-gold-transparent.png','./offline.html'];
+const CACHE = 'nardino-v302-static';
+const ASSETS = ['./icons/nardino-192.png?v=302','./icons/nardino-512.png?v=302','./icons/nardino-maskable-512.png?v=302','./apple-touch-icon.png?v=302','./nardino-gold-transparent.png','./offline.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -34,6 +34,8 @@
  window.nardinoMatchResume=save();
  const script=document.currentScript;
  if(!script?.hasAttribute('data-restore-match'))return;
+ const rememberBack=()=>{const saved=read();if(saved){try{sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}};
+ if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')rememberBack();
  const restore=()=>{
   const saved=read();
   if(!saved)return;
@@ -41,11 +43,11 @@
   try{if(sessionStorage.getItem('nardino_match_open_elsewhere')===saved.room&&Date.now()-Number(localStorage.getItem('nardino_match_tab:'+saved.room))<15000)return;}catch{}
   try{
    const route=new URL(saved.path,location.origin);
-   if(roomFor(route)===saved.room&&route.href!==location.href)location.replace(route.href);
+   if(roomFor(route)===saved.room&&route.href!==location.href)location.assign(route.href);
   }catch{}
  };
  restore();
- addEventListener('pageshow',event=>{restore();});
+ addEventListener('pageshow',event=>{if(event.persisted)rememberBack();else restore();});
  addEventListener('online',restore);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore();});
  addEventListener('storage',event=>{if(event.key===key&&event.newValue)restore();});

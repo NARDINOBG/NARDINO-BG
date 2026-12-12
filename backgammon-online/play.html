@@ -222,6 +222,9 @@ html,body{overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-x 
 const rooms=document.getElementById('rooms');
 const myRooms=document.getElementById('myRooms');
 const roomParams=new URLSearchParams(location.search);
+function preserveLobbyBack(){try{sessionStorage.setItem('nardino_manual_lobby','1');const saved=window.nardinoMatchResume?.current();if(saved)sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}
+if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')preserveLobbyBack();
+addEventListener('pageshow',event=>{if(event.persisted)preserveLobbyBack();});
 if(roomParams.get('view')==='create'||location.hash==='#create-room'){
  const createURL=new URL('./friendly-room.html',location.href);
  if(roomParams.has('lang'))createURL.searchParams.set('lang',roomParams.get('lang'));
@@ -753,9 +756,10 @@ async function refresh(silent=true){
   if(readyRoom&&!pendingJoin&&!joinNotice&&!lobbyOnly){let manual=false;try{manual=sessionStorage.getItem('nardino_manual_lobby')==='1'}catch(e){}const localTab=window.nardinoMatchResume?.current()?.room===readyRoom.id;
    let tabAlive=false;
    try{tabAlive=Date.now()-Number(localStorage.getItem('nardino_match_tab:'+readyRoom.id))<15000;}catch{}
-   if(!tabAlive&&(!manual||localTab)&&!requestDeadline){
+   let dismissed=false;try{dismissed=sessionStorage.getItem('nardino-resume-dismissed')===readyRoom.id;}catch{}
+   if(!dismissed&&!tabAlive&&(!manual||localTab)&&!requestDeadline){
     window.nardinoMatchSession.seed(window,readyRoom.id,lobbySession);
-    location.replace(matchUrl(readyRoom.id));return;
+    location.assign(matchUrl(readyRoom.id));return;
    }}
 
  }catch(err){
