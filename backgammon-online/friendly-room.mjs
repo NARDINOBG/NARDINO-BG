@@ -6,8 +6,8 @@ const form=$('roomForm'), f=form.elements, status=$('roomStatus');
 let mode='public', api, friends=[], authState='loading', attempted=false, busy=false;
 let opponent=null, latestPrivateBooking=null, adult=false;
 let adultFriends=new Set();
-const paidSelected=()=>f.reward.value!==''&&f.reward.value!=='0';
-const cannotInvite=id=>paidSelected()&&!adultFriends.has(String(id));
+// Friendly rooms are free; no prize/amount selection.
+const cannotInvite=()=>false;
 const ageMessage=()=>local('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');
 const inviteAgeMessage=()=>local('This friend does not meet the 18+ requirement for this room.','دوست انتخاب‌شده شرایط سنی ۱۸+ این اتاق را ندارد.');
 const joinLink=$('joinCreatedRoom');
@@ -15,10 +15,6 @@ const spectators=new Set(), maxSpectators=10;
 const labels={
  modernLabel:['International (WBGF)','بین‌المللی (WBGF)'],traditionalLabel:['Traditional (IRN)','سنتی ایرانی (IRN)'],yesLabel:['Yes','بله'],noLabel:['No','خیر'],
  lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],autoRollLabel:['Auto Roll','تاس خودکار'],
- rewardLabel:['Prize amount (USD)','مبلغ جایزه (دلار آمریکا)'],
- customAmountLabel:['Custom amount in USD · multiples of $5','مبلغ دلخواه به دلار آمریکا · مضرب ۵ دلار'],
- customAmountNote:['Enter a whole amount in $5 increments.','مبلغ صحیح و مضرب ۵ وارد کن.'],
- amountNote:['Test display only. No payment or prize.','فقط برای نمایش آزمایشی. پرداخت و جایزه ندارد.'],
  startLabel:['Start date and time · your local time','تاریخ و ساعت شروع · به وقت محلی شما'],
  opponentLabel:['Choose opponent from Friends List','انتخاب حریف از فهرست دوستان'],
  viewerLabel:['Invite Spectators','دعوت تماشاگران'],viewerLimit:['Maximum 10 friends','حداکثر ۱۰ نفر'],
@@ -36,7 +32,7 @@ function showMode(){
  f.start.required=mode==='private';
  $('visibilityDescription').textContent=mode==='private'
   ?local('Schedule a match with one friend and invite up to ten spectators.','با یک دوست بازی را زمان‌بندی کن و تا ده تماشاگر دعوت کن.')
-  :local('Post up to three public rooms. Each is listed for three minutes with its own demo amount.','تا سه اتاق عمومی بساز. هر اتاق با مبلغ آزمایشی خودش سه دقیقه در فهرست نمایش داده می‌شود.');
+  :local('Post up to three free public rooms. Each is listed for three minutes.','تا سه اتاق عمومی رایگان بساز. هر اتاق سه دقیقه در فهرست نمایش داده می‌شود.');
  for(const button of document.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',button.dataset.mode===mode);
 }
 function updateJoinLink(){
@@ -81,14 +77,6 @@ function render(){
  document.querySelector('[data-mode=private]').textContent=local('Private','خصوصی');
  const choose=local('Select an option…','انتخاب کنید…');
  setOptions(f.namedItem('length'),[['',choose],...['1:1','3:5','5:9','9:11','11:11'].map(value=>[value,local(value.split(':')[0]+'-Point Match',value.split(':')[0]+' امتیاز')])]);
- const amounts=[0,1,5,10,15,20];
- setOptions(f.reward,amounts.map(amount=>[String(amount),amount===0?local('Free · USD $0','رایگان · صفر دلار آمریکا'):'USD $'+amount]));
- f.reward.add(new Option(local('Custom amount','مبلغ دلخواه'),'custom'));
- for(const option of f.reward.options)option.disabled=!adult&&option.value!=='0';
- if(!adult)f.reward.value='0';
- $('customAmountField').hidden=f.reward.value!=='custom';
- $('customAmountLabel').textContent=local('Custom amount in USD · multiples of $5','مبلغ دلخواه به دلار آمریکا · مضرب ۵ دلار');
- $('customAmountNote').textContent=local('Enter a whole amount in $5 increments.','مبلغ صحیح و مضرب ۵ وارد کن.');
  renderFriends();
  showMode();
  if(attempted)validate();
@@ -196,7 +184,6 @@ function validate(focus=false){
  const privateRoom=mode==='private';
  const checks=[
   [f.namedItem('length'),!f.namedItem('length').value,local('Select a match length.','طول مسابقه را انتخاب کن.')],
-  [f.customAmount,f.reward.value==='custom'&&(!Number.isSafeInteger(Number(f.customAmount.value))||Number(f.customAmount.value)>2147483645||Number(f.customAmount.value)<5||Number(f.customAmount.value)%5!==0),local('Enter a whole amount of at least $5 in $5 increments.','مبلغ صحیح و حداقل ۵ دلار، مضرب ۵ وارد کن.')],
   [f.style[0],!f.style.value,local('Select a board style.','نوع تخته را انتخاب کن.')],
   [f.start,privateRoom&&(!Number.isFinite(date)||date<=now||date>now+90*86400000),
    local('Choose a future date and time within 90 days.','تاریخ و ساعت آینده را در ۹۰ روز پیش رو انتخاب کن.')],
@@ -229,24 +216,13 @@ f.autoRoll.onchange=()=>{modernAutoRoll=f.autoRoll.checked;syncAutoRoll();};
 syncAutoRoll();
 form.addEventListener('input',()=>{if(attempted)validate();});
 form.addEventListener('change',()=>{if(attempted)validate();});
-f.reward.addEventListener('change',()=>{
- if(!adult&&paidSelected()){
-  f.reward.value='0';status.textContent=ageMessage();
- }
- if(opponent!==null&&cannotInvite(opponent))opponent=null;
- for(const id of spectators)if(cannotInvite(id))spectators.delete(id);
- $('customAmountField').hidden=f.reward.value!=='custom';
- renderFriends();
- if(attempted)validate();
-});
 form.onsubmit=async event=>{
  event.preventDefault();
  if(busy)return;
  attempted=true;
  if(!validate(true)||authState!=='ready')return;
- if(!adult&&paidSelected()){status.textContent=ageMessage();return;}
  busy=true;roomLookup++;button.disabled=true;
- const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:f.reward.value==='custom'?Number(f.customAmount.value):Number(f.reward.value)};
+ const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:0};
  try{
   const privateRoom=mode==='private';
   const created=privateRoom

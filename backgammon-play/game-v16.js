@@ -1295,6 +1295,7 @@ function onPracticeAccount(api){
   return;
  }
  if(restoreComputer()){
+  if(game.phase==='finished'&&isFinal()){showDailySettings();return;}
   el('daily-level').hidden=true;
   board.inert=false;
   render();
