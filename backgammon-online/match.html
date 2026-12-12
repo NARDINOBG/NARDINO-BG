@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><title>NARDINO | Match</title><link rel="stylesheet" href="/backgammon-play/match-result.css?v=crowd-replay"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
 button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px clamp(5px,1.4vw,20px);overflow:hidden}
@@ -257,7 +257,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 .forced-move-setting[hidden],html.approved-online .forced-move-setting{display:none}
 .forced-move-setting input{accent-color:#e7b966;margin:2px}
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
-</style><script src="./resume.js?v=reconnect-clock"></script><style>
+</style><script src="./resume.js?v=284"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -276,7 +276,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
 @media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
 #reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
-</style><link rel="stylesheet" href="/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/brand-component.mjs?v=rtl-fix"></script><link rel="stylesheet" href="/backgammon-landscape.css?v=island-gutter"></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
+</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=284"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=island-gutter"></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
 <svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <rect x="15" y="12" width="25" height="43" rx="5"/><path d="M23 48h9"/>
  <rect x="45" y="49" width="42" height="24" rx="5"/><path d="M80 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9"/>
@@ -311,7 +311,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 <div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
 <div class="game-controls" id="gameControls" hidden><div id="turnInfo"></div><div id="diceRow"></div><button id="rollButton" hidden>Roll</button><button id="resetSelection" hidden>Clear selection</button><div id="moveHint"></div></div>
-</main><script src="/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script>
+</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script>
 const scenarios={
  setup:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5}},
  opening:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5},dice:[5,3]},
