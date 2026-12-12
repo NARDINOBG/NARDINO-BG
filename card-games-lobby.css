@@ -1,0 +1,250 @@
+/* V304 — match the Backgammon and Chess lobby canvas on iPhone, iPad and desktop. */
+html.card-games-lobby,
+body.card-games-page{
+ background:#0b162b;
+ color:#f1e4ca;
+ min-height:100%;
+}
+body.card-games-page{
+ margin:0;
+ width:100%;
+ min-height:100vh;
+ min-height:100dvh;
+}
+.card-games-page>main.card-lobby{
+ display:flex;
+ flex-direction:column;
+ width:100%;
+ max-width:none;
+ min-height:100vh;
+ min-height:100dvh;
+ margin:0 auto;
+ padding:env(safe-area-inset-top,0px) max(clamp(12px,3vw,30px),env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(clamp(12px,3vw,30px),env(safe-area-inset-left,0px));
+ box-sizing:border-box;
+ background:transparent;
+}
+html[data-access="pending"] body.card-games-page>main,
+html[data-access="error"] body.card-games-page>main{display:none}
+.card-games-page [data-game-header]{
+ flex:none;
+ width:100%;
+ margin:0;
+ min-height:100px;
+}
+.card-games-page .card-lobby .card-games-title{
+ display:flex;
+ direction:ltr;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(13px,3vw,27px);
+ flex:none;
+ min-width:0;
+ margin:0;
+ padding:clamp(15px,3dvh,25px) 0 clamp(15px,3dvh,25px);
+ font:750 clamp(1.46rem,5.5vw,2.2rem)/1.2 system-ui,sans-serif;
+ color:#f5d486;
+ text-align:center;
+ border-bottom:1px solid #b992514f;
+}
+.card-games-title-text{
+ display:block;
+ min-width:0;
+ overflow-wrap:normal;
+}
+html[dir="rtl"] .card-games-title-text{direction:rtl}
+.card-games-page .card-lobby>.room-list{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:minmax(0,1fr);
+ flex:1 0 auto;
+ min-height:0;
+ width:100%;
+ margin:0;
+ padding:clamp(22px,5dvh,58px) 0 clamp(8px,2dvh,24px);
+ box-sizing:border-box;
+ gap:clamp(12px,2.5vw,32px);
+ align-items:center;
+}
+.card-games-page .room-list>.emblem{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(8px,1.6dvh,15px);
+ width:100%;
+ min-width:0;
+ min-height:0;
+ padding:4px;
+ box-sizing:border-box;
+ font:750 clamp(1rem,2vw,1.35rem)/1.3 system-ui,sans-serif;
+ text-align:center;
+}
+.card-games-page .room-list .emblem-art{
+ width:min(100%,clamp(110px,calc(100dvh - 270px),355px));
+ max-width:100%;
+ flex:none;
+}
+.card-games-page .room-list .emblem-art svg{display:block;width:100%;height:auto}
+
+/* Two miniature NARDINO-style cards with a flexible lower edge.
+   Each card rests flat, peeks from the table, curls its edge, and settles. */
+.card-title-ornament{
+ display:block;
+ position:relative;
+ flex:none;
+ width:clamp(35px,10vw,57px);
+ aspect-ratio:2/3;
+ perspective:240px;
+ --ink:#231e23;
+ --edge:#bd9452;
+ --lean:-8deg;
+ --lift-lean:-2deg;
+ --delay:0s;
+}
+.card-title-king{
+ --ink:#982238;
+ --lean:8deg;
+ --lift-lean:2deg;
+ --delay:.22s;
+}
+.card-title-ornament::before{
+ content:"";
+ position:absolute;
+ width:91%;
+ height:18%;
+ left:5%;
+ bottom:-2%;
+ background:#02060d99;
+ border-radius:50%;
+ filter:blur(4px);
+ transform:rotate(var(--lean));
+}
+.card-title-paper{
+ position:absolute;
+ inset:0;
+ display:block;
+ transform:rotate(var(--lean));
+ transform-origin:center 28%;
+ transform-style:preserve-3d;
+}
+.card-title-face,
+.card-title-curl{
+ position:absolute;
+ display:block;
+ width:100%;
+ background:linear-gradient(125deg,#fff8e6 8%,#f0dfb6 83%);
+ border:1px solid var(--edge);
+ box-shadow:inset 0 0 0 1px #d6b16d85;
+ color:var(--ink);
+ box-sizing:border-box;
+}
+.card-title-face{
+ top:0;
+ height:72%;
+ border-radius:6px 6px 0 0;
+ border-bottom:0;
+}
+.card-title-curl{
+ top:72%;
+ height:28%;
+ border-radius:0 0 6px 6px;
+ border-top:0;
+ transform-origin:center top;
+ background:linear-gradient(165deg,#f9edd3,#ecd7a4);
+ box-shadow:inset 1px -1px 0 #d6b16d85,inset -1px 0 0 #d6b16d85;
+ backface-visibility:hidden;
+}
+.card-title-rank,
+.card-title-inverted{
+ position:absolute;
+ top:7%;
+ left:8%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ font:750 clamp(10px,2.9vw,15px)/.84 Georgia,serif;
+}
+.card-title-rank small,.card-title-inverted small{font:inherit;font-size:.9em;line-height:1.05}
+.card-title-inverted{
+ top:auto;
+ left:auto;
+ bottom:12%;
+ right:8%;
+ transform:rotate(180deg);
+ font-size:clamp(8px,2.4vw,12px);
+}
+.card-title-pip{
+ position:absolute;
+ display:grid;
+ place-items:center;
+ inset:22% 13% 3%;
+ font:400 clamp(23px,6.8vw,39px)/1 Georgia,"Apple Symbols",serif;
+}
+.card-title-crown{
+ position:absolute;
+ width:68%;
+ height:auto;
+ left:19%;
+ top:31%;
+ filter:drop-shadow(0 1px 0 #80521d40);
+}
+@media(prefers-reduced-motion:no-preference){
+ .card-title-paper{animation:card-title-peek 4.8s cubic-bezier(.4,0,.2,1) var(--delay) infinite}
+ .card-title-curl{animation:card-title-curl 4.8s cubic-bezier(.4,0,.2,1) var(--delay) infinite}
+ .card-title-ornament::before{animation:card-title-shadow 4.8s ease-in-out var(--delay) infinite}
+}
+@keyframes card-title-peek{
+ 0%,47%,100%{transform:rotate(var(--lean)) translateY(0)}
+ 12%,23%{transform:rotate(var(--lift-lean)) translateY(-5px) rotateX(-9deg)}
+ 33%{transform:rotate(var(--lean)) translateY(1px)}
+ 39%{transform:rotate(var(--lean)) translateY(-2px)}
+}
+@keyframes card-title-curl{
+ 0%,44%,100%{transform:rotateX(0deg);filter:brightness(1)}
+ 12%,22%{transform:rotateX(64deg);filter:brightness(.87)}
+ 31%{transform:rotateX(0deg);filter:brightness(1)}
+ 36%{transform:rotateX(17deg);filter:brightness(.96)}
+}
+@keyframes card-title-shadow{
+ 0%,44%,100%{transform:rotate(var(--lean)) scaleX(1);opacity:1}
+ 12%,22%{transform:rotate(var(--lift-lean)) scaleX(.82);opacity:.45}
+}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){
+ .card-games-page .card-lobby>.room-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:clamp(12px,3vw,26px);
+  padding-block:clamp(14px,3dvh,30px) 8px;
+ }
+ .card-games-page .room-list>.emblem{font-size:clamp(1rem,4.5vw,1.25rem)}
+ .card-games-page .room-list .emblem-art{
+  width:min(100%,clamp(82px,calc((100dvh - 265px)/2),285px));
+ }
+}
+@media(max-width:760px) and (orientation:landscape){
+ .card-games-page .card-lobby>.room-list{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+  padding-block:12px;
+ }
+ .card-games-page .room-list .emblem-art{width:min(100%,clamp(82px,calc(100dvh - 220px),220px))}
+ .card-games-page .card-lobby .card-games-title{padding-block:10px}
+}
+@media(max-height:570px) and (orientation:portrait){
+ .card-games-page [data-game-header]{min-height:84px}
+ .card-games-page .card-lobby .card-games-title{padding-block:10px}
+ .card-games-page .card-lobby>.room-list{gap:8px;padding-block:12px 5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .card-title-paper,.card-title-curl,.card-title-ornament::before{animation:none}
+}
+
+@media(max-height:500px) and (orientation:landscape){
+ .card-games-page [data-game-header]{min-height:70px}
+ .card-games-page [data-game-header] nardino-logo{width:100px!important}
+ .card-games-page .card-lobby .card-games-title{padding-block:8px;font-size:clamp(1.3rem,3vw,1.8rem)}
+ .card-title-ornament{width:36px}
+ .card-games-page .card-lobby>.room-list{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);padding-block:12px 4px;gap:10px}
+ .card-games-page .room-list .emblem-art{width:min(100%,clamp(74px,calc(100dvh - 201px),220px))}
+ .card-games-page .room-list>.emblem{gap:6px;font-size:clamp(.84rem,2.5vw,1.05rem)}
+}
