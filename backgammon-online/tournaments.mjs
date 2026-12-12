@@ -1,6 +1,6 @@
-import {local,word} from '/backgammon-shell.mjs?v=rtl-fix';
-import {origin,key} from '/nardino-auth-config.mjs';
-import {accountURL,verifiedSession} from '/portal-session.mjs';
+import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=286';
+import {origin,key} from '/NARDINO-BG/nardino-auth-config.mjs';
+import {accountURL,verifiedSession} from '/NARDINO-BG/portal-session.mjs';
 import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs';
 
 const params=new URLSearchParams(location.search);
@@ -9,7 +9,7 @@ const groups={active:7,upcoming:8,completed:9};
 const recognized=Object.hasOwn(groups,params.get('group'))?params.get('group'):null;
 const root=document.querySelector('#events'), status=document.querySelector('#status');
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const route='/backgammon-online/tournaments.html';
+const route='/NARDINO-BG/backgammon-online/tournaments.html';
 function countdown(date){
  const timer=E('time',undefined,'event-countdown');
  timer.dateTime=date;
@@ -76,8 +76,9 @@ function render(){
  root.replaceChildren();
  const categories=document.querySelector('#categories');
  categories.hidden=Boolean(recognized||id);
+ for(const [name] of Object.entries(groups)){const card=categories.querySelector('a[href="?group='+name+'"]');if(!card)continue;let count=card.querySelector('.tournament-count');if(!count){count=E('small',undefined,'tournament-count');count.style.cssText='display:block;font-size:.72em;color:#d6b36c;grid-column:1/-1;white-space:normal';card.append(count);}const n=events.filter(e=>group(e)===name&&(name!=='upcoming'||e.schedule_state!=='needs_entries')).length;const empty={active:local('No active tournaments','هیچ مسابقه فعالی وجود ندارد'),upcoming:local('No upcoming tournaments','هیچ مسابقه‌ای برای آینده وجود ندارد'),completed:local('No completed tournaments','هیچ مسابقه پایان‌یافته‌ای وجود ندارد')};count.textContent=status.textContent?status.textContent:n?local(n+' '+(n===1?'Tournament':'Tournaments'),n+' تورنمنت'):empty[name];}
  const back=document.querySelector('.bg-back');
- back.href=participant&&detail?urlFor(detail.event):detail?route+'?group='+group(detail.event):recognized||id?route:'/backgammon.html';
+ back.href=participant&&detail?urlFor(detail.event):detail?route+'?group='+group(detail.event):recognized||id?route:'/NARDINO-BG/backgammon.html';
  if(recognized&&!id){
   root.append(E('h2',word(groups[recognized])));
   const list=events.filter(event=>group(event)===recognized && (recognized!=='upcoming'||event.schedule_state!=='needs_entries'));
@@ -204,7 +205,7 @@ async function loadDetail(event){
 }
 document.addEventListener('backgammonlanguage',render);
 async function load(){
- if(!id&&!recognized){render();return;}
+ 
  status.textContent=pending();render();
  try{
   session=await verifiedSession().catch(()=>null);
