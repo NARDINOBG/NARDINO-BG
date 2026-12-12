@@ -176,7 +176,9 @@ function installToolbarBack(){
  }
  button.addEventListener('click',()=>{
   const source=existingBack(path);
-  if(backThroughHistory(source))return;
+  if(path==='/backgammon.html'){location.replace(siteURL(home));return;}
+  if(path==='/backgammon-board.html'||path==='/backgammon-online/match.html'){try{const saved=window.nardinoMatchResume?.current();if(saved)sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}
+  if(!parentPages[path]&&!matchPages[path]&&backThroughHistory(source))return;
   if(path==='/backgammon-board.html'){
    const parent=new URL(siteURL('/backgammon.html'));
    if(params.has('lang'))parent.searchParams.set('lang',params.get('lang'));
@@ -192,7 +194,8 @@ function installToolbarBack(){
   if(params.has('room')&&['/hokm.html','/shalam.html','/blackjack.html','/poker-table.html'].includes(path)){
    const lobby=new URL(location.href);lobby.searchParams.delete('room');location.assign(lobby.href);return;
   }
-  if(source?.getAttribute('href')){source.click();return;}
+  if(matchPages[path]&&source?.getAttribute('href')){source.click();return;}
+  if(!parentPages[path]&&source?.getAttribute('href')){source.click();return;}
   location.assign(siteURL(parentPages[path]||home));
  });
  const place=()=>{
