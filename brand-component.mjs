@@ -99,3 +99,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 void import("/NARDINO-BG/site-notifications.mjs?v=rtl-fix");
 void import("/NARDINO-BG/site-presence.mjs");
+
+// V279: keep language controls exclusively in main menu settings.
+const languageControlStyle=document.createElement('style');languageControlStyle.textContent='label.language-label:not(.menu-language-row),label:has(>select.language):not(.menu-language-row),select.language:not(.menu-language-row select){display:none!important}';document.head.append(languageControlStyle);
