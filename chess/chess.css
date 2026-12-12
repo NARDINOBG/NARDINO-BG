@@ -4,3 +4,5 @@ aside,article{border:1px solid #765a43;background:#141724;border-radius:12px;pad
 
 .chess-home-logo{width:clamp(45px,11vw,72px);aspect-ratio:1;flex:none}
 .chess-brand-nav{flex-wrap:wrap}
+
+.chess-brand-nav{border-bottom:1px solid #b992514f;min-height:100px;direction:ltr;justify-content:space-between}.chess-home-logo{width:clamp(100px,19vw,154px)!important;aspect-ratio:1.48!important}.stage[data-theme=classic] .square{background:#eed7b3}.stage[data-theme=classic] .square.dark{background:#97603b}.stage[data-theme=modern] .square{background:#e1eaf2}.stage[data-theme=modern] .square.dark{background:#527fa7}#local-controls{display:grid;gap:8px;margin:12px 0}#local-controls label{display:flex;justify-content:space-between;gap:8px}#local-controls input{width:90px}#chess-clocks{display:flex;gap:8px}#chess-clocks output{padding:10px;border:1px solid #b99251;border-radius:8px;font-variant-numeric:tabular-nums}@media(min-width:900px){main:has(.chess-brand-nav){width:100%;max-width:none}}
