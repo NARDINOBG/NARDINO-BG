@@ -6,7 +6,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys=>Prom
 self.addEventListener('fetch', e => {
  const r=e.request;
  if(r.method!=='GET' || new URL(r.url).origin!==self.location.origin) return;
- if(r.mode==='navigate') { e.respondWith(fetch(r).catch(()=>caches.match('./offline.html'))); return; }
+ if(r.mode==='navigate') { e.respondWith(fetch(r,{cache:'no-store'}).catch(()=>caches.match('./offline.html'))); return; }
  if(new URL(r.url).pathname.match(/\/(icons\/[^/]+\.png|nardino-gold-transparent\.png)$/)) {
    e.respondWith(caches.match(r).then(cached=>cached || fetch(r).then(res=>{if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy));}return res;})));
  }
