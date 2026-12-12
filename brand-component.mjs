@@ -1,5 +1,5 @@
 import './pull-to-refresh.mjs';
-import {placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=290';
+import {placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=291';
 import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=254';
 
 function makeLogoFocusable(image){
