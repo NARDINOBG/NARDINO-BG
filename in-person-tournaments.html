@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NARDINO · In-Person Tournaments</title>
+<link rel="stylesheet" href="./backgammon-shell.css?v=308">
+<link rel="manifest" href="./nardino.webmanifest?v=logo" crossorigin="use-credentials">
+<link rel="icon" href="./favicon.ico?v=logo">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=logo">
+<script type="module" src="./brand-component.mjs?v=308"></script>
+<style>.in-person-caption{text-align:center;color:#d8c3a2;font-size:1rem;margin-top:8px}</style>
+</head>
+<body class="bg-page">
+<main class="bg-wrap">
+<header data-game-header data-back="./backgammon.html"></header>
+<h1 class="bg-title" id="inPersonTitle">In-Person Tournaments</h1>
+<p class="in-person-caption" id="inPersonCaption">Meet and compete locally</p>
+</main>
+<script type="module">
+import {local} from './backgammon-shell.mjs?v=308';
+function text(){
+ document.querySelector('#inPersonTitle').textContent=local('In-Person Tournaments','مسابقات حضوری');
+ document.querySelector('#inPersonCaption').textContent=local('Meet and compete locally','دیدار و رقابت حضوری');
+}
+text();document.addEventListener('backgammonlanguage',text);
+</script>
+</body>
+</html>

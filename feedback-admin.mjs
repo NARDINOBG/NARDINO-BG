@@ -103,7 +103,7 @@ async function feedback(){
 function box(title,...nodes){return row('guide',element('h2',title),...nodes);}
 function item(name,value){return element('p',name+' · '+value);}
 async function admin(){
- const login=link(l('Sign in to Admin','ورود به مدیریت'),'/account.html?admin=1&return=%2Fadmin.html');
+ const login=link(l('Sign in to Admin','ورود به مدیریت'),'./account.html?admin=1&return='+encodeURIComponent(new URL('./admin.html',import.meta.url).pathname));
  const session=await verifiedSession();
  if(!session||sessionStorage.getItem('nardino-admin-unlock')!==session.user.id||
   !await api('rpc/nardino_admin_enter',session.token,{})){
@@ -112,9 +112,29 @@ async function admin(){
  const {token}=session;
  const links=row('portal-actions',
   link(l('Messages','پیام‌ها'),'#messages'),link(l('Ratings','امتیازها'),'#ratings'),
-  link(l('Library','کتابخانه'),'#editor'),link(l('Administrators','مدیران'),'#administrators'),
+  link(l('Library','کتابخانه'),'#editor'),link(l('Personal notifications','اعلان‌های شخصی'),'#account-notices'),link(l('Administrators','مدیران'),'#administrators'),
   action(l('Lock Admin','قفل مدیریت'),()=>{sessionStorage.removeItem('nardino-admin-unlock');location.reload();}));
  root.append(links);
+ // The news feed is public; this form delivers exclusively to one verified account.
+ const noticeForm=element('form','','portal-fields');
+ const recipient=input('recipient','email');recipient.required=true;recipient.autocomplete='off';
+ const noticeTitle=input('title','text');noticeTitle.required=true;noticeTitle.maxLength=140;
+ const noticeMessage=input('message',null,'textarea');noticeMessage.required=true;noticeMessage.maxLength=3000;
+ const sendNotice=submit(l('Send personal notification','ارسال اعلان شخصی')),noticeStatus=notice();
+ noticeForm.append(
+  element('p',l('Only the selected verified account will receive this notification. It will not appear in public News & Announcements.','فقط حساب تأییدشدهٔ انتخاب‌شده این اعلان را دریافت می‌کند؛ در اخبار و اعلانات عمومی نمایش داده نمی‌شود.')),
+  field(l('Recipient account email','ایمیل حساب گیرنده'),recipient),
+  field(l('Notification title','عنوان اعلان'),noticeTitle),
+  field(l('Message','متن پیام'),noticeMessage),sendNotice,noticeStatus);
+ run(noticeForm,sendNotice,noticeStatus,async()=>{
+  const email=recipient.value.trim();
+  if(!confirm(l('Send this notification only to ','این اعلان فقط برای این حساب ارسال شود؟ ')+email+'?'))return;
+  const sent=await api('rpc/nardino_admin_send_account_notice',token,{recipient_email:email,notice_title:noticeTitle.value.trim(),notice_message:noticeMessage.value.trim()});
+  if(sent){noticeForm.reset();noticeStatus.textContent=l('Personal notification delivered.','اعلان شخصی ارسال شد.');}
+  else noticeStatus.textContent=l('No verified account has that email.','حساب تأییدشده‌ای با این ایمیل پیدا نشد.');
+ });
+ const noticeBox=box(l('Personal notifications','اعلان‌های شخصی'),noticeForm);
+ noticeBox.id='account-notices';root.append(noticeBox);
  const [messages,responses,admins]=await Promise.all([
   api('nardino_support_messages?select=category,subject,message,created_at&order=created_at.desc&limit=100',token),
   api('nardino_feedback?select=areas,reason,ratings,updated_at&order=updated_at.desc&limit=100',token),

@@ -63,6 +63,7 @@ const siteURL=path=>new URL(path.replace(/^\//,''),siteBase).href;
 const home='/index.html?menu=1';
 const parentPages={
  '/backgammon.html':home,
+ '/in-person-tournaments.html':'/backgammon.html',
  '/backgammon-board.html':'/backgammon.html',
  '/backgammon-history.html':'/backgammon.html',
  '/backgammon-online/friendly.html':'/backgammon.html',
