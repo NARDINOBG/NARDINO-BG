@@ -19,7 +19,7 @@ let recoverySession=null;
 const consent={accepted:false}, draft={};
 let providerPending=false;
 const initialSession=storedSession();
-let resume=initialSession?initialSession.storage===localStorage:localStorage.getItem(rememberKey)==='true';
+let resume=initialSession?initialSession.storage===localStorage:localStorage.getItem(rememberKey)!=='false';
 let session=initialSession?.session??null;
 const callback=new URL(location.href);
 const code=callback.searchParams.get('code');
@@ -239,13 +239,15 @@ function refreshProviderButtons(){
  const inactive=Object.keys(providerNames).filter(provider=>!providerSettings[provider]).map(provider=>providerNames[provider]);
  status.textContent=inactive.length?inactive.join(' / ')+l(' sign-in is not active on this site yet.',' هنوز روی این سایت فعال نشده است.'):'';
 }
+const accountBase=new URL('./',location.href);
 function safeDestination(value){
  if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//'))return null;
  try{const url=new URL(value,location.origin);
   const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
-  if(url.origin!==location.origin||!(url.pathname==='/'||mainPage.test(url.pathname)||roomPage.test(url.pathname)))return null;
-  return url.pathname+url.search+url.hash;
+  const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
+  if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)))return null;
+  return new URL(path.slice(1)||'index.html?menu=1',accountBase).pathname+url.search+url.hash;
  }catch{return null;}
 }
 const dailySignInFrame=window.parent!==window&&new URLSearchParams(location.search).get('dailyAuth')==='1';
@@ -255,14 +257,15 @@ function rememberDestination(){
  const destination=safeDestination(new URL(location.href).searchParams.get('return'));
  if(destination)localStorage.setItem(sessionKey+'-return',destination);
 }
+const referrerDestination=(()=>{try{const u=new URL(document.referrer);return u.origin===location.origin?safeDestination(u.pathname+u.search+u.hash):null;}catch{return null;}})();
 rememberDestination();
 function continueToDestination(){
  if(adminLogin||recoveryCallback||screen!=='signed'||!profile||!user?.email_confirmed_at)return;
  const destination=safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return'));
- if(!destination)return;
  if(dailySignInFrame){
   window.parent.postMessage({type:'nardino-daily-auth-complete'},location.origin);return;
  }
+ if(!destination)return;
  localStorage.removeItem(sessionKey+'-return');location.replace(destination);
 }
 async function startProvider(provider){
@@ -543,7 +546,7 @@ function confirmationForm(box){
  const form=formWith(link);
  authSubmit(form,l('Confirm email','تأیید ایمیل'),async()=>{
   let token=signupTokenFromLink(link.input.value,origin);
-  if(!token){try{const candidate=new URL(link.input.value.trim());const hash=new URLSearchParams(candidate.hash.slice(1));const value=hash.get('token_hash');if(candidate.origin===location.origin&&candidate.pathname==='/account.html'&&hash.getAll('token_hash').length===1&&/^[A-Za-z0-9_-]{20,512}$/.test(value??''))token=value;}catch{}}
+  if(!token){try{const candidate=new URL(link.input.value.trim());const hash=new URLSearchParams(candidate.hash.slice(1));const value=hash.get('token_hash');if(candidate.origin===location.origin&&candidate.pathname===new URL('account.html',accountBase).pathname&&hash.getAll('token_hash').length===1&&/^[A-Za-z0-9_-]{20,512}$/.test(value??''))token=value;}catch{}}
   if(!token)throw new Error(l('Copy the full confirmation link from the NARDINO email.','آدرس کامل لینک تأیید را از ایمیل ناردینو کپی کن.'));
   const verified=await request('/auth/v1/verify',{method:'POST',data:{type:'email',token_hash:token}});
   await finishEmailVerification(verified.access_token,verified.user);
@@ -657,7 +660,8 @@ function closeSignedProfile(){
   return;
  }
  const destination=safeDestination(new URL(location.href).searchParams.get('return'));
- location.replace(destination||'/index.html?menu=1');
+ localStorage.removeItem(sessionKey+'-return');
+ location.replace(destination||referrerDestination||new URL('./index.html?menu=1',accountBase).href);
 }
 document.addEventListener('click',event=>{
  if(screen!=='signed'||!(event.target instanceof Element)||document.querySelector('dialog[open]'))return;
