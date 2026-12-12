@@ -17,7 +17,7 @@ const header=document.querySelector('[data-game-header]');
 let language='en';
 try{language=localStorage.getItem('nardino-language')||'en';}catch{}
 const pathLanguage=new URLSearchParams(location.search).get('lang');
-if(words[pathLanguage])language=pathLanguage;
+if(words[pathLanguage]&&!localStorage.getItem('nardino-language'))language=pathLanguage;
 if(!words[language])language='en';
 header.innerHTML='<nardino-logo role="img" aria-label="NARDINO"></nardino-logo><div><a class="bg-button bg-back"></a><select aria-label="Language"></select></div>';
 const select=header.querySelector('select'),back=header.querySelector('a');
@@ -26,16 +26,16 @@ for(const [code,label] of Object.entries(languages))select.add(new Option(label,
 export const word=index=>words[language][index];
 export const local=(en,fa)=>language==='fa'?fa:en;
 function apply(){
- select.value=language;
+ select.value=language;select.style.setProperty('display','none','important');
  document.documentElement.lang=language;
- document.documentElement.dir=['fa','ar'].includes(language)?'rtl':'ltr';
+ document.documentElement.dir='ltr';
  back.textContent=word(header.dataset.main===undefined?1:0);
  document.querySelectorAll('[data-word]').forEach(node=>node.textContent=word(Number(node.dataset.word)));
  document.dispatchEvent(new Event('backgammonlanguage'));
 }
 select.addEventListener('change',()=>{
  language=select.value;
- try{localStorage.setItem('nardino-language',language);localStorage.setItem('nardino_lang',language);}catch{}
+ try{localStorage.setItem('nardino-language',language);localStorage.setItem('nardino_lang',language);localStorage.setItem('nardino_lang',language);}catch{}
  if(document.body.dataset.roomView){const url=new URL(location.href);url.searchParams.set('lang',language);location.replace(url);return;}
  apply();
 });
