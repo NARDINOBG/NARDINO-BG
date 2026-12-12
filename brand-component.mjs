@@ -102,3 +102,14 @@ void import("/NARDINO-BG/site-presence.mjs");
 
 // V279: keep language controls exclusively in main menu settings.
 const languageControlStyle=document.createElement('style');languageControlStyle.textContent='label.language-label:not(.menu-language-row),label:has(>select.language):not(.menu-language-row),select.language:not(.menu-language-row select){display:none!important}';document.head.append(languageControlStyle);
+
+// Shared interior header uses the same logo component as In-Person Tournaments.
+function ensureInteriorBrand(){
+ const path=location.pathname;
+ if(/(?:\/index\.html|\/brand-logo\.html|\/backgammon-board\.html|\/match\.html|\/watch\.html|\/account\.html)$/.test(path)||document.querySelector('#mainDrawer')||/\/(?:intro-final|backgammon-icon|card-games-icon|chess-preview|board-preview)\//.test(path))return;
+ const header=document.querySelector('[data-game-header],.portal-top,.game-nav');
+ if(!header)return;
+ let logo=header.querySelector('nardino-logo');if(!logo){logo=document.createElement('nardino-logo');header.prepend(logo);}
+ logo.classList.add('nardino-brand');logo.style.setProperty('width','clamp(100px,19vw,154px)','important');logo.style.setProperty('height','auto','important');logo.style.setProperty('aspect-ratio','1.48','important');logo.style.setProperty('visibility','visible','important');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInteriorBrand,{once:true});else ensureInteriorBrand();
