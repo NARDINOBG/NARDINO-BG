@@ -208,3 +208,11 @@ function installToolbarBack(){
  document.addEventListener('backgammonlanguage',localize);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installToolbarBack,{once:true});else installToolbarBack();
+
+function alignInteriorToolbar(){
+ if(isBackgammonBoard())return;
+ const header=document.querySelector('[data-game-header],.portal-top,.game-nav');if(!header)return;
+ const sync=()=>{const r=header.getBoundingClientRect();if(r.width>0){document.documentElement.style.setProperty('--nardino-header-end',Math.max(8,innerWidth-r.right)+'px');document.documentElement.style.setProperty('--nardino-header-top',Math.max(8,r.top+(r.height-42)/2)+'px');}};
+ sync();addEventListener('resize',sync);addEventListener('scroll',sync,{passive:true});if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(header);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',alignInteriorToolbar,{once:true});else alignInteriorToolbar();
