@@ -1,4 +1,4 @@
-@import url("/backgammon-online/friendly-rooms.css");
+@import url("/NARDINO-BG/backgammon-online/friendly-rooms.css");
 [hidden]{display:none!important}
 body.bg-page{margin:0;background:#0b162b;color:#f1e4ca;font:16px/1.5 system-ui,sans-serif}
 .bg-wrap{box-sizing:border-box;width:min(100%,1050px);margin:auto;padding:0 18px 40px}
@@ -139,3 +139,5 @@ span.bg-room-avatar{background:#60432d;color:#ffe0a1;text-align:center;line-heig
 .game-menu .game-menu-learning{min-height:58px;background:#182333;justify-content:space-between;text-align:start}
 .game-menu .game-menu-learning .event-icon{height:30px}
 .game-menu .game-menu-learning .event-symbol{max-width:30px}
+
+[data-game-header] nardino-logo{width:clamp(100px,19vw,154px)!important;aspect-ratio:1.48!important;visibility:visible!important}
