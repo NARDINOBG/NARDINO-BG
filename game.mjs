@@ -5,7 +5,6 @@ import {t} from './language.mjs?v=academy-locale';
 import {tableSound} from './sound.mjs';
 import {suits,modes,drawHakem,newHand,declareTrump,legalCards,playCard} from './rules.mjs';
 import {sortedHand,chooseCard} from './strategy.mjs';
-import {tableChat} from './chat.mjs';
 import {TURN_MS,BANK_MS,BREAK_MS,connectionBudget,remaining} from './clocks.mjs';
 const el=id=>document.getElementById(id);
 const playerNames=['مهرداد','جلال','فرهاد','رضا'];
@@ -14,8 +13,9 @@ const requestedSeat=new URLSearchParams(location.search).get('seat');
 const englishNames=['Mehrdad','Jalal','Farhad','Reza'];
 const viewer=Math.max(0,[...playerNames,...englishNames].findIndex(name=>name===requestedSeat)%4);
 const position=seat=>(seat-viewer+4)%4;
-const chat=tableChat(viewer);
-const sound=tableSound(el('tableSound'));
+const gameSound=tableSound(el('tableSound'));
+const sound=Object.fromEntries(Object.entries(gameSound).map(([key,play])=>[key,(...args)=>{if(!el('table').closest('.table-workspace').hidden)play(...args);} ]));
+document.addEventListener('trick-room-card-played',()=>gameSound.pull());
 const spots=['you','right','top','left'];
 const suitNames=[t("پیک"),t("دل"),t("خاج"),t("خشت")];
 let game,draw,review,deadline,job,ticker,drag,history=[],mode='classic';
@@ -278,7 +278,6 @@ function render(){
  el('captures').innerHTML=[['near',tricks[viewer%2]],['right',tricks[1-viewer%2]]].map(([name,count])=>
   '<div class="capture '+name+'" id="'+name+'Capture">'+Array.from({length:7},(_,i)=>
    '<i class="back'+(i<count?'':' empty')+'" data-slot="'+i+'" style="--slot:'+(i<4?i:i-3.5)+';--row:'+Number(i>=4)+'">✦</i>').join('')+'</div>').join('');
- chat.paint();
  const played=shuffleEndsAt?[]:game?(review?game.last:game.trick):draw.rounds.at(-1);
  el('drop').replaceChildren(...played.map(({card,seat})=>{const node=face(card);node.classList.add('played'+position(seat));node.tabIndex=-1;node.disabled=true;return node;}));
  el('trumpMark').textContent=game?.trump??'';
@@ -394,7 +393,6 @@ el('enter').onclick=()=>{
  clearInterval(heartbeat);heartbeat=setInterval(paintClocks,100);
 };
 el('quickStart').onclick=()=>el('enter').click();
-el('settings').onclick=()=>el('setup').scrollIntoView({block:'start',behavior:'smooth'});
 function applyAppearance(){
  for(const name of ['theme','back','face'])el('table').dataset[name]=document.querySelector('[name='+name+']:checked').value;
 }
@@ -481,4 +479,5 @@ if(savedProgress?.game||savedProgress?.draw){
  heartbeat=setInterval(paintClocks,100);
 }
 window.addEventListener('pagehide',renderProgress);
+
 

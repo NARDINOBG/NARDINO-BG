@@ -4,7 +4,7 @@
 <title data-fa="ناردینو · شلم">NARDINO · Shelem</title>
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./rooms.css?v=shelem-profiles"><link rel="stylesheet" href="./poker.css">
 <script type="module" src="./portal-gate.mjs"></script><link rel="stylesheet" href="./portal.css?v=transparent-brand"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=297"></script><link rel="stylesheet" href="./backgammon-shell.css">
-<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><link rel="stylesheet" href="./trick-table-layout.css?v=303"></head><body class="trick-table-page"><p class="portal-auth-error" role="status"><span data-fa="بررسی ورود انجام نشد. صفحه را دوباره بارگذاری کن.">Could not verify sign-in. Reload to retry.</span></p><main>
+<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><link rel="stylesheet" href="./trick-table-layout.css?v=306"></head><body class="trick-table-page"><p class="portal-auth-error" role="status"><span data-fa="بررسی ورود انجام نشد. صفحه را دوباره بارگذاری کن.">Could not verify sign-in. Reload to retry.</span></p><main>
 <header data-game-header aria-label="NARDINO">
 <nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
 <div>
@@ -12,13 +12,17 @@
 </header>
 <div class="table-workspace">
 <section id="table" class="shalam-table" data-idle="true" dir="ltr">
- <header><div class="tableControls"><button id="settings"><span data-fa="تنظیم میز">Settings</span></button><button id="pauseMatch"><span data-fa="توقف">Pause</span></button></div><span class="brand">NARDINO</span><div class="tableComms"><span id="clock"></span><button id="tableSound" aria-label="Game sound" data-fa-aria-label="صدای بازی">🔊</button></div></header>
- <div id="score"></div>
+ <div class="trick-score-strip"><div id="score"></div><span id="clock" aria-label="Turn timer" data-fa-aria-label="زمان نوبت"></span></div>
  <div id="felt"><button id="quickStart" type="button" class="trick-quick-start" data-fa="بازی با سیستم">Play the system</button><div id="seats"></div><span id="trumpMark" aria-hidden="true"></span><div id="drop"></div><div id="captures" aria-hidden="true"></div></div>
  <div id="game" class="shalam-controls"></div>
  <div id="hand" aria-label="Your hand" data-fa-aria-label="ورق‌های شما"></div>
 </section><section id="setup" class="table-options">
  <div class="game-section-title"><img src="./shelem-emblem.webp" width="724" height="724" alt=""><h1><span data-fa="شلم">Shelem</span></h1></div><nav class="guide-links poker-guide-links" aria-label="Game guides"><a href="./library.html?section=articles&amp;group=cards&amp;game=shelem" data-academy-ui="6">History</a><a href="./library.html?section=learning&amp;group=cards&amp;game=shelem" data-academy-ui="7">Training</a><a href="./library.html?section=rules&amp;group=cards&amp;game=shelem" data-academy-ui="8">Rules</a></nav>
+ <div class="trick-game-settings">
+  <div><strong data-fa="صدای بازی">Game sounds</strong><small data-fa="صدای ورق و اعلان‌های بازی">Cards and game alerts</small></div>
+  <button id="tableSound" type="button" aria-label="Game sound" data-fa-aria-label="صدای بازی" aria-pressed="true">🔊</button>
+  <button id="pauseMatch" type="button"><span data-fa="توقف">Pause</span></button>
+ </div>
  <fieldset><legend><span data-fa="رنگ زمینه">Table color</span></legend><div id="themes">
  <label><input type="radio" name="theme" value="traditional" checked><span class="sample traditional"></span><span data-fa="سبز زمردی">Emerald</span></label>
  <label><input type="radio" name="theme" value="classic"><span class="sample classic"></span><span data-fa="آبی کلاسیک">Classic blue</span></label>
@@ -44,5 +48,6 @@
  </fieldset>
  <button id="enter" class="primary"><span data-fa="بازی با سیستم">Play the system</span></button>
 </section></div>
-</main><script type="module" src="./shalam.mjs?v=303"></script><script type="module" src="./private-table.mjs?v=303"></script></body></html>
+</main><script type="module" src="./shalam.mjs?v=306"></script><script type="module" src="./private-table.mjs?v=306"></script></body></html>
+
 

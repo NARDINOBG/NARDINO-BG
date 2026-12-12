@@ -11,7 +11,9 @@ const bidOptions=Array.from({length:14},(_,i)=>100+i*5);
 const teamName=side=>side===0?l('Your team','تیم شما'):l('Opponents','حریفان');
 const seatName=seat=>[l('You','شما'),l('East','شرق'),l('Partner','یار شما'),l('West','غرب')][seat];
 const el=id=>document.getElementById(id);
-const table=el('table'), sound=tableSound(el('tableSound'));
+const table=el('table'), gameSound=tableSound(el('tableSound'));
+const sound=Object.fromEntries(Object.entries(gameSound).map(([key,play])=>[key,(...args)=>{if(!table.closest('.table-workspace').hidden)play(...args);} ]));
+document.addEventListener('trick-room-card-played',()=>gameSound.pull());
 const spots=['you','right','top','left'];
 let scores=[0,0], opener=-1, game, timer, deadline, lastTone, paused=false, bankStage=false;
 let banks=Array(4).fill(BANK_MS), drag;
@@ -338,7 +340,6 @@ el('pauseMatch').onclick=()=>{
 function applySettings(){
  for(const key of ['theme','back','face'])table.dataset[key]=document.querySelector('[name='+key+']:checked').value;
 }
-el('settings').onclick=()=>el('setup').scrollIntoView({block:'start',behavior:'smooth'});
 document.querySelectorAll('[name=theme],[name=back],[name=face]').forEach(input=>input.addEventListener('change',applySettings));
 el('selectFace').addEventListener('click',applySettings);
 el('enter').onclick=()=>{
@@ -377,4 +378,5 @@ document.addEventListener('languagechange',()=>{
 });
 
 window.addEventListener('pagehide',saveMatch);
+
 

@@ -6,10 +6,13 @@ import {origin,key} from './nardino-auth-config.mjs';
 import {face} from './card-face.mjs';
 import {l,element,action,row} from './practice-ui.mjs';
 import {suits} from './rules.mjs';
+import {createTrickOnlineChat} from './trick-online-chat.mjs?v=306';
 
 const page=location.pathname.split('/').pop();
 const kind=page.replace('.html','').replace('poker-table','poker');
 const bounds={poker:2,blackjack:1,hokm:4,shalam:4};
+const trickGame=kind==='hokm'||kind==='shalam';
+let trickChat=null;
 const phases={
  entry:['Hand entry','ورودی دست'],complete:['Table complete','پایان میز'],
  bet:['Place bets','ثبت شرط‌ها'],bid:['Bidding','مزایده'],trump:['Choose trump','انتخاب حکم'],
@@ -60,14 +63,18 @@ function accountLink(){
  link.href=next.href;return link;
 }
 async function roomAction(op,extra={},quiet=false){
- if(busy)return;
+ if(busy&&trickGame&&(op==='chat'||op.startsWith('voice_'))){
+  const until=Date.now()+2400;
+  while(busy&&Date.now()<until)await new Promise(resolve=>setTimeout(resolve,60));
+ }
+ if(busy)return null;
  busy=true;
  const previousVersion=room?.version;
  const foldedCards=op==='move'&&extra.move?.type==='fold'?room?.game?.players?.[room.you]?.cards:null;
  try{
   const res=await fetch(origin+'/functions/v1/nardino-card-room',{method:'POST',
    headers:{apikey:key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},
-   body:JSON.stringify({op,room:invite,kind,...extra})});
+   body:JSON.stringify({op,room:invite,kind,...(trickGame&&trickChat?.cursor!==undefined?{voiceAfter:trickChat.cursor}:{}),...extra})});
   const body=await res.json();
   if(!res.ok){
    const message=body.error??body.message;
@@ -80,9 +87,14 @@ async function roomAction(op,extra={},quiet=false){
    if(JSON.stringify(publicTables)!==JSON.stringify(body)||error){publicTables=body;error='';paint();}
    return;
   }
-  if(op==='leave'||body.left){room=null;const url=new URL(location.href);url.searchParams.delete('room');location.assign(url.href);return;}
+  if(op==='leave'||body.left){trickChat?.dispose();trickChat=null;room=null;const url=new URL(location.href);url.searchParams.delete('room');location.assign(url.href);return;}
   if(body.kind!==kind)throw new Error(l('Open the original link for this game.','لینک اصلی این بازی را باز کن.'));
-  const changed=!room||JSON.stringify(room)!==JSON.stringify(body)||error;
+  const withoutVoice=state=>{if(!state)return state;const {voice,...rest}=state;return rest;};
+  const changed=!room||JSON.stringify(trickGame?withoutVoice(room):room)!==JSON.stringify(trickGame?withoutVoice(body):body)||error;
+  if(trickGame&&room?.room===body.room&&room.game&&body.game&&previousVersion!==body.version){
+   const played=state=>JSON.stringify((state.trick?.length?state.trick:state.last??[]).map(entry=>[entry.seat,entry.card?.id]));
+   if(played(room.game)!==played(body.game)&&(body.game.trick?.length||body.game.last?.length))document.dispatchEvent(new Event('trick-room-card-played'));
+  }
   room=body;invite=body.room;error='';
   if(body.game&&body.you>=0&&recordedGameRoom!==body.room){
    recordedGameRoom=body.room;
@@ -96,14 +108,17 @@ async function roomAction(op,extra={},quiet=false){
     flyFold(felt,foldedCards,felt.querySelector('[data-room-seat="'+room.you+'"]'));
    }
   }
+  if(trickGame)trickChat?.update(body);
+  return body;
  }catch(reason){
   if(!quiet||!error){error=reason.message;paint();}
+  return null;
  }finally{busy=false;}
 }
 function startPoll(){
  clearInterval(poll);
  poll=setInterval(()=>{if(document.visibilityState==='hidden')return;
-  if(room)roomAction('state',{},true);},1600);
+  if(room&&!trickChat?.voicePending)roomAction('state',{},true);},1600);
 }
 function rulesText(rules){
  const {hands,buyIn,entry,bet}=rules??{hands:20,buyIn:500,entry:5,bet:10};
@@ -198,7 +213,7 @@ function community(stage,game){
    played.children[index].classList.add('played'+((entry.seat-room.you+4)%4));
   }
   stage.append(played);
-  if(game.scores)stage.append(element('span',game.scores.join(' · ')));
+  if(game.scores&&!trickGame)stage.append(element('span',game.scores.join(' · ')));
   if(game.capture)stage.append(element('span',game.capture.join(' / ')));
  }
 }
@@ -344,7 +359,14 @@ function paint(){
  const status=element('p',game?
   [game.turn==null?'':room.players[game.turn]?.name,l(...(phases[game.phase]??[game.phase,game.phase]))].filter(Boolean).join(' · '):
   l('Seated ','نشسته ')+room.players.length+'/'+room.size+' · '+l('Online ','آنلاین ')+seated,'poker-status');
- status.setAttribute('role','status');table.prepend(status);
+ status.setAttribute('role','status');
+ if(trickRoom){
+  const points=game?.scores??[0,0], team=Math.max(0,room.you)%2;
+  table.prepend(row('practice-score trick-room-score',
+   element('span',l('Your team','تیم شما')+' · '+points[team]),
+   element('span',l('Opponents','حریفان')+' · '+points[1-team])));
+  felt.after(status);
+ }else table.prepend(status);
  const side=row('table-options',element('h2',room.visibility==='public'?l('Public room','اتاق عمومی'):l('Private game','بازی خصوصی')));
  if(kind==='poker')side.append(element('p',l('Hand ','دست ')+(game?.round??0)+' / '+(room.rules?.hands??20)));
  const link=element('input');link.type='url';link.readOnly=true;link.value=gameUrl(invite).href;
@@ -376,7 +398,25 @@ function paint(){
  if(kind!=='poker')side.append(action(l('Leave seat','ترک صندلی'),()=>roomAction('leave'),!finished));
  const messages=row('room-chat-log',...(room.messages??[]).map(message=>element('p',message.name+' · '+message.text)));
  const quickChat=row('table-quick-chat',...['👋','👍','😂','👏','🍀','Thanks','Good luck'].map(value=>action(value,()=>roomAction('chat',{text:value}))));
- side.append(element('h3',l('Table reactions','واکنش‌های میز')),messages,quickChat);
+ if(!trickRoom)side.append(element('h3',l('Table reactions','واکنش‌های میز')),messages,quickChat);
+ else {
+  const soundControl=document.getElementById('tableSound');
+  const toggle=action(soundControl?.textContent||'🔊',()=>{soundControl?.click();syncSound();});
+  toggle.className='room-game-sound';toggle.setAttribute('aria-label',l('Game sounds','صدای بازی'));
+  function syncSound(){toggle.textContent=soundControl?.textContent||'🔊';toggle.setAttribute('aria-pressed',soundControl?.getAttribute('aria-pressed')||'true');}
+  syncSound();side.prepend(row('trick-game-settings',row('',element('strong',l('Game sounds','صدای بازی')),element('small',l('Cards and game alerts','صدای ورق و اعلان‌های بازی'))),toggle));
+  const appearance=row('trick-online-appearance');
+  for(const [key,en,fa] of [['theme','Table color','رنگ زمینه'],['back','Card back','طرح پشت ورق'],['face','Card face','طرح روی ورق']]){
+   const control=element('select');control.setAttribute('aria-label',l(en,fa));
+   for(const radio of document.querySelectorAll('#setup [name="'+key+'"]')){
+    const option=element('option',radio.closest('label')?.textContent.trim()||radio.value);
+    option.value=radio.value;option.selected=radio.checked;option.disabled=radio.disabled;control.append(option);
+   }
+   control.onchange=()=>{const radio=document.querySelector('#setup [name="'+key+'"][value="'+control.value+'"]');if(radio){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));paint();}};
+   appearance.append(row('trick-online-setting',element('span',l(en,fa)),control));
+  }
+  side.append(appearance);
+ }
  if(error)side.append(element('p',error));
  if(room.you===0&&!game&&room.players.length>=3){
   const choices=room.players.slice(1).map((member,index)=>{
@@ -396,7 +436,6 @@ function paint(){
   if(trickRoom&&options.childElementCount)table.insertBefore(row('trick-live-actions',options),table.querySelector('.poker-hole'));
   else if(!trickRoom)side.append(options);
  }
- const editing=document.activeElement?.getAttribute('aria-label')===message.getAttribute('aria-label');
  if(kind==='poker'){
   document.querySelector('.poker-page').classList.add('poker-live');
   if(room.size===9){
@@ -411,9 +450,16 @@ function paint(){
    action(l('Leave seat','ترک صندلی'),()=>roomAction('leave'))));
   privateArea.replaceChildren(table,dialog);
   if(wasOpen)dialog.showModal();
+ }else if(trickRoom){
+  if(!trickChat)trickChat=createTrickOnlineChat(roomAction);
+  const workspace=privateArea.querySelector('.trick-online-workspace');
+  if(workspace){
+   workspace.querySelector('.poker-play-area')?.replaceWith(table);
+   workspace.querySelector('.table-options')?.replaceWith(side);
+  }else privateArea.replaceChildren(row('table-workspace trick-online-workspace',table,trickChat.panel,side));
+  trickChat.update(room);
  }else privateArea.replaceChildren(row('table-workspace',table,side));
- if(editing)message.focus();
- messages.scrollTop=messages.scrollHeight;
+ if(!trickRoom)messages.scrollTop=messages.scrollHeight;
  if(kind==='poker'&&game?.phase==='result'&&animatedResult!==room.version){
   animatedResult=room.version;
   flyChips(felt,game.players.flatMap((player,index)=>{
@@ -432,4 +478,5 @@ new MutationObserver(mount).observe(source(),{childList:true,subtree:true});
 document.addEventListener('languagechange',()=>{paint();mount();});
 if(invite&&currentSession())roomAction('join');
 else if(kind==='poker'&&pokerMode==='public'&&currentSession())roomAction('list');
+
 
