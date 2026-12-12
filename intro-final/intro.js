@@ -12,7 +12,7 @@ let stormStarted=false;
 function startStorm(){stormStarted=true;}
 function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
- if(t>=3.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
+ if(t>=0.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
  for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
  if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
  const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;
