@@ -21,58 +21,67 @@ function possibleForDie(s,side,die){
  return out;
 }
 // A single tap on a checker plays its preferred legal die. The server remains authoritative.
+// Traditional home-board hits stay exposed until every other legal checker move is exhausted.
+function hitMarkers(s){
+ return Array.isArray(s.traditionalHitPoints)?s.traditionalHitPoints.map(Number):Number(s.traditionalHitPoint)>0?[Number(s.traditionalHitPoint)]:[];
+}
+function inHome(side,point){return side==='w'?point>=1&&point<=6:point>=19&&point<=24}
 function localSimulate(s,side,from,to){
-  const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
-  if(n.traditionalHitPoint===from)n.traditionalHitPoint=to===25?0:to;
-  if(to>=1&&to<=24&&s.points[to-1]===-step&&((side==='w'&&to<=6)||(side==='b'&&to>=19)))n.traditionalHitPoint=to;
-  if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
-  else n.points[from-1]-=step;
-  if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
-  else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
-  else n.points[to-1]+=step;
-  return n;
+ const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
+ const markers=hitMarkers(s).slice(),marked=markers.filter(p=>p===from).length;
+ const movingMarked=from>0&&marked>0&&marked>=s.points[from-1]*step;
+ if(movingMarked)markers.splice(markers.indexOf(from),1);
+ if(to!==25&&(movingMarked||(s.points[to-1]===-step&&inHome(side,to))))markers.push(to);
+ n.traditionalHitPoints=markers;n.traditionalHitPoint=markers.at(-1)||0;
+ if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
+ else n.points[from-1]-=step;
+ if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
+ else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
+ else n.points[to-1]+=step;
+ return n;
+}
+function lastHomeHighMove(s,side,dice,choices){
+ if(dice.length!==2||dice[0]===dice[1]||(side==='w'?s.barW:s.barB)>0)return [];
+ const sign=side==='w'?1:-1;
+ const outside=s.points.map((v,i)=>({p:i+1,n:v*sign})).filter(x=>x.n>0&&!inHome(side,x.p));
+ if(outside.reduce((sum,x)=>sum+x.n,0)!==1)return [];
+ const higher=Math.max(...dice);
+ return choices.filter(([from,to,die])=>from===outside[0].p&&inHome(side,to)&&die===higher);
+}
+function candidateMoves(s,side,dice,traditional){
+ const choices=[...new Set(dice)].flatMap(die=>possibleForDie(s,side,die));
+ if(!traditional)return choices;
+ const forced=lastHomeHighMove(s,side,dice,choices);
+ if(forced.length)return forced;
+ const markers=hitMarkers(s),sign=side==='w'?1:-1;
+ const other=choices.filter(([from])=>from===0||s.points[from-1]*sign>markers.filter(p=>p===from).length);
+ return other.length?other:choices;
 }
 function localMaxMoves(s,side,dice,memo,traditional){
-  if(!dice.length)return 0;
-  const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+(s.traditionalHitPoint||0)+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
-  if(memo.has(key))return memo.get(key);
-  let best=0;
-  for(const die of new Set(dice)){
-    const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-    for(const [from,to] of possibleForDie(s,side,die)){
-      if(traditional&&Number(s.traditionalHitPoint)===from&&to>=1&&to<=24&&s.points[to-1]*(side==='w'?1:-1)>0)continue;
-      best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo,traditional));
-      if(best===dice.length){memo.set(key,best);return best}
-    }
-  }
-  memo.set(key,best);return best;
+ if(!dice.length)return 0;
+ const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+hitMarkers(s).sort((a,b)=>a-b).join(',')+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
+ if(memo.has(key))return memo.get(key);
+ let best=0;
+ for(const [from,to,die] of candidateMoves(s,side,dice,traditional)){
+  const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+  best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo,traditional));
+  if(best===dice.length)break;
+ }
+ memo.set(key,best);return best;
 }
 function legalMoves(game,role,traditional){
-  if(!game||game.phase!=='move'||game.turn!==role)return [];
-  const dice=(game.remaining||[]).map(Number),memo=new Map();
-  if(!dice.length)return [];
-  const max=localMaxMoves(game,role,dice,memo,traditional);
-  const distinct=[...new Set(dice)];
-  const higherLegal=Math.max(0,...distinct.filter(d=>possibleForDie(game,role,d).length>0));
-  const all=[];
-  for(const die of distinct){
-    // When only one die can be played, the larger playable die is mandatory.
-    if(max===1&&dice.length>1&&die<higherLegal)continue;
-    const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-    for(const [from,to] of possibleForDie(game,role,die)){
-      // A checker that hit inside its home board may not escape onto a friendly stack.
-      if(traditional&&Number(game?.traditionalHitPoint)===from&&to>=1&&to<=24&&game.points[to-1]*(role==='w'?1:-1)>0)continue;
-      if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo,traditional)>=max)all.push([from,to,die]);
-    }
-  }
-  // Iranian traditional rules require the higher die first whenever doing so
-  // still permits the maximum legal number of moves; server v88 enforces it too.
-  if(traditional&&distinct.length===2&&max>0){
-    const higher=Math.max(...distinct);
-    const highFirst=all.filter(m=>m[2]===higher);
-    if(highFirst.length)return highFirst;
-  }
-  return all;
+ if(!game||game.phase!=='move'||game.turn!==role)return [];
+ const dice=(game.remaining||[]).map(Number),memo=new Map();
+ if(!dice.length)return [];
+ const max=localMaxMoves(game,role,dice,memo,traditional);
+ const choices=candidateMoves(game,role,dice,traditional);
+ const higherLegal=Math.max(0,...choices.map(m=>m[2]));
+ return choices.filter(([from,to,die])=>{
+  // International rules retain the higher-die tie-break when only one die can be used.
+  if(!traditional&&max===1&&dice.length>1&&die<higherLegal)return false;
+  const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+  return 1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo,traditional)>=max;
+ });
 }
 
 const el=id=>document.getElementById(id);
@@ -258,7 +267,7 @@ function simulateDie(position,[from,to,die]){
 }
 function computerPositionKey(position){
  const {points,barW,barB,offW,offB,traditionalHitPoint,remaining}=position;
- return [points.join(','),barW,barB,offW,offB,traditionalHitPoint||0,remaining.slice().sort().join(',')].join('|');
+ return [points.join(','),barW,barB,offW,offB,hitMarkers(position).sort((a,b)=>a-b).join(','),remaining.slice().sort().join(',')].join('|');
 }
 function computerPositionValue(position){
  if(position.offB===15)return 10000;
@@ -306,7 +315,7 @@ function replyHitOdds(position,traditional){
  for(let low=1;low<=6;low++){
   for(let high=low;high<=6;high++){
    const remaining=low===high?[low,low,low,low]:[low,high];
-   if(canHit({...position,turn:'w',traditionalHitPoint:0,remaining}))hitRolls+=low===high?1:2;
+   if(canHit({...position,turn:'w',traditionalHitPoint:0,traditionalHitPoints:[],remaining}))hitRolls+=low===high?1:2;
   }
  }
  return hitRolls/36;
@@ -326,7 +335,7 @@ function masterReplyValue(position,traditional,evaluate=masterPositionValue,beam
  for(let low=1;low<=6;low++){
   for(let high=low;high<=6;high++){
    const remaining=low===high?[low,low,low,low]:[low,high];
-   let replies=[{position:{...position,turn:'w',traditionalHitPoint:0,remaining},value:initialValue}];
+   let replies=[{position:{...position,turn:'w',traditionalHitPoint:0,traditionalHitPoints:[],remaining},value:initialValue}];
    for(let depth=0;depth<remaining.length;depth++){
     const next=new Map();
     let moved=false;
@@ -833,7 +842,7 @@ function activateGo(byComputer=false){
   const skip=!traditional&&!computer&&barEntryClosed(game,next)&&!barEntryClosed(game,previous);
   game.blockedBarSide=skip?next:null;
   game.turn=skip?previous:next;
-  lockedSource=null;game.phase='roll';game.remaining=[];if(!computer)diceOrder=[];undoStack=[];computerPlan=[];game.traditionalHitPoint=0;
+  lockedSource=null;game.phase='roll';game.remaining=[];if(!computer)diceOrder=[];undoStack=[];computerPlan=[];game.traditionalHitPoint=0;game.traditionalHitPoints=[];
   startClock();el('quick-chat').hidden=true;el('flag-panel').hidden=true;flagStage=null;
   if(skip)rollForTurn(rollDie(),rollDie());
  }

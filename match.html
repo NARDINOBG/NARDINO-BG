@@ -658,71 +658,73 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   return out;
  }
  // A single tap on a checker plays its preferred legal die. The server remains authoritative.
+ // Traditional home-board hits stay exposed until every other legal checker move is exhausted.
+ function hitMarkers(s){
+  return Array.isArray(s.traditionalHitPoints)?s.traditionalHitPoints.map(Number):Number(s.traditionalHitPoint)>0?[Number(s.traditionalHitPoint)]:[];
+ }
+ function inHome(side,point){return side==='w'?point>=1&&point<=6:point>=19&&point<=24}
  function localSimulate(s,side,from,to){
-   const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
-   if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
-   else n.points[from-1]-=step;
-   if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
-   else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
-   else n.points[to-1]+=step;
-   return n;
+  const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
+  const markers=hitMarkers(s).slice(),marked=markers.filter(p=>p===from).length;
+  const movingMarked=from>0&&marked>0&&marked>=s.points[from-1]*step;
+  if(movingMarked)markers.splice(markers.indexOf(from),1);
+  if(to!==25&&(movingMarked||(s.points[to-1]===-step&&inHome(side,to))))markers.push(to);
+  n.traditionalHitPoints=markers;n.traditionalHitPoint=markers.at(-1)||0;
+  if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
+  else n.points[from-1]-=step;
+  if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
+  else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
+  else n.points[to-1]+=step;
+  return n;
  }
- function localMaxMoves(s,side,dice,memo){
-   if(!dice.length)return 0;
-   const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
-   if(memo.has(key))return memo.get(key);
-   let best=0;
-   for(const die of new Set(dice)){
-     const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-     for(const [from,to] of possibleForDie(s,side,die)){
-       best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo));
-       if(best===dice.length){memo.set(key,best);return best}
-     }
-   }
-   memo.set(key,best);return best;
+ function lastHomeHighMove(s,side,dice,choices){
+  if(dice.length!==2||dice[0]===dice[1]||(side==='w'?s.barW:s.barB)>0)return [];
+  const sign=side==='w'?1:-1;
+  const outside=s.points.map((v,i)=>({p:i+1,n:v*sign})).filter(x=>x.n>0&&!inHome(side,x.p));
+  if(outside.reduce((sum,x)=>sum+x.n,0)!==1)return [];
+  const higher=Math.max(...dice);
+  return choices.filter(([from,to,die])=>from===outside[0].p&&inHome(side,to)&&die===higher);
  }
- function moves(){
-   if(!game||game.phase!=='move'||game.turn!==role)return [];
-   const dice=(game.remaining||[]).map(Number),memo=new Map();
-   if(!dice.length)return [];
-   const max=localMaxMoves(game,role,dice,memo);
-   const higherLegal=Math.max(0,...[...new Set(dice)].filter(d=>possibleForDie(game,role,d).length));
-   const all=[];
-   for(const die of new Set(dice)){
-     if(max===1&&dice.length>1&&die<higherLegal)continue;
-     const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-     for(const [from,to] of possibleForDie(game,role,die)){
-       if(room?.board_style==='traditional'&&Number(game.traditionalHitPoint||0)===from&&to>=1&&to<=24&&Number(game.points[to-1])*(role==='w'?1:-1)>0)continue;
-       if(1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo)>=max)all.push([from,to,die]);
-     }
-   }
-   // Traditional Iranian rule: with one checker still outside the home
-   // board, use the larger die to bring that checker home if possible.
-   if(room?.board_style==='traditional'&&dice.length===2&&dice[0]!==dice[1]){
-     const higher=Math.max(...dice),sign=role==='w'?1:-1;
-     const outside=game.points.map((v,i)=>({p:i+1,v:Number(v)*sign}))
-       .filter(x=>x.v>0&&(role==='w'?x.p>6:x.p<19));
-     if(outside.length===1){
-       const last=outside[0].p;
-       const forced=possibleForDie(game,role,higher).filter(([from,to])=>
-         from===last&&(role==='w'?to>=1&&to<=6:to>=19&&to<=24));
-       if(forced.length)return all.filter(([from,to,die])=>
-         die===higher&&forced.some(([f,t])=>f===from&&t===to));
-     }
-   }
-   return all;
+ function candidateMoves(s,side,dice,traditional){
+  const choices=[...new Set(dice)].flatMap(die=>possibleForDie(s,side,die));
+  if(!traditional)return choices;
+  const forced=lastHomeHighMove(s,side,dice,choices);
+  if(forced.length)return forced;
+  const markers=hitMarkers(s),sign=side==='w'?1:-1;
+  const other=choices.filter(([from])=>from===0||s.points[from-1]*sign>markers.filter(p=>p===from).length);
+  return other.length?other:choices;
  }
+ function localMaxMoves(s,side,dice,memo,traditional){
+  if(!dice.length)return 0;
+  const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+hitMarkers(s).sort((a,b)=>a-b).join(',')+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
+  if(memo.has(key))return memo.get(key);
+  let best=0;
+  for(const [from,to,die] of candidateMoves(s,side,dice,traditional)){
+   const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+   best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo,traditional));
+   if(best===dice.length)break;
+  }
+  memo.set(key,best);return best;
+ }
+ function legalMoves(game,role,traditional){
+  if(!game||game.phase!=='move'||game.turn!==role)return [];
+  const dice=(game.remaining||[]).map(Number),memo=new Map();
+  if(!dice.length)return [];
+  const max=localMaxMoves(game,role,dice,memo,traditional);
+  const choices=candidateMoves(game,role,dice,traditional);
+  const higherLegal=Math.max(0,...choices.map(m=>m[2]));
+  return choices.filter(([from,to,die])=>{
+   // International rules retain the higher-die tie-break when only one die can be used.
+   if(!traditional&&max===1&&dice.length>1&&die<higherLegal)return false;
+   const rest=dice.slice();rest.splice(rest.indexOf(die),1);
+   return 1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo,traditional)>=max;
+  });
+ }
+ function moves(){return legalMoves(game,role,room?.board_style==='traditional');}
  function traditionalLastHomeHighDieLock(){
-   if(room?.board_style!=='traditional'||!game||game.phase!=='move'||game.turn!==role)return false;
-   const dice=(game.remaining||[]).map(Number);
-   if(dice.length!==2||dice[0]===dice[1]||(role==='w'?game.barW:game.barB)>0)return false;
-   const sign=role==='w'?1:-1;
-   const outside=game.points.map((v,i)=>({p:i+1,v:Number(v)*sign}))
-     .filter(x=>x.v>0&&(role==='w'?x.p>6:x.p<19));
-   if(outside.length!==1)return false;
-   const last=outside[0].p,higher=Math.max(...dice);
-   return possibleForDie(game,role,higher).some(([from,to])=>
-     from===last&&(role==='w'?to>=1&&to<=6:to>=19&&to<=24));
+  if(room?.board_style!=='traditional'||!game||game.phase!=='move'||game.turn!==role)return false;
+  const dice=(game.remaining||[]).map(Number);
+  return lastHomeHighMove(game,role,dice,[...new Set(dice)].flatMap(d=>possibleForDie(game,role,d))).length>0;
  }
  function playLockedDieDing(){
    const ctx=resultAudioContext();
@@ -897,26 +899,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // checker re-entry. One attempt per server version prevents retry loops.
    if(!demo&&room.board_style==='traditional'&&!busy&&game.turn===role&&['move','ready_end'].includes(game.phase)){
      if(chatCountGame!==Number(game.gameNumber||1)){chatSentCount=0;chatNextAllowedAt=0;chatCountGame=Number(game.gameNumber||1);syncChatLimits()}
-     const rawLegal=game.phase==='move'?moves():[];
-     let legal=rawLegal;
-     // Two dice that can bear off the SAME last checker are not two
-     // meaningful choices. Keep the higher die, and auto-play immediately.
-     const samePhysicalMove=rawLegal.length>1&&
-       new Set(rawLegal.map(m=>m[0]+':'+m[1])).size===1;
-     if(samePhysicalMove)
-       legal=[rawLegal.slice().sort((a,b)=>b[2]-a[2])[0]];
-     const turnKey=game.gameNumber+':'+game.turn+':'+(game.turnStartedAt||game.turnStarted||game.dice?.join(',')||'');
-     if(autoForcedTurn!==turnKey){autoForcedTurn=turnKey;autoForcedChain=false;}
-     const remaining=(game.remaining||[]).map(Number);
-     const maxMoves=game.phase==='move'?localMaxMoves(game,role,remaining,new Map()):0;
-     // A lone playable die is the player's choice. Auto-play starts only
-     // when at least two moves are forced, then finishes that forced chain.
-     // Never choose a die for the player when BOTH dice can be played.
-     // In particular, a checker on the bar may enter on 3 or 4 even if
-     // continuation/max-move filtering leaves only one suggested move.
-     const distinctPlayableDice=[...new Set(remaining)].filter(d=>possibleForDie(game,role,d).length>0);
-     const barEntryChoice=(role==='w'?Number(game.barW||0):Number(game.barB||0))>0&&distinctPlayableDice.length>1;
-     const shouldAutoMove=!barEntryChoice&&legal.length===1&&(samePhysicalMove||maxMoves>=2||autoForcedChain);
+     const legal=game.phase==='move'?moves():[];
+     const maxMoves=game.phase==='move'?localMaxMoves(game,role,(game.remaining||[]).map(Number),new Map(),true):0;
+     const shouldAutoMove=legal.length===1;
      const shouldEnd=legal.length===0;
      if((shouldAutoMove||shouldEnd)&&autoForcedVersion!==version){
        const atVersion=version,move=shouldAutoMove?legal[0]:null;
