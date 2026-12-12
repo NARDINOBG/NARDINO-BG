@@ -389,9 +389,13 @@ function paint(){
  }
  if((kind!=='poker'||room.visibility!=='public')&&room.you===room.players.findIndex(player=>!player.left)&&room.players.filter(player=>!player.left).length>=bounds[kind]&&(!game||kind!=='poker'&&['result','done','hand-over','match-over'].includes(game.phase))){
   const start=action(game?l('Next hand','دست بعد'):l('Start game','شروع بازی'),()=>roomAction('start'));
-  if(kind==='poker')felt.append(row('poker-turn',start));else side.append(start);
+  if(kind==='poker')felt.append(row('poker-turn',start));else if(trickRoom)table.insertBefore(row('trick-live-actions',start),table.querySelector('.poker-hole'));else side.append(start);
  }
- if(game&&kind!=='poker')side.append(playOptions(game));
+ if(game&&kind!=='poker'){
+  const options=playOptions(game);
+  if(trickRoom&&options.childElementCount)table.insertBefore(row('trick-live-actions',options),table.querySelector('.poker-hole'));
+  else if(!trickRoom)side.append(options);
+ }
  const editing=document.activeElement?.getAttribute('aria-label')===message.getAttribute('aria-label');
  if(kind==='poker'){
   document.querySelector('.poker-page').classList.add('poker-live');
@@ -428,3 +432,4 @@ new MutationObserver(mount).observe(source(),{childList:true,subtree:true});
 document.addEventListener('languagechange',()=>{paint();mount();});
 if(invite&&currentSession())roomAction('join');
 else if(kind==='poker'&&pokerMode==='public'&&currentSession())roomAction('list');
+

@@ -338,14 +338,16 @@ el('pauseMatch').onclick=()=>{
 function applySettings(){
  for(const key of ['theme','back','face'])table.dataset[key]=document.querySelector('[name='+key+']:checked').value;
 }
-el('settings').onclick=()=>el('setup').scrollIntoView({block:'nearest',behavior:'smooth'});
+el('settings').onclick=()=>el('setup').scrollIntoView({block:'start',behavior:'smooth'});
 document.querySelectorAll('[name=theme],[name=back],[name=face]').forEach(input=>input.addEventListener('change',applySettings));
 el('selectFace').addEventListener('click',applySettings);
 el('enter').onclick=()=>{
  applySettings();delete table.dataset.idle;
  if(!game||game.phase==='done')deal();
  else if(paused)el('pauseMatch').click();
+ table.scrollIntoView({block:'nearest',behavior:'smooth'});
 };
+el('quickStart').onclick=()=>el('enter').click();
 applySettings();
 const savedProgress=readProgress();
 if(savedProgress?.game){
@@ -375,3 +377,4 @@ document.addEventListener('languagechange',()=>{
 });
 
 window.addEventListener('pagehide',saveMatch);
+

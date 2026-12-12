@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="./rooms.css?v=shelem-profiles"><link rel="stylesheet" href="./poker.css">
 <link rel="stylesheet" href="./backgammon-shell.css">
 <style>#mic .mic-slash{display:none}#mic[data-muted="true"] .mic-slash{display:initial}#mic[aria-pressed="true"]{color:#ff6969}</style>
-<script type="module" src="/NARDINO-BG/brand-component.mjs?v=297"></script><style>@media(min-width:900px){html.mac-card-wide body,html.mac-card-wide body>main{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}html.mac-card-wide body>main{padding-inline:24px!important}html.mac-card-wide .table-workspace{width:100%!important;max-width:none!important;grid-template-columns:minmax(0,min(72vw,calc(100dvh - 120px))) minmax(190px,1fr)!important;align-items:start}html.mac-card-wide #table{width:100%!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box}html.mac-card-wide [data-game-header]{width:100%!important;max-width:none!important}}</style><script>if(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints<2)document.documentElement.classList.add('mac-card-wide');</script><style id="v297-square-layout">@media(min-width:900px){html.mac-card-wide body>main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding-inline:24px!important}html.mac-card-wide .table-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;width:100%!important;max-width:none!important;gap:16px!important}html.mac-card-wide .table-workspace>#table{width:min(100%,calc(100dvh - 135px))!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;max-height:none!important;margin-inline:auto!important;flex:none!important}html.mac-card-wide .table-workspace>#setup{width:100%!important;max-width:none!important;box-sizing:border-box;order:1!important;margin:0!important}html.mac-card-wide #setup fieldset{display:inline-block;vertical-align:top;max-width:100%;margin:6px}html.mac-card-wide #setup .game-section-title{justify-content:center}}</style><style>html[data-access="pending"] body,html[data-access="error"] body{visibility:hidden}html[data-access="error"] body .portal-auth-error{visibility:visible}</style><script>document.documentElement.dataset.access="pending"</script><script type="module" src="/NARDINO-BG/portal-gate.mjs?v=298"></script><style id="v299-exact-square">@media(min-width:900px){html.mac-card-wide .table-workspace>#table{--square-size:min(calc(100vw - 48px),max(680px,calc(100dvh - 110px)));width:var(--square-size)!important;height:var(--square-size)!important;min-height:var(--square-size)!important;max-height:var(--square-size)!important;aspect-ratio:1/1!important;box-sizing:border-box!important;flex-shrink:0!important;align-self:center!important}html.mac-card-wide #table #felt{min-height:0!important}html.mac-card-wide #table #hand{--shalam-card:clamp(40px,6vw,82px)}}</style></head><body><main><header data-game-header aria-label="NARDINO">
+<script type="module" src="/NARDINO-BG/brand-component.mjs?v=297"></script><style>html[data-access="pending"] body,html[data-access="error"] body{visibility:hidden}html[data-access="error"] body .portal-auth-error{visibility:visible}</style><script>document.documentElement.dataset.access="pending"</script><script type="module" src="/NARDINO-BG/portal-gate.mjs?v=298"></script><link rel="stylesheet" href="./trick-table-layout.css?v=303"></head><body class="trick-table-page"><main><header data-game-header aria-label="NARDINO">
 <nardino-logo role="img" aria-label="NARDINO"></nardino-logo>
 <div>
 <select class="language" aria-label="Language" data-fa-aria-label="زبان"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></div>
@@ -21,7 +21,7 @@
  <p id="micStatus" dir="auto" role="status" hidden></p>
  <div id="score"></div>
  <div id="holdNotice" role="status" hidden></div>
- <div id="felt">
+ <div id="felt"><button id="quickStart" type="button" class="trick-quick-start" data-fa="بازی با سیستم">Play the system</button>
   <div id="seats"></div>
   <div id="shuffle" hidden>
    <p id="shuffleTitle" dir="auto" role="status"></p>
@@ -71,5 +71,6 @@
 </section></div>
 <details id="connectionTest" hidden><summary><span data-fa="شبیه‌سازی قطع اتصال">Simulate disconnection</span></summary><div id="connectionButtons"></div></details>
 </main>
-<script type="module" src="./game.mjs?v=resume"></script>
-<script type="module" src="./private-table.mjs?v=resume"></script></html>
+<script type="module" src="./game.mjs?v=303"></script>
+<script type="module" src="./private-table.mjs?v=303"></script></html>
+

@@ -315,23 +315,23 @@ function render(){
  el('status').textContent=text;
  renderHand();
 }
-const mobileHand = window.matchMedia('(max-width: 950px) and (pointer: coarse)');
+const mobileHand = window.matchMedia('(max-width: 650px) and (orientation: portrait)');
 function renderHand(){
  const hand=el('hand'),width=hand.clientWidth,cards=game&&!shuffleEndsAt?sortedHand(game.hands[viewer],game.trump,game.mode):[];
- const cardWidth=Math.min(89,Math.max(48,width*.168));
- const step=Math.min(cardWidth*.63,(width-cardWidth-23)/Math.max(1,cards.length-1));
+ const cardWidth=Math.max(30,Math.min(112,width*.15));
+ const step=Math.min(cardWidth*.63,Math.max(0,width-cardWidth-Math.min(76,cardWidth*.65))/Math.max(1,cards.length-1));
  const allowed=game?.phase==='play'&&game.turn===viewer&&!review&&!held()?legalCards(game):[];
  hand.classList.toggle('highlight-legal',allowed.length>0);
  hand.replaceChildren(...cards.map((card,i)=>{
   const node=face(card),offset=i-(cards.length-1)/2;
-  const curve=mobileHand.matches?0:offset*offset*.64;
+  const curve=mobileHand.matches?0:offset*offset*.45;
   if(mobileHand.matches){
    const rowStart=i<7?0:7;
    const rowSize=Math.min(7,cards.length-rowStart);
    const column=8-rowSize+2*(i-rowStart);
    node.style.gridArea=(rowStart===0?1:2)+' / '+column+' / span 1 / span 2';
   }else{
-   node.style.cssText='--cw:'+cardWidth+'px;--y:'+curve+'px;--tilt:'+offset*4+'deg;left:'+(width/2+offset*step-cardWidth/2)+'px';
+   node.style.cssText='--cw:'+cardWidth+'px;--y:'+curve+'px;--tilt:'+offset*2.7+'deg;left:'+(width/2+offset*step-cardWidth/2)+'px';
   }
   node.disabled=!allowed.includes(card)&&game.phase!=='trump';
   if(allowed.includes(card)){
@@ -390,9 +390,11 @@ el('enter').onclick=()=>{
  el('table').dataset.back=document.querySelector('[name=back]:checked').value;
  el('table').dataset.face=document.querySelector('[name=face]:checked').value;
  delete el('table').dataset.idle;startDraw();
+ el('table').scrollIntoView({block:'nearest',behavior:'smooth'});
  clearInterval(heartbeat);heartbeat=setInterval(paintClocks,100);
 };
-el('settings').onclick=()=>el('setup').scrollIntoView({block:'nearest',behavior:'smooth'});
+el('quickStart').onclick=()=>el('enter').click();
+el('settings').onclick=()=>el('setup').scrollIntoView({block:'start',behavior:'smooth'});
 function applyAppearance(){
  for(const name of ['theme','back','face'])el('table').dataset[name]=document.querySelector('[name='+name+']:checked').value;
 }
@@ -479,3 +481,4 @@ if(savedProgress?.game||savedProgress?.draw){
  heartbeat=setInterval(paintClocks,100);
 }
 window.addEventListener('pagehide',renderProgress);
+

@@ -1,0 +1,116 @@
+/* V303 — a single responsive table layout for Hokm and Shelem only.
+   Full square on wide screens, full-height playing area on portrait phones. */
+body.trick-table-page{min-height:100dvh}
+body.trick-table-page>main{
+ width:100%;max-width:none;margin:0 auto;box-sizing:border-box;
+ padding:0 max(8px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+.trick-table-page main>[data-game-header]{width:100%;min-height:105px;margin:0 0 4px}
+.trick-table-page .table-workspace{
+ --table-size:min(100%,max(320px,calc(100dvh - 92px - env(safe-area-inset-bottom,0px))));
+ width:100%;max-width:none;margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.trick-table-page .table-workspace>#table,
+.trick-table-page .private-area .table-workspace>.poker-play-area{
+ width:var(--table-size);max-width:100%;min-width:0;min-height:min-content;height:auto;max-height:none;
+ aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:0 auto;align-self:center;container-type:inline-size;
+}
+.trick-table-page #table{
+ display:grid;grid-template-rows:auto auto minmax(240px,1fr) auto auto;
+ gap:6px;padding:clamp(5px,1.2vw,11px);
+}
+.trick-table-page #table.shalam-table{grid-template-rows:auto auto minmax(240px,1fr) auto auto}
+.trick-table-page .table-workspace #felt{min-width:0;min-height:0;--drop-size:min(54cqw,67cqh)}
+.trick-table-page #drop{width:var(--drop-size)}
+.trick-table-page #drop .card{width:clamp(26px,calc(var(--drop-size)*.255),100px)}
+.trick-table-page #captures .capture.near{left:calc(50% + var(--drop-size)/2 - 65px);top:calc(50% + var(--drop-size)/2 + 5px)}
+.trick-table-page #captures .capture.right{left:calc(50% + var(--drop-size)/2 + 5px);top:calc(50% - var(--drop-size)/2 + 65px)}
+.trick-table-page #table .card .corner{font-size:clamp(10px,30cqw,27px);width:31%}
+.trick-table-page #table .card .lower{left:auto;right:4%}
+.trick-table-page #table .card .face-art{inset:14% 26%}
+.trick-table-page #table .arc{height:40px}
+.trick-table-page #table .lamp{top:31px}
+.trick-table-page #table:not(.shalam-table) #hand{
+ position:relative;display:block;width:100%;max-width:none;
+ height:calc(clamp(30px,15cqw,112px)*1.5 + 34px);
+}
+.trick-table-page #table:not(.shalam-table) #hand .card{
+ position:absolute;width:var(--cw);transform:translateY(var(--y)) rotate(var(--tilt));
+}
+.trick-table-page #table.shalam-table #hand{
+ --shalam-card:clamp(26px,11.1cqw,96px);height:calc((var(--shalam-card)*1.5 + 6px)*var(--rows,1) + 4px);
+}
+.trick-table-page #table.shalam-table #hand .card{
+ top:calc(var(--row)*(var(--shalam-card)*1.5 + 6px) + 3px);
+}
+.trick-table-page #table.shalam-table #hand .card .corner{font-size:clamp(10px,32cqw,27px)}
+.trick-table-page #table #actions{flex-wrap:wrap;inset:55% 8% auto}
+.trick-table-page #table .practice-actions{gap:5px;flex-wrap:wrap}
+.trick-table-page #table header button{white-space:nowrap}
+.trick-table-page #table #hand:empty{height:clamp(42px,8cqw,75px)}
+.trick-table-page #table .trick-quick-start{
+ position:absolute;z-index:5;top:57%;left:50%;translate:-50% -50%;
+ background:#642039;border-color:#c29b62;color:#fff0cd;font-weight:750;white-space:nowrap;
+}
+.trick-table-page #table:not([data-idle]) .trick-quick-start{display:none}
+.trick-table-page .table-workspace>#setup,
+.trick-table-page .private-area .table-workspace>.table-options{
+ width:var(--table-size);max-width:100%;order:1;margin:0 auto;box-sizing:border-box;scroll-margin-top:70px;
+}
+.trick-table-page #setup .game-section-title{justify-content:center}
+.trick-table-page #setup #faces{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trick-table-page #setup .face-option{display:grid;grid-template-columns:1fr;min-width:0}
+.trick-table-page .private-area .poker-play-area{
+ display:flex;flex-direction:column;gap:7px;padding:9px;
+ border:1px solid #b99055;border-radius:16px;background:#0f1d2a;
+}
+.trick-table-page .private-area .trick-room-felt{flex:1 1 255px;min-height:255px;margin:0;width:100%;container-type:size}
+.trick-table-page .private-area .trick-room-drop{width:min(53cqw,67cqh)}
+.trick-table-page .private-area .trick-room-drop .poker-card{width:25%;max-width:100px}
+.trick-table-page .private-area .poker-play-area>.poker-hole{gap:4px;flex-wrap:wrap}
+.trick-table-page .private-area .poker-play-area>.poker-hole>.poker-card{
+ width:clamp(26px,11cqw,93px);max-width:calc((100% - 28px)/8);flex:none;
+}
+.trick-table-page .private-area .poker-status{margin:0;text-align:center}
+.trick-table-page .private-area .trick-live-actions,.trick-table-page .private-area .trick-live-actions>div{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+}
+@media(min-width:651px){
+ .trick-table-page main>[data-game-header]{min-height:76px;margin-bottom:4px}
+ .trick-table-page main>[data-game-header] nardino-logo{width:clamp(100px,16vw,110px)!important}
+ /* Keep the existing toolbar in the header, not on top of the larger table. */
+ body.trick-table-page [data-game-header] select.language{
+  top:var(--nardino-header-top);
+  right:calc(var(--nardino-header-end) + 2*(var(--nardino-header-action-size) + var(--nardino-header-action-gap)));
+ }
+}
+@media(min-width:900px){body.trick-table-page>main{padding-inline:24px}}
+@media(max-width:650px) and (orientation:landscape){
+ .trick-table-page .table-workspace{--table-size:min(100%,max(320px,calc(100dvh - 115px)))}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .trick-table-page .table-workspace{--table-size:100%}
+ .trick-table-page .table-workspace>#table,
+ .trick-table-page .private-area .table-workspace>.poker-play-area{
+  min-height:calc(100dvh - 115px - env(safe-area-inset-bottom,0px));
+  aspect-ratio:auto;
+ }
+ .trick-table-page #table:not(.shalam-table) #hand{
+  display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px 2px;height:auto;max-width:none;
+ }
+ .trick-table-page #table:not(.shalam-table) #hand .card{position:relative;width:100%;transform:none;min-width:0;padding:0}
+ .trick-table-page #table #felt{--drop-size:min(64cqw,67cqh)}
+ .trick-table-page #table .seat .avatar{width:clamp(30px,8vw,39px);height:clamp(30px,8vw,39px)}
+ .trick-table-page #table .seat.top,.trick-table-page #table .seat.you{display:flex;align-items:center}
+ .trick-table-page #table .seat.left,.trick-table-page #table .seat.right{display:grid;gap:2px}
+ .trick-table-page #table .card .corner{font-size:clamp(10px,34cqw,25px)}
+ .trick-table-page #table .brand{font-size:clamp(9px,2.7vw,12px);letter-spacing:.12em}
+ .trick-table-page #table header{grid-template-columns:auto 1fr auto}
+ .trick-table-page #table header>.brand{text-align:center}
+ .trick-table-page #table header button{font-size:clamp(10px,3vw,13px);padding:4px}
+ body.trick-table-page [data-game-header] select.language{top:calc(51px + env(safe-area-inset-top,0px))}
+ .trick-table-page #table #clock{font-size:clamp(10px,3vw,13px)}
+ .trick-table-page #table .tableControls,.trick-table-page #table .tableComms{gap:3px}
+}
+
+@media(max-width:380px) and (orientation:portrait){.trick-table-page #table:not(.shalam-table) header>.brand{font-size:0;letter-spacing:0}.trick-table-page #table .team{min-width:0}}
