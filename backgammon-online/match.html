@@ -780,7 +780,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // The live Supabase RPC also needs this same cap to enforce it for every client.
  const cubeMaxForMatch=()=>{const target=matchTarget();return target<=1?1:Math.min(64,2**Math.floor(Math.log2(target)))};
  const cubeLockReason=()=>{if(room?.board_style!=='modern')return 'traditional';if(room?.doubling_enabled===false)return 'room-disabled';if(matchTarget()<=1)return 'single';if(game?.crawfordThisGame)return 'crawford';if(!game||game.phase==='finished'||game.matchFinished)return 'finished';if(game.pendingOffer)return 'pending';if(game.phase!=='roll'||game.turn!==role)return 'not-turn';if(game.cubeOwner&&game.cubeOwner!==role)return 'not-owner';if(Number(game.cubeValue||1)>=64)return 'max';if(Number(game.cubeValue||1)>=cubeMaxForMatch())return 'match-limit';return null;};
- const uiState=()=>{const active=!!game&&!barFullyBlocked(role)&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,canResign:isResignationTurn(),showChat:chatSupported,chatOpen:!$('quickChatMenu').hidden,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
+ const uiState=()=>{const active=!!game&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,canResign:isResignationTurn(),showChat:chatSupported,chatOpen:!$('quickChatMenu').hidden,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
  // The final 30 seconds refer only to the MATCH BANK, not the 12-second turn allowance.
  const criticalTimerStyles=document.createElement('style');
  criticalTimerStyles.textContent=`@keyframes nardino-bank-heartbeat{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ff334d)}45%{opacity:.48;filter:drop-shadow(0 0 10px #ff334d)}} #board .bank-critical-pulse{animation:nardino-bank-heartbeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center} @media(prefers-reduced-motion:reduce){#board .bank-critical-pulse{animation:none}}`;
@@ -971,29 +971,44 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.head.append(forcedMoveStyle);
  let forcedMoveSuppressed=false;
  const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
+ const autoRollEnabled=()=>room?.board_style==='traditional'||room?.auto_roll===true;
  function needsBarPass(){
    return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
     Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
  }
  function scheduleForcedMove(){
    if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
-   if(!game||!room||game.webDisconnectAt||game.turn!==role||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   if(!game||!room||game.webDisconnectAt||busy||connectionLost||document.hidden||game.pendingOffer)return;
    if(openingDisplayActive()){
     forcedMoveTimer=setTimeout(scheduleForcedMove,Math.max(20,parseServerTime(game.openingDisplayUntil)-Date.now()-serverOffsetMs+30));
     return;
    }
-   if(needsBarPass()){
+   const isTraditional=room.board_style==='traditional';
+   const opening=game.phase==='opening'&&game[role==='w'?'openingWhite':'openingBlack']==null;
+   const roll=game.phase==='roll'&&game.turn===role;
+   if(autoRollEnabled()&&(opening||roll)){
+    const stamp=version,delay=isTraditional?650:1100;
+    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&!game.pendingOffer)action(opening?'opening_roll':'roll');},delay);
+    return;
+   }
+   if(game.turn!==role)return;
+   if(isTraditional&&['move','ready_end'].includes(game.phase)&&!moves().length){
+    const stamp=version;
+    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp)action('end_turn');},250);
+    return;
+   }
+   if(!isTraditional&&needsBarPass()&&!game.undoStack?.length){
     const stamp=version;
     forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&needsBarPass())action('end_turn');},550);
     return;
    }
-   if(!autoForcedMove.checked||game.phase!=='move'||forcedMoveSuppressed)return;
+   if((!isTraditional&&!autoForcedMove.checked)||game.phase!=='move'||forcedMoveSuppressed)return;
    const choices=moves();
    if(choices.length!==1)return;
    const [from,to,die]=choices[0],scheduledVersion=version;
    forcedMoveTimer=setTimeout(()=>{
     forcedMoveTimer=null;
-    if(!autoForcedMove.checked||busy||connectionLost||document.hidden||forcedMoveSuppressed||!game||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
+    if((!isTraditional&&!autoForcedMove.checked)||busy||connectionLost||document.hidden||forcedMoveSuppressed||!game||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
     const now=moves();
     if(now.length===1&&now[0][0]===from&&now[0][1]===to&&now[0][2]===die)action('move',{from,to,die});
    },850);
@@ -1023,7 +1038,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
      return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,fa,canResign:canResign(),traditional:room.board_style==='traditional',
       cubeLocked:cubeLockReason(),moves:cachedMoves,openingDisplay:openingDisplayActive(),
-      barPass:game.phase!=='finished'&&barFullyBlocked(role)&&game.turn!==role,
+      barPass:game.phase==='roll'&&/No legal moves/i.test(game.last||'')&&game.turn!==role,autoRoll:autoRollEnabled(),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
       messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
@@ -1043,7 +1058,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=single-level';
+   frame.src='./board-preview/index.html?online=1&rev=309';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }
@@ -1083,7 +1098,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   $('board').querySelectorAll('[data-ui]').forEach(el=>{const run=()=>{
     if(el.dataset.ui==='timer'){
       if(!uiState().active||busy)return;
-      if(game.phase==='opening')action('opening_roll');else if(game.phase==='roll'&&!barFullyBlocked(role))action('roll');
+      if(game.phase==='opening')action('opening_roll');else if(game.phase==='roll')action('roll');
       else if(game.phase==='move'||game.phase==='ready_end'){
        if(game.phase==='move'&&moves().length)toast(fa?'ابتدا حرکت‌های مجاز را انجام بده.':'Play your legal moves first.');
        else action('end_turn');
@@ -1154,7 +1169,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    $('rollButton').hidden=true;
    if(game.phase==='opening')$('rollButton').hidden=game[role==='w'?'openingWhite':'openingBlack']!=null;
-   if(game.phase==='roll')$('rollButton').hidden=game.turn!==role||barFullyBlocked(role);
+   if(game.phase==='roll')$('rollButton').hidden=game.turn!==role;
    if(game.phase==='move'||game.phase==='ready_end'||game.phase==='finished')$('rollButton').hidden=true;
    $('rollButton').textContent=game.phase==='opening'?I.openingRoll:I.roll;$('rollButton').disabled=busy;
    $('openChoice').hidden=true;
@@ -1167,6 +1182,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(busy||!room)return;
    if((kind==='offer_resign'||kind==='forfeit_match')&&!canResign())return;
    if(kind!=='open'&&openingDisplayActive())return;
+   if(kind==='undo'&&room.board_style==='traditional')return;
    if(kind==='undo')forcedMoveSuppressed=true;
    if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
@@ -1228,7 +1244,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        setTimeout(refreshGame,450);
      }else setTimeout(refreshGame,350);
    }
-   finally{busy=false;$('rollButton').disabled=false}
+   finally{busy=false;$('rollButton').disabled=false;scheduleForcedMove()}
  }
  function pointClicked(p){
    if(busy||!game||game.turn!==role||game.phase!=='move')return;
@@ -1420,7 +1436,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
     let r;
     for(let attempt=0;attempt<4;attempt++){
-     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,status,friendly_private').eq('id',roomId).maybeSingle();
+     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private').eq('id',roomId).maybeSingle();
      if(r.error)throw r.error;
      if(r.data?.status==='active'&&[r.data.host_id,r.data.guest_id].includes(uid))break;
      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,650));

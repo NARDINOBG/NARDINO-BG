@@ -696,7 +696,7 @@ async function refresh(silent=true){
  const timeout=setTimeout(()=>abort.abort(),7500);
  const revision=roomRevision;
  try{
-  const fields='id,host_id,host_name,guest_id,pending_guest_id,guest_name,match_length,board_style,doubling_enabled,status,created_at,expires_at,requested_at,waiting_paused_at,waiting_paused_ms,last_result,rematch_host_ready,rematch_guest_ready,friendly_reposts,friendly_amount,app_friendly,tournament_match_id';
+  const fields='id,host_id,host_name,guest_id,pending_guest_id,guest_name,match_length,board_style,doubling_enabled,auto_roll,status,created_at,expires_at,requested_at,waiting_paused_at,waiting_paused_ms,last_result,rematch_host_ready,rematch_guest_ready,friendly_reposts,friendly_amount,app_friendly,tournament_match_id';
   const query=()=>sb.from('nardino_lobby_rooms').select(fields).eq('friendly_private',false);
   const waitingRequest=query().eq('status','waiting').is('waiting_paused_at',null).neq('host_id',uid)
    .gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100).abortSignal(abort.signal);

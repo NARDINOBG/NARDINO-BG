@@ -9,12 +9,12 @@ const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const position=(x,y)=>'left:'+x/18.46+'%;top:'+(typeof y==='string'?y:y/8.52+'%');
 const pointKey=(number,index)=>number*5+index;
 const checker=(side,x,y,id,label='',barEnd=false)=>'<span '+(barEnd?'data-bar-end ':'')+'class="checker '+side+'" style="'+position(x,y)+';width:'+68/18.46+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
-let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false;
+let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, lockedSource=null, lockVersion=null;
 const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
 const forcedAuto=el('forced-auto');
 forcedAuto.hidden=!api()?.setAutoForcedMove;
 function syncForcedAuto(bridge,data){
- forcedAuto.hidden=!bridge?.setAutoForcedMove||data.game.matchFinished===true;
+ forcedAuto.hidden=!bridge?.setAutoForcedMove||data.game.matchFinished===true||data.traditional;
  if(forcedAuto.hidden)return;
  const label=data.fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
  forcedAuto.title=label;
@@ -41,7 +41,8 @@ function time(data){
 }
 function render(data){
  const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
- const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.map(m=>m[0]):[]);
+ if(lockVersion!==data.version){lockedSource=null;lockVersion=data.version;}
+ const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.filter(m=>!data.traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]):[]);
  const key=[g.gameNumber,g.turn,g.turnStartedAt,g.phase,(g.dice||[]).join()].join('|');
  if(key!==diceKey){
   diceKey=key;
@@ -83,13 +84,13 @@ function render(data){
  }
  el('pieces').innerHTML=pieces.join('');el('targets').innerHTML=buttons.join('');
  el('dice').classList.toggle('opponent-dice',!turn);
- el('dice').innerHTML=dice.map(d=>'<button '+(!turn?'disabled ':'')+'data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ el('dice').innerHTML=dice.map(d=>'<button '+(!turn?'disabled ':'')+'data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)&&!data.barPass?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
  text('name-left',data.names[role]);text('name-right',data.names[other]);
  text('pips-white',data.pips[role]);text('pips-black',data.pips[other]);
  text('score',(g[role==='w'?'scoreWhite':'scoreBlack']||0)+' - '+(g[role==='w'?'scoreBlack':'scoreWhite']||0));
  text('go-label',g.phase==='finished'?'END':canRoll(data)?'ROLL':turn&&rolled?'DONE':'WAIT');
  el('go').classList.toggle('done',turn&&rolled);
- el('go').disabled=!enabled||!(canRoll(data)||(turn&&rolled&&!moves.length));
+ el('go').disabled=!enabled||!(canRoll(data)||(turn&&rolled&&!moves.length))||(data.autoRoll&&canRoll(data))||(data.traditional&&rolled);
  text('cube',g.cubeValue>1?g.cubeValue:2);
  el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
  setRuleControl('cube',data.traditional,!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked);
@@ -98,7 +99,7 @@ function render(data){
  if(el('chat').disabled)chatOpen=false;
  el('quick-chat').hidden=!chatOpen;
  el('flag').disabled=!enabled||!data.canResign;
- const message=data.readOnly?'':data.connectionLost?'Reconnecting…':g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
+ const message=data.readOnly?'':data.connectionLost?'Reconnecting…':data.barPass?(data.fa?'حرکت قانونی ندارید · رد نوبت':'No legal moves · Turn passed'):g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
  text('status',message);el('status').hidden=!message;
 }
 function update(){
@@ -147,7 +148,7 @@ board.addEventListener('pointerdown',event=>{
  const source=event.target.closest('.spot[data-point]');
  if(!source)return;
  const from=Number(source.dataset.point),moves=snapshot.moves.filter(move=>move[0]===from);
- if(!moves.length)return;
+ if(!moves.length||(snapshot.traditional&&lockedSource!==null&&from!==lockedSource))return;
  const barChecker=from===0?el('pieces').querySelector('.checker.'+snapshot.role+'[data-bar-end]'):null;
  checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,markers:[],ghost:null,barChecker};
  if(from===0)source.setPointerCapture(event.pointerId);
@@ -158,6 +159,7 @@ board.addEventListener('pointermove',event=>{
  if(!drag.ghost){
   if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
   suppressDragClick=true;
+  if(snapshot.traditional){lockedSource=drag.from;lockVersion=snapshot.version;}
   if(!event.target.hasPointerCapture(event.pointerId))board.setPointerCapture(event.pointerId);
   board.classList.add('dragging-checker');
   const origin=board.getBoundingClientRect();
@@ -188,7 +190,7 @@ function releaseChecker(event){
  const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
- if(target===false||target==null||!snapshot||!active(snapshot))return;
+ if(target===false||target==null||!snapshot||!active(snapshot)){if(snapshot?.traditional&&lockedSource!==null)render(snapshot);return;}
  const choices=drag.moves.filter(move=>move[1]===target);
  const preferred=dice.at(-1),preferredPlayable=choices.some(move=>move[2]===preferred);
  const selected=preferredPlayable?choices.find(move=>move[2]===preferred):choices.sort((a,b)=>b[2]-a[2])[0];
@@ -203,7 +205,7 @@ board.addEventListener('click',event=>{
  event.preventDefault();event.stopImmediatePropagation();
 },true);
 el('targets').onclick=event=>{
- const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
+ const point=event.target.closest('[data-point]');if(!point||!snapshot||(snapshot.traditional&&lockedSource!==null&&Number(point.dataset.point)!==lockedSource))return;
  const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
  const preferred=dice.at(-1);
  const preferredPlayable=options.some(m=>m[2]===preferred);

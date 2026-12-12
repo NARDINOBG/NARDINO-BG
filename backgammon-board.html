@@ -312,7 +312,13 @@
  #board #off-black{top:49.7%}
  #board #off-white{top:55.6%}
 }
-</style></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
+
+#dice.rolling button{animation:computer-dice-tumble .19s ease-in-out infinite alternate;opacity:1;pointer-events:none}
+#dice.rolling button:nth-child(2){animation-delay:-.09s;animation-direction:alternate-reverse}
+@keyframes computer-dice-tumble{from{transform:translateY(-10%) rotate(-9deg) scale(.94)}to{transform:translateY(6%) rotate(10deg) scale(1.04)}}
+#board:has(#cube[hidden]) .cube-well{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#dice.rolling button{animation:none}}
+</style><style>.auto-roll-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}.auto-roll-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.auto-roll-switch input{appearance:none!important;width:48px!important;height:28px!important;border-radius:20px;background:#60656b;border:1px solid #a2a2a2;position:relative;margin:0;cursor:pointer;flex:none}.auto-roll-switch input::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s}.auto-roll-switch input:checked{background:#278b48;border-color:#49b76b}.auto-roll-switch input:checked::after{transform:translateX(20px)}.auto-roll-switch input:disabled{opacity:.58;cursor:default}.auto-roll-switch input:focus-visible{outline:2px solid #ffd36b;outline-offset:3px}</style></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
 <svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <rect x="15" y="12" width="25" height="43" rx="5"/><path d="M23 48h9"/>
  <rect x="45" y="49" width="42" height="24" rx="5"/><path d="M80 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9"/>
@@ -336,6 +342,7 @@ if(new URLSearchParams(location.search).get('daily')==='1'){
   <div class="daily-setting"><label for="daily-style" data-fa="قوانین">Rules</label>
    <select id="daily-style"><option value="traditional">Traditional (IRN)</option><option value="modern" selected>International (WBG)</option></select>
   </div>
+  <div class="auto-roll-row"><span id="daily-auto-roll-label" data-fa="تاس خودکار">Auto Roll</span><label class="auto-roll-switch"><input id="daily-auto-roll" type="checkbox" role="switch" aria-labelledby="daily-auto-roll-label"><span id="daily-auto-roll-state">OFF</span></label></div>
   <div class="daily-setting"><label for="daily-target" data-fa="هدف امتیازی">Match target</label>
    <select id="daily-target"><option>1</option><option>2</option><option>3</option><option>5</option><option>9</option><option>11</option></select>
   </div>
@@ -387,11 +394,11 @@ if(new URLSearchParams(location.search).get('daily')==='1'){
 <div><button id=flag-confirm hidden>Accept</button><button id=flag-cancel>Cancel</button></div></div>
 <span id=chat-white class="chat-text chat-white" role=status></span><span id=chat-black class="chat-text chat-black" role=status></span>
 <button id=go class=go><span id=go-label>ROLL</span><small id=go-time>12</small></button><div class=dice id=dice></div></div>
-<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=284"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=v247"></script><script type="module">
+<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=284"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=309"></script><script type="module">
 import {accountURL} from '/NARDINO-BG/portal-session.mjs';
 import {friendlySession} from '/NARDINO-BG/backgammon-online/friendly-api.mjs?v=pages246';
 const boardParams=new URLSearchParams(location.search);
-if(boardParams.has('computer')&&!(boardParams.get('daily')==='1'&&boardParams.get('quick')!=='0')){
+if(boardParams.has('computer')){
  const daily=boardParams.get('daily')==='1';
  const status=document.querySelector('#daily-auth-status');
  const board=document.querySelector('#board');

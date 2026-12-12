@@ -14,7 +14,7 @@ const joinLink=$('joinCreatedRoom');
 const spectators=new Set(), maxSpectators=10;
 const labels={
  modernLabel:['International (WBGF)','بین‌المللی (WBGF)'],traditionalLabel:['Traditional (IRN)','سنتی ایرانی (IRN)'],yesLabel:['Yes','بله'],noLabel:['No','خیر'],
- lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],
+ lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],autoRollLabel:['Auto Roll','تاس خودکار'],
  rewardLabel:['Prize amount (USD)','مبلغ جایزه (دلار آمریکا)'],
  customAmountLabel:['Custom amount in USD · multiples of $5','مبلغ دلخواه به دلار آمریکا · مضرب ۵ دلار'],
  customAmountNote:['Enter a whole amount in $5 increments.','مبلغ صحیح و مضرب ۵ وارد کن.'],
@@ -215,7 +215,18 @@ document.querySelectorAll('[data-mode]').forEach(tab=>tab.onclick=()=>{
  mode=tab.dataset.mode;showMode();
  if(attempted)validate();
 });
-for(const option of f.style)option.onchange=()=>$('cubeField').hidden=f.style.value!=='modern';
+function syncAutoRoll(){
+ const modern=f.style.value==='modern',traditional=f.style.value==='traditional';
+ $('cubeField').hidden=!modern;
+ f.autoRoll.disabled=!modern;
+ if(traditional)f.autoRoll.checked=true;
+ else if(!modern)f.autoRoll.checked=false;
+ $('autoRollState').textContent=traditional?local('ON · Required','روشن · اجباری'):f.autoRoll.checked?local('ON','روشن'):local('OFF','خاموش');
+}
+let modernAutoRoll=false;
+for(const option of f.style)option.onchange=()=>{if(f.style.value==='modern')f.autoRoll.checked=modernAutoRoll;syncAutoRoll();};
+f.autoRoll.onchange=()=>{modernAutoRoll=f.autoRoll.checked;syncAutoRoll();};
+syncAutoRoll();
 form.addEventListener('input',()=>{if(attempted)validate();});
 form.addEventListener('change',()=>{if(attempted)validate();});
 f.reward.addEventListener('change',()=>{
@@ -235,12 +246,12 @@ form.onsubmit=async event=>{
  if(!validate(true)||authState!=='ready')return;
  if(!adult&&paidSelected()){status.textContent=ageMessage();return;}
  busy=true;roomLookup++;button.disabled=true;
- const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_amount:f.reward.value==='custom'?Number(f.customAmount.value):Number(f.reward.value)};
+ const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:f.reward.value==='custom'?Number(f.customAmount.value):Number(f.reward.value)};
  try{
   const privateRoom=mode==='private';
   const created=privateRoom
-   ?await api.rpc('book',{...options,p_start:new Date(f.start.value).toISOString(),p_opponent:Number(opponent),p_viewers:[...spectators].map(Number)})
-   :await api.rpc('publish',options);
+   ?await api.rpc('book_v309',{...options,p_start:new Date(f.start.value).toISOString(),p_opponent:Number(opponent),p_viewers:[...spectators].map(Number)})
+   :await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
   if(privateRoom){
    latestPrivateBooking=created;
