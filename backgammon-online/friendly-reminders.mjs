@@ -1,5 +1,5 @@
 import {friendlySession,invitationURL} from './friendly-api.mjs';
-import {sessionKey} from '/portal-session.mjs';
+import {sessionKey} from '../portal-session.mjs';
 let api,running=false;
 async function check(){
  if(document.hidden||running)return;

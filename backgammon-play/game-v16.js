@@ -87,7 +87,13 @@ const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&params.get('daily')==='1';
 let dailyLevel=null;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
-const COMPUTER_PACING=Object.freeze({rollDelay:420,rollDuration:650,moveDelay:760,finishDelay:520,blockedDelay:1350,openingDelay:650});
+const SPEEDS=Object.freeze({
+ slow:{rollDelay:420,rollDuration:650,moveDelay:2000,firstMoveDelay:1000,glideDuration:1500,finishDelay:500,blockedDelay:1350,openingDelay:650,openingRead:950},
+ medium:{rollDelay:150,rollDuration:0,moveDelay:1000,firstMoveDelay:1000,glideDuration:370,finishDelay:220,blockedDelay:700,openingDelay:350,openingRead:500},
+ fast:{rollDelay:15,rollDuration:0,moveDelay:15,firstMoveDelay:15,glideDuration:0,finishDelay:15,blockedDelay:70,openingDelay:30,openingRead:65}
+});
+let computerSpeed=computer?'medium':'slow',COMPUTER_PACING=SPEEDS[computerSpeed];
+function setComputerSpeed(value){computerSpeed=Object.hasOwn(SPEEDS,value)?value:'medium';COMPUTER_PACING=SPEEDS[computerSpeed];}
 let rolling=null,rollFrameTimer=null,rollFinishTimer=null;
 let dailyEngine='classic';
 const dailyHistory=[];
@@ -108,7 +114,7 @@ const isFinal=()=>!computer||Math.max(scores.w,scores.b)>=target;
 const matchScore=()=>scores.w+' – '+scores.b;
 const difficulty=()=>dailyLevel||['expert','expert','master'][Number(computerIndex)]||'expert';
 const computerLiveModule=persistentComputer&&window.nardinoComputerClient?
- Promise.all([window.nardinoComputerClient,import('/backgammon-play/computer-live.mjs?v=final-result')]).then(([,module])=>module):null;
+ Promise.all([window.nardinoComputerClient,import('./computer-live.mjs?v=final-result')]).then(([,module])=>module):null;
 function newComputerPublisher(id){
  if(!computerLiveModule)return;
  let publish,pending;
@@ -133,7 +139,7 @@ function touchComputerTab(){
 }
 function saveComputer(){
  if(!game||!banks||(daily&&!dailyLevel))return;
- const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
+ const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
  try{matchStorage().setItem(computerKey(),JSON.stringify(data));}catch{}
  if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
 }
@@ -149,7 +155,7 @@ function restoreComputer(){
   if(!['club','expert','master'].includes(saved.dailyLevel))return false;
   dailyLevel=saved.dailyLevel;
   dailyEngine=saved.dailyEngine==='ai'?'ai':'classic';
-  traditional=Boolean(saved.traditional);autoRoll=Boolean(saved.autoRoll);
+  traditional=Boolean(saved.traditional);autoRoll=Boolean(saved.autoRoll);setComputerSpeed(saved.computerSpeed);
   target=[1,2,3,5,9,11].includes(saved.target)?saved.target:1;
   dailyHistory.push(...(saved.dailyHistory||[]));
  }
@@ -414,13 +420,34 @@ function computerStep(){
  if(game.phase==='roll'){computerPlan=[];activateGo(true);return;}
  const choices=legalMoves(game,'b',traditional);
  if(!choices.length){activateGo(true);return;}
- const [planned]=computerPlan;
- if(!planned||!choices.some(move=>move.every((value,i)=>value===planned[i])))computerPlan=planComputerTurn(game,choices,traditional);
- const move=computerPlan.shift()||choices[0];
+ const move=nextComputerMove(choices);
+ computerPlan.shift();
  if(move)playMove(move);
 }
+function nextComputerMove(choices){
+ const [planned]=computerPlan;
+ if(!planned||!choices.some(move=>move.every((value,i)=>value===planned[i])))computerPlan=planComputerTurn(game,choices,traditional);
+ return computerPlan[0]||choices[0];
+}
+let computerHint=null,computerHintTimer=null;
+function clearComputerHint(){
+ clearTimeout(computerHintTimer);computerHintTimer=null;
+ computerHint?.remove();computerHint=null;
+}
+function hintComputerMove(move,delay){
+ if(!move||computerSpeed!=='slow')return;
+ const position=game;
+ computerHintTimer=setTimeout(()=>{
+  if(game!==position||!computerTurn())return;
+  const {x,y,width,height,shape}=destinationRect(move[1]);
+  const marker=document.createElement('span');
+  marker.className='checker-drop computer-training-hint '+shape;
+  marker.style.cssText=coords(x,y)+';width:'+width/1846*100+'%;height:'+height/852*100+'%;position:absolute;z-index:17;pointer-events:none;background:#ffce406b;filter:drop-shadow(0 0 8px #ffdf65);outline:2px solid #ffe38a;';
+  el('board').append(marker);computerHint=marker;
+ },delay);
+}
 function scheduleComputer(){
- clearTimeout(computerTimer);computerTimer=null;
+ clearTimeout(computerTimer);computerTimer=null;clearComputerHint();
  if((!computer&&!traditional)||document.hidden||rolling||flagStage||game.phase==='opening'||game.phase==='finished'||(daily&&(!dailyLevel||!el('daily-level').hidden)))return;
  if(game.cubeOffer){
   computerTimer=setTimeout(()=>el('cube-accept').click(),COMPUTER_PACING.rollDelay);
@@ -430,7 +457,9 @@ function scheduleComputer(){
  const moves=legalMoves(game,game.turn,traditional);
  let delay=null;
  if(game.phase==='roll'&&(isCPU||traditional||autoRoll))delay=COMPUTER_PACING.rollDelay;
- else if(isCPU)delay=moves.length?COMPUTER_PACING.moveDelay:undoStack.length?COMPUTER_PACING.finishDelay:COMPUTER_PACING.blockedDelay;
+ else if(isCPU){delay=moves.length?(undoStack.length?COMPUTER_PACING.moveDelay:COMPUTER_PACING.firstMoveDelay):undoStack.length?Math.max(COMPUTER_PACING.finishDelay,COMPUTER_PACING.glideDuration+100):COMPUTER_PACING.blockedDelay;
+  if(moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
+ }
  else if(game.phase==='move'&&!moves.length){
   // A roll with no legal play always passes automatically. After a real move,
   // Modern waits for DONE so the player may undo; Traditional commits immediately.
@@ -441,7 +470,7 @@ function scheduleComputer(){
  const position=game;
  computerTimer=setTimeout(()=>{
   if(game!==position||document.hidden||rolling||flagStage||(daily&&!el('daily-level').hidden))return;
-  if(isCPU)computerStep();else activateGo();
+  clearComputerHint();if(isCPU)computerStep();else activateGo();
  },delay);
 }
 document.addEventListener('visibilitychange',()=>{if(!game)return;scheduleComputer();scheduleOpening();scheduleForced();});
@@ -537,6 +566,7 @@ function visibleRoll(side,count,commit,prefix=[]){
  if(rolling)return;
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
+ if(computer&&COMPUTER_PACING.rollDuration===0){commit(result);render();return;}
  rolling={side,faces:[...prefix,...Array.from({length:count},rollDie)]};
  render();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -573,7 +603,7 @@ function scheduleOpening(){
    if(traditional){game.phase='roll';diceOrder=[];}
    else rollForTurn(openingWhite,openingBlack);
    startClock();render();
-  },950);
+  },COMPUTER_PACING.openingRead);
  }
 }
 function openingMessage(){
@@ -609,7 +639,7 @@ function move(from){
  playMove(options.find(m=>m[2]===diceOrder.at(-1))||options.sort((x,y)=>y[2]-x[2])[0]);
 }
 function playMove(move){
- const visual=computerTurn()?captureComputerChecker(move):null;
+ const visual=computerTurn()&&COMPUTER_PACING.glideDuration?captureComputerChecker(move):null;
  playCheckerPath([move]);
  if(visual)animateComputerChecker(visual,move);
 }
@@ -639,7 +669,7 @@ function animateComputerChecker({id,rect,ghost},[,to]){
  if(actual)actual.style.visibility='hidden';
  board.append(ghost);
  const dx=end.left+(end.width-rect.width)/2-rect.left,dy=end.top+(end.height-rect.height)/2-rect.top;
- const animation=ghost.animate([{transform:'translate(0,0)'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:370,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});
+ const animation=ghost.animate([{transform:'translate(0,0)'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration:COMPUTER_PACING.glideDuration,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});
  const cleanup=()=>{ghost.remove();if(actual)actual.style.removeProperty('visibility');};
  animation.onfinish=cleanup;animation.oncancel=cleanup;
 }
@@ -1277,6 +1307,7 @@ function showDailySettings(){
  el('daily-style').value=traditional?'traditional':'modern';
  el('daily-style').dispatchEvent(new Event('change'));
  el('daily-target').value=String(target);
+ el('daily-speed').value=computerSpeed;
  el('daily-engine').value=dailyEngine;
  for(const button of el('daily-level').querySelectorAll('[data-daily-level]')){
   button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===dailyLevel));
@@ -1304,6 +1335,7 @@ if(daily){
   dailyLevel=button.dataset.dailyLevel;
   dailyEngine=el('daily-engine').value==='ai'?'ai':'classic';
   traditional=style.value==='traditional';
+  setComputerSpeed(el('daily-speed').value);
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
   if(newMatch)reset(true);

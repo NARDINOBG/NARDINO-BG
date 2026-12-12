@@ -1,5 +1,5 @@
-import {local} from '/backgammon-shell.mjs?v=rtl-fix';
-import {accountURL} from '/portal-session.mjs';
+import {local} from '../backgammon-shell.mjs?v=310';
+import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const $=id=>document.getElementById(id);
 const form=$('roomForm'), f=form.elements, status=$('roomStatus');

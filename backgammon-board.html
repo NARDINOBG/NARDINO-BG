@@ -343,6 +343,9 @@ if(new URLSearchParams(location.search).get('daily')==='1'){
    <select id="daily-style"><option value="traditional">Traditional (IRN)</option><option value="modern" selected>International (WBG)</option></select>
   </div>
   <div class="auto-roll-row"><span id="daily-auto-roll-label" data-fa="تاس خودکار">Auto Roll</span><label class="auto-roll-switch"><input id="daily-auto-roll" type="checkbox" role="switch" aria-labelledby="daily-auto-roll-label"><span id="daily-auto-roll-state">OFF</span></label></div>
+  <div class="daily-setting"><label for="daily-speed" data-fa="سرعت کامپیوتر">Computer speed</label>
+   <select id="daily-speed"><option value="slow" data-fa="آهسته – آموزشی">Slow – Training</option><option value="medium" selected data-fa="متوسط">Medium</option><option value="fast" data-fa="سریع">Fast</option></select>
+  </div>
   <div class="daily-setting"><label for="daily-target" data-fa="هدف امتیازی">Match target</label>
    <select id="daily-target"><option>1</option><option>2</option><option>3</option><option>5</option><option>9</option><option>11</option></select>
   </div>
@@ -394,7 +397,7 @@ if(new URLSearchParams(location.search).get('daily')==='1'){
 <div><button id=flag-confirm hidden>Accept</button><button id=flag-cancel>Cancel</button></div></div>
 <span id=chat-white class="chat-text chat-white" role=status></span><span id=chat-black class="chat-text chat-black" role=status></span>
 <button id=go class=go><span id=go-label>ROLL</span><small id=go-time>12</small></button><div class=dice id=dice></div></div>
-<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=284"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=309"></script><script type="module">
+<div id=status role=status class=notice hidden></div></main><script src="/NARDINO-BG/backgammon-online/resume.js?v=284"></script><script>if(new URLSearchParams(location.search).has("computerMatch")){window.nardinoComputerClient=new Promise(resolve=>{const script=document.createElement("script");script.src="/NARDINO-BG/vendor/supabase-js-2.57.0.js";script.onload=script.onerror=resolve;document.head.append(script);});}</script><script type="module" src="/NARDINO-BG/backgammon-play/game-v16.js?v=310"></script><script type="module">
 import {accountURL} from '/NARDINO-BG/portal-session.mjs';
 import {friendlySession} from '/NARDINO-BG/backgammon-online/friendly-api.mjs?v=pages246';
 const boardParams=new URLSearchParams(location.search);

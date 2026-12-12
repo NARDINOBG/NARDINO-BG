@@ -41,4 +41,4 @@ select.addEventListener('change',()=>{
 });
 apply();
 
-import '/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=check-in';
+import '/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=310';
