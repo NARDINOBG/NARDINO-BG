@@ -117,7 +117,7 @@ menuLabels.fa[10]='اخبار و اطلاعات';
 let language='en';
 try{const saved=localStorage.getItem('nardino-language');if(Object.hasOwn(languages,saved))language=saved;}catch{}
 const routeLanguage=new URLSearchParams(location.search).get('lang');
-if(Object.hasOwn(languages,routeLanguage))language=routeLanguage;
+if(Object.hasOwn(languages,routeLanguage)&&!localStorage.getItem('nardino-language'))language=routeLanguage;
 export const t=text=>language==='fa'?text:(english[text]??text);
 export const bilingual=(en,fa)=>language==='fa'?fa:en;
 const originals=new WeakMap();
@@ -155,7 +155,7 @@ for(const node of document.querySelectorAll('.language')){
    url.searchParams.set('lang',language);
    history.replaceState(history.state,'',url);
   }
-  try{localStorage.setItem('nardino-language',language);}catch{}
+  try{localStorage.setItem('nardino-language',language);localStorage.setItem('nardino_lang',language);}catch{}
   apply();
   document.dispatchEvent(new Event('languagechange'));
  };
