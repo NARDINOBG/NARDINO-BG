@@ -76,6 +76,47 @@ for (const piece of document.querySelectorAll('.checker')) {
   });
 }
 
+
+const sharedBrandDie = '../brand-laurel/die-spin.webp';
+function mountMenuDie(button, cube) {
+  if (!document.documentElement.classList.contains('embedded')) return;
+  const art = new Image();
+  art.alt = '';
+  art.draggable = false;
+  const still = document.createElement('canvas');
+  still.setAttribute('aria-hidden', 'true');
+  still.width = still.height = 160;
+  [art, still].forEach(layer => Object.assign(layer.style, {
+    position:'absolute', left:'50%', top:'50%', width:'calc(var(--die-size) * 1.6)',
+    height:'calc(var(--die-size) * 1.6)', transform:'translate(-50%, -50%)',
+    objectFit:'contain', pointerEvents:'none', opacity:'1', display:'none'
+  }));
+  button.append(art, still);
+  const sync = () => {
+    let frozen = false;
+    if (reduced.matches) {
+      const ctx = still.getContext('2d');
+      if (ctx && art.naturalWidth && art.naturalHeight) {
+        const scale = Math.min(160/art.naturalWidth, 160/art.naturalHeight);
+        const w = art.naturalWidth*scale, h = art.naturalHeight*scale;
+        ctx.clearRect(0,0,160,160);
+        ctx.drawImage(art,(160-w)/2,(160-h)/2,w,h);
+        frozen = true;
+      }
+    }
+    art.style.display = reduced.matches ? 'none' : 'block';
+    still.style.display = frozen ? 'block' : 'none';
+    cube.style.visibility = (!reduced.matches || frozen) ? 'hidden' : '';
+  };
+  art.addEventListener('load', () => {
+    button.dataset.brandDie = 'ready';
+    sync();
+    if (reduced.addEventListener) reduced.addEventListener('change', sync);
+    else reduced.addListener?.(sync);
+  }, {once:true});
+  art.src = sharedBrandDie;
+}
+
 const buttons = [...document.querySelectorAll('.die')];
 const sides = ['rotateY(0deg)','rotateY(180deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
 const faces = [1,6,2,5,3,4];
@@ -105,6 +146,7 @@ const dice = buttons.map((button, index) => {
   shadow.previousElementSibling.classList.add('awake');
   const value = index ? 6 : 1;
   cube.style.transform = yawPose(value, index ? 19 : -22);
+  mountMenuDie(button, cube);
   return {button,cube,shadow,x:0,y:0};
 });
 
@@ -170,7 +212,7 @@ async function roll(cross) {
       Object.assign(die,{x:nx,y:ny});
       button.style.transform = shadow.style.transform = transform(nx,ny);
       cube.style.transform = dest;
-      button.setAttribute('aria-label',`تاس ${i+1}، عدد ${value}، پرتاب`);
+      button.setAttribute('aria-label', button.dataset.brandDie === 'ready' ? `پرتاب تاس ${i+1}` : `تاس ${i+1}، عدد ${value}، پرتاب`);
       for (const animation of [move,turn,shade]) animation.cancel();
     }));
   } finally {
