@@ -82,9 +82,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 }
 @media (min-width:651px){#backgammonArt{width:82%;margin-inline:auto}}
 </style><script>
-const menuOnly=new URLSearchParams(location.search).has('menu')||
- (()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1';}catch{return false;}})()||
- matchMedia('(prefers-reduced-motion: reduce)').matches;
+const menuOnly=(()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1';}catch{return false;}})();
 if(menuOnly)document.documentElement.classList.add('menu-only');
 </script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=281" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=281"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
@@ -125,19 +123,18 @@ if(!menuOnly){
  document.body.classList.add('intro-handoff');
  const entry=document.createElement('iframe');
  entry.title='NARDINO introduction';
- entry.src='./intro-final/index.html?v=final276';
+ entry.src='./intro-final/index.html?v=final287';
  entry.allow='autoplay';
  entry.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#080d19';
  document.body.append(entry);
  entry.addEventListener('load',()=>{
   try{
    const doc=entry.contentDocument, audio=doc.getElementById('impact');
-   let finished=false;const finish=()=>{if(finished)return;finished=true;entry.style.transition='opacity .35s ease';entry.style.opacity='0';entry.style.pointerEvents='none';setTimeout(()=>{entry.remove();document.body.classList.remove('intro-handoff');},380);try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}};
+   let finished=false,started=false;const finish=()=>{if(finished||!started)return;finished=true;entry.style.transition='opacity .35s ease';entry.style.opacity='0';entry.style.pointerEvents='none';setTimeout(()=>{entry.remove();document.body.classList.remove('intro-handoff');},380);try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}};
    window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===entry.contentWindow&&event.data==='nardino-intro-finished')finish();});
-   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===entry.contentWindow&&event.data==='nardino-intro-started')setTimeout(finish,12000);},{once:false});
-   audio.addEventListener('error',finish,{once:true});
-   if(audio.error)finish();
-  }catch{entry.remove();document.body.classList.remove('intro-handoff');}
+   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===entry.contentWindow&&event.data==='nardino-intro-started'){started=true;setTimeout(finish,12000);}},{once:false});
+   // Audio failure must never unlock the entrance.
+  }catch{entry.src='./intro-final/index.html?v=final287';}
  },{once:true});
 }
 const storm=document.querySelector('#menuStorm video');
