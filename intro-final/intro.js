@@ -34,7 +34,7 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
  glitch.style.backgroundPosition=`0 ${Math.floor(hit*71)%91}px, ${Math.floor(hit*137)%83}px ${Math.floor(hit*53)%61}px, 0 ${Math.floor(hit*31)%47}px`;
 
  const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
- const g=clamp((t-7.05)/.65);games.style.opacity=g;games.style.transform=`translate(-50%,${20*(1-g)}px)`;
+ const g=clamp((t-7.05)/.65);games.style.opacity=0;games.style.transform=`translate(-50%,${20*(1-g)}px)`;
  
  if(t>=7.32)startStorm();
  if(t<9.0)raf=requestAnimationFrame(frame);else parent.postMessage('nardino-intro-finished',location.origin);
