@@ -216,3 +216,8 @@ function alignInteriorToolbar(){
  sync();addEventListener('resize',sync);addEventListener('scroll',sync,{passive:true});if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(header);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',alignInteriorToolbar,{once:true});else alignInteriorToolbar();
+
+// V291: desktop Mac interior pages use the full available browser width.
+if(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints<2&&!isBackgammonBoard()){
+ const wide=document.createElement('style');wide.textContent='@media(min-width:900px){body:has([data-game-header],.portal-top,.game-nav) :is(main.bg-wrap,main.card-lobby,main.portal-page){width:100%!important;max-width:none!important;box-sizing:border-box;padding-left:24px!important;padding-right:24px!important;margin-left:0!important;margin-right:0!important}body:has([data-game-header],.portal-top,.game-nav) :is([data-game-header],.portal-top,.game-nav){width:100%!important;max-width:none!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}}';document.head.append(wide);
+}
