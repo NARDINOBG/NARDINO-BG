@@ -1,6 +1,7 @@
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
+import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-master';
 
 const el=id=>document.getElementById(id);
@@ -497,6 +498,7 @@ function reset(newMatch=game&&isFinal()){
   practiceMatch=crypto.randomUUID();
   handNumber=0;
   dailyHistory.length=0;
+  closeLiveReview(false);
   reviewFrames=[];
   if(persistentComputer){
    computerMatch=practiceMatch;
@@ -654,20 +656,27 @@ function playCheckerPath(path){
    const loserOff=winner==='w'?next.offB:next.offW;
    const loserBar=winner==='w'?next.barB:next.barW;
    const loserInWinnerHome=winner==='w'?next.points.slice(0,6).some(n=>n<0):next.points.slice(18,24).some(n=>n>0);
-   game=next;finish(winner,!computer||loserOff?1:loserBar||loserInWinnerHome?3:2);
+   game=next;captureReview([a,b,d]);
+   finish(winner,!computer||loserOff?1:loserBar||loserInWinnerHome?3:2);
    return;
   }
   game=next;
-  captureReview();
+  captureReview([a,b,d]);
  }
  render();
 }
-function captureReview(){
+function captureReview(move=null,blocked=false){
  if(!computer||(daily&&!dailyLevel))return;
  const {points,barW,barB,offW,offB,turn,phase,remaining,cubeValue}=game;
  const position={points,barW,barB,offW,offB,turn,phase,remaining,cubeValue,handNumber,
   dice:diceOrder.slice(),score:matchScore()};
- if(JSON.stringify(reviewFrames.at(-1))!==JSON.stringify(position))reviewFrames.push(position);
+ const last=reviewFrames.at(-1);
+ const {move:lastMove,blocked:lastBlocked,...previous}=last||{};
+ if(move||JSON.stringify(previous)!==JSON.stringify(position)||blocked!==!!lastBlocked){
+  if(move)position.move=move.slice();
+  if(blocked)position.blocked=true;
+  reviewFrames.push(position);
+ }
 }
 function pipCount(position,side){
  return position.points.reduce((sum,count,i)=>
@@ -745,7 +754,8 @@ function render(){
  el('pips-black').textContent=pipCount(game,opposite(view));
  el('score').textContent=computer?matchScore():game.phase==='finished'?(game.winner===view?game.pointsWon+' – 0':'0 – '+game.pointsWon):'0 – 0';
  el('result-reopen').hidden=!computer||game.phase!=='finished'||!el('result').hidden;
- captureReview();
+ captureReview(null,blocked&&!undoStack.length);
+ syncLiveReview();
  updateClock();
  saveComputer();
  broadcastComputer();
@@ -940,7 +950,7 @@ el('undo').onclick=()=>{
  if(el('undo').disabled)return;
  const previous=undoStack.pop();
  ({game,diceOrder}=previous);
- if(Number.isInteger(previous.reviewLength))reviewFrames.length=previous.reviewLength;
+ if(Number.isInteger(previous.reviewLength)){reviewFrames.length=previous.reviewLength;reviewLength=-1;}
  render();clearTimeout(forcedTimer);forcedTimer=null;
 };
 const resignationTypes={1:'Single',2:'Gammon',3:'Backgammon'};
@@ -1208,6 +1218,7 @@ function drawInspect(index){
 }
 function openInspect(mode){
  if(!computer||!reviewFrames.length)return;
+ closeLiveReview(false);
  inspectMode=mode;
  const fa=document.documentElement.lang==='fa';
  closeResult();
@@ -1235,6 +1246,86 @@ el('result-review').onclick=()=>openInspect('review');
 el('result-analysis').onclick=()=>openInspect('analysis');
 el('result-close').onclick=()=>{closeResult();el('go').focus();};
 el('result-reopen').onclick=()=>showResult(false);
+let liveReviewIndex=null,liveReviewSteps=[],reviewSource=null,reviewLength=-1;
+const liveReviewInert=new Set();
+function getLiveReviewSteps(){
+ if(reviewSource!==reviewFrames||reviewLength!==reviewFrames.length){
+  reviewSource=reviewFrames;reviewLength=reviewFrames.length;
+  liveReviewSteps=reviewTimeline(reviewFrames);
+ }
+ return liveReviewSteps;
+}
+function refreshLiveReviewNav(){
+ const fa=document.documentElement.lang==='fa',active=liveReviewIndex!==null;
+ const nav=el('live-review-controls');
+ nav.hidden=!computer;
+ nav.setAttribute('aria-label',fa?'بازبینی حرکت‌ها':'Move review');
+ for(const [id,label] of [['live-review-prev',fa?'حرکت قبلی':'Previous move'],['live-review-next',fa?'حرکت بعدی':'Next move']]){
+  el(id).setAttribute('aria-label',label);el(id).title=label;
+ }
+ const central=el('live-review-home');
+ central.textContent=active?(fa?'برگشت به بازی زنده':'Back to live'):(fa?'بازبینی حرکت‌ها':'Review moves');
+ const previous=active?getLiveReviewSteps()[0]?.index!==liveReviewIndex:hasReviewHistory(reviewFrames);
+ el('live-review-prev').disabled=!previous;
+ central.disabled=!active&&!previous;
+ el('live-review-next').disabled=!active;
+}
+function syncLiveReview(){
+ if(!computer)return;
+ refreshLiveReviewNav();
+ // Once selected, the historical board stays pinned while the real match advances.
+ if(liveReviewIndex!==null&&!reviewFrames[liveReviewIndex])closeLiveReview(false);
+}
+function drawLiveReview(index){
+ const frame=reviewFrames[index];if(!frame)return;
+ const board=el('board'),layer=el('live-review-layer');
+ if(liveReviewIndex===null){
+  for(const node of board.children)if(node!==layer&&node.id!=='live-review-controls'&&!node.inert){
+   node.inert=true;liveReviewInert.add(node);
+  }
+ }
+ const fromLive=liveReviewIndex===null;
+ liveReviewIndex=index;
+ layer.hidden=false;
+ const fa=document.documentElement.lang==='fa',steps=getLiveReviewSteps(),position=steps.findIndex(step=>step.index===index);
+ const displayPoint=p=>p===0?(fa?'بار':'Bar'):p===25?(fa?'خارج':'Off'):String(p);
+ const turn=frame.turn==='w'?(fa?'شما':'You'):(fa?'کامپیوتر':'Computer');
+ const heading=fa?'بازبینی، بازی ادامه دارد':'Review · game continues';
+ let detail=frame.blocked?(fa?'بدون حرکت قانونی':'No legal move'):
+  frame.move?'\u2066'+displayPoint(frame.move[0])+' → '+displayPoint(frame.move[1])+' ('+frame.move[2]+')\u2069':
+  (fa?'وضعیت شروع':'Starting position');
+ el('live-review-caption').textContent=heading;
+ el('live-review-detail').textContent=(position+1)+' / '+steps.length+' · '+turn+' · '+detail+
+  (frame.dice?.length?' · '+(fa?'تاس ':'Dice ')+frame.dice.join('–'):'');
+ el('live-review-pieces').innerHTML=positionPieces(frame).pieces;
+ refreshLiveReviewNav();
+ if(fromLive&&el('live-review-prev').disabled)el('live-review-home').focus();
+}
+function closeLiveReview(refocus=true){
+ if(liveReviewIndex===null)return;
+ liveReviewIndex=null;
+ el('live-review-layer').hidden=true;
+ for(const node of liveReviewInert)node.inert=false;
+ liveReviewInert.clear();
+ refreshLiveReviewNav();
+ if(refocus){
+  if(!el('result').hidden)el('result-close').focus();
+  else el('live-review-prev').focus();
+ }
+}
+function stepLiveReview(direction){
+ if(!computer||!el('match-inspect').hidden)return;
+ const index=seekReview(getLiveReviewSteps(),liveReviewIndex,direction);
+ if(index===null){closeLiveReview();return;}
+ if(index!==liveReviewIndex)drawLiveReview(index);
+}
+el('live-review-prev').onclick=()=>stepLiveReview(-1);
+el('live-review-next').onclick=()=>stepLiveReview(1);
+el('live-review-home').onclick=()=>liveReviewIndex===null?stepLiveReview(-1):closeLiveReview();
+document.addEventListener('languagechange',()=>{
+ if(liveReviewIndex!==null)drawLiveReview(liveReviewIndex);
+ else if(computer)refreshLiveReviewNav();
+});
 const playback=replayPlayer(el('inspect-play'),()=>reviewIndex,()=>reviewFrames.length,drawInspect);
 el('inspect-prev').onclick=()=>{playback.stop();drawInspect(reviewIndex-1);};
 el('inspect-next').onclick=()=>{playback.stop();drawInspect(reviewIndex+1);};
@@ -1242,6 +1333,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)playback.st
 el('inspect-close').onclick=returnToResult;
 el('inspect-result').onclick=returnToResult;
 document.addEventListener('keydown',event=>{
+ if(liveReviewIndex!==null&&['ArrowLeft','ArrowRight','Escape'].includes(event.key)){
+  event.preventDefault();
+  if(event.key==='Escape')closeLiveReview();
+  else stepLiveReview(event.key==='ArrowLeft'?-1:1);
+  return;
+ }
  if(event.key!=='Escape')return;
  if(!el('match-inspect').hidden)returnToResult();
  else if(!el('result').hidden){closeResult();el('go').focus();}
@@ -1271,6 +1368,7 @@ function onPracticeAccount(api){
 }
 board.addEventListener('practice-account-ready',event=>onPracticeAccount(event.detail));
 function showDailySettings(){
+ closeLiveReview(false);
  closeResult();
  board.inert=true;
  el('daily-style').value=traditional?'traditional':'modern';
