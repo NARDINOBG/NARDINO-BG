@@ -2,7 +2,7 @@ import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
-import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-hit-and-cover';
+import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-traditional-bear-off';
 
 import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
 
@@ -277,7 +277,7 @@ function masterStatus(status){el('board').dataset.masterEngine=status;}
 function warmMaster(){
  if(!isMaster()||masterWorker!==undefined)return;
  try{
-  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-hit-and-cover',import.meta.url),{type:'module'});
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-traditional-bear-off',import.meta.url),{type:'module'});
   masterStatus('loading');
   masterWorker.onmessage=({data})=>{
    if(data.type==='ready'){masterStatus('ready');return;}

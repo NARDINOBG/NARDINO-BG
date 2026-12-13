@@ -1,5 +1,5 @@
 import {loadNet,makeMaster} from './master-nn.mjs?v=313-master';
-import {legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-hit-and-cover';
+import {legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-traditional-bear-off';
 
 const url=new URL('./master-net.json?v=nn2',import.meta.url);
 const engine=fetch(url).then(response=>{
