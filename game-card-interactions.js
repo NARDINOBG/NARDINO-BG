@@ -126,6 +126,25 @@ window.addEventListener('resize',closePreview);
 
 for (const art of artwork) {
   const frame = art.querySelector('iframe');
+  const isBackgammon = art.parentElement.id === 'backgammonChoice';
+  let boardDice = null, rollPending = false, boardDocument = null;
+  async function loadBoardDice() {
+    const doc = frame?.contentDocument;
+    if (!doc?.querySelector('main button.die') || boardDocument === doc) return;
+    boardDocument = doc;
+    boardDice?.dispose();
+    boardDice = null;
+    try {
+      const {mountEmbeddedBoard} = await import('./board-dice-motion.mjs?v=313-free-spin');
+      if(frame.contentDocument !== doc) return;
+      boardDice = mountEmbeddedBoard(doc);
+      if (rollPending) { rollPending = false; boardDice?.roll(); }
+    } catch { boardDocument = null; }
+  }
+  if(isBackgammon){
+    frame?.addEventListener('load',loadBoardDice);
+    void loadBoardDice();
+  }
   let lastTap = null;
   let press = null;
   let cardDrag = null;
@@ -135,11 +154,13 @@ for (const art of artwork) {
     return {x: (event.clientX-rect.left)/rect.width, y: (event.clientY-rect.top)/rect.height};
   };
 
-  function activate(at) {
+  function activate(at, checkersOnly = false) {
     if (!frame?.contentDocument) return;
     const doc = frame.contentDocument;
     const hit = doc.elementFromPoint(at.x*frame.clientWidth, at.y*frame.clientHeight);
-    hit?.closest('label, button')?.click();
+    const control = hit?.closest(checkersOnly ? 'button.checker' : 'label, button');
+    control?.click();
+    return !!control;
   }
 
   function relayCard(event, type) {
@@ -200,6 +221,10 @@ for (const art of artwork) {
     lastTap = {...at,time:now,open:wasOpen};
     document.querySelector('#gameChoices .is-touched')?.classList.remove('is-touched');
     art.parentElement.classList.add('is-touched');
-    if(wasOpen && event.detail!==0)activate(at);
+    if(isBackgammon){
+      if(wasOpen && event.detail!==0 && activate(at,true))return;
+      if(boardDice)boardDice.roll();
+      else { rollPending = true; void loadBoardDice(); }
+    } else if(wasOpen && event.detail!==0)activate(at);
   });
 }
