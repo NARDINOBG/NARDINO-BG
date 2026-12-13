@@ -115,9 +115,9 @@ body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!
 body.intro-handoff #gameChoices{opacity:0!important;pointer-events:none!important}
 #logoFrame:not(.menu-logo-ready){background:transparent url("./nardino-logo.png") no-repeat center 56% / auto 88%}
 #gameChoices .menu-tile-poster{position:absolute;inset:0;z-index:1;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:100% 100%}
-#backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp")}
+#backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp?v=board-polish-313")}
 #cardsChoice .menu-tile-poster{background-image:url("./menu-posters/cards.webp")}
-#chessChoice .menu-tile-poster{background-image:url("./menu-posters/chess.webp")}
+#chessChoice .menu-tile-poster{background-image:url("./menu-posters/chess.webp?v=king-polish-313")}
 #gameChoices .choice-art iframe{opacity:0}
 #gameChoices .choice-art.menu-frame-ready iframe{opacity:1}
 #gameChoices .choice-art.menu-frame-ready .menu-tile-poster{display:none}
@@ -142,6 +142,8 @@ const compactMenu=matchMedia('(orientation:landscape) and (max-height:540px)');
 let menuRevealed=false;
 
 async function retouchChessIcon(doc,board){
+ const king=doc.querySelector('.piece6');
+ if(king){king.style.clipPath='polygon(0% 0%,100% 0%,100% 100%,0% 100%,0% 75.338%, 14.286% 75.338%, 15.065% 74.831%, 16.450% 74.155%, 18.312% 73.311%, 19.524% 71.959%, 21.039% 70.608%, 22.684% 69.257%, 23.810% 67.905%, 25.108% 66.554%, 26.320% 65.203%, 27.229% 63.851%, 28.312% 62.500%, 29.307% 61.149%, 30.087% 59.797%, 30.823% 58.446%, 31.429% 57.095%, 31.991% 55.743%, 32.381% 54.392%, 32.641% 53.041%, 32.900% 51.351%, 32.900% 48.986%, 32.554% 47.635%, 32.035% 46.284%, 31.558% 44.932%, 28.658% 44.088%, 25.108% 43.581%, 0% 43.581%)';king.style.webkitClipPath=king.style.clipPath;}
  const patch=doc.createElement('img');
  patch.className='menu-board-retouch';patch.alt='';patch.setAttribute('aria-hidden','true');
  patch.style.cssText='left:15.9166667%;top:43.5%;width:44.9166667%;height:16.0833333%;pointer-events:none';
@@ -168,6 +170,12 @@ function paintFramesInOrder(i=0){
      if(!img)return;
      if(typeof img.decode==='function')await img.decode();
      if(img.naturalWidth>0){
+       if(i===0){
+         try{
+           const {polishMenuBoard}=await import('./backgammon-icon/menu-board.mjs?v=board-polish-313');
+           await polishMenuBoard(frame.contentDocument,img);
+         }catch{/* Keep the original interactive icon if an upgrade cannot load. */}
+       }
        if(i===2)await retouchChessIcon(frame.contentDocument,img);
        frame.parentElement.classList.add('menu-frame-ready');
      }
