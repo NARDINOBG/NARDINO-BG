@@ -25,6 +25,25 @@ function sparkleRuby(root){
  independent('.ruby-light',[4550,7350],[6500,11700],1160);
 }
 
+// The pre-rendered fallback already contains the red pip. Briefly tint only those
+// pixels, so the effect follows face one even without a WebGL context.
+function sparkleFallback(die){
+ if(die.dataset.fallbackSparkle)return;
+ die.dataset.fallbackSparkle='1';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function queue(first){
+  setTimeout(()=>{
+   if(!die.isConnected)return;
+   if(!reduced.matches&&!document.hidden&&!die.classList.contains('metal-rendered')){
+    die.classList.add('fallback-ruby-window');
+    setTimeout(()=>die.classList.remove('fallback-ruby-window'),3450);
+   }
+   queue(false);
+  },first?inRange(3950,7200):inRange(9400,17500));
+ }
+ queue(true);
+}
+
 function enableBrandDice(root,onTap){
  for(const die of root.querySelectorAll('.brand .dice')){
   const cube=die.querySelector('.cube');
@@ -403,6 +422,7 @@ function enableMetalDice(root) {
   let nextGlint = performance.now()+inRange(5300,10100), glintAt=-Infinity, glintMs=500;
   canvas.addEventListener('webglcontextlost', () => {
     die.classList.remove('metal-rendered','legacy-die-drag');
+    sparkleFallback(die);
   });
   function draw(now) {
     if (!die.isConnected) return;
@@ -454,6 +474,7 @@ function enableMetalDice(root) {
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+  return true;
 }
  
 export function mountLaurelDice(root,onTap){
@@ -461,6 +482,6 @@ export function mountLaurelDice(root,onTap){
   if(!die || die.querySelector('.nd-directional-shell'))return;
   sparkleRuby(root);
   enableBrandDice(root,onTap);
-  enableMetalDice(root);
+  if(!enableMetalDice(root))sparkleFallback(die);
   enableLegacyLighting(root);
 }

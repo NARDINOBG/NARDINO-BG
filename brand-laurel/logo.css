@@ -107,3 +107,11 @@
 .ruby-light.glinting .ruby-sheen { animation:nd-ruby-flash 1.12s ease-in-out both; }
 @keyframes nd-ruby-flash {0%,100%{opacity:0}18%{opacity:.22}36%{opacity:.78}52%{opacity:.48}74%{opacity:.16}}
 @media(prefers-reduced-motion:reduce){.crown-ruby.glinting .crown-ray,.ruby-light.glinting .ruby-sheen{animation:none;opacity:0}}
+
+.fallback-ruby-fx{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.brand:has(.fallback-ruby-window) .fallback-ruby-color{animation:nd-die-tint 3.4s ease-in-out both}
+.fallback-ruby-window .die-fallback img{filter:url(#nd-fallback-ruby)}
+.fallback-ruby-window.legacy-die-drag .face[data-face="1"] .pip{animation:nd-die-tint-css 3.4s ease-in-out both}
+@keyframes nd-die-tint{0%,100%{flood-opacity:0}22%,65%{flood-opacity:.26}}
+@keyframes nd-die-tint-css{0%,100%{filter:brightness(1)}22%,65%{filter:brightness(1.21)}}
+@media(prefers-reduced-motion:reduce){.fallback-ruby-window .die-fallback img,.fallback-ruby-window.legacy-die-drag .face[data-face="1"] .pip{animation:none;filter:none}}
