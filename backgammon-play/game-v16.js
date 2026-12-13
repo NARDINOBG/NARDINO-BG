@@ -1259,12 +1259,16 @@ function refreshLiveReviewNav(){
  const fa=document.documentElement.lang==='fa',active=liveReviewIndex!==null;
  const nav=el('live-review-controls');
  nav.hidden=!computer;
+ nav.dataset.reviewing=String(active);
+ el('live-review-label').textContent=fa?'مرور':'Review';
  nav.setAttribute('aria-label',fa?'بازبینی حرکت‌ها':'Move review');
  for(const [id,label] of [['live-review-prev',fa?'حرکت قبلی':'Previous move'],['live-review-next',fa?'حرکت بعدی':'Next move']]){
   el(id).setAttribute('aria-label',label);el(id).title=label;
  }
  const central=el('live-review-home');
- central.textContent=active?(fa?'برگشت به بازی زنده':'Back to live'):(fa?'بازبینی حرکت‌ها':'Review moves');
+ central.textContent=active?(fa?'زنده':'Live'):(fa?'بازبینی حرکت‌ها':'Review moves');
+ central.setAttribute('aria-label',fa?'برگشت به بازی زنده':'Back to live');
+ central.title=central.getAttribute('aria-label');
  const previous=active?getLiveReviewSteps()[0]?.index!==liveReviewIndex:hasReviewHistory(reviewFrames);
  el('live-review-prev').disabled=!previous;
  central.disabled=!active&&!previous;
