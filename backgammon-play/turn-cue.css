@@ -1,0 +1,55 @@
+/* Both seats see their own dice on the physical right of the board. */
+#board #dice{
+ --dice-center:66.825%;--dice-half:5.775%;
+ left:calc(var(--dice-center) - var(--dice-half));
+ width:calc(2 * var(--dice-half));
+}
+#board #dice[data-zone="left"]{--dice-center:29.85%}
+#board #dice[data-double="true"]{--dice-half:11.55%;grid-template-columns:repeat(4,minmax(0,1fr))}
+#board #dice[data-double="true"] button{max-width:88%;min-width:0;min-height:0}
+#board #dice[data-zone="opening"]{
+ left:24.075%;width:48.525%;grid-template-columns:1fr 1fr;
+ column-gap:52.4%;direction:ltr
+}
+#board #dice[data-zone="opening"] button:first-child{grid-column:2;grid-row:1}
+#board #dice[data-zone="opening"] button:nth-child(2){grid-column:1;grid-row:1}
+#board #dice[data-zone="opening"][data-rolling-side="b"] button:first-child{animation:none}
+#board .opening-left{left:66.825%}
+#board .opening-right{left:29.85%}
+#board #dice button.spent{
+ opacity:1;filter:saturate(.42) brightness(.52);box-shadow:0 1px 2px #0008
+}
+#board #dice.opponent-dice button:not(.spent){opacity:1;filter:none}
+#board #dice.rolling button{opacity:1;filter:none}
+
+#board .profile-tap::before{
+ content:"";position:absolute;left:var(--turn-ring-x,50%);top:0;
+ width:min(97%,14cqh);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+ pointer-events:none;opacity:0;border:1px solid #ffe6a8;
+ box-shadow:0 0 .42em .10em #f9bb56b0,inset 0 0 .20em #ffe8ac;
+}
+#board[data-turn-cue="local"] #profile-left::before,
+#board[data-turn-cue="opponent"] #profile-right::before{
+ opacity:1;animation:turn-on .85s ease-out 1;
+}
+@keyframes turn-on{
+ 0%{opacity:.25;scale:.94}
+ 42%{opacity:1;scale:1.08}
+ 69%{opacity:.6;scale:1.02}
+ 100%{opacity:1;scale:1}
+}
+@media(orientation:landscape) and (any-pointer:fine){
+ .local-backgammon-board #board .profile-left{--turn-ring-x:44%}
+ .local-backgammon-board #board .profile-right{--turn-ring-x:53.5%}
+ .local-backgammon-board #board .profile-tap::before{width:max(6.85cqw,14.45cqh)}
+}
+#board #turn-cue{
+ position:absolute;top:7.45%;left:12.5%;z-index:4;pointer-events:none;
+ color:#ffedbb;background:#351b29;border:1px solid #d9a95b;border-radius:100px;
+ padding:.15em .58em;font:750 clamp(9px,2.5cqh,15px)/1.15 system-ui,sans-serif;
+ white-space:nowrap;
+}
+#board[data-turn-cue="opponent"] #turn-cue{left:auto;right:12.5%}
+@media(prefers-reduced-motion:reduce){
+ #board[data-turn-cue] .profile-tap::before{animation:none!important}
+}

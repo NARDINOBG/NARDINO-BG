@@ -4,6 +4,8 @@ import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-hit-and-cover';
 
+import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
+
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
@@ -706,7 +708,12 @@ function paintDice(values,isRolling=false){
  const dice=el('dice');
  dice.classList.toggle('rolling',isRolling);
  dice.dataset.rollingSide=rolling?.side||'';
- dice.innerHTML=values.map((d,index)=>'<button data-die="'+index+'" aria-label="Die '+d+(index===values.length-1?', priority':'')+'" '+(isRolling?'disabled':'')+' class="'+(isRolling||game.phase==='opening'||game.remaining.includes(d)?'':'spent')+'">'+pips[d].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ const opening=game.phase==='opening',fa=document.documentElement.lang==='fa';
+ const side=rolling?.side||(game.phase==='roll'?opposite(game.turn):game.turn);
+ const slots=diceSlots(values,game.phase==='move'?game.remaining:[],opening||isRolling);
+ dice.dataset.zone=opening?'opening':side===view?'right':'left';
+ dice.dataset.double=String(slots.length===4);
+ dice.innerHTML=slots.map(({face,spent},index)=>'<button data-die="'+index+'" aria-label="'+dieLabel(face,spent,fa)+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+(spent?'spent':'')+'">'+pips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
 }
 function render(){
  cancelCheckerDrag();
@@ -726,6 +733,8 @@ function render(){
  const fa=document.documentElement.lang==='fa';
  const opening=game.phase==='opening';
  const tie=opening&&game.openingWhite!=null&&game.openingWhite===game.openingBlack;
+ const openingRoller=rolling?.side||(game.openingWhite==null||tie?'w':game.openingBlack==null?'b':null);
+ showTurn(game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn,view,fa);
  el('go-label').textContent=rolling?(fa?'تاس…':'ROLLING'):computerTurn()?'CPU':game.phase==='finished'?(isFinal()?(fa?'بازی دوباره':'PLAY AGAIN'):(fa?'دست بعدی':'NEXT GAME')):
   tie?(fa?'تاس دوباره':'RE-ROLL'):opening||game.phase==='roll'?(fa?'تاس':'ROLL'):(fa?'تمام':'DONE');
  el('go').classList.toggle('done',game.phase==='move');

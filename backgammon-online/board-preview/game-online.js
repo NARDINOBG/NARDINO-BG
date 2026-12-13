@@ -1,3 +1,5 @@
+import {showTurn,diceSlots,dieLabel} from '../../backgammon-play/turn-cue.mjs?v=313-turn-dice';
+
 (() => {
 'use strict';
 const el=id=>document.getElementById(id);
@@ -67,7 +69,11 @@ function render(data){
  startNote.dir=data.fa?'rtl':'ltr';
  startNote.textContent=data.barPass&&!data.openingDisplay?(data.fa?'حرکت قانونی ندارید. نوبت رد شد.':'You have no legal moves · Turn skipped'):tied?(data.fa?'مساوی شد. دوباره تاس بریزید.':'Tie. Roll again.'):g.turn===role?
   (data.fa?'شروع بازی با شماست':'You start the game'):(data.fa?'شروع بازی با حریف است':'Your opponent starts the game');
- el('dice').hidden=showOpening;
+ el('dice').hidden=showOpening||!rolled;
+ const waitingForOpener=g.openingWhite==null||g.openingBlack==null;
+ // In opening each seat may roll independently; acknowledge the local roll first.
+ const opener=canRoll(data)?role:waitingForOpener?other:null;
+ showTurn(data.connectionLost||data.openingDisplay||g.pendingOffer||g.phase==='finished'?null:g.phase==='opening'?(data.readOnly?null:opener):g.turn,role,data.fa,data.readOnly);
  for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
   const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
   for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces.push(checker(n>0?'w':'b',x,half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))',pointKey(point,j),j===4&&Math.abs(n)>5?Math.abs(n):''));
@@ -84,7 +90,10 @@ function render(data){
  }
  el('pieces').innerHTML=pieces.join('');el('targets').innerHTML=buttons.join('');
  el('dice').classList.toggle('opponent-dice',!turn);
- el('dice').innerHTML=dice.map(d=>'<button '+(!turn?'disabled ':'')+'data-die="'+d+'" aria-label="Die '+d+'" class="'+((g.remaining||[]).includes(d)&&!data.barPass?'':'spent')+'">'+(dots[d]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ const diceSlotsNow=diceSlots(dice,data.barPass?[]:(g.remaining||[]).map(Number));
+ el('dice').dataset.zone=turn?'right':'left';
+ el('dice').dataset.double=String(diceSlotsNow.length===4);
+ el('dice').innerHTML=diceSlotsNow.map(({face,spent})=>'<button '+(!turn||data.readOnly?'disabled ':'')+'data-die="'+face+'" aria-label="'+dieLabel(face,spent,data.fa)+'" class="'+(spent?'spent':'')+'">'+(dots[face]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
  text('name-left',data.names[role]);text('name-right',data.names[other]);
  text('pips-white',data.pips[role]);text('pips-black',data.pips[other]);
  text('score',(g[role==='w'?'scoreWhite':'scoreBlack']||0)+' - '+(g[role==='w'?'scoreBlack':'scoreWhite']||0));
@@ -285,7 +294,7 @@ el('chat').onclick=()=>{
  chatOpen=!chatOpen;el('quick-chat').hidden=!chatOpen;
 };
 el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true};
-const playerProfiles=import('/backgammon-play/progress.mjs?v=135');
+const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
 let profiles;
 function syncProfiles(data){
  const current=api()?.profiles;

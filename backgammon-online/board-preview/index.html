@@ -208,7 +208,7 @@ html.spectator button{pointer-events:none}
 #profile-panel:has(#online-profile-progress:not(:empty)) dl,#profile-panel:has(#online-profile-progress:not(:empty))>small{display:none}
 #online-profile-progress table{width:100%;text-align:start}
 #online-profile-progress summary{cursor:pointer}
-</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/level-shield.css"><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/checker-layout.css?v=tray-gold-edge"><main style="position:relative"><div id=board aria-label="Backgammon board"><div class="board-rails" aria-hidden="true"></div><div id=result class=result hidden><div id=confetti aria-hidden="true"></div><div class=result-content><div id=winner-mark class=winner-mark><nardino-logo></nardino-logo></div><strong id=result-title></strong></div></div><button class="profile-tap profile-left" id=profile-left aria-label="Player 1 statistics" aria-controls=profile-panel aria-expanded=false></button>
+</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/level-shield.css"><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/checker-layout.css?v=tray-gold-edge"><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/turn-cue.css?v=313-turn-dice"><main style="position:relative"><div id=board aria-label="Backgammon board"><div class="board-rails" aria-hidden="true"></div><div id=result class=result hidden><div id=confetti aria-hidden="true"></div><div class=result-content><div id=winner-mark class=winner-mark><nardino-logo></nardino-logo></div><strong id=result-title></strong></div></div><button class="profile-tap profile-left" id=profile-left aria-label="Player 1 statistics" aria-controls=profile-panel aria-expanded=false></button>
 <button class="profile-tap profile-right" id=profile-right aria-label="Player 2 statistics" aria-controls=profile-panel aria-expanded=false></button>
 <div id=profile-overlay class=profile-overlay hidden>
  <button id=profile-dismiss aria-label="Close player statistics"></button>
@@ -242,6 +242,7 @@ html.spectator button{pointer-events:none}
 const onlineBoardRequested=new URLSearchParams(location.search).get('online')==='1';
 if(new URLSearchParams(location.search).get('watch')==='1')document.documentElement.classList.add('spectator');
 const gameScript=document.createElement('script');
-gameScript.src=onlineBoardRequested?'./game-online.js?rev=313':'./game-v16.js?v=313';
+if(onlineBoardRequested)gameScript.type='module';
+gameScript.src=onlineBoardRequested?'./game-online.js?rev=313-turn-dice':'./game-v16.js?v=313';
 document.body.append(gameScript);
 </script>
