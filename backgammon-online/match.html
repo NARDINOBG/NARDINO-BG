@@ -566,7 +566,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
  let serverOffsetMs=0;
  let resultPresentationKey=null,matchAudio=null;
- const celebration=import('/backgammon-play/match-result.mjs?v=concert-cheer');
+ const celebration=import('../backgammon-play/match-result.mjs?v=concert-cheer');
  let replay;
  void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
  let matchProgress;
@@ -972,7 +972,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('offerClose').addEventListener('click',closeOfferDialog);
  $('offerOverlay').addEventListener('click',e=>{if(e.target===$('offerOverlay')&&modalMode!=='pending')closeOfferDialog()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalMode&&modalMode!=='pending')closeOfferDialog()});
- // Forced single legal move: signal the only point, then submit it to the authoritative server.
+ // The client only submits one already legal move at a time; the server remains authoritative.
+ let forcedCheckerMove;
+ import('../backgammon-play/forced-play.mjs?v=313').then(module=>{
+  forcedCheckerMove=module.forcedCheckerMove;scheduleForcedMove();
+ }).catch(()=>{});
  let forcedMoveTimer=null;
  const forcedMovePreference='nardino-backgammon-auto-forced-move';
  const autoForcedMove=$('autoForcedMove');
@@ -981,7 +985,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('forcedMoveSetting').querySelector('span').textContent=fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
  autoForcedMove.addEventListener('change',()=>{
    try{localStorage.setItem(forcedMovePreference,autoForcedMove.checked?'on':'off')}catch{}
-   scheduleForcedMove();
+   forcedMoveSuppressed=false;scheduleForcedMove();
  });
  const forcedMoveStyle=document.createElement('style');
  forcedMoveStyle.textContent=`@keyframes nardino-forced-point{0%,100%{opacity:.22;stroke-width:3}50%{opacity:1;stroke-width:8}} #board .forced-move-point{animation:nardino-forced-point .42s ease-in-out 3;pointer-events:none} @media(prefers-reduced-motion:reduce){#board .forced-move-point{animation:none;opacity:1}}`;
@@ -1019,16 +1023,25 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&needsBarPass())action('end_turn');},550);
     return;
    }
-   if((!isTraditional&&!autoForcedMove.checked)||game.phase!=='move'||forcedMoveSuppressed)return;
+   if(!autoForcedMove.checked||game.phase!=='move'||forcedMoveSuppressed)return;
    const choices=moves();
-   if(choices.length!==1)return;
-   const [from,to,die]=choices[0],scheduledVersion=version;
+   const forced=choices.length===1?choices[0]:forcedCheckerMove?.(game,choices,{
+    moves:state=>legalMoves(state,role,isTraditional),
+    apply:(state,[from,to,die])=>{
+     const next=localSimulate(state,role,from,to);
+     next.remaining=state.remaining.map(Number);
+     next.remaining.splice(next.remaining.indexOf(die),1);return next;
+    },
+    key:state=>[state.points.join(','),state.barW,state.barB,state.offW,state.offB,
+     hitMarkers(state).sort((a,b)=>a-b).join(','),state.remaining.slice().sort().join(',')].join('|'),
+   });
+   if(!forced)return;
+   const [from,to,die]=forced,scheduledVersion=version,scheduledGame=game;
    forcedMoveTimer=setTimeout(()=>{
     forcedMoveTimer=null;
-    if((!isTraditional&&!autoForcedMove.checked)||busy||connectionLost||document.hidden||forcedMoveSuppressed||!game||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
-    const now=moves();
-    if(now.length===1&&now[0][0]===from&&now[0][1]===to&&now[0][2]===die)action('move',{from,to,die});
-   },850);
+    if(!autoForcedMove.checked||busy||connectionLost||document.hidden||forcedMoveSuppressed||game!==scheduledGame||game.phase!=='move'||game.turn!==role||version!==scheduledVersion||game.pendingOffer)return;
+    if(moves().some(move=>move[0]===from&&move[1]===to&&move[2]===die))action('move',{from,to,die});
+   },from===0?350:650);
  }
  function barFullyBlocked(side){
    if(!game||!Array.isArray(game.points)||(side==='w'?Number(game.barW||0):Number(game.barB||0))<=0)return false;
@@ -1075,7 +1088,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=313-turn-dice';
+   frame.src='./board-preview/index.html?online=1&rev=313-forced-play';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }

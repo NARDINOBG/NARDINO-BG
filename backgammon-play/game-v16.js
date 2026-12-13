@@ -6,6 +6,8 @@ import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} fro
 
 import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
 
+import {forcedCheckerMove} from './forced-play.mjs?v=313';
+
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
@@ -119,8 +121,8 @@ if(computer){
 }
 const forcedMovePreference='nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
-let autoRoll=false,autoForced=!computer,forcedTimer=null;
-if(!computer){try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}}
+let autoRoll=false,autoForced=true,forcedTimer=null,forcedUndoPosition=null;
+try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
 let autoStatusTimer;
 function updateForcedButton(){
  if(!forcedAuto)return;
@@ -132,8 +134,8 @@ function updateForcedButton(){
  forcedAuto.title=label;
 }
 forcedAuto?.addEventListener('click',()=>{
- autoForced=!autoForced;
- if(!daily){try{localStorage.setItem(forcedMovePreference,autoForced?'on':'off');}catch{}}
+ autoForced=!autoForced;forcedUndoPosition=null;
+ try{localStorage.setItem(forcedMovePreference,autoForced?'on':'off');}catch{}
  updateForcedButton();
  if(daily){
   const status=el('daily-auto-status');
@@ -145,41 +147,20 @@ forcedAuto?.addEventListener('click',()=>{
  scheduleForced();
 });
 document.addEventListener('languagechange',updateForcedButton);
-function forcedAction(){
- if((!traditional&&!autoForced)||document.hidden||rolling||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage)return null;
- const choices=legalMoves(game,game.turn,traditional).filter(m=>lockedSource===null||m[0]===lockedSource);
- if(choices.length===1)return {move:choices[0]};
- if(!daily||traditional)return null;
- if(!choices.length)return computer?null:{pass:true};
-
- // Independent checker moves may have different orders and still be the same play.
- const visited=new Set(),endings=new Map();
- function explore(position,first){
-  if(endings.size>1)return;
-  const key=computerPositionKey(position);
-  if(visited.has(key))return;
-  visited.add(key);
-  const moves=position.offW===15?[]:legalMoves(position,position.turn,traditional);
-  if(!moves.length){
-   const end=[position.points.join(','),position.barW,position.barB,position.offW,position.offB].join('|');
-   endings.set(end,first);
-   return;
-  }
-  for(const move of moves)explore(simulateDie(position,move),first);
- }
- for(const move of choices)explore(simulateDie(game,move),move);
- return endings.size===1?{move:endings.values().next().value}:null;
-}
 function scheduleForced(){
  clearTimeout(forcedTimer);forcedTimer=null;
- const action=forcedAction();
- if(!action)return;
+ if(!autoForced||document.hidden||rolling||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
+ const choices=legalMoves(game,game.turn,traditional);
+ const move=forcedCheckerMove(game,choices,{
+  moves:state=>legalMoves(state,state.turn,traditional),
+  apply:simulateDie,key:computerPositionKey,
+ });
+ if(!move||(lockedSource!==null&&move[0]!==lockedSource))return;
  const position=game;
  forcedTimer=setTimeout(()=>{
-  if(game!==position||(!traditional&&!autoForced)||document.hidden||flagStage||checkerDrag)return;
-  if(action.pass)activateGo();
-  else playMove(action.move);
- },850);
+  if(game!==position||!autoForced||document.hidden||flagStage||checkerDrag||game.cubeOffer)return;
+  playMove(move);
+ },choices.every(([from])=>from===0)?350:650);
 }
 function computerPositionValue(position){
  if(position.offB===15)return 10000;
@@ -958,7 +939,7 @@ el('dice').onclick=e=>{if(game.phase==='move'&&!rolling&&!computerTurn()&&e.targ
 el('undo').onclick=()=>{
  if(el('undo').disabled)return;
  const previous=undoStack.pop();
- ({game,diceOrder}=previous);
+ ({game,diceOrder}=previous);forcedUndoPosition=game;
  if(Number.isInteger(previous.reviewLength)){reviewFrames.length=previous.reviewLength;reviewLength=-1;}
  render();clearTimeout(forcedTimer);forcedTimer=null;
 };

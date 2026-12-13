@@ -16,7 +16,7 @@ const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))no
 const forcedAuto=el('forced-auto');
 forcedAuto.hidden=!api()?.setAutoForcedMove;
 function syncForcedAuto(bridge,data){
- forcedAuto.hidden=!bridge?.setAutoForcedMove||data.game.matchFinished===true||data.traditional;
+ forcedAuto.hidden=!bridge?.setAutoForcedMove||data.game.matchFinished===true;
  if(forcedAuto.hidden)return;
  const label=data.fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
  forcedAuto.title=label;
