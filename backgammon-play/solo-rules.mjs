@@ -16,7 +16,7 @@ function possibleForDie(s,side,die){
  return out;
 }
 // A single tap on a checker plays its preferred legal die. The server remains authoritative.
-// Traditional home-board hits stay exposed until every other legal checker move is exhausted.
+// Track checkers that hit in their own home board until the turn ends.
 function hitMarkers(s){
  return Array.isArray(s.traditionalHitPoints)?s.traditionalHitPoints.map(Number):Number(s.traditionalHitPoint)>0?[Number(s.traditionalHitPoint)]:[];
 }
@@ -46,11 +46,18 @@ function lastHomeHighMove(s,side,dice,choices){
 function candidateMoves(s,side,dice,traditional){
  const choices=[...new Set(dice)].flatMap(die=>possibleForDie(s,side,die));
  if(!traditional)return choices;
- const forced=lastHomeHighMove(s,side,dice,choices);
- if(forced.length)return forced;
  const markers=hitMarkers(s),sign=side==='w'?1:-1;
- const other=choices.filter(([from])=>from===0||s.points[from-1]*sign>markers.filter(p=>p===from).length);
- return other.length?other:choices;
+ // An exposed hitter can hit again or land on empty felt; it can't be
+ // joined to a friendly stack or covered by another friendly checker this turn.
+ const allowed=markers.length?choices.filter(([from,to])=>{
+  if(to===25||s.points[to-1]*sign<=0)return true;
+  if(markers.includes(to))return false;
+  if(from===0)return true;
+  const marked=markers.filter(point=>point===from).length;
+  return !marked||s.points[from-1]*sign>marked;
+ }):choices;
+ const forced=lastHomeHighMove(s,side,dice,allowed);
+ return forced.length?forced:allowed;
 }
 function localMaxMoves(s,side,dice,memo,traditional){
  if(!dice.length)return 0;
