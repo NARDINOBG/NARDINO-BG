@@ -24,7 +24,7 @@ html,body,.hero{background:transparent;margin:0;width:100%;height:100%}
 @keyframes crown-in{from{opacity:0;transform:translate(-50%,-65%)}to{opacity:1;transform:translateX(-50%)}}
 .signature .brand{animation:signature-pulse .38s ease 1.48s both}
 @keyframes signature-pulse{0%,100%{transform:translateY(7%) scale(1)}30%{transform:translateY(7%) scale(.96)}65%{transform:translateY(7%) scale(1.045)}}
-</style></head>
+</style><script>if(new URLSearchParams(location.search).has('menuHandoff')&&window.parent!==window)document.documentElement.classList.add('menu-logo-pending');</script><style>.menu-logo-pending .hero{visibility:hidden}</style></head>
 <body>
 <div class="hero">
 <main class="brand" aria-label="نشان برگ‌بوی ناردینو با تاس چرخان">
@@ -51,5 +51,18 @@ if(new URLSearchParams(location.search).has('signature')&&!matchMedia('(prefers-
 import {mountLaurelDice} from '/NARDINO-BG/brand-laurel/dice.mjs?v=276';
 mountLaurelDice(document);
 </script>
-</body>
+<script>
+if(document.documentElement.classList.contains('menu-logo-pending')){
+  const art=[...document.querySelectorAll('.brand .art,.brand .reference-crown')];
+  const decoded=img=>typeof img.decode==='function'?img.decode():new Promise((ok,fail)=>{
+    if(img.complete)img.naturalWidth?ok():fail();
+    else{img.addEventListener('load',ok,{once:true});img.addEventListener('error',fail,{once:true});}
+  });
+  Promise.all(art.map(decoded)).then(()=>{
+    if(art.length!==2||!art.every(img=>img.naturalWidth))return;
+    document.documentElement.classList.remove('menu-logo-pending');
+    parent.postMessage('nardino-menu-logo-ready',location.origin);
+  }).catch(()=>{});
+}
+</script></body>
 </html>
