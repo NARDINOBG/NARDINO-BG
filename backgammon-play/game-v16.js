@@ -1,7 +1,6 @@
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
-import {masterCubeAction} from './master-cube.mjs?v=313-master';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-master';
 
 const el=id=>document.getElementById(id);
@@ -28,7 +27,7 @@ let dailyEngine='classic';
 const dailyHistory=[];
 let account, progress, practiceSync=false;
 let traditional=params.get('style')==='traditional',lockedSource=null;
-const cubeEnabled=!daily&&params.get('doubling')!=='0';
+const cubeEnabled=!computer&&params.get('doubling')!=='0';
 let target=Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
 let scores={w:0,b:0},computerTimer,openingTimer,crawfordPlayed=false,crawford=false;
 let computerMatch=params.get('computerMatch');
@@ -92,8 +91,8 @@ function restoreComputer(){
  handNumber=saved.handNumber||1;
  reviewFrames=Array.isArray(saved.reviewFrames)?saved.reviewFrames:[];
  ({game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford}=saved);
- if(daily){
-  const positions=[game,...undoStack.map(entry=>entry.game)];
+ if(!cubeEnabled){
+  const positions=[game,...(undoStack||[]).map(entry=>entry.game)];
   for(const position of positions){position.cubeValue=0;position.cubeOwner=null;position.cubeOffer=null;}
   crawfordPlayed=crawford=false;
  }
@@ -294,7 +293,7 @@ function masterStatus(status){el('board').dataset.masterEngine=status;}
 function warmMaster(){
  if(!isMaster()||masterWorker!==undefined)return;
  try{
-  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-master',import.meta.url),{type:'module'});
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-no-ai-cube',import.meta.url),{type:'module'});
   masterStatus('loading');
   masterWorker.onmessage=({data})=>{
    if(data.type==='ready'){masterStatus('ready');return;}
@@ -307,13 +306,13 @@ function warmMaster(){
 function stopMaster(){
  masterWorker?.terminate();masterWorker=null;masterJob?.resolve(null);masterStatus('fallback');
 }
-function requestMaster(type,position){
+function requestMaster(position){
  warmMaster();if(!masterWorker)return null;
- const key=position.phase+'|'+position.cubeOffer+'|'+computerPositionKey(position);
- if(masterJob?.position===position&&masterJob.type===type&&masterJob.key===key)return masterJob;
+ const key=computerPositionKey(position);
+ if(masterJob?.position===position&&masterJob.key===key)return masterJob;
  masterJob?.resolve(null);
  const id=++masterSerial;
- const job={id,type,position,key,result:undefined};
+ const job={id,position,key,result:undefined};
  job.promise=new Promise(done=>{
   let timer;
   job.resolve=value=>{if(job.result!==undefined)return;clearTimeout(timer);job.result=value;done(value);};
@@ -321,7 +320,7 @@ function requestMaster(type,position){
  });
  masterJob=job;
  try{
-  masterWorker.postMessage({id,type,position:{points:position.points,turn:position.turn,phase:position.phase,
+  masterWorker.postMessage({id,position:{points:position.points,turn:position.turn,phase:position.phase,
    remaining:position.remaining,barW:position.barW,barB:position.barB,offW:position.offW,offB:position.offB,
    traditionalHitPoint:position.traditionalHitPoint,traditionalHitPoints:position.traditionalHitPoints},
    traditional,options:{gammon:{b:target-scores.b>(position.cubeValue||1)?1:0,w:target-scores.w>(position.cubeValue||1)?1:0}}});
@@ -329,22 +328,6 @@ function requestMaster(type,position){
  return job;
 }
 function plannedMove(choices,step){return !!step&&choices.some(move=>move.every((value,i)=>value===step[i]));}
-function canMasterOffer(){
- return isMaster()&&cubeEnabled&&!traditional&&!crawford&&target>1&&game.cubeValue<64&&(!game.cubeOwner||game.cubeOwner==='b');
-}
-async function masterCubeStep(){
- const position=game,offered=game.cubeOffer;
- const job=requestMaster('cube',position);
- const data=job&&(job.result!==undefined?job.result:await job.promise);
- if(game!==position||game.cubeOffer!==offered||document.hidden||rolling||flagStage)return;
- const action=data?masterCubeAction(data.probabilities,position.turn,scores,target,position.cubeValue||1,!!offered):'roll';
- if(offered){resolveCube(action!=='pass');return;}
- if(action==='offer'){
-  game.cubeOffer=game.cubeValue?game.cubeValue*2:2;
-  render();return;
- }
- activateGo(true);
-}
 function planComputerTurn(position,choices,traditional){
  const ai=daily&&dailyEngine==='ai';
  const master=computer&&difficulty()==='master';
@@ -388,13 +371,12 @@ async function computerStep(){
  if(!computerTurn()||document.hidden||rolling||game.phase==='opening'||flagStage)return;
  if(game.phase==='roll'){
   computerPlan=[];
-  if(canMasterOffer())return masterCubeStep();
   activateGo(true);return;
  }
  const position=game, choices=legalMoves(position,'b',traditional);
  if(!choices.length){activateGo(true);return;}
  if(isMaster()&&!plannedMove(choices,computerPlan[0])){
-  const job=requestMaster('move',position);
+  const job=requestMaster(position);
   const data=job&&(job.result!==undefined?job.result:await job.promise);
   if(game!==position||document.hidden||rolling||flagStage||game.cubeOffer)return;
   if(data&&plannedMove(choices,data.seq?.[0])){
@@ -431,25 +413,15 @@ function hintComputerMove(move,delay){
 function scheduleComputer(){
  clearTimeout(computerTimer);computerTimer=null;clearComputerHint();
  if((!computer&&!traditional)||document.hidden||rolling||flagStage||game.phase==='opening'||game.phase==='finished'||(daily&&(!dailyLevel||!el('daily-level').hidden)))return;
- if(game.cubeOffer){
-  if(game.turn==='b')return; // The human must answer the CPU's own offer.
-  const position=game,offer=game.cubeOffer;
-  if(isMaster())requestMaster('cube',position);
-  computerTimer=setTimeout(()=>{
-   if(game!==position||position.cubeOffer!==offer||document.hidden)return;
-   if(isMaster())void masterCubeStep();else el('cube-accept').click();
-  },COMPUTER_PACING.rollDelay);
-  return;
- }
+ if(game.cubeOffer)return; // A human offer waits for the other human.
  const isCPU=computerTurn();
  if(isMaster())warmMaster();
- if(isCPU&&game.phase==='roll'&&canMasterOffer())requestMaster('cube',game);
  const moves=legalMoves(game,game.turn,traditional);
  let delay=null;
  if(game.phase==='roll'&&(isCPU||traditional||autoRoll))delay=COMPUTER_PACING.rollDelay;
  else if(isCPU){delay=moves.length?(undoStack.length?COMPUTER_PACING.moveDelay:COMPUTER_PACING.firstMoveDelay):undoStack.length?Math.max(COMPUTER_PACING.finishDelay,COMPUTER_PACING.glideDuration+100):COMPUTER_PACING.blockedDelay;
   if(moves.length&&isMaster()&&!plannedMove(moves,computerPlan[0])){
-   const position=game,job=requestMaster('move',position);
+   const position=game,job=requestMaster(position);
    if(job&&computerSpeed==='slow')job.promise.then(data=>{
     if(game===position&&!document.hidden&&plannedMove(moves,data?.seq?.[0]))hintComputerMove(data.seq[0],undoStack.length?600:0);
    });
@@ -750,14 +722,13 @@ function render(){
  el('go').classList.toggle('done',game.phase==='move');
  const cube=el('cube');
  const nextCube=game.cubeValue?Math.min(64,game.cubeValue*2):2;
- cube.hidden=traditional||daily;
+ cube.hidden=!!computer||traditional;
  cube.classList.toggle('cube-offline',daily);
  cube.textContent=daily?'–':game.cubeValue||2;
  cube.dataset.owner=game.cubeOwner?(game.cubeOwner===view?'w':'b'):'center';
  cube.disabled=!cubeEnabled||traditional||crawford||computerTurn()||!!rolling||!!flagStage||game.phase!=='roll'||!!game.cubeOffer||game.cubeValue>=64||(game.cubeOwner!==null&&game.cubeOwner!==game.turn);
  cube.setAttribute('aria-label',daily?(fa?'کیوب غیرفعال است':'Doubling cube unavailable'):cube.disabled?'Doubling cube '+cube.textContent:'Offer a double to '+nextCube);
- el('cube-offer').hidden=!game.cubeOffer;
- el('cube-accept').disabled=el('cube-pass').disabled=!!game.cubeOffer&&isMaster()&&game.turn==='w';
+ el('cube-offer').hidden=!cubeEnabled||!game.cubeOffer;
  el('cube-message').textContent=game.cubeOffer?(name(game.turn)+' · Double to '+game.cubeOffer):'';
  el('go').disabled=!!rolling||computerTurn()||(opening&&game.openingWhite!=null&&!tie)||moves.length>0||!!game.cubeOffer||!!flagStage;
  const player=name(game.winner||game.turn);

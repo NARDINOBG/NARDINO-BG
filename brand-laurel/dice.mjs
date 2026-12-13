@@ -1,3 +1,30 @@
+const inRange=(min,max)=>min+Math.random()*(max-min);
+// Independent short reflections. No extra render loop or ambient blinking.
+function sparkleRuby(root){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const independent=(selector,first,repeat,duration)=>{
+  const jewel=root.querySelector(selector);if(!jewel)return;
+  let timer=0,ending=0;
+  const clear=()=>{clearTimeout(timer);clearTimeout(ending);jewel.classList.remove('glinting');};
+  function queue(range){
+   timer=setTimeout(()=>{
+    if(!jewel.isConnected||reduced.matches)return;
+    if(!document.hidden){
+     jewel.classList.add('glinting');
+     ending=setTimeout(()=>jewel.classList.remove('glinting'),duration);
+    }
+    queue(repeat);
+   },inRange(...range));
+  }
+  const motion=()=>{clear();if(jewel.isConnected&&!reduced.matches)queue(first);};
+  if(reduced.addEventListener)reduced.addEventListener('change',motion);
+  else reduced.addListener(motion);
+  motion();
+ };
+ independent('.crown-ruby',[2050,4150],[7300,15200],860);
+ independent('.ruby-light',[4550,7350],[6500,11700],1160);
+}
+
 function enableBrandDice(root,onTap){
  for(const die of root.querySelectorAll('.brand .dice')){
   const cube=die.querySelector('.cube');
@@ -258,6 +285,7 @@ function enableMetalDice(root) {
   `;
   const fragmentSource = `
     precision mediump float;
+    uniform float gemSpark;
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
@@ -296,6 +324,9 @@ function enableMetalDice(root) {
       float gemFlash = band(mark.x + mark.y * .54, -.021, .014) * (.35 + .60 * shine);
       vec3 ruby = mix(vec3(.24,.007,.030),vec3(.81,.031,.113),gemLight);
       ruby = mix(ruby, vec3(1.,.48,.51), .30 * gemFlash);
+      float gemGlint = band(mark.x + mark.y*.7,-.016,.021)
+        * band(mark.y,-.023,.037) * smoothstep(.38,.90,n.z);
+      ruby = mix(ruby, vec3(1.,.71,.67), .43 * gemSpark * gemGlint);
       vec3 pigment = value == 1. ? ruby
                                 : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
       gl_FragColor = vec4(mix(gold, pigment, ink), 1.);
@@ -353,6 +384,7 @@ function enableMetalDice(root) {
   }
   const rotation = gl.getUniformLocation(program, 'orientation');
   const lift = gl.getUniformLocation(program, 'lift');
+  const gemSparkUniform = gl.getUniformLocation(program, 'gemSpark');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const fields = ['m11','m12','m13','m14','m21','m22','m23','m24',
                   'm31','m32','m33','m34','m41','m42','m43','m44'];
@@ -368,6 +400,7 @@ function enableMetalDice(root) {
   let elapsed = 0;
   let previous = null;
   let hoverTime = 0;
+  let nextGlint = performance.now()+inRange(5300,10100), glintAt=-Infinity, glintMs=500;
   canvas.addEventListener('webglcontextlost', () => {
     die.classList.remove('metal-rendered','legacy-die-drag');
   });
@@ -392,7 +425,12 @@ function enableMetalDice(root) {
         .rotateAxisAngle(0,1,0,yaw).rotateAxisAngle(0,0,1,roll);
       const matrix = transformOf(shell).multiply(pose);
       const hover = reduced ? 0 : .025 * Math.sin((age===null?hoverTime:age*1000) / 810);
-      const transform = matrix.toString() + hover.toFixed(5);
+      if(!reduced&&now>=nextGlint&&matrix.m33>.68&&!die.classList.contains('nd-dragging')){
+        glintAt=now;glintMs=inRange(380,605);nextGlint=now+inRange(8400,19300);
+      }
+      const glintPhase=(now-glintAt)/glintMs;
+      const glint=!reduced&&glintPhase<1?Math.sin(Math.PI*glintPhase)**2:0;
+      const transform = matrix.toString() + hover.toFixed(5) + ':' + glint.toFixed(3);
       const zoom = window.visualViewport?.scale || 1;
       const density = Math.max(2.5, Math.min((window.devicePixelRatio || 1) * 1.5, 3.2));
       const target = Math.min(1536, die.clientWidth * 2 * density * zoom);
@@ -407,6 +445,7 @@ function enableMetalDice(root) {
         lastTransform = transform;
         gl.uniformMatrix4fv(rotation,false,new Float32Array(fields.map(key => matrix[key])));
         gl.uniform1f(lift,hover);
+        gl.uniform1f(gemSparkUniform,glint);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
         die.classList.add('metal-rendered');
@@ -420,6 +459,7 @@ function enableMetalDice(root) {
 export function mountLaurelDice(root,onTap){
   const die=root.querySelector('.dice');
   if(!die || die.querySelector('.nd-directional-shell'))return;
+  sparkleRuby(root);
   enableBrandDice(root,onTap);
   enableMetalDice(root);
   enableLegacyLighting(root);

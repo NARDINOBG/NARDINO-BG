@@ -11,9 +11,6 @@ self.onmessage=async ({data})=>{
  const {id,position,traditional,options}=data;
  try{
   const ai=await engine;
-  const payload=data.type==='cube'
-   ? {probabilities:ai.probabilities(position,position.turn)}
-   : ai.plan(position,'b',traditional,options);
-  postMessage({type:'result',id,...payload});
+  postMessage({type:'result',id,...ai.plan(position,'b',traditional,options)});
  }catch(error){postMessage({type:'result',id,error:String(error)});}
 };

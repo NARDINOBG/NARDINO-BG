@@ -1,6 +1,6 @@
-import {mountLaurelDice} from './dice.mjs?v=die-momentum';
+import {mountLaurelDice} from './dice.mjs?v=313-ruby';
 
-const sourceURL='/NARDINO-BG/brand-logo.html?v=die-momentum';
+const sourceURL='/NARDINO-BG/brand-logo.html?v=313-ruby';
 let templatePromise;
 function getTemplate(){
  if(!templatePromise)templatePromise=fetch(sourceURL).then(async response=>{
