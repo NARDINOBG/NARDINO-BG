@@ -1,88 +1,8 @@
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
-import {loadNet,makeMaster} from './master-nn.mjs?v=nn2';
-
-// Client-side move guidance. The server validates and applies every move.
-function possibleForDie(s,side,die){
- const p=s.points,bar=(side==='w'?s.barW:s.barB)||0,home=side==='w'?[1,6]:[19,24];
- const can=n=>side==='w'?p[n-1]>-2:p[n-1]<2;
- if(bar){let n=side==='w'?25-die:die;return can(n)?[[0,n,die]]:[]}
- const owned=n=>side==='w'?p[n-1]>0:p[n-1]<0;
- const allHome=p.every((n,i)=>!owned(i+1)||((i+1)>=home[0]&&(i+1)<=home[1]));
- const furthest=side==='w'?Math.max(0,...p.map((v,i)=>owned(i+1)?i+1:0)):Math.min(25,...p.map((v,i)=>owned(i+1)?i+1:25));
- const out=[];
- for(let n=1;n<=24;n++){
-   if(!owned(n))continue;
-   const target=n+(side==='w'?-die:die);
-   if(target>=1&&target<=24){if(can(target))out.push([n,target,die])}
-   else if(allHome&&n>=home[0]&&n<=home[1]&&(side==='w'?(target===0||n===furthest):(target===25||n===furthest)))out.push([n,25,die]);
- }
- return out;
-}
-// A single tap on a checker plays its preferred legal die. The server remains authoritative.
-// Traditional home-board hits stay exposed until every other legal checker move is exhausted.
-function hitMarkers(s){
- return Array.isArray(s.traditionalHitPoints)?s.traditionalHitPoints.map(Number):Number(s.traditionalHitPoint)>0?[Number(s.traditionalHitPoint)]:[];
-}
-function inHome(side,point){return side==='w'?point>=1&&point<=6:point>=19&&point<=24}
-function localSimulate(s,side,from,to){
- const n={...s,points:s.points.slice()},step=side==='w'?1:-1;
- const markers=hitMarkers(s).slice(),marked=markers.filter(p=>p===from).length;
- const movingMarked=from>0&&marked>0&&marked>=s.points[from-1]*step;
- if(movingMarked)markers.splice(markers.indexOf(from),1);
- if(to!==25&&(movingMarked||(s.points[to-1]===-step&&inHome(side,to))))markers.push(to);
- n.traditionalHitPoints=markers;n.traditionalHitPoint=markers.at(-1)||0;
- if(from===0){if(side==='w')n.barW=(n.barW||0)-1;else n.barB=(n.barB||0)-1}
- else n.points[from-1]-=step;
- if(to===25){if(side==='w')n.offW=(n.offW||0)+1;else n.offB=(n.offB||0)+1}
- else if(n.points[to-1]===-step){n.points[to-1]=step;if(side==='w')n.barB=(n.barB||0)+1;else n.barW=(n.barW||0)+1}
- else n.points[to-1]+=step;
- return n;
-}
-function lastHomeHighMove(s,side,dice,choices){
- if(dice.length!==2||dice[0]===dice[1]||(side==='w'?s.barW:s.barB)>0)return [];
- const sign=side==='w'?1:-1;
- const outside=s.points.map((v,i)=>({p:i+1,n:v*sign})).filter(x=>x.n>0&&!inHome(side,x.p));
- if(outside.reduce((sum,x)=>sum+x.n,0)!==1)return [];
- const higher=Math.max(...dice);
- return choices.filter(([from,to,die])=>from===outside[0].p&&inHome(side,to)&&die===higher);
-}
-function candidateMoves(s,side,dice,traditional){
- const choices=[...new Set(dice)].flatMap(die=>possibleForDie(s,side,die));
- if(!traditional)return choices;
- const forced=lastHomeHighMove(s,side,dice,choices);
- if(forced.length)return forced;
- const markers=hitMarkers(s),sign=side==='w'?1:-1;
- const other=choices.filter(([from])=>from===0||s.points[from-1]*sign>markers.filter(p=>p===from).length);
- return other.length?other:choices;
-}
-function localMaxMoves(s,side,dice,memo,traditional){
- if(!dice.length)return 0;
- const key=dice.slice().sort((a,b)=>a-b).join(',')+'|'+hitMarkers(s).sort((a,b)=>a-b).join(',')+'|'+s.points.join(',')+'|'+(s.barW||0)+'|'+(s.barB||0)+'|'+(s.offW||0)+'|'+(s.offB||0);
- if(memo.has(key))return memo.get(key);
- let best=0;
- for(const [from,to,die] of candidateMoves(s,side,dice,traditional)){
-  const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-  best=Math.max(best,1+localMaxMoves(localSimulate(s,side,from,to),side,rest,memo,traditional));
-  if(best===dice.length)break;
- }
- memo.set(key,best);return best;
-}
-function legalMoves(game,role,traditional){
- if(!game||game.phase!=='move'||game.turn!==role)return [];
- const dice=(game.remaining||[]).map(Number),memo=new Map();
- if(!dice.length)return [];
- const max=localMaxMoves(game,role,dice,memo,traditional);
- const choices=candidateMoves(game,role,dice,traditional);
- const higherLegal=Math.max(0,...choices.map(m=>m[2]));
- return choices.filter(([from,to,die])=>{
-  // International rules retain the higher-die tie-break when only one die can be used.
-  if(!traditional&&max===1&&dice.length>1&&die<higherLegal)return false;
-  const rest=dice.slice();rest.splice(rest.indexOf(die),1);
-  return 1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo,traditional)>=max;
- });
-}
+import {masterCubeAction} from './master-cube.mjs?v=313-master';
+import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-master';
 
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
@@ -259,16 +179,6 @@ function scheduleForced(){
   else playMove(action.move);
  },850);
 }
-function simulateDie(position,[from,to,die]){
- const next=localSimulate(position,position.turn,from,to);
- next.remaining=position.remaining.slice();
- next.remaining.splice(next.remaining.indexOf(die),1);
- return next;
-}
-function computerPositionKey(position){
- const {points,barW,barB,offW,offB,traditionalHitPoint,remaining}=position;
- return [points.join(','),barW,barB,offW,offB,hitMarkers(position).sort((a,b)=>a-b).join(','),remaining.slice().sort().join(',')].join('|');
-}
 function computerPositionValue(position){
  if(position.offB===15)return 10000;
  const points=position.points;
@@ -378,13 +288,64 @@ function aiPositionValue(position){
 }
 // Compare complete legal turns, then check the opponent's possible dice replies
 // for the strongest candidate positions. Search never reads the next actual roll.
-let masterAI=null;
-fetch('/backgammon-play/master-net.json?v=nn2').then(r=>r.ok?r.json():null).then(j=>{if(j)masterAI=makeMaster(loadNet(j),{legalMoves,simulateDie,computerPositionKey});}).catch(()=>{});
-function planComputerTurn(position,choices,traditional){
- if(computer&&difficulty()==='master'&&masterAI){
-  try{const seq=masterAI.plan(position,'b',traditional,{gammon:{b:target-scores.b>1?1:0,w:target-scores.w>1?1:0}});
-   if(seq.length&&choices.some(move=>move.every((value,i)=>value===seq[0][i])))return seq;}catch(error){console.warn('master net unavailable',error);}
+let masterWorker,masterSerial=0,masterJob=null;
+const isMaster=()=>computer&&difficulty()==='master';
+function masterStatus(status){el('board').dataset.masterEngine=status;}
+function warmMaster(){
+ if(!isMaster()||masterWorker!==undefined)return;
+ try{
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-master',import.meta.url),{type:'module'});
+  masterStatus('loading');
+  masterWorker.onmessage=({data})=>{
+   if(data.type==='ready'){masterStatus('ready');return;}
+   if(data.type==='error'){stopMaster();return;}
+   if(data.id===masterJob?.id)masterJob.resolve(data.error?null:data);
+  };
+  masterWorker.onerror=stopMaster;
+ }catch{stopMaster();}
+}
+function stopMaster(){
+ masterWorker?.terminate();masterWorker=null;masterJob?.resolve(null);masterStatus('fallback');
+}
+function requestMaster(type,position){
+ warmMaster();if(!masterWorker)return null;
+ const key=position.phase+'|'+position.cubeOffer+'|'+computerPositionKey(position);
+ if(masterJob?.position===position&&masterJob.type===type&&masterJob.key===key)return masterJob;
+ masterJob?.resolve(null);
+ const id=++masterSerial;
+ const job={id,type,position,key,result:undefined};
+ job.promise=new Promise(done=>{
+  let timer;
+  job.resolve=value=>{if(job.result!==undefined)return;clearTimeout(timer);job.result=value;done(value);};
+  timer=setTimeout(()=>job.resolve(null),2700);
+ });
+ masterJob=job;
+ try{
+  masterWorker.postMessage({id,type,position:{points:position.points,turn:position.turn,phase:position.phase,
+   remaining:position.remaining,barW:position.barW,barB:position.barB,offW:position.offW,offB:position.offB,
+   traditionalHitPoint:position.traditionalHitPoint,traditionalHitPoints:position.traditionalHitPoints},
+   traditional,options:{gammon:{b:target-scores.b>(position.cubeValue||1)?1:0,w:target-scores.w>(position.cubeValue||1)?1:0}}});
+ }catch{stopMaster();}
+ return job;
+}
+function plannedMove(choices,step){return !!step&&choices.some(move=>move.every((value,i)=>value===step[i]));}
+function canMasterOffer(){
+ return isMaster()&&cubeEnabled&&!traditional&&!crawford&&target>1&&game.cubeValue<64&&(!game.cubeOwner||game.cubeOwner==='b');
+}
+async function masterCubeStep(){
+ const position=game,offered=game.cubeOffer;
+ const job=requestMaster('cube',position);
+ const data=job&&(job.result!==undefined?job.result:await job.promise);
+ if(game!==position||game.cubeOffer!==offered||document.hidden||rolling||flagStage)return;
+ const action=data?masterCubeAction(data.probabilities,position.turn,scores,target,position.cubeValue||1,!!offered):'roll';
+ if(offered){resolveCube(action!=='pass');return;}
+ if(action==='offer'){
+  game.cubeOffer=game.cubeValue?game.cubeValue*2:2;
+  render();return;
  }
+ activateGo(true);
+}
+function planComputerTurn(position,choices,traditional){
  const ai=daily&&dailyEngine==='ai';
  const master=computer&&difficulty()==='master';
  const evaluate=ai?aiPositionValue:master?masterPositionValue:computerPositionValue;
@@ -422,20 +383,32 @@ function planComputerTurn(position,choices,traditional){
  return best.sequence;
 }
 let computerPlan=[];
-function computerStep(){
+async function computerStep(){
  computerTimer=null;
  if(!computerTurn()||document.hidden||rolling||game.phase==='opening'||flagStage)return;
- if(game.cubeOffer){el('cube-accept').click();return;}
- if(game.phase==='roll'){computerPlan=[];activateGo(true);return;}
- const choices=legalMoves(game,'b',traditional);
+ if(game.phase==='roll'){
+  computerPlan=[];
+  if(canMasterOffer())return masterCubeStep();
+  activateGo(true);return;
+ }
+ const position=game, choices=legalMoves(position,'b',traditional);
  if(!choices.length){activateGo(true);return;}
+ if(isMaster()&&!plannedMove(choices,computerPlan[0])){
+  const job=requestMaster('move',position);
+  const data=job&&(job.result!==undefined?job.result:await job.promise);
+  if(game!==position||document.hidden||rolling||flagStage||game.cubeOffer)return;
+  if(data&&plannedMove(choices,data.seq?.[0])){
+   computerPlan=data.seq;
+   const board=el('board');board.dataset.masterDecision='neural';
+   board.dataset.masterSearchMs=data.ms;board.dataset.masterReplyRolls=data.rolls;
+  }else el('board').dataset.masterDecision='heuristic';
+ }
  const move=nextComputerMove(choices);
  computerPlan.shift();
  if(move)playMove(move);
 }
 function nextComputerMove(choices){
- const [planned]=computerPlan;
- if(!planned||!choices.some(move=>move.every((value,i)=>value===planned[i])))computerPlan=planComputerTurn(game,choices,traditional);
+ if(!plannedMove(choices,computerPlan[0]))computerPlan=planComputerTurn(game,choices,traditional);
  return computerPlan[0]||choices[0];
 }
 let computerHint=null,computerHintTimer=null;
@@ -459,15 +432,28 @@ function scheduleComputer(){
  clearTimeout(computerTimer);computerTimer=null;clearComputerHint();
  if((!computer&&!traditional)||document.hidden||rolling||flagStage||game.phase==='opening'||game.phase==='finished'||(daily&&(!dailyLevel||!el('daily-level').hidden)))return;
  if(game.cubeOffer){
-  computerTimer=setTimeout(()=>el('cube-accept').click(),COMPUTER_PACING.rollDelay);
+  if(game.turn==='b')return; // The human must answer the CPU's own offer.
+  const position=game,offer=game.cubeOffer;
+  if(isMaster())requestMaster('cube',position);
+  computerTimer=setTimeout(()=>{
+   if(game!==position||position.cubeOffer!==offer||document.hidden)return;
+   if(isMaster())void masterCubeStep();else el('cube-accept').click();
+  },COMPUTER_PACING.rollDelay);
   return;
  }
  const isCPU=computerTurn();
+ if(isMaster())warmMaster();
+ if(isCPU&&game.phase==='roll'&&canMasterOffer())requestMaster('cube',game);
  const moves=legalMoves(game,game.turn,traditional);
  let delay=null;
  if(game.phase==='roll'&&(isCPU||traditional||autoRoll))delay=COMPUTER_PACING.rollDelay;
  else if(isCPU){delay=moves.length?(undoStack.length?COMPUTER_PACING.moveDelay:COMPUTER_PACING.firstMoveDelay):undoStack.length?Math.max(COMPUTER_PACING.finishDelay,COMPUTER_PACING.glideDuration+100):COMPUTER_PACING.blockedDelay;
-  if(moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
+  if(moves.length&&isMaster()&&!plannedMove(moves,computerPlan[0])){
+   const position=game,job=requestMaster('move',position);
+   if(job&&computerSpeed==='slow')job.promise.then(data=>{
+    if(game===position&&!document.hidden&&plannedMove(moves,data?.seq?.[0]))hintComputerMove(data.seq[0],undoStack.length?600:0);
+   });
+  }else if(moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
  }
  else if(game.phase==='move'&&!moves.length){
   // A roll with no legal play always passes automatically. After a real move,
@@ -771,7 +757,8 @@ function render(){
  cube.disabled=!cubeEnabled||traditional||crawford||computerTurn()||!!rolling||!!flagStage||game.phase!=='roll'||!!game.cubeOffer||game.cubeValue>=64||(game.cubeOwner!==null&&game.cubeOwner!==game.turn);
  cube.setAttribute('aria-label',daily?(fa?'کیوب غیرفعال است':'Doubling cube unavailable'):cube.disabled?'Doubling cube '+cube.textContent:'Offer a double to '+nextCube);
  el('cube-offer').hidden=!game.cubeOffer;
- el('cube-message').textContent=game.cubeOffer?((game.turn==='w'?'Player 2':'Player 1')+' · Double to '+game.cubeOffer):'';
+ el('cube-accept').disabled=el('cube-pass').disabled=!!game.cubeOffer&&isMaster()&&game.turn==='w';
+ el('cube-message').textContent=game.cubeOffer?(name(game.turn)+' · Double to '+game.cubeOffer):'';
  el('go').disabled=!!rolling||computerTurn()||(opening&&game.openingWhite!=null&&!tie)||moves.length>0||!!game.cubeOffer||!!flagStage;
  const player=name(game.winner||game.turn);
  const blocked=!rolling&&game.phase==='move'&&game.remaining.length>0&&!moves.length;
@@ -801,18 +788,19 @@ el('cube').onclick=()=>{
  game.cubeOffer=game.cubeValue?game.cubeValue*2:2;
  render();
 };
-el('cube-accept').onclick=()=>{
+function resolveCube(take){
  if(!cubeEnabled||!game.cubeOffer)return;
- game.cubeValue=game.cubeOffer;
- game.cubeOwner=game.turn==='w'?'b':'w';
- game.cubeOffer=null;
- render();
-};
-el('cube-pass').onclick=()=>{
- if(!cubeEnabled||!game.cubeOffer)return;
+ if(take){
+  game.cubeValue=game.cubeOffer;
+  game.cubeOwner=game.turn==='w'?'b':'w';
+  game.cubeOffer=null;
+  render();return;
+ }
  game.cubeOffer=null;
  finish(game.turn);
-};
+}
+el('cube-accept').onclick=()=>resolveCube(true);
+el('cube-pass').onclick=()=>resolveCube(false);
 function rememberDailyTurn(){
  const before=undoStack[0]?.game;
  if(!daily||!before)return;
