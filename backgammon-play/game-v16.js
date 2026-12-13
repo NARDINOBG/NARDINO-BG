@@ -2,11 +2,11 @@ import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
-import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-traditional-bear-off';
+import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-player-choice';
 
 import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
 
-import {forcedCheckerMove} from './forced-play.mjs?v=313';
+import {forcedCheckerMove} from './forced-play.mjs?v=313-strict-auto';
 
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
@@ -151,10 +151,7 @@ function scheduleForced(){
  clearTimeout(forcedTimer);forcedTimer=null;
  if(!autoForced||document.hidden||rolling||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
  const choices=legalMoves(game,game.turn,traditional);
- const move=forcedCheckerMove(game,choices,{
-  moves:state=>legalMoves(state,state.turn,traditional),
-  apply:simulateDie,key:computerPositionKey,
- });
+ const move=forcedCheckerMove(game,choices);
  if(!move||(lockedSource!==null&&move[0]!==lockedSource))return;
  const position=game;
  forcedTimer=setTimeout(()=>{
@@ -277,7 +274,7 @@ function masterStatus(status){el('board').dataset.masterEngine=status;}
 function warmMaster(){
  if(!isMaster()||masterWorker!==undefined)return;
  try{
-  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-traditional-bear-off',import.meta.url),{type:'module'});
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-player-choice',import.meta.url),{type:'module'});
   masterStatus('loading');
   masterWorker.onmessage=({data})=>{
    if(data.type==='ready'){masterStatus('ready');return;}

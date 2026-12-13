@@ -77,20 +77,12 @@ function legalMoves(game,role,traditional){
  const max=localMaxMoves(game,role,dice,memo,traditional);
  const choices=candidateMoves(game,role,dice,traditional);
  const higherLegal=Math.max(0,...choices.map(m=>m[2]));
- const legal=choices.filter(([from,to,die])=>{
+ return choices.filter(([from,to,die])=>{
   // International rules retain the higher-die tie-break when only one die can be used.
   if(!traditional&&max===1&&dice.length>1&&die<higherLegal)return false;
   const rest=dice.slice();rest.splice(rest.indexOf(die),1);
   return 1+localMaxMoves(localSimulate(game,role,from,to),role,rest,memo,traditional)>=max;
  });
- if(traditional&&dice.length===2&&dice[0]!==dice[1]){
-  // In Iranian bear-off, take the higher legal removal before spending
-  // the lower die. Do not sacrifice a playable second die to force it.
-  const high=Math.max(...dice);
-  const highBearOff=legal.filter(([,to,die])=>to===25&&die===high);
-  if(highBearOff.length)return highBearOff;
- }
- return legal;
 }
 
 function simulateDie(position,[from,to,die]){

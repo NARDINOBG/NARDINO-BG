@@ -974,7 +974,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalMode&&modalMode!=='pending')closeOfferDialog()});
  // The client only submits one already legal move at a time; the server remains authoritative.
  let forcedCheckerMove;
- import('../backgammon-play/forced-play.mjs?v=313').then(module=>{
+ import('../backgammon-play/forced-play.mjs?v=313-strict-auto').then(module=>{
   forcedCheckerMove=module.forcedCheckerMove;scheduleForcedMove();
  }).catch(()=>{});
  let forcedMoveTimer=null;
@@ -1025,16 +1025,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    if(!autoForcedMove.checked||game.phase!=='move'||forcedMoveSuppressed)return;
    const choices=moves();
-   const forced=choices.length===1?choices[0]:forcedCheckerMove?.(game,choices,{
-    moves:state=>legalMoves(state,role,isTraditional),
-    apply:(state,[from,to,die])=>{
-     const next=localSimulate(state,role,from,to);
-     next.remaining=state.remaining.map(Number);
-     next.remaining.splice(next.remaining.indexOf(die),1);return next;
-    },
-    key:state=>[state.points.join(','),state.barW,state.barB,state.offW,state.offB,
-     hitMarkers(state).sort((a,b)=>a-b).join(','),state.remaining.slice().sort().join(',')].join('|'),
-   });
+   const forced=choices.length===1?choices[0]:forcedCheckerMove?.(game,choices);
    if(!forced)return;
    const [from,to,die]=forced,scheduledVersion=version,scheduledGame=game;
    forcedMoveTimer=setTimeout(()=>{
