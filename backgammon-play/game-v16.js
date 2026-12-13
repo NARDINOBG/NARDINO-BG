@@ -18,8 +18,6 @@ const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&params.get('daily')==='1';
-const bearOffReplay=!!computer&&!daily&&params.get('replayTest')==='bear-off-51';
-if(bearOffReplay)document.title='NARDINO · 5–1 Replay Test';
 let dailyLevel=null;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
 const SPEEDS=Object.freeze({
@@ -38,7 +36,7 @@ const cubeEnabled=!computer&&params.get('doubling')!=='0';
 let target=Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
 let scores={w:0,b:0},computerTimer,openingTimer,crawfordPlayed=false,crawford=false;
 let computerMatch=params.get('computerMatch');
-const persistentComputer=!!computer&&!bearOffReplay&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
+const persistentComputer=!!computer&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
 let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
 const computerKey=()=>persistentComputer?'nardino-computer-match:'+computerMatch:
@@ -73,7 +71,7 @@ function touchComputerTab(){
  try{localStorage.setItem('nardino_match_tab:'+computerMatch,String(Date.now()));}catch{}
 }
 function saveComputer(){
- if(bearOffReplay||!game||!banks||(daily&&!dailyLevel))return;
+ if(!game||!banks||(daily&&!dailyLevel))return;
  const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
  try{matchStorage().setItem(computerKey(),JSON.stringify(data));}catch{}
  if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
@@ -124,8 +122,7 @@ if(computer){
 const forcedMovePreference='nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
 let autoRoll=false,autoForced=true,forcedTimer=null,forcedUndoPosition=null;
-if(bearOffReplay)autoForced=false;
-else try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
+try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
 let autoStatusTimer;
 function updateForcedButton(){
  if(!forcedAuto)return;
@@ -138,7 +135,7 @@ function updateForcedButton(){
 }
 forcedAuto?.addEventListener('click',()=>{
  autoForced=!autoForced;forcedUndoPosition=null;
- if(!bearOffReplay)try{localStorage.setItem(forcedMovePreference,autoForced?'on':'off');}catch{}
+ try{localStorage.setItem(forcedMovePreference,autoForced?'on':'off');}catch{}
  updateForcedButton();
  if(daily){
   const status=el('daily-auto-status');
@@ -464,7 +461,7 @@ function finish(winner,multiplier=1,forfeit=false){
  game.pointsWon=forfeit?target-scores[winner]:multiplier*(daily?1:game.cubeValue||1);
  game.phase='finished'; if(computer)scores[winner]+=game.pointsWon;
  flagStage=null;el('flag-panel').hidden=true;
- if(isFinal()&&!bearOffReplay){recordGame();queuePractice();}
+ if(isFinal()){recordGame();queuePractice();}
  render();
  showResult();
 }
@@ -502,12 +499,6 @@ function reset(newMatch=game&&isFinal()){
  const phase=daily?'opening':'roll';
  game={points:[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2],turn:'w',phase,remaining:[],barW:0,barB:0,offW:0,offB:0,cubeValue:0,cubeOwner:null,cubeOffer:null};
  diceOrder=[];undoStack=[];flagStage=null;computerPlan=[];
- if(bearOffReplay){
-  // Rebuild the 5–1 review position as an isolated, unscored practice hand.
-  game.points=[-2,-1,6,2,1,0,-1,0,0,0,0,-1,0,0,0,0,0,0,-1,-2,-2,-1,-2,-2];
-  game.offW=6;
-  rollForTurn(1,5);
- }
  lockedSource=null;
  let id=0;
  game.surfaces={points:game.points.map(count=>Array.from({length:Math.abs(count)},()=>++id)),w:[],b:[]};
@@ -1354,7 +1345,7 @@ document.addEventListener?.('click',()=>{
 updateForcedButton();
 const board=el('board');
 function onPracticeAccount(api){
- if(bearOffReplay||account)return;
+ if(account)return;
  account=api;
  void account.request('rpc/nardino_backgammon_progress',{}).then(data=>{if(!progress)setProgress(data);}).catch(()=>{});
  void syncPractice();
@@ -1412,7 +1403,7 @@ if(daily){
   else{startClock();render();}
   el('go').focus();
  };
-}else if(bearOffReplay||!restoreComputer())reset();
+}else if(!restoreComputer())reset();
 if(board.practiceAccount)onPracticeAccount(board.practiceAccount);
 if(persistentComputer){
  touchComputerTab();
