@@ -114,13 +114,13 @@ body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!
 #gameChoices{transition:opacity .75s ease!important}
 body.intro-handoff #gameChoices{opacity:0!important;pointer-events:none!important}
 #logoFrame:not(.menu-logo-ready){background:transparent url("./nardino-logo.png") no-repeat center 56% / auto 88%}
-#gameChoices .menu-tile-poster{position:absolute;inset:8%;z-index:1;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:contain}
-#backgammonChoice .menu-tile-poster{background-image:url("./intro-final/assets/backgammon.webp");border-radius:12%;background-size:100% auto}
-#cardsChoice .menu-tile-poster{background-image:url("./intro-final/assets/cards.webp")}
-#chessChoice .menu-tile-poster{background-image:url("./intro-final/assets/chess.webp")}
+#gameChoices .menu-tile-poster{position:absolute;inset:0;z-index:1;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:100% 100%}
+#backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp")}
+#cardsChoice .menu-tile-poster{background-image:url("./menu-posters/cards.webp")}
+#chessChoice .menu-tile-poster{background-image:url("./menu-posters/chess.webp")}
 #gameChoices .choice-art iframe{opacity:0}
 #gameChoices .choice-art.menu-frame-ready iframe{opacity:1}
-#gameChoices .choice-art.menu-frame-ready .menu-tile-poster{visibility:hidden}
+#gameChoices .choice-art.menu-frame-ready .menu-tile-poster{display:none}
 @media (orientation:landscape) and (max-height:540px){
  #landscapeMenuLogo.brand-ready:not(.handoff-ready){display:none}
  body:has(#landscapeMenuLogo.brand-ready:not(.handoff-ready)) #logoFrame{visibility:visible}
@@ -141,6 +141,20 @@ const motionReduced=matchMedia('(prefers-reduced-motion: reduce)');
 const compactMenu=matchMedia('(orientation:landscape) and (max-height:540px)');
 let menuRevealed=false;
 
+async function retouchChessIcon(doc,board){
+ const patch=doc.createElement('img');
+ patch.className='menu-board-retouch';patch.alt='';patch.setAttribute('aria-hidden','true');
+ patch.style.cssText='left:15.9166667%;top:43.5%;width:44.9166667%;height:16.0833333%;pointer-events:none';
+ patch.src=new URL('./chess-preview/menu-board-retouch.webp',location.href).href;
+ try{
+  if(typeof patch.decode==='function')await patch.decode();
+  else await new Promise((yes,no)=>{patch.onload=yes;patch.onerror=no;if(patch.complete&&patch.naturalWidth)yes();});
+  if(!patch.naturalWidth || !board.isConnected)return;
+  board.after(patch);
+  // Hide only the old silhouette overlays for the two kings and the knight.
+  doc.querySelectorAll('.plate1,.plate5,.plate6').forEach(el=>el.style.display='none');
+ }catch{/* Original art and animation are still usable if the retouch cannot load. */}
+}
 function paintFramesInOrder(i=0){
  if(i>=frameSpecs.length)return;
  const [selector,art]=frameSpecs[i];
@@ -153,7 +167,10 @@ function paintFramesInOrder(i=0){
      const img=frame.contentDocument?.querySelector(art);
      if(!img)return;
      if(typeof img.decode==='function')await img.decode();
-     if(img.naturalWidth>0)frame.parentElement.classList.add('menu-frame-ready');
+     if(img.naturalWidth>0){
+       if(i===2)await retouchChessIcon(frame.contentDocument,img);
+       frame.parentElement.classList.add('menu-frame-ready');
+     }
    }catch{}finally{advance();}
  });
  frame.src=frame.dataset.src;
@@ -257,7 +274,7 @@ else{
      recover();
    }catch{finish();}
  },{once:true});
- entry.src='./intro-final/index.html?v=final287-menu-handoff';
+ entry.src='./intro-final/index.html?v=final287-current-icons';
  document.body.append(entry);
 }
 const drawer=document.getElementById('mainDrawer');
