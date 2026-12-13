@@ -2,8 +2,15 @@ import {createBoardDieRenderer} from '../board-dice-renderer.mjs?v=313-free-spin
 
 // Presentation-only dice. The match and AI never import this module.
 const size = 160;
-const HOLD_RANGE = { left:[24,39.5], right:[62.5,78.8] };
-const FLOOR_Y = [35.8,48.2];
+// Convex pockets on the felt, inset for the whole die. Each roll-out stays inside its
+// pocket so it can't pass through the checker stacks or end up on the frame or hinge.
+export const FLOOR_POCKETS = {
+ left:[[25.1,43.8,35.5,45],[25.9,31.5,32.5,57],[39.8,43.8,32.4,47.4]],
+ right:[[62.8,79.8,35.4,48],[62.8,73,26.3,58],[74,81.65,43,48.8],[59.3,71,38.8,40]]
+};
+const MIN_GAP = 7.2;
+const FACE_NORMALS = [null,[0,0,1],[1,0,0],[0,-1,0],[0,1,0],[-1,0,0],[0,0,-1]];
+const CAMERA_PITCH = .597;
 const STOPS = [null,[[0,1,0],0],[[0,1,0],-Math.PI/2],[[1,0,0],-Math.PI/2],[[1,0,0],Math.PI/2],[[0,1,0],Math.PI/2],[[0,1,0],Math.PI]];
 const PIPS = [null,[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[-1,1],[1,-1],[1,1]],[[-1,-1],[-1,1],[0,0],[1,-1],[1,1]],[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]];
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -24,44 +31,64 @@ const matrix=([x,y,z,w])=>new Float32Array([
  1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,
  2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,0,0,0,1
 ]);
-export function facePose(value,yaw,pitch){
+export function facePose(value,yaw,pitch=CAMERA_PITCH){
  const [axis,angle]=STOPS[value];
- return norm(mul(qrot([0,0,1],yaw),mul(qrot([1,0,0],pitch),mul(qrot([0,1,0],.15),qrot(axis,angle)))));
+ // Spin around the board's normal, then view the board from a fixed camera angle.
+ // The same face remains on top regardless of yaw, with two smaller sides in view.
+ return norm(mul(qrot([1,0,0],pitch),mul(qrot([0,0,1],yaw),qrot(axis,angle))));
 }
 
 export function planRoll(starts,side,rng=Math.random){
  const target=side==='right'?'left':'right';
- const [lower,upper]=HOLD_RANGE[target];
- const [loY,hiY]=FLOOR_Y;
+ const pockets=FLOOR_POCKETS[target];
  const between=(a,b)=>mix(a,b,rng());
- const aim=()=>[between(lower,upper),between(loY,hiY)];
- let ends=[aim(),aim()];
- for(let n=0;n<13&&mag(ends[0].map((x,i)=>x-ends[1][i]))<8;n++)ends[1]=aim();
- if(mag(ends[0].map((x,i)=>x-ends[1][i]))<8){
-  const other=ends[0][0]<(lower+upper)/2?upper:lower;
-  const y=ends[0][1]<(loY+hiY)/2?hiY:loY;
-  ends[1]=[other,y];
+ const aim=(box)=>[between(box[0],box[1]),between(box[2],box[3])];
+ const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const yaw=()=>between(.53,1.02)+Math.floor(rng()*4)*Math.PI/2;
+ let route;
+ for(let attempt=0;attempt<32;attempt++){
+  const boxes=starts.map(()=>pockets[Math.floor(rng()*pockets.length)]);
+  const ends=boxes.map(aim);
+  if(gap(...ends)<MIN_GAP)continue;
+  const lands=ends.map((end,i)=>{
+   const box=boxes[i];
+   let best=aim(box);
+   for(let n=0;n<12;n++){
+    const candidate=aim(box),d=gap(end,candidate);
+    if(d>=3.5&&d<=14)return candidate;
+    if(Math.abs(d-8)<Math.abs(gap(end,best)-8))best=candidate;
+   }
+   const d=gap(end,best);
+   return d>14?end.map((x,j)=>mix(x,best[j],14/d)):best;
+  });
+  // Avoid sending either die through the other's resting spot during the roll-out.
+  const nearPath=(p,a,b)=>{
+   const x=b[0]-a[0],y=b[1]-a[1], t=clamp(((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1));
+   return gap(p,[a[0]+t*x,a[1]+t*y]);
+  };
+  if(nearPath(ends[0],lands[1],ends[1])<5.5||nearPath(ends[1],lands[0],ends[0])<5.5)continue;
+  route={ends,lands};break;
  }
- const first=b=>Math.abs(b[0]-starts[0][0])+Math.abs(b[1]-starts[0][1]);
- if(first(ends[0])>first(ends[1])&&rng()<.54)ends.reverse();
- const facing=target==='left'?-1:1;
+ if(!route){
+  const [a,b,c,d]=pockets[0];
+  route={ends:[[a,c],[b,d]],lands:[[a+3,d],[b-3,c]]};
+ }
+ const order=rng()<.5?[0,1]:[1,0];
  return {
-  target,
-  paths:ends.map((end,i)=>{
-   const dir=rng()<.5?-1:1;
-   const land=[clamp(end[0]+dir*between(2.3,5.6),lower,upper),clamp(end[1]+between(-2.7,2.7),loY,hiY)];
-   const rollDir=end[0]-land[0]||facing;
-   const pitch=between(-.43,-.30);
+  target, duration:between(1570,1850),
+  paths:order.map((j,i)=>{
+   const end=route.ends[j],land=route.lands[j],rollDir=end.map((x,k)=>x-land[k]);
    return {
      start:starts[i].slice(),end,land,
      apex:[50+(i?4.75:-4.75),i?11.9:10.7],
-     rise:i?.022:0,
-     hit:between(.59,.64)+i*.045,
-     hop1:between(1.65,2.60),hop2:between(.68,1.25),
-     rollAxis:norm([between(-.38,.38),Math.sign(rollDir),between(-.4,.4)]),
+     rise:i?between(.014,.039):0,
+     hit:between(.55,.625)+i*.048,
+     hop1:between(1.30,3.22),hop2:between(.43,1.40),
+     split:between(.40,.54),rest:between(.82,.94),
+     rollAxis:norm([-rollDir[1],rollDir[0],between(-1.6,1.6)]),
      tumbling:norm([between(-.8,.8),i?-1:1,between(-.54,.54)]),
-     value:1+Math.floor(rng()*6),yaw:between(-.64,.64),pitch,
-     spin:between(1.85,2.35)*Math.PI*2
+     value:1+Math.floor(rng()*6),yaw:yaw(),
+     spin:between(.95,2.25)*Math.PI*2
    };
   })
  };
@@ -80,29 +107,48 @@ export function trajectory(path,t){
   return [mix(apex[0],land[0],smooth(q)),mix(apex[1],land[1],q*q),mix(2.10,1,q),0];
  }
  const q=clamp((t-hit)/(1-hit));
- const glide=1-(1-q)**2.15;
+ const glide=smooth(1-(1-q)**1.8);
  let height=0;
- if(q<.48)height=path.hop1*Math.sin(Math.PI*q/.48);
- else if(q<.87)height=path.hop2*Math.sin(Math.PI*(q-.48)/.39);
- return [mix(land[0],end[0],glide),mix(land[1],end[1],glide),1+height*.016,height];
+ if(q<path.split)height=path.hop1*Math.sin(Math.PI*q/path.split);
+ else if(q<path.rest)height=path.hop2*Math.sin(Math.PI*(q-path.split)/(path.rest-path.split));
+ return [mix(land[0],end[0],glide),mix(land[1],end[1],glide),1+.16*smooth(q)+height*.016,height];
 }
 
+// iOS low-power devices and missing WebGL get the same three-sided landing pose.
+const FACES = [
+ null,(u,v)=>[u,v,.5],(u,v)=>[.5,v,-u],(u,v)=>[u,-.5,v],
+ (u,v)=>[u,.5,-v],(u,v)=>[-.5,v,u],(u,v)=>[-u,v,-.5]
+];
 function colorFallback(ctx,s){
- const d=ctx.createLinearGradient(28,25,136,148);
- d.addColorStop(0,'#fff2b9');d.addColorStop(.49,'#e3ad52');d.addColorStop(1,'#80502a');
- ctx.save();ctx.clearRect(0,0,size,size);ctx.translate(80,80);ctx.rotate(s.yaw||0);
- const rounded=(x,y,w,h,r)=>{
-  ctx.beginPath();ctx.moveTo(x+r,y);
-  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
-  ctx.fill();ctx.stroke();
+ const m=matrix(s.pose);
+ const transform=([a,b,c])=>[m[0]*a+m[4]*b+m[8]*c,m[1]*a+m[5]*b+m[9]*c,m[2]*a+m[6]*b+m[10]*c];
+ const project=p=>{
+  const [x,y,z]=transform(p), scale=72/(1-z/8.64);
+  return [80+x*scale,80+y*scale];
  };
- ctx.lineWidth=3;ctx.strokeStyle='#a06934';ctx.fillStyle='#92592b';
- rounded(-45,-34,90,86,13);
- ctx.fillStyle=d;rounded(-45,-45,90,87,13);
- ctx.fillStyle=s.value===1?'#95242e':'#2b1c13';
- for(const [x,y] of PIPS[s.value]){ctx.beginPath();ctx.arc(x*24,y*23-1,5.8,0,Math.PI*2);ctx.fill();}
- ctx.restore();
+ ctx.clearRect(0,0,size,size);
+ for(let value=1;value<=6;value++){
+  const depth=transform(FACE_NORMALS[value])[2];
+  if(depth<=.06)continue;
+  const point=(u,v)=>project(FACES[value](u,v));
+  const polygon=[point(-.5,-.5),point(.5,-.5),point(.5,.5),point(-.5,.5)];
+  const g=ctx.createLinearGradient(...polygon[0],...polygon[2]);
+  const main=value===s.value;
+  g.addColorStop(0,main?'#fff5c0':'#edbc6c');
+  g.addColorStop(.5,main?'#ecb65b':'#b57935');
+  g.addColorStop(1,main?'#bf7d35':'#74401c');
+  ctx.beginPath();polygon.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+  ctx.fillStyle=g;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=1.65;ctx.strokeStyle='#9b5f2f';ctx.stroke();
+  ctx.fillStyle=value===1?'#9c242c':'#292016';
+  for(const [x,y] of PIPS[value]){
+   ctx.beginPath();
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,xy=point(x*.235+.083*Math.cos(a),y*.235+.083*Math.sin(a));
+    if(i)ctx.lineTo(...xy);else ctx.moveTo(...xy);
+   }
+   ctx.closePath();ctx.fill();
+  }
+ }
 }
 export function mountEmbeddedBoard(doc){
  const stage=doc.querySelector('main');
@@ -121,8 +167,8 @@ export function mountEmbeddedBoard(doc){
   Object.assign(shadow.style,{position:'absolute',width:'6.4%',height:'2.0%',left:'50%',top:'50%',pointerEvents:'none',zIndex:'4',visibility:'hidden',background:'radial-gradient(ellipse,#210900a8,transparent 72%)'});
   stage.append(shadow,canvas);
   const point=[parseFloat(button.style.left)+parseFloat(button.style.width)/2,parseFloat(button.style.top)+parseFloat(button.style.height)/2];
-  const value=i?6:1, yaw=i?.36:-.29;
-  return {canvas,ctx:canvas.getContext('2d'),shadow,button,value,yaw,point,phase:i?.8:.2,pose:facePose(value,yaw,-.36),painted:false};
+  const value=i?6:1, yaw=i?.88:-.66;
+  return {canvas,ctx:canvas.getContext('2d'),shadow,button,value,yaw,point,phase:i?.8:.2,pose:facePose(value,yaw),painted:false};
  });
  let side='right',flight=null,settled=false,visible=true,raf=0,last=0,born=0,didHide=false,disposed=false;
  function place(s,[x,y,scale,height=0],path,t){
@@ -166,7 +212,7 @@ export function mountEmbeddedBoard(doc){
   flight.paths.forEach((p,i)=>{
    const s=layers[i];s.point=p.end;s.value=p.value;s.yaw=p.yaw;s.pose=p.goal;
    s.canvas.dataset.dieFace=String(s.value);
-   place(s,[...s.point,1]);show(s,true);
+   place(s,[...s.point,1.16]);show(s,true);
   });
   stage.dataset.menuDiceSide=side;stage.dataset.menuDiceMotion='landed';
   flight=null;settled=true;
@@ -200,7 +246,7 @@ export function mountEmbeddedBoard(doc){
     const age=(now-born)/1000;
     const angle=age*(i?.59:.84);
     const axis=norm([Math.sin(age*.31+i*Math.PI/2),Math.cos(age*.26+i*Math.PI/2),.15]);
-    s.pose=norm(mul(qrot(axis,angle),facePose(s.value,s.yaw,-.36)));
+    s.pose=norm(mul(qrot(axis,angle),facePose(s.value,s.yaw)));
     s.phase+=dt*(i?-8.2:7.4);
     place(s,[...s.point,1]);show(s,false);
    });
@@ -215,12 +261,12 @@ export function mountEmbeddedBoard(doc){
   if(reduced.matches){
    if(raf)cancelAnimationFrame(raf);raf=0;last=0;
    if(flight)settle();
-   else {for(const s of layers){place(s,[...s.point,1]);show(s,true);}concealOld();}
+   else {for(const s of layers){place(s,[...s.point,settled?1.16:1]);show(s,true);}concealOld();}
   }else kick();
  }
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}):null;
  if(doc.defaultView.frameElement)observer?.observe(doc.defaultView.frameElement);
- const pollInit=()=>{if(reduced.matches)sync();else {layers.forEach(s=>{place(s,[...s.point,1]);show(s,settled);});concealOld();kick();}};
+ const pollInit=()=>{if(reduced.matches)sync();else {layers.forEach(s=>{place(s,[...s.point,settled?1.16:1]);show(s,settled);});concealOld();kick();}};
  fallback.addEventListener('load',pollInit);
  doc.addEventListener('visibilitychange',sync);
  if(reduced.addEventListener)reduced.addEventListener('change',sync);else reduced.addListener?.(sync);
@@ -231,10 +277,10 @@ export function mountEmbeddedBoard(doc){
    const plan=planRoll(layers.map(s=>s.point),side);
    plan.paths.forEach((p,i)=>{
     p.from=layers[i].pose;p.impact=mul(qrot(p.tumbling,p.hit*12*(i?-1:1)),p.from);
-    p.goal=facePose(p.value,p.yaw,p.pitch);delete layers[i].canvas.dataset.dieFace;
+    p.goal=facePose(p.value,p.yaw);delete layers[i].canvas.dataset.dieFace;
    });
    stage.dataset.menuDiceMotion='rolling';
-   flight={...plan,start:performance.now(),duration:1690};
+   flight={...plan,start:performance.now()};
    if(reduced.matches)settle();else kick();
   },
   dispose(){

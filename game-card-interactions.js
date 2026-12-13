@@ -135,7 +135,7 @@ for (const art of artwork) {
     boardDice?.dispose();
     boardDice = null;
     try {
-      const {mountEmbeddedBoard} = await import('./backgammon-icon/menu-dice-roll.mjs?v=313-floor-roll');
+      const {mountEmbeddedBoard} = await import('./backgammon-icon/menu-dice-roll.mjs?v=313-readable-landing');
       if(frame.contentDocument !== doc) return;
       boardDice = mountEmbeddedBoard(doc);
       if (rollPending) { rollPending = false; boardDice?.roll(); }
