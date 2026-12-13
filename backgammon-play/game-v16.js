@@ -2,7 +2,7 @@ import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
-import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-traditional-chain';
+import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-hit-and-cover';
 
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
@@ -294,7 +294,7 @@ function masterStatus(status){el('board').dataset.masterEngine=status;}
 function warmMaster(){
  if(!isMaster()||masterWorker!==undefined)return;
  try{
-  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-traditional-chain',import.meta.url),{type:'module'});
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-hit-and-cover',import.meta.url),{type:'module'});
   masterStatus('loading');
   masterWorker.onmessage=({data})=>{
    if(data.type==='ready'){masterStatus('ready');return;}

@@ -47,11 +47,10 @@ function candidateMoves(s,side,dice,traditional){
  const choices=[...new Set(dice)].flatMap(die=>possibleForDie(s,side,die));
  if(!traditional)return choices;
  const markers=hitMarkers(s),sign=side==='w'?1:-1;
- // An exposed hitter can hit again or land on empty felt; it can't be
- // joined to a friendly stack or covered by another friendly checker this turn.
+ // The hitter can hit again or land on an empty point, but cannot move
+ // onto its own checker this turn. A different checker may cover the hitter.
  const allowed=markers.length?choices.filter(([from,to])=>{
   if(to===25||s.points[to-1]*sign<=0)return true;
-  if(markers.includes(to))return false;
   if(from===0)return true;
   const marked=markers.filter(point=>point===from).length;
   return !marked||s.points[from-1]*sign>marked;
