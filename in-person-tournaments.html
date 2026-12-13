@@ -10,17 +10,24 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=logo">
 <script type="module" src="./brand-component.mjs?v=308"></script>
 <style>.in-person-caption{text-align:center;color:#d8c3a2;font-size:1rem;margin-top:8px}</style>
+<link rel="stylesheet" href="./decorative-board-dice.css?v=313-pair">
+<script type="module" src="./board-dice-motion.mjs?v=313-free-spin"></script>
+<style>
+#inPersonTitle{direction:ltr;flex-flow:row nowrap;gap:clamp(8px,2.5vw,18px);font-size:clamp(1.38rem,6vw,2rem);line-height:1.22;text-align:center}
+#inPersonTitleText{min-width:0;text-wrap:balance}
+#inPersonTitle .nd-board-pair{flex:none}
+</style>
 </head>
 <body class="bg-page">
 <main class="bg-wrap">
 <header data-game-header data-back="./backgammon.html"></header>
-<h1 class="bg-title" id="inPersonTitle">In-Person Tournaments</h1>
+<h1 class="bg-title" id="inPersonTitle"><span id="inPersonTitleText" dir="auto">In-Person Tournaments</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1>
 <p class="in-person-caption" id="inPersonCaption">Meet and compete locally</p>
 </main>
 <script type="module">
 import {local} from './backgammon-shell.mjs?v=308';
 function text(){
- document.querySelector('#inPersonTitle').textContent=local('In-Person Tournaments','مسابقات حضوری');
+ document.querySelector('#inPersonTitleText').textContent=local('In-Person Tournaments','مسابقات حضوری');
  document.querySelector('#inPersonCaption').textContent=local('Meet and compete locally','دیدار و رقابت حضوری');
 }
 text();document.addEventListener('backgammonlanguage',text);
