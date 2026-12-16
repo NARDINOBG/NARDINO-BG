@@ -530,3 +530,23 @@ export function mountLaurelDice(root,onTap){
   }
   enableLegacyLighting(root);
 }
+
+// Keep the legacy two-die header artwork and its original CSS keyframes.
+// Game dice and the decorative dice outside logos are not selected here.
+export function mountCompactLogoDice(root=document){
+ const cubes=[...root.querySelectorAll('.nardino-compact-logo .dice .cube')];
+ if(!cubes.length)return;
+ const view=cubes[0].ownerDocument.defaultView;
+ const epoch=logoEpoch(view);
+ function sync(){
+  const elapsed=Math.max(0,clockNow(view)-epoch);
+  for(const cube of cubes){
+   const duration=parseFloat(view.getComputedStyle(cube).animationDuration)*1000;
+   if(duration>0)cube.style.setProperty('animation-delay',`-${elapsed%duration}ms`,'important');
+  }
+ }
+ sync();
+ const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.addEventListener)reduced.addEventListener('change',sync);
+ else reduced.addListener(sync);
+}

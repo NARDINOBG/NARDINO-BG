@@ -1,6 +1,6 @@
-import {mountLaurelDice} from './dice.mjs?v=313-logo-phase';
+import {mountLaurelDice} from './dice.mjs?v=313-logo-continuity';
 
-const sourceURL='/NARDINO-BG/brand-logo.html?v=313-logo-phase';
+const sourceURL='/NARDINO-BG/brand-logo.html?v=313-logo-continuity';
 let templatePromise;
 function getTemplate(){
  if(!templatePromise)templatePromise=fetch(sourceURL).then(async response=>{
