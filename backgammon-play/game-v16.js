@@ -901,7 +901,8 @@ checkerBoard.addEventListener('pointermove',event=>{
  if(!drag.ghost){
   if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
   suppressCheckerClick=true;
-  if(traditional)lockedSource=drag.from;
+  // Against AI the lift is only a preview; the legal drop commits the move.
+  if(traditional&&!computer)lockedSource=drag.from;
   if(!event.target.hasPointerCapture(event.pointerId))checkerBoard.setPointerCapture(event.pointerId);
   checkerBoard.classList.add('dragging-checker');
   drag.ghost=drag.checker.cloneNode();
