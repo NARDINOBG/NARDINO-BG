@@ -274,7 +274,7 @@ function masterStatus(status){el('board').dataset.masterEngine=status;}
 function warmMaster(){
  if(!isMaster()||masterWorker!==undefined)return;
  try{
-  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-player-choice',import.meta.url),{type:'module'});
+  masterWorker=new Worker(new URL('./master-worker.mjs?v=313-exact-race',import.meta.url),{type:'module'});
   masterStatus('loading');
   masterWorker.onmessage=({data})=>{
    if(data.type==='ready'){masterStatus('ready');return;}
@@ -362,7 +362,7 @@ async function computerStep(){
   if(game!==position||document.hidden||rolling||flagStage||game.cubeOffer)return;
   if(data&&plannedMove(choices,data.seq?.[0])){
    computerPlan=data.seq;
-   const board=el('board');board.dataset.masterDecision='neural';
+   const board=el('board');board.dataset.masterDecision=data.method||'neural';
    board.dataset.masterSearchMs=data.ms;board.dataset.masterReplyRolls=data.rolls;
   }else el('board').dataset.masterDecision='heuristic';
  }

@@ -66,6 +66,68 @@ export function makeMaster(net,deps){
   })(game,[]);
   return aborted?null:[...out.values()];
  }
+ // Solve small, non-contact bear-offs exactly instead of extrapolating
+ // the network. Both sides must already have a checker off: only single
+ // wins are possible, so match score cannot change the best move here.
+ const raceTransitions=new Map();
+ const home=(pos,side)=>{
+  let code=0,pips=0;
+  for(let i=1;i<=6;i++){
+   const n=side==='w'?Math.max(0,pos.points[i-1]):Math.max(0,-pos.points[24-i]);
+   code+=n*16**(i-1);pips+=n*i;
+  }
+  return {code,pips};
+ };
+ function solveRace(position,role,candidates,deadline){
+  if(position.barW||position.barB||!position.offW||!position.offB||
+     position.points.some((n,i)=>n>0&&i>=6||n<0&&i<18))return null;
+  const me=home(position,role),them=home(position,other(role));
+  if(me.pips+them.pips>26)return null;
+  const memo=new Map(),timeout={};
+  let nodes=0;
+  function transitions(code){
+   if(raceTransitions.size>=6000)raceTransitions.clear();
+   if(raceTransitions.has(code))return raceTransitions.get(code);
+   const points=new Array(24).fill(0);let total=0;
+   for(let i=0;i<6;i++){points[i]=(code>>>(4*i))&15;total+=points[i];}
+   // The stationary dummy opponent never interacts with our home.
+   points[23]=-1;
+   const board={points,turn:'w',phase:'move',offW:15-total,offB:14,barW:0,barB:0};
+   const moves=ROLLS.map(({dice})=>{
+    if(ttl()>deadline)throw timeout;
+    const out=finals({...board,remaining:dice},'w',false,deadline);
+    if(!out)throw timeout;
+    return [...new Set(out.map(x=>home(x.pos,'w').code))];
+   });
+   raceTransitions.set(code,moves);
+   return moves;
+  }
+  function winBeforeRoll(ours,theirs){
+   if((++nodes&63)===0&&ttl()>deadline)throw timeout;
+   const key=ours*16777216+theirs;
+   if(memo.has(key))return memo.get(key);
+   let sum=0;
+   for(const [i,choices] of transitions(ours).entries()){
+    let best=0;
+    for(const after of choices){
+     if(after===0){best=1;break;}
+     best=Math.max(best,1-winBeforeRoll(theirs,after));
+     if(best>=1)break;
+    }
+    sum+=best*ROLLS[i].weight;
+   }
+   const value=clamp(sum/36);
+   memo.set(key,value);return value;
+  }
+  try{
+   let best=null,value=-1;
+   for(const c of candidates){
+    const win=1-winBeforeRoll(them.code,home(c.pos,role).code);
+    if(win>value+1e-12){value=win;best=c;}
+   }
+   return best&&{seq:best.seq,winProbability:value,nodes};
+  }catch(error){if(error===timeout)return null;throw error;}
+ }
  function plan(game,role,trad,opts={}){
   const start=ttl(),deadline=start+(opts.timeMs??950);
   const gw=opts.gammon?{w:opts.gammon.w??1,b:opts.gammon.b??1}:{w:1,b:1};
@@ -84,6 +146,10 @@ export function makeMaster(net,deps){
   if(!cand.length)return result([]);
   const wins=cand.filter(c=>off(c.pos,role)===15);
   if(wins.length){wins.sort((a,b)=>terminal(b.pos,role,gw)-terminal(a.pos,role,gw));return result(wins[0].seq);}
+  if(opts.exactRace!==false&&cand.length>1){
+   const exact=solveRace(game,role,cand,Math.min(deadline,start+220));
+   if(exact)return {...result(exact.seq,21,cand.length),method:'exact-bear-off',raceWin:exact.winProbability,raceNodes:exact.nodes};
+  }
   for(const c of cand){c.prior=-equity(c.pos,opp,c.key);c.sum=0;}
   cand.sort((a,b)=>b.prior-a.prior);
   const top=cand.filter((c,i)=>i<(opts.topK??9)&&cand[0].prior-c.prior<=(opts.margin??.17));
