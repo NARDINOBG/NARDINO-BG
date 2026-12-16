@@ -6,7 +6,7 @@ import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} fro
 
 import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
 
-import {forcedCheckerMove} from './forced-play.mjs?v=313-strict-auto';
+import {forcedCheckerMove} from './forced-play.mjs?v=313-forced-bear-off';
 
 const el=id=>document.getElementById(id);
 const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
@@ -151,7 +151,7 @@ function scheduleForced(){
  clearTimeout(forcedTimer);forcedTimer=null;
  if(!autoForced||document.hidden||rolling||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
  const choices=legalMoves(game,game.turn,traditional);
- const move=forcedCheckerMove(game,choices);
+ const move=forcedCheckerMove(game,choices,{equivalentBearOff:!!computer});
  if(!move||(lockedSource!==null&&move[0]!==lockedSource))return;
  const position=game;
  forcedTimer=setTimeout(()=>{
