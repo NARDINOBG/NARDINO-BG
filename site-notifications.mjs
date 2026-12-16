@@ -87,7 +87,7 @@ function install(){
   ringAnimation?.cancel();
   ringAnimation=icon.animate([0,-17,15,-10,7,0].map(angle=>({transform:'rotate('+angle+'deg)'})),{duration:480,easing:'ease-out'});
  }
- const unreadItem=item=>item.type==='news'?!readNews.has(item.id):item.type==='personal'?!readPersonal.has(item.id):item.type!=='game'||!seen.has(item.id);
+ const unreadItem=item=>item.type==='news'?!readNews.has(item.id):item.type==='personal'?!readPersonal.has(item.id):item.type==='referral'?!item.read_at:item.type!=='game'||!seen.has(item.id);
  const dateLabel=item=>item.created_at?new Date(item.created_at).toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short'}):'';
  function markRead(item){
   const session=currentSession;
@@ -133,6 +133,27 @@ function install(){
     details.open=openKeys.has(li.dataset.noticeKey);
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     li.append(kind,details);
+   }else if(item.type==='referral'){
+    li.append(element('span',l(item.username+' registered from your invite link',item.username+' با لینک دعوتت ثبت‌نام کرد')));
+    const add=element('button',item.read_at?l('Send friend request','ارسال درخواست دوستی'):l('Add to Friends','افزودن به دوستان'));
+    add.type='button';
+    add.disabled=item.sent===true;
+    if(item.sent)add.textContent=l('Friend request sent','درخواست دوستی ارسال شد');
+    add.onclick=async()=>{
+     const session=currentSession;if(session?.user.id!==accountId)return;
+     add.disabled=true;
+     try{
+      const result=await friendRPC(session,'nardino_friend_action',{p_action:'request',p_target:item.id});
+      item.sent=true;
+      add.textContent=result?.status==='accepted'?l('Already friends','در فهرست دوستان'):l('Friend request sent','درخواست دوستی ارسال شد');
+      await friendRPC(session,'nardino_mark_registration_referral_read',{p_registrant:item.id}).catch(()=>{});
+      void refresh();
+     }catch{
+      add.textContent=l('Could not send. Retry','ارسال نشد. تلاش دوباره');
+      add.disabled=false;
+     }
+    };
+    li.append(add);
    }else{
     let label,kind='';
     if(item.type==='news'){
@@ -171,11 +192,12 @@ function install(){
     friendRPC(session,'nardino_friend_inbox'),
     friendRPC(session,'nardino_friendly_invitations',{p_booking:null}),
     friendRPC(session,'nardino_pending_lobby_notifications'),
+    friendRPC(session,'nardino_registration_referrals'),
     allRows(session,'nardino_news',{select:'id,title_en,title_fa,category,created_at',published:'eq.true',order:'created_at.desc,id.desc'}),
     allRows(session,'nardino_news_reads',{select:'news_id',order:'news_id.asc'}),
     allRows(session,'nardino_account_notices',{select:'id,title,message,created_at,read_at',order:'created_at.desc,id.desc'})
    ]);
-   const [friends,games,joins,news,newsReads,personal]=results;
+   const [friends,games,joins,referrals,news,newsReads,personal]=results;
    const incoming=friends.status==='fulfilled'?friends.value.filter(row=>row.status==='pending'&&!row.from_me)
     .map(row=>({type:'friend',id:row.id,name:row.username,url:siteURL('contacts.html#requests')})):items.filter(row=>row.type==='friend');
    const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&!row.room&&row.role!=='host')
@@ -186,7 +208,11 @@ function install(){
    if(newsReads.status==='fulfilled')for(const row of newsReads.value)readNews.add(row.news_id);
    const publicNews=news.status==='fulfilled'?news.value.map(row=>({...row,type:'news',url:siteURL('news.html#news-'+encodeURIComponent(row.id))})):items.filter(row=>row.type==='news');
    const individual=personal.status==='fulfilled'?personal.value.map(row=>{if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal'};}):items.filter(row=>row.type==='personal');
-   const announcements=[...publicNews,...individual].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+   const registrations=referrals.status==='fulfilled'?referrals.value.map(row=>{
+    const friend=friends.status==='fulfilled'&&friends.value.find(f=>f.user_id===row.id&&['pending','accepted'].includes(f.status));
+    return {...row,type:'referral',sent:!!friend||items.some(x=>x.type==='referral'&&x.id===row.id&&x.sent)};
+   }):items.filter(row=>row.type==='referral');
+   const announcements=[...publicNews,...individual,...registrations].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
    items=[...joinRequests,...incoming,...invited,...announcements];paint();
   }catch{}finally{loading=false;if(queued){queued=false;void refresh();}}
  }

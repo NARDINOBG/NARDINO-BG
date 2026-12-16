@@ -50,3 +50,7 @@
 
 .room-create-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .create-room-page #roomStatus{color:inherit}
+
+.spectator-options{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;margin-top:.5rem}
+.spectator-options details[open]{flex-basis:100%}
+.spectator-options button:disabled{opacity:.55;cursor:not-allowed}

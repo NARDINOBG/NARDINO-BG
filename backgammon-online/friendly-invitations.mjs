@@ -1,7 +1,7 @@
 import {setupFriendlyPush} from './friendly-push.mjs';
-import {local} from '/backgammon-shell.mjs?v=rtl-fix';
-import {accountURL} from '/portal-session.mjs';
-import {friendlySession,invitationURL} from './friendly-api.mjs';
+import {local} from '../backgammon-shell.mjs?v=rtl-fix';
+import {accountURL} from '../portal-session.mjs';
+import {friendlySession} from './friendly-api.mjs';
 const root=document.querySelector('#cards'),notice=document.querySelector('#notice');
 const booking=new URLSearchParams(location.search).get('booking');
 const date=value=>new Intl.DateTimeFormat(document.documentElement.lang,{
@@ -9,6 +9,7 @@ const date=value=>new Intl.DateTimeFormat(document.documentElement.lang,{
 }).format(new Date(value));
 const node=(tag,content,cls)=>Object.assign(document.createElement(tag),{textContent:content,className:cls||''});
 let rows=[],api,busy=false,refreshing=false;
+const readyShares=new Map();
 const expiredMessage=()=>local('This room expired because a player missed the scheduled start. Choose another match.',
  'اتاق به‌دلیل دیر رسیدن بازیکن منقضی شد. بازی دیگری انتخاب کنید.');
 function action(text,run){
@@ -41,6 +42,29 @@ function render(){
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
+  if(item.role==='host'&&!item.expired&&!item.finished&&!item.amount){
+   const shareBox=node('div','');if(booking)shareBox.id='share-spectator';
+   const makeLink=action(local('Share spectator link','اشتراک لینک تماشاچی'),async()=>{
+    const token=await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
+    if(!token)throw new Error(local('Could not create the spectator link.','ساخت لینک تماشاچی انجام نشد.'));
+    const url=new URL('./watch.html',location.href);
+    url.search=new URLSearchParams({spectate:token,lang:document.documentElement.lang});
+    const input=node('input','');input.type='url';input.readOnly=true;input.value=url.href;
+    input.setAttribute('aria-label',local('Spectator link','لینک تماشاچی'));input.style.width='100%';
+    const copyButton=action(local('Copy link','کپی لینک'),async()=>{
+     try{await navigator.clipboard.writeText(url.href);notice.textContent=local('Spectator link copied.','لینک تماشاچی کپی شد.');}
+     catch{input.focus();input.select();}
+    });
+    shareBox.replaceChildren(node('p',local('Watch only. Viewers must register or sign in.','فقط تماشا؛ تماشاچی باید ثبت‌نام کند یا وارد حسابش شود.')),input,copyButton);
+    if(navigator.share)shareBox.append(action(local('Share…','اشتراک…'),async()=>{
+     try{await navigator.share({title:'NARDINO',url:url.href});}catch(error){if(error.name!=='AbortError')throw error;}
+    }));
+    // Keep the ready link when polling changes check-in state.
+    readyShares.set(item.id,shareBox);
+   });
+   shareBox.append(makeLink);
+   card.append(readyShares.get(item.id)||shareBox);
+  }
   if(item.finished){
    card.append(node('p',local('This match has ended.','این بازی به اتمام رسیده است.')));
   }else if(item.room){
@@ -64,12 +88,13 @@ function render(){
     local('Waiting for the invited player to accept.','در انتظار پذیرش بازیکن دعوت‌شده.')));
   }
   if(item.reminder&&!item.room&&!item.expired)card.append(node('p',local('Starting in three minutes or less.','سه دقیقه یا کمتر تا شروع بازی باقی مانده است.')));
-  if(!booking)card.append(href(local('Invitation details','جزئیات دعوت'),invitationURL(item.id)));
+  if(!booking)card.append(href(local('Invitation details','جزئیات دعوت'),'./friendly-invitations.html?'+new URLSearchParams({booking:item.id,lang:document.documentElement.lang})));
   return card;
  });
  if(!cards.length)cards.push(node('p',booking?local('Invitation unavailable for this account.','این دعوت‌نامه برای این حساب در دسترس نیست.'):
   local('No invitations yet.','هنوز دعوتی نداری.')));
  root.replaceChildren(...cards);
+ if(location.hash==='#share-spectator')requestAnimationFrame(()=>document.getElementById('share-spectator')?.scrollIntoView({block:'nearest'}));
 }
 async function refresh(force=false){
  if(!api||(!force&&(refreshing||busy||document.hidden)))return;

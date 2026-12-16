@@ -1,7 +1,9 @@
 import {renderFriends} from './friends.mjs';
 import {pageShareURL} from './brand-component.mjs?v=rtl-fix';
 import {l,element,action,row} from './practice-ui.mjs';
-import {accountURL,sendSupport} from './portal-session.mjs';
+import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
+
+import {friendRPC} from './player-friends.mjs';
 
 const root=document.getElementById('feedbackMessage')??document.getElementById('portalPage');
 const page=root.dataset.page??'feedback';
@@ -17,10 +19,43 @@ async function copy(value,node){
  try{await navigator.clipboard.writeText(value);node.textContent=l('Copied','کپی شد');}
  catch{node.textContent=value;}
 }
+const validToken=token=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token||'');
+async function referral(notice){
+ const token=params.get('invite');
+ if(validToken(token)){
+  const inviteURL=accountURL(location.pathname+location.search);
+  root.replaceChildren(text('A friend invited you to NARDINO. If you register using this link, the inviter will be notified of your username.','یکی از دوستانت تو را به ناردینو دعوت کرده. با ثبت‌نام از این لینک، نام کاربری‌ات در اعلان به دعوت‌کننده نشان داده می‌شود.'),
+   choices([[l('Register with this invitation','ثبت‌نام با این دعوت'),inviteURL],
+   [l('Register without invitation','ثبت‌نام بدون دعوت'),accountURL(new URL('./index.html?menu=1',import.meta.url).pathname+'?menu=1')]]),
+   link(l('Open NARDINO','ورود به ناردینو'),'./index.html?menu=1'));
+  return;
+ }
+ let session, failed=false;
+ try{
+  session=await verifiedSession();
+  if(!notice.isConnected)return;
+  if(session){
+   const personal=await friendRPC(session,'nardino_create_registration_share_link');
+   if(!validToken(personal))throw new Error('Invalid personal link');
+   const url=new URL('./share.html',import.meta.url);url.searchParams.set('invite',personal);
+   renderShareActions(url.href,notice,true);return;
+  }
+ }catch{failed=true;}
+ if(!notice.isConnected)return;
+ renderShareActions(null,notice,true);
+ notice.textContent=failed?l('Personal invite unavailable. This public link does not notify you of sign-ups.','لینک شخصی در دسترس نیست. این لینک عمومی اعلان ثبت‌نام نمی‌فرستد.'):
+   l('Sign in to get a personal link that notifies you of new registrations.','برای لینک شخصی با اعلان ثبت‌نام، وارد حساب شو.');
+}
 function share(){
- const source=document.referrer&&new URL(document.referrer).origin===location.origin?document.referrer:location.origin;
- const home=pageShareURL(source);
  const notice=status();
+ notice.textContent=l('Preparing share link…','در حال آماده کردن لینک اشتراک…');
+ root.append(notice);
+ void referral(notice);
+}
+function renderShareActions(personal,notice,replace=false){
+ const source=document.referrer&&new URL(document.referrer).origin===location.origin?document.referrer:location.origin;
+ const home=personal||pageShareURL(source);
+ if(replace){if(!notice.isConnected)return;root.replaceChildren();}
  const actions=row('portal-actions',link(l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
   link('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(home)),
   action(l('Copy link','کپی لینک'),()=>copy(home,notice)));

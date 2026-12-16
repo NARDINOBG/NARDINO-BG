@@ -1,9 +1,10 @@
-import {origin,key} from '/nardino-auth-config.mjs';
-import {verifiedSession,accountURL} from '/portal-session.mjs';
+import {origin,key} from '../nardino-auth-config.mjs';
+import {verifiedSession,accountURL} from '../portal-session.mjs';
 
 const params=new URLSearchParams(location.search);
 const room=params.get('room');
-const booking=params.get('booking');
+const booking=params.get('booking'), share=params.get('spectate');
+const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const fa=params.get('lang')==='fa';
 const label=(en,faText)=>fa?faText:en;
 const status=document.getElementById('status');
@@ -18,10 +19,10 @@ document.getElementById('title').textContent=label('Live match · Spectator','ب
 let snapshot=null, busy=false, finished=false, returnTimer;
 window.nardinoOnlineBoard={read:()=>snapshot};
 board.src='./board-preview/index.html?online=1&watch=1&rev=flat-keys-v1';
-const session=booking?await verifiedSession().catch(()=>null):null;
+const session=(booking||share)?await verifiedSession().catch(()=>null):null;
 let client=null,voiceEnabled=false;
-if(booking){
- back.href='./friendly-invitations.html?booking='+encodeURIComponent(booking);
+if(booking||share){
+ if(booking&&!share)back.href='./friendly-invitations.html?booking='+encodeURIComponent(booking);
  if(!session)location.replace(accountURL(location.pathname+location.search));
  else client=window.supabase?.createClient(origin,key,{accessToken:async()=>session.token});
 }else{
@@ -49,13 +50,13 @@ function showResult(data){
 }
 async function refresh(){
  if(busy||finished||document.hidden)return;
- if(!client||!room||!/^[0-9a-f-]{36}$/i.test(room)){
+ if(!client||!tokenPattern.test((share||room)||'')){
   status.textContent=label('Match unavailable.','بازی در دسترس نیست.');
   return;
  }
  busy=true;
  try{
-  if(booking&&snapshot===null){
+  if(!share&&booking&&snapshot===null){
    const {data:items,error:inviteError}=await client.rpc('nardino_friendly_invitations',{p_booking:booking});
    if(inviteError)throw inviteError;
    const invitation=items?.[0];
@@ -66,14 +67,16 @@ async function refresh(){
     return;
    }
   }
-  const {data,error}=await client.rpc('nardino_backgammon_spectator_state',{p_room_id:room});
+  const {data,error}=await (share?client.rpc('nardino_friendly_watch_link_state',{p_token:share}):client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
   if(error)throw error;
   if(!data){status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
+  if(share&&data.status==='ended'){finished=true;status.textContent=label('Match ended.','بازی پایان یافت.');return;}
+  if(share&&data.status==='expired'){finished=true;status.textContent=label('This invitation expired.','مهلت این دعوت‌نامه تمام شد.');return;}
   if(data.amount){
    const title=document.getElementById('title');
    title.textContent=label('Live match · Demo amount USD $','بازی زنده · مبلغ آزمایشی دلار آمریکا ')+data.amount;
   }
-  if(data.private&&!voiceEnabled){voiceEnabled=true;import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(room)).catch(()=>{});}
+  if(!share&&data.private&&!voiceEnabled){voiceEnabled=true;import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(room)).catch(()=>{});}
   const game=data.game;
   if(!Array.isArray(game?.points)||game.points.length!==24){
    status.textContent=label('Waiting for the players to start…','در انتظار شروع بازی…');return;
@@ -86,6 +89,11 @@ async function refresh(){
   if(finished)showResult(data);
   else status.textContent='';
  }catch(error){
+  if(share&&error.code==='42501'){
+   status.textContent=label('Complete your player profile to watch.','برای تماشا پروفایل بازیکنت را کامل کن.');
+   const link=Object.assign(document.createElement('a'),{href:accountURL(location.pathname+location.search),textContent:label('Open account','رفتن به حساب')});
+   status.append(' ',link);finished=true;return;
+  }
   if(error.message==='NARDINO_ROOM_ADULT_REQUIRED'){
    snapshot=null;finished=true;
    status.textContent=label('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');

@@ -3,8 +3,13 @@ import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const $=id=>document.getElementById(id);
 const form=$('roomForm'), f=form.elements, status=$('roomStatus');
-let mode='public', api, friends=[], authState='loading', attempted=false, busy=false;
+let mode='public', api, friends=[], authState='loading', attempted=false, busy=false, navigating=false;
+const params=new URLSearchParams(location.search);
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const editing=params.get('edit');
+const shareButton=$('saveAndShareSpectators');
 let opponent=null, latestPrivateBooking=null, adult=false;
+let alreadyFull=false, inOnlineMatch=false;
 let adultFriends=new Set();
 // Friendly rooms are free; no prize/amount selection.
 const cannotInvite=()=>false;
@@ -17,7 +22,8 @@ const labels={
  lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],autoRollLabel:['Auto Roll','تاس خودکار'],
  startLabel:['Start date and time · your local time','تاریخ و ساعت شروع · به وقت محلی شما'],
  opponentLabel:['Choose opponent from Friends List','انتخاب حریف از فهرست دوستان'],
- viewerLabel:['Invite Spectators','دعوت تماشاگران'],viewerLimit:['Maximum 10 friends','حداکثر ۱۰ نفر'],
+ viewerLabel:['Invite Spectators (optional)','دعوت تماشاگران (اختیاری)'],viewerLimit:['Optional · up to 10 friends','اختیاری · حداکثر ۱۰ دوست'],
+ saveAndShareSpectators:['Create & Share Spectator Link','ساخت اتاق و دریافت لینک تماشا'],
  opponentSearchLabel:['Search friends','جست‌وجوی دوستان'],viewerSearchLabel:['Search friends','جست‌وجوی دوستان'],submitRoom:['Create Room','ساخت اتاق'],
  roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن'],
  joinCreatedRoom:['Join Room','ورود به اتاق‌ها']
@@ -30,6 +36,7 @@ function setOptions(select,rows){
 function showMode(){
  $('privateFields').hidden=mode!=='private';
  f.start.required=mode==='private';
+ syncSubmit();
  $('visibilityDescription').textContent=mode==='private'
   ?local('Schedule a match with one friend and invite up to ten spectators.','با یک دوست بازی را زمان‌بندی کن و تا ده تماشاگر دعوت کن.')
   :local('Post up to three free public rooms. Each is listed for three minutes.','تا سه اتاق عمومی رایگان بساز. هر اتاق سه دقیقه در فهرست نمایش داده می‌شود.');
@@ -38,14 +45,14 @@ function showMode(){
 function updateJoinLink(){
  const query=new URLSearchParams({lobby:'1',view:'rooms',lang:document.documentElement.lang});
  if(latestPrivateBooking)query.set('privateBooking',latestPrivateBooking);
- joinLink.href='./play.html?'+query;
+ joinLink.href='./play.html?'+query+'#myRoomsHeading';
 }
 let roomLookup=0;
 async function refreshJoinLink(){
  if(authState!=='ready'||busy||document.hidden)return;
  const lookup=++roomLookup;
  const filters=new URLSearchParams({
-  select:'id,status',host_id:'eq.'+api.user.id,friendly_private:'eq.false',
+  select:'id,status,expires_at,waiting_paused_at,app_friendly',host_id:'eq.'+api.user.id,friendly_private:'eq.false',
   tournament_match_id:'is.null',last_result:'is.null',
   status:'in.(waiting,requested,active)'
  });
@@ -58,21 +65,28 @@ async function refreshJoinLink(){
   if(lookup!==roomLookup||busy)return;
   const privateRoom=bookings.filter(item=>item.role==='host'&&!item.expired&&!item.finished).at(-1);
   latestPrivateBooking=privateRoom?.id??null;
-  updateJoinLink();
+  inOnlineMatch=Boolean(active);
+  alreadyFull=rooms.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now()).length>=3;
+  updateJoinLink();syncSubmit();
   // Expired public listings still appear in My Rooms for re-listing or deletion.
-  joinLink.hidden=!privateRoom&&!rooms.some(room=>room.status!=='active'||
+  joinLink.hidden=!editing&&!privateRoom&&!rooms.some(room=>room.status!=='active'||
    (active?.kind==='backgammon'&&active.room===room.id));
  }catch{
   // Keep the last confirmed state during a connection failure.
  }
 }
-addEventListener('pageshow',refreshJoinLink);
+addEventListener('pageshow',()=>{navigating=false;syncSubmit();void refreshJoinLink();});
 addEventListener('focus',refreshJoinLink);
 document.addEventListener('visibilitychange',refreshJoinLink);
 setInterval(refreshJoinLink,5000);
 function render(){
  updateJoinLink();
  for(const [id,pair] of Object.entries(labels))$(id).textContent=local(...pair);
+ if(editing){
+  $('createRoomHeading').removeAttribute('data-word');
+  $('createRoomHeading').textContent=local('Change Room','تغییر اتاق');
+  button.textContent=local('Save Changes','ذخیرهٔ تغییرات');
+ }
  document.querySelector('[data-mode=public]').textContent=local('Public','عمومی');
  document.querySelector('[data-mode=private]').textContent=local('Private','خصوصی');
  const choose=local('Select an option…','انتخاب کنید…');
@@ -153,6 +167,12 @@ for(const kind of ['opponent','viewer']){
 document.addEventListener('backgammonlanguage',render);
 const signIn=$('roomSignIn');
 const button=$('submitRoom');
+function syncSubmit(){
+ const unavailable=busy||navigating||authState==='loading'||authState==='blocked';
+ const stopsPublic=mode==='public'&&(inOnlineMatch||(alreadyFull&&!editing));
+ button.disabled=unavailable||stopsPublic;
+ shareButton.disabled=unavailable||mode!=='private'||authState!=='ready';
+}
 const fieldErrors=new Map();
 function writeError(field,message){
  let note=fieldErrors.get(field);
@@ -216,44 +236,48 @@ f.autoRoll.onchange=()=>{modernAutoRoll=f.autoRoll.checked;syncAutoRoll();};
 syncAutoRoll();
 form.addEventListener('input',()=>{if(attempted)validate();});
 form.addEventListener('change',()=>{if(attempted)validate();});
+const privateSubmission=()=>mode==='private';
 form.onsubmit=async event=>{
  event.preventDefault();
- if(busy)return;
+ if(busy||button.disabled)return;
  attempted=true;
  if(!validate(true)||authState!=='ready')return;
- busy=true;roomLookup++;button.disabled=true;
+ busy=true;roomLookup++;syncSubmit();
  const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:0};
  try{
   const privateRoom=mode==='private';
   const created=privateRoom
    ?await api.rpc('book_v309',{...options,p_start:new Date(f.start.value).toISOString(),p_opponent:Number(opponent),p_viewers:[...spectators].map(Number)})
-   :await api.rpc('publish_v309',options);
+   :editing?await api.rpc('edit_v313',{...options,p_room:editing}):await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
-  if(privateRoom){
-   latestPrivateBooking=created;
-   f.start.value='';
-  }
+  if(privateRoom)latestPrivateBooking=created;
   attempted=false;
   updateJoinLink();
-  joinLink.hidden=false;
-  status.textContent=privateRoom
-   ?local('Private room scheduled. Invitations were sent.','اتاق خصوصی زمان‌بندی شد و دعوت‌نامه‌ها فرستاده شدند.')
-   :local('Room created. You can join or create another room.','اتاق ساخته شد. می‌توانی وارد فهرست شوی یا اتاق دیگری بسازی.');
+  navigating=true;form.reset();syncAutoRoll();
+  if(privateRoom&&event.submitter===shareButton){
+   location.assign('./friendly-invitations.html?'+new URLSearchParams({booking:created,lang:document.documentElement.lang})+'#share-spectator');
+  }else{
+   location.assign(joinLink.href);
+  }
+  return;
  }catch(error){
   const messages={
    NARDINO_ROOM_ADULT_REQUIRED:ageMessage(),
    NARDINO_ROOM_INVITEE_ADULT_REQUIRED:inviteAgeMessage(),
-   NARDINO_PUBLIC_ROOM_LIMIT:local('All three public room slots are in use. Manage your rooms in Joined Rooms.','هر سه جای اتاق عمومی پر است. اتاق‌هایت را در فهرست اتاق‌ها مدیریت کن.'),
+   NARDINO_PUBLIC_ROOM_DUPLICATE:local('You already have a public room with these settings. Change at least one option.','با همین تنظیمات اتاق عمومی داری. دست‌کم یک گزینه را عوض کن.'),
+   NARDINO_PUBLIC_ROOM_NOT_EDITABLE:local('This room is no longer open for changes. Return to My Rooms.','دیگر نمی‌شود این اتاق را تغییر داد. به اتاق‌های من برگرد.'),
+   NARDINO_OPPONENT_NOT_FRIEND:local('Choose a friend who has accepted your friend request.','حریفی را انتخاب کن که در فهرست دوستانت است.'),
    NARDINO_ONLINE_MATCH_ACTIVE:local('Finish your current online match before creating another public room.','قبل از ساخت اتاق عمومی، مسابقهٔ آنلاین فعلی‌ات را تمام کن.'),
    NARDINO_FRIENDLY_MATCH_ACTIVE:local('Finish your current match before creating another public room.','قبل از ساخت اتاق عمومی، بازی فعلی‌ات را تمام کن.')
   };
-  if(error.message==='NARDINO_PUBLIC_ROOM_LIMIT')joinLink.hidden=false;
+  if(error.message==='NARDINO_PUBLIC_ROOM_LIMIT'&&!privateSubmission()){navigating=true;location.assign(joinLink.href);return;}
   status.textContent=messages[error.message]||error.message||local('Could not create room.','ساخت اتاق انجام نشد.');
  }finally{
-  button.disabled=false;busy=false;
+  busy=false;syncSubmit();
  }
 };
 render();
+async function initialize(){
 try{
  api=await friendlySession();
  if(api){
@@ -275,6 +299,26 @@ try{
   friends=[...new Map(contacts.filter(friend=>friend.status==='accepted').map(friend=>[
    friend.player_id,{...friend,name:friend.username,handle:friend.username}
   ])).values()];
+  if(editing){
+   const settings=uuid.test(editing)?await api.request('nardino_lobby_rooms?'+new URLSearchParams({
+    select:'match_length,board_style,doubling_enabled,auto_roll,expires_at',id:'eq.'+editing,
+    host_id:'eq.'+api.user.id,friendly_private:'eq.false',app_friendly:'eq.false',status:'eq.waiting',
+    waiting_paused_at:'is.null',tournament_match_id:'is.null'
+   })):null;
+   if(!settings?.[0]||Date.parse(settings[0].expires_at)<=Date.now()){
+    authState='blocked';joinLink.hidden=false;
+    status.textContent=local('This room is no longer open for changes.','این اتاق دیگر قابل تغییر نیست.');
+    syncSubmit();return;
+   }
+   const room=settings[0];
+   document.querySelector('[data-mode=private]').hidden=true;
+   f.namedItem('length').value=room.match_length;
+   f.style.value=room.board_style;
+   f.cube.value=room.doubling_enabled?'yes':'no';
+   modernAutoRoll=room.board_style==='modern'&&room.auto_roll===true;
+   f.autoRoll.checked=modernAutoRoll;syncAutoRoll();
+   joinLink.hidden=false;
+  }
   authState='ready';
   void refreshJoinLink();
   render();
@@ -284,7 +328,9 @@ try{
   signIn.hidden=false;
   renderFriends();
  }
- button.disabled=false;
+ syncSubmit();
 }catch{
  status.textContent=local('Could not check your account. Reload the page to retry.','بررسی حساب انجام نشد. صفحه را دوباره بارگذاری کن.');
 }
+}
+await initialize();

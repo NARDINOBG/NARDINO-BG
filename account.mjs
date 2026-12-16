@@ -112,7 +112,21 @@ async function loadProfile(create=false){
    profile=(await lookup())[0]??null;
   }
  }
+ if(profile)await claimRegistrationReferral(token);
  screen=profile?'signed':'profile';
+}
+async function claimRegistrationReferral(token){
+ if(adminLogin||recoveryCallback)return;
+ let destination;
+ try{destination=safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return')??user?.user_metadata?.nardino_return);}catch{return;}
+ if(!destination)return;
+ const url=new URL(destination);
+ const invite=url.searchParams.get('invite');
+ if(url.pathname!==new URL('./share.html',location.href).pathname||
+    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(invite||''))return;
+ const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),2000);
+ try{await request('/rest/v1/rpc/nardino_record_registration_referral',{method:'POST',token,data:{p_token:invite},signal:controller.signal});}
+ catch{}finally{clearTimeout(timeout);}
 }
 function field(label,type,name){
  const input=element('input');input.type=type;input.name=name;input.required=true;
@@ -749,7 +763,7 @@ function render(){
   submit(form,l('Create player ID','ساخت شناسهٔ بازیکن'),async()=>{
    const data=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token:await access(),
     data:{username:username.input.value.trim()},prefer:'return=representation'});
-   profile=data[0];screen='signed';continueToDestination();
+   profile=data[0];if(profile)await claimRegistrationReferral(await access());screen='signed';continueToDestination();
   });
   box.append(form);
  }else renderAuth(box);
