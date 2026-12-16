@@ -220,7 +220,7 @@ html,body{overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-x 
   <div id="rooms"></div>
   <section id="in-progress" hidden><h4 id="inProgressTitle">Games in progress</h4><div id="liveRooms"></div></section>
  </section>
-</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">12s</span></h2><p>A player wants to join your room. Accept or reject within 12 seconds.</p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
+</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">15s</span></h2><p id="approvalDetails"></p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
  <p id="switchRequestDetails"></p>
  <div class="room-actions">
@@ -261,8 +261,8 @@ const sb = window.supabase?.createClient(
 );
 const currentLang = () => (document.documentElement.lang || 'en').toLowerCase().startsWith('fa') ? 'fa' : 'en';
 const phrases = {
- en: {loading:'Connecting to the room server…', online:'Online rooms are connected.',offline:'Room server is unavailable. Check your connection.',empty:'No waiting rooms right now.',own:'Your room',waiting:'Waiting for player',requested:'Join request',active:'Player accepted',join:'Join',delete:'Delete',pending:'Waiting for host approval (12 seconds)…',expired:'Request expired. Try again.',accept:'Accept',reject:'Reject',missing:'Enter your name, match length, and board style.',signed:'Guest sign-in required. Enable anonymous sign-ins in Supabase Auth.',busy:'Please finish your current room before creating another.',connecting:'Connecting...',approved:'Your request was accepted! Lobby connection is ready. The online match board is ready.',acceptedHost:'Player accepted. The online match board is ready.',refreshed:'Waiting rooms refreshed.',time:'seconds remaining',expiredHost:'The join request expired. Reject it to reopen your room.',hostLabel:'Host',guestLabel:'Guest',close:'Leave room'},
- fa: {loading:'در حال اتصال به سرور اتاق‌ها…',online:'اتاق‌های آنلاین متصل شدند.',offline:'ارتباط با سرور اتاق‌ها برقرار نشد. اتصال اینترنت را بررسی کنید.',empty:'فعلاً اتاق منتظر وجود ندارد.',own:'اتاق شما',waiting:'در انتظار بازیکن',requested:'درخواست ورود',active:'بازیکن پذیرفته شد',join:'درخواست ورود',delete:'حذف',pending:'در انتظار تأیید میزبان (۱۲ ثانیه)…',expired:'مهلت درخواست تمام شد. دوباره تلاش کنید.',accept:'پذیرش',reject:'رد',missing:'نام، طول مسابقه و نوع تخته را وارد کنید.',signed:'برای ورود مهمان، قابلیت Anonymous Sign-ins در Supabase باید فعال باشد.',busy:'قبل از ساخت اتاق جدید، اتاق قبلی خودتان را ببندید.',connecting:'در حال اتصال…',approved:'درخواست پذیرفته شد! اتصال اتاق آماده است؛ تخته مسابقه آنلاین آماده است.',acceptedHost:'بازیکن پذیرفته شد. تخته مسابقه آنلاین آماده است.',refreshed:'اتاق‌ها به‌روز شدند.',time:'ثانیه باقی‌مانده',expiredHost:'مهلت درخواست تمام شده؛ با رد درخواست اتاق را دوباره باز کنید.',hostLabel:'میزبان',guestLabel:'مهمان',close:'خروج از اتاق'}
+ en: {loading:'Connecting to the room server…', online:'Online rooms are connected.',offline:'Room server is unavailable. Check your connection.',empty:'No waiting rooms right now.',own:'Your room',waiting:'Waiting for player',requested:'Join request',active:'Player accepted',join:'Join',delete:'Delete',pending:'Waiting for host approval…',expired:'Request expired. Try again.',accept:'Accept',reject:'Reject',missing:'Enter your name, match length, and board style.',signed:'Guest sign-in required. Enable anonymous sign-ins in Supabase Auth.',busy:'Please finish your current room before creating another.',connecting:'Connecting...',approved:'Your request was accepted! Lobby connection is ready. The online match board is ready.',acceptedHost:'Player accepted. The online match board is ready.',refreshed:'Waiting rooms refreshed.',time:'seconds remaining',expiredHost:'Request timed out.',hostLabel:'Host',guestLabel:'Guest',close:'Leave room'},
+ fa: {loading:'در حال اتصال به سرور اتاق‌ها…',online:'اتاق‌های آنلاین متصل شدند.',offline:'ارتباط با سرور اتاق‌ها برقرار نشد. اتصال اینترنت را بررسی کنید.',empty:'فعلاً اتاق منتظر وجود ندارد.',own:'اتاق شما',waiting:'در انتظار بازیکن',requested:'درخواست ورود',active:'بازیکن پذیرفته شد',join:'درخواست ورود',delete:'حذف',pending:'در انتظار تأیید میزبان (۱۵ ثانیه)…',expired:'مهلت درخواست تمام شد. دوباره تلاش کنید.',accept:'پذیرش',reject:'رد',missing:'نام، طول مسابقه و نوع تخته را وارد کنید.',signed:'برای ورود مهمان، قابلیت Anonymous Sign-ins در Supabase باید فعال باشد.',busy:'قبل از ساخت اتاق جدید، اتاق قبلی خودتان را ببندید.',connecting:'در حال اتصال…',approved:'درخواست پذیرفته شد! اتصال اتاق آماده است؛ تخته مسابقه آنلاین آماده است.',acceptedHost:'بازیکن پذیرفته شد. تخته مسابقه آنلاین آماده است.',refreshed:'اتاق‌ها به‌روز شدند.',time:'ثانیه باقی‌مانده',expiredHost:'مهلت درخواست تمام شده؛ با رد درخواست اتاق را دوباره باز کنید.',hostLabel:'میزبان',guestLabel:'مهمان',close:'خروج از اتاق'}
 };
 const t = name => phrases[currentLang()][name];
 let activeRoomId=null, inOnlineMatch=false;
@@ -277,9 +277,84 @@ const expirySeen=new Set();
 function waitingState(room){
  return waitingRules?.roomWait(room.created_at);
 }
+const publicWebRoom=r=>!r.app_friendly&&!r.tournament_match_id;
+const joinWindowMs=r=>r.app_friendly?60000:publicWebRoom(r)?15000:12000;
+const joinSeconds=r=>Math.max(0,Math.ceil((Date.parse(r.requested_at)+joinWindowMs(r)-Date.now())/1000)||0);
+const listOpen=r=>!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now();
 function validRoom(r){
- return !r.waiting_paused_at&&!!r.expires_at&&Date.parse(r.expires_at)>Date.now();
+ return listOpen(r)||(!r.waiting_paused_at&&publicWebRoom(r)&&r.status==='requested'&&joinSeconds(r)>0);
 }
+let blockedJoinRooms=new Set();
+const publicJoinLimit=()=>currentLang()==='fa'?'برای این اتاق دو بار درخواست داده‌ای.':'Two requests for this room went unanswered or were declined.';
+const approval=document.getElementById('approval'),approve=document.getElementById('acceptJoin'),decline=document.getElementById('rejectJoin');
+const soundButton=document.createElement('button');
+soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
+refreshButton.after(soundButton);
+let joinAudio,pingFailed=false,pendingPing=null,shownRequest=null,popupRequest=null;
+function ping(context){
+ const begin=context.currentTime;
+ for(const [offset,hz] of [[0,710],[.12,920]]){
+  const tone=context.createOscillator(),gain=context.createGain(),start=begin+offset;
+  tone.frequency.value=hz;tone.type='sine';
+  gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.025);
+  gain.gain.exponentialRampToValueAtTime(.001,start+.16);
+  tone.connect(gain).connect(context.destination);tone.start(start);tone.stop(start+.17);
+ }
+}
+function playPendingPing(){
+ if(!pendingPing||Date.now()>=pendingPing){pendingPing=null;return;}
+ if(joinAudio?.state==='running'){try{ping(joinAudio);pendingPing=null;}catch{}}
+}
+async function armJoinSound(preview=false){
+ try{
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtor){pingFailed=true;return;}
+  joinAudio??=new AudioCtor();
+  await joinAudio.resume();
+  if(joinAudio.state==='running'){
+   if(preview&&!pendingPing)ping(joinAudio);
+   playPendingPing();soundButton.hidden=true;
+  }
+ }catch{}
+}
+soundButton.onclick=()=>void armJoinSound(true);
+document.addEventListener('pointerdown',event=>{if(event.isTrusted&&event.target!==soundButton&&joinAudio?.state!=='running')void armJoinSound();},{passive:true});
+document.addEventListener('keydown',event=>{if(event.isTrusted&&event.target!==soundButton&&joinAudio?.state!=='running')void armJoinSound();});
+function syncApproval(){
+ const openMine=allRooms.filter(r=>r.host_id===uid&&r.status==='requested'&&!r.waiting_paused_at&&publicWebRoom(r)&&joinSeconds(r)>0)
+  .sort((a,b)=>Date.parse(a.requested_at)-Date.parse(b.requested_at));
+ soundButton.textContent=currentLang()==='fa'?'فعال کردن صدای درخواست':'Enable join alert sound';
+ soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinAudio?.state==='running';
+ const room=openMine[0],stamp=room?room.id+':'+room.requested_at:null;
+ if(stamp&&stamp!==shownRequest){
+  shownRequest=stamp;pendingPing=Date.parse(room.requested_at)+15000;
+  playPendingPing();
+ }
+ if(!room)shownRequest=null;
+ const show=!!room&&!switchDialog.open&&!busy;
+ const wasHidden=approval.hidden;
+ approval.hidden=!show;popupRequest=show?room:null;
+ if(!show)return;
+ const fa=currentLang()==='fa';
+ document.getElementById('joinHeading').firstChild.textContent=fa?'درخواست ورود · ':'Join request · ';
+ document.getElementById('countdown').textContent=joinSeconds(room)+(fa?' ثانیه':'s');
+ document.getElementById('approvalDetails').textContent=fa?
+  (room.guest_name||t('guestLabel'))+' می‌خواهد وارد اتاق شود.':(room.guest_name||t('guestLabel'))+' wants to join your room.';
+ if(wasHidden)approve.focus({preventScroll:true});
+}
+function answerPopup(accepted){
+ const room=popupRequest;
+ if(!room||!joinSeconds(room)||busy)return;
+ approval.hidden=true;popupRequest=null;
+ void respond(room.id,accepted,room.requested_at);
+}
+approve.onclick=()=>answerPopup(true);decline.onclick=()=>answerPopup(false);
+approval.addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||approval.hidden)return;
+ if(event.shiftKey&&document.activeElement===approve){event.preventDefault();decline.focus();}
+ else if(!event.shiftKey&&document.activeElement===decline){event.preventDefault();approve.focus();}
+});
+
 function updateWaitingRoom(){
  if(!waitingRules)return;
  let redraw=false;
@@ -289,7 +364,7 @@ function updateWaitingRoom(){
  }
  for(const room of allRooms){
   const stamp=room.id+':'+room.expires_at;
-  if(room.host_id!==uid||room.waiting_paused_at||!['waiting','requested'].includes(room.status)||!room.expires_at||Date.parse(room.expires_at)>Date.now()||expirySeen.has(stamp))continue;
+  if(room.host_id!==uid||room.waiting_paused_at||!['waiting','requested'].includes(room.status)||!room.expires_at||validRoom(room)||expirySeen.has(stamp))continue;
   expirySeen.add(stamp);redraw=true;
  }
  if(redraw)render();
@@ -307,7 +382,7 @@ let matchTab=null,tabRoom=null,requestDeadline=0,lobbySession=null;
 let pendingJoin=null,checkingJoin=false,joinNotice='';
 function joinOutcomeMessage(outcome){
  const messages={
-  rejected:['The host declined your request. You can join again if the room is open.','میزبان درخواستت را رد کرد. اگر اتاق باز است، می‌توانی دوباره Join بزنی.'],
+  rejected:['The request was declined or timed out. If another attempt is available, you can try again.','درخواست رد شد یا مهلتش تمام شد. اگر فرصت دیگری مانده، می‌توانی دوباره امتحان کنی.'],
   expired:['Your request expired. You can try joining again.','مهلت درخواست تمام شد. می‌توانی دوباره Join بزنی.'],
   closed:['This request is no longer active.','این درخواست دیگر فعال نیست.']
  };
@@ -576,7 +651,7 @@ function roomLine(room){
   if(room.status==='active'&&!completedRoom(room))actions.append(enterMatchLink(room.id));
 
   if(room.status==='requested'){
-   const seconds=Math.max(0,12-Math.floor((Date.now()-Date.parse(room.requested_at))/1000));
+   const seconds=joinSeconds(room);
    left.append(roomLamp('requested',currentLang()==='fa'?`${room.guest_name||t('guestLabel')} درخواست ورود داد`:`${room.guest_name||t('guestLabel')} requested to join`));
    const text=document.createElement('small');text.dataset.roomCountdown=room.id;text.textContent=`${seconds} ${t('time')}`;actions.append(text);
    if(seconds===0){text.textContent=t('expiredHost')}
@@ -588,10 +663,16 @@ function roomLine(room){
  else if(requested){
   const expired=pendingJoin?.room===room.id&&pendingJoin.expired;
   const tag=document.createElement('span');tag.className='owner-label';tag.textContent=t(expired?'expired':'pending');actions.append(tag);
-  if(expired)actions.append(newButton(t('join'),'secondary',()=>requestJoin(room.id)));
-  actions.append(newButton(currentLang()==='fa'?'لغو درخواست':'Cancel request','secondary',()=>cancelRequest(room)));
+  if(expired&&listOpen(room)&&!blockedJoinRooms.has(room.id))actions.append(newButton(t('join'),'secondary',()=>requestJoin(room.id)));
+  if(!expired)actions.append(newButton(currentLang()==='fa'?'لغو درخواست':'Cancel request','secondary',()=>cancelRequest(room)));
  }
- else if(room.status==='waiting'){d.dataset.openWaitRoom=room.id;actions.append(newButton(t('join'),'secondary',()=>requestJoin(room.id)));}
+ else if(room.status==='waiting'||room.status==='requested'){
+  d.dataset.openWaitRoom=room.id;
+  const locked=room.status==='requested'||blockedJoinRooms.has(room.id);
+  const button=newButton(locked?(currentLang()==='fa'?'درخواست ورود در انتظار پاسخ':'Join request pending'):t('join'),'secondary',()=>requestJoin(room.id));
+  if(blockedJoinRooms.has(room.id)){button.textContent=currentLang()==='fa'?'سقف درخواست':'Request limit';button.title=publicJoinLimit();}
+  button.disabled=locked;actions.append(button);
+ }
  d.append(left,actions);return d;
 }
 function relistButton(room,label){
@@ -644,11 +725,12 @@ function render(){
    actions.append(link,share);card.append(detail,actions);privateRoom.append(card);
   }
  }
+ syncApproval();
  if(!visibleMine.length)myRooms.textContent=fa?'اتاق عمومی فعالی نداری.':'You have no open public rooms.';
 
  const visible=allRooms.filter(r=>r.host_id!==uid&&!r.waiting_paused_at&&!hiddenRooms.has(r.id)&&(
   (r.status==='active'&&r.id===activeRoomId&&r.guest_id===uid)||
-  (validRoom(r)&&(r.status==='waiting'||r.pending_guest_id===uid))
+  ((listOpen(r)&&['waiting','requested'].includes(r.status))||(validRoom(r)&&r.pending_guest_id===uid&&r.status==='requested'))
  )).sort(newest);
  if(!visible.length){rooms.textContent=t('empty');return;}
  const pages=Math.ceil(visible.length/perPage);page=Math.min(Math.max(page,1),pages);
@@ -754,14 +836,14 @@ async function refresh(silent=true){
  try{
   const fields='id,host_id,host_name,guest_id,pending_guest_id,guest_name,match_length,board_style,doubling_enabled,auto_roll,status,created_at,expires_at,requested_at,waiting_paused_at,waiting_paused_ms,last_result,rematch_host_ready,rematch_guest_ready,friendly_reposts,friendly_amount,app_friendly,tournament_match_id';
   const query=()=>sb.from('nardino_lobby_rooms').select(fields).eq('friendly_private',false);
-  const waitingRequest=query().eq('status','waiting').is('waiting_paused_at',null).neq('host_id',uid)
+  const waitingRequest=query().in('status',['waiting','requested']).is('waiting_paused_at',null).neq('host_id',uid)
    .gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100).abortSignal(abort.signal);
   const ownRequest=query().or('host_id.eq.'+uid+',guest_id.eq.'+uid+',pending_guest_id.eq.'+uid)
    .is('tournament_match_id',null).order('created_at',{ascending:false}).abortSignal(abort.signal);
   const lists=Promise.all([waitingRequest,ownRequest,sb.rpc('nardino_backgammon_games_in_progress_v313').abortSignal(abort.signal),
    sb.rpc('nardino_online_match').abortSignal(abort.signal),
-   sb.rpc('nardino_friendly_invitations',{p_booking:null}).abortSignal(abort.signal)]);
-  const [waiting,own,progress,active,bookings]=await Promise.race([lists,deadline]);
+   sb.rpc('nardino_friendly_invitations',{p_booking:null}).abortSignal(abort.signal),sb.rpc('nardino_public_join_limits').abortSignal(abort.signal)]);
+  const [waiting,own,progress,active,bookings,limits]=await Promise.race([lists,deadline]);
   if(waiting.error||own.error||active.error)throw waiting.error||own.error||active.error;
   const data=Array.from(new Map([...(waiting.data||[]),...(own.data||[])].map(room=>[room.id,room])).values());
   const photos=await Promise.all(Array.from({length:Math.ceil(data.length/150)},(_,batch)=>
@@ -779,13 +861,16 @@ async function refresh(silent=true){
   const hosted=Array.isArray(bookings.data)?bookings.data.filter(item=>item.role==='host'&&!item.finished&&!item.expired):privateBookings;
   const privateChanged=JSON.stringify(hosted)!==JSON.stringify(privateBookings);
   privateBookings=hosted;
+  const ids=Array.isArray(limits?.data)?limits.data:[...blockedJoinRooms];
+  const limitsChanged=ids.length!==blockedJoinRooms.size||ids.some(id=>!blockedJoinRooms.has(id));
+  if(limitsChanged)blockedJoinRooms=new Set(ids);
   liveUnavailable=!!progress.error;
   if(liveUnavailable&&!liveRooms.length)renderLiveRooms();
   const activeRoom=active.data?.kind==='backgammon'?active.data.room:null;
   const activeChanged=activeRoom!==activeRoomId||Boolean(active.data)!==inOnlineMatch;
   activeRoomId=activeRoom;
   inOnlineMatch=Boolean(active.data);
-  if(!silent||progressChanged||activeChanged||privateChanged||JSON.stringify(fresh)!==JSON.stringify(allRooms)||!rooms.hasChildNodes()){
+  if(!silent||progressChanged||activeChanged||privateChanged||limitsChanged||JSON.stringify(fresh)!==JSON.stringify(allRooms)||!rooms.hasChildNodes()){
    if(!silent)page=1;
    allRooms=fresh;render();
   if(location.hash.startsWith('#room-')||location.hash==='#myRoomsHeading')requestAnimationFrame(()=>{
@@ -799,7 +884,7 @@ async function refresh(silent=true){
   else if(!joinNotice){
    const pending=allRooms.find(r=>validRoom(r)&&r.pending_guest_id===uid&&r.status==='requested');
    if(pending){
-    const left=12-Math.floor((Date.now()-Date.parse(pending.requested_at))/1000);
+    const left=joinSeconds(pending);
     showRequest(left>0?t('pending'):t('expired'));
     if(left>0){
      savePendingJoin({room:pending.id,at:pending.requested_at,player:uid});
@@ -940,7 +1025,7 @@ async function respond(roomId,accepted,requestedAt){
  const incoming={room:roomId,at:requestedAt};
  if(accepted){
   const pending=allRooms.find(r=>r.status==='requested'&&r.pending_guest_id===uid&&validRoom(r)&&
-   Date.now()-Date.parse(r.requested_at)<(r.app_friendly?60000:12000));
+   joinSeconds(r)>0);
   if(pending&&askToSwitch(incoming,{...pending,at:pending.requested_at}))return;
   if(!pendingJoin||pendingJoin.expired)reserveMatchTab(roomId);
  }
@@ -960,7 +1045,8 @@ async function respond(roomId,accepted,requestedAt){
 }
 async function requestJoin(roomId){await withBusy(async()=>{
  const target=allRooms.find(room=>room.id===roomId);
- if(!target||!validRoom(target)){render();throw new Error(currentLang()==='fa'?'مهلت این اتاق تمام شد.':'This room has expired.');}
+ if(blockedJoinRooms.has(roomId))throw new Error(publicJoinLimit());
+ if(!target||!listOpen(target)){render();throw new Error(currentLang()==='fa'?'مهلت این اتاق تمام شد.':'This room has expired.');}
  const display=profileName;
  if(display.length<2||display.length>24){showStatus(t('missing'),true);return}
  if(pendingJoin&&!pendingJoin.expired){
@@ -969,11 +1055,13 @@ async function requestJoin(roomId){await withBusy(async()=>{
  savePendingJoin(null);
  joinNotice='';showRequest('');
  reserveMatchTab(roomId);
- requestDeadline=Date.now()+18000;
+ requestDeadline=Date.now()+joinWindowMs(target)+6000;
  const {data,error}=await sb.rpc('nardino_web_request_join',{p_room_id:roomId,p_guest_name:display});
  if(error)closePendingTab(roomId);
  if(error?.message==='NARDINO_ROOM_ADULT_REQUIRED')throw new Error(currentLang()==='fa'?'برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.':'You must be 18 or older to access this section.');
  if(error?.message==='NARDINO_ROOM_PAUSED')throw new Error(currentLang()==='fa'?'این اتاق تا پایان بازی میزبان معلق است.':'This room is paused until the host finishes their match.');
+ if(error?.message==='NARDINO_JOIN_LIMIT'){blockedJoinRooms.add(roomId);render();throw new Error(publicJoinLimit());}
+ if(error?.message==='Another request pending'){await refresh();throw new Error(currentLang()==='fa'?'این اتاق منتظر پاسخ به درخواست دیگری است.':'This room is waiting for a reply to another player.');}
  if(error?.message==='NARDINO_JOIN_COOLDOWN'){
   const until=Date.parse(error.details);
   const minutes=Number.isFinite(until)?Math.max(1,Math.min(60,Math.ceil((until-Date.now())/60000))):60;
@@ -1004,16 +1092,17 @@ function boardStyleLabel(style){
 function nardinoMatchPointsLabel(value){const n=Number.parseInt(String(value||'1:1').split(':')[0],10);const points=[1,3,5,9,11].includes(n)?n:1;const fa=(typeof currentLang==='function'?currentLang():'fa')==='fa';return fa?(points===1?'تک امتیاز':new Intl.NumberFormat('fa-IR').format(points)+' امتیاز'):(points+'-Point Match');}
 refreshButton.addEventListener('click',()=>refresh(false));
 function tick(){
+ syncApproval();
  if(pendingJoin)checkJoinOutcome();
  updateWaitingRoom();
  for(const row of rooms.querySelectorAll('[data-open-wait-room]')){
   const room=allRooms.find(item=>item.id===row.dataset.openWaitRoom);
-  if(room&&room.status==='waiting'&&!validRoom(room))row.remove();
+  if(room&&!listOpen(room))row.remove();
  }
  for(const display of myRooms.querySelectorAll('[data-room-countdown]')){
   const room=allRooms.find(row=>row.id===display.dataset.roomCountdown);
   if(!room)continue;
-  const seconds=Math.max(0,12-Math.floor((Date.now()-Date.parse(room.requested_at))/1000));
+  const seconds=joinSeconds(room);
   display.textContent=seconds?`${seconds} ${t('time')}`:t('expiredHost');
   if(!seconds)display.nextElementSibling?.matches('[data-room-accept]')&&display.nextElementSibling.remove();
  }
@@ -1067,7 +1156,7 @@ async function init(){
   await refresh(!manual);
   channel=sb.channel('nardino-lobby-v70-'+Math.random().toString(36).slice(2))
    .on('postgres_changes',{event:'*',schema:'public',table:'nardino_lobby_rooms'},()=>refresh()).subscribe();
-  setInterval(()=>refresh(),5000);setInterval(tick,1000);
+  setInterval(()=>refresh(),2500);setInterval(tick,1000);
   window.addEventListener('focus',()=>{checkJoinOutcome();refresh();});
   window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
   window.addEventListener('online',()=>refresh());
@@ -1091,7 +1180,7 @@ import('./room-wait.mjs').then(rules=>{
 
 <script>
 (function(){
-const translations={"en": {"PLAY NOW": "PLAY NOW", "CREATE ROOM": "CREATE ROOM", "Your display name": "Your display name", "Match length": "Match length", "Board style (required)": "Board style (required)", "Modern": "Modern", "Traditional": "Traditional", "+ Create Room": "+ Create Room", "OPEN ROOMS": "OPEN ROOMS", "↻ Refresh": "↻ Refresh", "← Home": "← Home", "Join request · 12s": "Join request · 12s", "✓ ACCEPT": "✓ ACCEPT", "✕ REJECT": "✕ REJECT"}, "fa": {"PLAY NOW": "بازی کنید", "CREATE ROOM": "ساخت اتاق", "Your display name": "نام نمایشی شما", "Match length": "طول مسابقه", "Board style (required)": "نوع تخته (الزامی)", "Modern": "مدرن", "Traditional": "سنتی", "+ Create Room": "+ ساخت اتاق", "OPEN ROOMS": "اتاق‌های باز", "↻ Refresh": "↻ تازه‌سازی", "← Home": "← خانه", "Join request ·": "درخواست ورود ·", "✓ ACCEPT": "✓ پذیرش", "✕ REJECT": "✕ رد", "Guest access — no registration required. Create a match or join a waiting player from another device.": "ورود به‌صورت مهمان آزاد است و نیازی به ثبت‌نام نیست. یک مسابقه بسازید یا از دستگاه دیگری به بازیکن منتظر بپیوندید.", "Choose the match length and board style. Your room will appear in the public waiting list.": "طول مسابقه و نوع تخته را انتخاب کنید. اتاق شما در فهرست عمومی اتاق‌های منتظر نمایش داده می‌شود.", "Join a match created by another player.": "به مسابقه‌ای که بازیکن دیگری ساخته است بپیوندید.", "Guest player": "بازیکن مهمان", "Choose match length…": "طول مسابقه را انتخاب کنید…", "Single game · 1 of 1": "بازی تک · ۱ از ۱", "3 of 5": "۳ از ۵", "5 of 9": "۵ از ۹", "9 of 11": "۹ از ۱۱", "No open rooms yet. Create a room to see it here.": "هنوز اتاق بازی وجود ندارد. برای نمایش در این فهرست یک اتاق بسازید.", "Your Room · Waiting": "اتاق شما · در انتظار", "Delete": "حذف", "A player wants to join your room. Accept or reject within 12 seconds.": "بازیکنی می‌خواهد وارد اتاق شما شود. تا ۱۲ ثانیه فرصت دارید درخواست را بپذیرید یا رد کنید.", "Two separate devices · Each player controls their own checkers · Room list stored on the server · Online match board with synchronized moves": "دو دستگاه جداگانه · هر بازیکن مهره‌های خودش را کنترل می‌کند · فهرست اتاق‌ها روی سرور ذخیره می‌شود؛ همگام‌سازی بازی در مرحله بعد", "Please enter your name.": "لطفاً نام خود را وارد کنید.", "Choose match length.": "طول مسابقه را انتخاب کنید.", "Choose Modern or Traditional.": "تخته مدرن یا سنتی را انتخاب کنید.", "Join request": "درخواست ورود", "30s": "۳۰ ثانیه", "Single game": "بازی تک", "No open rooms yet.": "هنوز اتاق بازی وجود ندارد.", "Join request · 12s": "درخواست ورود · ۱۲ ثانیه", "بازی فوری": "بازی کنید"}, "de": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Gastzugang ohne Registrierung. Erstelle ein Spiel oder tritt einem wartenden Spieler bei.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Wähle die Spiellänge und das Brettdesign. Dein Raum erscheint in der öffentlichen Warteliste.", "Join a match created by another player.": "Tritt einem Spiel bei, das ein anderer Spieler erstellt hat.", "Guest player": "Gastspieler", "Choose match length…": "Spiellänge wählen…", "Single game · 1 of 1": "Einzelspiel · 1 von 1", "No open rooms yet. Create a room to see it here.": "Noch keine offenen Räume. Erstelle einen Raum.", "Your Room · Waiting": "Dein Raum · Wartet", "Delete": "Löschen", "Please enter your name.": "Bitte Namen eingeben.", "Choose match length.": "Spiellänge wählen.", "Choose Modern or Traditional.": "Modern oder traditionell wählen.", "PLAY NOW": "JETZT SPIELEN", "CREATE ROOM": "RAUM ERSTELLEN", "Your display name": "Anzeigename", "Match length": "Spiellänge", "Board style (required)": "Brettstil (erforderlich)", "Modern": "Modern", "Traditional": "Traditionell", "+ Create Room": "+ Raum erstellen", "OPEN ROOMS": "OFFENE RÄUME", "↻ Refresh": "↻ Aktualisieren", "← Home": "← Startseite", "Join request · 12s": "Beitrittsanfrage · 30s", "✓ ACCEPT": "✓ ANNEHMEN", "✕ REJECT": "✕ ABLEHNEN", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "fr": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Accès invité sans inscription. Créez une partie ou rejoignez un joueur en attente.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Choisissez la durée et le style du plateau. Votre salle apparaîtra dans la liste publique.", "Join a match created by another player.": "Rejoignez une partie créée par un autre joueur.", "Guest player": "Joueur invité", "Choose match length…": "Choisir la durée…", "Single game · 1 of 1": "Partie unique · 1 sur 1", "No open rooms yet. Create a room to see it here.": "Aucune salle ouverte. Créez une salle.", "Your Room · Waiting": "Votre salle · En attente", "Delete": "Supprimer", "Please enter your name.": "Saisissez votre nom.", "Choose match length.": "Choisissez la durée.", "Choose Modern or Traditional.": "Choisissez moderne ou traditionnel.", "PLAY NOW": "JOUER", "CREATE ROOM": "CRÉER UNE SALLE", "Your display name": "Votre pseudo", "Match length": "Durée du match", "Board style (required)": "Style du plateau (obligatoire)", "Modern": "Moderne", "Traditional": "Traditionnel", "+ Create Room": "+ Créer une salle", "OPEN ROOMS": "SALLES OUVERTES", "↻ Refresh": "↻ Actualiser", "← Home": "← Accueil", "Join request · 12s": "Demande de participation · 30s", "✓ ACCEPT": "✓ ACCEPTER", "✕ REJECT": "✕ REFUSER", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "el": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Πρόσβαση επισκέπτη χωρίς εγγραφή. Δημιουργήστε αγώνα ή μπείτε σε αγώνα άλλου παίκτη.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Επιλέξτε διάρκεια αγώνα και στυλ ταμπλό. Το δωμάτιό σας θα εμφανιστεί στη δημόσια λίστα.", "Join a match created by another player.": "Μπείτε σε αγώνα που δημιούργησε άλλος παίκτης.", "Guest player": "Επισκέπτης παίκτης", "Choose match length…": "Επιλέξτε διάρκεια…", "Single game · 1 of 1": "Μονό παιχνίδι · 1 από 1", "No open rooms yet. Create a room to see it here.": "Δεν υπάρχουν ανοιχτά δωμάτια. Δημιουργήστε ένα.", "Your Room · Waiting": "Το δωμάτιό σας · Αναμονή", "Delete": "Διαγραφή", "PLAY NOW": "ΠΑΙΞΤΕ ΤΩΡΑ", "CREATE ROOM": "ΔΗΜΙΟΥΡΓΙΑ ΔΩΜΑΤΙΟΥ", "Your display name": "Όνομα παίκτη", "Match length": "Διάρκεια αγώνα", "Board style (required)": "Τύπος ταμπλό (υποχρεωτικό)", "Modern": "Μοντέρνο", "Traditional": "Παραδοσιακό", "+ Create Room": "+ Δημιουργία", "OPEN ROOMS": "ΑΝΟΙΧΤΑ ΔΩΜΑΤΙΑ", "↻ Refresh": "↻ Ανανέωση", "← Home": "← Αρχική", "Join request · 12s": "Αίτημα συμμετοχής · 30δ", "✓ ACCEPT": "✓ ΑΠΟΔΟΧΗ", "✕ REJECT": "✕ ΑΠΟΡΡΙΨΗ", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "ar": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "الدخول كضيف دون تسجيل. أنشئ مباراة أو انضم إلى لاعب ينتظر من جهاز آخر.", "Choose the match length and board style. Your room will appear in the public waiting list.": "اختر مدة المباراة ونوع اللوح. ستظهر غرفتك في قائمة الانتظار العامة.", "Join a match created by another player.": "انضم إلى مباراة أنشأها لاعب آخر.", "Guest player": "لاعب ضيف", "Choose match length…": "اختر مدة المباراة…", "Single game · 1 of 1": "لعبة واحدة · ١ من ١", "No open rooms yet. Create a room to see it here.": "لا توجد غرف مفتوحة. أنشئ غرفة.", "Your Room · Waiting": "غرفتك · انتظار", "Delete": "حذف", "PLAY NOW": "العب الآن", "CREATE ROOM": "إنشاء غرفة", "Your display name": "اسم العرض", "Match length": "طول المباراة", "Board style (required)": "نوع اللوح (مطلوب)", "Modern": "حديث", "Traditional": "تقليدي", "+ Create Room": "+ إنشاء غرفة", "OPEN ROOMS": "الغرف المفتوحة", "↻ Refresh": "↻ تحديث", "← Home": "← الرئيسية", "Join request · 12s": "طلب انضمام · ٣٠ ثانية", "✓ ACCEPT": "✓ قبول", "✕ REJECT": "✕ رفض", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "es": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Acceso de invitado sin registro. Crea una partida o únete a otro jugador.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Elige la duración y el tablero. Tu sala aparecerá en la lista pública.", "Join a match created by another player.": "Únete a una partida creada por otro jugador.", "Guest player": "Jugador invitado", "Choose match length…": "Elige la duración…", "Single game · 1 of 1": "Partida única · 1 de 1", "No open rooms yet. Create a room to see it here.": "No hay salas abiertas. Crea una sala.", "Your Room · Waiting": "Tu sala · Esperando", "Delete": "Eliminar", "PLAY NOW": "JUGAR AHORA", "CREATE ROOM": "CREAR SALA", "Your display name": "Nombre visible", "Match length": "Duración de partida", "Board style (required)": "Estilo de tablero (obligatorio)", "Modern": "Moderno", "Traditional": "Tradicional", "+ Create Room": "+ Crear sala", "OPEN ROOMS": "SALAS ABIERTAS", "↻ Refresh": "↻ Actualizar", "← Home": "← Inicio", "Join request · 12s": "Solicitud de acceso · 30s", "✓ ACCEPT": "✓ ACEPTAR", "✕ REJECT": "✕ RECHAZAR", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "it": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Accesso ospite senza registrazione. Crea una partita o unisciti a un giocatore in attesa.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Scegli la durata e lo stile del tavoliere. La stanza apparirà nella lista pubblica.", "Join a match created by another player.": "Unisciti a una partita creata da un altro giocatore.", "Guest player": "Giocatore ospite", "Choose match length…": "Scegli durata…", "Single game · 1 of 1": "Partita singola · 1 di 1", "No open rooms yet. Create a room to see it here.": "Nessuna stanza aperta. Crea una stanza.", "Your Room · Waiting": "La tua stanza · In attesa", "Delete": "Elimina", "PLAY NOW": "GIOCA ORA", "CREATE ROOM": "CREA STANZA", "Your display name": "Nome visualizzato", "Match length": "Durata partita", "Board style (required)": "Stile tavola (obbligatorio)", "Modern": "Moderno", "Traditional": "Tradizionale", "+ Create Room": "+ Crea stanza", "OPEN ROOMS": "STANZE APERTE", "↻ Refresh": "↻ Aggiorna", "← Home": "← Home", "Join request · 12s": "Richiesta di accesso · 30s", "✓ ACCEPT": "✓ ACCETTA", "✕ REJECT": "✕ RIFIUTA", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "pt": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Acesso de convidado sem cadastro. Crie uma partida ou entre na sala de outro jogador.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Escolha a duração e o estilo do tabuleiro. Sua sala aparecerá na lista pública.", "Join a match created by another player.": "Entre em uma partida criada por outro jogador.", "Guest player": "Jogador convidado", "Choose match length…": "Escolha a duração…", "Single game · 1 of 1": "Jogo único · 1 de 1", "No open rooms yet. Create a room to see it here.": "Nenhuma sala aberta. Crie uma sala.", "Your Room · Waiting": "Sua sala · Aguardando", "Delete": "Excluir", "PLAY NOW": "JOGAR AGORA", "CREATE ROOM": "CRIAR SALA", "Your display name": "Nome de exibição", "Match length": "Duração da partida", "Board style (required)": "Estilo do tabuleiro (obrigatório)", "Modern": "Moderno", "Traditional": "Tradicional", "+ Create Room": "+ Criar sala", "OPEN ROOMS": "SALAS ABERTAS", "↻ Refresh": "↻ Atualizar", "← Home": "← Início", "Join request · 12s": "Pedido de entrada · 30s", "✓ ACCEPT": "✓ ACEITAR", "✕ REJECT": "✕ RECUSAR", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "tr": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Kayıt olmadan misafir girişi. Maç oluşturun veya bekleyen oyuncuya katılın.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Maç uzunluğunu ve tahta stilini seçin. Odanız genel listede görünür.", "Join a match created by another player.": "Başka bir oyuncunun oluşturduğu maça katılın.", "Guest player": "Misafir oyuncu", "Choose match length…": "Maç uzunluğu seçin…", "Single game · 1 of 1": "Tek oyun · 1 / 1", "No open rooms yet. Create a room to see it here.": "Açık oda yok. Bir oda oluşturun.", "Your Room · Waiting": "Odanız · Bekliyor", "Delete": "Sil", "PLAY NOW": "HEMEN OYNA", "CREATE ROOM": "ODA OLUŞTUR", "Your display name": "Görünen adınız", "Match length": "Maç uzunluğu", "Board style (required)": "Tahta stili (zorunlu)", "Modern": "Modern", "Traditional": "Geleneksel", "+ Create Room": "+ Oda oluştur", "OPEN ROOMS": "AÇIK ODALAR", "↻ Refresh": "↻ Yenile", "← Home": "← Ana Sayfa", "Join request · 12s": "Katılma isteği · 30sn", "✓ ACCEPT": "✓ KABUL", "✕ REJECT": "✕ RED", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "ru": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Гостевой вход без регистрации. Создайте матч или присоединитесь к ожидающему игроку.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Выберите длину матча и стиль доски. Комната появится в общем списке.", "Join a match created by another player.": "Присоединитесь к матчу другого игрока.", "Guest player": "Гость", "Choose match length…": "Выберите длину матча…", "Single game · 1 of 1": "Одна игра · 1 из 1", "No open rooms yet. Create a room to see it here.": "Нет открытых комнат. Создайте комнату.", "Your Room · Waiting": "Ваша комната · Ожидание", "Delete": "Удалить", "PLAY NOW": "ИГРАТЬ", "CREATE ROOM": "СОЗДАТЬ КОМНАТУ", "Your display name": "Имя игрока", "Match length": "Длина матча", "Board style (required)": "Стиль доски (обязательно)", "Modern": "Современный", "Traditional": "Классический", "+ Create Room": "+ Создать комнату", "OPEN ROOMS": "ОТКРЫТЫЕ КОМНАТЫ", "↻ Refresh": "↻ Обновить", "← Home": "← Главная", "Join request · 12s": "Запрос на вход · 30с", "✓ ACCEPT": "✓ ПРИНЯТЬ", "✕ REJECT": "✕ ОТКЛОНИТЬ", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "zh": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "访客无需注册。创建比赛或加入其他玩家的房间。", "Choose the match length and board style. Your room will appear in the public waiting list.": "选择比赛长度和棋盘样式。房间将显示在公开等待列表中。", "Join a match created by another player.": "加入其他玩家创建的比赛。", "Guest player": "访客玩家", "Choose match length…": "选择比赛长度…", "Single game · 1 of 1": "单局 · 1 局", "No open rooms yet. Create a room to see it here.": "暂无开放房间。请创建房间。", "Your Room · Waiting": "你的房间 · 等待中", "Delete": "删除", "PLAY NOW": "立即游戏", "CREATE ROOM": "创建房间", "Your display name": "显示名称", "Match length": "比赛长度", "Board style (required)": "棋盘样式（必选）", "Modern": "现代", "Traditional": "传统", "+ Create Room": "+ 创建房间", "OPEN ROOMS": "开放房间", "↻ Refresh": "↻ 刷新", "← Home": "← 首页", "Join request · 12s": "加入请求 · 30秒", "✓ ACCEPT": "✓ 接受", "✕ REJECT": "✕ 拒绝", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}};
+const translations={"en": {"PLAY NOW": "PLAY NOW", "CREATE ROOM": "CREATE ROOM", "Your display name": "Your display name", "Match length": "Match length", "Board style (required)": "Board style (required)", "Modern": "Modern", "Traditional": "Traditional", "+ Create Room": "+ Create Room", "OPEN ROOMS": "OPEN ROOMS", "↻ Refresh": "↻ Refresh", "← Home": "← Home", "Join request · 15s": "Join request · 15s", "✓ ACCEPT": "✓ ACCEPT", "✕ REJECT": "✕ REJECT"}, "fa": {"PLAY NOW": "بازی کنید", "CREATE ROOM": "ساخت اتاق", "Your display name": "نام نمایشی شما", "Match length": "طول مسابقه", "Board style (required)": "نوع تخته (الزامی)", "Modern": "مدرن", "Traditional": "سنتی", "+ Create Room": "+ ساخت اتاق", "OPEN ROOMS": "اتاق‌های باز", "↻ Refresh": "↻ تازه‌سازی", "← Home": "← خانه", "Join request ·": "درخواست ورود ·", "✓ ACCEPT": "✓ پذیرش", "✕ REJECT": "✕ رد", "Guest access — no registration required. Create a match or join a waiting player from another device.": "ورود به‌صورت مهمان آزاد است و نیازی به ثبت‌نام نیست. یک مسابقه بسازید یا از دستگاه دیگری به بازیکن منتظر بپیوندید.", "Choose the match length and board style. Your room will appear in the public waiting list.": "طول مسابقه و نوع تخته را انتخاب کنید. اتاق شما در فهرست عمومی اتاق‌های منتظر نمایش داده می‌شود.", "Join a match created by another player.": "به مسابقه‌ای که بازیکن دیگری ساخته است بپیوندید.", "Guest player": "بازیکن مهمان", "Choose match length…": "طول مسابقه را انتخاب کنید…", "Single game · 1 of 1": "بازی تک · ۱ از ۱", "3 of 5": "۳ از ۵", "5 of 9": "۵ از ۹", "9 of 11": "۹ از ۱۱", "No open rooms yet. Create a room to see it here.": "هنوز اتاق بازی وجود ندارد. برای نمایش در این فهرست یک اتاق بسازید.", "Your Room · Waiting": "اتاق شما · در انتظار", "Delete": "حذف", "A player wants to join your room. Accept or reject within 15 seconds.": "بازیکنی می‌خواهد وارد اتاق شما شود. تا ۱۵ ثانیه فرصت دارید درخواست را بپذیرید یا رد کنید.", "Two separate devices · Each player controls their own checkers · Room list stored on the server · Online match board with synchronized moves": "دو دستگاه جداگانه · هر بازیکن مهره‌های خودش را کنترل می‌کند · فهرست اتاق‌ها روی سرور ذخیره می‌شود؛ همگام‌سازی بازی در مرحله بعد", "Please enter your name.": "لطفاً نام خود را وارد کنید.", "Choose match length.": "طول مسابقه را انتخاب کنید.", "Choose Modern or Traditional.": "تخته مدرن یا سنتی را انتخاب کنید.", "Join request": "درخواست ورود", "30s": "۳۰ ثانیه", "Single game": "بازی تک", "No open rooms yet.": "هنوز اتاق بازی وجود ندارد.", "Join request · 15s": "درخواست ورود · ۱۵ ثانیه", "بازی فوری": "بازی کنید"}, "de": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Gastzugang ohne Registrierung. Erstelle ein Spiel oder tritt einem wartenden Spieler bei.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Wähle die Spiellänge und das Brettdesign. Dein Raum erscheint in der öffentlichen Warteliste.", "Join a match created by another player.": "Tritt einem Spiel bei, das ein anderer Spieler erstellt hat.", "Guest player": "Gastspieler", "Choose match length…": "Spiellänge wählen…", "Single game · 1 of 1": "Einzelspiel · 1 von 1", "No open rooms yet. Create a room to see it here.": "Noch keine offenen Räume. Erstelle einen Raum.", "Your Room · Waiting": "Dein Raum · Wartet", "Delete": "Löschen", "Please enter your name.": "Bitte Namen eingeben.", "Choose match length.": "Spiellänge wählen.", "Choose Modern or Traditional.": "Modern oder traditionell wählen.", "PLAY NOW": "JETZT SPIELEN", "CREATE ROOM": "RAUM ERSTELLEN", "Your display name": "Anzeigename", "Match length": "Spiellänge", "Board style (required)": "Brettstil (erforderlich)", "Modern": "Modern", "Traditional": "Traditionell", "+ Create Room": "+ Raum erstellen", "OPEN ROOMS": "OFFENE RÄUME", "↻ Refresh": "↻ Aktualisieren", "← Home": "← Startseite", "Join request · 15s": "Beitrittsanfrage · 15s", "✓ ACCEPT": "✓ ANNEHMEN", "✕ REJECT": "✕ ABLEHNEN", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "fr": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Accès invité sans inscription. Créez une partie ou rejoignez un joueur en attente.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Choisissez la durée et le style du plateau. Votre salle apparaîtra dans la liste publique.", "Join a match created by another player.": "Rejoignez une partie créée par un autre joueur.", "Guest player": "Joueur invité", "Choose match length…": "Choisir la durée…", "Single game · 1 of 1": "Partie unique · 1 sur 1", "No open rooms yet. Create a room to see it here.": "Aucune salle ouverte. Créez une salle.", "Your Room · Waiting": "Votre salle · En attente", "Delete": "Supprimer", "Please enter your name.": "Saisissez votre nom.", "Choose match length.": "Choisissez la durée.", "Choose Modern or Traditional.": "Choisissez moderne ou traditionnel.", "PLAY NOW": "JOUER", "CREATE ROOM": "CRÉER UNE SALLE", "Your display name": "Votre pseudo", "Match length": "Durée du match", "Board style (required)": "Style du plateau (obligatoire)", "Modern": "Moderne", "Traditional": "Traditionnel", "+ Create Room": "+ Créer une salle", "OPEN ROOMS": "SALLES OUVERTES", "↻ Refresh": "↻ Actualiser", "← Home": "← Accueil", "Join request · 15s": "Demande de participation · 15s", "✓ ACCEPT": "✓ ACCEPTER", "✕ REJECT": "✕ REFUSER", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "el": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Πρόσβαση επισκέπτη χωρίς εγγραφή. Δημιουργήστε αγώνα ή μπείτε σε αγώνα άλλου παίκτη.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Επιλέξτε διάρκεια αγώνα και στυλ ταμπλό. Το δωμάτιό σας θα εμφανιστεί στη δημόσια λίστα.", "Join a match created by another player.": "Μπείτε σε αγώνα που δημιούργησε άλλος παίκτης.", "Guest player": "Επισκέπτης παίκτης", "Choose match length…": "Επιλέξτε διάρκεια…", "Single game · 1 of 1": "Μονό παιχνίδι · 1 από 1", "No open rooms yet. Create a room to see it here.": "Δεν υπάρχουν ανοιχτά δωμάτια. Δημιουργήστε ένα.", "Your Room · Waiting": "Το δωμάτιό σας · Αναμονή", "Delete": "Διαγραφή", "PLAY NOW": "ΠΑΙΞΤΕ ΤΩΡΑ", "CREATE ROOM": "ΔΗΜΙΟΥΡΓΙΑ ΔΩΜΑΤΙΟΥ", "Your display name": "Όνομα παίκτη", "Match length": "Διάρκεια αγώνα", "Board style (required)": "Τύπος ταμπλό (υποχρεωτικό)", "Modern": "Μοντέρνο", "Traditional": "Παραδοσιακό", "+ Create Room": "+ Δημιουργία", "OPEN ROOMS": "ΑΝΟΙΧΤΑ ΔΩΜΑΤΙΑ", "↻ Refresh": "↻ Ανανέωση", "← Home": "← Αρχική", "Join request · 15s": "Αίτημα συμμετοχής · 15δ", "✓ ACCEPT": "✓ ΑΠΟΔΟΧΗ", "✕ REJECT": "✕ ΑΠΟΡΡΙΨΗ", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "ar": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "الدخول كضيف دون تسجيل. أنشئ مباراة أو انضم إلى لاعب ينتظر من جهاز آخر.", "Choose the match length and board style. Your room will appear in the public waiting list.": "اختر مدة المباراة ونوع اللوح. ستظهر غرفتك في قائمة الانتظار العامة.", "Join a match created by another player.": "انضم إلى مباراة أنشأها لاعب آخر.", "Guest player": "لاعب ضيف", "Choose match length…": "اختر مدة المباراة…", "Single game · 1 of 1": "لعبة واحدة · ١ من ١", "No open rooms yet. Create a room to see it here.": "لا توجد غرف مفتوحة. أنشئ غرفة.", "Your Room · Waiting": "غرفتك · انتظار", "Delete": "حذف", "PLAY NOW": "العب الآن", "CREATE ROOM": "إنشاء غرفة", "Your display name": "اسم العرض", "Match length": "طول المباراة", "Board style (required)": "نوع اللوح (مطلوب)", "Modern": "حديث", "Traditional": "تقليدي", "+ Create Room": "+ إنشاء غرفة", "OPEN ROOMS": "الغرف المفتوحة", "↻ Refresh": "↻ تحديث", "← Home": "← الرئيسية", "Join request · 15s": "طلب انضمام · ١٥ ثانية", "✓ ACCEPT": "✓ قبول", "✕ REJECT": "✕ رفض", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "es": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Acceso de invitado sin registro. Crea una partida o únete a otro jugador.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Elige la duración y el tablero. Tu sala aparecerá en la lista pública.", "Join a match created by another player.": "Únete a una partida creada por otro jugador.", "Guest player": "Jugador invitado", "Choose match length…": "Elige la duración…", "Single game · 1 of 1": "Partida única · 1 de 1", "No open rooms yet. Create a room to see it here.": "No hay salas abiertas. Crea una sala.", "Your Room · Waiting": "Tu sala · Esperando", "Delete": "Eliminar", "PLAY NOW": "JUGAR AHORA", "CREATE ROOM": "CREAR SALA", "Your display name": "Nombre visible", "Match length": "Duración de partida", "Board style (required)": "Estilo de tablero (obligatorio)", "Modern": "Moderno", "Traditional": "Tradicional", "+ Create Room": "+ Crear sala", "OPEN ROOMS": "SALAS ABIERTAS", "↻ Refresh": "↻ Actualizar", "← Home": "← Inicio", "Join request · 15s": "Solicitud de acceso · 15s", "✓ ACCEPT": "✓ ACEPTAR", "✕ REJECT": "✕ RECHAZAR", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "it": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Accesso ospite senza registrazione. Crea una partita o unisciti a un giocatore in attesa.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Scegli la durata e lo stile del tavoliere. La stanza apparirà nella lista pubblica.", "Join a match created by another player.": "Unisciti a una partita creata da un altro giocatore.", "Guest player": "Giocatore ospite", "Choose match length…": "Scegli durata…", "Single game · 1 of 1": "Partita singola · 1 di 1", "No open rooms yet. Create a room to see it here.": "Nessuna stanza aperta. Crea una stanza.", "Your Room · Waiting": "La tua stanza · In attesa", "Delete": "Elimina", "PLAY NOW": "GIOCA ORA", "CREATE ROOM": "CREA STANZA", "Your display name": "Nome visualizzato", "Match length": "Durata partita", "Board style (required)": "Stile tavola (obbligatorio)", "Modern": "Moderno", "Traditional": "Tradizionale", "+ Create Room": "+ Crea stanza", "OPEN ROOMS": "STANZE APERTE", "↻ Refresh": "↻ Aggiorna", "← Home": "← Home", "Join request · 15s": "Richiesta di accesso · 15s", "✓ ACCEPT": "✓ ACCETTA", "✕ REJECT": "✕ RIFIUTA", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "pt": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Acesso de convidado sem cadastro. Crie uma partida ou entre na sala de outro jogador.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Escolha a duração e o estilo do tabuleiro. Sua sala aparecerá na lista pública.", "Join a match created by another player.": "Entre em uma partida criada por outro jogador.", "Guest player": "Jogador convidado", "Choose match length…": "Escolha a duração…", "Single game · 1 of 1": "Jogo único · 1 de 1", "No open rooms yet. Create a room to see it here.": "Nenhuma sala aberta. Crie uma sala.", "Your Room · Waiting": "Sua sala · Aguardando", "Delete": "Excluir", "PLAY NOW": "JOGAR AGORA", "CREATE ROOM": "CRIAR SALA", "Your display name": "Nome de exibição", "Match length": "Duração da partida", "Board style (required)": "Estilo do tabuleiro (obrigatório)", "Modern": "Moderno", "Traditional": "Tradicional", "+ Create Room": "+ Criar sala", "OPEN ROOMS": "SALAS ABERTAS", "↻ Refresh": "↻ Atualizar", "← Home": "← Início", "Join request · 15s": "Pedido de entrada · 15s", "✓ ACCEPT": "✓ ACEITAR", "✕ REJECT": "✕ RECUSAR", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "tr": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Kayıt olmadan misafir girişi. Maç oluşturun veya bekleyen oyuncuya katılın.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Maç uzunluğunu ve tahta stilini seçin. Odanız genel listede görünür.", "Join a match created by another player.": "Başka bir oyuncunun oluşturduğu maça katılın.", "Guest player": "Misafir oyuncu", "Choose match length…": "Maç uzunluğu seçin…", "Single game · 1 of 1": "Tek oyun · 1 / 1", "No open rooms yet. Create a room to see it here.": "Açık oda yok. Bir oda oluşturun.", "Your Room · Waiting": "Odanız · Bekliyor", "Delete": "Sil", "PLAY NOW": "HEMEN OYNA", "CREATE ROOM": "ODA OLUŞTUR", "Your display name": "Görünen adınız", "Match length": "Maç uzunluğu", "Board style (required)": "Tahta stili (zorunlu)", "Modern": "Modern", "Traditional": "Geleneksel", "+ Create Room": "+ Oda oluştur", "OPEN ROOMS": "AÇIK ODALAR", "↻ Refresh": "↻ Yenile", "← Home": "← Ana Sayfa", "Join request · 15s": "Katılma isteği · 15sn", "✓ ACCEPT": "✓ KABUL", "✕ REJECT": "✕ RED", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "ru": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "Гостевой вход без регистрации. Создайте матч или присоединитесь к ожидающему игроку.", "Choose the match length and board style. Your room will appear in the public waiting list.": "Выберите длину матча и стиль доски. Комната появится в общем списке.", "Join a match created by another player.": "Присоединитесь к матчу другого игрока.", "Guest player": "Гость", "Choose match length…": "Выберите длину матча…", "Single game · 1 of 1": "Одна игра · 1 из 1", "No open rooms yet. Create a room to see it here.": "Нет открытых комнат. Создайте комнату.", "Your Room · Waiting": "Ваша комната · Ожидание", "Delete": "Удалить", "PLAY NOW": "ИГРАТЬ", "CREATE ROOM": "СОЗДАТЬ КОМНАТУ", "Your display name": "Имя игрока", "Match length": "Длина матча", "Board style (required)": "Стиль доски (обязательно)", "Modern": "Современный", "Traditional": "Классический", "+ Create Room": "+ Создать комнату", "OPEN ROOMS": "ОТКРЫТЫЕ КОМНАТЫ", "↻ Refresh": "↻ Обновить", "← Home": "← Главная", "Join request · 15s": "Запрос на вход · 15с", "✓ ACCEPT": "✓ ПРИНЯТЬ", "✕ REJECT": "✕ ОТКЛОНИТЬ", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}, "zh": {"Guest access — no registration required. Create a match or join a waiting player from another device.": "访客无需注册。创建比赛或加入其他玩家的房间。", "Choose the match length and board style. Your room will appear in the public waiting list.": "选择比赛长度和棋盘样式。房间将显示在公开等待列表中。", "Join a match created by another player.": "加入其他玩家创建的比赛。", "Guest player": "访客玩家", "Choose match length…": "选择比赛长度…", "Single game · 1 of 1": "单局 · 1 局", "No open rooms yet. Create a room to see it here.": "暂无开放房间。请创建房间。", "Your Room · Waiting": "你的房间 · 等待中", "Delete": "删除", "PLAY NOW": "立即游戏", "CREATE ROOM": "创建房间", "Your display name": "显示名称", "Match length": "比赛长度", "Board style (required)": "棋盘样式（必选）", "Modern": "现代", "Traditional": "传统", "+ Create Room": "+ 创建房间", "OPEN ROOMS": "开放房间", "↻ Refresh": "↻ 刷新", "← Home": "← 首页", "Join request · 15s": "加入请求 · 15秒", "✓ ACCEPT": "✓ 接受", "✕ REJECT": "✕ 拒绝", "3 of 5": "3 / 5", "5 of 9": "5 / 9", "9 of 11": "9 / 11"}};
 const english=Object.keys(translations.fa);
 let current='en';
 function getLanguage(){try{return localStorage.getItem('nardino_lang')||null}catch(e){return null}}
@@ -1113,7 +1202,7 @@ function translate(value){
    for(const d of Object.values(translations))if(d[k]===source){source=k;break outer}
   }
  }
- if(source==='Join request · 12s' && current==='fa')return 'درخواست ورود · ۱۲ ثانیه';
+ if(source==='Join request · 15s' && current==='fa')return 'درخواست ورود · ۱۵ ثانیه';
  const result=(dict[source]||source);
  if(result===source)return value;
  return value.replace(key,result);

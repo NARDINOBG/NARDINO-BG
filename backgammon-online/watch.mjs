@@ -16,7 +16,48 @@ document.documentElement.dir=fa?'rtl':'ltr';
 back.textContent=label('Back','برگشت');
 document.getElementById('title').textContent=label('Live match · Spectator','بازی زنده · تماشاچی');
 
-let snapshot=null, busy=false, finished=false, returnTimer;
+const scheduled=Boolean(booking||share);
+let snapshot=null, busy=false, finished=false, returnTimer, startsAt=null, clockOffset=0;
+const startBoard={points:[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2],
+ barW:0,barB:0,offW:0,offB:0,turn:'w',phase:'opening',dice:[],remaining:[],cubeValue:1,
+ cubeOwner:null,scoreWhite:0,scoreBlack:0,gameNumber:1};
+const persons=document.getElementById('watchPlayers');
+const scheduledTitle=label('Scheduled match · Spectator','بازی زمان‌بندی‌شده · تماشاچی');
+const liveTitle=label('Live match · Spectator','بازی زنده · تماشاچی');
+const title=document.getElementById('title');
+const localizedDigits=value=>fa?value.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]):value;
+function tick(){
+ if(startsAt===null||finished||status.dataset.waiting!=='true')return;
+ const left=Math.max(0,Math.ceil((startsAt-Date.now()-clockOffset)/1000));
+ if(left===0)status.textContent=label('Waiting for the players to start…','در انتظار شروع بازی…');
+ else if(left<=300){
+  const time=localizedDigits(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'));
+  status.textContent=label('Starts in ','شروع تا ')+time;
+ }else{
+  const time=new Intl.DateTimeFormat(fa?'fa-IR':'en',{dateStyle:'medium',timeStyle:'short'}).format(startsAt);
+  status.textContent=label('Scheduled for ','زمان شروع: ')+time;
+ }
+}
+let lastProfiles;
+function showPlayers(data){
+ const fields=[data.host,data.guest,data.avatars?.host,data.avatars?.guest];
+ const fingerprint=JSON.stringify(fields);
+ if(fingerprint===lastProfiles)return;
+ lastProfiles=fingerprint;
+ for(const [i,side] of ['host','guest'].entries()){
+  const row=persons.children[i];
+  const name=fields[i]||label(i?'Guest':'Host',i?'مهمان':'میزبان');
+  const avatar=row.querySelector('.watch-avatar');
+  avatar.textContent=[...name][0]||'•';
+  const source=data.avatars?.[side];
+  if(typeof source==='string'&&source.startsWith('https://')){
+   const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';
+   img.onerror=()=>img.remove();img.src=source;avatar.append(img);
+  }
+  row.querySelector('strong').textContent=name;
+ }
+ persons.hidden=false;
+}
 window.nardinoOnlineBoard={read:()=>snapshot};
 board.src='./board-preview/index.html?online=1&watch=1&rev=flat-keys-v1';
 const session=(booking||share)?await verifiedSession().catch(()=>null):null;
@@ -34,7 +75,7 @@ const pip=(game,side)=>game.points.reduce((total,n,i)=>
 
 function scheduleReturn(){
  clearTimeout(returnTimer);
- if(finished&&!document.hidden)returnTimer=setTimeout(()=>location.replace(back.href),6000);
+ if(finished&&!scheduled&&!document.hidden)returnTimer=setTimeout(()=>location.replace(back.href),6000);
 }
 function showResult(data){
  const {game}=data;
@@ -50,34 +91,35 @@ function showResult(data){
 }
 async function refresh(){
  if(busy||finished||document.hidden)return;
- if(!client||!tokenPattern.test((share||room)||'')){
+ if(!client||!tokenPattern.test((share||booking||room)||'')){
   status.textContent=label('Match unavailable.','بازی در دسترس نیست.');
   return;
  }
  busy=true;
  try{
-  if(!share&&booking&&snapshot===null){
-   const {data:items,error:inviteError}=await client.rpc('nardino_friendly_invitations',{p_booking:booking});
-   if(inviteError)throw inviteError;
-   const invitation=items?.[0];
-   if(invitation?.finished||invitation?.expired){
-    finished=true;
-    status.textContent=invitation.finished?label('This match has ended.','این بازی به اتمام رسیده است.'):
-     label('This room expired because a player arrived late.','اتاق به‌دلیل دیر رسیدن بازیکن منقضی شد.');
+  const sent=Date.now();
+  const {data,error}=await (share
+   ?client.rpc('nardino_friendly_watch_link_state',{p_token:share})
+   :booking?client.rpc('nardino_friendly_invited_watch_state',{p_booking:booking})
+   :client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
+  if(error)throw error;
+  if(!data){delete status.dataset.waiting;status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
+  if(scheduled){
+   showPlayers(data);
+   if(data.status==='expired'||(data.status==='ended'&&!data.game)){
+    delete status.dataset.waiting;finished=true;
+    status.textContent=data.status==='expired'?label('This invitation expired.','مهلت این دعوت‌نامه تمام شد.'):label('Match ended.','بازی پایان یافت.');
     return;
    }
+   const start=Date.parse(data.starts_at), server=Date.parse(data.server_now);
+   if(Number.isFinite(server))clockOffset=server-(sent+Date.now())/2;
+   startsAt=Number.isFinite(start)?start:null;
+   title.textContent=data.status==='waiting'?scheduledTitle:liveTitle;
   }
-  const {data,error}=await (share?client.rpc('nardino_friendly_watch_link_state',{p_token:share}):client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
-  if(error)throw error;
-  if(!data){status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
-  if(share&&data.status==='ended'){finished=true;status.textContent=label('Match ended.','بازی پایان یافت.');return;}
-  if(share&&data.status==='expired'){finished=true;status.textContent=label('This invitation expired.','مهلت این دعوت‌نامه تمام شد.');return;}
-  if(data.amount){
-   const title=document.getElementById('title');
-   title.textContent=label('Live match · Demo amount USD $','بازی زنده · مبلغ آزمایشی دلار آمریکا ')+data.amount;
-  }
-  if(!share&&data.private&&!voiceEnabled){voiceEnabled=true;import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(room)).catch(()=>{});}
-  const game=data.game;
+  if(data.amount)title.textContent=label('Live match · Demo amount USD $','بازی زنده · مبلغ آزمایشی دلار آمریکا ')+data.amount;
+  if(!scheduled&&data.private&&!voiceEnabled){voiceEnabled=true;import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(room)).catch(()=>{});}
+  const waiting=scheduled&&data.status==='waiting';
+  const game=waiting?startBoard:data.game;
   if(!Array.isArray(game?.points)||game.points.length!==24){
    status.textContent=label('Waiting for the players to start…','در انتظار شروع بازی…');return;
   }
@@ -86,10 +128,15 @@ async function refresh(){
    names:{w:data.host,b:data.guest},pips:{w:pip(game,'w'),b:pip(game,'b')},
    clock:()=>({seconds:12,bank:0,bankLabel:''})};
   finished=game.matchFinished===true;
-  if(finished)showResult(data);
-  else status.textContent='';
+  if(waiting){status.dataset.waiting='true';tick();}
+  else {
+   delete status.dataset.waiting;
+   if(finished)showResult(data);
+   else status.textContent='';
+  }
  }catch(error){
-  if(share&&error.code==='42501'){
+  delete status.dataset.waiting;
+  if(scheduled&&error.code==='42501'){
    status.textContent=label('Complete your player profile to watch.','برای تماشا پروفایل بازیکنت را کامل کن.');
    const link=Object.assign(document.createElement('a'),{href:accountURL(location.pathname+location.search),textContent:label('Open account','رفتن به حساب')});
    status.append(' ',link);finished=true;return;
@@ -104,6 +151,7 @@ async function refresh(){
 }
 refresh();
 setInterval(refresh,1300);
+if(scheduled)setInterval(tick,250);
 addEventListener('online',refresh);
 addEventListener('focus',refresh);
 addEventListener('pageshow',refresh);

@@ -7,26 +7,22 @@ let mode='public', api, friends=[], authState='loading', attempted=false, busy=f
 const params=new URLSearchParams(location.search);
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const editing=params.get('edit');
-const shareButton=$('saveAndShareSpectators');
-let opponent=null, latestPrivateBooking=null, adult=false;
+let opponent=null, adult=false;
 let alreadyFull=false, inOnlineMatch=false;
 let adultFriends=new Set();
 // Friendly rooms are free; no prize/amount selection.
 const cannotInvite=()=>false;
 const ageMessage=()=>local('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');
 const inviteAgeMessage=()=>local('This friend does not meet the 18+ requirement for this room.','دوست انتخاب‌شده شرایط سنی ۱۸+ این اتاق را ندارد.');
-const joinLink=$('joinCreatedRoom');
 const spectators=new Set(), maxSpectators=10;
 const labels={
  modernLabel:['International (WBGF)','بین‌المللی (WBGF)'],traditionalLabel:['Traditional (IRN)','سنتی ایرانی (IRN)'],yesLabel:['Yes','بله'],noLabel:['No','خیر'],
  lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],autoRollLabel:['Auto Roll','تاس خودکار'],
  startLabel:['Start date and time · your local time','تاریخ و ساعت شروع · به وقت محلی شما'],
  opponentLabel:['Choose opponent from Friends List','انتخاب حریف از فهرست دوستان'],
- viewerLabel:['Invite Spectators (optional)','دعوت تماشاگران (اختیاری)'],viewerLimit:['Optional · up to 10 friends','اختیاری · حداکثر ۱۰ دوست'],
- saveAndShareSpectators:['Create & Share Spectator Link','ساخت اتاق و دریافت لینک تماشا'],
+ viewerLabel:['Invite Spectators (optional)','دعوت تماشاگران (اختیاری)'],viewerLimit:['Select up to 10 friends, or share a spectator link after creating the room.','تا ۱۰ دوست انتخاب کن، یا بعد از ساخت اتاق لینک تماشا را بفرست.'],
  opponentSearchLabel:['Search friends','جست‌وجوی دوستان'],viewerSearchLabel:['Search friends','جست‌وجوی دوستان'],submitRoom:['Create Room','ساخت اتاق'],
- roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن'],
- joinCreatedRoom:['Join Room','ورود به اتاق‌ها']
+ roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن']
 };
 function setOptions(select,rows){
  const previous=select.value;
@@ -42,13 +38,11 @@ function showMode(){
   :local('Post up to three free public rooms. Each is listed for three minutes.','تا سه اتاق عمومی رایگان بساز. هر اتاق سه دقیقه در فهرست نمایش داده می‌شود.');
  for(const button of document.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',button.dataset.mode===mode);
 }
-function updateJoinLink(){
- const query=new URLSearchParams({lobby:'1',view:'rooms',lang:document.documentElement.lang});
- if(latestPrivateBooking)query.set('privateBooking',latestPrivateBooking);
- joinLink.href='./play.html?'+query+'#myRoomsHeading';
+function myRoomsURL(){
+ return './play.html?'+new URLSearchParams({lobby:'1',view:'rooms',lang:document.documentElement.lang})+'#myRoomsHeading';
 }
 let roomLookup=0;
-async function refreshJoinLink(){
+async function refreshPublicSlots(){
  if(authState!=='ready'||busy||document.hidden)return;
  const lookup=++roomLookup;
  const filters=new URLSearchParams({
@@ -57,30 +51,23 @@ async function refreshJoinLink(){
   status:'in.(waiting,requested,active)'
  });
  try{
-  const [rooms,bookings,active]=await Promise.all([
+  const [rooms,active]=await Promise.all([
    api.request('nardino_lobby_rooms?'+filters),
-   api.rpc('invitations',{p_booking:null}),
    api.request('rpc/nardino_online_match',{})
   ]);
   if(lookup!==roomLookup||busy)return;
-  const privateRoom=bookings.filter(item=>item.role==='host'&&!item.expired&&!item.finished).at(-1);
-  latestPrivateBooking=privateRoom?.id??null;
   inOnlineMatch=Boolean(active);
   alreadyFull=rooms.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now()).length>=3;
-  updateJoinLink();syncSubmit();
-  // Expired public listings still appear in My Rooms for re-listing or deletion.
-  joinLink.hidden=!editing&&!privateRoom&&!rooms.some(room=>room.status!=='active'||
-   (active?.kind==='backgammon'&&active.room===room.id));
+  syncSubmit();
  }catch{
   // Keep the last confirmed state during a connection failure.
  }
 }
-addEventListener('pageshow',()=>{navigating=false;syncSubmit();void refreshJoinLink();});
-addEventListener('focus',refreshJoinLink);
-document.addEventListener('visibilitychange',refreshJoinLink);
-setInterval(refreshJoinLink,5000);
+addEventListener('pageshow',()=>{navigating=false;syncSubmit();void refreshPublicSlots();});
+addEventListener('focus',refreshPublicSlots);
+document.addEventListener('visibilitychange',refreshPublicSlots);
+setInterval(refreshPublicSlots,5000);
 function render(){
- updateJoinLink();
  for(const [id,pair] of Object.entries(labels))$(id).textContent=local(...pair);
  if(editing){
   $('createRoomHeading').removeAttribute('data-word');
@@ -171,7 +158,6 @@ function syncSubmit(){
  const unavailable=busy||navigating||authState==='loading'||authState==='blocked';
  const stopsPublic=mode==='public'&&(inOnlineMatch||(alreadyFull&&!editing));
  button.disabled=unavailable||stopsPublic;
- shareButton.disabled=unavailable||mode!=='private'||authState!=='ready';
 }
 const fieldErrors=new Map();
 function writeError(field,message){
@@ -250,15 +236,16 @@ form.onsubmit=async event=>{
    ?await api.rpc('book_v309',{...options,p_start:new Date(f.start.value).toISOString(),p_opponent:Number(opponent),p_viewers:[...spectators].map(Number)})
    :editing?await api.rpc('edit_v313',{...options,p_room:editing}):await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
-  if(privateRoom)latestPrivateBooking=created;
   attempted=false;
-  updateJoinLink();
-  navigating=true;form.reset();syncAutoRoll();
-  if(privateRoom&&event.submitter===shareButton){
-   location.assign('./friendly-invitations.html?'+new URLSearchParams({booking:created,lang:document.documentElement.lang})+'#share-spectator');
-  }else{
-   location.assign(joinLink.href);
+   navigating=true;
+  if(!editing){
+   form.reset();mode='public';opponent=null;spectators.clear();modernAutoRoll=false;
+   $('opponentPicker').open=false;$('viewerPicker').open=false;
+   render();syncAutoRoll();
   }
+  location.assign(privateRoom
+   ?'./friendly-invitations.html?'+new URLSearchParams({booking:created,lang:document.documentElement.lang})
+   :myRoomsURL());
   return;
  }catch(error){
   const messages={
@@ -270,7 +257,7 @@ form.onsubmit=async event=>{
    NARDINO_ONLINE_MATCH_ACTIVE:local('Finish your current online match before creating another public room.','قبل از ساخت اتاق عمومی، مسابقهٔ آنلاین فعلی‌ات را تمام کن.'),
    NARDINO_FRIENDLY_MATCH_ACTIVE:local('Finish your current match before creating another public room.','قبل از ساخت اتاق عمومی، بازی فعلی‌ات را تمام کن.')
   };
-  if(error.message==='NARDINO_PUBLIC_ROOM_LIMIT'&&!privateSubmission()){navigating=true;location.assign(joinLink.href);return;}
+  if(error.message==='NARDINO_PUBLIC_ROOM_LIMIT'&&!privateSubmission()){navigating=true;location.assign(myRoomsURL());return;}
   status.textContent=messages[error.message]||error.message||local('Could not create room.','ساخت اتاق انجام نشد.');
  }finally{
   busy=false;syncSubmit();
@@ -306,7 +293,7 @@ try{
     waiting_paused_at:'is.null',tournament_match_id:'is.null'
    })):null;
    if(!settings?.[0]||Date.parse(settings[0].expires_at)<=Date.now()){
-    authState='blocked';joinLink.hidden=false;
+    authState='blocked';
     status.textContent=local('This room is no longer open for changes.','این اتاق دیگر قابل تغییر نیست.');
     syncSubmit();return;
    }
@@ -317,10 +304,9 @@ try{
    f.cube.value=room.doubling_enabled?'yes':'no';
    modernAutoRoll=room.board_style==='modern'&&room.auto_roll===true;
    f.autoRoll.checked=modernAutoRoll;syncAutoRoll();
-   joinLink.hidden=false;
   }
   authState='ready';
-  void refreshJoinLink();
+  void refreshPublicSlots();
   render();
  }else{
   authState='sign-in';

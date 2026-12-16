@@ -44,7 +44,7 @@ function render(){
    local('Free · $0','رایگان · صفر دلار')));
   if(item.role==='host'&&!item.expired&&!item.finished&&!item.amount){
    const shareBox=node('div','');if(booking)shareBox.id='share-spectator';
-   const makeLink=action(local('Share spectator link','اشتراک لینک تماشاچی'),async()=>{
+   const makeLink=action(local('Share Room Link','اشتراک لینک اتاق'),async()=>{
     const token=await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
     if(!token)throw new Error(local('Could not create the spectator link.','ساخت لینک تماشاچی انجام نشد.'));
     const url=new URL('./watch.html',location.href);
@@ -74,7 +74,10 @@ function render(){
     (view?'./watch.html?':'./match.html?')+query));
   }else if(item.expired){
    card.append(node('p',expiredMessage()));
-  }else if(item.reminder&&item.role!=='viewer'&&!item.checked_in){
+  }else if(item.role==='viewer'){
+   const query=new URLSearchParams({booking:item.id,lang:document.documentElement.lang});
+   card.append(href(local('Watch match','تماشای بازی'),'./watch.html?'+query));
+  }else if(item.reminder&&!item.checked_in){
    card.append(action(local('Check in for the match','اعلام حضور برای بازی'),async()=>{
     try{await api.rpc('check_in',{p_booking:item.id});}
     finally{await refresh(true);}
