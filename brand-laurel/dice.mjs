@@ -1,4 +1,50 @@
 const inRange=(min,max)=>min+Math.random()*(max-min);
+const clockKey='nardino-laurel-dice-epoch';
+const clockNow=view=>view.performance.timeOrigin+view.performance.now();
+
+// The same tab owns both the menu iframe and the headers on later pages.
+function logoEpoch(view){
+ const now=clockNow(view);
+ const valid=value=>Number.isFinite(value)&&value>0&&value<=now;
+ let owner=view;
+ try{if(view.parent.location.origin===view.location.origin)owner=view.parent;}catch{}
+ let saved;
+ try{saved=Number(view.sessionStorage.getItem(clockKey));}catch{}
+ const epoch=valid(saved)?saved:
+   valid(owner.__nardinoDiceSessionEpoch)?owner.__nardinoDiceSessionEpoch:
+   valid(owner.__nardinoDiceEpoch)?owner.__nardinoDiceEpoch:now;
+ owner.__nardinoDiceSessionEpoch=epoch;
+ if(saved!==epoch){try{view.sessionStorage.setItem(clockKey,String(epoch));}catch{}}
+ return epoch;
+}
+
+function logoPose(Matrix,age,reduced){
+ const approach=Math.min(3,age);
+ const shared=1000*(age+1.5*(approach-approach*approach/6));
+ const phase=(reduced?0:shared%11200)/11200*Math.PI*2;
+ return new Matrix().rotateAxisAngle(1,0,0,-17+34*Math.sin(phase)+13*(1-Math.cos(phase)))
+   .rotateAxisAngle(0,1,0,-20+phase*180/Math.PI)
+   .rotateAxisAngle(0,0,1,-7+12*Math.sin(phase));
+}
+
+function enablePhaseFallback(die,ageAt){
+ const view=die.ownerDocument.defaultView;
+ const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
+ if(!Matrix){die.querySelector('.die-fallback')?.removeAttribute('hidden');return;}
+ const cube=die.querySelector('.cube');
+ const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
+ function draw(now){
+  if(!die.isConnected||die.classList.contains('metal-rendered'))return;
+  if(!die.ownerDocument.hidden && cube.style.animationPlayState!=='paused'){
+   cube.style.transform=logoPose(Matrix,ageAt(now),reduced.matches).toString();
+  }
+  view.requestAnimationFrame(draw);
+ }
+ cube.style.animationName='none';
+ draw(view.performance.now());
+ die.classList.add('legacy-die-drag');
+ sparkleFallback(die);
+}
 // Independent short reflections. No extra render loop or ambient blinking.
 function sparkleRuby(root){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,6 +105,7 @@ function enableBrandDice(root,onTap){
   const friction=430;
   const tapSlop=7;
   const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
+  if(!Matrix)return;
   let pose=new Matrix();
   let pointer=null,lastX=0,lastY=0,grabbedAt=0,touchGesture=false,dragged=false;
   let gripSize=1, samples=[], carry=null;
@@ -272,7 +319,7 @@ function paintRims() {
 requestAnimationFrame(paintRims);
 }
 
-function enableMetalDice(root) {
+function enableMetalDice(root,ageAt) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -416,35 +463,21 @@ function enableMetalDice(root) {
   };
   let pixelSize = 0;
   let lastTransform = '';
-  let elapsed = 0;
-  let previous = null;
-  let hoverTime = 0;
   let nextGlint = performance.now()+inRange(5300,10100), glintAt=-Infinity, glintMs=500;
   canvas.addEventListener('webglcontextlost', () => {
-    die.classList.remove('metal-rendered','legacy-die-drag');
-    sparkleFallback(die);
+    canvas.hidden=true;
+    canvas.style.display='none';
+    die.classList.remove('metal-rendered');
+    if(die.querySelector('.face'))enablePhaseFallback(die,ageAt);
+    else sparkleFallback(die);
   });
   function draw(now) {
     if (!die.isConnected) return;
     if (!document.hidden && die.clientWidth > 0 && !gl.isContextLost()) {
-      const paused = cube.style.animationPlayState === 'paused';
       const reduced = reducedMotion.matches;
-      if (!reduced && !paused && previous !== null) elapsed += Math.min(40, now - previous);
-      if (!reduced && previous !== null && !die.classList.contains('nd-dragging')) hoverTime += Math.min(40, now-previous);
-      previous = now;
-      // Rotation speed and tilt join continuously at the end of each revolution.
-      const epoch=window.parent.__nardinoDiceEpoch;
-      const age=typeof epoch==='number'?Math.max(0,(performance.timeOrigin+now-epoch)/1000-.6):null;
-      const approach=age===null?0:Math.min(3,age);
-      const shared=age===null?elapsed:1000*(age+1.5*(approach-approach*approach/6));
-      const phase = (reduced ? 0 : shared % 11200) / 11200 * Math.PI * 2;
-      const roll = -7 + 12 * Math.sin(phase);
-      const pitch = -17 + 34 * Math.sin(phase) + 13 * (1 - Math.cos(phase));
-      const yaw = -20 + phase * 180 / Math.PI;
-      const pose = new Matrix().rotateAxisAngle(1,0,0,pitch)
-        .rotateAxisAngle(0,1,0,yaw).rotateAxisAngle(0,0,1,roll);
-      const matrix = transformOf(shell).multiply(pose);
-      const hover = reduced ? 0 : .025 * Math.sin((age===null?hoverTime:age*1000) / 810);
+      const age=ageAt(now);
+      const matrix = transformOf(shell).multiply(logoPose(Matrix,age,reduced));
+      const hover = reduced ? 0 : .025 * Math.sin(age*1000 / 810);
       if(!reduced&&now>=nextGlint&&matrix.m33>.68&&!die.classList.contains('nd-dragging')){
         glintAt=now;glintMs=inRange(380,605);nextGlint=now+inRange(8400,19300);
       }
@@ -470,10 +503,10 @@ function enableMetalDice(root) {
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
         die.classList.add('metal-rendered');
       }
-    } else previous = null;
+    }
     requestAnimationFrame(draw);
   }
-  requestAnimationFrame(draw);
+  draw(performance.now());
   return true;
 }
  
@@ -482,6 +515,18 @@ export function mountLaurelDice(root,onTap){
   if(!die || die.querySelector('.nd-directional-shell'))return;
   sparkleRuby(root);
   enableBrandDice(root,onTap);
-  if(!enableMetalDice(root))sparkleFallback(die);
+  const view=die.ownerDocument.defaultView;
+  const isHeader=Boolean(die.querySelector('.face'));
+  // The separate intro has its own entrance and must not seed the tab clock.
+  const epoch=isHeader?logoEpoch(view):clockNow(view);
+  const ageAt=now=>{
+   let start=epoch;
+   if(!isHeader){try{start=view.parent.__nardinoDiceEpoch??epoch;}catch{}}
+   return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
+  };
+  if(!enableMetalDice(root,ageAt)){
+   if(isHeader)enablePhaseFallback(die,ageAt);
+   else sparkleFallback(die);
+  }
   enableLegacyLighting(root);
 }
