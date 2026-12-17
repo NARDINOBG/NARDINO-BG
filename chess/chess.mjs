@@ -1,4 +1,5 @@
-import {initBoardTheme,woodPiece} from './board-themes.mjs?v=2';
+import {initBoardTheme,woodPiece} from './board-themes.mjs?v=3';
+import {renderCaptures} from './captures.mjs';
 import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
@@ -71,6 +72,7 @@ function render(){
  board.toggleAttribute('data-spectating',mode==='watch');
  const possible=selected?game.moves({square:selected,verbose:true}):[],squares=game.board().flat(),flipped=room?.color==='b'&&!room.watch;
  if(flipped)squares.reverse();
+ renderCaptures(history,flipped,$('captures-top'),$('captures-bottom'),language==='fa');
  for(let i=0;i<64;i++){
   const rank=flipped?1+Math.floor(i/8):8-Math.floor(i/8),file=flipped?7-i%8:i%8,square='abcdefgh'[file]+rank,tile=board.children[i],piece=squares[i];
   tile.dataset.square=square;tile.classList.toggle('dark',(file+rank)%2===1);tile.toggleAttribute('data-selected',selected===square);tile.toggleAttribute('data-target',possible.some(m=>m.to===square));tile.toggleAttribute('data-capture',Boolean(piece));tile.toggleAttribute('data-last-from',last?.from===square);tile.toggleAttribute('data-last-to',last?.to===square);tile.setAttribute('aria-disabled',String(mode==='watch'));tile.tabIndex=mode==='watch'?-1:0;

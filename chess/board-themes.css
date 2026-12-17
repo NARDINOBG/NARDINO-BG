@@ -63,3 +63,28 @@
 html[lang=fa] .chess-page .chess-theme-picker{direction:rtl}
 
 .chess-surface[data-theme=wood] #board .square:nth-child(3n),.chess-surface[data-theme=wood] #flat>button:nth-child(3n){background-position:3px 0,6px 0,11px 0}
+
+/* Left-hand capture rail: the top and bottom trays follow the board orientation. */
+.chess-board-row,.chess-preview-table{--capture-width:clamp(76px,12vw,148px);--capture-gap:8px;direction:ltr}
+.chess-page #chess-play .chess-board-row{grid-template-columns:minmax(calc(var(--capture-width) + var(--capture-gap)),1fr) minmax(0,min(var(--chess-size),calc(100% - (var(--capture-width) + var(--capture-gap))*2))) minmax(calc(var(--capture-width) + var(--capture-gap)),1fr)}
+.chess-board-row .chess-capture-rail{grid-column:1;justify-self:end;margin-right:var(--capture-gap);grid-row:1}
+.chess-board-row .stage,.chess-board-row .chess-clock-unit{grid-row:1}
+.chess-preview-table{display:grid;grid-template-columns:var(--capture-width) minmax(0,1fr);gap:var(--capture-gap);padding-left:6px}
+.chess-capture-rail{width:var(--capture-width);align-self:stretch;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:6px 4px;background:#101013;border:1px solid #65523d;border-radius:9px;direction:ltr}
+.chess-capture-grid{margin:0;padding:0;display:grid;list-style:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);column-gap:2px;row-gap:2px}
+.chess-capture-grid::after{content:"";grid-row:4;grid-column:4;aspect-ratio:1;pointer-events:none}
+.chess-capture-grid li{position:relative;min-width:0;display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#ffffff0a;border:1px solid #ffffff0d}
+.chess-capture-grid .capture-glyph{display:block;font:normal clamp(13px,2.1vw,30px)/1 "DejaVu Sans","Apple Symbols","Segoe UI Symbol",serif;color:#eee7d9}
+.chess-capture-grid li[data-piece^="b"] .capture-glyph{color:#45454a;text-shadow:1px 0 #ccc4b2,-1px 0 #ccc4b2,0 1px #ccc4b2,0 -1px #ccc4b2}
+[data-theme=wood]>.chess-capture-rail .capture-glyph{visibility:hidden}
+[data-theme=wood]>.chess-capture-rail svg.wood-piece{display:block;position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 1px 1px #bd8b5f8c)}
+.chess-surface[data-theme=wood] .wood-piece{filter:drop-shadow(0 1px .55px #ffe0aa9e) drop-shadow(0 0 .5px #2c150c)}
+@media(max-width:980px),(min-width:981px) and (max-aspect-ratio:5/4){
+ .chess-page #chess-play .chess-board-row{width:min(100%,calc(var(--chess-size) + var(--capture-width) + var(--capture-gap)));grid-template-columns:var(--capture-width) minmax(0,1fr);gap:var(--capture-gap)}
+ .chess-page #chess-play .chess-board-row .stage{grid-column:2;width:100%}
+ .chess-board-row .chess-capture-rail{margin:0}
+ .chess-board-row .chess-clock-unit{grid-row:2;grid-column:1/-1}
+}
+.chess-capture-rail svg.wood-piece{display:none}
+[data-theme=wood]>.chess-capture-rail li[data-piece^="b"]{background:#554438;border-color:#98765575}
+[data-theme=wood]>.chess-capture-rail li[data-piece^="b"] .wood-piece{filter:drop-shadow(0 0 .7px #ffdda3) drop-shadow(0 1px .6px #c29767)}

@@ -1,5 +1,6 @@
+import {renderCaptures} from '../chess/captures.mjs';
 import {Chess} from '../chess/vendor/chess.mjs';
-import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=2';
+import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=3';
 const el=id=>document.getElementById(id);
 const game=new Chess(), files='abcdefgh', glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const faPieces={p:'پیاده',r:'رخ',n:'اسب',b:'فیل',q:'وزیر',k:'شاه'};
@@ -28,8 +29,7 @@ function render(){
   el('blackDesc').textContent=mode==='computer'?'رایانه • Stockfish':'بازیکن ۲';
   el('whitePlayer').querySelector('.turn').hidden=game.isGameOver()||game.turn()!=='w';
   el('blackPlayer').querySelector('.turn').hidden=game.isGameOver()||game.turn()!=='b';
-  el('whiteCaps').textContent=moves.filter(m=>m.color==='w'&&m.captured).map(m=>glyph[m.captured]).join('');
-  el('blackCaps').textContent=moves.filter(m=>m.color==='b'&&m.captured).map(m=>glyph[m.captured]).join('');
+  renderCaptures(moves,flip,el('captures-top'),el('captures-bottom'),true);
   el('undo').disabled=!last;
   el('restart').textContent=engineFail?'تلاش دوباره':'＋ بازی تازه';
   stage.dataset.turn=game.turn();stage.dataset.moveCount=String(moves.length);stage.dataset.fen=game.fen();
