@@ -23,3 +23,12 @@ video{opacity:var(--signal-opacity,1)}
 #glitch[data-mode="2"]{background-size:100% 47px,180px 101px,100% 90px;mix-blend-mode:screen}
 #glitch[data-mode="3"]{background-size:100% 117px,390px 219px,100% 160px}
 #emblem,#games{filter:brightness(var(--signal-opacity,1)) drop-shadow(var(--chroma,0px) 0 0 rgba(255,35,80,.35)) drop-shadow(calc(-1 * var(--chroma,0px)) 0 0 rgba(30,210,255,.35))}
+
+/* The same emblem becomes the compact, real menu logo; the canvas is never replaced. */
+html.entry-docking,html.entry-docking body,html.entry-docked,html.entry-docked body{background:transparent}
+html.entry-docking video{opacity:0;transition:opacity .28s ease}
+html.entry-docked video{visibility:hidden}
+@media(prefers-reduced-motion:reduce){html.entry-docking video{transition:none}}
+html.entry-docked #emblem{width:var(--docked-logo-size);left:50%;top:50%;transform:translate(-50%,-50%);translate:none;filter:none}
+html.entry-docked #emblem .dice{pointer-events:auto;touch-action:none;cursor:grab}
+html.entry-docked #emblem .dice:active{cursor:grabbing}

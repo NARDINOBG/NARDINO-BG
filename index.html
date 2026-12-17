@@ -84,7 +84,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 </style><script>
 const menuOnly=(()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1';}catch{return false;}})();
 if(menuOnly)document.documentElement.classList.add('menu-only');
-</script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=281" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=314-registration-share"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"></head><body><details id="mainDrawer">
+</script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=281" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=314-registration-share"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=1"><script type="module" src="./sound-menu.mjs?v=recorded-foley"></script></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
 <nav aria-label="Site menu">
 <nardino-logo class="drawer-brand"></nardino-logo>
@@ -97,8 +97,9 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./legal.html" data-fa="قوانین و سیاست‌ها">Legal &amp; Policies</a>
 <a href="./admin.html" data-fa="مدیریت" data-menu-label="5">Admin</a>
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
+<details id="soundSettings"><summary>Sounds</summary><div class="sound-body"><div data-sound-group="intro"></div><h3>Game sounds</h3><div data-sound-group="games"></div></div></details>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div><template id="compactLogoTemplate"><nardino-logo id="landscapeMenuLogo" interactive-dice role="img" aria-label="NARDINO"></nardino-logo></template>
+</nav></details><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
 
 <nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon.html" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Backgammon" data-src="./backgammon-icon/?embed=1&v=brand-dice-free-spin" tabindex="-1"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon.html" aria-label="Open Backgammon">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a><span class="choice-hint">Double-click to open</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a><span class="choice-hint">Double-click to open</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <style>
@@ -113,7 +114,12 @@ body.signature-entry #logoFrame:not(.signature-ready){opacity:0}
 body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!important;transform:none!important}
 #gameChoices{transition:opacity .75s ease!important}
 body.intro-handoff #gameChoices{opacity:0!important;pointer-events:none!important}
-#logoFrame:not(.menu-logo-ready){background:transparent}
+#logoFrame:not(.menu-logo-ready){background:transparent;pointer-events:none}
+#signatureIntro{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#080d19}
+#signatureIntro.docking,#signatureIntro.docked{background:transparent;z-index:11}
+#signatureIntro.docking{pointer-events:none}
+#signatureIntro.docked{pointer-events:auto}
+body.intro-handoff #mainDrawer{visibility:hidden}
 #gameChoices .menu-tile-poster{position:absolute;inset:0;z-index:1;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:100% 100%}
 #backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp?v=board-polish-313")}
 #cardsChoice .menu-tile-poster{background-image:url("./menu-posters/cards.webp")}
@@ -121,10 +127,7 @@ body.intro-handoff #gameChoices{opacity:0!important;pointer-events:none!importan
 #gameChoices .choice-art iframe{opacity:0}
 #gameChoices .choice-art.menu-frame-ready iframe{opacity:1}
 #gameChoices .choice-art.menu-frame-ready .menu-tile-poster{display:none}
-@media (orientation:landscape) and (max-height:540px){
- #landscapeMenuLogo.brand-ready:not(.handoff-ready){display:none}
- body:has(#landscapeMenuLogo.brand-ready:not(.handoff-ready)) #logoFrame{visibility:visible}
-}
+
 
 </style><script>
 'use strict';
@@ -138,7 +141,6 @@ const frameSpecs=[
  ['#chessChoice iframe','.board']
 ];
 const motionReduced=matchMedia('(prefers-reduced-motion: reduce)');
-const compactMenu=matchMedia('(orientation:landscape) and (max-height:540px)');
 let menuRevealed=false;
 
 async function retouchChessIcon(doc,board){
@@ -183,28 +185,6 @@ function paintFramesInOrder(i=0){
  });
  frame.src=frame.dataset.src;
 }
-function loadCompactLogo(){
- if(!menuRevealed||!compactMenu.matches)return;
- const template=document.getElementById('compactLogoTemplate');
- if(!template)return;
- const element=template.content.firstElementChild.cloneNode(true);
- template.replaceWith(element);
- const observer=new MutationObserver(check);
- observer.observe(element,{attributes:true,attributeFilter:['class']});
- async function check(){
-   if(!element.classList.contains('brand-ready'))return;
-   observer.disconnect();
-   try{
-     const art=[...(element.shadowRoot?.querySelectorAll('.art,.reference-crown')||[])];
-     if(art.length<2)return;
-     await Promise.all(art.map(img=>typeof img.decode==='function'?img.decode():Promise.resolve()));
-     if(art.every(img=>img.naturalWidth>0))element.classList.add('handoff-ready');
-   }catch{}
- }
- check();
-}
-compactMenu.addEventListener?.('change',loadCompactLogo);
-
 function markLogo(event){
  if(event.origin!==location.origin||event.source!==logo.contentWindow||event.data!=='nardino-menu-logo-ready')return;
  logo.classList.add('menu-logo-ready');
@@ -212,77 +192,124 @@ function markLogo(event){
 }
 window.addEventListener('message',markLogo);
 
-function revealMenu(){
+let menuMediaStarted=false;
+function startMenuMedia(){
+ if(menuMediaStarted)return;
+ menuMediaStarted=true;
+ // Posters already occupy their final spots; defer heavier previews until after the logo moves.
+ setTimeout(()=>{
+   if(storm&&!motionReduced.matches){storm.muted=true;storm.play().catch(()=>{});}
+   paintFramesInOrder();
+ },120);
+}
+function revealMenu(retainedLogo=false){
  if(menuRevealed)return;
  menuRevealed=true;
  document.body.classList.remove('intro-handoff');
- if(!logo.hasAttribute('src'))logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
- // Let the light game art paint before starting the video and interactive frames.
- setTimeout(()=>{
-   if(storm&&!motionReduced.matches){storm.muted=true;storm.play().catch(()=>{});}
-   loadCompactLogo();
-   paintFramesInOrder();
- },120);
+ if(!retainedLogo){
+   logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
+   startMenuMedia();
+ }
 }
 if(menuOnly)revealMenu();
 else{
  document.body.classList.add('intro-handoff');
  const entry=document.createElement('iframe');
- entry.title='NARDINO introduction';
+ entry.id='signatureIntro';
+ entry.title='NARDINO';
  entry.allow='autoplay';
- entry.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#080d19';
- let phase='',guard,deadline=0;
+ let phase='',guard,deadline=0,docked=false,begun=false;
+ function target(){
+   const logoRect=logo.getBoundingClientRect();
+   const compact=matchMedia('(orientation:landscape) and (max-height:540px)').matches;
+   const tileTop=document.querySelector('#backgammonChoice .choice-art').getBoundingClientRect().top;
+   const maxCompactSize=Math.max(65,(tileTop-20)/.87);
+   const logoSize=Math.min(logoRect.width,logoRect.height*1.23,compact?maxCompactSize:Infinity);
+   const centerY=Math.max(logoRect.top+logoRect.height*.52,logoSize*.55+8);
+   return {x:logoRect.left+logoRect.width/2,y:centerY,size:logoSize,frameSize:logoSize*1.16};
+ }
+ function positionDock(){
+   const {x,y,size,frameSize}=target();
+   Object.assign(entry.style,{inset:'auto',left:(x-frameSize/2)+'px',top:(y-frameSize/2)+'px',width:frameSize+'px',height:frameSize+'px'});
+   entry.contentDocument?.documentElement.style.setProperty('--docked-logo-size',size+'px');
+ }
+ function forgetGuards(){
+   clearTimeout(guard);
+   window.removeEventListener('message',onIntro);
+   window.removeEventListener('pageshow',recover);
+   document.removeEventListener('visibilitychange',recover);
+ }
+ function rememberIntro(){
+   try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
+ }
+ function startDock(source){
+   if(source!==entry.contentWindow||docked||begun)return;
+   begun=true;
+   entry.classList.add('docking');
+   revealMenu(true);
+ }
+ function completeDock(source){
+   if(source!==entry.contentWindow||docked||!begun)return;
+   docked=true;
+   forgetGuards();
+   positionDock();
+   entry.classList.add('docked');
+   entry.classList.remove('docking');
+   window.addEventListener('resize',positionDock,{passive:true});
+   startMenuMedia();
+   rememberIntro();
+ }
+ // One live intro document owns the emblem, dice renderer, and uninterrupted audio.
+ window.__nardinoLogoDock={
+   target:source=>source===entry.contentWindow?target():null,
+   begin:startDock,
+   complete:completeDock
+ };
+ function fallback(){
+   if(docked)return;
+   forgetGuards();
+   window.__nardinoLogoDock=null;
+   entry.remove();
+   if(menuRevealed){logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';startMenuMedia();}
+   else revealMenu();
+   rememberIntro();
+ }
  function arm(next,ms){
    if(phase===next)return;
    phase=next;
    clearTimeout(guard);
    deadline=Date.now()+ms;
-   guard=setTimeout(finish,ms);
+   guard=setTimeout(fallback,ms);
  }
  function recover(){
-   if(menuRevealed)return;
+   if(docked)return;
    let childPhase='';
    try{childPhase=entry.contentDocument?.documentElement.dataset.introPhase||'';}catch{}
-   if(childPhase==='finished'||(deadline&&Date.now()>=deadline)){finish();return;}
-   if(childPhase==='playing'&&phase!=='playing'){
-     arm('playing',12000);
-     if(!logo.hasAttribute('src'))logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
-   }else if(childPhase==='pressed'&&!phase)arm('pressed',17000);
- }
- function finish(){
-   if(menuRevealed)return;
-   clearTimeout(guard);
-   window.removeEventListener('message',onIntro);
-   window.removeEventListener('pageshow',recover);
-   document.removeEventListener('visibilitychange',recover);
-   revealMenu();
-   entry.style.pointerEvents='none';
-   entry.style.transition=motionReduced.matches?'none':'opacity .35s ease';
-   entry.style.opacity='0';
-   setTimeout(()=>entry.remove(),motionReduced.matches?0:380);
-   try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
+   if(childPhase==='finished'){begun?completeDock(entry.contentWindow):fallback();return;}
+   if(deadline&&Date.now()>=deadline){fallback();return;}
+   if(childPhase==='playing'&&phase!=='playing')arm('playing',12000);
+   else if(childPhase==='pressed'&&!phase)arm('pressed',17000);
  }
  function onIntro(event){
    if(event.origin!==location.origin||event.source!==entry.contentWindow)return;
    if(event.data==='nardino-intro-gate-pressed'&&!phase)arm('pressed',17000);
-   if(event.data==='nardino-intro-started'){
-     arm('playing',12000);
-     if(!logo.hasAttribute('src'))logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
+   if(event.data==='nardino-intro-started')arm('playing',12000);
+   if(event.data==='nardino-intro-finished'&&!docked){
+     if(begun)completeDock(entry.contentWindow);else fallback();
    }
-   if(event.data==='nardino-intro-finished')finish();
  }
- // Set up handlers before starting the iframe navigation; never miss a quick finish.
  window.addEventListener('message',onIntro);
  window.addEventListener('pageshow',recover);
  document.addEventListener('visibilitychange',recover);
+ const loading=setTimeout(()=>{if(!entry.contentDocument?.querySelector('#emblem'))fallback();},14000);
  entry.addEventListener('load',()=>{
+   clearTimeout(loading);
    try{
-     const d=entry.contentDocument;
-     if(!d||!d.querySelector('#emblem')){finish();return;}
+     if(!entry.contentDocument?.querySelector('#emblem')){fallback();return;}
      recover();
-   }catch{finish();}
+   }catch{fallback();}
  },{once:true});
- entry.src='./intro-final/index.html?v=final287-current-icons';
+ entry.src='./intro-final/index.html?v=single-logo-adjustable-music';
  document.body.append(entry);
 }
 const drawer=document.getElementById('mainDrawer');

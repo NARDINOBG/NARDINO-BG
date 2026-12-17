@@ -1,8 +1,8 @@
 import {readProgress,saveProgress} from './practice-progress.mjs';
-import {collectTrick} from './trick-presentation.mjs';
+import {collectTrick,presentHandScore} from './trick-presentation.mjs?v=recorded-foley';
 import {face} from './card-face.mjs';
 import {t} from './language.mjs?v=academy-locale';
-import {tableSound} from './sound.mjs';
+import {tableSound} from './sound.mjs?v=recorded-foley';
 import {suits,modes,drawHakem,newHand,declareTrump,legalCards,playCard} from './rules.mjs';
 import {sortedHand,chooseCard} from './strategy.mjs';
 import {TURN_MS,BANK_MS,BREAK_MS,connectionBudget,remaining} from './clocks.mjs';
@@ -15,7 +15,9 @@ const viewer=Math.max(0,[...playerNames,...englishNames].findIndex(name=>name===
 const position=seat=>(seat-viewer+4)%4;
 const gameSound=tableSound(el('tableSound'));
 const sound=Object.fromEntries(Object.entries(gameSound).map(([key,play])=>[key,(...args)=>{if(!el('table').closest('.table-workspace').hidden)play(...args);} ]));
-document.addEventListener('trick-room-card-played',()=>gameSound.pull());
+document.addEventListener('trick-room-card-played',()=>gameSound.effect('cardPlay'));
+document.addEventListener('trick-room-card-collected',()=>gameSound.effect('cardCollect'));
+document.addEventListener('trick-room-hand-points',()=>gameSound.handPoint());
 const spots=['you','right','top','left'];
 const suitNames=[t("پیک"),t("دل"),t("خاج"),t("خشت")];
 let game,draw,review,deadline,job,ticker,drag,history=[],mode='classic';
@@ -178,7 +180,8 @@ function play(id,{releaseBox}={}){
  if(next===game)return;
  const seat=position(game.turn);
  spendBank();cancelDrag();game=next;
- if(!releaseBox)sound.pull();
+ if(releaseBox)setTimeout(()=>sound.effect('cardPlay'),140);
+ else sound.effect('cardPlay');
  review=!game.trick.length&&game.last.length===4;
  if(review)history.push(game.last);
  schedule();
@@ -198,12 +201,24 @@ function play(id,{releaseBox}={}){
    const cards=[...el('drop').children];
    const index=game.tricks[game.lastWinner%2]-1;
    const target=el(collector+'Capture').querySelector('[data-slot="'+index+'"]');
+   sound.effect('cardCollect');
    const collectionDuration=collectTrick(cards,target);
    job=setTimeout(()=>{
     if(game!==current)return;
+    if(current.phase==='hand-over'||current.phase==='match-over'){
+     target?.classList.remove('empty');
+     const stacks=['near','right'].map(name=>el(name+'Capture').querySelectorAll('.back:not(.empty)'));
+     const teams=[viewer%2,1-viewer%2];
+     const targets=teams.map(side=>el('score').querySelector(side===0?'.redTeam span':'.blue span'));
+     sound.handPoint();
+     const travel=presentHandScore(stacks,targets,[teams.indexOf(current.winner)]);
+     if(travel){
+      job=setTimeout(()=>{if(game===current){review=false;schedule();}},travel);
+      return;
+     }
+    }
     review=false;
     schedule();
-    if(current.phase==='hand-over'||current.phase==='match-over')sound.handPoint();
    },collectionDuration);
   },470);
  }
@@ -253,6 +268,7 @@ function renderProgress(){
 function render(){
  renderProgress();
  const tricks=game?.tricks.slice()??[0,0];
+ if(game&&!review&&['hand-over','match-over'].includes(game.phase))tricks.fill(0);
  if(review)tricks[game.lastWinner%2]--;
  const scores=game?.scores.slice()??[0,0];
  if(review&&game.phase!=='play')scores[game.winner]--;
@@ -362,7 +378,7 @@ document.addEventListener('pointermove',event=>{
  const x=event.clientX-drag.x,y=event.clientY-drag.y;
  if(!drag.moved&&Math.hypot(x,y)<11)return;
  if(!drag.moved){
-  drag.moved=true;drag.node.classList.add('dragging');sound.pull();
+  drag.moved=true;drag.node.classList.add('dragging');
  }
  drag.node.style.transform='translate('+x+'px,'+(y+drag.curve)+'px) rotate(0deg)';
  el('drop').classList.toggle('ready',nearDrop(event));

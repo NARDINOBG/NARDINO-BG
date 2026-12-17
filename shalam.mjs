@@ -1,7 +1,7 @@
 import {readProgress,saveProgress} from './practice-progress.mjs';
-import {collectTrick} from './trick-presentation.mjs';
+import {collectTrick,presentHandScore} from './trick-presentation.mjs?v=recorded-foley';
 import {face} from './card-face.mjs';
-import {tableSound} from './sound.mjs';
+import {tableSound} from './sound.mjs?v=recorded-foley';
 import {TURN_MS,BANK_MS,remaining} from './clocks.mjs';
 import {shuffle,suits,cardStrength,legalCards} from './rules.mjs';
 import {l,board,element,action,row} from './practice-ui.mjs';
@@ -13,7 +13,9 @@ const seatName=seat=>[l('You','شما'),l('East','شرق'),l('Partner','یار �
 const el=id=>document.getElementById(id);
 const table=el('table'), gameSound=tableSound(el('tableSound'));
 const sound=Object.fromEntries(Object.entries(gameSound).map(([key,play])=>[key,(...args)=>{if(!table.closest('.table-workspace').hidden)play(...args);} ]));
-document.addEventListener('trick-room-card-played',()=>gameSound.pull());
+document.addEventListener('trick-room-card-played',()=>gameSound.effect('cardPlay'));
+document.addEventListener('trick-room-card-collected',()=>gameSound.effect('cardCollect'));
+document.addEventListener('trick-room-hand-points',()=>gameSound.handPoint());
 const spots=['you','right','top','left'];
 let scores=[0,0], opener=-1, game, timer, deadline, lastTone, paused=false, bankStage=false;
 let banks=Array(4).fill(BANK_MS), drag;
@@ -59,7 +61,7 @@ function exchange(){
 }
 function play(card){
  if(paused||!legalCards(game).includes(card))return;
- debitBank();sound.pull();
+ debitBank();sound.effect('cardPlay');
  const seat=game.turn;
  game.hands[seat]=game.hands[seat].filter(candidate=>candidate!==card);
  game.trick.push({seat,card});
@@ -84,8 +86,8 @@ function score(){
  }
  game.outcome=captured>=game.bid?'made':'failed';
  game.phase='done';
- sound.handPoint();
 }
+
 function update(){
  clearTimeout(timer);
 
@@ -95,7 +97,7 @@ function update(){
 function debitBank(){if(bankStage&&game.turn===0&&deadline)banks[0]=remaining(deadline);}
 function schedule(heldTime){
  clearTimeout(timer);
- if(paused||!game||game.phase==='done')return;
+ if(paused||!game||['done','scoring'].includes(game.phase))return;
  const acting=game.phase!=='review';
  const delay=heldTime??(acting?(game.turn===0?(bankStage?banks[0]:TURN_MS):620):470);
  deadline=Date.now()+delay;
@@ -104,13 +106,26 @@ function schedule(heldTime){
    const current=game;
    const side=game.turn%2;
    const stack=el(side===0?'nearCapture':'rightCapture');
+   sound.effect('cardCollect');
    const duration=collectTrick([...el('drop').children],stack.querySelector('[data-next]'));
    timer=setTimeout(()=>{
     if(game!==current)return;
     game.last=game.trick;game.seen.push(...game.trick.map(entry=>entry.card));game.trick=[];
     game.collect[side]++;
-    if(game.rounds===12)score();else game.phase='play';
-    update();
+    if(game.rounds===12){
+     const bidder=game.bidder%2;
+     const winningSide=game.capture[bidder]>=game.bid?bidder:1-bidder;
+     stack.querySelector('[data-next]')?.classList.remove('empty');
+     const stacks=['near','right'].map(name=>el(name+'Capture').querySelectorAll('.back:not(.empty)'));
+     const targets=el('score').querySelectorAll('.practice-score span');
+     sound.handPoint();
+     const travel=presentHandScore(stacks,targets,[winningSide]);
+     game.phase='scoring';deadline=0;
+     const finish=()=>{if(game===current){score();update();}};
+     if(travel)timer=setTimeout(finish,travel);else finish();
+     return;
+    }
+    game.phase='play';update();
    },duration);
   }else if(game.turn!==0||auto())bot();
   else if(!bankStage){bankStage=true;schedule();}
@@ -165,12 +180,12 @@ function bidControls(){
  return [select,action(l('Bid','پیشنهاد'),()=>bid(Number(select.value))),action(l('Pass','پاس'),()=>bid(0))];
 }
 function saveMatch(){
- if(game)saveProgress({game:{...game,passed:[...game.passed],discard:[...game.discard]},scores,opener,banks,bankStage,paused,
+ if(game&&game.phase!=='scoring')saveProgress({game:{...game,passed:[...game.passed],discard:[...game.discard]},scores,opener,banks,bankStage,paused,
   time:paused?heldTime:remaining(deadline),autoPlay:auto(),appearance:{...table.dataset}});
 }
 function render(){
  saveMatch();
- el('pauseMatch').disabled=!game||game.phase==='done';
+ el('pauseMatch').disabled=!game||['done','scoring'].includes(game.phase);
  el('pauseMatch').firstElementChild.textContent=paused?l('Resume','ادامه'):l('Pause','توقف');
  const scoreboard=row('practice-score',...scores.map((score,side)=>element('span',teamName(side)+' · '+score)));
  if(!game){
@@ -231,7 +246,7 @@ function render(){
  const previous=new Set([...el('drop').children].map(card=>card.dataset.card));
  el('captures').replaceChildren(...['near','right'].map((spot,side)=>{
   const stack=row('capture '+spot);stack.id=spot+'Capture';
-  const visible=Math.min(7,game.collect[side]);
+  const visible=game.phase==='done'?0:Math.min(7,game.collect[side]);
   for(let index=0;index<=visible;index++){
    const next=index===visible;
    const back=element('i','✦','back'+(next?' empty':''));
@@ -331,7 +346,7 @@ syncBack();
 el('autoPlay').onchange=()=>{el('bankNote').hidden=auto();};
 let heldTime;
 el('pauseMatch').onclick=()=>{
- if(!game||game.phase==='done')return;
+ if(!game||['done','scoring'].includes(game.phase))return;
  paused=!paused;
  if(paused){heldTime=remaining(deadline);clearTimeout(timer);cancelDrag();}
  else schedule(heldTime);
@@ -366,7 +381,7 @@ render();
 setInterval(()=>{
  if(table.hidden||!game)return;
  const clock=el('clock');
- if(game.phase==='done'||game.phase==='review'){clock.textContent='';return;}
+ if(['done','review','scoring'].includes(game.phase)){clock.textContent='';return;}
  const seconds=Math.ceil((paused?heldTime:remaining(deadline))/1000);
  clock.textContent=(bankStage?l('Bank ','بانک '):'')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
  clock.classList.toggle('urgent',seconds<=3);

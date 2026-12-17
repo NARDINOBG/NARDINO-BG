@@ -1,3 +1,5 @@
+import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=sound-menu-1';
+installGameAudio();
 import {showTurn,diceSlots,dieLabel} from '../../backgammon-play/turn-cue.mjs?v=313-turn-dice';
 
 (() => {
@@ -111,9 +113,19 @@ function render(data){
  const message=data.readOnly?'':data.connectionLost?'Reconnecting…':data.barPass?(data.fa?'حرکت قانونی ندارید · رد نوبت':'No legal moves · Turn passed'):g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
  text('status',message);el('status').hidden=!message;
 }
+let soundState;
+function playBoardAudio(data){
+ const g=data.game,cur={id:g.gameNumber,phase:g.phase,openW:g.openingWhite,openB:g.openingBlack,board:[...g.points,g.barW,g.barB,g.offW,g.offB].join('|')};
+ const old=soundState;soundState=cur;
+ if(!old||old.id!==cur.id||data.connectionLost)return;
+ if(old.phase==='opening'&&cur.phase==='opening'&&(cur.openW!=null&&old.openW!==cur.openW||cur.openB!=null&&old.openB!==cur.openB))gameSound('dice');
+ else if(old.phase==='roll'&&(cur.phase==='move'||cur.phase==='ready_end'))gameSound('dice');
+ else if(old.board!==cur.board&&(old.phase==='move'||old.phase==='ready_end'))gameSound('checker');
+}
 function update(){
  const data=api()?.read();
  if(!data)return;
+ playBoardAudio(data);
  document.documentElement.classList.toggle('spectator',!!data.readOnly);
  syncForcedAuto(data.readOnly?null:api(),data);
  const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay].join('|');

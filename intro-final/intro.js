@@ -5,15 +5,29 @@ const parts=[
  ['.word',.50,.73,0,.16,.22,.19],['.line',.50,.81,.12,.84,.77,-.16],['.right',.73,.37,.24,.87,.18,.16],['.left',.27,.37,.36,.09,.68,-.18],['.gem',.50,.60,.48,.44,.09,.22],['.dice',.50,.325,.60,.76,.48,-.21],['.crown',.50,.04,.72,.24,.85,.19]
 ].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
 const dieImage=emblem.querySelector('.dice img');const spinPreload=new Image();spinPreload.src='assets/die.webp';let dieSpinning=false;
-let raf=0;let autoStart=0;const clamp=v=>Math.max(0,Math.min(1,v));
+let raf=0;const clamp=v=>Math.max(0,Math.min(1,v));
 const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
 
 // Decode the stationary logo pieces during the existing entrance, before the landing frame.
 for(const img of emblem.querySelectorAll('img'))img.decode?.().catch(()=>{});
-let stormStarted=false;
-function startStorm(){stormStarted=true;}
-function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();parent.__nardinoDiceEpoch=performance.timeOrigin+start;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let settled=false,previousInterference=-1;
+const MUSIC_GAIN=.05;
+function introGain(){
+ try{const saved=localStorage.getItem('nardino-sound-v1:intro');
+  if(saved!==null&&saved.trim()!==''&&Number.isFinite(+saved))return Math.max(0,Math.min(100,+saved))/100;
+ }catch{}
+ return MUSIC_GAIN;
+}
+function dockBridge(){try{return parent.__nardinoLogoDock;}catch{return null;}}
+function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const epoch=performance.timeOrigin+start;
+ parent.__nardinoDiceEpoch=epoch;
+ // The intro renderer offsets the first .6s while pieces arrive. Preserve that
+ // exact age as the clock for in-tab pages once this first emblem is docked.
+ if(dockBridge()){parent.__nardinoDiceSessionEpoch=epoch+.6*1000;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(epoch+600));}catch{}}
+ let settled=false,previousInterference=-1,docking=false,goal=null;
+ const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
+ refreshGoal();
+ addEventListener('resize',refreshGoal,{passive:true});
  for(const p of parts)p.el.style.transformOrigin=p.el.classList.contains('piece')?`${p.x*100}% ${p.y*100}%`:'50% 50%';
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
  if(t>=0.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
@@ -42,10 +56,38 @@ function replay(withSound=false){cancelAnimationFrame(raf);glitch.style.opacity=
  }
  previousInterference=mode;
 
- const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
- 
- if(t>=7.32)startStorm();
- if(t<9.0)raf=requestAnimationFrame(frame);else {document.documentElement.dataset.introPhase='finished';parent.postMessage('nardino-intro-finished',location.origin);}
+ if(goal&&t>=7.05){
+   if(!docking){
+     docking=true;
+     document.documentElement.classList.add('entry-docking');
+     dockBridge()?.begin(window);
+   }
+   const f=reduced?1:clamp((t-7.05)/1.28),ease=f*f*(3-2*f);
+   const dx=(goal.x-vw*.5)*ease,dy=(goal.y-vh*.5)*ease;
+   const scale=1+(goal.size/w-1)*ease;
+   emblem.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${scale})`;
+   if(f===1){
+     // Resize the surrounding iframe to the same on-screen center and size in this paint.
+     removeEventListener('resize',refreshGoal);
+     document.documentElement.classList.add('entry-docked');
+     document.documentElement.classList.remove('entry-docking');
+     emblem.style.removeProperty('transform');
+     document.documentElement.dataset.introPhase='finished';
+     dockBridge()?.complete(window);
+     document.querySelector('video')?.pause();
+     parent.postMessage('nardino-intro-finished',location.origin);
+     return;
+   }
+ }else if(!goal){
+   const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);
+   emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
+ }
+ if(t<9)raf=requestAnimationFrame(frame);
+ else {
+   removeEventListener('resize',refreshGoal);
+   document.documentElement.dataset.introPhase='finished';
+   parent.postMessage('nardino-intro-finished',location.origin);
+ }
  }
  raf=requestAnimationFrame(frame);
 }
@@ -67,7 +109,7 @@ gate.addEventListener('click',async()=>{
  }catch{}
  await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
  document.body.classList.remove('waiting');gate.remove();
- if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(1,t+.85);source.start(t);}
- replay(false);
+ if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}
+ replay();
  document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
 },{once:true});

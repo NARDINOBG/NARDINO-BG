@@ -32,10 +32,10 @@ function render(){
 if(mode==='play'||mode==='system'&&!nine){
  document.getElementById('tableSound').hidden=false;
  document.querySelector('.poker-page').classList.add('poker-live');
- await import('./poker-table.mjs?v=resume');
+ await import('./poker-table.mjs?v=individual-audio');
 }else if(url.searchParams.has('room')||['private','public'].includes(mode)){
  render();
- await import('./private-table.mjs?v=resume');
+ await import('./private-table.mjs?v=individual-audio');
 }else{
  render();
  document.addEventListener('languagechange',render);

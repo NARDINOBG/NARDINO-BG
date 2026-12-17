@@ -2,7 +2,7 @@ import {readProgress,saveProgress} from './practice-progress.mjs';
 import {shuffle} from './rules.mjs';
 import {face} from './card-face.mjs';
 import {portrait} from './poker-presentation.mjs';
-import {tableSound} from './sound.mjs';
+import {tableSound} from './sound.mjs?v=individual-audio';
 import {l,board,element,action,row} from './practice-ui.mjs';
 
 const sound=tableSound(document.getElementById('tableSound'));
@@ -49,7 +49,7 @@ async function confirmBet(){
  if(phase!=='bet'||bet<=0||bet>credits)return;
  if(shoe.length<60)replenish();
  credits-=bet;active=0;dealer=[];hands=[hand([],bet)];
- bet=0;phase='dealing';
+ bet=0;phase='dealing';sound.effect('chipPlace');
  await finishDeal();
 }
 async function finishDeal(){
@@ -84,6 +84,7 @@ function settle(){
   credits+=item.returned;
  }
  phase='result';
+ if(hands.some(item=>item.returned>0))sound.effect('chipCollect');
  if(hands.some(item=>item.returned>item.bet))sound.handPoint();
  render();
 }
@@ -104,7 +105,7 @@ async function double(){
  const item=hands[active];
  if(item.cards.length!==2||credits<item.bet)return;
  phase='drawing';pendingDraw='double';
- credits-=item.bet;addWagerChips(item.bet);item.bet*=2;
+ credits-=item.bet;addWagerChips(item.bet);sound.effect('chipPlace');item.bet*=2;
  await deliver(item.cards);await finishDraw();
 }
 async function split(){
@@ -112,7 +113,7 @@ async function split(){
  const item=hands[0], [first,second]=item.cards;
  if(item.cards.length!==2||value(first)!==value(second)||credits<item.bet)return;
  phase='drawing';pendingDraw='split';
- credits-=item.bet;addWagerChips(item.bet);
+ credits-=item.bet;addWagerChips(item.bet);sound.effect('chipPlace');
  hands=[hand([first],item.bet,true),hand([second],item.bet,true)];
  await finishDraw();
 }
@@ -186,7 +187,7 @@ function render(){
  const picker=row('bj-chip-picker');
  if(phase==='bet'){
   for(const amount of chips){
-   const chip=action('',()=>{bet+=amount;wagerChips.push(amount);render();},bet+amount>credits);
+   const chip=action('',()=>{bet+=amount;wagerChips.push(amount);sound.effect('chipPlace');render();},bet+amount>credits);
    chip.className='bj-chip-picker-button';
    chip.setAttribute('aria-label',l('Add ','اضافه کردن ')+amount);
    chip.append(chipFace(amount));

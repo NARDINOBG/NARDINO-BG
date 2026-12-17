@@ -1,3 +1,4 @@
+import {gameSound,installGameAudio} from './audio-settings.mjs?v=sound-menu-1';
 import {bindPlayerProfile,recordPlayerGame} from './player-friends.mjs';
 import {entryControls} from './poker-entry.mjs';
 import {pokerTurn,flyFold} from './poker-turn.mjs';
@@ -6,13 +7,15 @@ import {origin,key} from './nardino-auth-config.mjs';
 import {face} from './card-face.mjs';
 import {l,element,action,row} from './practice-ui.mjs';
 import {suits} from './rules.mjs';
+import {collectTrick,presentHandScore} from './trick-presentation.mjs?v=recorded-foley';
 import {createTrickOnlineChat} from './trick-online-chat.mjs?v=306';
 
 const page=location.pathname.split('/').pop();
 const kind=page.replace('.html','').replace('poker-table','poker');
+if(kind==='poker'||kind==='blackjack')installGameAudio();
 const bounds={poker:2,blackjack:1,hokm:4,shalam:4};
 const trickGame=kind==='hokm'||kind==='shalam';
-let trickChat=null;
+let trickChat=null, onlinePiles=[0,0];
 const phases={
  entry:['Hand entry','ورودی دست'],complete:['Table complete','پایان میز'],
  bet:['Place bets','ثبت شرط‌ها'],bid:['Bidding','مزایده'],trump:['Choose trump','انتخاب حکم'],
@@ -62,6 +65,27 @@ function accountLink(){
  next.searchParams.set('return',location.pathname+location.search+location.hash);
  link.href=next.href;return link;
 }
+function syncRoomSounds(old,fresh,op,move){
+ if(!old?.game||!fresh.game||old.room!==fresh.room||old.version===fresh.version||!['poker','blackjack'].includes(kind))return;
+ if(localStorage.getItem('nardino-hokm-muted')==='true')return;
+ const a=old.game,b=fresh.game;
+ if(b.phase==='result'&&a.phase!=='result')gameSound('chipCollect');
+ const cards=g=>JSON.stringify((g.board??g.dealer??[]).map(card=>card?.id??card?.rank??null));
+ const ids=list=>(list??[]).map(card=>card?.id??card?.rank??null);
+ const viewerCards=g=>{
+  const player=g.players?.[fresh.you];
+  return JSON.stringify(player?.cards?ids(player.cards):(player?.hands??[]).map(hand=>ids(hand.cards)));
+ };
+ if(cards(a)!==cards(b)||viewerCards(a)!==viewerCards(b))gameSound('cards');
+ let action=op==='move'?move?.type:null;
+ if(action&&kind==='poker'&&b.players?.[fresh.you]?.last==='allin')action='allin';
+ if(!action&&kind==='poker'){
+  const seat=a.turn;
+  if(Number.isInteger(seat)&&b.players?.[seat]?.last!==a.players?.[seat]?.last)action=b.players?.[seat]?.last;
+ }
+ const key=({check:'pokerCheck',fold:'pokerFold',allin:'chipAllIn',raise:'chipPlace',call:'chipPlace',bet:'chipPlace',double:'chipPlace',split:'chipPlace'})[action];
+ if(key)gameSound(key);
+}
 async function roomAction(op,extra={},quiet=false){
  if(busy&&trickGame&&(op==='chat'||op.startsWith('voice_'))){
   const until=Date.now()+2400;
@@ -91,10 +115,30 @@ async function roomAction(op,extra={},quiet=false){
   if(body.kind!==kind)throw new Error(l('Open the original link for this game.','لینک اصلی این بازی را باز کن.'));
   const withoutVoice=state=>{if(!state)return state;const {voice,...rest}=state;return rest;};
   const changed=!room||JSON.stringify(trickGame?withoutVoice(room):room)!==JSON.stringify(trickGame?withoutVoice(body):body)||error;
+  let completedTrick=null, scoreSide=null;
   if(trickGame&&room?.room===body.room&&room.game&&body.game&&previousVersion!==body.version){
-   const played=state=>JSON.stringify((state.trick?.length?state.trick:state.last??[]).map(entry=>[entry.seat,entry.card?.id]));
-   if(played(room.game)!==played(body.game)&&(body.game.trick?.length||body.game.last?.length))document.dispatchEvent(new Event('trick-room-card-played'));
+   const a=room.game,b=body.game;
+   const signature=list=>JSON.stringify((list??[]).map(entry=>[entry.seat,entry.card?.id]));
+   const played=state=>signature(state.trick?.length?state.trick:state.last);
+   if(played(a)!==played(b)&&(b.trick?.length||b.last?.length))document.dispatchEvent(new Event('trick-room-card-played'));
+   if(!b.trick?.length&&b.last?.length===4&&signature(a.last)!==signature(b.last)){
+    const side=a.tricks&&b.tricks?b.tricks.findIndex((n,i)=>n>a.tricks[i]):a.capture&&b.capture?b.capture.findIndex((n,i)=>n>a.capture[i]):-1;
+    const winner=Number.isInteger(b.lastWinner)?b.lastWinner%2:side;
+    if(winner===0||winner===1){
+     completedTrick=winner;
+     if(b.tricks)onlinePiles=b.tricks.slice();
+     else if(b.collect)onlinePiles=b.collect.slice();
+     else onlinePiles[winner]++;
+     if(a.scores&&b.scores&&a.scores.some((n,i)=>n!==b.scores[i])){
+      scoreSide=kind==='hokm'?winner:
+       Number.isInteger(b.bidder)&&b.capture? (b.capture[b.bidder%2]>=b.bid?b.bidder%2:1-b.bidder%2):winner;
+     }
+    }
+   }else if(b.phase!==a.phase&&['bid','trump','exchange'].includes(b.phase))onlinePiles=[0,0];
+  }else if(trickGame&&room?.room!==body.room){
+   onlinePiles=(body.game?.tricks??body.game?.collect??[0,0]).slice();
   }
+  try{syncRoomSounds(room,body,op,extra.move);}catch{}
   room=body;invite=body.room;error='';
   if(body.game&&body.you>=0&&recordedGameRoom!==body.room){
    recordedGameRoom=body.room;
@@ -102,7 +146,15 @@ async function roomAction(op,extra={},quiet=false){
   }
   if(op==='join'||op==='create'||op==='move')selected=new Set();
   if(changed&&!(op==='state'&&previousVersion===body.version&&privateArea.querySelector('.poker-turn:focus-within,.turn-dial:not([hidden])'))){
-   history.replaceState(null,'',gameUrl(invite));paint();
+   history.replaceState(null,'',gameUrl(invite));const before=room.game?.scores&&scoreSide!==null?[...privateArea.querySelectorAll('[data-trick-score]')].map(n=>[n.dataset.trickScore,n.textContent]):[];paint();
+   for(const [side,label] of before){const score=privateArea.querySelector('[data-trick-score="'+side+'"]');if(score){score.dataset.priorScore=label;score.textContent=label;}}
+   if(completedTrick!==null){
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const pile=privateArea.querySelector('[data-trick-pile="'+completedTrick+'"]');
+     if(pile?.lastElementChild)pile.lastElementChild.style.visibility='hidden';
+    }
+    presentOnlineTrick(completedTrick,scoreSide);
+   }
    if(foldedCards){
     const felt=privateArea.querySelector('.poker-felt');
     flyFold(felt,foldedCards,felt.querySelector('[data-room-seat="'+room.you+'"]'));
@@ -303,6 +355,30 @@ function playOptions(game){
  }
  return options;
 }
+function presentOnlineTrick(side,scoreSide){
+ const cards=privateArea.querySelector('.trick-room-drop');
+ const box=privateArea.querySelector('[data-trick-pile="'+side+'"]');
+ if(!cards||!box)return;
+ const marker=box.lastElementChild;
+ setTimeout(()=>{
+  if(!cards.isConnected)return;
+  document.dispatchEvent(new Event('trick-room-card-collected'));
+  const duration=collectTrick([...cards.children],marker??box);
+  setTimeout(()=>{
+   if(!cards.isConnected)return;
+   cards.style.visibility='hidden';
+   marker?.style.removeProperty('visibility');
+   if(scoreSide===null)return;
+   const piles=[0,1].map(i=>privateArea.querySelectorAll('[data-trick-pile="'+i+'"] .back'));
+   const scores=[0,1].map(i=>privateArea.querySelector('[data-trick-score="'+i+'"]'));
+   for(const chip of scores){if(chip?.dataset.priorScore){chip.textContent=chip.dataset.priorScore;}}
+   document.dispatchEvent(new Event('trick-room-hand-points'));
+   const travel=presentHandScore(piles,scores,[scoreSide]);
+   onlinePiles=[0,0];
+   setTimeout(()=>{if(cards.isConnected)paint();},travel);
+  },duration);
+ },400);
+}
 function paint(){
  modePicker();
  if(!room)return;
@@ -335,6 +411,15 @@ function paint(){
  if(trickRoom)for(const key of ['theme','face','back']){
   felt.dataset[key]=document.querySelector('[name='+key+']:checked')?.value??felt.dataset[key]??'traditional';
  }
+ if(trickRoom&&game){
+  const own=Math.max(0,room.you)%2;
+  for(let side=0;side<2;side++){
+   const pile=row('online-trick-pile '+(side===own?'near':'right'));
+   pile.dataset.trickPile=side;
+   for(let n=0;n<Math.min(7,onlinePiles[side]);n++)pile.append(element('i','✦','back'));
+   felt.append(pile);
+  }
+ }
  const table=row('poker-play-area',felt);
  if(trickRoom)Object.assign(table.dataset,felt.dataset);
  if(game){
@@ -362,9 +447,10 @@ function paint(){
  status.setAttribute('role','status');
  if(trickRoom){
   const points=game?.scores??[0,0], team=Math.max(0,room.you)%2;
-  table.prepend(row('practice-score trick-room-score',
-   element('span',l('Your team','تیم شما')+' · '+points[team]),
-   element('span',l('Opponents','حریفان')+' · '+points[1-team])));
+  const mine=element('span',l('Your team','تیم شما')+' · '+points[team]);
+  const theirs=element('span',l('Opponents','حریفان')+' · '+points[1-team]);
+  mine.dataset.trickScore=team;theirs.dataset.trickScore=1-team;
+  table.prepend(row('practice-score trick-room-score',mine,theirs));
   felt.after(status);
  }else table.prepend(status);
  const side=row('table-options',element('h2',room.visibility==='public'?l('Public room','اتاق عمومی'):l('Private game','بازی خصوصی')));

@@ -1,3 +1,5 @@
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=sound-menu-1';
+installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
@@ -513,6 +515,7 @@ function rollForTurn(a,b){
 }
 function visibleRoll(side,count,commit,prefix=[]){
  if(rolling)return;
+ gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
  if(computer&&COMPUTER_PACING.rollDuration===0){commit(result);render();return;}
@@ -1049,25 +1052,7 @@ el('chat-options').addEventListener('touchend',event=>{
  event.preventDefault();
  selectChatPhrase(choice);
 },{passive:false});
-let checkerBuffer;
-function playCheckerSound(){
- if(!audio||audio.state!=='running')return;
- if(!checkerBuffer){
-  const rate=audio.sampleRate,length=Math.round(rate*.12);
-  checkerBuffer=audio.createBuffer(1,length,rate);
-  const data=checkerBuffer.getChannelData(0);
-  let softNoise=0;
-  for(let i=0;i<length;i++){
-   const t=i/rate;
-   softNoise=softNoise*.84+(Math.random()*2-1)*.16;
-   const attack=Math.min(1,t/.004);
-   data[i]=attack*(.29*Math.sin(2*Math.PI*164*t)*Math.exp(-65*t)+.15*softNoise*Math.exp(-43*t));
-  }
- }
- const source=audio.createBufferSource();
- source.buffer=checkerBuffer;
- source.connect(audio.destination);source.start();
-}
+function playCheckerSound(){gameSound('checker');}
 function sound(won){
  if(!audio||audio.state!=='running')return;
  const notes=won?[392,494,587,784,659,784]:[392,349,294];

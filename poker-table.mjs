@@ -4,7 +4,7 @@ import {pokerTurn,flyFold} from './poker-turn.mjs';
 import {placeSeat,portrait,dealerView,flyChips,profileClock} from './poker-presentation.mjs';
 import {pokerDecision} from './poker-strategy.mjs';
 import {face} from './card-face.mjs';
-import {tableSound} from './sound.mjs';
+import {tableSound} from './sound.mjs?v=individual-audio';
 import {l,element,row,action} from './practice-ui.mjs';
 import {Holdem,STREETS,STARTING_STACK,compareHands,definingCards} from './poker-engine.mjs';
 
@@ -113,10 +113,14 @@ function seatView(player,index){
  if(player.won&&sectionsPaid)seat.append(element('span','+'+player.won,'poker-won'));
  return seat;
 }
+function playTableAction(type){
+ const key=({check:'pokerCheck',fold:'pokerFold',allin:'chipAllIn',call:'chipPlace',bet:'chipPlace',raise:'chipPlace'})[type];
+ if(key)sound.effect(key);
+}
 function choose(type,amount){
  const cards=type==='fold'?table.players[0].cards:null;
  if(!table.act(0,type,amount))return;
- sound.pull();update();
+ playTableAction(table.players[0].last||type);update();
  const felt=board.querySelector('.poker-felt');
  if(cards)flyFold(felt,cards,felt.querySelector('[data-seat="0"]'));
 }
@@ -259,7 +263,7 @@ function render(animatePayout=false){
   const payoutDuration=flyChips(felt,awards,node=>{
    const player=table.players[Number(node.dataset.seat)];
    node.querySelector('.poker-stack-total span').textContent=player.stack;
-   for(let coin=0;coin<4;coin++)setTimeout(()=>sound.clock(3-coin%2),coin*85);
+   sound.effect('chipCollect');
   });
   if(winningSeats.length){
    timer=setTimeout(advanceWinner,WINNER_DISPLAY_MS);
@@ -290,7 +294,7 @@ document.addEventListener('click',event=>{
  event.stopPropagation();
  finishWinnerReview();
 },true);
-function bot(){table.act(table.turn,...pokerDecision(table));}
+function bot(){const seat=table.turn,[kind,value]=pokerDecision(table);if(table.act(seat,kind,value))playTableAction(table.players[seat].last||kind);}
 function update(savedTime){
  clearTimeout(timer);
  botTurnDuration=dealing?1400:560;
@@ -305,7 +309,7 @@ function update(savedTime){
  if(table.phase==='street'||table.phase==='showdown'){
   timer=setTimeout(()=>{table.reveal();sound.pull();update();},780);
  }else if(table.phase==='play'&&table.turn!==0){
-  timer=setTimeout(()=>{bot();sound.pull();update();},savedTime??botTurnDuration);
+  timer=setTimeout(()=>{bot();update();},savedTime??botTurnDuration);
  }else if(turnDeadline){
   timer=setTimeout(()=>choose('fold'),savedTime??10000);
  }
