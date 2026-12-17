@@ -9,7 +9,7 @@
 }
 .chess-private-room-share>summary::-webkit-details-marker{display:none}
 .chess-private-room-share[open]{border-top:1px solid #556277;padding-top:.25rem}
-.chess-private-room-share>.chess-private-room-manage,#chess-room-manage>summary{font-size:.82rem;margin-block:.35rem;color:#e1cc9b}
+#chess-room-manage>summary{font-size:.82rem;margin-block:.35rem;color:#e1cc9b}
 .chess-inline-share-notice:empty,#chess-room-manage[hidden],.private-share-channel-row [hidden]{display:none!important}
 .chess-inline-share-notice{font-size:.82rem;margin-block:.3rem;overflow-wrap:anywhere}
 #chess-room-manage>summary{cursor:pointer;width:fit-content}

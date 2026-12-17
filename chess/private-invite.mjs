@@ -278,9 +278,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   });
   send.disabled=true;select.onchange=()=>{send.disabled=sending||!uuid.test(select.value);};
   picker.append(select,send);channelRow.append(friendButton,transport);
-  const manage=makeButton(tr('Room settings','تنظیمات اتاق'),()=>open(row.id));
-  manage.classList.add('chess-private-room-manage');
-  panel.append(channelRow,picker,announce,manage);
+  panel.append(channelRow,picker,announce);
   function paintChannels(r){
    const valid=r.mine&&r.status==='pending';
    const token=valid&&uuid.test(r.opponent_token||'')?r.opponent_token:null,legacy=valid&&!r.transferable;
