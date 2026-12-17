@@ -1,5 +1,5 @@
-import {initBoardTheme,woodPiece} from './board-themes.mjs?v=3';
-import {renderCaptures} from './captures.mjs';
+import {initBoardTheme,woodPiece} from './board-themes.mjs?v=4';
+import {renderCaptures} from './captures.mjs?v=4';
 import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
@@ -80,7 +80,19 @@ function render(){
   const styleKey=piece?piece.color+piece.type:'';
   if((tile.dataset.pieceArtwork||'')!==styleKey){tile.dataset.pieceArtwork=styleKey;tile.querySelector('.wood-piece')?.remove();if(piece)tile.append(woodPiece(piece.type,piece.color));}
  }
- const log=$('moves'),old=log.children.length;log.replaceChildren(...history.map(m=>{const li=document.createElement('li');li.textContent=colorName(m.color)+' · '+m.san+' · '+m.from+' → '+m.to;return li;}));if(old!==history.length)log.scrollTop=log.scrollHeight;
+ const log=$('moves'),logKey=language+'|'+history.map(m=>m.san).join(' ');
+ if(log.dataset.key!==logKey){
+  const follow=!log.dataset.key||log.scrollHeight-log.scrollTop-log.clientHeight<36,top=log.scrollTop;
+  log.dataset.key=logKey;
+  log.replaceChildren(...history.map((m,i)=>{
+   const li=document.createElement('li'), num=document.createElement('span'), san=document.createElement('strong'), route=document.createElement('span');
+   num.className='move-number';num.textContent=Math.floor(i/2)+1+(m.color==='w'?'.':'…');
+   san.textContent=m.san;route.className='move-coordinates';route.textContent=m.from+' → '+m.to;
+   li.title=colorName(m.color)+' · '+m.san+' · '+route.textContent;
+   li.append(num,san,route);return li;
+  }));
+  log.scrollTop=follow?log.scrollHeight:top;
+ }
  renderClock();
 }
 function uci(move){return{from:move.slice(0,2),to:move.slice(2,4),...(move.length===5?{promotion:move[4]}:{})};}

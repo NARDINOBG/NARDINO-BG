@@ -1,6 +1,6 @@
-import {renderCaptures} from '../chess/captures.mjs';
+import {renderCaptures} from '../chess/captures.mjs?v=4';
 import {Chess} from '../chess/vendor/chess.mjs';
-import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=3';
+import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=4';
 const el=id=>document.getElementById(id);
 const game=new Chess(), files='abcdefgh', glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const faPieces={p:'پیاده',r:'رخ',n:'اسب',b:'فیل',q:'وزیر',k:'شاه'};
@@ -38,14 +38,16 @@ function render(){
 }
 function renderMoves(moves){
   const container=el('moves');
-  const key=moves.map(m=>m.san).join(' ');if(container.dataset.key===key)return;container.dataset.key=key;
+  const key=moves.map(m=>m.san).join(' ');if(container.dataset.key===key)return;
+  const follow=!container.dataset.key||container.scrollHeight-container.scrollTop-container.clientHeight<36,top=container.scrollTop;
+  container.dataset.key=key;
   container.replaceChildren();
   if(!moves.length){const label=document.createElement('div');label.className='empty-moves';label.dir='rtl';label.textContent='هنوز حرکتی ثبت نشده.';container.append(label);return;}
   for(let i=0;i<moves.length;i+=2){
     const row=document.createElement('div');row.className='move-row';
     [String(i/2+1)+'.',moves[i].san,moves[i+1]?.san||''].forEach(v=>{const cell=document.createElement('span');cell.textContent=v;row.append(cell);});
     container.append(row);
-  }container.scrollTop=container.scrollHeight;
+  }container.scrollTop=follow?container.scrollHeight:top;
 }
 function renderFlat(board,{selected,moves,check,last}){
   const focused=flat.contains(document.activeElement)?document.activeElement.dataset.square:null;

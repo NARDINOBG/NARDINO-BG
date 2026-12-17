@@ -1,4 +1,4 @@
-import {woodPiece} from './board-themes.mjs?v=3';
+import {woodPiece} from './board-themes.mjs?v=4';
 const pieces={p:['♟','pawn','سرباز'],n:['♞','knight','اسب'],b:['♝','bishop','فیل'],
  r:['♜','rook','رخ'],q:['♛','queen','وزیر']};
 export function captureGroups(history){
