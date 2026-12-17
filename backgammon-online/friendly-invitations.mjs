@@ -1,6 +1,5 @@
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {mountInviteShare} from '../invite-share.mjs?v=3';
-import {setupFriendlyPush} from './friendly-push.mjs';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
@@ -256,6 +255,16 @@ function render(){
     local('Waiting for the invited player to accept.','در انتظار پذیرش بازیکن دعوت‌شده.')));
   }
   if(item.reminder&&!item.room&&!item.expired)card.append(node('p',local('Starting in three minutes or less.','سه دقیقه یا کمتر تا شروع بازی باقی مانده است.')));
+  if(booking===item.id&&item.role!=='viewer'&&item.accepted&&!item.finished&&!item.expired&&!item.room){
+   let enabled=false;
+   try{enabled=globalThis.Notification?.permission==='granted'&&localStorage.getItem('nardino-friendly-push:'+api.user.id)==='on';}catch{}
+   if(!enabled){
+    const help=node('p',local('Want a reminder? ','یادآوری می‌خوای؟ '));
+    help.append(href(local('Open notification settings','برو به تنظیمات اعلان‌ها'),
+     '../index.html?menu=1&lang='+encodeURIComponent(document.documentElement.lang)+'#match-notification-settings'));
+    card.append(help);
+   }
+  }
   if(!booking)card.append(href(local('Invitation details','جزئیات دعوت'),'./friendly-invitations.html?'+new URLSearchParams({booking:item.id,lang:document.documentElement.lang})));
   return card;
  });
@@ -283,7 +292,7 @@ try{
  if(claimRoute){
   render();
   if(api&&tokenPattern.test(claimToken||''))await loadClaim();
- }else if(api){void setupFriendlyPush(api);await refresh(true);}else render();
+ }else if(api){await refresh(true);}else render();
 }catch(error){notice.textContent=error.message;}
 setInterval(()=>refresh().catch(()=>{}),4000);
 addEventListener('focus',()=>refresh().catch(()=>{}));

@@ -1,3 +1,4 @@
+importScripts('./friendly-push-sw.js?v=onboarding1');
 /* NARDINO v87 - installable app shell; live match pages always fetched from network. */
 const CACHE = 'nardino-v302-static';
 const ASSETS = ['./icons/nardino-192.png?v=302','./icons/nardino-512.png?v=302','./icons/nardino-maskable-512.png?v=302','./apple-touch-icon.png?v=302','./nardino-gold-transparent.png','./offline.html'];
