@@ -1,0 +1,136 @@
+// Shared offscreen renderer. Matches the approved gold die materials without mounting or editing the logo.
+export function createBoardDieRenderer() {
+  const canvas = document.createElement('canvas');
+  const size = 160;
+  canvas.width = canvas.height = size;
+  const gl = canvas.getContext('webgl',{alpha:true,antialias:true, premultipliedAlpha:true});
+  if (!gl) return null;
+  const vertexSource = `
+    attribute vec3 point, normal;
+    attribute vec2 markPosition;
+    attribute float faceNumber;
+    uniform mat4 orientation;
+    uniform float lift;
+    varying vec3 surface, position;
+    varying vec2 mark;
+    varying float number;
+    void main() {
+      position = (orientation * vec4(point, 1.)).xyz;
+      surface = (orientation * vec4(normal, 0.)).xyz;
+      mark = markPosition;
+      number = faceNumber;
+      float depth = 1. - position.z / 8.64;
+      gl_Position = vec4(position.x, -position.y + lift * depth, -position.z * .7, depth);
+    }
+  `;
+  const fragmentSource = `
+    precision mediump float;
+    varying vec3 surface, position;
+    varying vec2 mark;
+    varying float number;
+
+    float pip(vec2 center) {
+      return 1. - smoothstep(.073, .086, distance(mark, center));
+    }
+    float band(float value, float center, float width) {
+      float offset = (value - center) / width;
+      return exp(-offset * offset);
+    }
+    void main() {
+      vec3 n = normalize(surface);
+      vec3 reflected = reflect(-normalize(vec3(0.,0.,8.64) - position), n);
+      float light = dot(reflected, normalize(vec3(-.55,-.73,.68)));
+      float strip = reflected.x * .75 + reflected.y * .51 + position.y * .74;
+      float brightPanel = band(strip, -.36, .29);
+      float shine = band(strip, -.48, .070);
+      float fill = band(reflected.x - .31 * reflected.y, .69, .22);
+      float darkPanel = band(reflected.y + reflected.x * .25, .67, .25);
+      float darkSeam = band(reflected.x - reflected.y * .69, -.87, .15);
+      vec3 base = mix(vec3(.42,.27,.10), vec3(.98,.76,.39),
+                      clamp(.61 + .20 * light + .16 * brightPanel,0.,1.));
+      float darkReflection = clamp(.83 * darkPanel + .44 * darkSeam,0.,.93);
+      vec3 gold = mix(base,vec3(.068,.044,.027),darkReflection);
+      gold = mix(gold,vec3(1.,.956,.79), clamp(.68 * brightPanel + .43 * shine + .25 * fill,0.,.98));
+      float value = floor(number + .5);
+      float ink = 0.;
+      if (value == 1. || value == 3. || value == 5.) ink = pip(vec2(0.));
+      if (value > 1.) ink = max(ink, max(pip(vec2(-.204)), pip(vec2(.204))));
+      if (value >= 4.) ink = max(ink, max(pip(vec2(.204,-.204)), pip(vec2(-.204,.204))));
+      if (value == 6.) ink = max(ink, max(pip(vec2(-.204,0.)), pip(vec2(.204,0.))));
+      float gemAngle = atan(mark.y,mark.x);
+      float facets = .5 + .5 * cos(gemAngle * 6. + .33);
+      float gemLight = .15 + .36 * facets + .16 * shine;
+      float gemFlash = band(mark.x + mark.y * .54, -.021, .014) * (.35 + .60 * shine);
+      vec3 ruby = mix(vec3(.24,.007,.030),vec3(.81,.031,.113),gemLight);
+      ruby = mix(ruby, vec3(1.,.48,.51), .30 * gemFlash);
+      vec3 pigment = value == 1. ? ruby
+                                : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
+      gl_FragColor = vec4(mix(gold, pigment, ink), 1.);
+    }
+  `;
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+
+  // Sample a single smooth rounded cube. The shared curve avoids a shoulder at the corners.
+  const across = Array.from({length:25}, (_,index) => index / 24 - .5);
+  const sides = [
+    [1,(u,v)=>[u,v,.5]], [6,(u,v)=>[-u,v,-.5]],
+    [2,(u,v)=>[.5,v,-u]], [5,(u,v)=>[-.5,v,u]],
+    [3,(u,v)=>[u,-.5,v]], [4,(u,v)=>[u,.5,-v]],
+  ];
+  const vertices = [];
+  const indices = [];
+  const row = across.length;
+  for (const [number, map] of sides) {
+    const start = vertices.length / 9;
+    for (const v of across) {
+      for (const u of across) {
+        const point = map(u,v);
+        const distance = Math.pow(point.reduce((sum,c) => sum + c ** 6, 0), 1 / 6);
+        const surface = point.map(c => c * .5 / distance);
+        const gradient = point.map(c => c ** 5);
+        const length = Math.hypot(...gradient);
+        vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
+      }
+    }
+    for (let y=0; y<row-1; y++) {
+      for (let x=0; x<row-1; x++) {
+        const a=start+y*row+x, b=a+1, c=a+row, d=c+1;
+        indices.push(a,b,c,b,d,c);
+      }
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  for (const [name, size, offset] of [['point',3,0],['normal',3,3],['markPosition',2,6],['faceNumber',1,8]]) {
+    const location = gl.getAttribLocation(program, name);
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, gl.FLOAT, false, 36, offset*4);
+  }
+  const rotation = gl.getUniformLocation(program, 'orientation');
+  const lift = gl.getUniformLocation(program, 'lift');
+  gl.enable(gl.DEPTH_TEST);
+  gl.viewport(0,0,size,size);
+  gl.clearColor(0,0,0,0);
+  return (ctx,matrix) => {
+    if(gl.isContextLost()) return false;
+    gl.uniformMatrix4fv(rotation,false,matrix);
+    gl.uniform1f(lift,0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    ctx.clearRect(0,0,size,size);
+    ctx.drawImage(canvas,0,0);
+    return true;
+  };
+}

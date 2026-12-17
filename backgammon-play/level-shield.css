@@ -1,0 +1,9 @@
+#board .profile-tap::after{
+ content:attr(data-level);display:grid;place-content:center;position:absolute;
+ left:70%;top:42%;width:52%;height:64%;z-index:1;
+ background:url('./level-shield.svg') center / 100% 100% no-repeat;
+ color:#fff0bf;font:800 clamp(8px,1.3cqw,17px)/1 system-ui,sans-serif;
+ text-shadow:0 1px 2px #170b0a;pointer-events:none;
+}
+#board .profile-right::after{left:auto;right:68%}
+#board .profile-tap[data-level="CPU"]::after{font-size:clamp(7px,1cqw,14px)}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<defs>
+<linearGradient id="felt" x1="0" x2="0" y1="0" y2="100%">
+ <stop stop-color="#270805"/><stop offset=".22" stop-color="#66130c"/><stop offset=".52" stop-color="#4b0c08"/><stop offset=".78" stop-color="#73180d"/><stop offset="1" stop-color="#8b2414"/>
+</linearGradient>
+<pattern id="grain" width="125" height="23" patternUnits="userSpaceOnUse">
+ <path d="M0 3h125 M0 11h125 M0 19h125" fill="none" stroke="#f08342" stroke-opacity=".12" stroke-width="2"/>
+ <path d="M0 7h125 M0 16h125 M0 22h125" fill="none" stroke="#2a0302" stroke-opacity=".19" stroke-width="3"/>
+</pattern>
+<linearGradient id="goldTop" x1="0%" x2="100%" y2="100%"><stop stop-color="#db931f"/><stop offset=".42" stop-color="#ffd371"/><stop offset=".82" stop-color="#e6a831"/><stop offset="1" stop-color="#ba6f16"/></linearGradient>
+<linearGradient id="goldBottom" x1="0%" x2="100%" y2="100%"><stop stop-color="#be741b"/><stop offset=".52" stop-color="#e9ad38"/><stop offset="1" stop-color="#ffcd68"/></linearGradient>
+<linearGradient id="redTop" x1="0%" x2="100%" y2="100%"><stop stop-color="#851009"/><stop offset=".55" stop-color="#bc2513"/><stop offset="1" stop-color="#931507"/></linearGradient>
+<linearGradient id="redBottom" x1="0%" x2="100%" y2="100%"><stop stop-color="#9a180e"/><stop offset=".62" stop-color="#c22b15"/><stop offset="1" stop-color="#9c180b"/></linearGradient>
+</defs>
+<polygon fill="url(#felt)" points="199.00,174.00 477.00,174.00 477.00,631.00 104.00,631.00"/><polygon fill="url(#grain)" opacity=".48" points="199.00,174.00 477.00,174.00 477.00,631.00 104.00,631.00"/>
+<polygon class="point red" fill="url(#redTop)" points="198.49,190.00 239.75,190.00 187.30,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="245.37,190.00 286.64,190.00 239.97,357.00"/>
+<polygon class="point red" fill="url(#redTop)" points="292.26,190.00 333.52,190.00 292.64,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="339.15,190.00 380.41,190.00 345.32,357.00"/>
+<polygon class="point red" fill="url(#redTop)" points="386.04,190.00 427.30,190.00 397.99,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="432.93,190.00 474.19,190.00 450.66,357.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="107.94,630.00 162.61,630.00 168.43,456.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="170.07,630.00 224.74,630.00 224.53,456.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="232.20,630.00 286.88,630.00 280.64,456.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="294.33,630.00 349.01,630.00 336.74,456.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="356.46,630.00 411.14,630.00 392.84,456.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="418.60,630.00 473.27,630.00 448.95,456.00"/>
+<polygon fill="url(#felt)" points="526.00,174.00 797.00,174.00 893.00,631.00 540.00,631.00"/><polygon fill="url(#grain)" opacity=".48" points="526.00,174.00 797.00,174.00 893.00,631.00 540.00,631.00"/>
+<polygon class="point red" fill="url(#redTop)" points="529.23,190.00 569.40,190.00 556.93,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="574.87,190.00 615.04,190.00 607.57,357.00"/>
+<polygon class="point red" fill="url(#redTop)" points="620.52,190.00 660.69,190.00 658.20,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="666.16,190.00 706.33,190.00 708.84,357.00"/>
+<polygon class="point red" fill="url(#redTop)" points="711.81,190.00 751.98,190.00 759.48,357.00"/>
+<polygon class="point gold" fill="url(#goldTop)" points="757.45,190.00 797.62,190.00 810.12,357.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="543.50,630.00 595.24,630.00 561.44,456.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="602.30,630.00 654.05,630.00 615.04,456.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="661.10,630.00 712.85,630.00 668.64,456.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="719.91,630.00 771.65,630.00 722.24,456.00"/>
+<polygon class="point gold" fill="url(#goldBottom)" points="778.71,630.00 830.46,630.00 775.84,456.00"/>
+<polygon class="point red" fill="url(#redBottom)" points="837.51,630.00 889.26,630.00 829.44,456.00"/>
+</svg>

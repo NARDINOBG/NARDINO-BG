@@ -1,0 +1,160 @@
+#mainDrawer{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:100000;color:#ffe8b9;font:600 16px/1.4 system-ui}
+body.games-visible #mainDrawer{display:block}
+#mainDrawer summary{cursor:pointer;display:grid;place-content:center;gap:4px;width:46px;height:46px;list-style:none;background:#13233b;border:1px solid #bb9257;border-radius:9px}
+#mainDrawer summary::-webkit-details-marker{display:none}
+#mainDrawer summary span{width:18px;height:2px;border-radius:2px;background:#ffdf96}
+#mainDrawer nav{display:grid;min-width:195px;margin-top:7px;max-height:calc(100dvh - 74px);overflow:auto;border:1px solid #b89258;border-radius:10px;background:#101d33;box-shadow:0 10px 28px #0008}
+#mainDrawer .drawer-brand{width:86px;height:82px;justify-self:center;margin:6px 0 2px}
+#mainDrawer a,#mainDrawer label{padding:10px 13px;color:inherit;text-decoration:none}
+#mainDrawer a:hover,#mainDrawer a:focus-visible{background:#243952}
+#mainDrawer label{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #765f39}
+#mainDrawer select{background:#162941;color:#ffe8b9;border:1px solid #a28253;border-radius:5px;padding:4px}
+html:has(body.games-visible){
+  background:#390916 url("./main-storm-poster.webp?v=storm-rain") center top / cover no-repeat;
+}
+.menu-only #stage{background:none}
+.menu-only #stage::before,.menu-only #stage::after,.menu-only #glow,.menu-only #flash,.menu-only #fx,.menu-only #preloader{display:none!important}
+.menu-only body.games-visible #gameChoices .game-choice{animation:none!important;opacity:1!important;transform:none!important}
+
+#gameChoices #backgammonArt{
+ width:min(74%,380px)!important;
+ aspect-ratio:2.3;
+ object-fit:cover!important;
+ margin:0 auto 8px;
+ border-radius:8px;
+}
+@media(max-width:650px){#gameChoices #backgammonArt{width:84%!important}}
+
+:root{
+  --menu-logo-top:clamp(18px,3dvh,36px);
+  --menu-logo-width:min(70vw,85dvh,900px);
+  --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
+}
+#landscapeMenuLogo{display:none}
+#logoFrame,#landscapeMenuLogo{
+  left:50%;
+  width:var(--menu-logo-width);
+  height:var(--menu-logo-height);
+  transform:translate(-50%,var(--logo-shift,0px)) scale(var(--logo-scale,1));
+  filter:var(--logo-filter,none);
+  opacity:var(--logo-opacity,0);
+}
+#logoFrame{top:calc(var(--menu-logo-top) + 3dvh)}
+body.games-visible :is(#logoFrame,#landscapeMenuLogo){opacity:1}
+
+#menuStorm{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  opacity:0;
+  overflow:hidden;
+  background:#160a17 url("./main-storm-poster.webp?v=storm-rain") center top / 100% 100% no-repeat;
+}
+body.games-visible #menuStorm{opacity:1}
+.storm-loop{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:fill;
+}
+@media (orientation:portrait){
+  #menuStorm{background-size:cover;background-position:62% center}
+  .storm-loop{object-fit:cover;object-position:62% center}
+}
+
+#gameChoices .game-choice{filter:none}
+#gameChoices .game-choice:hover{filter:brightness(1.07)}
+#gameChoices .game-choice:active{filter:brightness(1.2)}
+#gameChoices img{filter:none}
+#gameChoices #backgammonArt{
+  border-radius:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 12%,#000 86%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 12%,#000 86%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
+}
+#gameChoices #cardsArt{
+  clip-path:polygon(30% 0, 75% 0, 78.5% 23%, 78.2% 32%, 75.4% 46%,
+    80.1% 51.5%, 83.2% 58%, 84.5% 69%, 85% 100%, 14% 100%, 14% 66%,
+    14.6% 56%, 16.5% 51%, 19.3% 48%, 23.8% 44.3%, 21% 28.5%,
+    21.5% 23.5%, 27.5% 14%);
+}
+
+@media (orientation:portrait) {
+  :root{
+    --menu-logo-top:clamp(64px,14dvh,156px);
+    --menu-logo-width:min(82vw,42dvh,500px);
+  }
+}
+
+@media (orientation:landscape) and (min-height:541px) {
+  body.games-visible #gameChoices{
+    top:auto!important;
+    bottom:clamp(24px,5dvh,72px)!important;
+    width:min(96vw,1520px)!important;
+    align-items:end!important;
+    transform:translateX(-50%)!important;
+  }
+  #gameChoices #backgammonArt{width:min(94%,650px,66dvh)!important}
+  #gameChoices #cardsArt{width:min(100%,750px,80dvh)}
+}
+@media (orientation:landscape) and (min-height:541px) and (max-height:700px) {
+  :root{--menu-logo-width:min(70vw,80dvh)}
+}
+
+@media (orientation:landscape) and (max-height:540px) {
+  :root{
+    --menu-logo-top:max(6px,env(safe-area-inset-top));
+    --menu-logo-width:min(48vw,59dvh);
+    --menu-logo-height:39dvh;
+  }
+  #landscapeMenuLogo.brand-ready{
+    display:block;
+    position:fixed;
+    z-index:4;
+    top:var(--menu-logo-top);
+    pointer-events:none;
+  }
+  body.games-visible #landscapeMenuLogo{z-index:10;pointer-events:auto}
+  body:has(#landscapeMenuLogo.brand-ready) #logoFrame{visibility:hidden}
+  body.games-visible #gameChoices{top:65%!important}
+  body.games-visible #gameChoices img{max-height:27dvh!important;object-fit:contain!important}
+  #gameChoices #cardsArt{width:min(100%,66.8dvh)}
+}
+
+#backgammonArt{--swell-delay:0s}
+#cardsArt{--swell-delay:-2.4s}
+body.games-visible #gameChoices img{
+  --swell-height:clamp(6px,1.65dvh,15px);
+  animation:sea-swell 4.8s ease-in-out var(--swell-delay) infinite;
+}
+@keyframes sea-swell{
+  0%,100% {transform:translateY(0)}
+  25% {transform:translateY(calc(-1 * var(--swell-height)))}
+  75% {transform:translateY(calc(.65 * var(--swell-height)))}
+}
+@media (orientation:portrait), (orientation:landscape) and (max-height:540px){
+  body.games-visible #gameChoices{top:70%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .storm-loop{display:none}
+  body.games-visible #gameChoices img{animation:none}
+}
+
+.menu-wet-glass{
+  position:fixed;inset:0 auto auto 0;z-index:14;
+  display:block;pointer-events:none;contain:layout paint;
+  animation:menu-glass-reveal .82s ease both;
+}
+.menu-wet-glass[hidden]{display:none}
+@keyframes menu-glass-reveal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.menu-wet-glass{animation:none}}
+#stormSound{
+  display:grid;position:fixed;z-index:100000;
+  top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+  width:46px;height:46px;place-items:center;padding:0;
+  color:#ffe8b9;background:#13233b;border:1px solid #bb9257;border-radius:9px;
+  font:20px/1 system-ui;cursor:pointer;
+}
+#stormSound:focus-visible{outline:2px solid #ffd66e;outline-offset:3px}

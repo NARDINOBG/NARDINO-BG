@@ -1,0 +1,101 @@
+html[data-access="pending"] main,html[data-access="error"] main{display:none}
+.portal-auth-error{display:none;padding:24px;color:#ffe4b2}
+html[data-access="error"] .portal-auth-error{display:block}
+.portal-page{max-width:1020px;margin:auto}
+.portal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.portal-top a{color:#ffdf96}
+.portal-top .portal-nav-controls{
+ display:grid;justify-items:end;gap:10px;align-self:start;margin-inline-start:auto;
+}
+.portal-top .portal-home{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+ padding:7px 12px;border:1px solid #be9750;border-radius:8px;
+ background:#dcb874;color:#152031;font-weight:750;text-decoration:none;
+}
+.portal-top .portal-home:hover{background:#f4ce85}
+.portal-top .portal-home:focus-visible{outline:2px solid #ffdf96;outline-offset:3px}
+html[dir=rtl] .portal-nav-controls .language-label{direction:rtl}
+.portal-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px}
+.portal-links a,.portal-action{
+ display:inline-grid;place-items:center;min-height:45px;padding:9px 14px;border:1px solid #ad8955;border-radius:10px;
+ text-decoration:none;color:#fff0c8;background:#20354d;
+}
+.portal-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.portal-fields{display:grid;gap:12px;max-width:600px}
+.portal-fields label{display:grid;gap:5px}
+.portal-fields :is(input,textarea){width:100%;min-width:0;border:1px solid #8e7149;border-radius:7px;background:#0a1728;color:#fff0c8;font:inherit;padding:9px}
+.portal-fields textarea{min-height:130px;resize:vertical}
+.portal-list{display:grid;gap:8px;padding:0;list-style:none}
+.portal-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+.portal-profile-photo{width:68px;height:68px;object-fit:cover;border:2px solid #a98855;border-radius:50%}
+.portal-fields fieldset{min-width:0;margin:0;border:1px solid #806748;border-radius:10px;padding:8px 11px}
+.portal-fields legend{color:#ffdf96;padding:0 5px}
+.feedback-areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:6px}
+.feedback-areas label,.feedback-stars label{display:flex;align-items:center;justify-content:space-between;gap:5px;border:1px solid #8b734f55;border-radius:7px;padding:5px}
+.portal-fields :is(input[type="checkbox"],input[type="radio"]){position:static;width:auto;opacity:1;accent-color:#d5ab65}
+.feedback-stars{display:flex;flex-wrap:wrap;gap:5px;color:#ffdf96}
+.feedback-stars label:has(:checked){background:#654925;border-color:#ffc66b;color:#fff4cb}
+.portal-fields select,.portal-actions select{max-width:100%;padding:6px;border:1px solid #a88650;border-radius:7px;background:#142640;color:#ffe5b2}
+.academy-prose{overflow-wrap:anywhere}
+.academy-prose p{max-width:76ch}
+.academy-prose .portal-action{margin-block:3px}
+.academy-caption{display:block;margin:5px 0;color:#dbcaac}
+.academy-image{display:block;width:min(100%,320px);height:auto;margin:14px auto}
+.academy-cards{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.academy-cards .card{position:relative;width:clamp(32px,11vw,62px);aspect-ratio:2/3;opacity:1}
+.academy-note{white-space:pre-wrap}
+.nardino-brand{display:block;width:clamp(100px,19vw,154px);aspect-ratio:1.48;border:0;background:transparent}
+.game-nav,.portal-top{position:relative}
+.game-nav .logo-link,.portal-top .logo-link{direction:ltr;order:-10}
+html[dir=rtl] .game-nav,html[dir=rtl] .portal-top{direction:ltr}
+html[dir=rtl] .game-nav .nav-links{direction:rtl}
+.portal-fields input:not([type="checkbox"]):not([type="radio"]){position:static;opacity:1}
+
+.nardino-brand,.board-brand{
+ color-scheme:dark;
+ background:transparent;
+ visibility:hidden;
+}
+.nardino-brand.brand-ready,.board-brand.brand-ready{visibility:visible}
+
+/* Match the embedded logo canvas to the containing page. */
+.nardino-brand,.board-brand{color-scheme:normal}
+
+.backgammon-learning{margin-block:18px 24px}
+.backgammon-rule-choices,.backgammon-rule-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.backgammon-rule-choices>.portal-action{
+ display:block;min-width:0;padding:18px;line-height:1.5;border-radius:14px;background:#202b40;color:#ffe3ab;
+ border:1px solid #b99156;font-weight:750;text-decoration:none;
+}
+.backgammon-rule-choices small{display:block;color:#e8d9bc;margin-top:7px;font-size:.92rem;font-weight:400}
+.backgammon-online-rule{max-width:76ch;border-inline-start:3px solid #c4944f;padding-inline-start:12px;color:#e4d1a7}
+.backgammon-rule-contents{margin-block:16px}
+.backgammon-rule-figures>.backgammon-rule-figure:only-child{grid-column:1/-1;max-width:740px}
+.backgammon-rule-figure{min-width:0;margin:6px 0}
+.backgammon-rule-figure img{display:block;width:100%;height:auto;border:1px solid #705b43;border-radius:10px}
+.backgammon-rule-figure figcaption{font-size:.92rem;color:#e2cfac;margin:6px 0}
+.backgammon-rule-table{overflow:auto;margin-block:12px}
+.backgammon-rule-table table{width:100%;border-collapse:collapse}
+.backgammon-rule-table :is(th,td){text-align:start;border-bottom:1px solid #705b43;padding:8px}
+@media(max-width:680px){
+ .backgammon-rule-choices,.backgammon-rule-figures{grid-template-columns:minmax(0,1fr)}
+}
+
+.friends-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.5rem,3vw,1.5rem);direction:ltr}
+.friends-columns h2{font-size:.9rem;margin:0 0 .4rem;padding:0 0 .4rem;border-bottom:1px solid #a9854266}
+.friends-columns #requests h2{text-align:right}
+.friends-list{list-style:none;margin:0;padding:0}
+.friends-list li{display:flex;align-items:center;gap:.35rem;padding:.35rem 0;border-bottom:1px solid #a9854233;font-size:.85rem;direction:ltr}
+.friends-list button{color:inherit;background:#18273e;border:1px solid #a9854266;border-radius:.4rem;padding:.23rem .4rem;font:inherit;cursor:pointer}
+.friends-list .friend-player{display:grid;text-align:start;min-width:0;overflow-wrap:anywhere}
+.friend-player small,.friend-game-labels{color:#dfc996;font-size:.7rem}
+.friend-player small{direction:ltr;text-align:start}
+.friend-game-labels{display:grid;gap:.1rem;margin-left:auto;text-align:right}
+.friend-game-labels small{font-size:inherit}
+.friend-request-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.2rem;margin-left:auto}
+.friend-request-actions button{font-size:.72rem}
+.friend-presence{flex:none;width:.65rem;height:.65rem;border-radius:50%;background:#454e5a}
+.friend-presence[data-presence=online]{background:#49c884}
+.friend-presence[data-presence=playing]{background:#ed5c66}
+[lang=fa] .friend-player{direction:rtl}
+@media(max-width:430px){#requests .friends-list li{flex-wrap:wrap}.friend-request-actions{gap:.15rem}}

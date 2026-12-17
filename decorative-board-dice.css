@@ -1,0 +1,7 @@
+/* Same transparent artwork as the embedded Backgammon board, outside logos only. */
+.nd-board-die {display:inline-flex; width:var(--nd-board-die-size, clamp(37px, 9vw, 51px)); aspect-ratio:1; flex:none; pointer-events:none}
+.nd-board-die img {display:block; width:100%; height:100%; object-fit:contain}
+.nd-board-pair.play-dice {display:inline-flex; align-items:center; gap:0!important; margin:0; vertical-align:middle; flex:none; direction:ltr}
+h1:not(.bg-title) > .nd-board-pair {margin-inline-end:8px}
+.nd-board-title-die {--nd-board-die-size:clamp(40px, 10vw, 61px)}
+.event-roll {--nd-board-die-size:clamp(24px, 6.4vw, 32px); gap:0; direction:ltr}
