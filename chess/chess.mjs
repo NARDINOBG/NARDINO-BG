@@ -1,5 +1,5 @@
-import {initBoardTheme,woodPiece} from './board-themes.mjs?v=4';
-import {renderCaptures} from './captures.mjs?v=4';
+import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
+import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';

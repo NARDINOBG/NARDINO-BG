@@ -35,7 +35,7 @@
 .chess-surface #board .square .piece.white,.chess-surface #flat > button .piece.white{
  color:var(--piece-white);text-shadow:-1px 0 #282b28,1px 0 #282b28,0 1px #282b28,0 -1px #282b28,0 2px 1px #0006;
 }
-.chess-surface .wood-piece{display:none;pointer-events:none}
+.chess-surface .wood-piece{display:none;pointer-events:none;object-fit:contain}
 .chess-surface[data-theme=wood] .wood-piece{
  display:block;position:absolute;z-index:1;width:94%;height:94%;inset:3%;overflow:visible;filter:drop-shadow(0 1px 1px #28170f80);
 }
@@ -88,10 +88,10 @@ html[lang=fa] .chess-score-card h2{direction:rtl;text-align:right}
 .chess-capture-grid li{position:relative;min-width:0;min-height:0;display:grid;place-items:center;user-select:none}
 .chess-capture-grid .capture-glyph{display:block;font:normal clamp(14px,2.05vw,35px)/1 "DejaVu Sans","Apple Symbols","Segoe UI Symbol",serif;color:#eee7d9}
 .chess-capture-grid li[data-piece^="b"] .capture-glyph{color:#4c4d57;text-shadow:1px 0 #d0c5af,-1px 0 #d0c5af,0 1px #d0c5af,0 -1px #d0c5af}
-.chess-capture-rail svg.wood-piece{display:none}
+.chess-capture-rail .wood-piece{display:none}
 [data-theme=wood]>.chess-capture-rail .capture-glyph{visibility:hidden}
-[data-theme=wood]>.chess-capture-rail svg.wood-piece{display:block;position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 1px 1px #140c07)}
-[data-theme=wood]>.chess-capture-rail li[data-piece^="b"] .wood-piece{filter:drop-shadow(0 0 .85px #d9a779) drop-shadow(0 1px .7px #d9a779)}
+[data-theme=wood]>.chess-capture-rail .wood-piece{display:block;position:absolute;width:100%;height:100%;inset:0;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #140c07)}
+[data-theme=wood]>.chess-capture-rail li[data-piece^="b"] .wood-piece{filter:drop-shadow(0 0 .55px #f4d29c) drop-shadow(0 1px .5px #2e1b10)}
 .chess-surface[data-theme=wood] .wood-piece{filter:drop-shadow(0 1px .6px #ffdfa38c) drop-shadow(0 0 .6px #29170c)}
 .chess-capture-rail .chess-clock-unit{grid-column:auto;grid-row:auto;justify-self:center;margin:0;width:100%;max-width:224px}
 .chess-preview-table .chess-capture-rail{align-self:stretch;align-content:space-between}
