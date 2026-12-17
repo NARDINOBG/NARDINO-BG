@@ -16,12 +16,28 @@ body.chess-page{min-height:100dvh}
 .chess-page .history-list article p{margin:0}
 .chess-page .history-meta{color:#d0c7b4;font-size:.9rem}
 @media(min-width:900px){.chess-page .bg-wrap{padding-inline:24px}}
-/* V302: spring pieces, full-width platform menus, centered square chessboard. */
+/* The knight hops first; the rook answers with a straight, level glide. */
 .chess-pair{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;font:clamp(30px,5vw,43px)/1 "Apple Symbols","DejaVu Sans","Segoe UI Symbol",serif}
-.chess-pair i{font-style:normal;display:block;transform-origin:50% 100%;animation:chess-spring 4s cubic-bezier(.2,.75,.35,1) infinite;text-shadow:0 0 1px #f4ce73,0 0 3px #c6953d,0 2px 3px #0008}
-.chess-knight{color:#fff5df;--spring:-1;--lean:-11deg;-webkit-text-stroke:.55px #d8ae59}
-.chess-rook{color:#171b24;--spring:1;--lean:11deg;-webkit-text-stroke:.55px #e5bc68}
-@keyframes chess-spring{0%,46%,100%{transform:translate(0,0) scale(1)}8%{transform:translateX(calc(var(--spring)*5px)) translateY(1px) scale(1.12,.82)}16%{transform:translateX(calc(var(--spring)*12px)) translateY(-8px) rotate(var(--lean)) scale(.8,1.22)}24%{transform:translateX(calc(var(--spring)*-3px)) translateY(2px) scale(1.12,.88)}32%{transform:translateX(calc(var(--spring)*4px)) translateY(-3px) scale(.94,1.07)}40%{transform:translate(0,0) scale(1)}}
+.chess-page .bg-title{--chess-reply:1;--chess-hop:-.19em;--chess-slide:.19em;--chess-move-time:4.6s}
+.chess-page .bg-title:dir(rtl){--chess-reply:-1}
+.chess-pair i{
+  font-style:normal;display:block;transform-origin:50% 74%;
+  animation-duration:var(--chess-move-time);animation-timing-function:ease-in-out;animation-iteration-count:infinite;
+  text-shadow:0 0 1px #f4ce73,0 0 3px #c6953d,0 2px 3px #0008
+}
+.chess-knight{color:#fff5df;animation-name:chess-knight-hop;-webkit-text-stroke:.55px #d8ae59}
+.chess-rook{color:#171b24;animation-name:chess-rook-glide;-webkit-text-stroke:.55px #e5bc68}
+@keyframes chess-knight-hop{
+  0%,5%,35%,100%{transform:translate3d(0,0,0) rotate(0)}
+  19%{transform:translate3d(calc(.08em * var(--chess-reply)),var(--chess-hop),0) rotate(-8deg)}
+}
+@keyframes chess-rook-glide{
+  0%,23%,60%,100%{transform:translate3d(0,0,0)}
+  42%{transform:translate3d(calc(var(--chess-slide) * var(--chess-reply) * -1),0,0)}
+}
+/* One quiet greeting at the board, then stay still during play. */
+.chess-page.chess-playing .bg-title{--chess-hop:-.11em;--chess-slide:.12em;--chess-move-time:2.8s}
+.chess-page.chess-playing .bg-title .chess-pair i{animation-iteration-count:1}
 .chess-page .bg-choices .bg-choice{font:750 1.2rem/1.4 system-ui,sans-serif;min-height:88px;align-content:center;cursor:pointer}
 .chess-room-panel{max-width:780px;margin:14px auto}.chess-room-form{display:grid;gap:16px}.chess-room-form>label{display:grid;gap:6px}.chess-code-form input,.chess-room-form input:not([type=radio]){min-width:0;width:100%}.chess-code-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chess-code-form input{flex:1 1 220px}.chess-room-hint{font-size:.9rem;color:#d0c7b4}.chess-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.chess-room-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#182333;border:1px solid #b9925159;border-radius:10px;padding:13px}.chess-room-item small{display:block;color:#d0c7b4}.chess-room-actions{display:flex;gap:7px;flex-wrap:wrap}
 .chess-page.chess-playing .bg-wrap{position:relative;padding-bottom:30px}
