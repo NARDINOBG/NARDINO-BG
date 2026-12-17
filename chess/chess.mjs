@@ -37,7 +37,7 @@ for(let i=0;i<64;i++){const cell=document.createElement('button'),glyph=document
 function translate(){document.documentElement.lang=language==='fa'?'fa':'en';document.documentElement.dir='ltr';$('language').value=document.documentElement.lang;for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);if(view==='create')configureRoomForm(false);if(view==='rooms')paintPublicRooms();if(view==='invite')privateInvite.paint();$('chess-heading').textContent=tr(...titles[view]);document.dispatchEvent(new Event('languagechange'));render();}
 $('language').addEventListener('change',e=>{language=e.target.value;save('nardino-language',language);translate();});
 
-function persist(){if(mode==='daily'&&dailyKey())save(dailyKey(),JSON.stringify({pgn:game.pgn(),clock,clockExpired,localWinner,matchId,recordEligible}));}
+function persist(){if(mode==='daily'&&dailyKey())save(dailyKey(),JSON.stringify({pgn:game.pgn(),matchId,recordEligible}));}
 function record(){
  if(mode==='watch'||!recordEligible||document.documentElement.dataset.access!=='allowed')return;
  const ended=game.isGameOver()||clockExpired||room?.timing?.game_status==='completed';
@@ -50,7 +50,7 @@ function record(){
 function canPlay(){if(pending||game.isGameOver()||mode==='watch'||clockExpired)return false;if(room)return room.ready&&room.timing?.game_status==='playing'&&!room.timing.awaiting_press&&game.turn()===room.color&&!timeExpired(room.timing);return !clock?.awaiting&&(mode==='local'||(mode!=='room'&&game.turn()==='w'));}
 function render(){
  record();const t=room?.timing,history=game.history({verbose:true}),last=history.at(-1);
- $('room-controls').hidden=!['room','watch'].includes(mode);$('local-controls').hidden=mode!=='local';$('daily-time-setting').hidden=mode!=='daily';$('legacy-recover').hidden=mode!=='daily'||!read(legacyDailyKey,'')||Boolean(dailyKey()&&read(dailyKey(),''));
+ $('room-controls').hidden=!['room','watch'].includes(mode);$('local-controls').hidden=mode!=='local';$('legacy-recover').hidden=mode!=='daily'||!read(legacyDailyKey,'')||Boolean(dailyKey()&&read(dailyKey(),''));
  $('difficulty-setting').hidden=['room','watch'].includes(mode);$('difficulty').disabled=['room','watch','tournament'].includes(mode);
  $('new-game').hidden=['room','watch'].includes(mode);$('copy-room').hidden=!room||room.watch;$('copy-watch').hidden=!room||room.watch||!room.watchToken;
  $('next-round').hidden=!(mode==='tournament'&&game.isCheckmate()&&game.turn()==='b'&&round<3);
@@ -94,13 +94,12 @@ function render(){
  renderClock();
 }
 function uci(move){return{from:move.slice(0,2),to:move.slice(2,4),...(move.length===5?{promotion:move[4]}:{})};}
-function reset(next,{fresh=false,config=null,keepRound=false}={}){
+function reset(next,{fresh=false,keepRound=false}={}){
  persist();clearTimeout(poll);epoch++;room=null;connecting=false;pending=false;selected=null;promotion=null;error='';mode=next;clock=null;clockExpired=false;localWinner=null;recorded='';recordEligible=false;matchId=newMatchId();game=new Chess();notice.textContent='';if($('promotion').open)$('promotion').close();if(!keepRound)round=1;
  if(next==='daily'){
   const saved=!fresh&&dailyKey()?read(dailyKey(),''):'';
-  if(saved){try{const state=JSON.parse(saved);game.loadPgn(state.pgn);clock=state.clock||null;clockExpired=Boolean(state.clockExpired);localWinner=state.localWinner||null;recordEligible=Boolean(state.recordEligible);matchId=state.matchId||matchId;$('daily-clock-preset').value=clock?clock.minutes+','+clock.increment/1000:'0,0';}catch{game=new Chess();}}
-  else if(!config)for(const move of dailyStarts[day%dailyStarts.length])game.move(move);
-  if(config&&config[0]>0)startClock(config[0],config[1]);
+  if(saved){try{const state=JSON.parse(saved);game.loadPgn(state.pgn);recordEligible=Boolean(state.recordEligible);matchId=state.matchId||matchId;}catch{game=new Chess();}}
+  else if(!fresh)for(const move of dailyStarts[day%dailyStarts.length])game.move(move);
   if(fresh)persist();
  }
  if(clock&&!clock.stopped&&!game.isGameOver()&&localLeft(clock.turn)<=0)expireLocal();
@@ -138,10 +137,8 @@ $('new-game').addEventListener('click',()=>{
   render();return;
  }
  if(!confirmNewGame())return;
- if(mode==='daily'){
-  const config=$('daily-clock-preset').value.split(',').map(Number);
-  reset('daily',{fresh:true,config});
- }else reset(mode,{keepRound:true});
+ if(mode==='daily')reset('daily',{fresh:true});
+ else reset(mode,{keepRound:true});
 });
 function confirmNewGame(){
  return !game.history().length||game.isGameOver()||clockExpired||
