@@ -206,7 +206,7 @@ html,body{overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-x 
 .room .room-meta{display:block;margin-top:.22em;line-height:1.5}
 #computerOffer{border:1px solid #d5ac60;margin:12px 0}
 #computerOffer button{margin-inline-end:8px;margin-bottom:4px}
-</style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon-online/friendly.html"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon-online/friendly.html">Back</a></header><h1 class="bg-title"><span data-word="3">Friendly Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
+</style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./private-room-share.css?v=1"></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon-online/friendly.html"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon-online/friendly.html">Back</a></header><h1 class="bg-title"><span data-word="3">Friendly Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
  <div class="rooms-heading"><h2 data-word="5" id="open-rooms">Join Room</h2><button class="secondary" type="button" id="refresh" aria-describedby="refreshStatus">↻ Refresh</button></div>
  <p id="refreshStatus" role="status" hidden></p>
  <section class="room-group" aria-labelledby="myRoomsHeading">
@@ -498,6 +498,21 @@ function openAcceptedMatch(id){
  displayMatchInTab(id,matchUrl(id));
 }
 let liveRooms=[],liveUnavailable=false,privateBookings=[],focusedPrivateRoom='';
+let lobbyRoomShare=null;
+const inlineShareModule=import('./private-room-share.mjs?v=1').then(({createPrivateRoomShare})=>{
+ const request=async(path,params)=>{
+  const {data,error}=await sb.rpc(path.replace(/^rpc\//,''),params);
+  if(error)throw error;
+  return data;
+ };
+ lobbyRoomShare=createPrivateRoomShare({
+  api:{request,rpc:(name,params)=>request('nardino_friendly_'+name,params)},
+  currentLang,local:(en,fa)=>currentLang()==='fa'?fa:en,
+  onOpponentInvited:()=>refresh(true)
+ });
+ if(uid&&privateBookings.length)render();
+}).catch(()=>showStatus(currentLang()==='fa'?'اشتراک‌گذاری فعلاً در دسترس نیست. صفحه را تازه کن.':'Sharing isn’t available. Reload the page to retry.',true));
+
 window.addEventListener('storage',event=>{
  if(event.key==='nardino-active-backgammon')renderLiveRooms();
 });
@@ -711,18 +726,34 @@ function render(){
  if(!privateRoom.hidden){
   const heading=document.createElement('h4');heading.textContent=fa?'اتاق‌های خصوصی':'Private Rooms';privateRoom.append(heading);
   for(const booking of privateBookings){
-   const card=document.createElement('div');card.className='room';card.id='private-room-'+booking.id;card.tabIndex=-1;
+   const card=document.createElement('div');card.className='room private-room-card';card.id='private-room-'+booking.id;card.tabIndex=-1;
    const detail=document.createElement('div');
-   const opponent=document.createElement('strong');opponent.textContent=booking.opponent||(fa?'اتاق خصوصی · در انتظار حریف':'Private room · Waiting for opponent');
+   const opponent=document.createElement('strong');opponent.textContent=booking.opponent||(fa?'اتاق خصوصی':'Private room');
    const summary=document.createElement('small');summary.className='room-meta';summary.textContent=
     new Intl.DateTimeFormat(fa?'fa-IR':'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(booking.starts_at))
     +' · '+nardinoMatchPointsLabel(booking.length)+' · '+boardStyleLabel(booking.style);
    detail.append(opponent,summary);
    const actions=document.createElement('div');actions.className='room-actions';
-   const link=document.createElement('a');link.className='secondary nardino-enter-match';
-   link.textContent=fa?'باز کردن اتاق':'Open private room';
-   link.href='./friendly-invitations.html?'+new URLSearchParams({booking:booking.id,lang:currentLang()});
-   actions.append(link);card.append(detail,actions);privateRoom.append(card);
+   const status=document.createElement('small');status.className='room-meta';
+   status.textContent=booking.room?(fa?'بازی آماده است':'Match ready'):
+    booking.opponent_link_status==='declined'?(fa?'حریف دعوت را رد کرد':'Invitation declined'):
+    booking.accepted?(fa?'دعوت پذیرفته شد':'Invitation accepted'):
+    booking.opponent?(fa?'در انتظار پذیرش حریف':'Waiting for opponent to accept'):
+    (fa?'جای حریف خالی است':'Opponent spot open');
+   detail.append(status);
+   if(booking.room||booking.reminder||booking.checked_in||booking.amount){
+    const link=document.createElement('a');link.className='secondary nardino-enter-match';
+    link.textContent=booking.room?(fa?'ورود به بازی':'Join match'):
+     booking.checked_in?(fa?'انتظار برای شروع بازی':'Match lobby'):
+     booking.reminder?(fa?'ثبت حضور':'Check in'):(fa?'جزئیات بازی':'Match details');
+    link.href='./'+(booking.room?'match.html':'friendly-invitations.html')+'?'+new URLSearchParams({
+     ...(booking.room?{room:booking.room}:{}),booking:booking.id,lang:currentLang()
+    });
+    actions.append(link);
+   }
+   card.append(detail,actions);
+   if(lobbyRoomShare&&!booking.amount)card.append(lobbyRoomShare(booking));
+   privateRoom.append(card);
   }
  }
  syncApproval();

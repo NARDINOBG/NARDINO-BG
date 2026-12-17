@@ -1,0 +1,13 @@
+.private-room-share,.private-share-role,.native-friend-share{margin:.6rem 0}
+.private-room-share>summary,.private-share-role>summary,.native-friend-share>summary{cursor:pointer;width:fit-content}
+.private-room-share>summary:focus-visible,.private-share-role>summary:focus-visible,.native-friend-share>summary:focus-visible{outline:2px solid #f4d47c;outline-offset:3px}
+.private-share-role,.native-friend-share select{margin-inline-start:.55rem}
+.native-friend-share select{max-width:min(100%,24rem);margin-block:.5rem}
+.native-friend-share button{margin-inline-start:.35rem}
+.native-friend-share p{margin:.2rem .6rem;font-size:.9rem}
+#createdPrivateRoom .private-room-card{position:relative;display:block}
+#createdPrivateRoom .private-room-card:has(>.private-room-share)>div:first-child{min-block-size:44px;padding-inline-end:8.5rem}
+#createdPrivateRoom .private-room-card>.room-actions:empty{display:none}
+#createdPrivateRoom .private-room-card>.private-room-share{margin:0}
+#createdPrivateRoom .private-room-card>.private-room-share>summary{position:absolute;inset-block-start:10px;inset-inline-end:12px;margin:0}
+#createdPrivateRoom .private-room-card>.private-room-share[open]{padding-block-end:.25rem}
