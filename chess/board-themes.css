@@ -109,3 +109,21 @@ html[lang=fa] .chess-score-card h2{direction:rtl;text-align:right}
 .chess-score-card ol#moves li{display:grid;grid-template-columns:2.3em minmax(0,1fr) auto;gap:.25em;align-items:baseline;white-space:nowrap}
 .chess-score-card .move-number,.chess-score-card .move-coordinates{color:#c4baaa;font-size:.9em;font-variant-numeric:tabular-nums}
 .chess-score-card ol#moves li:last-child strong{color:#ffdd96}
+
+/* Keep the play controls compact and stacked under the playing surface. */
+.chess-page #chess-play .chess-game-controls{width:min(100%,360px);padding:14px 16px}
+.chess-game-controls #status{margin:0 0 10px}
+.chess-game-controls #engine-status:empty,#room-notice:empty,#reconnect-note:empty{display:none}
+.chess-game-controls .chess-play-settings,.chess-game-controls #daily-time-setting,.chess-game-controls #local-controls{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0;border:0;margin:0 0 10px
+}
+.chess-game-controls .chess-play-settings .chess-theme-picker,.chess-game-controls #daily-time-setting label,.chess-game-controls #local-controls label{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-items:start
+}
+.chess-game-controls .chess-play-settings select,.chess-game-controls #daily-time-setting select{min-height:44px;width:100%}
+.chess-game-controls #new-game{min-height:44px;width:100%}
+.chess-studio-controls{display:flex;flex-direction:column;gap:12px}
+.chess-studio-controls .play{width:100%}
+.chess-studio-controls .side{display:block;width:min(100%,360px);margin-inline:auto}
+.chess-studio-controls .studio-picker{padding:10px 0;border:0;display:grid}
+.chess-studio-controls .studio-picker select{width:100%}

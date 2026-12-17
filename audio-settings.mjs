@@ -1,10 +1,10 @@
-export const SOUND_KEYS=['intro','dice','checker','cards','cardPlay','cardCollect','handScore','chipPlace','chipAllIn','chipCollect','pokerCheck','pokerFold'];
+export const SOUND_KEYS=['intro','dice','checker','cards','cardPlay','cardCollect','handScore','chipPlace','chipAllIn','chipCollect','pokerCheck','pokerFold','chessMove'];
 export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,k==='intro'?5:100])));
 const pref=k=>'nardino-sound-v1:'+k;
 const cache=new Map();
 const clamp=v=>Math.min(100,Math.max(0,Math.round(v)));
 export function volumePercent(k){
- try{const raw=localStorage.getItem(pref(k));if(raw!==null&&raw.trim()!==''&&Number.isFinite(+raw))return clamp(+raw);}catch{}
+ try{const raw=localStorage.getItem(pref(k));if(raw===null&&k==='chessMove'&&localStorage.getItem('nardino-chess-sound')==='off')return 0;if(raw!==null&&raw.trim()!==''&&Number.isFinite(+raw))return clamp(+raw);}catch{}
  return cache.get(k)??DEFAULTS[k]??100;
 }
 export function saveVolume(k,n){
@@ -18,7 +18,7 @@ const ready=new Map(),pending=new Map();
 function loadSample(k){
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
- if(!SOUND_KEYS.includes(k)||!ctx)return Promise.resolve(null);
+ if(!SOUND_KEYS.includes(k)||k==='chessMove'||!ctx)return Promise.resolve(null);
  const name=k==='intro'?'./intro-final/assets/impact.mp3':'./audio/foley/'+k+'.mp3';
  const work=fetch(new URL(name,import.meta.url)).then(r=>r.ok?r.arrayBuffer():null)
   .then(b=>b&&ctx.decodeAudioData(b)).then(b=>{if(b)ready.set(k,b);return b;})
@@ -30,7 +30,7 @@ export function prepareAudio(){
  try{
   if(!ctx){
    ctx=new Audio();
-   for(const k of SOUND_KEYS)if(k!=='intro')void loadSample(k);
+   for(const k of SOUND_KEYS)if(k!=='intro'&&k!=='chessMove')void loadSample(k);
   }
   return ctx.state==='running'?Promise.resolve(true):ctx.resume().then(()=>ctx.state==='running').catch(()=>false);
  }catch{return Promise.resolve(false);}
