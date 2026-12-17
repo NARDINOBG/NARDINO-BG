@@ -82,7 +82,21 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 }
 @media (min-width:651px){#backgammonArt{width:82%;margin-inline:auto}}
 </style><script>
-const menuOnly=(()=>{try{return sessionStorage.getItem('nardino-intro-seen')==='1';}catch{return false;}})();
+const introSeenKey='nardino-intro-seen';
+const menuOnly=new URLSearchParams(location.search).get('menu')==='1'||[()=>sessionStorage,()=>localStorage].some(getStorage=>{
+ try{return getStorage().getItem(introSeenKey)==='1';}catch{return false;}
+});
+function rememberMenu(){
+ for(const getStorage of [()=>sessionStorage,()=>localStorage]){
+  try{getStorage().setItem(introSeenKey,'1');}catch{}
+ }
+ // A restored page can resume without either storage area.
+ const url=new URL(location.href);
+ if(url.searchParams.get('menu')!=='1'){
+  url.searchParams.set('menu','1');
+  try{history.replaceState(history.state,'',url);}catch{}
+ }
+}
 if(menuOnly)document.documentElement.classList.add('menu-only');
 </script><link rel="stylesheet" href="./main-menu.css?v=tap-home"><script src="/NARDINO-BG/backgammon-online/resume.js?v=281" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=314-registration-share"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=1"><script type="module" src="./sound-menu.mjs?v=chess5"></script></head><body><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
@@ -211,6 +225,7 @@ function startMenuMedia(){
 function revealMenu(retainedLogo=false){
  if(menuRevealed)return;
  menuRevealed=true;
+ rememberMenu();
  document.body.classList.remove('intro-handoff');
  if(!retainedLogo){
    logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
@@ -245,9 +260,6 @@ else{
    window.removeEventListener('pageshow',recover);
    document.removeEventListener('visibilitychange',recover);
  }
- function rememberIntro(){
-   try{sessionStorage.setItem('nardino-intro-seen','1');}catch{}
- }
  function startDock(source){
    if(source!==entry.contentWindow||docked||begun)return;
    begun=true;
@@ -263,7 +275,6 @@ else{
    entry.classList.remove('docking');
    window.addEventListener('resize',positionDock,{passive:true});
    startMenuMedia();
-   rememberIntro();
  }
  // One live intro document owns the emblem, dice renderer, and uninterrupted audio.
  window.__nardinoLogoDock={
@@ -278,7 +289,6 @@ else{
    entry.remove();
    if(menuRevealed){logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';startMenuMedia();}
    else revealMenu();
-   rememberIntro();
  }
  function arm(next,ms){
    if(phase===next)return;
