@@ -15,7 +15,8 @@ const kind=page.replace('.html','').replace('poker-table','poker');
 if(kind==='poker'||kind==='blackjack')installGameAudio();
 const bounds={poker:2,blackjack:1,hokm:4,shalam:4};
 const trickGame=kind==='hokm'||kind==='shalam';
-let trickChat=null, onlinePiles=[0,0];
+let trickChat=null, onlinePiles=[0,0], lastTrickSettled='';
+const trickSignature=trick=>(trick??[]).map(entry=>entry.seat+':'+entry.card?.id).join(',');
 const phases={
  entry:['Hand entry','ورودی دست'],complete:['Table complete','پایان میز'],
  bet:['Place bets','ثبت شرط‌ها'],bid:['Bidding','مزایده'],trump:['Choose trump','انتخاب حکم'],
@@ -134,8 +135,9 @@ async function roomAction(op,extra={},quiet=false){
        Number.isInteger(b.bidder)&&b.capture? (b.capture[b.bidder%2]>=b.bid?b.bidder%2:1-b.bidder%2):winner;
      }
     }
-   }else if(b.phase!==a.phase&&['bid','trump','exchange'].includes(b.phase))onlinePiles=[0,0];
+   }else if(b.phase!==a.phase&&['bid','trump','exchange'].includes(b.phase)){onlinePiles=[0,0];lastTrickSettled='';}
   }else if(trickGame&&room?.room!==body.room){
+   lastTrickSettled='';
    onlinePiles=(body.game?.tricks??body.game?.collect??[0,0]).slice();
   }
   try{syncRoomSounds(room,body,op,extra.move);}catch{}
@@ -261,6 +263,7 @@ function community(stage,game){
   const entries=game.trick.length?game.trick:game.last;
   const played=cards(entries.map(entry=>entry.card));
   played.classList.add('trick-room-drop');
+  if(!game.trick.length&&lastTrickSettled&&trickSignature(game.last)===lastTrickSettled)played.style.visibility='hidden';
   for(const [index,entry] of entries.entries()){
    played.children[index].classList.add('played'+((entry.seat-room.you+4)%4));
   }
@@ -366,6 +369,7 @@ function presentOnlineTrick(side,scoreSide){
   const duration=collectTrick([...cards.children],marker??box);
   setTimeout(()=>{
    if(!cards.isConnected)return;
+   lastTrickSettled=trickSignature(room.game?.last);
    cards.style.visibility='hidden';
    marker?.style.removeProperty('visibility');
    if(scoreSide===null)return;
@@ -515,11 +519,11 @@ function paint(){
  }
  if((kind!=='poker'||room.visibility!=='public')&&room.you===room.players.findIndex(player=>!player.left)&&room.players.filter(player=>!player.left).length>=bounds[kind]&&(!game||kind!=='poker'&&['result','done','hand-over','match-over'].includes(game.phase))){
   const start=action(game?l('Next hand','دست بعد'):l('Start game','شروع بازی'),()=>roomAction('start'));
-  if(kind==='poker')felt.append(row('poker-turn',start));else if(trickRoom)table.insertBefore(row('trick-live-actions',start),table.querySelector('.poker-hole'));else side.append(start);
+  if(kind==='poker')felt.append(row('poker-turn',start));else if(trickRoom)table.insertBefore(row('trick-live-actions',start),table.querySelector(':scope > .poker-hole'));else side.append(start);
  }
  if(game&&kind!=='poker'){
   const options=playOptions(game);
-  if(trickRoom&&options.childElementCount)table.insertBefore(row('trick-live-actions',options),table.querySelector('.poker-hole'));
+  if(trickRoom&&options.childElementCount)table.insertBefore(row('trick-live-actions',options),table.querySelector(':scope > .poker-hole'));
   else if(!trickRoom)side.append(options);
  }
  if(kind==='poker'){
