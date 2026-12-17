@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=private-save-share1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=mobile-share1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';

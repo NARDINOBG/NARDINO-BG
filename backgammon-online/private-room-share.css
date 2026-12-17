@@ -30,3 +30,10 @@
  .private-share-channel-row>.bg-button,.private-share-channel-row .nardino-invite-share-actions>.bg-button{padding-inline:5px}
  .private-share-channel-row .invite-copy-icon{min-width:34px}
 }
+.private-share-channel-row [hidden]{display:none!important}
+@media(max-width:480px){
+ #createdPrivateRoom .private-room-card{padding:.7rem .6rem}
+ #createdPrivateRoom .private-room-card:has(>.private-room-share)>div:first-child{padding-inline-end:7.5rem}
+ #createdPrivateRoom .private-room-card>.private-room-share>summary{inset-block-start:.6rem;inset-inline-end:.55rem;min-height:44px;display:inline-flex;align-items:center}
+ .private-share-channel-row>.bg-button,.private-share-channel-row .nardino-invite-share-actions>.bg-button{min-height:44px}
+}
