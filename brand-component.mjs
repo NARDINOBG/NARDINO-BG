@@ -97,7 +97,7 @@ function installPageShare(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPageShare,{once:true});else installPageShare();
 
 
-void import("/NARDINO-BG/site-notifications.mjs?v=private-watch-ready1");
+void import("/NARDINO-BG/site-notifications.mjs?v=match-notice1");
 void import("/NARDINO-BG/site-presence.mjs");
 
 // V279: keep language controls exclusively in main menu settings.

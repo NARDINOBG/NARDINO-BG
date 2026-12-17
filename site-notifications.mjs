@@ -6,6 +6,13 @@ import {invitationURL} from './backgammon-online/friendly-api.mjs';
 
 const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const matchURL=(game,id)=>{
+ if(!uuid.test(id||''))return '';
+ if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
+ if(game==='backgammon')return siteURL(invitationURL(id));
+ return '';
+};
 const localPath=location.pathname.startsWith(base.pathname)?'/'+location.pathname.slice(base.pathname.length):location.pathname;
 async function rest(session,path,{method='GET',body,prefer,keepalive=false}={}){
  const response=await fetch(origin+'/rest/v1/'+path,{method,keepalive,headers:{apikey:key,Authorization:'Bearer '+session.token,...(body?{'Content-Type':'application/json'}:{}),...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});
@@ -44,6 +51,7 @@ function install(){
  const panel=element('dialog');panel.className='site-notification-panel';
  const title=element('h2');title.id='site-notification-title';panel.setAttribute('aria-labelledby',title.id);const list=element('ul');
  const close=element('button');close.type='button';close.onclick=()=>panel.close();
+ const header=element('header');header.className='site-notification-header';header.append(title,close);
  const style=element('style');style.textContent=`
  body:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{display:none;left:calc(max(14px,env(safe-area-inset-left)) + 54px);right:auto;top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border-radius:9px;z-index:100001}
  body.games-visible:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{display:grid}
@@ -51,7 +59,14 @@ function install(){
  .site-notification-bell>.site-notification-count{position:absolute;inset:auto;top:-5px;right:-5px;min-width:15px;box-sizing:border-box;padding:1px 4px;border-radius:12px;background:#a52741;color:white;font:700 11px/1.2 system-ui;pointer-events:none}
  .site-notification-bell>.site-notification-count[hidden]{display:none}
  .site-notification-panel{width:min(380px,calc(100vw - 24px));max-height:75dvh;background:#101d33;color:#ffe8b9;border:1px solid #bb9257;border-radius:12px;padding:14px}
+ .site-notification-panel{box-sizing:border-box;width:min(420px,calc(100vw - 24px));padding:0 14px 14px}
+ .site-notification-header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:1;padding:13px 0 10px;background:#101d33;border-bottom:1px solid #bb925755}
  .site-notification-panel h2{font-size:1.05rem;margin:0}
+ .site-notification-header button{margin:0!important;color:#ffe8b9;border:1px solid #94774e;border-radius:7px;background:#20314b;padding:.4rem .7rem;font:inherit;cursor:pointer}
+ .site-notification-panel li.notice-match{margin:.6rem 0;border:1px solid #9d7e505f;border-radius:10px;padding:.65rem .75rem;background:#16263c}
+ .site-notification-panel li.notice-match.is-unread{border-inline-start:3px solid #f6d587}
+ .site-notification-panel .notice-match details p{margin:.6rem 0;color:#e5d8c0}
+ .site-notification-panel li a.notice-enter{display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;margin:.55rem 0 .15rem;border:1px solid #d6b476;border-radius:9px;background:#263e58;padding:.35rem .7rem;color:#ffecbd}
  .site-notification-panel ul{list-style:none;padding:0}
  .site-notification-panel li{border-bottom:1px solid #bb925755;padding:.55rem 0}
  .site-notification-panel a{color:inherit}
@@ -64,7 +79,7 @@ function install(){
  .site-notification-panel button{margin-top:8px}
  .site-notification-panel::backdrop{background:#020710a6}
  `;
- panel.append(title,list,close);document.head.append(style);document.body.append(bell,panel);
+ panel.append(header,list);document.head.append(style);document.body.append(bell,panel);
  dispatchEvent(new Event('nardino-toolbar-notifications-ready'));
  let items=[],active=false,accountId=null,loading=false,queued=false,seen=new Set(),readNews=new Set(),readPersonal=new Set(),currentSession=null;
  let previousUnread=new Set(),ringAnimation,client,channel,subscribedUser,accessToken;
@@ -108,6 +123,16 @@ function install(){
   }
   paint(false);
  }
+ function matchLink(item,url){
+  const link=element('a',l('Enter game','ورود به بازی'));
+  link.className='notice-enter';
+  const u=new URL(url);u.searchParams.set('lang',document.documentElement.lang||'en');link.href=u.href;
+  link.addEventListener('click',()=>markRead(item));return link;
+ }
+ function localizedLine(text,separator){
+  const lines=String(text||'').split(separator);
+  return lines.length>1?l(lines[0],lines.slice(1).join(separator)):lines[0];
+ }
  function paint(renderList=true){
   const unread=new Set(items.filter(unreadItem).map(item=>item.type+':'+item.id));
   if([...unread].some(id=>!previousUnread.has(id)))ring();
@@ -127,12 +152,16 @@ function install(){
    const li=element('li');li.dataset.noticeKey=item.type+':'+item.id;
    li.classList.toggle('is-unread',unreadItem(item));
    if(item.type==='personal'){
-    const kind=element('span',l('Personal notification','اعلان شخصی'));kind.className='notice-kind';
-    const details=element('details'),summary=element('summary',item.title);
-    details.append(summary,element('p',item.message));
+    const route=matchURL(item.match_game,item.match_booking_id);
+    const gameName=item.match_game==='chess'?l('Chess','شطرنج'):l('Backgammon','تخته‌نرد');
+    const kind=element('span',route?gameName:l('Personal notification','اعلان شخصی'));kind.className='notice-kind';
+    const title=route?localizedLine(item.title,item.title.includes(' / ')?' / ':' · '):item.title;
+    const details=element('details'),summary=element('summary',title.replace(route&&title.startsWith(gameName+' · ')?gameName+' · ':'',''));
+    details.append(summary,element('p',route?localizedLine(item.message,' / '):item.message));
     details.open=openKeys.has(li.dataset.noticeKey);
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     li.append(kind,details);
+    if(route){li.classList.add('notice-match');li.append(matchLink(item,route));}
    }else if(item.type==='referral'){
     li.append(element('span',l(item.username+' registered from your invite link',item.username+' با لینک دعوتت ثبت‌نام کرد')));
     const add=element('button',item.read_at?l('Send friend request','ارسال درخواست دوستی'):l('Add to Friends','افزودن به دوستان'));
@@ -165,7 +194,9 @@ function install(){
     if(kind){const subtitle=element('span',kind);subtitle.className='notice-kind';li.append(subtitle);}
     const link=element('a',label);link.href=item.url;
     if(item.type==='news'||item.type==='game')link.addEventListener('click',()=>markRead(item));
-    li.append(link);
+    if(item.type==='game'&&!item.spectator&&!item.live){
+     li.classList.add('notice-match');li.append(element('strong',label),matchLink(item,item.url));
+    }else li.append(link);
    }
    if(item.created_at){const date=element('time',dateLabel(item));date.className='notice-date';date.dateTime=item.created_at;li.append(date);}
    return li;
@@ -195,13 +226,14 @@ function install(){
     friendRPC(session,'nardino_registration_referrals'),
     allRows(session,'nardino_news',{select:'id,title_en,title_fa,category,created_at',published:'eq.true',order:'created_at.desc,id.desc'}),
     allRows(session,'nardino_news_reads',{select:'news_id',order:'news_id.asc'}),
-    allRows(session,'nardino_account_notices',{select:'id,title,message,created_at,read_at',order:'created_at.desc,id.desc'})
+    allRows(session,'nardino_account_notices',{select:'id,title,message,created_at,read_at,match_game,match_booking_id',order:'created_at.desc,id.desc'})
    ]);
    const [friends,games,joins,referrals,news,newsReads,personal]=results;
    const incoming=friends.status==='fulfilled'?friends.value.filter(row=>row.status==='pending'&&!row.from_me)
     .map(row=>({type:'friend',id:row.id,name:row.username,url:siteURL('contacts.html#requests')})):items.filter(row=>row.type==='friend');
-   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&(!row.room||row.spectator_ready)&&row.role!=='host')
-    .map(row=>({type:'game',id:row.id,name:row.host,opponent:row.opponent,spectator:row.spectator_ready===true,
+   const linkedMatches=new Set(personal.status==='fulfilled'?personal.value.filter(row=>row.match_game==='backgammon').map(row=>row.match_booking_id):items.filter(row=>row.match_game==='backgammon').map(row=>row.match_booking_id));
+   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&(!row.room||row.spectator_ready)&&row.role!=='host'&&!linkedMatches.has(row.id))
+    .map(row=>({type:'game',id:row.id,name:row.host,opponent:row.opponent,spectator:row.spectator_ready===true,live:!!row.room,
      url:siteURL(row.spectator_ready===true?'backgammon-online/watch.html?booking='+encodeURIComponent(row.id):invitationURL(row.id))})):items.filter(row=>row.type==='game');
    const joinRequests=joins.status==='fulfilled'?joins.value.map(row=>({
     type:'join',id:row.id,name:row.guest_name,url:siteURL('backgammon-online/play.html#room-'+encodeURIComponent(row.id))

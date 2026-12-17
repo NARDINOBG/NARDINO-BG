@@ -1,3 +1,4 @@
+import {makeMatchWaiting} from '../match-waiting.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {createPrivateRoomShare} from './private-room-share.mjs?v=compact1';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
@@ -30,7 +31,7 @@ const date=value=>new Intl.DateTimeFormat(document.documentElement.lang,{
 }).format(new Date(value));
 const node=(tag,content,cls)=>Object.assign(document.createElement(tag),{textContent:content,className:cls||''});
 let rows=[],api,busy=false,refreshing=false;
-let roomShare;
+let roomShare,waitingPanels=[],serverOffset=0;
 const expiredMessage=()=>local('This room expired because a player missed the scheduled start. Choose another match.',
  'اتاق به‌دلیل دیر رسیدن بازیکن منقضی شد. بازی دیگری انتخاب کنید.');
 function action(text,run){
@@ -132,6 +133,7 @@ function render(){
   root.replaceChildren(href(local('Sign in or register','ورود یا ثبت‌نام'),accountURL(location.pathname+location.search)));
   return;
  }
+ waitingPanels=[];
  const cards=rows.map(item=>{
   if(item.role==='opponent'&&item.named_opponent_declined)return node('p',local('Thanks for responding.','ممنون که پاسخ دادی.'));
   if(item.role==='opponent'&&!item.accepted&&!item.expired&&!item.finished&&!item.room&&tokenPattern.test(item.named_opponent_token||''))
@@ -144,6 +146,13 @@ function render(){
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
+  if(item.accepted&&!item.finished&&!item.expired&&item.role!=='viewer'){
+   const waiting=makeMatchWaiting();
+   waiting.set({startsAt:item.room?null:item.starts_at,offset:serverOffset,lang:document.documentElement.lang,
+    host:{name:item.host,avatar:item.host_avatar,label:item.role==='host'?local('You','شما'):local('Opponent','حریف')},
+    guest:{name:item.opponent,avatar:item.opponent_avatar,label:item.role==='opponent'?local('You','شما'):local('Opponent','حریف')}});
+   card.append(waiting.box);waitingPanels.push(waiting);
+  }
   if(item.role==='host'&&booking===item.id&&!item.expired&&!item.finished&&!item.amount)card.append(roomShare(item));
   if(item.role==='opponent'&&item.accepted&&!item.expired&&!item.finished&&!item.room){
    const calendar=makeCalendarButton();
@@ -197,17 +206,21 @@ function render(){
  root.replaceChildren(...cards);
  // Legacy room-detail URLs still open the detail; only an explicit Share expands the panel.
 }
+const withoutClock=(key,value)=>key==='server_time'?undefined:value;
 async function refresh(force=false){
  if(!api||claimRoute||(!force&&(refreshing||busy||document.hidden)))return;
  refreshing=true;
  try{
+  const fetchedAt=Date.now();
   let next=await api.rpc('invitations',{p_booking:booking});
+  const stamp=Date.parse(next[0]?.server_time);
+  if(Number.isFinite(stamp))serverOffset=stamp-(fetchedAt+Date.now())/2;
   const due=next.filter(item=>item.role!=='viewer'&&item.accepted&&!item.expired&&!item.room&&Date.parse(item.starts_at)<=Date.now());
   if(due.length){
    await Promise.allSettled(due.map(item=>api.rpc('open',{p_booking:item.id})));
    next=await api.rpc('invitations',{p_booking:booking});
   }
-  if(force||JSON.stringify(next)!==JSON.stringify(rows)) {rows=next;render();}
+  if(force||JSON.stringify(next,withoutClock)!==JSON.stringify(rows,withoutClock)) {rows=next;render();}
  }finally{refreshing=false;}
 }
 document.addEventListener('backgammonlanguage',render);
@@ -220,4 +233,5 @@ try{
  }else if(api){await refresh(true);}else render();
 }catch(error){notice.textContent=error.message;}
 setInterval(()=>refresh().catch(()=>{}),4000);
+setInterval(()=>{if(!document.hidden)waitingPanels.forEach(panel=>panel.tick());},250);
 addEventListener('focus',()=>refresh().catch(()=>{}));
