@@ -65,6 +65,7 @@ function install(){
  .site-notification-header button{margin:0!important;color:#ffe8b9;border:1px solid #94774e;border-radius:7px;background:#20314b;padding:.4rem .7rem;font:inherit;cursor:pointer}
  .site-notification-panel li.notice-match{margin:.6rem 0;border:1px solid #9d7e505f;border-radius:10px;padding:.65rem .75rem;background:#16263c}
  .site-notification-panel li.notice-match.is-unread{border-inline-start:3px solid #f6d587}
+ .site-notification-panel .notice-match .notice-kind{font-size:.86rem;font-weight:800;color:#ffe7af;margin-bottom:.35rem}
  .site-notification-panel .notice-match details p{margin:.6rem 0;color:#e5d8c0}
  .site-notification-panel li a.notice-enter{display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;margin:.55rem 0 .15rem;border:1px solid #d6b476;border-radius:9px;background:#263e58;padding:.35rem .7rem;color:#ffecbd}
  .site-notification-panel ul{list-style:none;padding:0}
@@ -123,8 +124,8 @@ function install(){
   }
   paint(false);
  }
- function matchLink(item,url){
-  const link=element('a',l('Enter game','ورود به بازی'));
+ function matchLink(item,url,game){
+  const link=element('a',game==='chess'?l('Enter chess match','ورود به بازی شطرنج'):l('Enter backgammon match','ورود به بازی تخته‌نرد'));
   link.className='notice-enter';
   const u=new URL(url);u.searchParams.set('lang',document.documentElement.lang||'en');link.href=u.href;
   link.addEventListener('click',()=>markRead(item));return link;
@@ -161,7 +162,7 @@ function install(){
     details.open=openKeys.has(li.dataset.noticeKey);
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     li.append(kind,details);
-    if(route){li.classList.add('notice-match');li.append(matchLink(item,route));}
+    if(route){li.classList.add('notice-match');li.append(matchLink(item,route,item.match_game));}
    }else if(item.type==='referral'){
     li.append(element('span',l(item.username+' registered from your invite link',item.username+' با لینک دعوتت ثبت‌نام کرد')));
     const add=element('button',item.read_at?l('Send friend request','ارسال درخواست دوستی'):l('Add to Friends','افزودن به دوستان'));
@@ -195,7 +196,9 @@ function install(){
     const link=element('a',label);link.href=item.url;
     if(item.type==='news'||item.type==='game')link.addEventListener('click',()=>markRead(item));
     if(item.type==='game'&&!item.spectator&&!item.live){
-     li.classList.add('notice-match');li.append(element('strong',label),matchLink(item,item.url));
+     li.classList.add('notice-match');
+     const game=element('span',l('Backgammon','تخته‌نرد'));game.className='notice-kind';
+     li.append(game,element('strong',label),matchLink(item,item.url,'backgammon'));
     }else li.append(link);
    }
    if(item.created_at){const date=element('time',dateLabel(item));date.className='notice-date';date.dateTime=item.created_at;li.append(date);}
