@@ -11,3 +11,22 @@
 #createdPrivateRoom .private-room-card>.private-room-share{margin:0}
 #createdPrivateRoom .private-room-card>.private-room-share>summary{position:absolute;inset-block-start:10px;inset-inline-end:12px;margin:0}
 #createdPrivateRoom .private-room-card>.private-room-share[open]{padding-block-end:.25rem}
+
+
+.private-share-role>summary,.private-room-share>summary{list-style:none}
+.private-share-role>summary::-webkit-details-marker,.private-room-share>summary::-webkit-details-marker{display:none}
+.private-share-channel-row{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;margin:.45rem 0 .25rem}
+.private-share-transport{display:contents}
+.private-share-channel-row>.bg-button,.private-share-channel-row .nardino-invite-share-actions>.bg-button{
+ box-sizing:border-box;min-height:40px;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;
+ text-align:center;white-space:nowrap;font-size:clamp(11px,2.5vw,14px);margin:0
+}
+.private-share-channel-row .nardino-invite-share--compact,.private-share-channel-row .nardino-invite-share-actions{display:contents}
+.private-share-channel-row .nardino-invite-share-status,.private-share-channel-row .nardino-invite-share-url,.private-share-channel-row textarea{flex-basis:100%;margin-block:0}
+.private-share-channel-row .invite-copy-icon{min-width:40px}
+.private-share-role>.native-friend-share[hidden]{display:none}
+@media(max-width:420px){
+ .private-share-channel-row{gap:4px}
+ .private-share-channel-row>.bg-button,.private-share-channel-row .nardino-invite-share-actions>.bg-button{padding-inline:5px}
+ .private-share-channel-row .invite-copy-icon{min-width:34px}
+}

@@ -1,5 +1,5 @@
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
-import {createPrivateRoomShare} from './private-room-share.mjs?v=1';
+import {createPrivateRoomShare} from './private-room-share.mjs?v=compact1';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';

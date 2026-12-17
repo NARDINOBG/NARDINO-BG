@@ -40,19 +40,24 @@ export function mountInviteShare(container,options){
  const apple=/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent);
  const data=inviteShareContent({...options,apple}),L=data.L;
  const el=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
- const panel=el(options.inline?'section':'details');panel.className='nardino-invite-share nardino-invite-share--'+options.role;
+ const compact=options.compact===true;
+ const panel=el(options.inline?'section':'details');panel.className='nardino-invite-share nardino-invite-share--'+options.role+(compact?' nardino-invite-share--compact':'');
  panel.dir=options.lang==='fa'?'rtl':'ltr';
  if(!options.inline){const toggle=el('summary',L[options.role]);toggle.className='nardino-invite-share-title';panel.append(toggle);}
  else panel.setAttribute('aria-label',L[options.role]);
- panel.append(el('p',options.targeted&&options.role==='opponent'?L.targetedHint:L[options.role+'Hint']));
- const input=el('input');input.type='text';input.readOnly=true;input.value=data.link;input.dir='ltr';input.setAttribute('aria-label',L[options.role]);input.className='nardino-invite-share-url';
+ const hint=options.targeted&&options.role==='opponent'?L.targetedHint:L[options.role+'Hint'];
+ if(!compact)panel.append(el('p',hint));
+ const input=el('input');input.type='text';input.readOnly=true;input.value=data.link;input.dir='ltr';input.setAttribute('aria-label',L[options.role]);input.className='nardino-invite-share-url';input.hidden=compact;
  const tools=el('div');tools.className='nardino-invite-share-actions';
  const output=el('p');output.setAttribute('aria-live','polite');output.className='nardino-invite-share-status';
  const draft=el('textarea');draft.hidden=true;draft.readOnly=true;draft.value=data.message;draft.setAttribute('aria-label',L.copyMessage);
  const button=(label,action)=>{const b=el('button',label);b.type='button';b.className='bg-button';b.addEventListener('click',action);tools.append(b);return b;};
  const anchor=(label,href)=>{const a=el('a',label);a.className='bg-button';a.href=href;a.referrerPolicy='no-referrer';tools.append(a);return a;};
  const copyMessage=async()=>{if(await copyText(data.message,draft)){output.textContent=L.messageCopied;}else{draft.hidden=false;draft.focus();draft.select();output.textContent=L.manual;}};
- const copy=button(L.copy,async()=>{output.textContent=await copyText(data.link,input)?L.linkCopied:L.manual;});
+ const copy=button(L.copy,async()=>{
+  if(await copyText(data.link,input)){output.textContent=L.linkCopied;return;}
+  input.hidden=false;input.focus();input.select();output.textContent=L.manual;
+ });
  if(options.copyIcon){
   copy.setAttribute('aria-label',L.copy);copy.title=L.copy;
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),top=document.createElementNS(ns,'rect'),bottom=document.createElementNS(ns,'path');
@@ -60,7 +65,13 @@ export function mountInviteShare(container,options){
   for(const [k,v] of Object.entries({x:'8',y:'8',width:'12',height:'12',rx:'2'}))top.setAttribute(k,v);
   bottom.setAttribute('d','M16 4H6a2 2 0 0 0-2 2v10');svg.append(top,bottom);copy.replaceChildren(svg);
  }
- if(apple){
+ if(compact){
+  copy.classList.add('invite-copy-icon');copy.setAttribute('aria-description',hint);
+ }
+ if(apple&&compact){
+  const sms=anchor(L.sms,data.sms);
+  sms.addEventListener('click',()=>{void copyMessage();});
+ }else if(apple){
   const composer=el('a',L.openMessages);composer.className='bg-button';composer.href=data.sms;composer.hidden=true;
   button(L.sms,()=>{composer.hidden=false;void copyMessage();});
   tools.append(composer);
@@ -68,8 +79,8 @@ export function mountInviteShare(container,options){
  const wa=anchor(L.wa,data.whatsapp);wa.target='_blank';wa.rel='noopener noreferrer';
  anchor(L.mail,data.mail);
  if(options.copyIcon)tools.append(copy);
- if(typeof navigator.share==='function')button(L.more,async()=>{try{await navigator.share({title:data.subject,text:data.text,url:data.link});}catch(e){if(e.name!=='AbortError')output.textContent=L.noShare;}});
- button(L.copyMessage,copyMessage);
- panel.append(input,tools,output,draft);
+ if(!compact&&typeof navigator.share==='function')button(L.more,async()=>{try{await navigator.share({title:data.subject,text:data.text,url:data.link});}catch(e){if(e.name!=='AbortError')output.textContent=L.noShare;}});
+ if(!compact)button(L.copyMessage,copyMessage);
+ if(compact)panel.append(tools,output,input,draft);else panel.append(input,tools,output,draft);
  container.replaceChildren(panel);return true;
 }
