@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=recipient-calendar1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=private-save-share1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -117,7 +117,7 @@ function hasOpponentReturn(){return new URLSearchParams(location.search).has('op
 function opponentToken(){if(!hasOpponentReturn())return null;try{return sessionStorage.getItem('nardino-chess-opponent-return');}catch{return null;}}
 function forgetOpponent(){try{sessionStorage.removeItem('nardino-chess-opponent-return');}catch{}}
 function routeURL(next,extras={}){const url=new URL(location.href);for(const k of ['view','mode','room','watch','practice','invite','edit','expired','opponent_return'])url.searchParams.delete(k);if(next!=='menu')url.searchParams.set('view',next);for(const [k,v] of Object.entries(extras))if(v!=null)url.searchParams.set(k,v);return url;}
-function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();view=next;for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create'){configureRoomForm(true);paintPublicRooms();void refreshRooms(true);}if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'),opponentToken(),hasOpponentReturn());}
+function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();view=next;for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create'){configureRoomForm(true);paintPublicRooms();void refreshRooms(true);void privateInvite.loadList();}if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'),opponentToken(),hasOpponentReturn());}
 function go(next,extras={}){history.pushState({nardinoChess:true,view:next,parent:view,...extras},'',routeURL(next,extras));display(next);}
 function backOne(){
  if(view==='menu'){
@@ -290,13 +290,13 @@ function roomRow(row,owned,expired=false){
  item.append(info,actions);return item;
 }
 function paintPublicRooms(){
- if(!publicRooms)return;
+ if(!publicRooms){$('my-rooms-shortcut').disabled=!privateInvite.hasOwnRooms();return;}
  const now=Date.now()+publicOffset;
  const elapsed=r=>r.game_status==='waiting'&&Date.parse(r.expires_at)<=now;
  const {mine,other,expired,incoming,outgoing}=publicRooms;
  const pending=mine.filter(r=>!elapsed(r)),old=[...new Map([...expired,...mine.filter(elapsed)].map(r=>[r.id,r])).values()];
  const others=other.filter(r=>!elapsed(r));
- $('my-rooms-shortcut').disabled=!pending.length;
+ $('my-rooms-shortcut').disabled=!pending.length&&!privateInvite.hasOwnRooms();
  const sig=JSON.stringify([language,pending,others,old,incoming?.filter(x=>Date.parse(x.expires_at)>now),outgoing,[...pendingRoomActions]]);if(sig===publicSignature)return;
  publicSignature=sig;
  $('my-rooms').replaceChildren(...pending.map(r=>roomRow(r,true)));
@@ -441,7 +441,7 @@ $('white-press').addEventListener('click',()=>void pressClock('w'));$('black-pre
 $('legacy-recover').addEventListener('click',()=>{if(!confirm(tr('Restore the earlier daily game only if it belongs to you?','فقط اگر بازی قبلی متعلق به شماست، آن را بازگردانید.')))return;try{const old=new Chess();old.loadPgn(read(legacyDailyKey,''));game=old;recordEligible=true;matchId=newMatchId();persist();render();if(game.turn()==='b')void think();}catch{error=tr('Could not restore earlier game.','بازی پیشین بازیابی نشد.');render();}});
 setInterval(()=>{if(view==='play'){if(clock&&!clock.stopped&&!game.isGameOver()&&localLeft(clock.turn)<=0)expireLocal();else renderClock();}},200);
 addEventListener('pagehide',persist);addEventListener('online',()=>{if(room?.timing?.game_status!=='completed'&&room)pollRoom(room);});
-const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view,forgetOpponent,replaceInvite:id=>{
+const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view,forgetOpponent,onOwnRooms:paintPublicRooms,replaceInvite:id=>{
  forgetOpponent();
  history.replaceState({nardinoChess:true,view:'invite'},'',routeURL('invite',{invite:id}));display('invite');
 }});

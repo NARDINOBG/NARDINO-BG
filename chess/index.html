@@ -44,19 +44,19 @@
 <fieldset id="chess-visibility" class="room-options"><legend data-fa="نوع اتاق">Room visibility</legend><div class="friendly-choice"><label><input type="radio" name="visibility" value="public" checked><span data-fa="عمومی">Public</span></label><label><input type="radio" name="visibility" value="private"><span data-fa="خصوصی">Private</span></label></div></fieldset>
 <label><span data-fa="کنترل زمان">Time control</span><select id="online-clock-preset"><option value="0,0">Unlimited</option><option value="1,0">Bullet 1+0</option><option value="3,2">Blitz 3+2</option><option value="5,0">Blitz 5+0</option><option value="10,5" selected>Rapid 10+5</option><option value="15,10">Rapid 15+10</option><option value="90,30">Classical 90+30</option></select></label>
 <p class="chess-room-hint" id="chess-public-hint" data-fa="هر بازیکن می‌تواند یک اتاق عمومیِ منتظر داشته باشد.">One waiting public room per player.</p>
-<fieldset id="chess-private-fields" class="room-options" hidden><legend data-fa="دعوت خصوصی">Private invitation</legend>
-<label><span data-fa="روش دعوت">Invitation method</span><select id="chess-invite-method" disabled>
-<option value="friend" data-fa="انتخاب از دوستان">Choose a friend</option><option value="link" data-fa="ساخت لینک دعوت حریف">Create an opponent invite link</option>
-</select></label>
-<label id="chess-friend-choice"><span data-fa="دوست">Friend</span><select id="chess-friend" disabled></select></label>
+<fieldset id="chess-private-fields" class="room-options" hidden><legend data-fa="اتاق خصوصی">Private room</legend>
 <label><span data-fa="تاریخ و ساعت شروع (به وقت دستگاه)">Start date and time (device time)</span><input id="chess-start" type="datetime-local" disabled></label>
-<p class="chess-room-hint" id="chess-friends-note" role="status"></p></fieldset><button id="host-room" class="bg-button" type="submit" data-fa="ساخت اتاق">Create Room</button><p id="create-notice" role="status"></p><button id="my-rooms-shortcut" class="bg-button" type="button" disabled data-fa="اتاق‌های من">My Rooms</button></form></section>
+</fieldset><button id="host-room" class="bg-button" type="submit" data-fa="ساخت اتاق">Create Room</button><p id="create-notice" role="status"></p><button id="my-rooms-shortcut" class="bg-button" type="button" disabled data-fa="اتاق‌های من">My Rooms</button></form></section>
 <section id="chess-rooms" hidden>
 <section class="chess-joined-panel" aria-labelledby="chess-joined-heading">
  <div class="rooms-heading"><h2 id="chess-joined-heading" data-fa="اتاق‌های پیوسته">Joined Rooms</h2><button class="secondary" type="button" id="refresh-rooms" data-fa="↻ تازه‌سازی">↻ Refresh</button></div>
  <section class="room-group" aria-labelledby="chess-my-heading">
   <h3 id="chess-my-heading" data-fa="اتاق‌های من">My Rooms</h3>
   <div id="my-rooms" class="room-list"></div>
+  <div id="chess-my-private" hidden>
+   <h4 data-fa="اتاق‌های خصوصی من">My Private Rooms</h4>
+   <div id="chess-private-own-list" class="bg-list"></div>
+  </div>
   <div class="rooms-footer"><button id="chess-create-another" class="secondary nardino-enter-match" type="button" data-fa="ساخت اتاق">Create Room</button><span id="chess-room-slots"></span></div>
   <details id="chess-expired-rooms" hidden><summary data-fa="اتاق‌های منقضی‌شده">Expired rooms</summary><div id="chess-expired-list"></div></details>
  </section>
@@ -88,10 +88,18 @@
  <div class="chess-invite-actions">
   <button class="bg-button" type="button" id="chess-invite-accept" hidden data-fa="قبول">Accept</button>
   <button class="bg-button" type="button" id="chess-invite-close" hidden data-fa="لغو دعوت">Cancel invitation</button>
-  <button class="bg-button" type="button" id="chess-invite-share" hidden data-fa="اشتراک لینک با حریف">Share player link</button>
+  <button class="bg-button" type="button" id="chess-invite-share" aria-expanded="false" aria-controls="chess-share-panel" hidden data-fa="اشتراک‌گذاری">Share</button>
  </div>
- <div id="chess-opponent-share" hidden></div>
- <input id="chess-invite-link" type="url" aria-label="Player invitation link" readonly hidden>
+ <div id="chess-share-panel" hidden>
+  <fieldset id="chess-share-friends" class="room-options">
+   <legend data-fa="فهرست دوستان">Friends List</legend>
+   <label><span data-fa="انتخاب دوست">Choose a friend</span><select id="chess-share-friend" disabled></select></label>
+   <p class="chess-room-hint" data-fa="دعوت داخل ناردینو برای همین دوست فرستاده می‌شود و لینک فقط برای او کار می‌کند.">Sends an in-app invitation to this friend and restricts the link to them.</p>
+   <button id="chess-invite-friend" class="bg-button" type="button" disabled data-fa="دعوت از دوست">Invite friend</button>
+  </fieldset>
+  <p id="chess-share-status" role="status" aria-live="polite"></p>
+  <div id="chess-opponent-share"></div>
+ </div>
  </div>
 </section>
 <section class="layout" id="chess-play" hidden>
@@ -107,4 +115,4 @@
 </aside></section>
 <dialog id="promotion"><form method="dialog"><p data-fa="مهرهٔ ارتقا را انتخاب کن">Choose a promotion piece</p><button value="q" aria-label="Queen">♛</button><button value="r" aria-label="Rook">♜</button><button value="b" aria-label="Bishop">♝</button><button value="n" aria-label="Knight">♞</button></form></dialog>
 <footer id="chess-credits" hidden><a href="./vendor/README.md">Stockfish.js 19</a> · <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.0">Source and GPLv3</a></footer>
-</main><script type="module" src="./chess.mjs?v=public-request1"></script></body></html>
+</main><script type="module" src="./chess.mjs?v=private-save-share1"></script></body></html>
