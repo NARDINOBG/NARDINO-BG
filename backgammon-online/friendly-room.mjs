@@ -9,6 +9,7 @@ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const editing=params.get('edit');
 let opponent=null, adult=false;
 let alreadyFull=false, inOnlineMatch=false;
+let ownPublicRooms=[],roomsShortcutTimer;
 let adultFriends=new Set();
 // Friendly rooms are free; no prize/amount selection.
 const cannotInvite=()=>false;
@@ -22,7 +23,7 @@ const labels={
  opponentLabel:['Choose opponent (optional)','انتخاب حریف (اختیاری)'],
  viewerLabel:['Invite Spectators (optional)','دعوت تماشاگران (اختیاری)'],viewerLimit:['Select up to 10 friends, or share a spectator link after creating the room.','تا ۱۰ دوست انتخاب کن، یا بعد از ساخت اتاق لینک تماشا را بفرست.'],
  opponentSearchLabel:['Search friends','جست‌وجوی دوستان'],viewerSearchLabel:['Search friends','جست‌وجوی دوستان'],submitRoom:['Create Room','ساخت اتاق'],
- roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن']
+ roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن'],myRoomsShortcut:['My Rooms','اتاق‌های من']
 };
 function setOptions(select,rows){
  const previous=select.value;
@@ -41,12 +42,26 @@ function showMode(){
 function myRoomsURL(){
  return './play.html?'+new URLSearchParams({lobby:'1',view:'rooms',lang:document.documentElement.lang})+'#myRoomsHeading';
 }
+function publicRoomDeadline(room){
+ if(room.app_friendly||room.waiting_paused_at||!['waiting','requested','active'].includes(room.status))return 0;
+ const expiry=Date.parse(room.expires_at)||0;
+ return room.status==='requested'?Math.max(expiry,(Date.parse(room.requested_at)||0)+15000):expiry;
+}
+function syncMyRoomsShortcut(){
+ clearTimeout(roomsShortcutTimer);
+ const deadlines=ownPublicRooms.map(publicRoomDeadline).filter(t=>t>Date.now());
+ const next=Math.min(...deadlines);
+ const available=!editing&&authState==='ready'&&!busy&&!navigating&&Number.isFinite(next);
+ myRoomsButton.hidden=Boolean(editing);
+ if(myRoomsButton.disabled===available)myRoomsButton.disabled=!available;
+ if(available)roomsShortcutTimer=setTimeout(syncMyRoomsShortcut,Math.min(2147483647,Math.max(1,next-Date.now())));
+}
 let roomLookup=0;
 async function refreshPublicSlots(){
  if(authState!=='ready'||busy||document.hidden)return;
  const lookup=++roomLookup;
  const filters=new URLSearchParams({
-  select:'id,status,expires_at,waiting_paused_at,app_friendly',host_id:'eq.'+api.user.id,friendly_private:'eq.false',
+  select:'id,status,expires_at,requested_at,waiting_paused_at,app_friendly',host_id:'eq.'+api.user.id,friendly_private:'eq.false',
   tournament_match_id:'is.null',last_result:'is.null',
   status:'in.(waiting,requested,active)'
  });
@@ -56,6 +71,7 @@ async function refreshPublicSlots(){
    api.request('rpc/nardino_online_match',{})
   ]);
   if(lookup!==roomLookup||busy)return;
+  ownPublicRooms=rooms;
   inOnlineMatch=Boolean(active);
   alreadyFull=rooms.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now()).length>=3;
   syncSubmit();
@@ -154,11 +170,16 @@ for(const kind of ['opponent','viewer']){
 }
 document.addEventListener('backgammonlanguage',render);
 const signIn=$('roomSignIn');
-const button=$('submitRoom');
+const button=$('submitRoom'),myRoomsButton=$('myRoomsShortcut');
+myRoomsButton.addEventListener('click',()=>{
+ syncMyRoomsShortcut();
+ if(!myRoomsButton.disabled)location.assign(myRoomsURL());
+});
 function syncSubmit(){
  const unavailable=busy||navigating||authState==='loading'||authState==='blocked';
  const stopsPublic=mode==='public'&&(inOnlineMatch||(alreadyFull&&!editing));
  button.disabled=unavailable||stopsPublic;
+ syncMyRoomsShortcut();
 }
 const fieldErrors=new Map();
 function writeError(field,message){
