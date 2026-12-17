@@ -260,7 +260,8 @@ function safeDestination(value){
   const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
   const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
-  if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)))return null;
+  const chessPage=/^\/chess\/(?:index\.html)?$/;
+  if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)||chessPage.test(path)))return null;
   const target=new URL(path.slice(1)||'index.html',accountBase);target.search=url.search;target.hash=url.hash;if(target.pathname===new URL('index.html',accountBase).pathname)target.searchParams.set('menu','1');return target.href;
  }catch{return null;}
 }

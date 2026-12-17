@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en" data-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NARDINO · Chess</title><link rel="stylesheet" href="./chess.css?v=flat1"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><link rel="stylesheet" href="../portal.css"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=public-lobby1"><link rel="stylesheet" href="./board-themes.css?v=6"><script type="module" src="/NARDINO-BG/portal-gate.mjs?v=298"></script><link rel="manifest" href="../nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="../favicon.ico?v=302" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="../icons/nardino-48.png?v=302" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=302" sizes="180x180"><meta name="theme-color" content="#26112c"><link rel="stylesheet" href="./title-chain.css?v=1"><script type="module" src="./title-chain.mjs?v=1"></script></head>
+<title>NARDINO · Chess</title><meta name="referrer" content="no-referrer"><script>
+/* Keep the transferable seat secret out of requests and the account return URL. */
+(() => {
+ const url=new URL(location.href),hash=new URLSearchParams(url.hash.slice(1));
+ if(!hash.has('opponent'))return;
+ const token=hash.get('opponent');
+ try{sessionStorage.removeItem('nardino-chess-opponent-return');if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token))sessionStorage.setItem('nardino-chess-opponent-return',token);}catch{}
+ hash.delete('opponent');url.hash=hash.toString();
+ url.searchParams.set('opponent_return','1');url.searchParams.set('view','invite');
+ history.replaceState(history.state,'',url);
+})();
+</script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./chess.css?v=flat1"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><link rel="stylesheet" href="../portal.css"><link rel="stylesheet" href="../backgammon-shell.css?v=staggered-menu"><link rel="stylesheet" href="./menu.css?v=public-lobby1"><link rel="stylesheet" href="./board-themes.css?v=6"><script type="module" src="/NARDINO-BG/portal-gate.mjs?v=298"></script><link rel="manifest" href="../nardino.webmanifest?v=302" crossorigin="use-credentials"><link rel="icon" href="../favicon.ico?v=302" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="../icons/nardino-48.png?v=302" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=302" sizes="180x180"><meta name="theme-color" content="#26112c"><link rel="stylesheet" href="./title-chain.css?v=1"><script type="module" src="./title-chain.mjs?v=1"></script></head>
 <body class="bg-page chess-page"><p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p><main class="bg-wrap">
 <header data-game-header><nardino-logo class="nardino-brand chess-home-logo"></nardino-logo><div><a class="bg-button bg-back" href="../index.html?menu=1" data-fa="بازگشت">Back</a><div hidden><select id="language" aria-label="Language"><option value="en">English</option><option value="fa">فارسی</option></select></div></div></header>
 <h1 class="bg-title chess-chain-heading"><span class="chess-chain-piece chess-chain-knight" aria-hidden="true"></span><span dir="auto" class="chess-chain-title" id="chess-heading">Chess</span><span class="chess-chain-piece chess-chain-rook" aria-hidden="true"></span></h1><nav id="chess-lobby" class="event-categories game-menu chess-lobby"><button type="button" class="bg-choice event-choice" data-mode="daily"><span class="game-menu-label" dir="auto"><strong data-fa="بازی روزانه">Daily Game</strong><small data-fa="بازی با هوش مصنوعی">(Play against AI)</small></span><span class="event-icon" aria-hidden="true">
@@ -34,7 +45,10 @@
 <label><span data-fa="کنترل زمان">Time control</span><select id="online-clock-preset"><option value="0,0">Unlimited</option><option value="1,0">Bullet 1+0</option><option value="3,2">Blitz 3+2</option><option value="5,0">Blitz 5+0</option><option value="10,5" selected>Rapid 10+5</option><option value="15,10">Rapid 15+10</option><option value="90,30">Classical 90+30</option></select></label>
 <p class="chess-room-hint" id="chess-public-hint" data-fa="هر بازیکن می‌تواند یک اتاق عمومیِ منتظر داشته باشد.">One waiting public room per player.</p>
 <fieldset id="chess-private-fields" class="room-options" hidden><legend data-fa="دعوت خصوصی">Private invitation</legend>
-<label><span data-fa="انتخاب از دوستان">Choose a friend</span><select id="chess-friend" disabled></select></label>
+<label><span data-fa="روش دعوت">Invitation method</span><select id="chess-invite-method" disabled>
+<option value="friend" data-fa="انتخاب از دوستان">Choose a friend</option><option value="link" data-fa="ساخت لینک دعوت حریف">Create an opponent invite link</option>
+</select></label>
+<label id="chess-friend-choice"><span data-fa="دوست">Friend</span><select id="chess-friend" disabled></select></label>
 <label><span data-fa="تاریخ و ساعت شروع (به وقت دستگاه)">Start date and time (device time)</span><input id="chess-start" type="datetime-local" disabled></label>
 <p class="chess-room-hint" id="chess-friends-note" role="status"></p></fieldset><button id="host-room" class="bg-button" type="submit" data-fa="ساخت اتاق">Create Room</button><p id="create-notice" role="status"></p><button id="my-rooms-shortcut" class="bg-button" type="button" data-fa="اتاق‌های من">My Rooms</button></form></section>
 <section id="chess-rooms" hidden>
@@ -63,6 +77,7 @@
   <button class="bg-button" type="button" id="chess-invite-close" hidden data-fa="لغو دعوت">Cancel invitation</button>
   <button class="bg-button" type="button" id="chess-invite-share" hidden data-fa="اشتراک لینک با حریف">Share player link</button>
  </div>
+ <div id="chess-opponent-share" hidden></div>
  <input id="chess-invite-link" type="url" aria-label="Player invitation link" readonly hidden>
 </section>
 <section class="layout" id="chess-play" hidden>
@@ -78,4 +93,4 @@
 </aside></section>
 <dialog id="promotion"><form method="dialog"><p data-fa="مهرهٔ ارتقا را انتخاب کن">Choose a promotion piece</p><button value="q" aria-label="Queen">♛</button><button value="r" aria-label="Rook">♜</button><button value="b" aria-label="Bishop">♝</button><button value="n" aria-label="Knight">♞</button></form></dialog>
 <footer id="chess-credits" hidden><a href="./vendor/README.md">Stockfish.js 19</a> · <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.0">Source and GPLv3</a></footer>
-</main><script type="module" src="./chess.mjs?v=public-lobby1"></script></body></html>
+</main><script type="module" src="./chess.mjs?v=opponent-link1"></script></body></html>

@@ -19,7 +19,7 @@ const labels={
  modernLabel:['International (WBGF)','بین‌المللی (WBGF)'],traditionalLabel:['Traditional (IRN)','سنتی ایرانی (IRN)'],yesLabel:['Yes','بله'],noLabel:['No','خیر'],
  lengthLabel:['Match length','طول مسابقه'],styleLabel:['Board style','نوع تخته'],cubeLabel:['Doubling cube','داو'],autoRollLabel:['Auto Roll','تاس خودکار'],
  startLabel:['Start date and time · your local time','تاریخ و ساعت شروع · به وقت محلی شما'],
- opponentLabel:['Choose opponent from Friends List','انتخاب حریف از فهرست دوستان'],
+ opponentLabel:['Choose opponent (optional)','انتخاب حریف (اختیاری)'],
  viewerLabel:['Invite Spectators (optional)','دعوت تماشاگران (اختیاری)'],viewerLimit:['Select up to 10 friends, or share a spectator link after creating the room.','تا ۱۰ دوست انتخاب کن، یا بعد از ساخت اتاق لینک تماشا را بفرست.'],
  opponentSearchLabel:['Search friends','جست‌وجوی دوستان'],viewerSearchLabel:['Search friends','جست‌وجوی دوستان'],submitRoom:['Create Room','ساخت اتاق'],
  roomSignIn:['Sign in or create your player profile','ورود یا ساخت پروفایل بازیکن']
@@ -34,7 +34,7 @@ function showMode(){
  f.start.required=mode==='private';
  syncSubmit();
  $('visibilityDescription').textContent=mode==='private'
-  ?local('Schedule a match with one friend and invite up to ten spectators.','با یک دوست بازی را زمان‌بندی کن و تا ده تماشاگر دعوت کن.')
+  ?local('Schedule a match. Choose a friend now or invite an opponent using the private link after creating the room.','بازی را زمان‌بندی کن؛ همین حالا یک دوست انتخاب کن یا بعد از ساخت اتاق، لینک خصوصی را برای حریف بفرست.')
   :local('Post up to three free public rooms. Each is listed for three minutes.','تا سه اتاق عمومی رایگان بساز. هر اتاق سه دقیقه در فهرست نمایش داده می‌شود.');
  for(const button of document.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',button.dataset.mode===mode);
 }
@@ -108,7 +108,8 @@ function renderFriendList(kind){
      const note=document.createElement('small');note.textContent=inviteAgeMessage();choice.append(note);
     }
     choice.onclick=()=>{
-     opponent=id;spectators.delete(id);
+     const next=opponent===id?null:id;
+     opponent=next;if(next!==null)spectators.delete(id);
      $(kind+'Picker').open=false;
      renderFriends();$(kind+'Button').focus();
      if(attempted)validate();
@@ -192,8 +193,7 @@ function validate(focus=false){
   [f.namedItem('length'),!f.namedItem('length').value,local('Select a match length.','طول مسابقه را انتخاب کن.')],
   [f.style[0],!f.style.value,local('Select a board style.','نوع تخته را انتخاب کن.')],
   [f.start,privateRoom&&(!Number.isFinite(date)||date<=now||date>now+90*86400000),
-   local('Choose a future date and time within 90 days.','تاریخ و ساعت آینده را در ۹۰ روز پیش رو انتخاب کن.')],
-  [$('opponentButton'),privateRoom&&opponent===null,local('Choose an opponent from Friends List.','یک حریف از فهرست دوستان انتخاب کن.')]
+   local('Choose a future date and time within 90 days.','تاریخ و ساعت آینده را در ۹۰ روز پیش رو انتخاب کن.')]
  ];
  const invalid=checks.filter(([field,missing,message])=>writeError(field,missing?message:'')).map(([field])=>field);
  const needsAccount=authState==='sign-in';
@@ -232,8 +232,12 @@ form.onsubmit=async event=>{
  const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:0};
  try{
   const privateRoom=mode==='private';
+  const privateSettings={p_start:privateRoom?new Date(f.start.value).toISOString():null,p_viewers:[...spectators].map(Number)};
   const created=privateRoom
-   ?await api.rpc('book_v309',{...options,p_start:new Date(f.start.value).toISOString(),p_opponent:Number(opponent),p_viewers:[...spectators].map(Number)})
+   ?opponent!==null
+    ?await api.rpc('book_v309',{...options,...privateSettings,p_opponent:Number(opponent)})
+    :await api.rpc('book_link_v1',{...privateSettings,p_length:options.p_length,p_style:options.p_style,
+      p_doubling:options.p_doubling,p_auto_roll:options.p_auto_roll})
    :editing?await api.rpc('edit_v313',{...options,p_room:editing}):await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
   attempted=false;

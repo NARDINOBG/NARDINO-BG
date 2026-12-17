@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=opponent-link1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -114,12 +114,15 @@ async function think(){
  catch{if(id===epoch)error=tr('Stockfish is unavailable. Select New game to retry.','موتور شطرنج در دسترس نیست؛ بازی تازه را بزنید.');}
  finally{if(id===epoch){pending=false;render();}}
 }
-function routeURL(next,extras={}){const url=new URL(location.href);for(const k of ['view','mode','room','watch','practice','invite','edit','expired'])url.searchParams.delete(k);if(next!=='menu')url.searchParams.set('view',next);for(const [k,v] of Object.entries(extras))if(v!=null)url.searchParams.set(k,v);return url;}
-function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();view=next;for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create')configureRoomForm(true);if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'));}
+function hasOpponentReturn(){return new URLSearchParams(location.search).has('opponent_return');}
+function opponentToken(){if(!hasOpponentReturn())return null;try{return sessionStorage.getItem('nardino-chess-opponent-return');}catch{return null;}}
+function forgetOpponent(){try{sessionStorage.removeItem('nardino-chess-opponent-return');}catch{}}
+function routeURL(next,extras={}){const url=new URL(location.href);for(const k of ['view','mode','room','watch','practice','invite','edit','expired','opponent_return'])url.searchParams.delete(k);if(next!=='menu')url.searchParams.set('view',next);for(const [k,v] of Object.entries(extras))if(v!=null)url.searchParams.set(k,v);return url;}
+function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();view=next;for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create')configureRoomForm(true);if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'),opponentToken(),hasOpponentReturn());}
 function go(next,extras={}){history.pushState({nardinoChess:true,view:next,parent:view,...extras},'',routeURL(next,extras));display(next);}
 function backOne(){if(view==='menu')return false;if(history.state?.nardinoChess&&history.state.parent){history.back();return true;}const next=view==='invite'?'rooms':view==='play'?(['room','watch'].includes(mode)?'rooms':'menu'):view==='online'?'menu':'online';reset('computer');history.replaceState({nardinoChess:true,view:next},'',routeURL(next));display(next);return true;}
 document.addEventListener('click',e=>{if(e.target.closest('.site-back-button,.bg-back')&&backOne()){e.preventDefault();e.stopImmediatePropagation();}},true);
-function restoreRoute(){const p=new URLSearchParams(location.search),next=p.get('view')||'menu',invitation=p.get('room')||p.get('watch');reset('computer');if(p.has('invite')){display('invite');return;}if(invitation){display('rooms');void openRoom(invitation,{watch:p.has('watch'),fromHistory:true});}else if(next==='play'||p.get('practice')==='1'){reset(p.get('mode')==='tournament'||p.get('practice')==='1'?'tournament':'daily');display('play');}else display(Object.hasOwn(views,next)?next:'menu');}
+function restoreRoute(){const p=new URLSearchParams(location.search),next=p.get('view')||'menu',invitation=p.get('room')||p.get('watch');reset('computer');if(p.has('invite')||hasOpponentReturn()){display('invite');return;}if(invitation){display('rooms');void openRoom(invitation,{watch:p.has('watch'),fromHistory:true});}else if(next==='play'||p.get('practice')==='1'){reset(p.get('mode')==='tournament'||p.get('practice')==='1'?'tournament':'daily');display('play');}else display(Object.hasOwn(views,next)?next:'menu');}
 addEventListener('popstate',restoreRoute);
 for(const b of document.querySelectorAll('[data-mode]'))b.addEventListener('click',()=>{prepareSound();reset(b.dataset.mode);go('play',{mode:b.dataset.mode});});
 for(const b of document.querySelectorAll('[data-view-target]'))b.addEventListener('click',()=>go(b.dataset.viewTarget));
@@ -355,5 +358,8 @@ $('white-press').addEventListener('click',()=>void pressClock('w'));$('black-pre
 $('legacy-recover').addEventListener('click',()=>{if(!confirm(tr('Restore the earlier daily game only if it belongs to you?','فقط اگر بازی قبلی متعلق به شماست، آن را بازگردانید.')))return;try{const old=new Chess();old.loadPgn(read(legacyDailyKey,''));game=old;recordEligible=true;matchId=newMatchId();persist();render();if(game.turn()==='b')void think();}catch{error=tr('Could not restore earlier game.','بازی پیشین بازیابی نشد.');render();}});
 setInterval(()=>{if(view==='play'){if(clock&&!clock.stopped&&!game.isGameOver()&&localLeft(clock.turn)<=0)expireLocal();else renderClock();}},200);
 addEventListener('pagehide',persist);addEventListener('online',()=>{if(room?.timing?.game_status!=='completed'&&room)pollRoom(room);});
-const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view});
+const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view,forgetOpponent,replaceInvite:id=>{
+ forgetOpponent();
+ history.replaceState({nardinoChess:true,view:'invite'},'',routeURL('invite',{invite:id}));display('invite');
+}});
 translate();restoreRoute();

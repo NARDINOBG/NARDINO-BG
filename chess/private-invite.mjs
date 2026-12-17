@@ -1,6 +1,9 @@
+import {mountInviteShare} from '../invite-share.mjs?v=1';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView}){
+export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView,replaceInvite,forgetOpponent}){
  const fields=$('chess-private-fields'),friend=$('chess-friend'),start=$('chess-start');
+ const method=$('chess-invite-method'),friendChoice=$('chess-friend-choice'),transferShare=$('chess-opponent-share');
+ let shareKey='';
  const choice=document.querySelector('input[name=visibility][value=private]');
  const options=()=>choice.checked;
  let friendEpoch=0,current=null,poll=0,refreshing=false,seconds=0,notice='';
@@ -10,7 +13,8 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  const dateTime=iso=>new Date(iso).toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZoneName:undefined});
  const timeSummary=row=>row.time_minutes?tr('Clock: ','ساعت بازی: ')+row.time_minutes+' + '+row.increment_seconds:tr('Clock: unlimited','ساعت بازی: بدون محدودیت');
  const status=row=>({
-  pending:row.mine?tr('Waiting for your friend to accept.','منتظر قبول دوستت.'):tr('Accept to confirm your place.','برای تأیید حضور، دعوت را قبول کن.'),
+  offered:tr('Accept this invitation to become the opponent.','دعوت را قبول کن تا حریف این بازی بشی.'),
+  pending:row.mine?(row.transferable?tr('Share the link with your opponent.','لینک رو برای حریف بفرست.'):tr('Waiting for your friend to accept.','منتظر قبول دوستت.')):tr('Accept to confirm your place.','برای تأیید حضور، دعوت را قبول کن.'),
   scheduled:tr('Confirmed. The countdown appears five minutes before the match.','تأیید شده؛ شمارش معکوس پنج دقیقه مانده به بازی نمایش داده می‌شود.'),
   ready:tr('Opening the board…','در حال باز کردن تخته…'),declined:tr('Invitation declined.','دعوت رد شد.'),
   cancelled:tr('Match cancelled.','بازی لغو شد.'),expired:tr('Invitation expired.','مهلت دعوت تمام شد.')
@@ -18,12 +22,19 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  const two=n=>String(n).padStart(2,'0');
  const localInput=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'T'+two(d.getHours())+':'+two(d.getMinutes());
  function link(id){return routeURL('invite',{invite:id});}
+ function opponentLink(token){const url=routeURL('invite');url.hash=new URLSearchParams({opponent:token}).toString();return url;}
  async function toggle(){
   const token=++friendEpoch,priv=options();
   fields.hidden=!priv;$('chess-public-hint').hidden=priv;
-  $('host-room').disabled=priv;friend.required=start.required=priv;friend.disabled=start.disabled=!priv;
+  const transferable=method.value==='link';
+  method.disabled=!priv;
+  friendChoice.hidden=priv&&transferable;
+  $('host-room').disabled=priv&&!transferable;
+  start.required=priv;start.disabled=!priv;friend.required=priv&&!transferable;friend.disabled=!friend.required;
+  $('chess-friends-note').textContent='';
   if(!priv)return;
   if(!start.value)start.value=localInput(new Date(Date.now()+15*60000));
+  if(transferable)return;
   $('chess-friends-note').textContent=tr('Loading accepted friends…','در حال دریافت دوستان تأییدشده…');
   try{
    const rows=await request('rpc/nardino_friend_inbox',{});
@@ -36,35 +47,51 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   }catch{if(token===friendEpoch&&options())$('chess-friends-note').textContent=tr('Could not load friends. Switch back to Private to retry.','فهرست دوستان باز نشد؛ دوباره گزینهٔ خصوصی را انتخاب کن.');}
  }
  document.querySelectorAll('input[name=visibility]').forEach(input=>input.addEventListener('change',()=>void toggle()));
+ method.addEventListener('change',()=>void toggle());
  async function create(name,minutes,increment){
-  const d=new Date(start.value);
-  if(!uuid.test(friend.value)||!Number.isFinite(+d)|| +d<Date.now()+45000){
+  const d=new Date(start.value),transferable=method.value==='link';
+  if((!transferable&&!uuid.test(friend.value))||!Number.isFinite(+d)|| +d<Date.now()+45000){
    $('create-notice').textContent=tr('Select an accepted friend and a future start time.','یک دوست تأییدشده و زمان شروع در آینده انتخاب کن.');return;
   }
   $('host-room').disabled=true;
   try{
-   const id=await r('create',{p_friend:friend.value,p_name:name,p_start:d.toISOString(),p_minutes:minutes,p_increment:increment});
+   const payload={p_name:name,p_start:d.toISOString(),p_minutes:minutes,p_increment:increment};
+   const id=await (transferable?r('link_create',payload):r('create',{p_friend:friend.value,...payload}));
    if(activeView()==='create'&&uuid.test(id))open(id);
   }catch{$('create-notice').textContent=tr('Could not create the invitation. Check the friend and time, then retry.','دعوت ساخته نشد؛ دوست و زمان را بررسی کن و دوباره بزن.');}
   finally{$('host-room').disabled=false;}
  }
  function stop(){clearTimeout(poll);current=null;refreshing=false;notice='';}
- function startView(id){
-  stop();$('chess-invite-link').hidden=true;if(!uuid.test(id||'')){$('chess-invite-status').textContent=tr('Invalid invitation link.','لینک دعوت نامعتبر است.');return;}
-  const v=current={id,row:null,offset:0};
+ function startView(id,opponent,returning){
+  stop();$('chess-invite-link').hidden=true;
+  transferShare.hidden=true;transferShare.replaceChildren();shareKey='';
+  if(returning&&!uuid.test(opponent||'')){
+   paint();$('chess-invite-status').textContent=tr('Reopen your original opponent link in this browser tab to continue.','برای ادامه، لینک اصلی حریف رو در همین تب دوباره باز کن.');return;
+  }
+  if(!uuid.test(opponent||id||'')){$('chess-invite-status').textContent=tr('Invalid invitation link.','لینک دعوت نامعتبر است.');return;}
+  const v=current={id,opponent,row:null,offset:0};
   paint();void check(v);
  }
  function paint(){
   const row=current?.row;
   $('chess-invite-name').textContent=row?.name||'';
-  $('chess-invite-players').textContent=row?row.host+' ♔  ·  '+row.guest+' ♚':'';
+  $('chess-invite-players').textContent=row?row.host+' ♔  ·  '+(row.guest||tr('Open seat','جای خالی'))+' ♚':'';
   $('chess-invite-time').textContent=row?tr('Starts: ','شروع: ')+dateTime(row.starts_at):'';
   $('chess-invite-settings').textContent=row?timeSummary(row):'';
   $('chess-invite-status').textContent=notice||(row?status(row):tr('Opening invitation…','در حال باز کردن دعوت…'));
-  accept.hidden=!(row?.status==='pending'&&!row.mine);
+  accept.hidden=!(row?.status==='offered'||(row?.status==='pending'&&!row.mine));
   close.hidden=!['pending','scheduled'].includes(row?.status);
   close.textContent=row?.status==='pending'&&!row?.mine?tr('Decline','رد دعوت'):tr('Cancel invitation','لغو دعوت');
-  share.hidden=!(row?.mine&&['pending','scheduled'].includes(row?.status));
+  share.hidden=!(row?.mine&&!row?.transferable&&['pending','scheduled'].includes(row?.status));
+  const shareToken=row?.mine&&row?.status==='pending'&&uuid.test(row?.opponent_token||'')?row.opponent_token:null;
+  transferShare.hidden=!shareToken;
+  if(shareToken){
+   const lang=document.documentElement.lang,key=shareToken+lang;
+   if(shareKey!==key){
+    try{mountInviteShare(transferShare,{url:opponentLink(shareToken).href,role:'opponent',game:'chess',lang});shareKey=key;}
+    catch{transferShare.hidden=true;}
+   }
+  }else if(shareKey){transferShare.replaceChildren();shareKey='';}
   accept.disabled=close.disabled=refreshing;
   tick();
  }
@@ -79,12 +106,13 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  }
  async function check(v){
   try{
-   const a=Date.now(),row=await r('state',{p_booking:v.id,p_present:!document.hidden});
+   const a=Date.now(),row=await (v.opponent?r('link_preview',{p_token:v.opponent}):r('state',{p_booking:v.id,p_present:!document.hidden}));
    if(current!==v)return;
-   if(!row){notice=tr('This invitation is only for its two players.','این دعوت فقط برای دو بازیکن است.');paint();return;}
+   if(!row){if(v.opponent)forgetOpponent();v.row=null;notice=v.opponent?tr('This opponent link has expired or been claimed.','این لینک حریف منقضی شده یا قبلاً پذیرفته شده است.'):tr('This invitation is only for its two players.','این دعوت فقط برای دو بازیکن است.');paint();return;}
+   if(v.opponent&&uuid.test(row.booking_id||'')){replaceInvite(row.booking_id);return;}
    v.row=row;v.offset=Date.parse(row.server_time)-(a+Date.now())/2;notice='';paint();
    if(row.status==='ready'&&uuid.test(row.room_id)){await openRoom(row.room_id,{invited:true});if(current!==v)return;}
-   if(!['pending','scheduled','ready'].includes(row.status))return;
+   if(!['offered','pending','scheduled','ready'].includes(row.status))return;
   }catch{if(current===v){notice=tr('Reconnecting…','در حال اتصال دوباره…');paint();}}
   if(current===v){clearTimeout(poll);poll=setTimeout(()=>void check(v),document.hidden?7000:1800);}
  }
@@ -93,6 +121,13 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   if(!value&&(v.row.mine||v.row.status==='scheduled')&&!confirm(tr('Cancel this chess invitation?','دعوت شطرنج لغو شود؟')))return;
   refreshing=true;paint();clearTimeout(poll);
   try{
+   if(v.opponent){
+    if(!value)return;
+    const booked=await r('link_accept',{p_token:v.opponent});
+    if(current!==v)return;
+    if(uuid.test(booked||'')){replaceInvite(booked);return;}
+    forgetOpponent();v.row=null;notice=tr('This opponent link has expired or been claimed.','این لینک حریف منقضی شده یا قبلاً پذیرفته شده است.');paint();return;
+   }
    if(!await r('respond',{p_booking:v.id,p_accept:value}))throw Error('RESPOND');
    if(current===v)await check(v);
   }catch{if(current===v){notice=tr('Could not update the invitation. Try again.','دعوت به‌روزرسانی نشد؛ دوباره امتحان کن.');poll=setTimeout(()=>void check(v),2500);}}
