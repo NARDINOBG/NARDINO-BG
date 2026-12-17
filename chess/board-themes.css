@@ -1,0 +1,63 @@
+/* Flat board only. Theme tokens are shared by the signed-in game and the demo. */
+.chess-surface{
+ --board-light:#ecf0d7;--board-dark:#72955c;--border-light:#42644b;--border-dark:#1b3526;
+ --edge:#2e503a;--grain:none;--frame-grain:none;
+ --dot:#163221;--dot-edge:#f2fff2;--mark-fill:#edbc3a54;--mark-edge:#976414;
+ --select-edge:#ffda70;--piece-white:#fffaf0;--piece-black:#202320;
+}
+.chess-surface[data-theme=blue]{
+ --board-light:#e2edf4;--board-dark:#6c96b7;--border-light:#406784;--border-dark:#182d42;
+ --edge:#2a4b69;--dot:#213b61;--dot-edge:#eff8ff;--mark-edge:#7a5313;
+}
+.chess-surface[data-theme=mono]{
+ --board-light:#f1f1f1;--board-dark:#62656a;--border-light:#47494e;--border-dark:#191b1d;
+ --edge:#333539;--dot:#1b1d20;--dot-edge:#fff;--mark-edge:#805a11;
+ --piece-white:#fff;--piece-black:#161719;
+}
+.chess-surface[data-theme=wood]{
+ --board-light:#e7bb83;--board-dark:#a17254;--border-light:#855439;--border-dark:#41261c;
+ --edge:#8b5c3b;--dot:#3f2819;--dot-edge:#fff1d5;--mark-edge:#7a491e;
+ --grain:repeating-linear-gradient(172deg,#fff4 0,#fff0 1px 4px,#180b060f 5px,#fff0 7px 11px),repeating-linear-gradient(177deg,transparent 0 6px,#6034161c 6.5px,transparent 9px 14px);
+ --frame-grain:repeating-linear-gradient(174deg,#edb0711d 0,#361a0700 2px 6px,#0e08043d 7px,#361a0700 9px 14px);
+}
+.chess-page #chess-play .stage.chess-surface,.flat-stage.chess-surface {
+ background:var(--frame-grain),linear-gradient(145deg,var(--border-light),var(--border-dark));
+ box-shadow:0 12px 26px #0004,inset 0 0 0 1px #fff2;
+}
+.chess-surface #board .square,.chess-surface #flat > button {background:var(--grain),var(--board-light);outline-offset:-4px;isolation:isolate;position:relative}
+.chess-surface #board .square.dark,.chess-surface #flat > button.d {background:var(--grain),var(--board-dark)}
+.chess-surface #board,.chess-surface #flat{touch-action:manipulation}
+.chess-surface #board .square .piece,.chess-surface #flat > button .piece{
+ display:grid;place-items:center;grid-area:1/1;position:relative;z-index:1;pointer-events:none;color:var(--piece-black);
+ font-family:"DejaVu Sans","Apple Symbols","Segoe UI Symbol",serif;font-weight:normal;font-style:normal;line-height:1;
+ text-shadow:-1px 0 #f5eee8,1px 0 #f5eee8,0 1px #f5eee8,0 -1px #f5eee8;
+}
+.chess-surface #board .square .piece.white,.chess-surface #flat > button .piece.white{
+ color:var(--piece-white);text-shadow:-1px 0 #282b28,1px 0 #282b28,0 1px #282b28,0 -1px #282b28,0 2px 1px #0006;
+}
+.chess-surface .wood-piece{display:none;pointer-events:none}
+.chess-surface[data-theme=wood] .wood-piece{
+ display:block;position:absolute;z-index:1;width:90%;height:90%;inset:5%;overflow:visible;filter:drop-shadow(0 1px 1px #27130757);
+}
+.chess-surface[data-theme=wood] #board .square .piece,.chess-surface[data-theme=wood] #flat > button .piece{visibility:hidden}
+.chess-surface #board .square[data-last-from]::before,.chess-surface #board .square[data-last-to]::before,
+.chess-surface #flat > button.last::before{
+ content:"";position:absolute;inset:0;background:var(--mark-fill);box-shadow:inset 0 0 0 2px var(--mark-edge);pointer-events:none;
+}
+.chess-surface #board .square[data-selected],.chess-surface #flat > button.sel{
+ box-shadow:inset 0 0 0 3px var(--select-edge), inset 0 0 0 5px #5d421d;
+}
+.chess-surface #board .square[data-target]::after,.chess-surface #flat > button.legal::after{
+ content:"";position:absolute;inset:38%;background:var(--dot);box-shadow:0 0 0 1px var(--dot-edge);border:0;transform:none;width:auto;border-radius:50%;z-index:2;pointer-events:none;
+}
+.chess-surface #board .square[data-target][data-capture]::after,.chess-surface #flat > button.legal.capture::after{
+ inset:8%;background:transparent;border:3px solid var(--dot-edge);box-shadow:0 0 0 1px var(--dot);width:auto;
+}
+.chess-theme-picker{display:flex;align-items:center;gap:.65rem;max-width:100%;min-width:0}
+.chess-theme-picker label{font-size:.9rem;font-weight:650;line-height:1.2}
+.chess-theme-picker select{min-height:44px;font-size:16px;max-width:100%;min-width:9.5ch}
+.chess-theme-picker select:focus-visible{outline:2px solid #fbd48c;outline-offset:2px}
+.chess-surface #board .square,.chess-surface #flat > button{transition:none}
+.chess-surface #board .square .piece,.chess-surface #flat > button .piece{background:transparent}
+
+html[lang=fa] .chess-page .chess-theme-picker{direction:rtl}

@@ -1,3 +1,4 @@
+import {initBoardTheme,woodPiece} from './board-themes.mjs?v=1';
 import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
@@ -25,11 +26,10 @@ const dailyStarts=[[],['e4','e5'],['d4','d5'],['c4','e5'],['Nf3','d5'],['e4','c5
 const legacyDailyKey='nardino-chess-daily-'+melbourneDate.format(new Date());
 const codePattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-for(const [id,allowed] of [['theme',['classic','modern']],['view',['2d','3d']],['difficulty',['easy','medium','hard','expert']]]){
- const field=$(id),stored=read('nardino-chess-'+id,allowed[id==='difficulty'?1:0]);field.value=allowed.includes(stored)?stored:allowed[0];
- const apply=()=>{save('nardino-chess-'+id,field.value);if(id!=='difficulty')stage.dataset[id]=field.value;};
- field.addEventListener('change',apply);apply();
-}
+initBoardTheme($('theme'),stage);
+const difficulty=$('difficulty'),savedLevel=read('nardino-chess-difficulty','medium');
+difficulty.value=['easy','medium','hard','expert'].includes(savedLevel)?savedLevel:'medium';
+difficulty.addEventListener('change',()=>save('nardino-chess-difficulty',difficulty.value));
 for(let i=0;i<64;i++){const cell=document.createElement('button'),glyph=document.createElement('span');cell.type='button';cell.className='square';glyph.setAttribute('aria-hidden','true');cell.append(glyph);board.append(cell);}
 function updateSound(){const b=$('sound-toggle');b.setAttribute('aria-pressed',String(soundEnabled()));b.textContent=!soundEnabled()?tr('Sound off','صدا خاموش'):soundActive()?tr('Sound on','صدا روشن'):tr('Enable sound','فعال‌کردن صدا');}
 $('sound-toggle').addEventListener('click',()=>{if(soundEnabled()&&!soundActive())prepareSound();else toggleSound();});
@@ -74,7 +74,9 @@ function render(){
  for(let i=0;i<64;i++){
   const rank=flipped?1+Math.floor(i/8):8-Math.floor(i/8),file=flipped?7-i%8:i%8,square='abcdefgh'[file]+rank,tile=board.children[i],piece=squares[i];
   tile.dataset.square=square;tile.classList.toggle('dark',(file+rank)%2===1);tile.toggleAttribute('data-selected',selected===square);tile.toggleAttribute('data-target',possible.some(m=>m.to===square));tile.toggleAttribute('data-capture',Boolean(piece));tile.toggleAttribute('data-last-from',last?.from===square);tile.toggleAttribute('data-last-to',last?.to===square);tile.setAttribute('aria-disabled',String(mode==='watch'));tile.tabIndex=mode==='watch'?-1:0;
-  tile.setAttribute('aria-label',piece?square+' '+colorName(piece.color)+' '+tr(...pieceNames[piece.type]):square);tile.firstChild.textContent=piece?glyphs[piece.type]:'';tile.firstChild.className='piece '+(piece?.color==='w'?'white':'black');
+  tile.setAttribute('aria-label',piece?square+' '+colorName(piece.color)+' '+tr(...pieceNames[piece.type]):square);tile.firstChild.textContent=piece?glyphs[piece.type]+'\uFE0E':'';tile.firstChild.className='piece '+(piece?.color==='w'?'white':'black');
+  const styleKey=piece?piece.color+piece.type:'';
+  if((tile.dataset.pieceArtwork||'')!==styleKey){tile.dataset.pieceArtwork=styleKey;tile.querySelector('.wood-piece')?.remove();if(piece)tile.append(woodPiece(piece.type,piece.color));}
  }
  const log=$('moves'),old=log.children.length;log.replaceChildren(...history.map(m=>{const li=document.createElement('li');li.textContent=colorName(m.color)+' · '+m.san+' · '+m.from+' → '+m.to;return li;}));if(old!==history.length)log.scrollTop=log.scrollHeight;
  renderClock();

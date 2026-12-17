@@ -1,15 +1,11 @@
-import {Chess} from './vendor/chess.mjs';
-import {buildScene} from './scene.mjs';
+import {Chess} from '../chess/vendor/chess.mjs';
+import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=1';
 const el=id=>document.getElementById(id);
 const game=new Chess(), files='abcdefgh', glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const faPieces={p:'پیاده',r:'رخ',n:'اسب',b:'فیل',q:'وزیر',k:'شاه'};
-let view='orbit',flip=false,selection=null,pending=null,mode='local',engineBusy=false,engineFail=false,controller,scene,available=true;
-const stage=el('stage'),canvas=el('board3d'),flat=el('flat'),dialog=el('promotion');
-function unavailable(){
-  available=false;el('orbit').disabled=true;el('orbit').title='این مرورگر نمایش سه‌بعدی را اجرا نمی‌کند';
-  switchView('top');
-}
-scene=buildScene(canvas,stage,{onSquare:choose,onUnavailable:unavailable});
+let flip=false,selection=null,pending=null,mode='local',engineBusy=false,engineFail=false,controller;
+const stage=el('stage'),flat=el('flat'),dialog=el('promotion');
+initBoardTheme(el('theme'),stage);
 let engineModule;
 const getEngine=()=>engineModule ||= import('./engine-preview.mjs');
 function uciCancel(){controller?.abort();controller=null;engineBusy=false;engineFail=false;}
@@ -24,12 +20,10 @@ function gameStatus(){
   if(engineFail)return 'رایانه جواب نداد. «تلاش دوباره» را بزن یا دونفره بازی کن.';
   return 'نوبت '+side+(game.isCheck()?' • کیش':'');
 }
-function render(animate=false){
+function render(){
   const moves=game.history({verbose:true}),last=moves.at(-1),board=game.board(),check=game.isCheck()?board.flat().find(p=>p?.color===game.turn()&&p?.type==='k')?.square:undefined;
   const legal=selection?game.moves({square:selection,verbose:true}):[];
   const hint={selected:selection,moves:legal,check,last};
-  if(animate||!render.initialized||render.previous!==game.fen()){scene?.sync(board,last,animate);render.previous=game.fen();render.initialized=true;}
-  scene?.paint(hint);
   el('status').textContent=gameStatus();
   el('blackDesc').textContent=mode==='computer'?'رایانه • Stockfish':'بازیکن ۲';
   el('whitePlayer').querySelector('.turn').hidden=game.isGameOver()||game.turn()!=='w';
@@ -39,7 +33,7 @@ function render(animate=false){
   el('undo').disabled=!last;
   el('restart').textContent=engineFail?'تلاش دوباره':'＋ بازی تازه';
   stage.dataset.turn=game.turn();stage.dataset.moveCount=String(moves.length);stage.dataset.fen=game.fen();
-  if(view==='top')renderFlat(board,hint);
+  renderFlat(board,hint);
   renderMoves(moves);
 }
 function renderMoves(moves){
@@ -62,7 +56,7 @@ function renderFlat(board,{selected,moves,check,last}){
     const button=document.createElement('button'),p=bySq.get(sq),m=legal.get(sq);
     button.type='button';button.dataset.square=sq;button.className=(r+f)%2?'d':'l';
     button.setAttribute('aria-label',sq+(p?' '+faPieces[p.type]+' '+(p.color==='w'?'سفید':'سیاه'):''));
-    if(p){button.classList.add(p.color+'p');button.textContent=glyph[p.type];}
+    if(p){const piece=document.createElement('span');piece.className='piece '+(p.color==='w'?'white':'black');piece.setAttribute('aria-hidden','true');piece.textContent=glyph[p.type]+'\uFE0E';button.append(piece,woodPiece(p.type,p.color));}
     if(last?.from===sq||last?.to===sq)button.classList.add('last');
     if(check===sq)button.style.boxShadow='inset 0 0 0 3px #f08970';
     if(selected===sq){button.classList.add('sel');button.setAttribute('aria-pressed','true');}
@@ -93,7 +87,7 @@ function choose(square){
 }
 function commit(move,computer=false){
   try{game.move(move);}catch(err){selection=null;render();return false;}
-  selection=null;render(true);if(!computer)queueComputer();return true;
+  selection=null;render();if(!computer)queueComputer();return true;
 }
 async function queueComputer(){
   if(mode!=='computer'||game.turn()!=='b'||game.isGameOver()||engineBusy)return;
@@ -110,22 +104,13 @@ async function queueComputer(){
     engineBusy=false;engineFail=true;render();
   }finally{if(controller===token)controller=null;}
 }
-function switchView(next){
-  view=next;
-  el('orbit').setAttribute('aria-pressed',String(view==='orbit'));el('top').setAttribute('aria-pressed',String(view==='top'));
-  el('orbit').classList.toggle('active',view==='orbit');el('top').classList.toggle('active',view==='top');
-  canvas.hidden=view!=='orbit';flat.hidden=view!=='top';el('resetView').hidden=view!=='orbit';
-  el('stageNote').textContent=view==='orbit'?'برای چرخش، روی صفحه بکش؛ برای حرکت، مهره و مقصد رو لمس کن.':available?'مهره و مقصد رو انتخاب کن.':'نمای بالا؛ سه‌بعدی در این مرورگر در دسترس نیست.';
-  scene?.show(view==='orbit');render();
-}
 function switchMode(next){
   const now=mode;mode=next;uciCancel();selection=null;
   el('localMode').setAttribute('aria-pressed',String(next==='local'));el('computerMode').setAttribute('aria-pressed',String(next==='computer'));
   el('localMode').classList.toggle('active',next==='local');el('computerMode').classList.toggle('active',next==='computer');
   el('levelRow').hidden=next!=='computer';render();if(next==='computer'){if(now!==next)getEngine().then(m=>m.warmEngine?.()).catch(()=>{});queueComputer();}
 }
-el('orbit').onclick=()=>switchView('orbit');el('top').onclick=()=>switchView('top');
-el('flip').onclick=()=>{flip=!flip;scene?.flip();render();};el('resetView').onclick=()=>scene?.angleReset();
+el('flip').onclick=()=>{flip=!flip;render();};
 el('localMode').onclick=()=>switchMode('local');el('computerMode').onclick=()=>switchMode('computer');
 el('computerLevel').onchange=()=>{uciCancel();queueComputer();render();};
 el('undo').onclick=()=>{
