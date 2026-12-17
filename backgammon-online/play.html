@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO | Play Now</title><style>
+#createdPrivateRoom .room:target{outline:2px solid #f5c96e;outline-offset:2px}
 :root{font-family:system-ui,Arial,sans-serif;color:#f8e9ca;background:#0d1420}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#293047,#0d1420 68%)}main{max-width:930px;margin:auto;padding:28px 16px 70px}a{color:#f5c66c;text-decoration:none}.head{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:900;letter-spacing:.15em;color:#e8bd67;font-size:25px}h1{font-size:clamp(32px,6vw,56px);margin:60px 0 8px;text-align:center;color:#f9d58d}p.lead{text-align:center;color:#c5c4c8;margin-bottom:36px}.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#182333;border:1px solid #705a3b;border-radius:20px;padding:24px;box-shadow:0 12px 32px #0004}h2{margin-top:0;color:#f3d39a;font-size:21px}.muted{color:#aeb9c8;line-height:1.65}button{background:linear-gradient(135deg,#f5d487,#bb853b);color:#1a1b23;border:0;border-radius:12px;padding:13px 18px;font-weight:800;cursor:pointer;font-size:15px}button:disabled{opacity:.5;cursor:wait}.secondary{background:#263d50;color:#f7dbac;border:1px solid #60718a}.room{border:1px solid #485468;background:#202c3c;padding:13px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.room strong{display:block;letter-spacing:.03em}.form-field{margin:14px 0}.form-field>label{display:block;margin-bottom:7px;color:#f4d8a6;font-weight:700}input:not([type=radio]),select{width:100%;padding:12px;background:#101b2a;color:#fff;border:1px solid #7d705a;border-radius:10px;font:inherit}.styles{display:flex;gap:20px;flex-wrap:wrap;padding:10px 0}.styles label{cursor:pointer}.form-error{color:#ff9d91;min-height:20px;font-size:14px}.owner-label{font-size:13px;color:#f5d58f;font-weight:700}.room small{color:#b4c1ce}.danger{background:#63303b;color:#ffe1e1;border:1px solid #c87878}.room-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.room-actions button{padding:9px 12px}.status{color:#ffcf87;min-height:26px;margin:18px 0}.help{margin-top:26px;text-align:center;color:#aeb9c8;font-size:13px}@media(max-width:650px){.panels{grid-template-columns:1fr}h1{margin-top:38px}.panel{padding:18px}}
 #approval[hidden]{display:none!important}#approval{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#020713bc;backdrop-filter:blur(7px);padding:18px;margin:0;border:0;border-radius:0;box-shadow:none}#approval .approval-card{width:min(460px,100%);background:linear-gradient(155deg,#1c2c42,#101b2c);border:1px solid #d5a75a;border-radius:22px;padding:27px;text-align:center;box-shadow:0 20px 80px #000b}#approval .approval-actions{display:flex;flex-direction:column;align-items:stretch;gap:13px;margin:22px auto 0;max-width:290px}#approval .approval-actions button{width:100%;min-width:0;margin:0;padding:16px 18px;font-size:clamp(15px,3.6vw,18px);line-height:1.35;transition:transform .16s ease,filter .16s ease;touch-action:manipulation}#approval .approval-actions button:active{transform:scale(.94);filter:brightness(1.18)}#acceptJoin{background:linear-gradient(145deg,#a0ff64,#13a849);color:#092510}#rejectJoin{background:linear-gradient(145deg,#ff6d6d,#c52237);color:white;border:1px solid #ff9b9b}#approval .approval-card{max-height:calc(100dvh - 36px);overflow:auto}#approval h2{font-size:clamp(22px,5vw,30px)}input.invalid{border-color:#f66!important;box-shadow:0 0 0 2px #f668!important}
 .head .brand{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:.08em}
@@ -496,7 +497,7 @@ function openAcceptedMatch(id){
  }
  displayMatchInTab(id,matchUrl(id));
 }
-let liveRooms=[],liveUnavailable=false,privateBookings=[];
+let liveRooms=[],liveUnavailable=false,privateBookings=[],focusedPrivateRoom='';
 window.addEventListener('storage',event=>{
  if(event.key==='nardino-active-backgammon')renderLiveRooms();
 });
@@ -710,19 +711,18 @@ function render(){
  if(!privateRoom.hidden){
   const heading=document.createElement('h4');heading.textContent=fa?'اتاق‌های خصوصی':'Private Rooms';privateRoom.append(heading);
   for(const booking of privateBookings){
-   const card=document.createElement('div');card.className='room';
+   const card=document.createElement('div');card.className='room';card.id='private-room-'+booking.id;card.tabIndex=-1;
    const detail=document.createElement('div');
-   const opponent=document.createElement('strong');opponent.textContent=booking.opponent;
+   const opponent=document.createElement('strong');opponent.textContent=booking.opponent||(fa?'اتاق خصوصی · در انتظار حریف':'Private room · Waiting for opponent');
    const summary=document.createElement('small');summary.className='room-meta';summary.textContent=
     new Intl.DateTimeFormat(fa?'fa-IR':'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(booking.starts_at))
     +' · '+nardinoMatchPointsLabel(booking.length)+' · '+boardStyleLabel(booking.style);
    detail.append(opponent,summary);
    const actions=document.createElement('div');actions.className='room-actions';
    const link=document.createElement('a');link.className='secondary nardino-enter-match';
-   link.textContent=fa?'جزئیات':'Details';
+   link.textContent=fa?'باز کردن اتاق':'Open private room';
    link.href='./friendly-invitations.html?'+new URLSearchParams({booking:booking.id,lang:currentLang()});
-   const share=link.cloneNode();share.href=link.href+'#share-spectator';share.textContent=fa?'لینک تماشا':'Share to Spectator';
-   actions.append(link,share);card.append(detail,actions);privateRoom.append(card);
+   actions.append(link);card.append(detail,actions);privateRoom.append(card);
   }
  }
  syncApproval();
@@ -873,8 +873,13 @@ async function refresh(silent=true){
   if(!silent||progressChanged||activeChanged||privateChanged||limitsChanged||JSON.stringify(fresh)!==JSON.stringify(allRooms)||!rooms.hasChildNodes()){
    if(!silent)page=1;
    allRooms=fresh;render();
-  if(location.hash.startsWith('#room-')||location.hash==='#myRoomsHeading')requestAnimationFrame(()=>{
-   document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'center'});
+  if(location.hash.startsWith('#room-')||location.hash.startsWith('#private-room-')||location.hash==='#myRoomsHeading')requestAnimationFrame(()=>{
+   const target=document.getElementById(location.hash.slice(1));
+   if(!target)return;
+   target.scrollIntoView({block:'center'});
+   if(location.hash.startsWith('#private-room-')&&focusedPrivateRoom!==target.id){
+    focusedPrivateRoom=target.id;target.focus({preventScroll:true});
+   }
   });
   }
   updateWaitingRoom();

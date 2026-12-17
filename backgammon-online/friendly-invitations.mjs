@@ -1,5 +1,5 @@
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
-import {mountInviteShare} from '../invite-share.mjs?v=2';
+import {mountInviteShare} from '../invite-share.mjs?v=3';
 import {setupFriendlyPush} from './friendly-push.mjs';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
@@ -48,27 +48,81 @@ function action(text,run){
  return button;
 }
 function href(text,url){return Object.assign(node('a',text,'bg-button'),{href:url});}
+function friendPanel(item,role){
+ const panel=node('details','','native-friend-share');
+ const status=node('p','');status.setAttribute('role','status');
+ const title=node('summary',local('Friends List','فهرست دوستان'),'bg-button');
+ const pick=document.createElement('select');pick.setAttribute('aria-label',local('Choose a friend','یک دوست انتخاب کن'));
+ const empty=node('option',local('Choose a friend','یک دوست انتخاب کن'));empty.value='';pick.append(empty);
+ const invite=action(local('Invite','دعوت کن'),async()=>{
+  const to=pick.value;
+  if(!tokenPattern.test(to))return;
+  const sent=await api.rpc('invite_friend_v1',{p_booking:item.id,p_user:to,p_role:role});
+  if(!sent){status.textContent=local('This invitation could not be added.','این دعوت ثبت نشد.');return;}
+  status.textContent=role==='spectator'
+   ?local('Spectator selected. The in-app invitation appears one minute after the opponent accepts.','تماشاگر انتخاب شد. دعوت داخل ناردینو یک دقیقه بعد از پذیرش حریف نمایش داده می‌شود.')
+   :local('Invitation sent in Nardino. Only this friend can use the opponent link.','دعوت داخل ناردینو فرستاده شد. فقط همین دوست می‌تواند از لینک حریف استفاده کند.');
+  if(role==='opponent')await refresh(true);
+ });
+ invite.disabled=true;pick.disabled=true;
+ pick.addEventListener('change',()=>{invite.disabled=!tokenPattern.test(pick.value);});
+ panel.append(title,pick,invite,status);
+ let loaded=false,loading=false;
+ panel.addEventListener('toggle',async()=>{
+  if(!panel.open||loaded||loading)return;loading=true;status.textContent='';
+  try{
+   const contacts=await api.request('rpc/nardino_friend_inbox',{});
+   const friends=[...new Map(contacts.filter(r=>r.status==='accepted'&&tokenPattern.test(r.user_id||'')).map(r=>[r.user_id,r])).values()];
+   friends.sort((a,b)=>a.username.localeCompare(b.username,document.documentElement.lang));
+   for(const friend of friends){const opt=node('option',friend.username);opt.value=friend.user_id;pick.append(opt);}
+   pick.disabled=!friends.length;loaded=true;
+   if(!friends.length)status.textContent=local('No accepted friends to invite.','دوست تأییدشده‌ای برای دعوت نیست.');
+  }catch{status.textContent=local('Could not load friends. Close and reopen the list to try again.','فهرست دوستان باز نشد. ببند و دوباره باز کن.');}
+  finally{loading=false;}
+ });
+ return panel;
+}
 function sharePanel(item,role){
  const lang=document.documentElement.lang;
- const cache=item.id+':'+role+':'+lang;
- if(readyShares.has(cache))return readyShares.get(cache);
- const box=node('div','');
- if(role==='spectator'&&booking)box.id='share-spectator';
- const label=role==='opponent'?local('Invite Opponent Link','لینک دعوت حریف'):local('Invite Spectator Link','لینک دعوت تماشاچی');
- box.append(action(label,async()=>{
-  const token=role==='opponent'
-   ?await api.rpc('make_opponent_link_v1',{p_booking:item.id})
-   :await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
-  if(!tokenPattern.test(token||''))throw new Error(local('This invitation link is not available.','این لینک دعوت در دسترس نیست.'));
-  const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',location.href);
-  url.searchParams.set('lang',lang);
-  if(role==='opponent')url.hash=new URLSearchParams({opponent:token}).toString();
-  else url.searchParams.set('spectate',token);
-  mountInviteShare(box,{url:url.href,role,game:'backgammon',lang,host:item.host,guest:item.opponent,startsAt:item.starts_at,length:item.length});
-  const details=box.querySelector('details');if(details)details.open=true;
-  readyShares.set(cache,box);
- }));
- return box;
+ const rolePanel=node('details','','private-share-role');
+ if(role==='spectator')rolePanel.id='share-spectator';
+ rolePanel.append(node('summary',role==='opponent'?local('Invite Opponent Link','لینک دعوت حریف'):local('Invite Spectator Link','لینک دعوت تماشاچی'),'bg-button'));
+ if(!(role==='opponent'&&item.named_opponent))rolePanel.append(friendPanel(item,role));
+ const box=node('div','');rolePanel.append(box);
+ let loaded=false,loading=false;
+ rolePanel.addEventListener('toggle',async()=>{
+  if(!rolePanel.open||loading||loaded)return;
+  loading=true;
+  try{
+   const token=role==='opponent'
+    ?await api.rpc('make_opponent_link_v1',{p_booking:item.id})
+    :await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
+   if(!tokenPattern.test(token||''))throw new Error('LINK_UNAVAILABLE');
+   const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',location.href);
+   url.searchParams.set('lang',lang);
+   if(role==='opponent')url.hash=new URLSearchParams({opponent:token}).toString();
+   else url.searchParams.set('spectate',token);
+   mountInviteShare(box,{url:url.href,role,game:'backgammon',lang,host:item.host,guest:item.opponent,
+    startsAt:item.starts_at,length:item.length,inline:true,copyIcon:true,targeted:role==='opponent'&&item.named_opponent===true});
+   loaded=true;
+  }catch{box.textContent=local('This link is unavailable. Close and reopen this section to try again.','لینک در دسترس نیست. این بخش را ببند و دوباره باز کن.');}
+  finally{loading=false;}
+ });
+ return rolePanel;
+}
+function roomShare(item){
+ const opponent=!item.accepted&&!item.room&&item.opponent_link_status!=='declined'&&Date.parse(item.starts_at)>Date.now();
+ const key=item.id+':'+document.documentElement.lang,signature=[opponent,item.named_opponent,item.opponent].join('|');
+ const previous=readyShares.get(key);
+ if(previous?.signature===signature)return previous.panel;
+ const panel=node('details','','private-room-share'),first=sharePanel(item,opponent?'opponent':'spectator');
+ panel.append(node('summary',local('Share','اشتراک‌گذاری'),'bg-button'),first);
+ if(opponent)panel.append(sharePanel(item,'spectator'));
+ panel.addEventListener('toggle',()=>{
+  if(panel.open&&!panel.querySelector('details[open]'))first.open=true;
+ });
+ panel.open=Boolean(previous?.panel.open);
+ readyShares.set(key,{signature,panel});return panel;
 }
 function inviteCard(info,accept,decline){
  const card=node('section','','invite-response'),from=node('div','','invite-response-from'),main=node('div','','invite-response-main');
@@ -139,6 +193,15 @@ async function loadClaim(accept=false){
   notice.textContent=local('Could not load this invitation. Sign in with a verified player profile, or reopen the original link.','این دعوت باز نشد. با پروفایل تأییدشده وارد شو یا لینک اصلی را دوباره باز کن.');
  }
 }
+async function respondToNamed(item,accept){
+ if(!accept&&!confirm(local('Decline this invitation?','این دعوت رد شود؟')))return;
+ const token=item.named_opponent_token;
+ if(!tokenPattern.test(token||''))return;
+ const response=accept?await api.rpc('opponent_link_v1',{p_token:token,p_accept:true})
+  :await api.rpc('decline_opponent_link_v1',{p_token:token});
+ if(response?.status!==(accept?'accepted':'declined'))throw new Error(local('This invitation is no longer open.','این دعوت دیگر باز نیست.'));
+ await refresh(true);
+}
 function render(){
  if(claimRoute){renderClaim();return;}
  document.querySelector('#heading').textContent=local('Invitations','دعوت‌ها');
@@ -147,19 +210,19 @@ function render(){
   return;
  }
  const cards=rows.map(item=>{
+  if(item.role==='opponent'&&item.named_opponent_declined)return node('p',local('Thanks for responding.','ممنون که پاسخ دادی.'));
+  if(item.role==='opponent'&&!item.accepted&&!item.expired&&!item.finished&&!item.room&&tokenPattern.test(item.named_opponent_token||''))
+   return inviteCard(item,()=>respondToNamed(item,true),()=>respondToNamed(item,false));
   const title=item.host+' · '+(item.opponent||local('Opponent spot open','جایگاه حریف باز است'));
   const card=node('section','','bg-panel');card.append(node('h2',title));
   card.append(node('p',item.role==='viewer'
    ?local(item.host+' invited you to watch this private match.',item.host+' شما را به تماشای این بازی خصوصی دعوت کرده است.')
    :item.role==='opponent'?local(item.host+' invited you to play a private match.',item.host+' شما را به بازی خصوصی دعوت کرده است.')
-   :local('Share each private link with the person it is for.','هر لینک خصوصی را برای فرد مناسب بفرست.')));
+   :local('Open Share here to invite players.','برای فرستادن دعوت، اینجا اشتراک‌گذاری را باز کن.')));
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
-  if(item.role==='host'&&!item.expired&&!item.finished&&!item.amount){
-   if(!item.accepted&&!item.room&&item.opponent_link_status!=='declined'&&Date.parse(item.starts_at)>Date.now())card.append(sharePanel(item,'opponent'));
-   card.append(sharePanel(item,'spectator'));
-  }
+  if(item.role==='host'&&booking===item.id&&!item.expired&&!item.finished&&!item.amount)card.append(roomShare(item));
   if(item.role==='opponent'&&item.accepted&&!item.expired&&!item.finished&&!item.room){
    const calendar=makeCalendarButton();
    calendar.set({startsAt:item.starts_at,game:'backgammon',role:'opponent',id:item.id,lang:document.documentElement.lang});
@@ -177,6 +240,8 @@ function render(){
   }else if(item.role==='viewer'){
    const query=new URLSearchParams({booking:item.id,lang:document.documentElement.lang});
    card.append(href(local('Watch match','تماشای بازی'),'./watch.html?'+query));
+  }else if(item.role==='host'&&item.opponent_link_status==='declined'){
+   card.append(node('p',local('The opponent declined the invitation.','حریف دعوت را رد کرد.')));
   }else if(item.reminder&&!item.checked_in){
    card.append(action(local('Check in for the match','اعلام حضور برای بازی'),async()=>{
     try{await api.rpc('check_in',{p_booking:item.id});}
@@ -197,7 +262,7 @@ function render(){
  if(!cards.length)cards.push(node('p',booking?local('Invitation unavailable for this account.','این دعوت‌نامه برای این حساب در دسترس نیست.'):
   local('No invitations yet.','هنوز دعوتی نداری.')));
  root.replaceChildren(...cards);
- if(location.hash==='#share-spectator')requestAnimationFrame(()=>document.getElementById('share-spectator')?.scrollIntoView({block:'nearest'}));
+ // Legacy room-detail URLs still open the detail; only an explicit Share expands the panel.
 }
 async function refresh(force=false){
  if(!api||claimRoute||(!force&&(refreshing||busy||document.hidden)))return;
