@@ -16,12 +16,12 @@ body.chess-page{min-height:100dvh}
 .chess-page .history-list article p{margin:0}
 .chess-page .history-meta{color:#d0c7b4;font-size:.9rem}
 @media(min-width:900px){.chess-page .bg-wrap{padding-inline:24px}}
-/* Three beats on one timeline: rook contact, title contact, knight hop. */
+/* Legacy piece ornaments in the tournament category cards only. */
 .chess-page .bg-title{
   --chess-gap:18px;--chess-move-time:3.85s;--chess-hop:-.29em;gap:var(--chess-gap)
 }
 .chess-pair{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;font:clamp(30px,5vw,43px)/1 "Apple Symbols","DejaVu Sans","Segoe UI Symbol",serif}
-.chess-pair i,#chess-heading{
+.chess-pair i{
   animation-duration:var(--chess-move-time);animation-timing-function:cubic-bezier(.42,0,.58,1);animation-iteration-count:infinite;
   will-change:transform
 }
@@ -29,7 +29,6 @@ body.chess-page{min-height:100dvh}
   font-style:normal;display:block;transform-origin:50% 74%;
   text-shadow:0 0 1px #f4ce73,0 0 3px #c6953d,0 2px 3px #0008
 }
-#chess-heading{animation-name:chess-title-nudge}
 .chess-knight{color:#fff5df;animation-name:chess-knight-rebound;-webkit-text-stroke:.55px #d8ae59}
 .chess-rook{color:#171b24;animation-name:chess-rook-tap;-webkit-text-stroke:.55px #e5bc68}
 /* Keep speed through the first contact instead of stopping at the 19% keyframe. */
@@ -42,11 +41,6 @@ body.chess-page{min-height:100dvh}
   }
   24%{transform:translate3d(calc(0px - var(--chess-gap) - .18em),0,0)}
 }
-@keyframes chess-title-nudge{
-  0%,58%,100%{transform:translate3d(0,0,0)}
-  19%{transform:translate3d(0,0,0);animation-timing-function:cubic-bezier(.22,.13,.57,1)}
-  33%{transform:translate3d(calc(0px - var(--chess-gap) - .10em),0,0)}
-}
 @keyframes chess-knight-rebound{
   0%,71%,100%{transform:translate3d(0,0,0) rotate(0) scale(1)}
   33%{transform:translate3d(0,0,0) rotate(0) scale(1);animation-timing-function:cubic-bezier(.33,.13,.58,1)}
@@ -56,7 +50,7 @@ body.chess-page{min-height:100dvh}
 .chess-page.chess-playing .bg-title{
   --chess-gap:clamp(5px,2vw,15px);--chess-hop:-.17em;--chess-move-time:2.65s
 }
-.chess-page.chess-playing .bg-title :is(.chess-pair i,#chess-heading){animation-iteration-count:1}
+.chess-page.chess-playing .bg-title .chess-pair i{animation-iteration-count:1}
 .chess-page .bg-choices .bg-choice{font:750 1.2rem/1.4 system-ui,sans-serif;min-height:88px;align-content:center;cursor:pointer}
 .chess-room-panel{max-width:780px;margin:14px auto}.chess-room-form{display:grid;gap:16px}.chess-room-form>label{display:grid;gap:6px}.chess-code-form input,.chess-room-form input:not([type=radio]){min-width:0;width:100%}.chess-code-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.chess-code-form input{flex:1 1 220px}.chess-room-hint{font-size:.9rem;color:#d0c7b4}.chess-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.chess-room-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#182333;border:1px solid #b9925159;border-radius:10px;padding:13px}.chess-room-item small{display:block;color:#d0c7b4}.chess-room-actions{display:flex;gap:7px;flex-wrap:wrap}
 .chess-page.chess-playing .bg-wrap{position:relative;padding-bottom:30px}
@@ -77,7 +71,7 @@ body.chess-page{min-height:100dvh}
 .chess-clock-unit{grid-column:3;justify-self:start;margin-left:12px;width:min(190px,calc(100% - 12px));max-width:100%;min-width:0;display:grid;gap:7px;padding:9px;border:1px solid #ad8b50;border-radius:13px;background:linear-gradient(150deg,#303b50,#101826 58%,#080e18);box-shadow:inset 0 1px 0 #d8b56d55,0 5px 18px #0006}.clock-brand{text-align:center;font:700 10px system-ui;letter-spacing:.12em;color:#e5ba6a}.clock-face{width:100%;display:grid;gap:4px;padding:11px 6px;border:2px solid #68737a;border-radius:8px;box-shadow:inset 0 1px 2px #0006;cursor:pointer;text-align:center}.clock-face:disabled{opacity:1;cursor:default}.clock-face.clock-black{background:#17212c;color:#f9e3b0}.clock-face.clock-white{background:#e6dbb9;color:#1b2834}.clock-face[data-running]{border-color:#edc15f;box-shadow:0 0 0 2px #e8bd4166,inset 0 0 10px #d8b56d44}.clock-face[data-can-press]{cursor:pointer;animation:clock-pulse 1.4s ease-in-out infinite}.clock-face output{font:750 clamp(17px,3vw,31px)/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.clock-face small{font:650 .72rem system-ui;min-height:1em}#clock-note,#reconnect-note{font-size:.72rem;text-align:center;margin:0;color:#efcf93}#daily-time-setting{display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:10px 0;border-top:1px solid #b9925155}#daily-time-setting label{display:grid;gap:5px;flex:1 1 150px}@keyframes clock-pulse{50%{box-shadow:0 0 10px #efc45a88,inset 0 0 8px #edc15f66}}
 @media(max-width:980px),(min-width:981px) and (max-aspect-ratio:5/4){.chess-board-row{grid-template-columns:1fr;gap:12px;justify-items:center}.chess-page #chess-play .stage{grid-column:1;width:var(--chess-size)}.chess-clock-unit{grid-column:1;justify-self:center;grid-template-columns:1fr 1fr;width:min(100%,500px);margin:0}.clock-brand,#clock-note{grid-column:1/-1}}
 @media(max-width:600px){.chess-page #chess-play .stage{padding:5px}.chess-page.chess-playing .bg-title{--chess-gap:3px;font-size:clamp(.76rem,3.4vw,1rem)}.chess-page.chess-playing .bg-title .chess-pair{font-size:21px}.chess-game-controls .settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.chess-pair i,#chess-heading,.clock-face[data-can-press]{animation:none;will-change:auto}}
+@media(prefers-reduced-motion:reduce){.chess-pair i,.clock-face[data-can-press]{animation:none;will-change:auto}}
 .chess-room-state{display:inline-flex;align-items:center;gap:.43em;color:#e6d7bf}
 .chess-room-state::before{content:'';width:.57em;height:.57em;border-radius:50%;background:#8a91a0;flex:none}
 .chess-room-state[data-state=waiting]::before{background:#eec16d;box-shadow:0 0 .4em #eec16d66}
@@ -89,11 +83,11 @@ body.chess-page{min-height:100dvh}
 .chess-invitation [hidden],.chess-room-form [hidden]{display:none!important}
 
 /* Room actions: only lettering changes; the button and status light stay put. */
-.chess-room-actions .chess-enter-label{color:#fff;animation:chess-enter-color 2.24s ease-in-out infinite}
+.chess-room-actions .chess-enter-label{color:#fff;animation:chess-enter-color 2.5s ease-in-out infinite}
 .chess-room-actions .chess-delete-label{color:#ff7b83}
 @keyframes chess-enter-color{
- 0%,14%,100%{color:#fff}
- 5%{color:#bdf2d0}
+ 0%,68%,100%{color:#fff}
+ 16%,43%{color:#bdf2d0}
 }
 @media(prefers-reduced-motion:reduce),(forced-colors:active){
  .chess-room-actions .chess-enter-label{animation:none}
