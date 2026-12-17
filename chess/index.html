@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-access="pending"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NARDINO · Chess</title><meta name="referrer" content="no-referrer"><script>
+<title>NARDINO · Chess</title><meta property="og:title" content="Nardino"><meta property="og:type" content="website"><meta property="og:image" content="https://nardinobg.github.io/NARDINO-BG/nardino-email-logo.png"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./invite-recipient.css?v=1"><script>
 /* Keep the transferable seat secret out of requests and the account return URL. */
 (() => {
  const url=new URL(location.href),hash=new URLSearchParams(url.hash.slice(1));
@@ -69,6 +69,19 @@
 <section class="bg-panel chess-private-list"><h2 data-fa="دعوت‌های خصوصی شطرنج">Private Chess Invitations</h2><div id="chess-invite-list" class="bg-list"></div></section>
 </section>
 <section id="chess-invite" class="bg-panel chess-room-panel chess-invitation" hidden>
+ <article id="chess-recipient-card" class="chess-recipient-card" aria-labelledby="chess-recipient-heading" hidden>
+  <div class="chess-recipient-brand"><img src="../nardino-sender-avatar.png" alt="" width="42" height="42"><span>NARDINO</span></div>
+  <img class="chess-recipient-logo" src="../nardino-final-approved-logo.png" alt="" width="82" height="82">
+  <div class="chess-recipient-title"><span class="chess-recipient-piece" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="6 3 36 42" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g transform="translate(48 0) scale(-1 1)" stroke-linejoin="round"><path d="M14 36c1-7 4-12 9-17l-4 1-7 8-5-3 2-6 8-8 3-1 1-5 5 4c8 0 13 10 12 21l-.7 7H14Z M15 36h18q3 0 3.5 2.7l1.5 4H10l1.5-4Q12 36 15 36Z" fill="#fff4dc" stroke="#d7ad62" stroke-width="1.45"/><path d="M24 12c7 2 10 10 10 18m-21-9 2 1m2-6h1M14 40h20" fill="none" stroke="#8d6b43" stroke-width="1.35" stroke-linecap="round"/></g></svg></span><h2 id="chess-recipient-heading" data-fa="دعوت شطرنج">Chess invitation</h2><span class="chess-recipient-piece" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 32 37" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g stroke-linejoin="round"><path d="M11 10h6v5h4v-5h6v5h4v-5h6v11l-6 5 .7 9 4 3H12l4-3 .8-9-5.8-5Z M15 36h18q3 0 3.5 2.7l1.5 4H10l1.5-4Q12 36 15 36Z" fill="#1a202b" stroke="#e9c47a" stroke-width="1.65"/><path d="M15 20h18m-15 5h12M14 40h20" fill="none" stroke="#b17f49" stroke-width="1.25" stroke-linecap="round"/></g></svg></span></div>
+  <div class="chess-recipient-host"><span class="chess-recipient-portrait" aria-hidden="true"><span id="chess-recipient-initial"></span><img id="chess-recipient-avatar" alt="" width="52" height="52" referrerpolicy="no-referrer" hidden></span><div><strong id="chess-recipient-host"></strong><span class="chess-recipient-invited" data-fa="دعوت‌کننده">Invited you</span></div></div>
+  <div class="chess-recipient-schedule"><span data-fa="زمان بازی">Match time</span><time id="chess-recipient-time"></time><span id="chess-recipient-zone"></span></div>
+  <p id="chess-recipient-status" role="status" hidden></p>
+  <div id="chess-recipient-actions" class="chess-recipient-actions">
+   <button id="chess-recipient-accept" class="bg-button chess-recipient-primary" type="button" data-fa="قبول دعوت">Accept invitation</button>
+   <button id="chess-recipient-decline" class="bg-button chess-recipient-secondary" type="button" data-fa="رد دعوت">Decline</button>
+  </div>
+ </article>
+ <div id="chess-invite-details">
  <h2 data-fa="دعوت خصوصی شطرنج">Private Chess Invitation</h2><h3 id="chess-invite-name"></h3>
  <p id="chess-invite-players"></p><p id="chess-invite-time"></p><p id="chess-invite-settings"></p>
  <p id="chess-invite-status" role="status"></p><p id="chess-countdown" class="chess-countdown" hidden></p>
@@ -79,6 +92,7 @@
  </div>
  <div id="chess-opponent-share" hidden></div>
  <input id="chess-invite-link" type="url" aria-label="Player invitation link" readonly hidden>
+ </div>
 </section>
 <section class="layout" id="chess-play" hidden>
 <div class="chess-board-row"><div class="chess-score-column"><section class="chess-score-card"><h2 id="move-title" data-fa="سطر حرکت">Move List</h2><ol id="moves" tabindex="0" aria-labelledby="move-title"></ol></section></div><div class="stage chess-surface" id="stage" data-theme="green"><div id="board" role="group" aria-label="Chess board"></div></div><div class="chess-capture-rail" role="group" aria-label="Captured pieces"><ol id="captures-top" class="chess-capture-grid"></ol><section id="physical-clock" class="chess-clock-unit" hidden aria-label="Chess clock"><div class="clock-brand">NARDINO · CHESS</div><button id="black-press" type="button" class="clock-face clock-black" aria-label="Press black clock"><span data-fa="سیاه">Black</span><output id="black-time">00:00</output><small id="black-clock-note"></small></button><button id="white-press" type="button" class="clock-face clock-white" aria-label="Press white clock"><span data-fa="سفید">White</span><output id="white-time">00:00</output><small id="white-clock-note"></small></button><p id="clock-note" aria-live="polite"></p></section><ol id="captures-bottom" class="chess-capture-grid"></ol></div></div>
@@ -93,4 +107,4 @@
 </aside></section>
 <dialog id="promotion"><form method="dialog"><p data-fa="مهرهٔ ارتقا را انتخاب کن">Choose a promotion piece</p><button value="q" aria-label="Queen">♛</button><button value="r" aria-label="Rook">♜</button><button value="b" aria-label="Bishop">♝</button><button value="n" aria-label="Knight">♞</button></form></dialog>
 <footer id="chess-credits" hidden><a href="./vendor/README.md">Stockfish.js 19</a> · <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.0">Source and GPLv3</a></footer>
-</main><script type="module" src="./chess.mjs?v=opponent-link1"></script></body></html>
+</main><script type="module" src="./chess.mjs?v=recipient-calendar1"></script></body></html>

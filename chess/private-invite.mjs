@@ -1,4 +1,5 @@
-import {mountInviteShare} from '../invite-share.mjs?v=1';
+import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
+import {mountInviteShare} from '../invite-share.mjs?v=2';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView,replaceInvite,forgetOpponent}){
  const fields=$('chess-private-fields'),friend=$('chess-friend'),start=$('chess-start');
@@ -9,6 +10,9 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  let friendEpoch=0,current=null,poll=0,refreshing=false,seconds=0,notice='';
  const open=id=>go('invite',{invite:id});
  const r=(kind,data)=>request('rpc/nardino_chess_private_'+kind,data??{});
+ const card=$('chess-recipient-card'),details=$('chess-invite-details'),recipientAccept=$('chess-recipient-accept'),recipientDecline=$('chess-recipient-decline'),portrait=$('chess-recipient-avatar');
+ portrait.addEventListener('error',()=>{portrait.hidden=true;});
+ const calendar=makeCalendarButton();$('chess-invite-status').after(calendar.button);
  const list=$('chess-invite-list'),accept=$('chess-invite-accept'),close=$('chess-invite-close'),share=$('chess-invite-share');
  const dateTime=iso=>new Date(iso).toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZoneName:undefined});
  const timeSummary=row=>row.time_minutes?tr('Clock: ','ساعت بازی: ')+row.time_minutes+' + '+row.increment_seconds:tr('Clock: unlimited','ساعت بازی: بدون محدودیت');
@@ -61,24 +65,56 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   }catch{$('create-notice').textContent=tr('Could not create the invitation. Check the friend and time, then retry.','دعوت ساخته نشد؛ دوست و زمان را بررسی کن و دوباره بزن.');}
   finally{$('host-room').disabled=false;}
  }
- function stop(){clearTimeout(poll);current=null;refreshing=false;notice='';}
+ function stop(){clearTimeout(poll);current=null;refreshing=false;notice='';document.body.classList.remove('chess-recipient-view');}
+ function paintRecipient(row,terminal){
+  const visible=!!row||!!terminal;
+  card.hidden=!visible;details.hidden=visible;
+  document.body.classList.toggle('chess-recipient-view',visible);
+  if(!visible)return;
+  row=row||terminal;
+  const name=row.host||tr('Nardino player','بازیکن ناردینو');
+  $('chess-recipient-host').textContent=name;
+  $('chess-recipient-initial').textContent=Array.from(name)[0]||'♞';
+  const avatar=typeof row.host_avatar==='string'&&row.host_avatar.startsWith('https://')?row.host_avatar:'';
+  if((portrait.getAttribute('src')||'')!==avatar){
+   portrait.hidden=!avatar;if(avatar)portrait.src=avatar;else portrait.removeAttribute('src');
+  }
+  const locale=document.documentElement.lang==='fa'?'fa-IR':'en',date=new Date(row.starts_at);
+  const time=$('chess-recipient-time'),zone=$('chess-recipient-zone');
+  if(Number.isFinite(+date)){
+   const fmt=new Intl.DateTimeFormat(locale,{weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+   const zonePart=new Intl.DateTimeFormat(locale,{timeZoneName:'short'}).formatToParts(date).find(x=>x.type==='timeZoneName');
+   time.dateTime=date.toISOString();time.textContent=fmt.format(date);
+   const zoneID=fmt.resolvedOptions().timeZone;
+   zone.textContent=tr('Time zone: ','منطقهٔ زمانی: ')+[zoneID,zonePart?.value].filter(Boolean).join(' · ');
+  }else{time.removeAttribute('datetime');time.textContent='';zone.textContent='';}
+  $('chess-recipient-actions').hidden=!!terminal;
+  const state=$('chess-recipient-status');
+  state.hidden=!(terminal||notice);state.textContent=terminal?terminal.message:notice;
+  recipientAccept.disabled=recipientDecline.disabled=refreshing;
+ }
  function startView(id,opponent,returning){
   stop();$('chess-invite-link').hidden=true;
   transferShare.hidden=true;transferShare.replaceChildren();shareKey='';
   if(returning&&!uuid.test(opponent||'')){
    paint();$('chess-invite-status').textContent=tr('Reopen your original opponent link in this browser tab to continue.','برای ادامه، لینک اصلی حریف رو در همین تب دوباره باز کن.');return;
   }
-  if(!uuid.test(opponent||id||'')){$('chess-invite-status').textContent=tr('Invalid invitation link.','لینک دعوت نامعتبر است.');return;}
+  if(!uuid.test(opponent||id||'')){paint();$('chess-invite-status').textContent=tr('Invalid invitation link.','لینک دعوت نامعتبر است.');return;}
   const v=current={id,opponent,row:null,offset:0};
   paint();void check(v);
  }
  function paint(){
   const row=current?.row;
+  const confirmed=!!row&&!row.mine&&row.status==='scheduled';
+  calendar.set(confirmed?{startsAt:row.starts_at,game:'chess',role:'opponent',id:current.id,lang:document.documentElement.lang}:null);
+  const pendingRecipient=row&&(row.status==='offered'||(row.status==='pending'&&!row.mine));
+  paintRecipient(pendingRecipient?row:null,current?.terminal);
+  if(pendingRecipient||current?.terminal)return;
   $('chess-invite-name').textContent=row?.name||'';
   $('chess-invite-players').textContent=row?row.host+' ♔  ·  '+(row.guest||tr('Open seat','جای خالی'))+' ♚':'';
   $('chess-invite-time').textContent=row?tr('Starts: ','شروع: ')+dateTime(row.starts_at):'';
-  $('chess-invite-settings').textContent=row?timeSummary(row):'';
-  $('chess-invite-status').textContent=notice||(row?status(row):tr('Opening invitation…','در حال باز کردن دعوت…'));
+  $('chess-invite-settings').textContent=row&&!confirmed?timeSummary(row):'';
+  $('chess-invite-status').textContent=notice||(confirmed?tr('Thanks for accepting the invitation.','ممنون که دعوت را پذیرفتی.'):row?status(row):tr('Opening invitation…','در حال باز کردن دعوت…'));
   accept.hidden=!(row?.status==='offered'||(row?.status==='pending'&&!row.mine));
   close.hidden=!['pending','scheduled'].includes(row?.status);
   close.textContent=row?.status==='pending'&&!row?.mine?tr('Decline','رد دعوت'):tr('Cancel invitation','لغو دعوت');
@@ -88,7 +124,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   if(shareToken){
    const lang=document.documentElement.lang,key=shareToken+lang;
    if(shareKey!==key){
-    try{mountInviteShare(transferShare,{url:opponentLink(shareToken).href,role:'opponent',game:'chess',lang});shareKey=key;}
+    try{mountInviteShare(transferShare,{url:opponentLink(shareToken).href,role:'opponent',game:'chess',lang,host:row.host,startsAt:row.starts_at});shareKey=key;}
     catch{transferShare.hidden=true;}
    }
   }else if(shareKey){transferShare.replaceChildren();shareKey='';}
@@ -122,17 +158,29 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   refreshing=true;paint();clearTimeout(poll);
   try{
    if(v.opponent){
-    if(!value)return;
+    if(!value){
+     const ok=await r('link_decline',{p_token:v.opponent});
+     if(current!==v)return;
+     if(ok){
+      forgetOpponent();
+      v.terminal={...v.row,message:tr('Thanks for responding.','ممنون که پاسخ دادی.')};v.row=null;paint();return;
+     }
+     await check(v);return;
+    }
     const booked=await r('link_accept',{p_token:v.opponent});
     if(current!==v)return;
     if(uuid.test(booked||'')){replaceInvite(booked);return;}
     forgetOpponent();v.row=null;notice=tr('This opponent link has expired or been claimed.','این لینک حریف منقضی شده یا قبلاً پذیرفته شده است.');paint();return;
    }
    if(!await r('respond',{p_booking:v.id,p_accept:value}))throw Error('RESPOND');
-   if(current===v)await check(v);
+   if(current===v){
+    if(!value&&v.row.status==='pending'&&!v.row.mine){v.terminal={...v.row,message:tr('Thanks for responding.','ممنون که پاسخ دادی.')};v.row=null;paint();return;}
+    await check(v);
+   }
   }catch{if(current===v){notice=tr('Could not update the invitation. Try again.','دعوت به‌روزرسانی نشد؛ دوباره امتحان کن.');poll=setTimeout(()=>void check(v),2500);}}
   finally{refreshing=false;if(current===v)paint();}
  }
+ recipientAccept.addEventListener('click',()=>void respond(true));recipientDecline.addEventListener('click',()=>void respond(false));
  accept.addEventListener('click',()=>void respond(true));close.addEventListener('click',()=>void respond(false));
  share.addEventListener('click',async()=>{
   const v=current;if(!v?.row?.mine)return;

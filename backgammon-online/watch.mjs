@@ -1,3 +1,5 @@
+import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
+import {spectatorCountdown} from './watch-countdown.mjs?v=1';
 import {origin,key} from '../nardino-auth-config.mjs';
 import {verifiedSession,accountURL} from '../portal-session.mjs';
 
@@ -25,18 +27,36 @@ const persons=document.getElementById('watchPlayers');
 const scheduledTitle=label('Scheduled match · Spectator','بازی زمان‌بندی‌شده · تماشاچی');
 const liveTitle=label('Live match · Spectator','بازی زنده · تماشاچی');
 const title=document.getElementById('title');
-const localizedDigits=value=>fa?value.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]):value;
+const countdown=document.getElementById('watchCountdown');
+const countdownLabel=document.getElementById('watchCountdownLabel');
+const calendar=makeCalendarButton();document.querySelector('header').append(calendar.button);
+const units=document.getElementById('watchCountdownUnits');
+const number=new Intl.NumberFormat(fa?'fa-IR':'en',{minimumIntegerDigits:2,useGrouping:false});
+const unitValues=[label('Years','سال'),label('Months','ماه'),label('Days','روز'),label('Hours','ساعت'),label('Minutes','دقیقه'),label('Seconds','ثانیه')].map(text=>{
+ const cell=document.createElement('div'),value=document.createElement('b'),caption=document.createElement('span');
+ caption.textContent=text;cell.append(value,caption);units.append(cell);return value;
+});
+let lastClock='';
+function hideCountdown(){
+ countdown.hidden=true;delete countdown.dataset.stage;lastClock='';
+}
 function tick(){
- if(startsAt===null||finished||status.dataset.waiting!=='true')return;
- const left=Math.max(0,Math.ceil((startsAt-Date.now()-clockOffset)/1000));
- if(left===0)status.textContent=label('Waiting for the players to start…','در انتظار شروع بازی…');
- else if(left<=300){
-  const time=localizedDigits(Math.floor(left/60)+':'+String(left%60).padStart(2,'0'));
-  status.textContent=label('Starts in ','شروع تا ')+time;
- }else{
-  const time=new Intl.DateTimeFormat(fa?'fa-IR':'en',{dateStyle:'medium',timeStyle:'short'}).format(startsAt);
-  status.textContent=label('Scheduled for ','زمان شروع: ')+time;
+ if(startsAt===null||finished||status.dataset.waiting!=='true'){hideCountdown();return;}
+ const view=spectatorCountdown(startsAt,Date.now()+clockOffset);
+ if(!view){hideCountdown();return;}
+ const stamp=[view.stage,...view.units].join(':');
+ if(stamp!==lastClock){
+  lastClock=stamp;
+  unitValues.forEach((node,i)=>{const text=number.format(view.units[i]);if(node.textContent!==text)node.textContent=text;});
+  if(countdown.dataset.stage!==view.stage){
+   countdown.dataset.stage=view.stage;
+   countdownLabel.textContent=view.stage==='holding'?label('Waiting for the players to start…','در انتظار شروع بازی…')
+    :view.stage==='final'?label('Final five minutes until start','پنج دقیقهٔ پایانی تا شروع')
+    :view.stage==='ready'?label('Match approaching · the board is ready','بازی نزدیک است؛ تخته آماده است')
+    :label('Countdown to scheduled start','شمارش معکوس تا زمان شروع');
+  }
  }
+ countdown.hidden=false;
 }
 let lastProfiles;
 function showPlayers(data){
@@ -46,7 +66,7 @@ function showPlayers(data){
  lastProfiles=fingerprint;
  for(const [i,side] of ['host','guest'].entries()){
   const row=persons.children[i];
-  const name=fields[i]||label(i?'Guest':'Host',i?'مهمان':'میزبان');
+  const name=fields[i]||label(i?'Opponent not assigned':'Host',i?'حریف هنوز مشخص نیست':'میزبان');
   const avatar=row.querySelector('.watch-avatar');
   avatar.textContent=[...name][0]||'•';
   const source=data.avatars?.[side];
@@ -103,11 +123,13 @@ async function refresh(){
    :booking?client.rpc('nardino_friendly_invited_watch_state',{p_booking:booking})
    :client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
   if(error)throw error;
-  if(!data){delete status.dataset.waiting;status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
+  if(!data){calendar.set(null);delete status.dataset.waiting;hideCountdown();if(scheduled){snapshot=null;persons.hidden=true;}status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
   if(scheduled){
    showPlayers(data);
+   calendar.set(data.status==='waiting'&&data.guest&&Date.parse(data.starts_at)>Date.now()+clockOffset?
+    {startsAt:data.starts_at,game:'backgammon',role:'spectator',id:booking||undefined,lang:fa?'fa':'en'}:null);
    if(data.status==='expired'||(data.status==='ended'&&!data.game)){
-    delete status.dataset.waiting;finished=true;
+    delete status.dataset.waiting;hideCountdown();finished=true;
     status.textContent=data.status==='expired'?label('This invitation expired.','مهلت این دعوت‌نامه تمام شد.'):label('Match ended.','بازی پایان یافت.');
     return;
    }
@@ -128,21 +150,22 @@ async function refresh(){
    names:{w:data.host,b:data.guest},pips:{w:pip(game,'w'),b:pip(game,'b')},
    clock:()=>({seconds:12,bank:0,bankLabel:''})};
   finished=game.matchFinished===true;
-  if(waiting){status.dataset.waiting='true';tick();}
+  if(waiting){status.textContent='';status.dataset.waiting='true';tick();}
   else {
    delete status.dataset.waiting;
+   hideCountdown();
    if(finished)showResult(data);
    else status.textContent='';
   }
  }catch(error){
-  delete status.dataset.waiting;
   if(scheduled&&error.code==='42501'){
+   delete status.dataset.waiting;hideCountdown();snapshot=null;persons.hidden=true;
    status.textContent=label('Complete your player profile to watch.','برای تماشا پروفایل بازیکنت را کامل کن.');
    const link=Object.assign(document.createElement('a'),{href:accountURL(location.pathname+location.search),textContent:label('Open account','رفتن به حساب')});
    status.append(' ',link);finished=true;return;
   }
   if(error.message==='NARDINO_ROOM_ADULT_REQUIRED'){
-   snapshot=null;finished=true;
+   snapshot=null;finished=true;delete status.dataset.waiting;hideCountdown();persons.hidden=true;
    status.textContent=label('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');
    return;
   }

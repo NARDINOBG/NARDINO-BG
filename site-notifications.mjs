@@ -160,7 +160,7 @@ function install(){
      label=l(item.title_en,item.title_fa);
      kind=item.category==='in_person'?l('In-person tournaments · News & Announcements','مسابقات حضوری · اخبار و اعلانات'):l('News & Announcements','اخبار و اعلانات');
     }else{
-     label=item.type==='friend'?l('Friend request from ','درخواست دوستی از ')+item.name:item.type==='join'?l('Game request from ','درخواست بازی از ')+item.name:l('Game invitation from ','دعوت بازی از ')+item.name;
+     label=item.type==='friend'?l('Friend request from ','درخواست دوستی از ')+item.name:item.type==='join'?l('Game request from ','درخواست بازی از ')+item.name:item.spectator?l('Watch '+item.name+' and '+item.opponent+' play backgammon','تماشای تخته‌نرد '+item.name+' و '+item.opponent):l('Game invitation from ','دعوت بازی از ')+item.name;
     }
     if(kind){const subtitle=element('span',kind);subtitle.className='notice-kind';li.append(subtitle);}
     const link=element('a',label);link.href=item.url;
@@ -200,8 +200,9 @@ function install(){
    const [friends,games,joins,referrals,news,newsReads,personal]=results;
    const incoming=friends.status==='fulfilled'?friends.value.filter(row=>row.status==='pending'&&!row.from_me)
     .map(row=>({type:'friend',id:row.id,name:row.username,url:siteURL('contacts.html#requests')})):items.filter(row=>row.type==='friend');
-   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&!row.room&&row.role!=='host')
-    .map(row=>({type:'game',id:row.id,name:row.host,url:siteURL(invitationURL(row.id))})):items.filter(row=>row.type==='game');
+   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&(!row.room||row.spectator_ready)&&row.role!=='host')
+    .map(row=>({type:'game',id:row.id,name:row.host,opponent:row.opponent,spectator:row.spectator_ready===true,
+     url:siteURL(row.spectator_ready===true?'backgammon-online/watch.html?booking='+encodeURIComponent(row.id):invitationURL(row.id))})):items.filter(row=>row.type==='game');
    const joinRequests=joins.status==='fulfilled'?joins.value.map(row=>({
     type:'join',id:row.id,name:row.guest_name,url:siteURL('backgammon-online/play.html#room-'+encodeURIComponent(row.id))
    })):items.filter(row=>row.type==='join');

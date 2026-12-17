@@ -1,4 +1,5 @@
-import {mountInviteShare} from '../invite-share.mjs?v=1';
+import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
+import {mountInviteShare} from '../invite-share.mjs?v=2';
 import {setupFriendlyPush} from './friendly-push.mjs';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
@@ -63,11 +64,44 @@ function sharePanel(item,role){
   url.searchParams.set('lang',lang);
   if(role==='opponent')url.hash=new URLSearchParams({opponent:token}).toString();
   else url.searchParams.set('spectate',token);
-  mountInviteShare(box,{url:url.href,role,game:'backgammon',lang});
+  mountInviteShare(box,{url:url.href,role,game:'backgammon',lang,host:item.host,guest:item.opponent,startsAt:item.starts_at,length:item.length});
   const details=box.querySelector('details');if(details)details.open=true;
   readyShares.set(cache,box);
  }));
  return box;
+}
+function inviteCard(info,accept,decline){
+ const card=node('section','','invite-response'),from=node('div','','invite-response-from'),main=node('div','','invite-response-main');
+ const img=(path,cls='')=>Object.assign(document.createElement('img'),{src:path,alt:'',className:cls,referrerPolicy:'no-referrer'});
+ from.append(img('../nardino-email-logo.png'),node('span',local('From Nardino','فرستنده: ناردینو')));
+ const game=node('div','','invite-response-game');
+ game.append(img('../brand-laurel/die-still.png'),node('span',local('Backgammon','تخته‌نرد')),img('../brand-laurel/die-still.png'));
+ const host=info.host||local('Host','میزبان');
+ const profile=node('div','','invite-response-profile'), avatar=node('span',Array.from(host)[0]||'—','invite-response-avatar');
+ if(info.host_avatar){
+  try{
+   const url=new URL(info.host_avatar,location.href);
+   if(url.protocol==='https:'){
+    const photo=img(url.href);photo.addEventListener('error',()=>{avatar.textContent=Array.from(host)[0]||'—';},{once:true});avatar.replaceChildren(photo);
+   }
+  }catch{}
+ }
+ profile.append(avatar,node('span',host));
+ const meta=node('div','','invite-response-meta'),at=new Date(info.starts_at),lang=document.documentElement.lang;
+ const dateFormatter=new Intl.DateTimeFormat(lang,{weekday:'long',year:'numeric',month:'long',day:'numeric',calendar:'gregory'});
+ const timeFormatter=new Intl.DateTimeFormat(lang,{hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ meta.append(node('b',local('Date & time','تاریخ و ساعت')));
+ if(Number.isFinite(+at))meta.append(node('div',dateFormatter.format(at)),node('div',timeFormatter.format(at)));
+ const points=String(info.length||'').match(/^([0-9]+):[0-9]+$/)?.[1];
+ if(points)meta.append(node('div',local(Number(points)+'-point match','مسابقهٔ '+new Intl.NumberFormat(lang).format(points)+' امتیازی')));
+ const controls=node('div','','invite-response-buttons');
+ controls.append(action(local('Accept invitation','پذیرفتن دعوت'),accept),action(local('Decline invitation','رد دعوت'),decline));
+ main.append(img('../nardino-final-approved-logo.png','invite-response-logo'),game,
+  node('h2',local('You’re invited to play backgammon','دعوت به بازی تخته‌نرد')),
+  node('p',local(host+' has invited you to a private backgammon match on Nardino (app / website).',
+   host+' شما را به یک بازی خصوصی تخته‌نرد در اپلیکیشن / وب‌سایت ناردینو دعوت کرده است.')),
+  profile,meta,controls);
+ card.append(from,main);return card;
 }
 function renderClaim(){
  document.querySelector('#heading').textContent=local('Opponent invitation','دعوت حریف');
@@ -79,14 +113,19 @@ function renderClaim(){
  if(claimInfo.status==='host'){
   root.replaceChildren(node('p',local('This is your opponent’s link. Send it to the person who will play.','این لینک برای حریف توست. آن را برای بازیکنی که می‌خواهد بازی کند بفرست.')));return;
  }
- if(claimInfo.status!=='available'){
-  root.replaceChildren(node('p',local('This opponent spot has already been taken or expired.','جایگاه حریف قبلاً گرفته شده یا مهلتش گذشته است.')));return;
+ if(claimInfo.status==='declined'){
+  root.replaceChildren(node('p',local('Thanks for responding.','ممنون که پاسخ دادی.')));return;
  }
- const card=node('section','','bg-panel');
- card.append(node('h2',claimInfo.host+' · '+local('Private backgammon','تخته‌نرد خصوصی')),
-  node('p',date(claimInfo.starts_at)),
-  action(local('Accept invitation','پذیرش دعوت'),()=>loadClaim(true)));
- root.replaceChildren(card);
+ if(claimInfo.status!=='available'){
+  root.replaceChildren(node('p',local('This opponent invitation is closed or has expired.','این دعوت بسته شده یا مهلتش گذشته است.')));return;
+ }
+ root.replaceChildren(inviteCard(claimInfo,()=>loadClaim(true),()=>declineClaim()));
+}
+async function declineClaim(){
+ if(!confirm(local('Decline this invitation?', 'این دعوت رد شود؟')))return;
+ claimInfo=await api.rpc('decline_opponent_link_v1',{p_token:claimToken});
+ if(claimInfo?.status==='declined'){try{sessionStorage.removeItem(claimKey);}catch{}}
+ renderClaim();
 }
 async function loadClaim(accept=false){
  try{
@@ -118,8 +157,13 @@ function render(){
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
   if(item.role==='host'&&!item.expired&&!item.finished&&!item.amount){
-   if(!item.accepted&&!item.room&&Date.parse(item.starts_at)>Date.now())card.append(sharePanel(item,'opponent'));
+   if(!item.accepted&&!item.room&&item.opponent_link_status!=='declined'&&Date.parse(item.starts_at)>Date.now())card.append(sharePanel(item,'opponent'));
    card.append(sharePanel(item,'spectator'));
+  }
+  if(item.role==='opponent'&&item.accepted&&!item.expired&&!item.finished&&!item.room){
+   const calendar=makeCalendarButton();
+   calendar.set({startsAt:item.starts_at,game:'backgammon',role:'opponent',id:item.id,lang:document.documentElement.lang});
+   card.append(node('p',local('Thanks for accepting the invitation.','ممنون که دعوت را پذیرفتی.')),calendar.button);
   }
   if(item.finished){
    card.append(node('p',local('This match has ended.','این بازی به اتمام رسیده است.')));

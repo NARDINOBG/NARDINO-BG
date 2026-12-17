@@ -11,11 +11,27 @@ const languages={
  opponentHint:'اولین کسی که دعوت رو قبول کنه، حریف می‌شه. این لینک رو فقط برای حریف بفرست.',spectatorHint:'هرکی این لینک رو داشته باشه فقط می‌تونه بازی رو تماشا کنه؛ نه بازی کنه، نه چت.',
  games:{chess:'شطرنج',backgammon:'تخته‌نرد'},body:(role,name)=>role==='opponent'?`دعوتت می‌کنم با من توی ناردینو یه بازی خصوصی ${name} بازی کنی. لینک رو باز کن و دعوت رو قبول کن:`:`دعوتت می‌کنم بازی خصوصی ${name} رو توی ناردینو تماشا کنی. این لینک مخصوص تماشاست:`}
 };
-export function inviteShareContent({url,role,game,lang='en',apple=false}){
+export function inviteShareContent({url,role,game,lang='en',apple=false,host,guest,startsAt,length}){
  const L=languages[lang]||languages.en;
  if(!Object.hasOwn(L.games,game)||!['opponent','spectator'].includes(role)||(game==='chess'&&role==='spectator'))throw new TypeError('Invalid invitation type');
  const link=new URL(url);if(link.protocol!=='https:'||link.username||link.password)throw new TypeError('Invalid invitation URL');
- const subject=L[role]+' · Nardino',text=L.body(role,L.games[game]),message=text+'\r\n'+link.href;
+ const subject=L[role]+' · Nardino';
+ const localized=lang==='fa',name=L.games[game],clean=v=>typeof v==='string'?v.replace(/[\r\n\u0000-\u001f]+/g,' ').trim().slice(0,80):'';
+ const from=clean(host),other=clean(guest),parts=[];
+ if(from&&role==='opponent')parts.push(localized?`${from} شما را به یک بازی خصوصی ${name} در اپلیکیشن / وب‌سایت ناردینو دعوت کرده است.`:`${from} has invited you to a private ${name} match on Nardino (app / website).`);
+ else if(from&&other&&role==='spectator')parts.push(localized?`${from} شما را به تماشای بازی خصوصی تخته‌نرد بین ${from} و ${other} دعوت کرده است.`:`${from} has invited you to watch a private backgammon match between ${from} and ${other} on Nardino.`);
+ else if(from&&role==='spectator')parts.push(localized?`${from} شما را به تماشای یک بازی خصوصی تخته‌نرد در ناردینو دعوت کرده است.`:`${from} has invited you to watch a private backgammon match on Nardino.`);
+ else parts.push(L.body(role,name));
+ const date=new Date(startsAt??NaN);
+ if(Number.isFinite(+date)){
+  const d=new Intl.DateTimeFormat(localized?'fa':'en-AU',{day:'numeric',month:'long',year:'numeric',calendar:'gregory'}).format(date);
+  const t=new Intl.DateTimeFormat(localized?'fa':'en-AU',{hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
+  parts.push(localized?`تاریخ و ساعت: ${d}، ${t}`:`When: ${d}, ${t}`);
+ }
+ const score=String(length||'').match(/^([0-9]+):[0-9]+$/)?.[1];
+ if(role==='opponent'&&game==='backgammon'&&score)parts.push(localized?`مسابقهٔ ${new Intl.NumberFormat('fa').format(score)} امتیازی`:`${score}-point match`);
+ if(from)parts.push(role==='opponent'?(localized?'برای پذیرفتن یا رد دعوت، لینک را باز کنید:':'Open the link to accept or decline:'):(localized?'لینک مخصوص تماشا:':'View-only link:'));
+ const text=parts.join('\r\n'),message=text+'\r\n'+link.href;
  const enc=encodeURIComponent;
  return {link:link.href,subject,text,message,mail:'mailto:?subject='+enc(subject)+'&body='+enc(message),whatsapp:'https://wa.me/?text='+enc(message),sms:apple?'sms:':'sms:?body='+enc(message),L};
 }
