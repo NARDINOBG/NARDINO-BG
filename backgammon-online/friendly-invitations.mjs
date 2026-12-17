@@ -5,6 +5,16 @@ import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const root=document.querySelector('#cards'),notice=document.querySelector('#notice');
+const heading=document.querySelector('#heading'),headingLabel=document.querySelector('#heading-label'),headingDice=document.querySelector('#invitation-title-dice');
+function setHeading(label,countdown=false){
+ if(headingLabel.textContent!==label)headingLabel.textContent=label;
+ heading.toggleAttribute('data-invitation-countdown',countdown);
+ headingDice.hidden=!countdown;
+ if(countdown&&!headingDice.dataset.mounted){
+  headingDice.dataset.mounted='1';
+  void import('../board-dice-motion.mjs?v=313-free-spin').catch(()=>{delete headingDice.dataset.mounted;});
+ }
+}
 const params=new URLSearchParams(location.search);
 const booking=params.get('booking');
 const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -82,7 +92,7 @@ function inviteCard(info,accept,decline){
  card.append(from,main);return card;
 }
 function renderClaim(){
- document.querySelector('#heading').textContent=local('Opponent invitation','دعوت حریف');
+ setHeading(local('Opponent invitation','دعوت حریف'));
  if(!tokenPattern.test(claimToken||'')){
   root.replaceChildren(node('p',local('Open the original opponent link again.','دوباره لینک اصلی دعوت حریف را باز کن.')));return;
  }
@@ -128,7 +138,8 @@ async function respondToNamed(item,accept){
 }
 function render(){
  if(claimRoute){renderClaim();return;}
- document.querySelector('#heading').textContent=local('Invitations','دعوت‌ها');
+ const countdown=rows.some(item=>item.id===booking&&item.role!=='viewer'&&item.accepted&&!item.finished&&!item.expired&&!item.room);
+ setHeading(countdown?local('Backgammon Invitations','دعوت‌های تخته‌نرد'):local('Invitations','دعوت‌ها'),countdown);
  if(!api){
   root.replaceChildren(href(local('Sign in or register','ورود یا ثبت‌نام'),accountURL(location.pathname+location.search)));
   return;

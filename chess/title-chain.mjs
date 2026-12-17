@@ -38,7 +38,8 @@ function geometry(title,knight,rook){
   const rtl=getComputedStyle(title.parentElement).direction==='rtl';
   const rookGap=rtl?box.left+left-(r.right-r.width*.04):(r.left+r.width*.028)-(box.left+right);
   const titleGap=rtl?(k.left+k.width*.01)-(box.left+right):box.left+left-(k.right-k.width*.01);
-  return {rookGap:cap(rookGap,2,40),titleGap:cap(titleGap,2,40),height:k.height,sign:rtl?-1:1};
+  const together=title.parentElement.hasAttribute('data-invitation-countdown');
+  return {rookGap:cap(rookGap,2,40),titleGap:together?cap(rookGap*.55,3,8):cap(titleGap,2,40),height:k.height,sign:rtl?-1:1};
 }
 function tracks({rookGap:r,titleGap:w,height:h,sign}){
   const k=r*.10+1.5,j=w*.065+.85,hop1=h*.34,hop2=h*.23;

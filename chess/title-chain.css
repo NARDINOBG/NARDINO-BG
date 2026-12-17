@@ -30,3 +30,12 @@
 
 .chess-chain-heading:lang(fa),.chess-page .bg-title.chess-chain-heading:lang(fa){direction:rtl}
 .chess-chain-heading:lang(fa) .chess-chain-knight > svg{transform:scaleX(-1)}
+
+/* The countdown puts both familiar pieces after the invitation title. */
+.chess-page #chess-page-title[data-invitation-countdown]{
+  font-size:clamp(1.24rem,5.2vw,3rem);
+  --chain-gap:clamp(6px,1.6vw,14px);
+}
+#chess-page-title[data-invitation-countdown] > .chess-chain-title{order:1}
+#chess-page-title[data-invitation-countdown] > .chess-chain-rook{order:2}
+#chess-page-title[data-invitation-countdown] > .chess-chain-knight{order:3}

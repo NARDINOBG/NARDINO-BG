@@ -50,6 +50,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   finally{if(activeView()==='create')$('host-room').disabled=false;}
  }
  function stop(){
+  $('chess-page-title').removeAttribute('data-invitation-countdown');
   waiting.set(null);
   clearTimeout(poll);current=null;refreshing=false;notice='';
   document.body.classList.remove('chess-recipient-view');
@@ -158,7 +159,13 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  }
  function paint(){
   const row=current?.row;
+  const countdown=!!row&&row.status==='scheduled'&&!row.room_id;
   const confirmed=!!row&&!row.mine&&row.status==='scheduled';
+  if(activeView()==='invite'){
+   $('chess-page-title').toggleAttribute('data-invitation-countdown',countdown);
+   const heading=$('chess-heading'),label=countdown?tr('Chess Invitations','دعوت‌های شطرنج'):tr('Private Chess','شطرنج خصوصی');
+   if(heading.textContent!==label)heading.textContent=label;
+  }
   calendar.set(confirmed?{startsAt:row.starts_at,game:'chess',role:'opponent',id:current.id,lang:document.documentElement.lang}:null);
   const pendingRecipient=row&&(row.status==='offered'||(row.status==='pending'&&!row.mine));
   paintRecipient(pendingRecipient?row:null,current?.terminal);
