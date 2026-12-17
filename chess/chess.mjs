@@ -1,4 +1,4 @@
-import {initBoardTheme,woodPiece} from './board-themes.mjs?v=1';
+import {initBoardTheme,woodPiece} from './board-themes.mjs?v=2';
 import {Chess} from './vendor/chess.mjs';
 import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';

@@ -1,5 +1,5 @@
 import {Chess} from '../chess/vendor/chess.mjs';
-import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=1';
+import {initBoardTheme,woodPiece} from '../chess/board-themes.mjs?v=2';
 const el=id=>document.getElementById(id);
 const game=new Chess(), files='abcdefgh', glyph={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const faPieces={p:'پیاده',r:'رخ',n:'اسب',b:'فیل',q:'وزیر',k:'شاه'};
