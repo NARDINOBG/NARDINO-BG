@@ -87,3 +87,14 @@ body.chess-page{min-height:100dvh}
 .chess-invitation time,.chess-countdown{font-variant-numeric:tabular-nums}
 .chess-countdown{font-weight:750;color:#ffe0a1;font-size:1.45rem;min-height:1.3em}
 .chess-invitation [hidden],.chess-room-form [hidden]{display:none!important}
+
+/* Room actions: only lettering changes; the button and status light stay put. */
+.chess-room-actions .chess-enter-label{color:#fff;animation:chess-enter-color 2.24s ease-in-out infinite}
+.chess-room-actions .chess-delete-label{color:#ff7b83}
+@keyframes chess-enter-color{
+ 0%,14%,100%{color:#fff}
+ 5%{color:#bdf2d0}
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+ .chess-room-actions .chess-enter-label{animation:none}
+}

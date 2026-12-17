@@ -201,8 +201,13 @@ function roomRow(row,mine){
  detail.className='chess-room-state';detail.dataset.state=waiting?'waiting':live?'live':'ended';
  detail.textContent=waiting?tr('Waiting for opponent','منتظر حریف'):live?tr('In progress','در حال بازی'):tr('Closed','بسته شده');
  info.append(title,detail);actions.className='chess-room-actions';
- function button(text,callback){const b=document.createElement('button');b.type='button';b.className='bg-button';b.textContent=text;b.addEventListener('click',()=>callback(b));actions.append(b);}
- if(waiting)button(mine?tr('Enter room','ورود به اتاق'):tr('Join','ورود'),()=>void openRoom(row.id));
+ function button(text,callback,labelClass){
+  const b=document.createElement('button');b.type='button';b.className='bg-button';
+  if(labelClass){const label=document.createElement('span');label.className=labelClass;label.textContent=text;b.append(label);}
+  else b.textContent=text;
+  b.addEventListener('click',()=>callback(b));actions.append(b);
+ }
+ if(waiting)button(mine?tr('Enter room','ورود به اتاق'):tr('Join','ورود'),()=>void openRoom(row.id),mine?'chess-enter-label':null);
  if(live&&mine)button(tr('Resume game','ادامهٔ بازی'),()=>void openRoom(row.id));
  if(live&&!mine)button(tr('Watch','تماشا'),()=>void openRoom(row.id,{watch:true}));
  if(waiting&&mine&&row.white_id===myId){
@@ -214,7 +219,7 @@ function roomRow(row,mine){
     formMessage(deleted?'':tr('This room is no longer waiting or cannot be deleted.','این اتاق دیگر منتظر نیست یا نمی‌شود حذفش کرد.'));
     await refreshRooms();
    }catch{formMessage(tr('Could not delete the room. Try again.','اتاق حذف نشد؛ دوباره امتحان کن.'));b.disabled=false;}
-  });
+  },'chess-delete-label');
  }
  item.append(info,actions);return item;
 }
