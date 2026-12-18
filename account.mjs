@@ -1,3 +1,4 @@
+import {profileCountry,profileFlag,suggestedProfileCountry} from './profile-flag.mjs?v=lobby-flags1';
 import {confirmationText,pendingConfirmationText,successConfirmationText,normalizeRegistrationLanguage,supportedLanguages} from './account-confirm-locales.mjs?v=149';
 import {cropPhoto} from './avatar-crop.mjs';
 import {passwordGuide} from './registration-password.mjs?v=12-characters';
@@ -99,7 +100,7 @@ async function loadProfile(create=false){
  if(user.is_anonymous||!user.email_confirmed_at){
   throw new Error(l('Confirm your email before continuing.','ابتدا ایمیلت را تأیید کن.'));
  }
- const lookup=()=>request('/rest/v1/nardino_card_player_profiles?select=public_player_id,username,avatar_url&user_id=eq.'+encodeURIComponent(user.id),{token});
+ const lookup=()=>request('/rest/v1/nardino_card_player_profiles?select=public_player_id,username,avatar_url,country_code&user_id=eq.'+encodeURIComponent(user.id),{token});
  const rows=await lookup();
  profile=rows[0]??null;
  const chosen=user.user_metadata?.nardino_username;
@@ -711,7 +712,7 @@ function render(){
   box.append(close);
   const header=row('account-profile-header');
   const idRow=element('p',l('Player ID','شناسهٔ بازیکن')+': ');idRow.append(element('strong',profile.public_player_id||''));
-  const nameRow=element('p',profile.username,'account-profile-name');nameRow.dir='ltr';
+  const nameRow=element('p',profile.username,'account-profile-name');nameRow.dir='ltr';const flag=profileFlag(profile.country_code);if(flag)nameRow.append(' ',flag);
   const emailRow=element('p',user.email,'account-profile-email');emailRow.dir='ltr';emailRow.title=user.email;
   const info=row('account-profile-info',nameRow,idRow,emailRow);
   const photoArea=row('account-avatar-area');
@@ -743,12 +744,14 @@ function render(){
   if(profile.avatar_url){photoArea.append(actionWithClass(l('Replace Photo','تعویض عکس'),choose,'account-avatar-link'),actionWithClass(l('Remove Photo','حذف عکس'),async()=>{if(busy||!confirm(l('Remove your profile photo?','عکس پروفایل حذف شود؟')))return;busy=true;try{await updateProfile({avatar_url:null});}catch(e){status.textContent=e.message;}finally{busy=false;if(!panel.contains(status))render();}},'account-avatar-link'));}
   header.append(info,photoArea);box.append(header,status);
   const username=field(l('Username','نام کاربری'),'text','username');username.input.pattern='[A-Za-z0-9_]{3,24}';username.input.maxLength=24;username.input.value=profile.username;
-  const form=formWith(username);form.hidden=true;const editButton=actionWithClass(l('Edit Profile','ویرایش پروفایل'),()=>{form.hidden=!form.hidden;if(!form.hidden)username.input.focus();});
-  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{const name=username.input.value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(name))throw new Error(l('Use 3–24 English letters, digits or underscores.','۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط وارد کن.'));if(name===profile.username){form.hidden=true;return false;}try{await updateProfile({username:name});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
-  form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;form.hidden=true;}));
+  const country=profileCountry(profile.country_code||suggestedProfileCountry());country.input.required=true;
+  const form=formWith(username,country);form.append(element('p',l('This flag is shown next to your name in online rooms.','این پرچم کنار نامت در اتاق‌های آنلاین دیده می‌شود.'),'account-message'));
+  form.hidden=new URL(location.href).searchParams.get('country')!=='1';const editButton=actionWithClass(l('Edit Profile','ویرایش پروفایل'),()=>{form.hidden=!form.hidden;if(!form.hidden)username.input.focus();});
+  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{const name=username.input.value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(name))throw new Error(l('Use 3–24 English letters, digits or underscores.','۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط وارد کن.'));if(name===profile.username&&country.input.value===profile.country_code){form.hidden=true;return false;}try{await updateProfile({username:name,country_code:country.input.value});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
+  form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));form.hidden=true;}));
   box.append(editButton,form);
-  const destination=new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return');
-  if(destination&&/^\/(?:(card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|admin)\.html)(?:\?|$)/.test(destination)){
+  const destination=safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return'));
+  if(destination){
    const link=element('a',l('Continue','ادامه'));
    link.href=destination;link.onclick=()=>localStorage.removeItem(sessionKey+'-return');box.append(link);
   }
@@ -760,10 +763,11 @@ function render(){
   const username=field(l('Username','نام کاربری'),'text','username');
   username.input.pattern='[A-Za-z0-9_]{3,24}';username.input.maxLength=24;
   username.input.autocomplete='username';username.input.value=user?.user_metadata?.nardino_username??'';
-  const form=formWith(username);
+  const country=profileCountry(suggestedProfileCountry());country.input.required=true;
+  const form=formWith(username,country);
   submit(form,l('Create player ID','ساخت شناسهٔ بازیکن'),async()=>{
    const data=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token:await access(),
-    data:{username:username.input.value.trim()},prefer:'return=representation'});
+    data:{username:username.input.value.trim(),country_code:country.input.value},prefer:'return=representation'});
    profile=data[0];if(profile)await claimRegistrationReferral(await access());screen='signed';continueToDestination();
   });
   box.append(form);

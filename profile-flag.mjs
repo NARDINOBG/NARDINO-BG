@@ -27,7 +27,7 @@ export function profileFlag(code){
 export function profileCountry(value){
  const {names,sort}=countryNames(), input=element('select');
  input.name='country';
- const blank=element('option',l('No flag','بدون پرچم'));blank.value='';input.append(blank);
+ const blank=element('option',l('Select a country','کشور را انتخاب کن'));blank.value='';input.append(blank);
  const options=countries.map(code=>[code,code==='IR'?l('Iran · Lion and Sun','ایران · شیر و خورشید'):names.of(code)]);
  options.sort(([,a],[,b])=>sort.compare(a,b));
  for(const [code,name] of options){const option=element('option',name);option.value=code;input.append(option);}
@@ -38,4 +38,11 @@ export function profileCountry(value){
  const wrapper=element('label','','account-field account-country-field');
  wrapper.append(element('span',l('Country flag','پرچم کشور')),row('account-country-input',input,preview));
  return {input,wrapper};
+}
+
+export function suggestedProfileCountry(locales=navigator.languages){
+ for(const locale of locales||[]){
+  try{const code=new Intl.Locale(locale).region;if(countries.includes(code))return code;}catch{}
+ }
+ return '';
 }

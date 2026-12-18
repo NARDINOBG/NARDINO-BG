@@ -206,21 +206,85 @@ html,body{overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-x 
 .room .room-meta{display:block;margin-top:.22em;line-height:1.5}
 #computerOffer{border:1px solid #d5ac60;margin:12px 0}
 #computerOffer button{margin-inline-end:8px;margin-bottom:4px}
-</style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./private-room-share.css?v=mobile-share1"></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon-online/friendly.html"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon-online/friendly.html">Back</a></header><h1 class="bg-title"><span data-word="3">Friendly Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
- <div class="rooms-heading"><h2 data-word="5" id="open-rooms">Join Room</h2><button class="secondary" type="button" id="refresh" aria-describedby="refreshStatus">↻ Refresh</button></div>
+</style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./private-room-share.css?v=mobile-share1"><style id="unified-lobby-layout">
+body main{max-width:1400px}
+#roomsPanel{background:#342630;border-color:#885946;color:#f8e9ca}
+.lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:.75rem;align-items:start}
+#roomsPanel .lobby-column.room-group{min-width:0;margin:0;padding:.75rem;border:1px solid #875b4a;border-radius:.65rem;background:#392933}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#roomsPanel h3,#roomsPanel h4,#createRoomHeading{color:#ffdd95;margin:.15rem 0 .55rem}
+#myRoomColumn{display:flex;flex-direction:column}
+#privateArea{min-height:6.3rem;margin-block-start:.7rem;padding-block-start:.6rem;border-block-start:1px solid #835644}
+#pastPublicRooms{margin-block:.65rem 0}
+#roomSlots{font-size:.84rem;color:#f0d39c}
+.lobby-other-scroll{max-height:min(35rem,67dvh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#aa7961 #30242d}
+#roomsPanel .room{min-width:0;flex-wrap:wrap;background:#2c2430;border-color:#79534c}
+#roomsPanel .room>div:first-child{min-width:0;overflow-wrap:anywhere}
+#roomsPanel .room small{white-space:normal}
+#roomsPanel .room .room-actions{max-width:100%;flex-wrap:wrap}
+#roomsPanel .room button,#roomsPanel .room a{font-size:.85rem;min-height:38px}
+#createRoomForm fieldset{border:0;padding:0;margin:0;min-width:0}
+#createRoomForm select,#createRoomForm input[type=datetime-local]{display:block;width:100%;min-height:40px;margin:.25rem 0 .65rem;border:1px solid #a27752;background:#473144;color:#fff0c8;border-radius:.4rem;padding:.35rem}
+
+#createRoomForm label{display:block;font-size:.88rem;color:#ffe2b2}
+.lobby-visibility{display:flex;gap:.35rem;margin:.4rem 0 .75rem;flex-wrap:wrap}
+.lobby-visibility button{background:#433248;border:1px solid #9b6c57;color:#ffe7bc}
+.lobby-visibility button[aria-pressed=true]{background:#75503d;border-color:#ffd180;color:#fff0c7}
+#lobbyCreateStatus{display:block;margin:.4rem 0 .1rem;font-size:.86rem;color:#ffbeae}
+#lobbyCreateStatus:empty{display:none}
+#createRoomForm .lobby-toggle{display:grid;grid-template-columns:1fr auto 3.2em;align-items:center;gap:.45rem}
+#lobbyRollRow[hidden],#lobbyCubeRow[hidden],#lobbyCountryLink[hidden]{display:none!important}
+#lobbyRoll,#lobbyCube{appearance:none;width:2.5rem;height:1.45rem;border:1px solid #b18e54;border-radius:100px;background:#2e2027;position:relative;margin:0;cursor:pointer}
+#lobbyRoll:before,#lobbyCube:before{content:'';position:absolute;left:3px;top:3px;width:.95rem;height:.95rem;border-radius:50%;background:#e7d1aa;transition:transform .16s ease}
+#lobbyRoll:checked,#lobbyCube:checked{background:#35624e}#lobbyRoll:checked:before,#lobbyCube:checked:before{transform:translateX(1.02rem)}
+#lobbyRoll:disabled{cursor:default;opacity:.72}.lobby-toggle-state{font-size:.82rem;color:#f5d58f}
+img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-align:middle}.account-country-flag{margin-inline-start:.3em}
+.room-config{display:flex;flex-wrap:wrap;gap:.24rem;margin:.38rem 0}.room-config span{border:1px solid #9b6c57;border-radius:.32rem;padding:.08rem .3rem;color:#ffe2ac;font-size:.77rem}.lobby-code-help{color:#ead1aa;font-size:.8rem;margin:.25rem 0 .48rem}
+.lobby-section-hint{font-size:.82rem;color:#ead1aa;margin:.2rem 0 .65rem}
+@media(max-width:900px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#otherRoomColumn{grid-column:1/-1}}
+@media(max-width:600px){.lobby-columns{grid-template-columns:minmax(0,1fr)}#otherRoomColumn{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){#roomsPanel button{animation:none!important}}
+</style></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon.html"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon.html">Back</a></header><h1 class="bg-title"><span id="lobbyPageTitle">Online Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
+ <div class="rooms-heading"><h2 class="sr-only" id="open-rooms">Online Game</h2><button class="secondary" type="button" id="refresh" aria-describedby="refreshStatus">↻ Refresh</button></div>
  <p id="refreshStatus" role="status" hidden></p>
- <section class="room-group" aria-labelledby="myRoomsHeading">
-  <h3 id="myRoomsHeading" tabindex="-1">My Rooms</h3>
-  <div id="myRooms"></div>
-  <div class="rooms-footer"><button class="secondary nardino-enter-match" type="button" id="createAnotherRoom" disabled>Create Room</button><span id="roomSlots" aria-live="polite"></span></div>
-  <details id="pastPublicRooms" hidden><summary>Expired rooms</summary><div></div></details>
-  <div id="createdPrivateRoom" hidden></div>
- </section>
- <section class="room-group" aria-labelledby="otherRoomsHeading">
-  <h3 id="otherRoomsHeading">Other Rooms</h3>
-  <div id="rooms"></div>
-  <section id="in-progress" hidden><h4 id="inProgressTitle">Games in progress</h4><div id="liveRooms"></div></section>
- </section>
+ <div class="lobby-columns">
+  <section class="lobby-column room-group" aria-labelledby="createRoomHeading">
+   <h3 id="createRoomHeading" tabindex="-1">Create Room</h3>
+   <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p>
+   <form id="createRoomForm"><fieldset id="lobbyCreateFields" disabled>
+    <div class="lobby-visibility">
+     <button class="secondary" type="button" id="lobbyPublic" aria-pressed="true">Public</button>
+     <button class="secondary" type="button" id="lobbyPrivate" aria-pressed="false">Private</button>
+    </div>
+    <label for="lobbyStyle" id="lobbyStyleLabel">Game style</label><select id="lobbyStyle" required>
+     <option value="">Select</option><option value="modern">International (WBGF)</option><option value="traditional">Traditional (IRN)</option>
+    </select>
+    <label for="lobbyLength" id="lobbyLengthLabel">Match length</label><select id="lobbyLength" required></select>
+    <label id="lobbyRollRow" class="lobby-toggle" hidden><span id="lobbyRollLabel">Auto Roll</span><input id="lobbyRoll" type="checkbox" role="switch"><span id="lobbyRollState" class="lobby-toggle-state" aria-hidden="true">Off</span></label>
+    <label id="lobbyCubeRow" class="lobby-toggle" hidden><span id="lobbyCubeLabel">Doubling Cube</span><input id="lobbyCube" type="checkbox" role="switch"><span id="lobbyCubeState" class="lobby-toggle-state" aria-hidden="true">Off</span></label>
+    <div id="lobbyStartRow" hidden><label for="lobbyStart" id="lobbyStartLabel">Start date and local time</label><input id="lobbyStart" type="datetime-local"></div>
+    <a id="lobbyCountryLink" class="bg-button" hidden></a><button id="createAnotherRoom" type="submit" disabled>Create Room</button>
+    <button id="lobbyStopEdit" class="secondary" type="button" hidden>Cancel edit</button>
+    <span id="lobbyCreateStatus" role="status"></span>
+   </fieldset></form>
+  </section>
+  <section id="myRoomColumn" class="lobby-column room-group" aria-labelledby="myRoomsHeading">
+   <h3 id="myRoomsHeading" tabindex="-1">My Rooms</h3>
+   <h4 id="lobbyPublicTitle">Public</h4>
+   <span id="roomSlots" aria-live="polite"></span><div id="myRooms"></div>
+   <details id="pastPublicRooms"><summary>Expired</summary><div></div></details>
+   <div id="privateArea"><h4 id="lobbyPrivateTitle">Private</h4><div id="createdPrivateRoom"></div></div>
+  </section>
+  <section id="otherRoomColumn" class="lobby-column room-group" aria-labelledby="otherRoomsHeading">
+   <h3 id="otherRoomsHeading">Other Rooms</h3>
+   <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p>
+   <details class="lobby-code-help"><summary id="lobbyCodeToggle">Game codes</summary><p id="lobbyCodeLegend" dir="auto">IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube</p></details>
+   <div class="lobby-other-scroll" id="lobbyOtherScroll" tabindex="0" aria-labelledby="otherRoomsHeading">
+    <div id="rooms"></div>
+    <section id="in-progress" hidden><h4 id="inProgressTitle">Games in progress</h4><div id="liveRooms"></div></section>
+   </div>
+  </section>
+ </div>
 </section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">15s</span></h2><p id="approvalDetails"></p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
  <p id="switchRequestDetails"></p>
@@ -235,16 +299,11 @@ const rooms=document.getElementById('rooms');
 const myRooms=document.getElementById('myRooms');
 const createAnother=document.getElementById('createAnotherRoom');
 const pastPublicRooms=document.getElementById('pastPublicRooms');
-createAnother.onclick=()=>location.assign('./friendly-room.html?'+new URLSearchParams({lang:currentLang()}));
+
 const roomParams=new URLSearchParams(location.search);
 function preserveLobbyBack(){try{sessionStorage.setItem('nardino_manual_lobby','1');const saved=window.nardinoMatchResume?.current();if(saved)sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}
 if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')preserveLobbyBack();
 addEventListener('pageshow',event=>{if(event.persisted)preserveLobbyBack();});
-if(roomParams.get('view')==='create'||location.hash==='#create-room'){
- const createURL=new URL('./friendly-room.html',location.href);
- if(roomParams.has('lang'))createURL.searchParams.set('lang',roomParams.get('lang'));
- location.replace(createURL);
-}
 document.body.dataset.roomView='rooms';
 const statusEl = document.getElementById('status');
 const requestStatus = document.getElementById('requestStatus');
@@ -267,8 +326,8 @@ const phrases = {
 };
 const t = name => phrases[currentLang()][name];
 let activeRoomId=null, inOnlineMatch=false;
-let profileName='',uid = null, allRooms = [], page = 1, busy = false, channel = null, reloadInFlight=false;
-const perPage = 5;
+let profileName='',profileCountryCode=null,profileFlagNode=null,uid = null, allRooms = [], busy = false, channel = null, reloadInFlight=false;
+
 // Each device can dismiss its own stale joined rooms; hosts can actually delete rooms.
 const hiddenRoomsKey='nardino_lobby_hidden_rooms_v78';
 const hiddenRooms=(()=>{try{return new Set(JSON.parse(localStorage.getItem(hiddenRoomsKey)||'[]'))}catch(e){return new Set()}})();
@@ -291,20 +350,20 @@ const approval=document.getElementById('approval'),approve=document.getElementBy
 const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 refreshButton.after(soundButton);
-let joinSounds=null,pingFailed=false,pendingPing=null,shownRequest=null,popupRequest=null;
-const joinSoundModule=import('../audio-settings.mjs?v=hit-tray1');
-joinSoundModule.then(module=>{joinSounds=module;}).catch(()=>{pingFailed=true;});
-function playPendingPing(){
- if(!pendingPing||Date.now()>=pendingPing){pendingPing=null;return;}
- if(joinSounds?.audioActive()){joinSounds.gameSound('matchRequest');pendingPing=null;}
-}
+let joinSounds=null,pingFailed=false,joinAlert=null,openIncoming=[],popupRequest=null;
+const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=public-lobby1'),import('./join-alert.mjs?v=1')]).then(([audio,{createJoinAlert}])=>{
+ joinSounds=audio;
+ joinAlert=createJoinAlert({now:Date.now,play:()=>!document.hidden&&audio.audioActive()&&audio.volumePercent('matchRequest')>0?audio.playCancellableGameSound('matchRequest'):null,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
+ return audio;
+});
+joinSoundModule.catch(()=>{pingFailed=true;});
 async function armJoinSound(preview=false){
  try{
   if(!(window.AudioContext||window.webkitAudioContext)){pingFailed=true;return;}
   const audio=joinSounds||await joinSoundModule;
   if(await audio.prepareAudio(false)){
-   if(preview&&!pendingPing)audio.gameSound('matchRequest');
-   playPendingPing();soundButton.hidden=true;
+   if(preview&&!openIncoming.length)audio.gameSound('matchRequest');
+   joinAlert?.advance();soundButton.hidden=true;
   }
  }catch{}
 }
@@ -319,12 +378,9 @@ function syncApproval(){
   .sort((a,b)=>Date.parse(a.requested_at)-Date.parse(b.requested_at));
  soundButton.textContent=currentLang()==='fa'?'فعال کردن صدای درخواست':'Enable join alert sound';
  soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinSounds?.audioActive()||joinSounds?.volumePercent('matchRequest')===0;
- const room=openMine[0],stamp=room?room.id+':'+room.requested_at:null;
- if(stamp&&stamp!==shownRequest){
-  shownRequest=stamp;pendingPing=Date.parse(room.requested_at)+15000;
-  playPendingPing();
- }
- if(!room)shownRequest=null;
+ openIncoming=openMine;
+ joinAlert?.update(openMine.map(r=>({key:r.id+':'+r.requested_at,at:Date.parse(r.requested_at)})));
+ const room=openMine[0];
  const show=!!room&&!switchDialog.open&&!busy;
  const wasHidden=approval.hidden;
  approval.hidden=!show;popupRequest=show?room:null;
@@ -354,11 +410,11 @@ function updateWaitingRoom(){
  let redraw=false;
  for(const clock of myRooms.querySelectorAll('[data-wait-room]')){
   const room=allRooms.find(row=>row.id===clock.dataset.waitRoom);
-  if(room)clock.textContent=waitingRules.waitLabel(waitingState(room)?.elapsed||0)+' / 3:00';
+  if(room)clock.textContent=waitingTimeLabel(room);
  }
  for(const room of allRooms){
   const stamp=room.id+':'+room.expires_at;
-  if(room.host_id!==uid||room.waiting_paused_at||!['waiting','requested'].includes(room.status)||!room.expires_at||validRoom(room)||expirySeen.has(stamp))continue;
+  if(room.host_id!==uid||!['waiting','requested'].includes(room.status)||!room.expires_at||Date.parse(room.expires_at)>Date.now()||validRoom(room)||expirySeen.has(stamp))continue;
   expirySeen.add(stamp);redraw=true;
  }
  if(redraw)render();
@@ -564,9 +620,8 @@ function enterMatchLink(id){
  return link;
 }
 
-const pagination = document.createElement('div');
-pagination.className = 'room-list-pagination';
-rooms.after(pagination);
+
+
 function showStatus(message, error=false){statusEl.textContent = message; statusEl.hidden=false; statusEl.style.color=error?'#f6adad':''}
 function showRequest(message){requestStatus.textContent=message; requestStatus.hidden=!message}
 function newButton(label, css, cb){const b=document.createElement('button'); b.textContent=label; if(css)b.className=css; b.type='button'; b.disabled=busy; b.addEventListener('click', cb); return b}
@@ -588,14 +643,118 @@ function roomMeta(room){
  const fa=currentLang()==='fa';
  const on=value=>fa?(value?'روشن':'خاموش'):(value?'On':'Off');
  return [boardStyleLabel(room.board_style),nardinoMatchPointsLabel(room.match_length),
-  ...(room.board_style==='modern'?[ (fa?'داو: ':'Cube: ')+on(room.doubling_enabled===true) ]:[]),
-  (fa?'تاس خودکار: ':'Auto Roll: ')+on(room.board_style==='traditional'||room.auto_roll===true)
+  (fa?'تاس خودکار: ':'Auto Roll: ')+on(room.board_style==='traditional'||room.auto_roll===true),
+  ...(room.board_style==='modern'?[ (fa?'داو: ':'Doubling Cube: ')+on(room.doubling_enabled===true) ]:[])
  ].join(' · ');
 }
+const le=(en,fa)=>currentLang()==='fa'?fa:en;
+const lobbyEl=id=>document.getElementById(id);
+let lobbyMode='public',lobbyEdit=null;
+const publicSlots=()=>allRooms.filter(r=>r.host_id===uid&&publicWebRoom(r)&&!completedRoom(r)&&['waiting','requested'].includes(r.status)).length;
+const myPending=()=>allRooms.find(r=>r.pending_guest_id===uid&&r.status==='requested'&&joinSeconds(r)>0) ||
+ (pendingJoin?.player===uid&&!pendingJoin.expired&&Date.parse(pendingJoin.at)+15_000>Date.now()?pendingJoin:null);
+const waitingTimeLabel=room=>{
+ const start=Date.parse(room.created_at),end=Date.parse(room.expires_at);
+ const format=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+ return format(Math.max(0,Math.floor((Date.now()-start)/1000)))+' / '+format(Math.max(0,Math.round((end-start)/1000)));
+};
+function syncLobbyForm(){
+ const lm=lobbyEl('lobbyLength'),prev=lm.value;
+ const options=[['',le('Select','انتخاب')],...['1:1','3:5','5:9','9:11','11:11'].map(v=>[v,nardinoMatchPointsLabel(v)])];
+ if(lm.options.length===0||lm.options[0].text!==options[0][1]){
+  lm.replaceChildren(...options.map(([code,label])=>new Option(label,code)));lm.value=prev;
+ }
+ const style=lobbyEl('lobbyStyle'); style.options[0].text=le('Select','انتخاب');style.options[1].text=le('International (WBGF)','بین‌المللی (WBGF)');style.options[2].text=le('Traditional (IRN)','سنتی ایرانی (IRN)');
+ const isPrivate=lobbyMode==='private',trad=style.value==='traditional';
+ const label=(id,en,fa)=>lobbyEl(id).textContent=le(en,fa);
+ label('open-rooms','Online Game','بازی آنلاین');label('lobbyPageTitle','Online Game','بازی آنلاین');
+ label('lobbyPublic','Public','عمومی');label('lobbyPrivate','Private','خصوصی');
+ label('lobbyPublicTitle','Public','عمومی');label('lobbyPrivateTitle','Private','خصوصی');
+ label('lobbyOtherHint','Public rooms · Oldest first','اتاق‌های عمومی · قدیمی‌ترین اول');
+ label('lobbyStyleLabel','Game style','سبک بازی');label('lobbyLengthLabel','Match length','طول مسابقه');
+ label('lobbyCodeToggle','Game codes','راهنمای اختصارها');
+ label('lobbyCodeLegend','IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube','IRN: سنتی ایرانی · WBGF: بین‌المللی · PT: امتیاز بازی · AR: تاس خودکار · DC: داو');
+ label('lobbyCubeLabel','Doubling cube','داو');label('lobbyRollLabel',trad?'Auto Roll · Required':'Auto Roll',trad?'تاس خودکار · اجباری':'تاس خودکار');
+ label('lobbyStartLabel','Start date and local time','تاریخ و ساعت شروع · به وقت محلی');
+ label('lobbyStopEdit','Cancel edit','لغو ویرایش');
+ label('lobbyCreateHint',isPrivate?'One scheduled private room':'Three public slots · Five-minute listings',isPrivate?'یک اتاق خصوصی زمان‌بندی‌شده':'سه جای اتاق عمومی · مهلت پنج دقیقه');
+ const title=lobbyEdit?le('Edit Room','ویرایش اتاق'):le('Create Room','ساخت اتاق');
+ lobbyEl('createRoomHeading').textContent=title;
+ createAnother.textContent=lobbyEdit?(validRoom(lobbyEdit)?le('Save Changes','ذخیرهٔ تغییرات'):le('Save & Re-list','ذخیره و انتشار مجدد')):title;
+ lobbyEl('lobbyPublic').setAttribute('aria-pressed',String(!isPrivate));
+ lobbyEl('lobbyPrivate').setAttribute('aria-pressed',String(isPrivate));
+ lobbyEl('lobbyCubeRow').hidden=style.value!=='modern';
+ lobbyEl('lobbyRollRow').hidden=!style.value;
+ lobbyEl('lobbyRoll').disabled=trad;
+ if(trad)lobbyEl('lobbyRoll').checked=true;
+ for(const key of ['Roll','Cube'])lobbyEl('lobby'+key+'State').textContent=lobbyEl('lobby'+key).checked?le('On','روشن'):le('Off','خاموش');
+ lobbyEl('lobbyStartRow').hidden=!isPrivate;lobbyEl('lobbyStart').required=isPrivate;
+ lobbyEl('lobbyStopEdit').hidden=!lobbyEdit;
+ lobbyEl('lobbyCreateFields').disabled=!uid||busy;
+ const countryLink=lobbyEl('lobbyCountryLink');
+ countryLink.hidden=!uid||!!profileCountryCode||!!lobbyEdit;
+ if(!countryLink.hidden){
+  const url=new URL('../account.html',location.href);
+  url.searchParams.set('country','1');url.searchParams.set('return',location.pathname+location.search);
+  countryLink.href=url.href;countryLink.textContent=le('Choose your profile flag to create a room','برای ساخت اتاق، پرچم پروفایلت را انتخاب کن');
+ }
+ createAnother.disabled=!uid||busy||(!lobbyEdit&&!profileCountryCode)||(isPrivate?privateBookings.length>0:inOnlineMatch||(!lobbyEdit&&publicSlots()>=3));
+}
+function chooseLobbyMode(mode){
+ lobbyMode=mode;lobbyEdit=null;lobbyEl('lobbyCreateStatus').textContent='';syncLobbyForm();
+}
+function editLobbyRoom(room){
+ chooseLobbyMode('public');lobbyEdit=room;
+ lobbyEl('lobbyStyle').value=room.board_style;
+ lobbyEl('lobbyLength').value=room.match_length;
+ lobbyEl('lobbyCube').checked=room.doubling_enabled===true;
+ lobbyEl('lobbyRoll').checked=room.auto_roll===true;
+ syncLobbyForm();lobbyEl('createRoomHeading').focus();
+}
+lobbyEl('lobbyPublic').onclick=()=>chooseLobbyMode('public');
+lobbyEl('lobbyPrivate').onclick=()=>chooseLobbyMode('private');
+lobbyEl('lobbyStopEdit').onclick=()=>chooseLobbyMode('public');
+for(const key of ['Roll','Cube'])lobbyEl('lobby'+key).onchange=syncLobbyForm;
+lobbyEl('lobbyStyle').onchange=event=>{lobbyEl('lobbyRoll').checked=event.target.value==='traditional';syncLobbyForm();};
+lobbyEl('createRoomForm').onsubmit=event=>{
+ event.preventDefault();
+ if(createAnother.disabled||!event.currentTarget.reportValidity())return;
+ const mode=lobbyMode,edit=lobbyEdit,status=lobbyEl('lobbyCreateStatus');
+ status.textContent='';
+ void withBusy(async()=>{
+  syncLobbyForm();
+  const style=lobbyEl('lobbyStyle').value;
+  const common={p_length:lobbyEl('lobbyLength').value,p_style:style,p_doubling:style==='modern'&&lobbyEl('lobbyCube').checked,p_auto_roll:style==='modern'&&lobbyEl('lobbyRoll').checked};
+  const start=mode==='private'?new Date(lobbyEl('lobbyStart').value):null;
+  if(start&&(!Number.isFinite(start.getTime())||start.getTime()<=Date.now())){status.textContent=le('Select a future start time.','یک زمان آینده برای شروع انتخاب کن.');return;}
+  const method=mode==='private'?'book_link_v1':edit?'edit_v313':'publish_v309';
+  const args=mode==='private'?{...common,p_start:start.toISOString(),p_viewers:[]}:{...common,p_amount:0,...(edit?{p_room:edit.id}:{})};
+  const {data,error}=await sb.rpc('nardino_friendly_'+method,args);
+  if(error||!data){
+   const errors={NARDINO_PUBLIC_ROOM_DUPLICATE:le('You already have an identical room in Public.','اتاقی با همین تنظیمات در بخش عمومی داری.'),
+    NARDINO_PUBLIC_ROOM_LIMIT:le('All three public slots are used, including expired rooms.','هر سه جای اتاق عمومی، با احتساب اتاق‌های منقضی، پر هستند.'),
+    NARDINO_ROOM_ADULT_REQUIRED:le('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.')};
+   status.textContent=errors[error?.message]||error?.message||le('The server did not confirm the room.','سرور اتاق را تأیید نکرد.');return;
+  }
+  lobbyEdit=null;chooseLobbyMode(mode);await refresh(false);
+  status.textContent=edit?le('Changes saved.','تغییرات ذخیره شد.'):le('Room created.','اتاق ساخته شد.');
+  const target=document.getElementById((mode==='private'?'private-room-':'room-')+data);
+  if(target){target.tabIndex=-1;target.focus({preventScroll:true});if(matchMedia('(max-width: 600px)').matches)target.scrollIntoView({block:'nearest'});}
+ });
+};
 function roomLine(room){
  const d=document.createElement('div'); d.className='room';d.id='room-'+room.id;
  const left=document.createElement('div');const name=document.createElement('strong');name.textContent=room.host_name;
- const meta=document.createElement('small');meta.className='room-meta';meta.textContent=roomMeta(room);
+ const meta=document.createElement('div');meta.className='room-config';
+ const modern=room.board_style==='modern';
+ const bit=value=>value?le('On','روشن'):le('Off','خاموش');
+ const codes=[
+  [modern?'WBGF':'IRN',boardStyleLabel(room.board_style)],
+  ['PT '+String(room.match_length||'1').split(':')[0],nardinoMatchPointsLabel(room.match_length)],
+  ['AR '+bit(!modern||room.auto_roll===true),le('Auto Roll','تاس خودکار')]
+ ];
+ if(modern)codes.push(['DC '+bit(room.doubling_enabled===true),le('Doubling Cube','داو')]);
+ for(const [code,label] of codes){const chip=document.createElement('span');chip.dir='auto';chip.textContent=code;chip.title=label;meta.append(chip);}
  if(room.last_result){
   const result=room.last_result,winner=result.winner==='w'?room.host_name:(room.guest_name||'Guest');
   const badge=document.createElement('div');badge.className='nardino-lobby-result';
@@ -609,6 +768,7 @@ function roomLine(room){
   picture.onerror=()=>picture.remove();picture.src=room.host_avatar;
   avatar.append(picture);
  }
+ const flag=profileFlagNode?.(room.host_country);if(flag)name.append(flag);
  left.append(avatar,name,meta);
  void import('../player-friends.mjs').then(({bindPlayerProfile})=>{
   const profile=()=>({userId:room.host_id,name:room.host_name});
@@ -621,7 +781,7 @@ function roomLine(room){
  if(room.status==='waiting'&&validRoom(room))left.append(roomLamp('waiting',t('waiting')));
  if(room.status==='active')left.append(roomLamp('active',currentLang()==='fa'?'در حال انجام':'In progress'));
 
- if(room.waiting_paused_at){
+ if(room.waiting_paused_at&&Date.parse(room.expires_at)>Date.now()){
   d.classList.add('is-paused');
   const note=document.createElement('small');note.className='room-pause-label';
   note.textContent=inOnlineMatch
@@ -637,8 +797,8 @@ function roomLine(room){
  if(mine&&['waiting','requested'].includes(room.status)&&!validRoom(room)){
   const used=room.friendly_reposts||0;
   actions.append(document.createTextNode(currentLang()==='fa'?'مهلت اتاق تمام شد.':'Your room expired.'));
-  if(used<3&&!inOnlineMatch&&!room.app_friendly){
-   actions.append(relistButton(room,(currentLang()==='fa'?'انتشار دوباره':'Re-list room')+' · '+(3-used)));
+  if(!inOnlineMatch&&publicWebRoom(room)){
+   actions.append(newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room)),relistButton(room,le('Re-list','انتشار دوباره')));
   }
   actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
   d.append(left,actions);return d;
@@ -646,17 +806,15 @@ function roomLine(room){
  if(mine){
   if(room.status==='waiting'){
    const clock=document.createElement('time');clock.dataset.waitRoom=room.id;
-   clock.textContent=waitingRules.waitLabel(waitingState(room)?.elapsed||0)+' / 3:00';
+   clock.textContent=waitingTimeLabel(room);
    clock.setAttribute('aria-label',currentLang()==='fa'?'زمان انتظار اتاق':'Room waiting time');
    left.append(clock);
   }
   if(room.status==='waiting'&&!room.app_friendly&&validRoom(room)){
-   const edit=document.createElement('a');edit.className='secondary nardino-enter-match';
-   edit.href='./friendly-room.html?'+new URLSearchParams({edit:room.id,lang:currentLang()});
-   edit.textContent=currentLang()==='fa'?'تغییر':'Change';
+   const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));
    actions.append(edit);
   }
-  actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
+  if(room.status!=='requested'||joinSeconds(room)===0)actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
   if(room.status==='active'&&!completedRoom(room))actions.append(enterMatchLink(room.id));
 
   if(room.status==='requested'){
@@ -670,15 +828,16 @@ function roomLine(room){
  } else if(joined){const tag=document.createElement('span');tag.className='owner-label';tag.textContent=completedRoom(room)?(currentLang()==='fa'?'مسابقه تمام شد':'Match completed'):t('active');actions.append(tag);if(!completedRoom(room))actions.append(enterMatchLink(room.id));
   actions.append(newButton(currentLang()==='fa'?'حذف از فهرست':'Hide from list','secondary',()=>hideRoom(room.id)))}
  else if(requested){
-  const expired=pendingJoin?.room===room.id&&pendingJoin.expired;
+  const expired=joinSeconds(room)===0;
   const tag=document.createElement('span');tag.className='owner-label';tag.textContent=t(expired?'expired':'pending');actions.append(tag);
-  if(expired&&listOpen(room)&&!blockedJoinRooms.has(room.id))actions.append(newButton(t('join'),'secondary',()=>requestJoin(room.id)));
+  if(expired&&!myPending()&&!inOnlineMatch&&listOpen(room)&&!blockedJoinRooms.has(room.id))actions.append(newButton(t('join'),'secondary',()=>requestJoin(room.id)));
   if(!expired)actions.append(newButton(currentLang()==='fa'?'لغو درخواست':'Cancel request','secondary',()=>cancelRequest(room)));
  }
  else if(room.status==='waiting'||room.status==='requested'){
   d.dataset.openWaitRoom=room.id;
-  const locked=room.status==='requested'||blockedJoinRooms.has(room.id);
-  const button=newButton(locked?(currentLang()==='fa'?'درخواست ورود در انتظار پاسخ':'Join request pending'):t('join'),'secondary',()=>requestJoin(room.id));
+  const occupied=room.status==='requested'&&joinSeconds(room)>0;
+   const locked=occupied||!!myPending()||inOnlineMatch||busy||blockedJoinRooms.has(room.id);
+  const button=newButton(occupied?(currentLang()==='fa'?'درخواست ورود در انتظار پاسخ':'Join request pending'):t('join'),'secondary',()=>requestJoin(room.id));
   if(blockedJoinRooms.has(room.id)){button.textContent=currentLang()==='fa'?'سقف درخواست':'Request limit';button.title=publicJoinLimit();}
   button.disabled=locked;actions.append(button);
  }
@@ -696,28 +855,26 @@ function render(){
  document.getElementById('myRoomsHeading').textContent=fa?'اتاق‌های من':'My Rooms';
  document.getElementById('otherRoomsHeading').textContent=fa?'اتاق‌های دیگر':'Other Rooms';
  document.getElementById('inProgressTitle').textContent=fa?'بازی‌های در حال اجرا':'Games in progress';
- myRooms.replaceChildren();rooms.replaceChildren();pagination.replaceChildren();renderLiveRooms();
+ const scroller=lobbyEl('lobbyOtherScroll'),scrollTop=scroller.scrollTop;
+ myRooms.replaceChildren();rooms.replaceChildren();renderLiveRooms();syncLobbyForm();
  if(!uid)return;
  const newest=(a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at);
  const mine=allRooms.filter(r=>r.host_id===uid&&r.tournament_match_id===null&&!completedRoom(r)&&
   (r.status!=='active'||r.id===activeRoomId)).sort(newest);
- const expired=mine.filter(r=>!r.waiting_paused_at&&['waiting','requested'].includes(r.status)&&!validRoom(r));
+ const expired=mine.filter(r=>['waiting','requested'].includes(r.status)&&(!r.waiting_paused_at||Date.parse(r.expires_at)<=Date.now())&&!validRoom(r));
  const visibleMine=mine.filter(r=>!expired.includes(r));
  for(const room of visibleMine)myRooms.append(roomLine(room));
- pastPublicRooms.hidden=!expired.length;
- pastPublicRooms.firstElementChild.textContent=fa?'اتاق‌های منقضی‌شده':'Expired rooms';
- pastPublicRooms.lastElementChild.replaceChildren(...expired.map(roomLine));
- const slots=visibleMine.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&validRoom(r)).length;
- createAnother.disabled=inOnlineMatch||slots>=3;
- createAnother.textContent=slots===2?(fa?'ساخت آخرین اتاق':'Create Last Room'):
-  slots>0?(fa?'ساخت اتاق دیگر':'Create Another Room'):(fa?'ساخت اتاق':'Create Room');
+ pastPublicRooms.hidden=false;
+ pastPublicRooms.firstElementChild.textContent=fa?'منقضی‌شده':'Expired';
+ pastPublicRooms.lastElementChild.replaceChildren(...(expired.length?expired.map(roomLine):[document.createTextNode(le('No expired rooms.','اتاق منقضی‌شده‌ای نداری.'))]));
+ const slots=publicSlots();
  const number=new Intl.NumberFormat(fa?'fa-IR':'en');
  document.getElementById('roomSlots').textContent=number.format(slots)+(fa?' از ':' / ')+number.format(3);
  const privateRoom=document.getElementById('createdPrivateRoom');
- privateRoom.hidden=!privateBookings.length;
+ privateRoom.hidden=false;
  privateRoom.replaceChildren();
- if(!privateRoom.hidden){
-  const heading=document.createElement('h4');heading.textContent=fa?'اتاق‌های خصوصی':'Private Rooms';privateRoom.append(heading);
+ if(!privateBookings.length)privateRoom.textContent=le('No private room scheduled.','اتاق خصوصی زمان‌بندی نشده است.');
+ if(privateBookings.length){
   for(const booking of privateBookings){
    const card=document.createElement('div');card.className='room private-room-card';card.id='private-room-'+booking.id;card.tabIndex=-1;
    const detail=document.createElement('div');
@@ -725,6 +882,7 @@ function render(){
    const summary=document.createElement('small');summary.className='room-meta';summary.textContent=
     new Intl.DateTimeFormat(fa?'fa-IR':'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(booking.starts_at))
     +' · '+nardinoMatchPointsLabel(booking.length)+' · '+boardStyleLabel(booking.style);
+   const flag=profileFlagNode?.(profileCountryCode);if(flag)opponent.append(flag);
    detail.append(opponent,summary);
    const actions=document.createElement('div');actions.className='room-actions';
    const status=document.createElement('small');status.className='room-meta';
@@ -754,29 +912,26 @@ function render(){
 
  const visible=allRooms.filter(r=>r.host_id!==uid&&!r.waiting_paused_at&&!hiddenRooms.has(r.id)&&(
   (r.status==='active'&&r.id===activeRoomId&&r.guest_id===uid)||
-  ((listOpen(r)&&['waiting','requested'].includes(r.status))||(validRoom(r)&&r.pending_guest_id===uid&&r.status==='requested'))
- )).sort(newest);
- if(!visible.length){rooms.textContent=t('empty');return;}
- const pages=Math.ceil(visible.length/perPage);page=Math.min(Math.max(page,1),pages);
- visible.slice((page-1)*perPage,page*perPage).forEach(r=>rooms.append(roomLine(r)));
- if(pages>1){const nav=(label,to,disabled)=>{const b=newButton(label,'secondary',()=>{page=to;render()});b.disabled=disabled;pagination.append(b)};
-  nav('‹',page-1,page===1);for(let p=1;p<=pages;p++)nav(String(p),p,false);nav('›',page+1,page===pages)}
+  ((listOpen(r)&&['waiting','requested'].includes(r.status))||(validRoom(r)&&r.status==='requested'))
+ )).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
+ if(!visible.length)rooms.textContent=t('empty');
+ else visible.forEach(r=>rooms.append(roomLine(r)));
+ scroller.scrollTop=scrollTop;
 }
 const deletedRoomIds=new Set();
 let roomRevision=0;
 async function deleteRoom(room){
  if(deletingRoom)return;
- if(room.status==='active'&&!completedRoom(room)){
+ {
+  const active=room.status==='active'&&!completedRoom(room);
   const prompt=document.getElementById('deleteRoomPrompt');
   prompt.hidden=false;
   prompt.scrollIntoView({block:'nearest'});
-  prompt.querySelector('p').textContent=currentLang()==='fa'?'مسابقهٔ فعال این اتاق هم حذف می‌شود.':'Deleting this room also removes its active match.';
+  prompt.querySelector('p').textContent=active?le('Deleting this room also removes its active match.','مسابقهٔ فعال این اتاق هم حذف می‌شود.'):le('Delete this room?','این اتاق حذف شود؟');
   prompt.querySelector('button').textContent=t('delete');
   prompt.querySelector('button').onclick=()=>{prompt.hidden=true;removeRoom(room);};
   prompt.querySelector('button:last-child').onclick=()=>{prompt.hidden=true;};
-  return;
  }
- await removeRoom(room);
 }
 function leaveActiveMatch(room){
  const prompt=document.getElementById('deleteRoomPrompt');
@@ -861,7 +1016,7 @@ async function refresh(silent=true){
   const fields='id,host_id,host_name,guest_id,pending_guest_id,guest_name,match_length,board_style,doubling_enabled,auto_roll,status,created_at,expires_at,requested_at,waiting_paused_at,waiting_paused_ms,last_result,rematch_host_ready,rematch_guest_ready,friendly_reposts,friendly_amount,app_friendly,tournament_match_id';
   const query=()=>sb.from('nardino_lobby_rooms').select(fields).eq('friendly_private',false);
   const waitingRequest=query().in('status',['waiting','requested']).is('waiting_paused_at',null).neq('host_id',uid)
-   .gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(100).abortSignal(abort.signal);
+   .or('expires_at.gt.'+new Date().toISOString()+',and(status.eq.requested,requested_at.gt.'+new Date(Date.now()-15000).toISOString()+')').order('created_at',{ascending:true}).order('id',{ascending:true}).limit(100).abortSignal(abort.signal);
   const ownRequest=query().or('host_id.eq.'+uid+',guest_id.eq.'+uid+',pending_guest_id.eq.'+uid)
    .is('tournament_match_id',null).order('created_at',{ascending:false}).abortSignal(abort.signal);
   const lists=Promise.all([waitingRequest,ownRequest,sb.rpc('nardino_backgammon_games_in_progress_v313').abortSignal(abort.signal),
@@ -871,10 +1026,10 @@ async function refresh(silent=true){
   if(waiting.error||own.error||active.error)throw waiting.error||own.error||active.error;
   const data=Array.from(new Map([...(waiting.data||[]),...(own.data||[])].map(room=>[room.id,room])).values());
   const photos=await Promise.all(Array.from({length:Math.ceil(data.length/150)},(_,batch)=>
-   sb.rpc('nardino_backgammon_room_photos',{p_room_ids:data.slice(batch*150,(batch+1)*150).map(room=>room.id)}).abortSignal(abort.signal)
+   sb.rpc('nardino_backgammon_room_profiles_v1',{p_room_ids:data.slice(batch*150,(batch+1)*150).map(room=>room.id)}).abortSignal(abort.signal)
   ));
-  const byRoom=new Map(photos.flatMap(result=>result.data||[]).map(({room_id,avatar_url})=>[room_id,avatar_url]));
-  for(const room of data)room.host_avatar=byRoom.get(room.id)??null;
+  const byRoom=new Map(photos.flatMap(result=>result.data||[]).map(item=>[item.room_id,item]));
+  for(const room of data){room.host_avatar=byRoom.get(room.id)?.avatar_url??null;room.host_country=byRoom.get(room.id)?.country_code??(room.host_id===uid?profileCountryCode:null);}
   if(revision!==roomRevision||deletingRoom){
    if(!silent)manualRefreshQueued=true;
    return;
@@ -895,10 +1050,9 @@ async function refresh(silent=true){
   activeRoomId=activeRoom;
   inOnlineMatch=Boolean(active.data);
   if(!silent||progressChanged||activeChanged||privateChanged||limitsChanged||JSON.stringify(fresh)!==JSON.stringify(allRooms)||!rooms.hasChildNodes()){
-   if(!silent)page=1;
    allRooms=fresh;render();
-  if(location.hash.startsWith('#room-')||location.hash.startsWith('#private-room-')||location.hash==='#myRoomsHeading')requestAnimationFrame(()=>{
-   const target=document.getElementById(location.hash.slice(1));
+  if(location.hash.startsWith('#room-')||location.hash.startsWith('#private-room-')||location.hash==='#myRoomsHeading'||roomParams.get('view')==='create'||location.hash==='#create-room')requestAnimationFrame(()=>{
+   const target=document.getElementById(roomParams.get('view')==='create'||location.hash==='#create-room'?'createRoomHeading':location.hash.slice(1));
    if(!target)return;
    target.scrollIntoView({block:'center'});
    if(location.hash.startsWith('#private-room-')&&focusedPrivateRoom!==target.id){
@@ -1051,18 +1205,19 @@ switchNo.onclick=()=>resolveSwitch(false);
 switchDialog.addEventListener('cancel',event=>{event.preventDefault();resolveSwitch(false);});
 async function respond(roomId,accepted,requestedAt){
  if(busy||!sb||!uid||switchDialog.open)return;
- const incoming={room:roomId,at:requestedAt};
  if(accepted){
   const pending=allRooms.find(r=>r.status==='requested'&&r.pending_guest_id===uid&&validRoom(r)&&
    joinSeconds(r)>0);
-  if(pending&&askToSwitch(incoming,{...pending,at:pending.requested_at}))return;
+  if(pending||myPending()){showRequest(le('Cancel your outgoing request before accepting another game.','پیش از پذیرش بازی دیگر، درخواست ارسالی خودت را لغو کن.'));return;}
   if(!pendingJoin||pendingJoin.expired)reserveMatchTab(roomId);
  }
  await withBusy(async()=>{
+  const requestKey=roomId+':'+requestedAt;joinAlert?.silence(requestKey);
   const {error}=await sb.rpc('nardino_web_respond_join',{p_room_id:roomId,p_accept:accepted,p_requested_at:requestedAt});
   if(error){
+   joinAlert?.restore(requestKey);
    if(accepted)closePendingTab(roomId);
-   if(accepted&&switchFromError(error,incoming))return;
+   if(accepted&&error.message==='NARDINO_OUTGOING_JOIN_PENDING'){showRequest(le('Cancel the other pending request first.','ابتدا درخواست در انتظار دیگر را لغو کن.'));await refresh(false);return;}
    await refresh();throw error;
   }
   if(accepted){openAcceptedMatch(roomId);await refresh();return;}
@@ -1078,13 +1233,11 @@ async function requestJoin(roomId){await withBusy(async()=>{
  if(!target||!listOpen(target)){render();throw new Error(currentLang()==='fa'?'مهلت این اتاق تمام شد.':'This room has expired.');}
  const display=profileName;
  if(display.length<2||display.length>24){showStatus(t('missing'),true);return}
- if(pendingJoin&&!pendingJoin.expired){
+ if(myPending()){
   showRequest(currentLang()==='fa'?'هنوز یک درخواست در انتظار پاسخ است.':'A join request is already pending.');return;
  }
  savePendingJoin(null);
  joinNotice='';showRequest('');
- reserveMatchTab(roomId);
- requestDeadline=Date.now()+joinWindowMs(target)+6000;
  const {data,error}=await sb.rpc('nardino_web_request_join',{p_room_id:roomId,p_guest_name:display});
  if(error)closePendingTab(roomId);
  if(error?.message==='NARDINO_ROOM_ADULT_REQUIRED')throw new Error(currentLang()==='fa'?'برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.':'You must be 18 or older to access this section.');
@@ -1099,16 +1252,6 @@ async function requestJoin(roomId){await withBusy(async()=>{
  if(error)throw error;
  if(!data){closePendingTab(roomId);throw new Error(currentLang()==='fa'?'درخواست ثبت نشد.':'The join request was not recorded.');}
  savePendingJoin({room:roomId,at:data,player:uid});
- if(matchTab&&!matchTab.closed&&tabRoom===roomId){
-  try{
-   sessionStorage.setItem('nardino_match_open_elsewhere',roomId);
-   localStorage.setItem('nardino_match_tab:'+roomId,String(Date.now()));
-  }catch{}
-  const query=new URLSearchParams({room:roomId,at:data,lang:currentLang()});
-  if(window.nardinoMatchSession.seed(matchTab,roomId,lobbySession)){
-   try{matchTab.location.replace(new URL('./join-pending.html?'+query,location.href).href);}catch{}
-  }else closePendingTab(roomId);
- }
  try{sessionStorage.setItem('nardino_pending_join',roomId);sessionStorage.setItem('nardino_manual_lobby','1');}catch{}
  showRequest(t('pending'));await refresh();
 })}
@@ -1120,13 +1263,16 @@ function boardStyleLabel(style){
 }
 function nardinoMatchPointsLabel(value){const n=Number.parseInt(String(value||'1:1').split(':')[0],10);const points=[1,3,5,9,11].includes(n)?n:1;const fa=(typeof currentLang==='function'?currentLang():'fa')==='fa';return fa?(points===1?'تک امتیاز':new Intl.NumberFormat('fa-IR').format(points)+' امتیاز'):(points+'-Point Match');}
 refreshButton.addEventListener('click',()=>refresh(false));
+let lastJoinRenderState='';
 function tick(){
+ const joinState=JSON.stringify([Boolean(myPending()),allRooms.filter(r=>r.status==='requested'&&joinSeconds(r)>0).map(r=>r.id)]);
+ if(joinState!==lastJoinRenderState){lastJoinRenderState=joinState;render();}
  syncApproval();
  if(pendingJoin)checkJoinOutcome();
  updateWaitingRoom();
  for(const row of rooms.querySelectorAll('[data-open-wait-room]')){
   const room=allRooms.find(item=>item.id===row.dataset.openWaitRoom);
-  if(room&&!listOpen(room))row.remove();
+  if(room&&!validRoom(room))row.remove();
  }
  for(const display of myRooms.querySelectorAll('[data-room-countdown]')){
   const room=allRooms.find(row=>row.id===display.dataset.roomCountdown);
@@ -1166,10 +1312,11 @@ async function init(){
    if(auth.error)throw auth.error;
    session=auth.data.session;
   }
-  const profile=await sb.from('nardino_card_player_profiles').select('username').eq('user_id',verified.user.id).maybeSingle();
+  const profile=await sb.from('nardino_card_player_profiles').select('username,country_code').eq('user_id',verified.user.id).maybeSingle();
   if(profile.error)throw profile.error;
   if(!profile.data){showSignIn();return;}
-  profileName=profile.data.username;
+  profileName=profile.data.username;profileCountryCode=profile.data.country_code;
+  try{({profileFlag:profileFlagNode}=await import('../profile-flag.mjs?v=lobby-flags1'));}catch{}
   uid=session?.user?.id;if(!uid)throw new Error(t('signed'));
   lobbySession=session;
   sb.auth.onAuthStateChange((_,next)=>{if(next?.user?.id===uid)lobbySession=next;});

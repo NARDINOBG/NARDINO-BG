@@ -66,15 +66,21 @@ function playBuffer(b,v,key){
  if(key){preview=source;previewGain=out.gain;previewKey=key;}
  source.onended=()=>{if(preview===source){preview=null;previewGain=null;previewKey=null;}source.disconnect();out.disconnect();};
  source.start(0,0,key?Math.min(b.duration,2.7):b.duration);
+ return source;
 }
-export function gameSound(k){
- if(document.hidden||!ctx||!SOUND_KEYS.includes(k)||!volumePercent(k))return;
+export function playCancellableGameSound(k){
+ let source=null,cancelled=false;
+ const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
+ if(document.hidden||!ctx||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
  const started=performance.now();
- if(ctx.state==='running'&&ready.has(k)){playBuffer(ready.get(k),volumePercent(k)/100,null);return;}
+ const start=clip=>{if(!cancelled&&!document.hidden)source=playBuffer(clip,volumePercent(k)/100,null);};
+ if(ctx.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
  void Promise.all([prepareAudio(false),loadSample(k)]).then(([ok,clip])=>{
-  if(ok&&!document.hidden&&performance.now()-started<380)playBuffer(clip,volumePercent(k)/100,null);
+  if(ok&&performance.now()-started<380)start(clip);
  });
+ return stop;
 }
+export function gameSound(k){void playCancellableGameSound(k);}
 function clearPreview(){const s=preview;preview=null;previewGain=null;previewKey=null;if(s)try{s.stop();}catch{}}
 export function stopPreview(){++previewToken;clearPreview();}
 export async function previewSound(k,n,restart=true){
