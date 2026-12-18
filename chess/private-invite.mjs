@@ -10,6 +10,8 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  const choice=document.querySelector('input[name=visibility][value=private]');
  const options=()=>choice.checked;
  let current=null,poll=0,refreshing=false,notice='';
+ let expiredRows=[],listGeneration=0;
+ const deleting=new Set(),removed=new Set();
  const open=id=>go('invite',{invite:id});
  const r=(kind,data)=>request('rpc/nardino_chess_private_'+kind,data??{});
  const card=$('chess-recipient-card'),details=$('chess-invite-details'),recipientAccept=$('chess-recipient-accept'),recipientDecline=$('chess-recipient-decline'),portrait=$('chess-recipient-avatar');
@@ -306,15 +308,46 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   });
   el.append(label,panel);return toggle;
  }
- async function loadList(){
+ function paintExpired(){
+  const group=$('chess-private-expired-list');
+  if(!group)return;
+  group.replaceChildren(...expiredRows.map(row=>{
+   const card=document.createElement('div'),info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small'),actions=document.createElement('div'),button=document.createElement('button');
+   card.className='room';card.dataset.privateExpiredRoom='';
+   name.textContent=row.name;
+   detail.className='room-meta';detail.textContent=tr('Private Chess Room','اتاق خصوصی شطرنج')+' · '+dateTime(row.starts_at)+' · '+status(row);
+   actions.className='room-actions';button.type='button';button.className='danger chess-expired-delete';
+   button.textContent=tr('Delete','حذف');button.disabled=deleting.has(row.id);
+   button.addEventListener('click',()=>void deleteExpired(row,button));
+   info.append(name,detail);actions.append(button);card.append(info,actions);return card;
+  }));
+ }
+ async function deleteExpired(row,button){
+  if(deleting.has(row.id)||!confirm(tr('Delete this expired private room?','این اتاق خصوصی منقضی‌شده حذف شود؟')))return;
+  const message=$('chess-private-expired-notice');
+  deleting.add(row.id);button.disabled=true;message.hidden=true;
   try{
-   const rows=await r('list');if(!['rooms','create'].includes(activeView()))return;
-   const hasOwn=rows.some(row=>row.mine);
-   if(ownPresent!==hasOwn){ownPresent=hasOwn;onOwnRooms?.();}
+   if(await r('delete_expired',{p_booking:row.id})!==true)throw Error('NOT_REMOVED');
+   removed.add(row.id);expiredRows=expiredRows.filter(x=>x.id!==row.id);
+   paintExpired();onOwnRooms?.();
+   message.textContent=tr('Room deleted from My Rooms.','اتاق از اتاق‌های من حذف شد.');
+  }catch{message.textContent=tr('Could not delete the room. Try again.','اتاق حذف نشد. دوباره امتحان کن.');}
+  finally{deleting.delete(row.id);button.disabled=false;message.hidden=false;}
+ }
+ async function loadList(){
+  const generation=++listGeneration;
+  try{
+   const result=await r('list');if(generation!==listGeneration||!['rooms','create'].includes(activeView()))return;
+   const rows=result.filter(row=>!removed.has(row.id));
+   expiredRows=rows.filter(row=>row.mine&&row.status==='expired');
+   ownPresent=rows.some(row=>row.mine&&row.status!=='expired');
+   if(activeView()==='rooms')paintExpired();
+   onOwnRooms?.();
    if(activeView()!=='rooms')return;
    list.replaceChildren();ownList.replaceChildren();
-   ownSection.hidden=!hasOwn;
+   ownSection.hidden=!ownPresent;
    for(const row of rows){
+    if(row.mine&&row.status==='expired')continue;
     const el=document.createElement('div'),label=document.createElement('span');
     el.className='chess-room-item';
     let b;
@@ -333,5 +366,5 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   }catch{if(activeView()==='rooms')list.textContent=tr('Could not load private rooms. Refresh to retry.','اتاق‌های خصوصی بارگذاری نشدند؛ دوباره تازه‌سازی کن.');}
  }
  setInterval(()=>{if(current&&!document.hidden)tick();},200);
- return {create,options,startView,stop,loadList,paint,toggle,hasOwnRooms:()=>ownPresent};
+ return {create,options,startView,stop,loadList,paint,toggle,paintExpired,hasOwnRooms:()=>ownPresent,hasExpiredRooms:()=>expiredRows.length>0};
 }

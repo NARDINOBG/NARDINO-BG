@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=expired-delete-mobile1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=private-expired-delete1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -34,7 +34,7 @@ const difficulty=$('difficulty'),savedLevel=read('nardino-chess-difficulty','med
 difficulty.value=['easy','medium','hard','expert'].includes(savedLevel)?savedLevel:'medium';
 difficulty.addEventListener('change',()=>save('nardino-chess-difficulty',difficulty.value));
 for(let i=0;i<64;i++){const cell=document.createElement('button'),glyph=document.createElement('span');cell.type='button';cell.className='square';glyph.setAttribute('aria-hidden','true');cell.append(glyph);board.append(cell);}
-function translate(){document.documentElement.lang=language==='fa'?'fa':'en';document.documentElement.dir='ltr';$('language').value=document.documentElement.lang;for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);if(view==='create')configureRoomForm(false);if(view==='rooms')paintPublicRooms();if(view==='invite')privateInvite.paint();$('chess-heading').textContent=tr(...titles[view]);document.dispatchEvent(new Event('languagechange'));render();}
+function translate(){document.documentElement.lang=language==='fa'?'fa':'en';document.documentElement.dir='ltr';$('language').value=document.documentElement.lang;for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);if(view==='create')configureRoomForm(false);if(view==='rooms'){paintPublicRooms();privateInvite.paintExpired?.();}if(view==='invite')privateInvite.paint();$('chess-heading').textContent=tr(...titles[view]);document.dispatchEvent(new Event('languagechange'));render();}
 $('language').addEventListener('change',e=>{language=e.target.value;save('nardino-language',language);translate();});
 
 function persist(){if(mode==='daily'&&dailyKey())save(dailyKey(),JSON.stringify({pgn:game.pgn(),matchId,recordEligible}));}
@@ -295,30 +295,31 @@ function roomRow(row,owned,expired=false){
  if(pendingRoomActions.has(row.id))for(const control of actions.children)control.disabled=true;
  item.append(info,actions);return item;
 }
+function updateRoomAvailability(hasCurrent,hasExpired){
+ const expiredPanel=$('chess-expired-rooms'),wasExpiredOnly=expiredOnly;
+ expiredOnly=hasExpired&&!hasCurrent;
+ $('my-rooms-shortcut').disabled=!hasCurrent&&!hasExpired;
+ if(view==='rooms'&&expiredOnly&&(!wasExpiredOnly||expiredPanel.hidden))expiredPanel.open=true;
+ expiredPanel.hidden=!hasExpired;
+}
 function paintPublicRooms(){
- if(!publicRooms){$('my-rooms-shortcut').disabled=!privateInvite.hasOwnRooms?.();return;}
+ const hasPrivate=privateInvite.hasOwnRooms?.(),hasPrivateExpired=privateInvite.hasExpiredRooms?.();
+ if(!publicRooms){updateRoomAvailability(hasPrivate,hasPrivateExpired);return;}
  const now=Date.now()+publicOffset;
  const elapsed=r=>r.game_status==='waiting'&&!r.black_id&&Date.parse(r.expires_at)<=now;
  const {mine,other,expired,incoming,outgoing}=publicRooms;
  const pending=mine.filter(r=>!elapsed(r)),old=[...new Map([...expired,...mine.filter(elapsed)].map(r=>[r.id,r])).values()];
  const others=other.filter(r=>!elapsed(r));
  const ownId=storedSession()?.session?.user?.id;
- const hasCurrent=privateInvite.hasOwnRooms?.()||pending.some(r=>r.white_id===ownId);
- // The authenticated listing RPC returns expired offers only to their host.
- // Its waiting offers in the mine bucket also belong to that host.
- const hasExpired=old.length>0;
- const expiredPanel=$('chess-expired-rooms');
- const wasExpiredOnly=expiredOnly;
- expiredOnly=hasExpired&&!hasCurrent;
- $('my-rooms-shortcut').disabled=!hasCurrent&&!hasExpired;
- if(view==='rooms'&&expiredOnly&&(!wasExpiredOnly||expiredPanel.hidden))expiredPanel.open=true;
+ const hasCurrent=hasPrivate||pending.some(r=>r.white_id===ownId);
+ // The authenticated public listing returns expired offers only to their host.
+ updateRoomAvailability(hasCurrent,hasPrivateExpired||old.length>0);
  const sig=JSON.stringify([language,pending,others,old,incoming?.filter(x=>Date.parse(x.expires_at)>now),outgoing,[...pendingRoomActions]]);if(sig===publicSignature)return;
  publicSignature=sig;
  $('my-rooms').replaceChildren(...pending.map(r=>roomRow(r,true)));
  $('public-rooms').replaceChildren(...others.map(r=>roomRow(r,false)));
  if(!pending.length)$('my-rooms').textContent=tr('No public rooms of yours.','اتاق عمومی نداری.');
  if(!others.length)$('public-rooms').textContent=tr('No waiting rooms right now.','فعلاً اتاقی منتظر نیست.');
- expiredPanel.hidden=!old.length;
  $('chess-expired-list').replaceChildren(...old.map(r=>roomRow(r,true,true)));
  const count=pending.some(r=>r.game_status==='waiting')?1:0;
  $('chess-create-another').disabled=Boolean(count);$('chess-room-slots').textContent=num().format(count)+(language==='fa'?' از ':' / ')+num().format(1);
