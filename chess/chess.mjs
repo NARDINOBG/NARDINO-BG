@@ -17,7 +17,7 @@ const translations=[...document.querySelectorAll('[data-fa]')].map(n=>[n,n.textC
 const glyphs={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},pieceNames={k:['king','شاه'],q:['queen','وزیر'],r:['rook','رخ'],b:['bishop','فیل'],n:['knight','اسب'],p:['pawn','سرباز']};
 const colorName=c=>c==='w'?tr('White','سفید'):tr('Black','سیاه');
 const computerModes=['computer','daily','tournament'];
-const titles={menu:['Chess','شطرنج'],online:['Online Game','بازی آنلاین'],create:['Create Room','ساخت اتاق'],rooms:['Online Game','بازی آنلاین'],invite:['Private Chess','شطرنج خصوصی'],play:['Chess','شطرنج']};
+const titles={menu:['Chess','شطرنج'],online:['Online Game','بازی آنلاین'],create:['Create Room','ساخت اتاق'],rooms:['Join Room','ورود به اتاق‌ها'],invite:['Private Chess','شطرنج خصوصی'],play:['Chess','شطرنج']};
 const views={menu:'chess-lobby',online:'chess-online',create:'chess-create',rooms:'chess-rooms',invite:'chess-invite',play:'chess-play'};
 let game=new Chess(),mode='computer',view='menu',selected=null,pending=false,connecting=false,epoch=0,poll=null,error='',promotion=null,room=null,round=1,roomListSequence=0;
 let clock=null,clockExpired=false,localWinner=null,matchId='',recordEligible=false,recorded='';
