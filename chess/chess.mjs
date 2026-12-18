@@ -238,6 +238,18 @@ async function openRoom(id,{watch=false,fromHistory=false,invited=false}={}){
 const publicLifetime=300000;
 let publicRooms=null,publicOffset=0,loadingPublic=false,publicSignature='',editRoom=null,expiredOnly=false;
 const pendingRoomActions=new Set();
+let outgoingWrite=false;
+let lastJoinFocus=null;
+const liveUntil=(d,now=Date.now()+publicOffset)=>Date.parse(d)>now;
+const activeOutgoing=(rows=publicRooms?.outgoing,now=Date.now()+publicOffset)=>rows?.find(x=>x.status==='pending'&&liveUntil(x.expires_at,now));
+const remainingRequest=(date,now=Date.now()+publicOffset)=>Math.max(0,Math.ceil((Date.parse(date)-now)/1000)||0);
+function requestClock(date){
+ const clock=document.createElement('time');
+ clock.dataset.chessWaitRequest=date;
+ clock.textContent=num().format(remainingRequest(date))+tr(' s',' ثانیه');
+ clock.setAttribute('aria-label',tr('Join request time remaining','زمان باقی‌ماندهٔ درخواست'));
+ return clock;
+}
 const attemptedRoomKey='nardino-chess-public-join:'+ (storedSession()?.session?.user?.id||'');
 const requestedRoom=()=>{try{return sessionStorage.getItem(attemptedRoomKey);}catch{return null;}};
 function setRequestedRoom(id){try{if(id)sessionStorage.setItem(attemptedRoomKey,id);else sessionStorage.removeItem(attemptedRoomKey);}catch{}}
@@ -296,23 +308,42 @@ function roomRow(row,owned,expired=false){
   info.append(clock);
  }
  actions.className='room-actions';
- if(waiting&&owned&&mine)actions.append(action(tr('Change','تغییر'),()=>go('create',{edit:row.id}),'secondary nardino-enter-match'));
+ const incoming=owned&&waiting?publicRooms?.incoming?.find(x=>x.room_id===row.id&&Date.parse(x.expires_at)>Date.now()+publicOffset):null;
+ if(waiting&&owned&&mine&&!incoming)actions.append(action(tr('Change','تغییر'),()=>go('create',{edit:row.id}),'secondary nardino-enter-match'));
  if(expired&&owned)actions.append(action(tr('Re-list room','انتشار دوباره'),b=>void roomAction(b,'nardino_chess_public_relist',row,tr('Room re-listed.','اتاق دوباره لیست شد.'),tr('Could not re-list. You can have only one waiting room.','اتاق دوباره لیست نشد؛ فقط یک اتاق منتظر می‌توانی داشته باشی.'))));
- if(owned&&(expired||(waiting&&mine)))actions.append(action(tr('Delete','حذف'),b=>{
+ if(owned&&(expired||(waiting&&mine&&!incoming)))actions.append(action(tr('Delete','حذف'),b=>{
   if(confirm(tr('Delete this room?','این اتاق حذف شود؟')))void roomAction(b,'nardino_chess_delete_waiting',row,tr('Room deleted.','اتاق حذف شد.'),tr('This room cannot be deleted.','نمی‌شود این اتاق را حذف کرد.'));
  },expired?'danger chess-expired-delete':'danger'));
  if(waiting&&!owned){
-  const state=publicRooms?.outgoing?.find(x=>x.room_id===row.id)?.status;
-  const pending=state==='pending'||pendingRoomActions.has(row.id);
-  const rejected=state==='declined'||state==='expired';
-  const join=action(pending?tr('Request sent','درخواست ارسال شد'):state==='declined'?tr('Request declined','درخواست رد شد'):state==='expired'?tr('Request expired','مهلت درخواست تمام شد'):tr('Join','ورود'),()=>void requestPublicRoom(row));
-  join.disabled=pending||rejected||Boolean(publicRooms?.outgoing?.some(x=>x.status==='pending'));actions.append(join);
+  const current=activeOutgoing();
+  const ownRequest=current?.room_id===row.id?current:null;
+  const otherRequest=liveUntil(row.request_pending_until)&&!ownRequest;
+  const recent=publicRooms?.outgoing?.find(x=>x.room_id===row.id);
+  const antiSpam=Boolean(recent&&['declined','expired','pending'].includes(recent.status)&&
+    (!recent.offer_deadline||recent.offer_deadline===row.expires_at));
+  if(ownRequest||otherRequest){
+   const pending=action(tr('Join Request Pending','درخواست ورود در انتظار پاسخ'),()=>{});
+   pending.disabled=true;actions.append(pending);
+   const expiry=ownRequest?.expires_at||row.request_pending_until;
+   if(expiry)info.append(requestClock(expiry));
+   if(ownRequest?.request_id){
+    const cancel=action(tr('Cancel','لغو'),()=>void cancelPublicRequest(ownRequest),'danger');
+    cancel.dataset.chessJoinFocus='cancel';
+    cancel.disabled=outgoingWrite;actions.append(cancel);
+   }
+  }else{
+   const label=antiSpam
+    ?recent.status==='declined'?tr('Request declined','درخواست رد شد'):tr('Request expired','مهلت درخواست تمام شد')
+    :tr('Join','ورود');
+   const join=action(label,()=>void requestPublicRoom(row));
+   join.dataset.chessJoinFocus='join';join.disabled=antiSpam||outgoingWrite||Boolean(current);
+   actions.append(join);
+  }
  }
- const incoming=owned&&waiting?publicRooms?.incoming?.find(x=>x.room_id===row.id&&Date.parse(x.expires_at)>Date.now()+publicOffset):null;
  if(incoming){
   const summary=document.createElement('small');summary.className='room-meta';
   summary.textContent=tr('Join request from ','درخواست ورود از طرف ')+(incoming.requester_name||tr('Player','بازیکن'));
-  info.append(summary);
+  info.append(summary,requestClock(incoming.expires_at));
   const yes=action(tr('Accept','پذیرش'),()=>void respondPublicRoom(row,incoming.request_id,true),'secondary nardino-enter-match');
   const no=action(tr('Decline','رد درخواست'),()=>void respondPublicRoom(row,incoming.request_id,false),'danger');
   yes.disabled=no.disabled=pendingRoomActions.has(row.id);actions.append(yes,no);
@@ -332,7 +363,7 @@ function paintPublicRooms(){
  const hasPrivate=privateInvite.hasOwnRooms?.(),hasPrivateExpired=privateInvite.hasExpiredRooms?.();
  if(!publicRooms){updateRoomAvailability(hasPrivate,hasPrivateExpired);return;}
  const now=Date.now()+publicOffset;
- const elapsed=r=>r.game_status==='waiting'&&!r.black_id&&Date.parse(r.expires_at)<=now;
+ const elapsed=r=>r.game_status==='waiting'&&!r.black_id&&Date.parse(r.expires_at)<=now&&!liveUntil(r.request_pending_until,now);
  const {mine,other,expired,incoming,outgoing}=publicRooms;
  const pending=mine.filter(r=>!elapsed(r)),old=[...new Map([...expired,...mine.filter(elapsed)].map(r=>[r.id,r])).values()];
  const others=other.filter(r=>!elapsed(r));
@@ -340,17 +371,30 @@ function paintPublicRooms(){
  const hasCurrent=hasPrivate||pending.some(r=>r.white_id===ownId);
  // The authenticated public listing returns expired offers only to their host.
  updateRoomAvailability(hasCurrent,hasPrivateExpired||old.length>0);
- const sig=JSON.stringify([language,pending,others,old,incoming?.filter(x=>Date.parse(x.expires_at)>now),outgoing,[...pendingRoomActions]]);if(sig===publicSignature)return;
+ const active=activeOutgoing(outgoing,now);
+ const sig=JSON.stringify([language,pending,others,old,incoming?.filter(x=>Date.parse(x.expires_at)>now),outgoing,active,
+  others.filter(x=>liveUntil(x.request_pending_until,now)).map(x=>x.id),outgoingWrite,[...pendingRoomActions]]);
+ if(sig===publicSignature)return;
  publicSignature=sig;
  $('my-rooms').replaceChildren(...pending.map(r=>roomRow(r,true)));
  $('public-rooms').replaceChildren(...others.map(r=>roomRow(r,false)));
+ if(active?.request_id&&!others.some(r=>r.id===active.room_id)){
+  const line=document.createElement('div');line.className='room';
+  const info=document.createElement('span');info.append(tr('Join Request Pending','درخواست ورود در انتظار پاسخ'),requestClock(active.expires_at));
+  const cancel=action(tr('Cancel','لغو'),()=>void cancelPublicRequest(active),'danger');
+  cancel.disabled=outgoingWrite;line.append(info,cancel);$('public-rooms').prepend(line);
+ }
+ if(lastJoinFocus&&!outgoingWrite){
+  const target=$('chess-room-'+lastJoinFocus.room)?.querySelector('[data-chess-join-focus="'+lastJoinFocus.action+'"]:not(:disabled)');
+  if(target){target.focus({preventScroll:true});lastJoinFocus=null;}
+ }
  if(!pending.length)$('my-rooms').textContent=tr('No public rooms of yours.','اتاق عمومی نداری.');
- if(!others.length)$('public-rooms').textContent=tr('No waiting rooms right now.','فعلاً اتاقی منتظر نیست.');
+ if(!others.length&&!active?.request_id)$('public-rooms').textContent=tr('No waiting rooms right now.','فعلاً اتاقی منتظر نیست.');
  $('chess-expired-list').replaceChildren(...old.map(r=>roomRow(r,true,true)));
  const count=pending.some(r=>r.game_status==='waiting')?1:0;
  $('chess-create-another').disabled=Boolean(count);$('chess-room-slots').textContent=num().format(count)+(language==='fa'?' از ':' / ')+num().format(1);
 }
-async function refreshRooms(quiet=false){
+async function refreshRooms(quiet=false,preserveNotice=false){
  if(quiet&&loadingPublic)return;
  const seq=++roomListSequence;loadingPublic=true;
  if(!publicRooms&&!quiet)$('rooms-notice').textContent=tr('Connecting to online rooms…','در حال اتصال به اتاق‌های آنلاین…');
@@ -360,35 +404,62 @@ async function refreshRooms(quiet=false){
   publicOffset=(Date.parse(rows.server_time)||Date.now())-(sent+Date.now())/2;
   publicRooms={mine:rows.mine||[],other:rows.other||[],expired:rows.expired||[],incoming:rows.incoming||[],outgoing:rows.outgoing||[]};
   paintPublicRooms();
-  if(view==='rooms'&&!quiet)$('rooms-notice').textContent=tr('Online rooms are connected.','اتاق‌های آنلاین متصل‌اند.');
+  if(view==='rooms'&&!quiet&&!preserveNotice)$('rooms-notice').textContent=tr('Online rooms are connected.','اتاق‌های آنلاین متصل‌اند.');
   if(view==='rooms')void checkJoinResponse();
- }catch{if(!quiet&&seq===roomListSequence)formMessage(tr('Could not load rooms. Refresh to retry.','اتاق‌ها باز نشدند؛ تازه‌سازی کن.'));}
+ }catch{if(!quiet&&!preserveNotice&&seq===roomListSequence)formMessage(tr('Could not load rooms. Refresh to retry.','اتاق‌ها باز نشدند؛ تازه‌سازی کن.'));}
  finally{if(seq===roomListSequence)loadingPublic=false;}
 }
 async function checkJoinResponse(){
- const id=requestedRoom();
+ if(outgoingWrite)return;
+ const active=activeOutgoing();
+ const id=requestedRoom()||active?.room_id;
  if(!id||pendingRoomActions.has(id))return;
+ if(active?.room_id===id)setRequestedRoom(id);
  const status=publicRooms.outgoing.find(x=>x.room_id===id)?.status;
  const self=storedSession()?.session?.user?.id;
  if(publicRooms.mine.some(r=>r.id===id&&r.game_status==='playing'&&r.black_id===self)){
   setRequestedRoom(null);await openRoom(id);
- }else if(status==='declined'||status==='expired'){
+ }else if(status==='declined'||status==='expired'||status==='canceled'){
   setRequestedRoom(null);
-  formMessage(status==='declined'?tr('The host declined your request.','سازندهٔ اتاق درخواستت را رد کرد.'):tr('Your join request expired.','مهلت درخواست ورود تمام شد.'));
+  formMessage(status==='canceled'?tr('Request canceled.','درخواست لغو شد.'):status==='declined'?tr('The host declined your request.','سازندهٔ اتاق درخواستت را رد کرد.'):tr('Your join request expired.','مهلت درخواست ورود تمام شد.'));
  }
 }
 async function requestPublicRoom(row){
- if(view!=='rooms'||pendingRoomActions.size||publicRooms?.outgoing.some(x=>x.status==='pending'))return;
- pendingRoomActions.add(row.id);paintPublicRooms();
+ if(view!=='rooms'||outgoingWrite||activeOutgoing()||liveUntil(row.request_pending_until))return;
+ outgoingWrite=true;paintPublicRooms();
  try{
   if(!await request('rpc/nardino_chess_public_request',{p_room:row.id}))throw Error('REQUEST');
   setRequestedRoom(row.id);
-  if(view==='rooms')formMessage(tr('Request sent. Waiting for the host.','درخواست ارسال شد؛ منتظر پاسخ سازندهٔ اتاق.'));
- }catch{if(view==='rooms')formMessage(tr('Request not sent. The room may be busy or expired.','درخواست ارسال نشد؛ شاید اتاق مشغول شده یا مهلتش گذشته باشد.'));}
+  lastJoinFocus={room:row.id,action:'cancel'};
+  if(view==='rooms')formMessage(tr('Join Request Pending. Waiting for the host.','درخواست ورود در انتظار پاسخ سازندهٔ اتاق است.'));
+ }catch{if(view==='rooms')formMessage(tr('Request not sent. Another request may be pending, or the room is unavailable.','درخواست ارسال نشد؛ شاید درخواست دیگری در انتظار است یا اتاق در دسترس نیست.'));}
  finally{
-  pendingRoomActions.delete(row.id);
-  if(view==='rooms')await refreshRooms(true);
-  paintPublicRooms();
+  if(view==='rooms')await refreshRooms(false,true);
+  outgoingWrite=false;paintPublicRooms();
+  if(view==='rooms'&&publicRooms)void checkJoinResponse();
+ }
+}
+async function cancelPublicRequest(ticket){
+ if(view!=='rooms'||outgoingWrite||!ticket?.request_id||ticket.request_id!==activeOutgoing()?.request_id)return;
+ outgoingWrite=true;paintPublicRooms();
+ try{
+  const canceled=await request('rpc/nardino_chess_public_cancel',{p_room:ticket.room_id,p_request:ticket.request_id});
+  if(canceled){
+   if(requestedRoom()===ticket.room_id)setRequestedRoom(null);
+   if(publicRooms){
+    const latest=publicRooms.outgoing.find(x=>x.request_id===ticket.request_id);
+    if(latest)latest.status='canceled';
+    const row=publicRooms.other.find(x=>x.id===ticket.room_id);
+    if(row&&row.request_pending_until===ticket.expires_at)row.request_pending_until=null;
+   }
+   lastJoinFocus={room:ticket.room_id,action:'join'};
+   if(view==='rooms')formMessage(tr('Request canceled. You can join another room.','درخواست لغو شد. می‌توانی وارد اتاق دیگری شوی.'));
+  }else if(view==='rooms')formMessage(tr('This request was already resolved. Checking the room…','درخواست قبلاً تعیین تکلیف شد. وضعیت اتاق در حال بررسی است…'));
+ }catch{if(view==='rooms')formMessage(tr('Could not confirm cancellation. Checking the room…','لغو تأیید نشد. وضعیت اتاق در حال بررسی است…'));}
+ finally{
+  if(view==='rooms')await refreshRooms(false,true);
+  outgoingWrite=false;paintPublicRooms();
+  if(view==='rooms'&&publicRooms)void checkJoinResponse();
  }
 }
 async function respondPublicRoom(row,requestId,accept){
@@ -443,7 +514,7 @@ function configureRoomForm(fill){
 }
 $('refresh-rooms').addEventListener('click',()=>{void refreshRooms();void privateInvite.loadList();});
 setInterval(()=>{if(['rooms','create'].includes(view)&&!document.hidden)void refreshRooms(true);},2200);
-setInterval(()=>{if(document.hidden)return;if(view==='play'){paintBoardWait();return;}if(!['rooms','create'].includes(view))return;paintPublicRooms();for(const el of document.querySelectorAll('[data-chess-wait-room]'))el.textContent=timerValue(Date.parse(el.dataset.chessWaitRoom));},500);
+setInterval(()=>{if(document.hidden)return;if(view==='play'){paintBoardWait();return;}if(!['rooms','create'].includes(view))return;paintPublicRooms();for(const el of document.querySelectorAll('[data-chess-wait-room]'))el.textContent=timerValue(Date.parse(el.dataset.chessWaitRoom));for(const el of document.querySelectorAll('[data-chess-wait-request]'))el.textContent=num().format(remainingRequest(el.dataset.chessWaitRequest))+tr(' s',' ثانیه');},500);
 $('chess-create-another').addEventListener('click',()=>go('create'));
 $('my-rooms-shortcut').addEventListener('click',()=>{if(!$('my-rooms-shortcut').disabled)go('rooms',expiredOnly?{expired:'1'}:{});});
 $('host-form').addEventListener('submit',async e=>{
