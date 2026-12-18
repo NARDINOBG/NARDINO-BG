@@ -13,11 +13,11 @@ aside,article{border:1px solid #765a43;background:#141724;border-radius:12px;pad
 #chess-check-label,#chess-mate-flash{position:absolute;z-index:5;pointer-events:none;text-align:center}
 #chess-check-label[hidden],#chess-mate-flash[hidden]{display:none!important}
 #chess-check-label{top:5px;left:50%;transform:translateX(-50%);padding:3px 10px;border:1px solid #f4848b;border-radius:7px;background:#38141de8;color:#fff2e4;font:700 .88rem/1.2 system-ui,sans-serif}
-#chess-mate-flash{inset:0;display:grid;place-items:center;color:#fff1cf;font:900 clamp(1.85rem,8.5vw,5.7rem)/1.1 system-ui,sans-serif;text-shadow:0 2px 6px #1d0c08,0 0 22px #130a07c9;animation:chess-mate-approach .8s ease-out 3 both}
+#chess-mate-flash{inset:0;display:grid;place-items:center;color:#ff3030;font:900 clamp(1.85rem,8.5vw,5.7rem)/1.1 system-ui,sans-serif;text-shadow:0 2px 5px #200005,0 0 9px #ff252580,0 0 21px #c9083966;animation:chess-mate-approach 1.1s ease-out 3 both}
 @keyframes chess-mate-approach{
  0%{opacity:0;transform:scale(.64)}
- 27%{opacity:.72}
- 68%{opacity:.47}
+ 25%{opacity:.92;transform:scale(1)}
+ 64%{opacity:.92;transform:scale(1)}
  100%{opacity:0;transform:scale(1.05)}
 }
 @media(prefers-reduced-motion:reduce){#chess-mate-flash{animation:none;opacity:.83}}

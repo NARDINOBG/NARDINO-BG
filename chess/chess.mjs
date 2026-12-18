@@ -18,12 +18,13 @@ const glyphs={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},pieceNames={k:['k
 const colorName=c=>c==='w'?tr('White','سفید'):tr('Black','سیاه');
 const mateFlash=$('chess-mate-flash'),checkLabel=$('chess-check-label');
 let mateTimer;
+mateFlash.addEventListener('animationend',event=>{if(event.animationName==='chess-mate-approach')clearMateFlash();});
 function clearMateFlash(){clearTimeout(mateTimer);mateFlash.hidden=true;}
 function moveFeedback(){
  if(game.isCheckmate()){
   if(view==='play'&&!document.hidden){
    clearMateFlash();mateFlash.textContent=tr('Checkmate','کیش‌ومات');mateFlash.hidden=false;
-   mateTimer=setTimeout(clearMateFlash,2400);
+   mateTimer=setTimeout(clearMateFlash,3400);
   }
   playPositionSound('mate');return true;
  }
