@@ -240,6 +240,7 @@ body main{max-width:1400px}
 #roomsPanel .room-delete-confirm[hidden],#roomsPanel .room-delete>button[hidden]{display:none!important}
 #roomsPanel .room-delete-confirm>span{flex-basis:100%;color:#ffe0d0;font-size:.81rem}
 @media(max-width:600px){#roomsPanel .room-delete-confirm>button{min-height:44px}}
+#roomsPanel .room-expiry-note{display:block;margin-top:.3rem;line-height:1.35}
 #roomsPanel .room button.room-relist{background:#2f432e;color:#d1f0cd;border:1px solid #597b51}
 #roomsPanel :is(#createAnotherRoom,.lobby-visibility button[aria-pressed=true]){background:linear-gradient(135deg,#f5d487,#d2a252);color:#20141c;border:1px solid #f3d596}
 #roomsPanel :is(button,select):focus-visible{outline:2px solid var(--lab-gold);outline-offset:2px}
@@ -907,10 +908,26 @@ function roomLine(room){
   d.append(left,actions);return d;
  }
  if(mine&&['waiting','requested'].includes(room.status)&&!validRoom(room)){
-  const used=room.friendly_reposts||0;
-  actions.append(document.createTextNode(currentLang()==='fa'?'مهلت اتاق تمام شد.':'Your room expired.'));
-  if(!inOnlineMatch&&publicWebRoom(room)){
-   actions.append(newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room)),relistButton(room,le('Re-list','انتشار دوباره')));
+  const note=document.createElement('small');
+  note.className='room-expiry-note';
+  note.textContent=le('Your room expired.','مهلت اتاق تمام شد.');
+  left.append(note);
+  if(publicWebRoom(room)){
+   const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));
+   const relist=relistButton(room,le('Re-list','انتشار دوباره'));
+   if(inOnlineMatch){
+    edit.disabled=true;relist.disabled=true;
+    const lock=document.createElement('small');
+    lock.id='expired-lock-'+room.id;lock.className='room-expiry-note';
+    lock.textContent=le('Finish your current match to edit or re-list this room.','بعد از پایان بازی فعلی می‌توانی این اتاق را ویرایش یا دوباره منتشر کنی.');
+    for(const button of [edit,relist])button.setAttribute('aria-describedby',lock.id);
+    left.append(lock);
+   }
+   actions.append(edit,relist);
+  }else if(room.app_friendly){
+   const lock=document.createElement('small');lock.className='room-expiry-note';
+   lock.textContent=le('This room was created in the app. It can only be deleted here.','این اتاق در اپ ساخته شده و از اینجا فقط می‌توانی حذفش کنی.');
+   left.append(lock);
   }
   actions.append(roomDeleteControl(room));
   d.append(left,actions);return d;
@@ -973,7 +990,14 @@ function roomLine(room){
 function relistButton(room,label){
  return newButton(label,'room-relist',()=>withBusy(async()=>{
   const {error}=await sb.rpc('nardino_friendly_repost',{p_room:room.id});
-  if(error)throw error;
+  if(error){
+   const message=error.message==='NARDINO_PUBLIC_ROOM_DUPLICATE'
+    ?le('You already have an identical room in Public.','اتاقی با همین تنظیمات در بخش عمومی داری.')
+    :error.message==='NARDINO_ONLINE_MATCH_ACTIVE'
+     ?le('Finish your current match to re-list this room.','بعد از پایان بازی فعلی می‌توانی این اتاق را دوباره منتشر کنی.')
+     :error.message;
+   throw new Error(message);
+  }
   await refresh(false);
  }));
 }
