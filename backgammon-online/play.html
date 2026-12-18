@@ -251,6 +251,9 @@ body main{max-width:1400px}
 #lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.65s ease-in-out 3}
 #lobbyExpiredLink:focus-visible,#expiredRoomsHeading:focus-visible{outline:2px solid #ffdb86;outline-offset:3px}
 #pastPublicRooms{scroll-margin-block-start:1rem}
+#roomsPanel #expiredRoomsHeading.has-expired-rooms{color:#f5d486;text-shadow:0 0 .36rem #75b6ff55;animation:expired-rooms-glow 3.2s ease-in-out infinite}
+@keyframes expired-rooms-glow{0%,100%{text-shadow:0 0 .3rem #75b6ff26}50%{text-shadow:0 0 .35rem #93c7ff9e,0 0 .8rem #438fff70}}
+@media(prefers-reduced-motion:reduce){#roomsPanel #expiredRoomsHeading.has-expired-rooms{animation:none}}
 @keyframes lobby-expired-pulse{50%{color:#fff5d3;text-shadow:0 0 .5rem #ffc768a0}}
 @media(prefers-reduced-motion:reduce){#lobbyExpiredLink.is-pulsing{animation:none}}
 #createRoomForm .lobby-toggle{display:grid;grid-template-columns:1fr auto 3.2em;align-items:center;gap:.45rem}
@@ -943,7 +946,9 @@ function render(){
  const visibleMine=mine.filter(r=>!expired.includes(r));
  for(const room of visibleMine)myRooms.append(roomLine(room));
  pastPublicRooms.hidden=false;
- pastPublicRooms.firstElementChild.textContent=fa?'منقضی‌شده':'Expired';
+ const expiredHeading=pastPublicRooms.firstElementChild;
+ expiredHeading.textContent=fa?'منقضی‌شده':'Expired';
+ expiredHeading.classList.toggle('has-expired-rooms',expired.length>0);
  pastPublicRooms.lastElementChild.replaceChildren(...(expired.length?expired.map(roomLine):[document.createTextNode(le('No expired rooms.','اتاق منقضی‌شده‌ای نداری.'))]));
  const slots=publicSlots();
  const number=new Intl.NumberFormat(fa?'fa-IR':'en');
