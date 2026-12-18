@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO | Play Now</title><style>
 #createdPrivateRoom .room:target{outline:2px solid #f5c96e;outline-offset:2px}
 :root{font-family:system-ui,Arial,sans-serif;color:#f8e9ca;background:#0d1420}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#293047,#0d1420 68%)}main{max-width:930px;margin:auto;padding:28px 16px 70px}a{color:#f5c66c;text-decoration:none}.head{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:900;letter-spacing:.15em;color:#e8bd67;font-size:25px}h1{font-size:clamp(32px,6vw,56px);margin:60px 0 8px;text-align:center;color:#f9d58d}p.lead{text-align:center;color:#c5c4c8;margin-bottom:36px}.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#182333;border:1px solid #705a3b;border-radius:20px;padding:24px;box-shadow:0 12px 32px #0004}h2{margin-top:0;color:#f3d39a;font-size:21px}.muted{color:#aeb9c8;line-height:1.65}button{background:linear-gradient(135deg,#f5d487,#bb853b);color:#1a1b23;border:0;border-radius:12px;padding:13px 18px;font-weight:800;cursor:pointer;font-size:15px}button:disabled{opacity:.5;cursor:wait}.secondary{background:#263d50;color:#f7dbac;border:1px solid #60718a}.room{border:1px solid #485468;background:#202c3c;padding:13px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.room strong{display:block;letter-spacing:.03em}.form-field{margin:14px 0}.form-field>label{display:block;margin-bottom:7px;color:#f4d8a6;font-weight:700}input:not([type=radio]),select{width:100%;padding:12px;background:#101b2a;color:#fff;border:1px solid #7d705a;border-radius:10px;font:inherit}.styles{display:flex;gap:20px;flex-wrap:wrap;padding:10px 0}.styles label{cursor:pointer}.form-error{color:#ff9d91;min-height:20px;font-size:14px}.owner-label{font-size:13px;color:#f5d58f;font-weight:700}.room small{color:#b4c1ce}.danger{background:#63303b;color:#ffe1e1;border:1px solid #c87878}.room-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.room-actions button{padding:9px 12px}.status{color:#ffcf87;min-height:26px;margin:18px 0}.help{margin-top:26px;text-align:center;color:#aeb9c8;font-size:13px}@media(max-width:650px){.panels{grid-template-columns:1fr}h1{margin-top:38px}.panel{padding:18px}}
-#approval[hidden]{display:none!important}#approval{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#020713bc;backdrop-filter:blur(7px);padding:18px;margin:0;border:0;border-radius:0;box-shadow:none}#approval .approval-card{width:min(460px,100%);background:linear-gradient(155deg,#1c2c42,#101b2c);border:1px solid #d5a75a;border-radius:22px;padding:27px;text-align:center;box-shadow:0 20px 80px #000b}#approval .approval-actions{display:flex;flex-direction:column;align-items:stretch;gap:13px;margin:22px auto 0;max-width:290px}#approval .approval-actions button{width:100%;min-width:0;margin:0;padding:16px 18px;font-size:clamp(15px,3.6vw,18px);line-height:1.35;transition:transform .16s ease,filter .16s ease;touch-action:manipulation}#approval .approval-actions button:active{transform:scale(.94);filter:brightness(1.18)}#acceptJoin{background:linear-gradient(145deg,#a0ff64,#13a849);color:#092510}#rejectJoin{background:linear-gradient(145deg,#ff6d6d,#c52237);color:white;border:1px solid #ff9b9b}#approval .approval-card{max-height:calc(100dvh - 36px);overflow:auto}#approval h2{font-size:clamp(22px,5vw,30px)}input.invalid{border-color:#f66!important;box-shadow:0 0 0 2px #f668!important}
+
 .head .brand{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:.08em}
 .mini-logo{display:inline-flex;width:78px;height:60px;overflow:visible;position:relative;align-items:center;justify-content:center;background:transparent;flex:none}
 .mini-logo img{position:static;width:100%;height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 5px #e6bc7355)}
@@ -272,6 +272,25 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
 @media(max-width:900px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#otherRoomColumn{grid-column:1/-1}}
 @media(max-width:600px){.lobby-columns{grid-template-columns:minmax(0,1fr)}#otherRoomColumn{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){#roomsPanel button{animation:none!important}}
+#roomsPanel .room.has-join-request{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"host incoming" "host manage";gap:.5rem;align-items:start}
+.room-join-host{grid-area:host;min-width:0;overflow-wrap:anywhere}
+.room-join-guest{grid-area:incoming;min-width:0}
+.room-join-manage{grid-area:manage}
+.room-join-manage,.join-response-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem}
+.join-response-actions button,.room-join-manage button{min-width:0;min-height:44px;padding:.4rem .25rem;font-size:clamp(.72rem,2.5vw,.88rem);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.join-response-actions .join-accept{background:#214f41;color:#def9e9;border:1px solid #67ac89}
+.join-response-actions .join-decline{background:#632e39;color:#ffe3e8;border:1px solid #be6e7e}
+.join-request-profile{display:flex;align-items:center;gap:.35rem;margin:0 0 .4rem;min-width:0}
+.join-request-profile .bg-room-avatar{width:30px;height:30px;min-width:30px;margin:0}
+.join-request-profile strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.join-request-profile small{display:block;color:#edd2a4;font-variant-numeric:tabular-nums;font-size:.72rem}
+#approval[hidden]{display:none!important}
+#approval{position:fixed;z-index:900;inset-inline:0;inset-block-end:0;pointer-events:none;padding:.45rem max(.55rem,env(safe-area-inset-right)) max(.45rem,env(safe-area-inset-bottom)) max(.55rem,env(safe-area-inset-left))}
+#approval .approval-card{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(132px,38%);align-items:center;gap:.55rem;max-width:32rem;margin:auto;padding:.45rem .6rem;border:1px solid #be9750;border-radius:12px;background:#182236;box-shadow:0 5px 24px #0009}
+#approval .join-request-profile{margin:0}
+#approval .approval-title{display:block;font-size:.75rem;color:#f5d486}
+#approval .join-response-actions button{min-height:44px}
+@media(max-width:600px){#roomsPanel .room.has-join-request{grid-template-areas:"host incoming" "manage incoming"} .room-join-guest{align-self:end}}
 </style></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon.html?v=unified-lobby-nav"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon.html?v=unified-lobby-nav">Back</a></header><h1 class="bg-title"><span id="lobbyPageTitle">Online Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
  <h2 class="sr-only" id="open-rooms">Online Game</h2>
  <div class="lobby-columns">
@@ -314,7 +333,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
    </div></div>
   </details>
  </div>
-</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">15s</span></h2><p id="approvalDetails"></p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
+</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><aside id="approval" aria-labelledby="joinHeading" hidden><div class="approval-card"><div><strong class="approval-title" id="joinHeading">Join request</strong><div id="approvalDetails"></div></div><div class="join-response-actions"><button class="join-accept" type="button" id="acceptJoin">Accept</button><button class="join-decline" type="button" id="rejectJoin">Reject</button></div></div></aside><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
  <p id="switchRequestDetails"></p>
  <div class="room-actions">
@@ -401,28 +420,65 @@ const approval=document.getElementById('approval'),approve=document.getElementBy
 const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 document.getElementById('roomsPanel').append(soundButton);
-let joinSounds=null,pingFailed=false,joinAlert=null,openIncoming=[],popupRequest=null;
-const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=public-lobby1'),import('./join-alert.mjs?v=1')]).then(([audio,{createJoinAlert}])=>{
+let joinSounds=null,pingFailed=false,joinAlert=null,openIncoming=[],popupRequest=null,popupKey='';
+const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=audio-repair1'),import('./join-alert.mjs?v=1')]).then(([audio,{createJoinAlert}])=>{
  joinSounds=audio;
  joinAlert=createJoinAlert({now:Date.now,play:()=>!document.hidden&&audio.audioActive()&&audio.volumePercent('matchRequest')>0?audio.playCancellableGameSound('matchRequest'):null,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
+ queueMicrotask(syncApproval);
  return audio;
 });
 joinSoundModule.catch(()=>{pingFailed=true;});
-async function armJoinSound(preview=false){
- try{
-  if(!(window.AudioContext||window.webkitAudioContext)){pingFailed=true;return;}
-  const audio=joinSounds||await joinSoundModule;
-  if(await audio.prepareAudio(false)){
-   if(preview&&!openIncoming.length)audio.gameSound('matchRequest');
-   joinAlert?.advance();soundButton.hidden=true;
-  }
- }catch{}
+function armJoinSound(preview=false){
+ if(!(window.AudioContext||window.webkitAudioContext)){pingFailed=true;return;}
+ const start=audio=>{
+  // Call resume directly in the trusted Safari event when the module is ready.
+  const started=audio.prepareAudio(false);
+  void started.then(ok=>{if(!ok)return;if(preview&&!openIncoming.length)audio.gameSound('matchRequest');joinAlert?.advance();soundButton.hidden=true;}).catch(()=>{});
+ };
+ if(joinSounds)start(joinSounds);
+ else void joinSoundModule.then(start).catch(()=>{});
 }
-soundButton.onclick=()=>void armJoinSound(true);
-for(const name of ['pointerdown','touchend','keydown','click']){
+soundButton.onclick=()=>armJoinSound(true);
+for(const name of ['pointerdown','pointerup','touchend','keydown','click']){
  document.addEventListener(name,event=>{
-  if(event.isTrusted&&event.target!==soundButton&&!joinSounds?.audioActive())void armJoinSound();
- },{passive:true});
+  if(event.isTrusted&&event.target!==soundButton&&!joinSounds?.audioActive())armJoinSound();
+ },{capture:true,passive:true});
+}
+const joinProfileCache=new Map();
+function guestProfile(id){
+ if(!id||!sb||!uid)return Promise.resolve(null);
+ if(!joinProfileCache.has(id)){
+  const work=Promise.resolve(sb.rpc('nardino_player_friend_profile',{p_user_id:id,p_player_key:null}))
+   .then(({data,error})=>error?null:data).catch(()=>null);
+  joinProfileCache.set(id,work);
+  if(joinProfileCache.size>24)joinProfileCache.delete(joinProfileCache.keys().next().value);
+ }
+ return joinProfileCache.get(id);
+}
+const joinRequestKey=room=>room.id+':'+room.requested_at;
+function requestProfile(room){
+ const wrap=document.createElement('div');wrap.className='join-request-profile';
+ const name=room.guest_name||t('guestLabel'),guestId=room.pending_guest_id;
+ const avatar=document.createElement('span');avatar.className='bg-room-avatar';avatar.textContent=Array.from(name)[0]?.toUpperCase()||'·';avatar.setAttribute('aria-hidden','true');
+ const identity=document.createElement('div');identity.style.minWidth='0';
+ const title=document.createElement('strong');title.dir='auto';title.textContent=name;
+ const count=document.createElement('small');count.dataset.joinCountdown=room.id;count.textContent=joinSeconds(room)+(currentLang()==='fa'?' ثانیه':'s');
+ identity.append(title,count);wrap.append(avatar,identity);
+ void guestProfile(guestId).then(profile=>{
+  if(!wrap.isConnected||!profile)return;
+  if(typeof profile.avatar_url==='string'&&profile.avatar_url.startsWith('https://')){
+   const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=profile.avatar_url;avatar.append(img);
+  }
+  const flag=profileFlagNode?.(profile.country_code);if(flag)title.append(flag);
+ });
+ return wrap;
+}
+function refreshRequestClocks(){
+ for(const el of document.querySelectorAll('[data-join-countdown]')){
+  const room=allRooms.find(r=>r.id===el.dataset.joinCountdown);
+  const value=room?joinSeconds(room)+(currentLang()==='fa'?' ثانیه':'s'):'';
+  if(el.textContent!==value)el.textContent=value;
+ }
 }
 function syncApproval(){
  const openMine=allRooms.filter(r=>r.host_id===uid&&r.status==='requested'&&!r.waiting_paused_at&&publicWebRoom(r)&&joinSeconds(r)>0)
@@ -430,18 +486,20 @@ function syncApproval(){
  soundButton.textContent=currentLang()==='fa'?'فعال کردن صدای درخواست':'Enable join alert sound';
  soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinSounds?.audioActive()||joinSounds?.volumePercent('matchRequest')===0;
  openIncoming=openMine;
- joinAlert?.update(openMine.map(r=>({key:r.id+':'+r.requested_at,at:Date.parse(r.requested_at)})));
+ joinAlert?.update(openMine.map(r=>({key:joinRequestKey(r),at:Date.parse(r.requested_at)})));
  const room=openMine[0];
- const show=!!room&&!switchDialog.open&&!busy;
- const wasHidden=approval.hidden;
+ const show=!!room&&!document.getElementById('myRoomColumn').open&&!switchDialog.open&&!busy;
  approval.hidden=!show;popupRequest=show?room:null;
- if(!show)return;
- const fa=currentLang()==='fa';
- document.getElementById('joinHeading').firstChild.textContent=fa?'درخواست ورود · ':'Join request · ';
- document.getElementById('countdown').textContent=joinSeconds(room)+(fa?' ثانیه':'s');
- document.getElementById('approvalDetails').textContent=fa?
-  (room.guest_name||t('guestLabel'))+' می‌خواهد وارد اتاق شود.':(room.guest_name||t('guestLabel'))+' wants to join your room.';
- if(wasHidden)approve.focus({preventScroll:true});
+ if(show){
+  const key=joinRequestKey(room)+':'+currentLang();
+  if(popupKey!==key){
+   popupKey=key;
+   document.getElementById('joinHeading').textContent=le('Join request','درخواست ورود');
+   document.getElementById('approvalDetails').replaceChildren(requestProfile(room));
+   approve.textContent=le('Accept','پذیرش');decline.textContent=le('Reject','رد');
+  }
+ }
+ refreshRequestClocks();
 }
 function answerPopup(accepted){
  const room=popupRequest;
@@ -450,11 +508,8 @@ function answerPopup(accepted){
  void respond(room.id,accepted,room.requested_at);
 }
 approve.onclick=()=>answerPopup(true);decline.onclick=()=>answerPopup(false);
-approval.addEventListener('keydown',event=>{
- if(event.key!=='Tab'||approval.hidden)return;
- if(event.shiftKey&&document.activeElement===approve){event.preventDefault();decline.focus();}
- else if(!event.shiftKey&&document.activeElement===decline){event.preventDefault();approve.focus();}
-});
+document.getElementById('myRoomColumn').addEventListener('toggle',syncApproval);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)joinAlert?.advance();});
 
 function updateWaitingRoom(){
  if(!waitingRules)return;
@@ -751,7 +806,8 @@ const myPending=()=>allRooms.find(r=>r.pending_guest_id===uid&&r.status==='reque
 const waitingTimeLabel=room=>{
  const start=Date.parse(room.created_at),end=Date.parse(room.expires_at);
  const format=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
- return format(Math.max(0,Math.floor((Date.now()-start)/1000)))+' / '+format(Math.max(0,Math.round((end-start)/1000)));
+ const limit=Math.max(0,Math.round((end-start)/1000));
+ return format(Math.min(limit,Math.max(0,Math.floor((Date.now()-start)/1000))))+' / '+format(limit);
 };
 function syncLobbyForm(){
  const lm=lobbyEl('lobbyLength'),prev=lm.value;
@@ -910,11 +966,28 @@ function roomLine(room){
   d.append(left,actions);return d;
  }
  if(mine){
-  if(room.status==='waiting'){
+  if(room.status==='waiting'||(room.status==='requested'&&publicWebRoom(room)&&joinSeconds(room)>0)){
    const clock=document.createElement('time');clock.dataset.waitRoom=room.id;
    clock.textContent=waitingTimeLabel(room);
    clock.setAttribute('aria-label',currentLang()==='fa'?'زمان انتظار اتاق':'Room waiting time');
    left.append(clock);
+  }
+  if(room.status==='requested'&&publicWebRoom(room)&&joinSeconds(room)>0){
+   d.classList.add('has-join-request');left.classList.add('room-join-host');
+   const incoming=document.createElement('div');incoming.className='room-join-guest';
+   const buttons=document.createElement('div');buttons.className='join-response-actions';
+   const requestAt=room.requested_at;
+   buttons.append(
+    newButton(le('Accept','پذیرش'),'join-accept',()=>respond(room.id,true,requestAt)),
+    newButton(le('Decline','رد'),'join-decline',()=>respond(room.id,false,requestAt))
+   );
+   incoming.append(requestProfile(room),buttons);
+   const manage=document.createElement('div');manage.className='room-join-manage';
+   const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));
+   const remove=newButton(t('delete'),'danger',()=>deleteRoom(room));
+   for(const button of [edit,remove]){button.disabled=true;button.title=le('Answer the join request first.','اول به درخواست ورود جواب بده.');}
+   manage.append(edit,remove);
+   d.append(left,incoming,manage);return d;
   }
   if(room.status==='waiting'&&!room.app_friendly&&validRoom(room)){
    const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));

@@ -14,16 +14,23 @@ export function saveVolume(k,n){
  try{localStorage.setItem(pref(k),String(v));}catch{}
 }
 const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
-let ctx, preview, previewGain, previewKey, previewToken=0;
-const ready=new Map(),pending=new Map();
+// Cache-busted imports can coexist on the same page. Keep one context and unlock
+// handler so a gesture captured by one consumer also enables all the others.
+const sharedKey=Symbol.for('nardino.audio.engine.v2');
+const engine=globalThis[sharedKey]??=( {
+ ctx:null, primed:false, preloaded:false, gestures:false,
+ preview:null, previewGain:null, previewKey:null, previewToken:0,
+ ready:new Map(), pending:new Map()
+});
+const {ready,pending}=engine;
 const TONES={
  matchRequest:[[523.25,0,.23,.10],[659.25,.14,.23,.10],[783.99,.28,.23,.10]],
  chessCheck:[[470,0,.095,.072]],
  chessMate:[[392,0,.17,.062],[330,.12,.32,.062]]
 };
 function synthesize(tones){
- const rate=ctx.sampleRate,length=Math.ceil(Math.max(...tones.map(([,on,len])=>on+len))*rate);
- const buffer=ctx.createBuffer(1,length,rate),samples=buffer.getChannelData(0);
+ const rate=engine.ctx.sampleRate,length=Math.ceil(Math.max(...tones.map(([,on,len])=>on+len))*rate);
+ const buffer=engine.ctx.createBuffer(1,length,rate),samples=buffer.getChannelData(0);
  for(const [hz,on,len,peak] of tones){
   const start=Math.round(on*rate),end=Math.min(length,start+Math.round(len*rate)),attack=.013;
   for(let i=start;i<end;i++){
@@ -39,60 +46,81 @@ function synthesize(tones){
 function loadSample(k){
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
- if(!SOUND_KEYS.includes(k)||k==='chessMove'||!ctx)return Promise.resolve(null);
- if(k==='checkerHit'||k==='checkerBearOff'){const sample=checkerFoley(ctx,k);ready.set(k,sample);return Promise.resolve(sample);}
+ if(!SOUND_KEYS.includes(k)||k==='chessMove'||!engine.ctx)return Promise.resolve(null);
+ if(k==='checkerHit'||k==='checkerBearOff'){const sample=checkerFoley(engine.ctx,k);ready.set(k,sample);return Promise.resolve(sample);}
  if(TONES[k]){const sample=synthesize(TONES[k]);ready.set(k,sample);return Promise.resolve(sample);}
  const name=k==='intro'?'./intro-final/assets/impact.mp3':'./audio/foley/'+k+'.mp3';
  const work=fetch(new URL(name,import.meta.url)).then(r=>r.ok?r.arrayBuffer():null)
-  .then(b=>b&&ctx.decodeAudioData(b)).then(b=>{if(b)ready.set(k,b);return b;})
+  .then(b=>b&&engine.ctx.decodeAudioData(b)).then(b=>{if(b)ready.set(k,b);return b;})
   .catch(()=>null).finally(()=>pending.delete(k));
  pending.set(k,work);return work;
 }
-export const audioActive=()=>ctx?.state==='running';
+export const audioActive=()=>engine.ctx?.state==='running';
 export function prepareAudio(preload=true){
  if(!Audio)return Promise.resolve(false);
  try{
-  if(!ctx){
-   ctx=new Audio();
-   if(preload)for(const k of SOUND_KEYS)if(k!=='intro'&&k!=='chessMove')void loadSample(k);
+  if(!engine.ctx)engine.ctx=new Audio();
+  const context=engine.ctx;
+  // Do both calls in the trusted event's call stack; an await before resume
+  // can lose Safari's user activation, particularly on touchscreens.
+  const allowed=context.state==='running'?Promise.resolve(true):
+   Promise.resolve(context.resume()).then(()=>context.state==='running',()=>false);
+  if(!engine.primed&&globalThis.navigator?.userActivation?.isActive!==false){
+   const source=context.createBufferSource();
+   source.buffer=context.createBuffer(1,1,context.sampleRate);
+   source.connect(context.destination);
+   source.onended=()=>source.disconnect();
+   source.start();
+   engine.primed=true;
   }
-  return ctx.state==='running'?Promise.resolve(true):ctx.resume().then(()=>ctx.state==='running').catch(()=>false);
+  if(preload&&!engine.preloaded){
+   engine.preloaded=true;
+   for(const k of SOUND_KEYS)if(k!=='intro'&&k!=='chessMove')void loadSample(k);
+  }
+  return allowed;
  }catch{return Promise.resolve(false);}
 }
 function playBuffer(b,v,key){
- if(!b||ctx?.state!=='running'||v<=0)return;
- const source=ctx.createBufferSource(),out=ctx.createGain();
- source.buffer=b;out.gain.value=v;source.connect(out);out.connect(ctx.destination);
- if(key){preview=source;previewGain=out.gain;previewKey=key;}
- source.onended=()=>{if(preview===source){preview=null;previewGain=null;previewKey=null;}source.disconnect();out.disconnect();};
+ if(!b||engine.ctx?.state!=='running'||v<=0)return;
+ const source=engine.ctx.createBufferSource(),out=engine.ctx.createGain();
+ source.buffer=b;out.gain.value=v;source.connect(out);out.connect(engine.ctx.destination);
+ if(key){engine.preview=source;engine.previewGain=out.gain;engine.previewKey=key;}
+ source.onended=()=>{if(engine.preview===source){engine.preview=null;engine.previewGain=null;engine.previewKey=null;}source.disconnect();out.disconnect();};
  source.start(0,0,key?Math.min(b.duration,2.7):b.duration);
  return source;
 }
 export function playCancellableGameSound(k){
  let source=null,cancelled=false;
  const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
- if(document.hidden||!ctx||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
+ if(document.hidden||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
  const started=performance.now();
  const start=clip=>{if(!cancelled&&!document.hidden)source=playBuffer(clip,volumePercent(k)/100,null);};
- if(ctx.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
- void Promise.all([prepareAudio(false),loadSample(k)]).then(([ok,clip])=>{
-  if(ok&&performance.now()-started<380)start(clip);
+ if(engine.ctx?.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
+ const allowed=prepareAudio(false);
+ if(!engine.ctx)return null;
+ // Cold MP3 fetch/decode can legitimately take longer than 380ms. Alerts are
+ // synthesized locally and can still be stopped immediately by their caller.
+ void Promise.all([allowed,loadSample(k)]).then(([ok,clip])=>{
+  if(ok&&performance.now()-started<3000)start(clip);
  });
  return stop;
 }
 export function gameSound(k){void playCancellableGameSound(k);}
-function clearPreview(){const s=preview;preview=null;previewGain=null;previewKey=null;if(s)try{s.stop();}catch{}}
-export function stopPreview(){++previewToken;clearPreview();}
+function clearPreview(){const s=engine.preview;engine.preview=null;engine.previewGain=null;engine.previewKey=null;if(s)try{s.stop();}catch{}}
+export function stopPreview(){++engine.previewToken;clearPreview();}
 export async function previewSound(k,n,restart=true){
  const v=clamp(+n)/100;
  if(!v){stopPreview();return;}
- if(!restart&&preview&&previewKey===k){previewGain.value=v;return;}
- const token=++previewToken;clearPreview();
- if(!await prepareAudio()||token!==previewToken)return;
+ if(!restart&&engine.preview&&engine.previewKey===k){engine.previewGain.value=v;return;}
+ const token=++engine.previewToken;clearPreview();
+ if(!await prepareAudio()||token!==engine.previewToken)return;
  const clip=await loadSample(k);
- if(token===previewToken)playBuffer(clip,v,k);
+ if(token===engine.previewToken)playBuffer(clip,v,k);
 }
 export function installGameAudio(){
- // Browser policies require one genuine gesture before any effect can play.
- for(const type of ['pointerdown','touchend','keydown','click'])document.addEventListener(type,prepareAudio,{capture:true,passive:true});
+ if(engine.gestures)return;
+ engine.gestures=true;
+ const prime=event=>{if(event.isTrusted)void prepareAudio(true);};
+ for(const type of ['pointerdown','pointerup','touchend','keydown','click'])
+  document.addEventListener(type,prime,{capture:true,passive:true});
 }

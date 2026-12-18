@@ -98,6 +98,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 void import("/NARDINO-BG/site-notifications.mjs?v=match-label1");
+if(!/\/(?:play|match)\.html$/i.test(location.pathname)){
+ void import("/NARDINO-BG/backgammon-online/global-join-requests.mjs?v=join-cards1").catch(()=>{});
+}
 void import("/NARDINO-BG/site-presence.mjs");
 
 // V279: keep language controls exclusively in main menu settings.

@@ -1,5 +1,6 @@
 import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=volume20';
-import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=hit-tray1';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=audio-repair1';
+installGameAudio();
 
 const sections=[
  {title:['Backgammon','تخته‌نرد'],sounds:{
