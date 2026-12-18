@@ -6,7 +6,7 @@ import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
 import {refreshStoredSession,storedSession} from '../portal-session.mjs';
 import {recordMatch} from './match-history.mjs?v=302';
-import {installChessAudio,prepareSound,playMoveSound} from './sound.mjs?v=controls5';
+import {installChessAudio,prepareSound,playMoveSound,playPositionSound} from './sound.mjs?v=king-alert1';
 installChessAudio();
 
 const $=id=>document.getElementById(id),board=$('board'),stage=$('stage'),notice=$('room-notice');
@@ -16,6 +16,20 @@ const tr=(en,fa)=>language==='fa'?fa:en;
 const translations=[...document.querySelectorAll('[data-fa]')].map(n=>[n,n.textContent]);
 const glyphs={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},pieceNames={k:['king','شاه'],q:['queen','وزیر'],r:['rook','رخ'],b:['bishop','فیل'],n:['knight','اسب'],p:['pawn','سرباز']};
 const colorName=c=>c==='w'?tr('White','سفید'):tr('Black','سیاه');
+const mateFlash=$('chess-mate-flash'),checkLabel=$('chess-check-label');
+let mateTimer;
+function clearMateFlash(){clearTimeout(mateTimer);mateFlash.hidden=true;}
+function moveFeedback(){
+ if(game.isCheckmate()){
+  if(view==='play'&&!document.hidden){
+   clearMateFlash();mateFlash.textContent=tr('Checkmate','کیش‌ومات');mateFlash.hidden=false;
+   mateTimer=setTimeout(clearMateFlash,2400);
+  }
+  playPositionSound('mate');return true;
+ }
+ if(game.isCheck()){playPositionSound('check');return true;}
+ return false;
+}
 const computerModes=['computer','daily','tournament'];
 const titles={menu:['Chess','شطرنج'],online:['Online Game','بازی آنلاین'],create:['Online Games','بازی‌های آنلاین'],rooms:['Online Games','بازی‌های آنلاین'],invite:['Private Chess','شطرنج خصوصی'],play:['Chess','شطرنج']};
 const views={menu:'chess-lobby',online:'chess-online',create:'chess-create',rooms:'chess-rooms',invite:'chess-invite',play:'chess-play'};
@@ -54,16 +68,19 @@ function render(){
  $('difficulty-setting').hidden=['room','watch'].includes(mode);$('difficulty').disabled=['room','watch','tournament'].includes(mode);
  $('new-game').hidden=['room','watch'].includes(mode);$('copy-room').hidden=!room||room.watch;$('copy-watch').hidden=!room||room.watch||!room.watchToken;
  $('next-round').hidden=!(mode==='tournament'&&game.isCheckmate()&&game.turn()==='b'&&round<3);
+ const checked=game.isCheck(),mated=game.isCheckmate();
+ const checkText=tr('Check','کیش'),mateText=tr('Checkmate','کیش‌ومات');
+ checkLabel.hidden=!checked||mated;checkLabel.textContent=checkText;
  let message=tr(colorName(game.turn())+' to move','نوبت '+colorName(game.turn()));
- if(game.isCheck())message+=tr(' · Check',' · کیش');
  if(game.isDraw())message=tr('Draw','مساوی');
- if(game.isCheckmate())message=colorName(game.turn()==='b'?'w':'b')+tr(' wins by checkmate',' با کیش‌ومات برد');
+ if(mated)message=mateText+' · '+colorName(game.turn()==='b'?'w':'b')+tr(' wins',' برد');
  if(pending&&computerModes.includes(mode)&&!game.isGameOver())message=tr('Computer is thinking…','کامپیوتر در حال فکر کردن است…');
  if(room&&!room.ready)message=mode==='watch'?tr('Waiting for players','منتظر بازیکنان'):tr('Waiting for your opponent','منتظر حریف');
  if(t?.game_status==='completed'&&!game.isGameOver())message=(t.winner_color?colorName(t.winner_color)+tr(' wins',' برنده شد'):tr('Game ended','بازی پایان یافت'))+' · '+(t.end_reason==='timeout'?tr('Time expired','اتمام زمان'):tr('Connection grace expired','اتمام مهلت اتصال'));
  else if(clockExpired&&!game.isGameOver())message=colorName(localWinner)+tr(' wins · Time expired',' برنده شد · اتمام زمان');
  else if(t?.awaiting_press&&!game.isGameOver())message=colorName(t.clock_turn)+tr(' · press clock',' · ساعت را بزنید');
  else if(clock?.awaiting&&!game.isGameOver())message=tr('Press your clock','ساعت خود را بزنید');
+ if(checked&&!mated&&!game.isGameOver())message=checkText+' · '+message;
  if(mode==='watch')message=tr('Spectating · ','تماشا · ')+message;
  if(mode==='tournament')message=tr('Practice round '+round+' of 3 · ','دور تمرینی '+round+' از ۳ · ')+message;
  $('status').textContent=message;$('engine-status').textContent=error;
@@ -74,7 +91,9 @@ function render(){
  for(let i=0;i<64;i++){
   const rank=flipped?1+Math.floor(i/8):8-Math.floor(i/8),file=flipped?7-i%8:i%8,square='abcdefgh'[file]+rank,tile=board.children[i],piece=squares[i];
   tile.dataset.square=square;tile.classList.toggle('dark',(file+rank)%2===1);tile.toggleAttribute('data-selected',selected===square);tile.toggleAttribute('data-target',possible.some(m=>m.to===square));tile.toggleAttribute('data-capture',Boolean(piece));tile.toggleAttribute('data-last-from',last?.from===square);tile.toggleAttribute('data-last-to',last?.to===square);tile.setAttribute('aria-disabled',String(mode==='watch'));tile.tabIndex=mode==='watch'?-1:0;
-  tile.setAttribute('aria-label',piece?square+' '+colorName(piece.color)+' '+tr(...pieceNames[piece.type]):square);tile.firstChild.textContent=piece?glyphs[piece.type]+'\uFE0E':'';tile.firstChild.className='piece '+(piece?.color==='w'?'white':'black');
+  const checkedKing=checked&&piece?.type==='k'&&piece.color===game.turn();
+  tile.toggleAttribute('data-in-check',checkedKing);
+  tile.setAttribute('aria-label',piece?square+' '+colorName(piece.color)+' '+tr(...pieceNames[piece.type])+(checkedKing?' · '+(mated?mateText:checkText):''):square);tile.firstChild.textContent=piece?glyphs[piece.type]+'\uFE0E':'';tile.firstChild.className='piece '+(piece?.color==='w'?'white':'black');
   const styleKey=piece?piece.color+piece.type:'';
   if((tile.dataset.pieceArtwork||'')!==styleKey){tile.dataset.pieceArtwork=styleKey;tile.querySelector('.wood-piece')?.remove();if(piece)tile.append(woodPiece(piece.type,piece.color));}
  }
@@ -95,7 +114,7 @@ function render(){
 }
 function uci(move){return{from:move.slice(0,2),to:move.slice(2,4),...(move.length===5?{promotion:move[4]}:{})};}
 function reset(next,{fresh=false,keepRound=false}={}){
- persist();clearTimeout(poll);epoch++;room=null;connecting=false;pending=false;selected=null;promotion=null;error='';mode=next;clock=null;clockExpired=false;localWinner=null;recorded='';recordEligible=false;matchId=newMatchId();game=new Chess();notice.textContent='';if($('promotion').open)$('promotion').close();if(!keepRound)round=1;
+ clearMateFlash();persist();clearTimeout(poll);epoch++;room=null;connecting=false;pending=false;selected=null;promotion=null;error='';mode=next;clock=null;clockExpired=false;localWinner=null;recorded='';recordEligible=false;matchId=newMatchId();game=new Chess();notice.textContent='';if($('promotion').open)$('promotion').close();if(!keepRound)round=1;
  if(next==='daily'){
   const saved=!fresh&&dailyKey()?read(dailyKey(),''):'';
   if(saved){try{const state=JSON.parse(saved);game.loadPgn(state.pgn);recordEligible=Boolean(state.recordEligible);matchId=state.matchId||matchId;}catch{game=new Chess();}}
@@ -109,7 +128,7 @@ async function think(){
  if(!computerModes.includes(mode)||game.turn()!=='b'||game.isGameOver()||clockExpired||clock?.awaiting)return;
  const id=epoch,level=mode==='tournament'?['medium','hard','expert'][round-1]:$('difficulty').value;pending=true;error='';render();
  try{const move=await bestMove(game.fen(),level);if(id!==epoch||clockExpired)return;game.move(uci(move));recordEligible=true;
-  if(clock&&!game.isGameOver()){clock.awaiting=true;pressLocal('b',true);}else{if(clock)freezeLocal();playMoveSound();}persist();}
+  if(clock&&!game.isGameOver()){clock.awaiting=true;pressLocal('b',true);}else{if(clock)freezeLocal();if(!moveFeedback())playMoveSound();}persist();}
  catch{if(id===epoch)error=tr('Stockfish is unavailable. Select New game to retry.','موتور شطرنج در دسترس نیست؛ بازی تازه را بزنید.');}
  finally{if(id===epoch){pending=false;render();}}
 }
@@ -164,7 +183,7 @@ $('promotion').addEventListener('close',()=>{const move=promotion,choice=$('prom
 async function play(move){
  if(!canPlay())return;selected=null;
  if(room){const current=room;pending=true;render();try{if(!await request('rpc/nardino_chess_move',{room_id:current.id,expected_ply:game.history().length,move_text:move.from+move.to+(move.promotion||'')}))throw Error('MOVE');if(room===current)await syncRoom(current);}catch{if(room===current)notice.textContent=tr('Move not confirmed. Reconnecting…','حرکت تأیید نشد. اتصال دوباره…');}finally{if(room===current){pending=false;render();}}return;}
- game.move(move);recordEligible=true;if(clock&&!game.isGameOver()){clock.awaiting=true;persist();render();return;}if(game.isGameOver()&&clock)freezeLocal();persist();playMoveSound();render();void think();
+ game.move(move);recordEligible=true;const special=moveFeedback();if(clock&&!game.isGameOver()){clock.awaiting=true;persist();render();return;}if(game.isGameOver()&&clock)freezeLocal();persist();if(!special)playMoveSound();render();void think();
 }
 async function request(path,data){const session=await refreshStoredSession();if(!session?.access_token)throw Error('SIGN_IN');const headers={apikey:key,Authorization:'Bearer '+session.access_token};if(data!==undefined)headers['Content-Type']='application/json';const response=await fetch(origin+'/rest/v1/'+path,{headers,method:data===undefined?'GET':'POST',body:data===undefined?undefined:JSON.stringify(data)});if(!response.ok){
  const failure=await response.json().catch(()=>null);
@@ -186,7 +205,13 @@ async function syncRoom(current){
   }
  }
  if(next.fen()!==game.fen())selected=null;game=next;recordEligible=!current.watch;
- if(current.loaded){if(row.base_minutes>0){if((old?.clock_turn!==row.clock_turn&&!row.awaiting_press)||(delta>0&&game.isGameOver()))playMoveSound();}else if(delta>0)playMoveSound(delta);}
+ if(current.loaded){
+  const special=delta>0&&moveFeedback();
+  if(!special){
+   if(row.base_minutes>0){if((old?.clock_turn!==row.clock_turn&&!row.awaiting_press&&!game.isCheck())||(delta>0&&game.isGameOver()))playMoveSound();}
+   else if(delta>0)playMoveSound(delta);
+  }
+ }
  current.loaded=true;render();
  if(!current.watch&&game.isGameOver()&&row.game_status==='playing'&&!current.claimed){current.claimed=true;const outcome=game.isCheckmate()?(game.turn()==='b'?'w':'b'):'d';try{if(!await request('rpc/nardino_chess_claim_v302',{p_room:current.id,p_ply:game.history().length,p_result:outcome}))current.claimed=false;}catch{current.claimed=false;}}
 }
@@ -443,7 +468,7 @@ function startClock(minutes,increment){clock={minutes,increment:increment*1000,l
 function localLeft(c){return Math.max(0,clock.left[c]-(clock.turn===c&&!clock.stopped?Math.max(0,Date.now()-clock.anchor):0));}
 function freezeLocal(){if(clock&&!clock.stopped){clock.left[clock.turn]=localLeft(clock.turn);clock.stopped=true;}}
 function expireLocal(){if(clockExpired||!clock)return;clock.left[clock.turn]=0;clockExpired=true;localWinner=clock.turn==='w'?'b':'w';clock.stopped=true;recordEligible=true;persist();render();}
-function pressLocal(c,automatic=false){if(!clock||clockExpired||clock.stopped||clock.turn!==c||!clock.awaiting||(!automatic&&mode!=='local'&&c!=='w'))return;const remaining=localLeft(c);if(remaining<=0){expireLocal();return;}clock.left[c]=remaining+clock.increment;clock.turn=c==='w'?'b':'w';clock.anchor=Date.now();clock.awaiting=false;persist();playMoveSound();render();if(!automatic)void think();}
+function pressLocal(c,automatic=false){if(!clock||clockExpired||clock.stopped||clock.turn!==c||!clock.awaiting||(!automatic&&mode!=='local'&&c!=='w'))return;const remaining=localLeft(c);if(remaining<=0){expireLocal();return;}clock.left[c]=remaining+clock.increment;clock.turn=c==='w'?'b':'w';clock.anchor=Date.now();clock.awaiting=false;persist();if(automatic){if(!moveFeedback())playMoveSound();}else if(!game.isCheck())playMoveSound();render();if(!automatic)void think();}
 function onlineLeft(t,c){let value=Number(c==='w'?t.white_ms:t.black_ms)||0;if(t.game_status==='playing'&&t.clock_started_at&&t.clock_turn===c&&!game.isGameOver())value-=Math.max(0,Date.now()+(t.server_offset||0)-Date.parse(t.clock_started_at));return Math.max(0,value);}
 function timeExpired(t){return t?.base_minutes>0&&t.game_status==='playing'&&onlineLeft(t,t.clock_turn)<=0;}
 function clockText(ms){const sec=Math.ceil(ms/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}

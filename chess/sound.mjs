@@ -59,3 +59,21 @@ export function toggleSound(){
  if(soundEnabled())void prepareSound();
  document.dispatchEvent(new Event('chesssoundchange'));
 }
+
+// Original soft synthesized alerts; use the existing Chess sound volume/mute.
+export function playPositionSound(kind){
+ const volume=volumePercent('chessMove')/100;
+ if(!volume||context?.state!=='running'||document.hidden)return;
+ const tones=kind==='mate'?[[392,0,.17],[330,.12,.32]]:[[470,0,.095]];
+ for(const [hz,offset,length] of tones){
+  const start=context.currentTime+.01+offset,osc=context.createOscillator(),gain=context.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(hz,start);
+  const floor=.0001,peak=(kind==='mate'?.062:.072)*volume;
+  gain.gain.setValueAtTime(floor,start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(floor,peak),start+.011);
+  gain.gain.exponentialRampToValueAtTime(floor,start+length);
+  osc.connect(gain).connect(context.destination);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();};
+  osc.start(start);osc.stop(start+length+.008);
+ }
+}
