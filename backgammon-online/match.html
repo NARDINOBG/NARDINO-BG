@@ -280,6 +280,20 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 <style>
 /* Match-only layout: let the embedded board reach both screen edges. */
 html.approved-online body.online-match #board{inset:0!important;width:100%!important}
+/* iPhone may resize the visible viewport independently after rotation or
+   a Safari toolbar change. Do not size the match from iframe viewport units. */
+@media (orientation:landscape){
+ html.iphone-online-match,html.iphone-online-match body{width:100%;height:100%;overflow:hidden}
+ html.iphone-online-match.approved-online body.online-match #board{
+  inset:0 auto auto 0!important;
+  width:var(--iphone-match-width,100vw)!important;
+  height:var(--iphone-match-height,100dvh)!important;
+  max-width:none!important;max-height:none!important;
+ }
+ html.iphone-online-match #approved-online-board{
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+ }
+}
 body.online-match > [data-nardino-page-share],
 body.online-match > [data-nardino-share-dialog]{display:none!important}
 body.backgammon-landscape-only.online-match > button.site-back-button{
@@ -1098,7 +1112,50 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
+   const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
    frame.src='./board-preview/index.html?online=1&rev=match-toolbar3';
+   if(isIPhone){
+    const root=document.documentElement;
+    root.classList.add('iphone-online-match');
+    const viewport=window.visualViewport;
+    const landscape=matchMedia('(orientation: landscape)');
+    let queued=0,rotationSettle=0;
+    function fillIPhoneViewport(){
+     queued=0;
+     if(!landscape.matches){
+      root.style.removeProperty('--iphone-match-width');
+      root.style.removeProperty('--iphone-match-height');
+      frame.contentDocument?.getElementById('iphone-match-fit')?.remove();
+      return;
+     }
+     if(!viewport||Math.abs(viewport.scale-1)<0.02){
+      const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
+      if(width>0&&height>0){
+       root.style.setProperty('--iphone-match-width',width+'px');
+       root.style.setProperty('--iphone-match-height',height+'px');
+      }
+     }
+     const doc=frame.contentDocument;
+     if(doc?.head&&!doc.getElementById('iphone-match-fit')){
+      const style=doc.createElement('style');
+      style.id='iphone-match-fit';
+      style.textContent='html.nardino-embedded-match,html.nardino-embedded-match body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}html.nardino-embedded-match body>main{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important}html.nardino-embedded-match body>main>#board{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important}';
+      doc.head.append(style);
+     }
+     alignMatchBack();
+    }
+    const scheduleFit=()=>{if(!queued)queued=requestAnimationFrame(fillIPhoneViewport)};
+    frame.addEventListener('load',scheduleFit);
+    viewport?.addEventListener('resize',scheduleFit);
+    addEventListener('resize',scheduleFit);
+    addEventListener('pageshow',scheduleFit);
+    landscape.addEventListener('change',()=>{
+     scheduleFit();
+     clearTimeout(rotationSettle);
+     rotationSettle=setTimeout(scheduleFit,350);
+    });
+    scheduleFit();
+   }
    // If a phone cutout consumes the slot before the portrait, keep Back
    // alongside it without sacrificing board width or covering the player name.
    function alignMatchBack(){
