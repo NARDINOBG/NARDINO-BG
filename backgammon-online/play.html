@@ -254,6 +254,8 @@ body main{max-width:1400px}
 .lobby-visibility button{background:#4b2b35;border:1px solid #9e7158;color:var(--lab-text)}
 #lobbyCreateStatus{display:block;margin:.4rem 0 .1rem;font-size:.86rem;color:#ffbeae}
 #lobbyCreateStatus:empty{display:none}
+#lobbyCreateBlocked{margin:.5rem 0 .1rem;font-size:.86rem;color:#ffbeae}
+#lobbyCreateBlocked[hidden]{display:none}
 #lobbySlotNotice{margin:.55rem 0 0;color:#ffd0c2;font-size:.88rem;line-height:1.45}
 #lobbyExpiredLink:not([hidden]){display:inline-block;color:#c7e8ff;background:#163454;box-shadow:inset 0 0 0 1px #498fca;border-radius:.32rem;padding:.04rem .34rem;font-weight:800;text-decoration:underline;text-underline-offset:.18em}
 #lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.15s ease-in-out 4}
@@ -325,6 +327,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
     <a id="lobbyCountryLink" class="bg-button" hidden></a><button id="createAnotherRoom" type="submit" disabled>Create Room</button>
     <button id="lobbyStopEdit" class="secondary" type="button" hidden>Cancel edit</button>
     <p id="lobbySlotNotice" role="status" hidden><span id="lobbySlotMessage"></span><a id="lobbyExpiredLink" href="#pastPublicRooms" aria-controls="pastPublicRooms" hidden>Expired</a><span id="lobbySlotAfter"></span></p>
+    <p id="lobbyCreateBlocked" role="status" hidden></p>
     <span id="lobbyCreateStatus" role="status"></span>
    </fieldset></form></div>
   </details>
@@ -760,6 +763,13 @@ const waitingTimeLabel=room=>{
  const limit=Math.max(0,Math.round((end-start)/1000));
  return format(Math.min(limit,Math.max(0,Math.floor((Date.now()-start)/1000))))+' / '+format(limit);
 };
+function lobbyCreateBlockReason(isPrivate){
+ if(!uid)return '';
+ if(isPrivate&&privateBookings.length)return le('You already have a scheduled private room.','از قبل یک اتاق خصوصی زمان‌بندی‌شده داری.');
+ if(!isPrivate&&inOnlineMatch)return le('Your online match is still active. Finish it before creating another public room.','بازی آنلاین قبلی هنوز فعاله. برای ساخت اتاق عمومی، اول اون بازی رو تموم کن.');
+ if(!lobbyEdit&&!profileCountryCode)return le('Choose a flag in your profile before creating a room.','برای ساخت اتاق، اول پرچم رو تو پروفایلت انتخاب کن.');
+ return '';
+}
 function syncLobbyForm(){
  const lm=lobbyEl('lobbyLength'),prev=lm.value;
  const options=[['',le('Select','انتخاب')],...['1:1','3:5','5:9','9:11','11:11'].map(v=>[v,nardinoMatchPointsLabel(v)])];
@@ -798,7 +808,11 @@ function syncLobbyForm(){
   url.searchParams.set('country','1');url.searchParams.set('return',location.pathname+location.search);
   countryLink.href=url.href;countryLink.textContent=le('Choose your profile flag to create a room','برای ساخت اتاق، پرچم پروفایلت را انتخاب کن');
  }
- createAnother.disabled=!uid||busy||(!lobbyEdit&&!profileCountryCode)||(isPrivate?privateBookings.length>0:inOnlineMatch);
+ const blockReason=lobbyCreateBlockReason(isPrivate),notice=lobbyEl('lobbyCreateBlocked');
+ notice.hidden=!blockReason;
+ if(notice.textContent!==blockReason)notice.textContent=blockReason;
+ createAnother.disabled=!uid||busy||!!blockReason;
+ if(blockReason)createAnother.setAttribute('aria-describedby',notice.id);else createAnother.removeAttribute('aria-describedby');
  syncSlotNotice();
 }
 function chooseLobbyMode(mode){
@@ -826,6 +840,13 @@ lobbyEl('createRoomForm').onsubmit=event=>{
   if(!link.hidden)link.focus({preventScroll:true});
   return;
  }
+ for(const [field,errorText] of [
+  [lobbyEl('lobbyStyle'),le('Choose a game style.','سبک بازی رو انتخاب کن.')],
+  [lobbyEl('lobbyLength'),le('Choose a match length.','امتیاز بازی رو انتخاب کن.')],
+  [lobbyEl('lobbyStart'),le('Choose a start date and time.','تاریخ و ساعت شروع رو انتخاب کن.')]
+ ]){
+  if(field.validity.valueMissing){lobbyEl('lobbyCreateStatus').textContent=errorText;field.focus();return;}
+ }
  if(!event.currentTarget.reportValidity())return;
  const mode=lobbyMode,edit=lobbyEdit,status=lobbyEl('lobbyCreateStatus');
  status.textContent='';
@@ -844,6 +865,7 @@ lobbyEl('createRoomForm').onsubmit=event=>{
     if(syncSlotNotice(true))return;
    }
    const errors={NARDINO_PUBLIC_ROOM_DUPLICATE:le('You already have an identical room in Public.','اتاقی با همین تنظیمات در بخش عمومی داری.'),
+    NARDINO_ONLINE_MATCH_ACTIVE:le('Your online match is still active. Finish it before creating another public room.','بازی آنلاین قبلی هنوز فعاله. برای ساخت اتاق عمومی، اول اون بازی رو تموم کن.'),
     NARDINO_PUBLIC_ROOM_LIMIT:le('All three public slots are used, including expired rooms.','هر سه جای اتاق عمومی، با احتساب اتاق‌های منقضی، پر هستند.'),
     NARDINO_ROOM_ADULT_REQUIRED:le('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.')};
    status.textContent=errors[error?.message]||error?.message||le('The server did not confirm the room.','سرور اتاق را تأیید نکرد.');return;
