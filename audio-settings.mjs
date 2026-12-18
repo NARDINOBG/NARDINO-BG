@@ -9,6 +9,12 @@ export function volumePercent(k){
 }
 export function saveVolume(k,n){
  if(!SOUND_KEYS.includes(k)||!Number.isFinite(+n))return;
+ // Freeze inherited legacy chess alert levels before changing the move slider.
+ if(k==='chessMove')for(const alert of ['chessCheck','chessMate']){
+  let hasSetting=cache.has(alert);
+  try{hasSetting ||= localStorage.getItem(pref(alert))!==null;}catch{}
+  if(!hasSetting)saveVolume(alert,volumePercent(alert));
+ }
  const v=clamp(+n);cache.set(k,v);
  try{localStorage.setItem(pref(k),String(v));}catch{}
 }

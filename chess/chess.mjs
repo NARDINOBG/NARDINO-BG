@@ -6,7 +6,7 @@ import {bestMove} from './engine.mjs';
 import {origin,key} from '../nardino-auth-config.mjs';
 import {refreshStoredSession,storedSession} from '../portal-session.mjs';
 import {recordMatch} from './match-history.mjs?v=302';
-import {installChessAudio,prepareSound,playMoveSound,playPositionSound} from './sound.mjs?v=sound-groups1';
+import {installChessAudio,prepareSound,playMoveSound,playPositionSound} from './sound.mjs?v=sound-groups2';
 installChessAudio();
 
 const $=id=>document.getElementById(id),board=$('board'),stage=$('stage'),notice=$('room-notice');

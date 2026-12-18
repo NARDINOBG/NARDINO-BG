@@ -1,5 +1,5 @@
-import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=sound-groups1';
-import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=sound-groups1';
+import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=sound-groups2';
+import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=sound-groups2';
 
 const sections=[
  {title:['Backgammon','تخته‌نرد'],sounds:{

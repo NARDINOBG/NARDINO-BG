@@ -1,4 +1,4 @@
-import {volumePercent,saveVolume,prepareAudio,gameSound} from '../audio-settings.mjs?v=sound-groups1';
+import {volumePercent,saveVolume,prepareAudio,gameSound} from '../audio-settings.mjs?v=sound-groups2';
 
 let context=null,activePreview=[],previewRequest=0,lastPreview=-Infinity;
 const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
