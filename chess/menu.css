@@ -127,6 +127,9 @@ body.chess-page{min-height:100dvh}
 #chess-room-slots{font-variant-numeric:tabular-nums;color:#f3d39a}
 #chess-expired-rooms{margin-top:10px;font-size:.9rem}
 #chess-expired-rooms summary{cursor:pointer}
+#chess-expired-list .room{flex-wrap:wrap}
+#chess-expired-list .room-actions{flex:0 1 auto;min-width:0;max-width:100%}
+#chess-expired-list .room-actions .chess-expired-delete{min-height:44px;color:#ffadb0}
 #chess-rooms .chess-lobby-status{color:#ffcf87;min-height:26px;margin:18px 0}
 @media(max-width:650px){
  .chess-page.chess-joined-view .bg-title.chess-chain-heading{margin-top:38px}

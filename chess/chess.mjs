@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=countdown-title1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=expired-delete-mobile1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -17,7 +17,7 @@ const translations=[...document.querySelectorAll('[data-fa]')].map(n=>[n,n.textC
 const glyphs={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},pieceNames={k:['king','شاه'],q:['queen','وزیر'],r:['rook','رخ'],b:['bishop','فیل'],n:['knight','اسب'],p:['pawn','سرباز']};
 const colorName=c=>c==='w'?tr('White','سفید'):tr('Black','سیاه');
 const computerModes=['computer','daily','tournament'];
-const titles={menu:['Chess','شطرنج'],online:['Online Game','بازی آنلاین'],create:['Create Room','ساخت اتاق'],rooms:['Join Room','ورود به اتاق‌ها'],invite:['Private Chess','شطرنج خصوصی'],play:['Chess','شطرنج']};
+const titles={menu:['Chess','شطرنج'],online:['Online Game','بازی آنلاین'],create:['Online Games','بازی‌های آنلاین'],rooms:['Online Games','بازی‌های آنلاین'],invite:['Private Chess','شطرنج خصوصی'],play:['Chess','شطرنج']};
 const views={menu:'chess-lobby',online:'chess-online',create:'chess-create',rooms:'chess-rooms',invite:'chess-invite',play:'chess-play'};
 let game=new Chess(),mode='computer',view='menu',selected=null,pending=false,connecting=false,epoch=0,poll=null,error='',promotion=null,room=null,round=1,roomListSequence=0;
 let clock=null,clockExpired=false,localWinner=null,matchId='',recordEligible=false,recorded='';
@@ -271,10 +271,10 @@ function roomRow(row,owned,expired=false){
  }
  actions.className='room-actions';
  if(waiting&&owned&&mine)actions.append(action(tr('Change','تغییر'),()=>go('create',{edit:row.id}),'secondary nardino-enter-match'));
- if(expired&&owned&&mine)actions.append(action(tr('Re-list room','انتشار دوباره'),b=>void roomAction(b,'nardino_chess_public_relist',row,tr('Room re-listed.','اتاق دوباره لیست شد.'),tr('Could not re-list. You can have only one waiting room.','اتاق دوباره لیست نشد؛ فقط یک اتاق منتظر می‌توانی داشته باشی.'))));
- if((waiting||expired)&&owned&&mine)actions.append(action(tr('Delete','حذف'),b=>{
+ if(expired&&owned)actions.append(action(tr('Re-list room','انتشار دوباره'),b=>void roomAction(b,'nardino_chess_public_relist',row,tr('Room re-listed.','اتاق دوباره لیست شد.'),tr('Could not re-list. You can have only one waiting room.','اتاق دوباره لیست نشد؛ فقط یک اتاق منتظر می‌توانی داشته باشی.'))));
+ if(owned&&(expired||(waiting&&mine)))actions.append(action(tr('Delete','حذف'),b=>{
   if(confirm(tr('Delete this room?','این اتاق حذف شود؟')))void roomAction(b,'nardino_chess_delete_waiting',row,tr('Room deleted.','اتاق حذف شد.'),tr('This room cannot be deleted.','نمی‌شود این اتاق را حذف کرد.'));
- },'danger'));
+ },expired?'danger chess-expired-delete':'danger'));
  if(waiting&&!owned){
   const state=publicRooms?.outgoing?.find(x=>x.room_id===row.id)?.status;
   const pending=state==='pending'||pendingRoomActions.has(row.id);
@@ -296,15 +296,17 @@ function roomRow(row,owned,expired=false){
  item.append(info,actions);return item;
 }
 function paintPublicRooms(){
- if(!publicRooms){$('my-rooms-shortcut').disabled=!privateInvite.hasOwnRooms();return;}
+ if(!publicRooms){$('my-rooms-shortcut').disabled=!privateInvite.hasOwnRooms?.();return;}
  const now=Date.now()+publicOffset;
- const elapsed=r=>r.game_status==='waiting'&&Date.parse(r.expires_at)<=now;
+ const elapsed=r=>r.game_status==='waiting'&&!r.black_id&&Date.parse(r.expires_at)<=now;
  const {mine,other,expired,incoming,outgoing}=publicRooms;
  const pending=mine.filter(r=>!elapsed(r)),old=[...new Map([...expired,...mine.filter(elapsed)].map(r=>[r.id,r])).values()];
  const others=other.filter(r=>!elapsed(r));
  const ownId=storedSession()?.session?.user?.id;
- const hasCurrent=privateInvite.hasOwnRooms()||pending.some(r=>r.white_id===ownId);
- const hasExpired=old.some(r=>r.white_id===ownId);
+ const hasCurrent=privateInvite.hasOwnRooms?.()||pending.some(r=>r.white_id===ownId);
+ // The authenticated listing RPC returns expired offers only to their host.
+ // Its waiting offers in the mine bucket also belong to that host.
+ const hasExpired=old.length>0;
  const expiredPanel=$('chess-expired-rooms');
  const wasExpiredOnly=expiredOnly;
  expiredOnly=hasExpired&&!hasCurrent;
