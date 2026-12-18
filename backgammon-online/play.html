@@ -246,6 +246,13 @@ body main{max-width:1400px}
 .lobby-visibility button{background:#4b2b35;border:1px solid #9e7158;color:var(--lab-text)}
 #lobbyCreateStatus{display:block;margin:.4rem 0 .1rem;font-size:.86rem;color:#ffbeae}
 #lobbyCreateStatus:empty{display:none}
+#lobbySlotNotice{margin:.55rem 0 0;color:#ffd0c2;font-size:.88rem;line-height:1.45}
+#lobbyExpiredLink{display:inline-block;color:#ffdb86;font-weight:750;text-decoration:underline;text-underline-offset:.18em}
+#lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.65s ease-in-out 3}
+#lobbyExpiredLink:focus-visible,#expiredRoomsHeading:focus-visible{outline:2px solid #ffdb86;outline-offset:3px}
+#pastPublicRooms{scroll-margin-block-start:1rem}
+@keyframes lobby-expired-pulse{50%{color:#fff5d3;text-shadow:0 0 .5rem #ffc768a0}}
+@media(prefers-reduced-motion:reduce){#lobbyExpiredLink.is-pulsing{animation:none}}
 #createRoomForm .lobby-toggle{display:grid;grid-template-columns:1fr auto 3.2em;align-items:center;gap:.45rem}
 #lobbyRollRow[hidden],#lobbyCubeRow[hidden],#lobbyCountryLink[hidden]{display:none!important}
 #lobbyRoll,#lobbyCube{appearance:none;width:2.5rem;height:1.45rem;border:1px solid #b18e54;border-radius:100px;background:#2e2027;position:relative;margin:0;cursor:pointer}
@@ -266,7 +273,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
   <section class="lobby-column room-group" aria-labelledby="createRoomHeading">
    <div class="lobby-column-head"><h3 id="createRoomHeading" tabindex="-1">Create Room</h3>
    <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p></div>
-   <div class="lobby-column-body"><form id="createRoomForm"><fieldset id="lobbyCreateFields" disabled>
+   <div class="lobby-column-body"><form id="createRoomForm" novalidate><fieldset id="lobbyCreateFields" disabled>
     <div class="lobby-visibility">
      <button class="secondary" type="button" id="lobbyPublic" aria-pressed="true">Public</button>
      <button class="secondary" type="button" id="lobbyPrivate" aria-pressed="false">Private</button>
@@ -280,6 +287,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
     <div id="lobbyStartRow" hidden><label for="lobbyStart" id="lobbyStartLabel">Start date and local time</label><input id="lobbyStart" type="datetime-local"></div>
     <a id="lobbyCountryLink" class="bg-button" hidden></a><button id="createAnotherRoom" type="submit" disabled>Create Room</button>
     <button id="lobbyStopEdit" class="secondary" type="button" hidden>Cancel edit</button>
+    <p id="lobbySlotNotice" role="status" hidden><span id="lobbySlotMessage"></span><a id="lobbyExpiredLink" href="#pastPublicRooms" aria-controls="pastPublicRooms" hidden>Expired</a><span id="lobbySlotAfter"></span></p>
     <span id="lobbyCreateStatus" role="status"></span>
    </fieldset></form></div>
   </section>
@@ -288,11 +296,11 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
    <div class="lobby-column-body">
    <h4 id="lobbyPublicTitle">Public</h4>
    <span id="roomSlots" aria-live="polite"></span><div id="myRooms"></div>
-   <details id="pastPublicRooms"><summary>Expired</summary><div></div></details>
+   <details id="pastPublicRooms"><summary id="expiredRoomsHeading">Expired</summary><div></div></details>
    <div id="privateArea"><h4 id="lobbyPrivateTitle">Private</h4><div id="createdPrivateRoom"></div></div></div>
   </section>
   <section id="otherRoomColumn" class="lobby-column room-group" aria-labelledby="otherRoomsHeading">
-   <div class="lobby-column-head"><h3 id="otherRoomsHeading">Other Rooms</h3>
+   <div class="lobby-column-head"><h3 id="otherRoomsHeading">Waiting Room</h3>
    <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p></div>
    <div class="lobby-column-body"><details class="lobby-code-help"><summary id="lobbyCodeToggle">Game codes</summary><p id="lobbyCodeLegend" dir="auto">IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube</p></details>
    <div class="lobby-other-scroll" id="lobbyOtherScroll" tabindex="0" aria-labelledby="otherRoomsHeading">
@@ -678,7 +686,36 @@ function roomMeta(room){
 const le=(en,fa)=>currentLang()==='fa'?fa:en;
 const lobbyEl=id=>document.getElementById(id);
 let lobbyMode='public',lobbyEdit=null;
-const publicSlots=()=>allRooms.filter(r=>r.host_id===uid&&publicWebRoom(r)&&!completedRoom(r)&&['waiting','requested'].includes(r.status)).length;
+const isExpiredLobbyRoom=r=>['waiting','requested'].includes(r.status)&&(!r.waiting_paused_at||Date.parse(r.expires_at)<=Date.now())&&!validRoom(r);
+const myPublicSlots=()=>allRooms.filter(r=>r.host_id===uid&&publicWebRoom(r)&&!completedRoom(r)&&['waiting','requested'].includes(r.status));
+const publicSlots=()=>myPublicSlots().length;
+let lastSlotNotice=null;
+function syncSlotNotice(pulse=false){
+ const blocked=!!uid&&lobbyMode==='public'&&!lobbyEdit&&!inOnlineMatch&&publicSlots()>=3;
+ const count=blocked?myPublicSlots().filter(isExpiredLobbyRoom).length:0;
+ const key=[currentLang(),blocked,count].join(':');
+ const notice=lobbyEl('lobbySlotNotice'),link=lobbyEl('lobbyExpiredLink');
+ if(lastSlotNotice!==key){
+  lastSlotNotice=key;
+  notice.hidden=!blocked;link.hidden=!count;
+  lobbyEl('lobbySlotMessage').textContent=count
+   ?le(`All 3 public slots are used. You have ${count} expired ${count===1?'room':'rooms'} in `,`هر سه جای اتاق عمومی پر است. ${new Intl.NumberFormat('fa-IR').format(count)} اتاق در بخش `)
+   :le('All 3 public slots are used. Remove a room before creating another.','هر سه جای اتاق عمومی پر است. برای ساخت اتاق جدید اول یکی را حذف کن.');
+  link.textContent=le('Expired','منقضی‌شده');
+  lobbyEl('lobbySlotAfter').textContent=count?le('. Delete one to free a slot, or edit or re-list it to reuse it.',' داری. برای خالی شدن جا یکی رو حذف کن، یا همون اتاق رو ویرایش و دوباره منتشر کن.'):'';
+  pulse=pulse||!!count;
+ }
+ if(pulse&&count){
+  link.classList.remove('is-pulsing');void link.offsetWidth;link.classList.add('is-pulsing');
+ }
+ return blocked;
+}
+lobbyEl('lobbyExpiredLink').addEventListener('click',event=>{
+ event.preventDefault();
+ pastPublicRooms.open=true;
+ lobbyEl('expiredRoomsHeading').focus({preventScroll:true});
+ pastPublicRooms.scrollIntoView({block:'start'});
+});
 const myPending=()=>allRooms.find(r=>r.pending_guest_id===uid&&r.status==='requested'&&joinSeconds(r)>0) ||
  (pendingJoin?.player===uid&&!pendingJoin.expired&&Date.parse(pendingJoin.at)+15_000>Date.now()?pendingJoin:null);
 const waitingTimeLabel=room=>{
@@ -726,7 +763,8 @@ function syncLobbyForm(){
   url.searchParams.set('country','1');url.searchParams.set('return',location.pathname+location.search);
   countryLink.href=url.href;countryLink.textContent=le('Choose your profile flag to create a room','برای ساخت اتاق، پرچم پروفایلت را انتخاب کن');
  }
- createAnother.disabled=!uid||busy||(!lobbyEdit&&!profileCountryCode)||(isPrivate?privateBookings.length>0:inOnlineMatch||(!lobbyEdit&&publicSlots()>=3));
+ createAnother.disabled=!uid||busy||(!lobbyEdit&&!profileCountryCode)||(isPrivate?privateBookings.length>0:inOnlineMatch);
+ syncSlotNotice();
 }
 function chooseLobbyMode(mode){
  lobbyMode=mode;lobbyEdit=null;lobbyEl('lobbyCreateStatus').textContent='';syncLobbyForm();
@@ -746,7 +784,14 @@ for(const key of ['Roll','Cube'])lobbyEl('lobby'+key).onchange=syncLobbyForm;
 lobbyEl('lobbyStyle').onchange=event=>{lobbyEl('lobbyRoll').checked=event.target.value==='traditional';syncLobbyForm();};
 lobbyEl('createRoomForm').onsubmit=event=>{
  event.preventDefault();
- if(createAnother.disabled||!event.currentTarget.reportValidity())return;
+ if(createAnother.disabled)return;
+ if(syncSlotNotice(true)){
+  const link=lobbyEl('lobbyExpiredLink');
+  (link.hidden?lobbyEl('lobbySlotNotice'):link).scrollIntoView({block:'nearest'});
+  if(!link.hidden)link.focus({preventScroll:true});
+  return;
+ }
+ if(!event.currentTarget.reportValidity())return;
  const mode=lobbyMode,edit=lobbyEdit,status=lobbyEl('lobbyCreateStatus');
  status.textContent='';
  void withBusy(async()=>{
@@ -759,6 +804,10 @@ lobbyEl('createRoomForm').onsubmit=event=>{
   const args=mode==='private'?{...common,p_start:start.toISOString(),p_viewers:[]}:{...common,p_amount:0,...(edit?{p_room:edit.id}:{})};
   const {data,error}=await sb.rpc('nardino_friendly_'+method,args);
   if(error||!data){
+   if(mode==='public'&&!edit&&error?.message==='NARDINO_PUBLIC_ROOM_LIMIT'){
+    await refresh(false);
+    if(syncSlotNotice(true))return;
+   }
    const errors={NARDINO_PUBLIC_ROOM_DUPLICATE:le('You already have an identical room in Public.','اتاقی با همین تنظیمات در بخش عمومی داری.'),
     NARDINO_PUBLIC_ROOM_LIMIT:le('All three public slots are used, including expired rooms.','هر سه جای اتاق عمومی، با احتساب اتاق‌های منقضی، پر هستند.'),
     NARDINO_ROOM_ADULT_REQUIRED:le('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.')};
@@ -882,7 +931,7 @@ function render(){
  const fa=currentLang()==='fa';
  document.getElementById('myRoomsHeading').textContent=fa?'اتاق‌های من':'My Rooms';
  document.getElementById('lobbyMyHint').textContent=fa?'اتاق‌ها و درخواست‌های بازی شما':'Your rooms and join requests';
- document.getElementById('otherRoomsHeading').textContent=fa?'اتاق‌های دیگر':'Other Rooms';
+ document.getElementById('otherRoomsHeading').textContent=fa?'اتاق انتظار':'Waiting Room';
  document.getElementById('inProgressTitle').textContent=fa?'بازی‌های در حال اجرا':'Games in progress';
  const scroller=lobbyEl('lobbyOtherScroll'),scrollTop=scroller.scrollTop;
  myRooms.replaceChildren();rooms.replaceChildren();renderLiveRooms();syncLobbyForm();
@@ -890,7 +939,7 @@ function render(){
  const newest=(a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at);
  const mine=allRooms.filter(r=>r.host_id===uid&&r.tournament_match_id===null&&!completedRoom(r)&&
   (r.status!=='active'||r.id===activeRoomId)).sort(newest);
- const expired=mine.filter(r=>['waiting','requested'].includes(r.status)&&(!r.waiting_paused_at||Date.parse(r.expires_at)<=Date.now())&&!validRoom(r));
+ const expired=mine.filter(isExpiredLobbyRoom);
  const visibleMine=mine.filter(r=>!expired.includes(r));
  for(const room of visibleMine)myRooms.append(roomLine(room));
  pastPublicRooms.hidden=false;
