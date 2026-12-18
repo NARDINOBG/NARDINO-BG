@@ -1378,15 +1378,23 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    action('move',{from:move[0],to:move[1],die:move[2]});
  }
 
- let connectionLost=false, localDisconnectAt=0, opponentDeadline=0, ownReconnectMs=180000;
+ let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=0, opponentDeadline=0;
+ // Keep this lease in sync with web_backgammon_disconnect_at.
+ // A local network error does not start a new reconnect budget.
+ function reconnectDeadline(requestStart,responseEnd,remainingMs,background){
+  return (requestStart+responseEnd)/2+(background?75000:12000)+remainingMs;
+ }
  function renderDisconnectClock(){
   const clock=$('disconnectClock');
-  const local=connectionLost&&localDisconnectAt;
+  const local=connectionLost||game?.webDisconnectSide===role;
   const serverDeadline=parseServerTime(game?.webDisconnectDeadline);
-  const deadline=local?local+ownReconnectMs:(Number.isFinite(serverDeadline)?serverDeadline-serverOffsetMs:opponentDeadline);
-  clock.hidden=!deadline||!!game?.matchFinished;
+  const serverForThisSide=Number.isFinite(serverDeadline)&&(!local||game?.webDisconnectSide===role);
+  const remainingMs=serverForThisSide?serverDeadline-serverOffsetMs-Date.now()
+   :local?(ownPresenceDeadline?Math.min(ownReconnectMs,ownPresenceDeadline-Date.now()):NaN)
+   :(opponentDeadline?opponentDeadline-Date.now():NaN);
+  clock.hidden=!Number.isFinite(remainingMs)||!!game?.matchFinished;
   if(clock.hidden)return;
-  const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  const remaining=Math.max(0,Math.ceil(remainingMs/1000));
   const text=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(remaining);
   if(clock.textContent!==text)clock.textContent=text;
  }
@@ -1403,7 +1411,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function showConnectionLost(message){
    if(demo||!room)return;
-   if(!connectionLost)localDisconnectAt=Date.now();
    connectionLost=true;renderDisconnectClock();
    $('connectionTitle').textContent=fa?'ارتباط با مسابقه قطع شده':'Match connection lost';
    $('connectionMessage').textContent=message||(fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.');
@@ -1412,7 +1419,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function connectionRestored(){
    const recovering=connectionLost;
-   connectionLost=false;localDisconnectAt=0;renderDisconnectClock();
+   connectionLost=false;renderDisconnectClock();
    $('connectionPanel').classList.add('hidden');
    $('serverState').classList.remove('error');
    set('serverState',I.server);
@@ -1474,14 +1481,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const background=document.hidden;
    presenceHeartbeatBusy=(async()=>{
     try{
+     const requestStart=Date.now();
      const {data,error}=await sb.rpc('nardino_web_match_presence_v2',{p_room_id:roomId,p_background:background});
+     const responseEnd=Date.now();
      if(error)throw error;
      if(Number.isFinite(data?.ownRemainingMs)){
       ownReconnectMs=data.ownRemainingMs;
-      window.nardinoMatchResume?.budget?.(roomId,ownReconnectMs);
+      ownPresenceDeadline=reconnectDeadline(requestStart,responseEnd,data.ownRemainingMs,background);
+      window.nardinoMatchResume?.budget?.(roomId,data.ownRemainingMs);
      }
      const deadline=Date.parse(data?.disconnectDeadline),now=Date.parse(data?.serverTime);
-     opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(now)?Date.now()+(deadline-now):0;
+     opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(now)?(requestStart+responseEnd)/2+(deadline-now):0;
      sentBackground=background;
      heartbeatFailureCount=0;
      renderDisconnectClock();
