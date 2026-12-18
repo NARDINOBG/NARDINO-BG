@@ -235,6 +235,11 @@ body main{max-width:1400px}
 #pastPublicRooms .room{background:var(--lab-expired)}
 #roomsPanel .room button.secondary:not(.spectator-full){background:#4b2b35;color:var(--lab-text);border-color:#9e7158}
 #roomsPanel .room button.danger{background:#53252f;color:#ffc2c0;border-color:#9e7158}
+#roomsPanel .room-delete{max-width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-start;gap:.3rem}
+#roomsPanel .room-delete-confirm{max-width:100%;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;background:#32212c;border:1px solid #926457;border-radius:.65rem;padding:.34rem .45rem}
+#roomsPanel .room-delete-confirm[hidden],#roomsPanel .room-delete>button[hidden]{display:none!important}
+#roomsPanel .room-delete-confirm>span{flex-basis:100%;color:#ffe0d0;font-size:.81rem}
+@media(max-width:600px){#roomsPanel .room-delete-confirm>button{min-height:44px}}
 #roomsPanel .room button.room-relist{background:#2f432e;color:#d1f0cd;border:1px solid #597b51}
 #roomsPanel :is(#createAnotherRoom,.lobby-visibility button[aria-pressed=true]){background:linear-gradient(135deg,#f5d487,#d2a252);color:#20141c;border:1px solid #f3d596}
 #roomsPanel :is(button,select):focus-visible{outline:2px solid var(--lab-gold);outline-offset:2px}
@@ -340,7 +345,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
    </div></div>
   </details>
  </div>
-</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><aside id="approval" aria-labelledby="joinHeading" hidden><div class="approval-card"><div><strong class="approval-title" id="joinHeading">Join request</strong><div id="approvalDetails"></div></div><div class="join-response-actions"><button class="join-accept" type="button" id="acceptJoin">Accept</button><button class="join-decline" type="button" id="rejectJoin">Reject</button></div></div></aside><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
+</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><aside id="approval" aria-labelledby="joinHeading" hidden><div class="approval-card"><div><strong class="approval-title" id="joinHeading">Join request</strong><div id="approvalDetails"></div></div><div class="join-response-actions"><button class="join-accept" type="button" id="acceptJoin">Accept</button><button class="join-decline" type="button" id="rejectJoin">Reject</button></div></div></aside><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
  <p id="switchRequestDetails"></p>
  <div class="room-actions">
@@ -897,7 +902,7 @@ function roomLine(room){
   left.append(note);
   if(!inOnlineMatch&&!room.app_friendly){
    actions.append(relistButton(room,currentLang()==='fa'?'فعال‌سازی':'Reactivate'));
-   actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
+   actions.append(roomDeleteControl(room));
   }
   d.append(left,actions);return d;
  }
@@ -907,7 +912,7 @@ function roomLine(room){
   if(!inOnlineMatch&&publicWebRoom(room)){
    actions.append(newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room)),relistButton(room,le('Re-list','انتشار دوباره')));
   }
-  actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
+  actions.append(roomDeleteControl(room));
   d.append(left,actions);return d;
  }
  if(mine){
@@ -929,7 +934,7 @@ function roomLine(room){
    incoming.append(requestProfile(room),buttons);
    const manage=document.createElement('div');manage.className='room-join-manage';
    const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));
-   const remove=newButton(t('delete'),'danger',()=>deleteRoom(room));
+   const remove=newButton(t('delete'),'danger',()=>{});
    for(const button of [edit,remove]){button.disabled=true;button.title=le('Answer the join request first.','اول به درخواست ورود جواب بده.');}
    manage.append(edit,remove);
    d.append(left,incoming,manage);return d;
@@ -938,7 +943,7 @@ function roomLine(room){
    const edit=newButton(le('Edit','ویرایش'),'secondary',()=>editLobbyRoom(room));
    actions.append(edit);
   }
-  if(room.status!=='requested'||joinSeconds(room)===0)actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
+  if(room.status!=='requested'||joinSeconds(room)===0)actions.append(roomDeleteControl(room));
 
   if(room.status==='requested'){
    const seconds=joinSeconds(room);
@@ -1044,18 +1049,49 @@ function render(){
 }
 const deletedRoomIds=new Set();
 let roomRevision=0;
-async function deleteRoom(room){
- if(deletingRoom)return;
- {
-  const active=room.status==='active'&&!completedRoom(room);
-  const prompt=document.getElementById('deleteRoomPrompt');
-  prompt.hidden=false;
-  prompt.scrollIntoView({block:'nearest'});
-  prompt.querySelector('p').textContent=active?le('Deleting this room also removes its active match.','مسابقهٔ فعال این اتاق هم حذف می‌شود.'):le('Delete this room?','این اتاق حذف شود؟');
-  prompt.querySelector('button').textContent=t('delete');
-  prompt.querySelector('button').onclick=()=>{prompt.hidden=true;removeRoom(room);};
-  prompt.querySelector('button:last-child').onclick=()=>{prompt.hidden=true;};
+let pendingDelete=null;
+function roomDeleteControl(room){
+ const wrap=document.createElement('div');wrap.className='room-delete';
+ const prompt=document.createElement('div');prompt.className='room-delete-confirm';
+ prompt.id='confirm-delete-'+room.id;
+ prompt.setAttribute('role','group');
+ const question=document.createElement('span');
+ question.id=prompt.id+'-label';
+ question.textContent=le('Delete this room?','این اتاق حذف شود؟');
+ prompt.setAttribute('aria-labelledby',question.id);
+ const stamp=[room.id,room.status,room.requested_at,room.waiting_paused_at].join(':');
+ const trigger=newButton(t('delete'),'danger',()=>{
+  if(deletingRoom)return;
+  const old=document.querySelector('.room-delete-confirm:not([hidden])');
+  if(old&&old!==prompt)old.closest('.room-delete')?.dispatchEvent(new Event('closeconfirm'));
+  pendingDelete=stamp;paint();
+  cancel.focus({preventScroll:true});
+  if(prompt.getBoundingClientRect().bottom>(window.visualViewport?.height||window.innerHeight)){
+   prompt.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+ });
+ trigger.setAttribute('aria-controls',prompt.id);
+ function paint(){
+  const show=pendingDelete===stamp;
+  prompt.hidden=!show;trigger.hidden=show;
+  trigger.setAttribute('aria-expanded',String(show));
  }
+ function close(restore){
+  if(pendingDelete===stamp)pendingDelete=null;
+  paint();if(restore)trigger.focus({preventScroll:true});
+ }
+ const confirm=newButton(le('Confirm delete','تأیید حذف'),'danger',()=>{
+  if(pendingDelete!==stamp||deletingRoom)return;
+  close(false);
+  void removeRoom(room);
+ });
+ const cancel=newButton(le('Cancel','انصراف'),'secondary',()=>close(true));
+ wrap.addEventListener('closeconfirm',()=>close(false));
+ wrap.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&pendingDelete===stamp){event.preventDefault();close(true);}
+ });
+ prompt.append(question,confirm,cancel);
+ wrap.append(trigger,prompt);paint();return wrap;
 }
 let deletingRoom=false;
 async function removeRoom(room){
