@@ -211,9 +211,14 @@ body main{max-width:1400px}
 #roomsPanel{--lab-gold:#f5d486;--lab-text:#f5e9d1;--lab-muted:#c0aeb0;--lab-line:#8e634a;--lab-panel:#1f1825;--lab-card:#30202a;--lab-expired:#2d232d;--lab-empty:#241d28;
  background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--lab-text);padding-inline:0}
 #roomsPanel .rooms-heading{margin-bottom:.75rem}
-.lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:clamp(.55rem,1.25vw,1rem);align-items:stretch}
+.lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:clamp(.55rem,1.25vw,1rem);align-items:start}
 #roomsPanel .lobby-column.room-group{min-width:0;margin:0;padding:0;border:1px solid var(--lab-line);border-radius:16px;background:var(--lab-panel);overflow:hidden}
-#roomsPanel .lobby-column-head{min-height:79px;background:linear-gradient(155deg,#63353d,#512e34);padding:.82rem 1rem .76rem;border-block-end:1px solid var(--lab-line)}
+#roomsPanel .lobby-column-head{position:relative;display:block;list-style:none;cursor:pointer;min-height:79px;background:linear-gradient(155deg,#63353d,#512e34);padding:.82rem 2.15rem .76rem 1rem;padding-inline:1rem 2.15rem}
+#roomsPanel .lobby-column[open]>.lobby-column-head{border-block-end:1px solid var(--lab-line)}
+#roomsPanel .lobby-column-head::-webkit-details-marker{display:none}
+#roomsPanel .lobby-column-head::after{content:"";position:absolute;inset-inline-end:1rem;inset-block-start:1.38rem;width:.55rem;height:.55rem;border:solid var(--lab-gold);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#roomsPanel .lobby-column[open]>.lobby-column-head::after{transform:translateY(.15rem) rotate(225deg)}
+#roomsPanel .lobby-column-head:focus-visible{outline:2px solid var(--lab-gold);outline-offset:-4px}
 #roomsPanel .lobby-column-head h3{margin:0;color:var(--lab-gold);font-size:1.23rem}
 #roomsPanel .lobby-column-head .lobby-section-hint{margin:.2rem 0 0;color:var(--lab-muted);font-size:.84rem}
 #roomsPanel .lobby-column-body{padding:.85rem}
@@ -273,9 +278,9 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
  <div class="rooms-heading"><h2 class="sr-only" id="open-rooms">Online Game</h2><button class="secondary" type="button" id="refresh" aria-describedby="refreshStatus">↻ Refresh</button></div>
  <p id="refreshStatus" role="status" hidden></p>
  <div class="lobby-columns">
-  <section class="lobby-column room-group" aria-labelledby="createRoomHeading">
-   <div class="lobby-column-head"><h3 id="createRoomHeading" tabindex="-1">Create Room</h3>
-   <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p></div>
+  <details class="lobby-column room-group" id="createRoomColumn">
+   <summary class="lobby-column-head" aria-labelledby="createRoomHeading" aria-describedby="lobbyCreateHint"><h3 id="createRoomHeading">Create Room</h3>
+   <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p></summary>
    <div class="lobby-column-body"><form id="createRoomForm" novalidate><fieldset id="lobbyCreateFields" disabled>
     <div class="lobby-visibility">
      <button class="secondary" type="button" id="lobbyPublic" aria-pressed="true">Public</button>
@@ -293,24 +298,24 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
     <p id="lobbySlotNotice" role="status" hidden><span id="lobbySlotMessage"></span><a id="lobbyExpiredLink" href="#pastPublicRooms" aria-controls="pastPublicRooms" hidden>Expired</a><span id="lobbySlotAfter"></span></p>
     <span id="lobbyCreateStatus" role="status"></span>
    </fieldset></form></div>
-  </section>
-  <section id="myRoomColumn" class="lobby-column room-group" aria-labelledby="myRoomsHeading">
-   <div class="lobby-column-head"><h3 id="myRoomsHeading" tabindex="-1">My Rooms</h3><p class="lobby-section-hint" id="lobbyMyHint">Your rooms and join requests</p></div>
+  </details>
+  <details id="myRoomColumn" class="lobby-column room-group">
+   <summary class="lobby-column-head" aria-labelledby="myRoomsHeading" aria-describedby="lobbyMyHint"><h3 id="myRoomsHeading">My Rooms</h3><p class="lobby-section-hint" id="lobbyMyHint">Your rooms and join requests</p></summary>
    <div class="lobby-column-body">
    <h4 id="lobbyPublicTitle">Public</h4>
    <span id="roomSlots" aria-live="polite"></span><div id="myRooms"></div>
    <details id="pastPublicRooms"><summary id="expiredRoomsHeading">Expired</summary><div></div></details>
    <div id="privateArea"><h4 id="lobbyPrivateTitle">Private</h4><div id="createdPrivateRoom"></div></div></div>
-  </section>
-  <section id="otherRoomColumn" class="lobby-column room-group" aria-labelledby="otherRoomsHeading">
-   <div class="lobby-column-head"><h3 id="otherRoomsHeading">Waiting Room</h3>
-   <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p></div>
+  </details>
+  <details id="otherRoomColumn" class="lobby-column room-group">
+   <summary class="lobby-column-head" aria-labelledby="otherRoomsHeading" aria-describedby="lobbyOtherHint"><h3 id="otherRoomsHeading">Waiting Room</h3>
+   <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p></summary>
    <div class="lobby-column-body"><details class="lobby-code-help"><summary id="lobbyCodeToggle">Game codes</summary><p id="lobbyCodeLegend" dir="auto">IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube</p></details>
    <div class="lobby-other-scroll" id="lobbyOtherScroll" tabindex="0" aria-labelledby="otherRoomsHeading">
     <div id="rooms"></div>
     <section id="in-progress" hidden><h4 id="inProgressTitle">Games in progress</h4><div id="liveRooms"></div></section>
    </div></div>
-  </section>
+  </details>
  </div>
 </section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">15s</span></h2><p id="approvalDetails"></p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
@@ -328,6 +333,23 @@ const createAnother=document.getElementById('createAnotherRoom');
 const pastPublicRooms=document.getElementById('pastPublicRooms');
 
 const roomParams=new URLSearchParams(location.search);
+const lobbyPanels=['createRoomColumn','myRoomColumn','otherRoomColumn'].map(id=>document.getElementById(id));
+const lobbyPanelsKey='nardino_bg_lobby_sections_v1';
+let savedLobbyPanels=[];
+try{const saved=JSON.parse(sessionStorage.getItem(lobbyPanelsKey)||'[]');if(Array.isArray(saved))savedLobbyPanels=saved;}catch{}
+function showLobbyPanel(id){document.getElementById(id).open=true;}
+function openLobbyDeepLink(){
+ const hash=location.hash;
+ if(roomParams.get('view')==='create'||hash==='#create-room')showLobbyPanel('createRoomColumn');
+ if(hash==='#myRoomsHeading'||hash==='#pastPublicRooms'||hash.startsWith('#room-')||hash.startsWith('#private-room-'))showLobbyPanel('myRoomColumn');
+ if(hash==='#pastPublicRooms')pastPublicRooms.open=true;
+}
+for(const panel of lobbyPanels){
+ panel.open=savedLobbyPanels.includes(panel.id);
+ panel.addEventListener('toggle',()=>{try{sessionStorage.setItem(lobbyPanelsKey,JSON.stringify(lobbyPanels.filter(p=>p.open).map(p=>p.id)));}catch{}});
+}
+openLobbyDeepLink();
+addEventListener('hashchange',openLobbyDeepLink);
 function preserveLobbyBack(){try{sessionStorage.setItem('nardino_manual_lobby','1');const saved=window.nardinoMatchResume?.current();if(saved)sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}
 if(performance.getEntriesByType('navigation')[0]?.type==='back_forward')preserveLobbyBack();
 addEventListener('pageshow',event=>{if(event.persisted)preserveLobbyBack();});
@@ -715,6 +737,7 @@ function syncSlotNotice(pulse=false){
 }
 lobbyEl('lobbyExpiredLink').addEventListener('click',event=>{
  event.preventDefault();
+ showLobbyPanel('myRoomColumn');
  pastPublicRooms.open=true;
  lobbyEl('expiredRoomsHeading').focus({preventScroll:true});
  pastPublicRooms.scrollIntoView({block:'start'});
@@ -778,7 +801,7 @@ function editLobbyRoom(room){
  lobbyEl('lobbyLength').value=room.match_length;
  lobbyEl('lobbyCube').checked=room.doubling_enabled===true;
  lobbyEl('lobbyRoll').checked=room.auto_roll===true;
- syncLobbyForm();lobbyEl('createRoomHeading').focus();
+ syncLobbyForm();showLobbyPanel('createRoomColumn');lobbyEl('createRoomColumn').firstElementChild.focus();
 }
 lobbyEl('lobbyPublic').onclick=()=>chooseLobbyMode('public');
 lobbyEl('lobbyPrivate').onclick=()=>chooseLobbyMode('private');
@@ -819,6 +842,7 @@ lobbyEl('createRoomForm').onsubmit=event=>{
   lobbyEdit=null;chooseLobbyMode(mode);await refresh(false);
   status.textContent=edit?le('Changes saved.','تغییرات ذخیره شد.'):le('Room created.','اتاق ساخته شد.');
   const target=document.getElementById((mode==='private'?'private-room-':'room-')+data);
+  showLobbyPanel('myRoomColumn');
   if(target){target.tabIndex=-1;target.focus({preventScroll:true});if(matchMedia('(max-width: 600px)').matches)target.scrollIntoView({block:'nearest'});}
  });
 };
@@ -1140,7 +1164,7 @@ async function refresh(silent=true){
    allRooms=fresh;render();
   if(location.hash.startsWith('#room-')||location.hash.startsWith('#private-room-')||location.hash==='#myRoomsHeading'||roomParams.get('view')==='create'||location.hash==='#create-room')requestAnimationFrame(()=>{
    const target=document.getElementById(roomParams.get('view')==='create'||location.hash==='#create-room'?'createRoomHeading':location.hash.slice(1));
-   if(!target)return;
+   if(!target||target.closest('.lobby-column:not([open])'))return;
    target.scrollIntoView({block:'center'});
    if(location.hash.startsWith('#private-room-')&&focusedPrivateRoom!==target.id){
     focusedPrivateRoom=target.id;target.focus({preventScroll:true});
