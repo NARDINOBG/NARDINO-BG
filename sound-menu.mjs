@@ -1,53 +1,66 @@
-import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=controls5';
-import {SOUND_KEYS,volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=chess5';
-const labels={
- intro:['Intro melody','ملودی ورود (Tap to Go)'],dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره‌ها'],cards:['Dealing cards','ورق دادن و گرفتن'],
- cardPlay:['Playing a card','انداختن ورق روی میز'],cardCollect:['Collecting a trick','جمع‌کردن ورق‌های یک دور'],
- handScore:['Hand to the scoreboard','رفتن دست به امتیازشمار'],
- chipPlace:['Chips on the table','گذاشتن چیپ روی میز'],chipAllIn:['All-in chips','ریختن چیپ‌های آل‌این'],chipCollect:['Collecting chips','جمع‌کردن چیپ‌ها'],
- pokerCheck:['Poker check · two taps','چک پوکر · دو ضربهٔ انگشت'],pokerFold:['Poker fold · tossing cards','فولد پوکر · انداختن ورق‌ها'],
- chessMove:['Chess piece movement','حرکت مهره‌های شطرنج']
-};
-const drawer=document.getElementById('mainDrawer'),panel=document.getElementById('soundSettings'),groups=panel.querySelectorAll('[data-sound-group]');
+import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=sound-groups1';
+import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=sound-groups1';
 
+const sections=[
+ {title:['Backgammon','تخته‌نرد'],sounds:{
+  matchRequest:['Game request','درخواست بازی','When someone asks to join your online room.','وقتی کسی درخواست ورود به اتاق آنلاین تو می‌دهد.'],
+  dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره']
+ }},
+ {title:['Chess','شطرنج'],sounds:{
+  chessMove:['Piece movement','حرکت مهره'],chessCheck:['Check','کیش'],chessMate:['Checkmate','کیش‌ومات']
+ }},
+ {title:['Card Games','بازی‌های کارتی'],sounds:{
+  cards:['Dealing cards','ورق دادن و گرفتن'],
+  cardPlay:['Playing a card','انداختن ورق روی میز','Hokm and Shlem','حکم و شلم'],
+  cardCollect:['Collecting a trick','جمع‌کردن ورق‌های یک دور','Hokm and Shlem','حکم و شلم'],
+  handScore:['Tricks to the scoreboard','انتقال دست به امتیازشمار'],
+  chipPlace:['Chips on the table','گذاشتن چیپ روی میز','Poker and Blackjack','پوکر و بیست‌ویک'],
+  chipAllIn:['All-in chips','ریختن چیپ‌های آل‌این','Poker','پوکر'],
+  chipCollect:['Collecting chips','جمع‌کردن چیپ‌ها'],
+  pokerCheck:['Check · two taps','چک · دو ضربهٔ انگشت','Poker','پوکر'],
+  pokerFold:['Fold · tossing cards','فولد · انداختن ورق‌ها','Poker','پوکر']
+ }}
+];
+const drawer=document.getElementById('mainDrawer'),panel=document.getElementById('soundSettings');
+const body=panel.querySelector('.sound-body');
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
 const local=(en,fa)=>document.documentElement.lang.toLowerCase().startsWith('fa')?fa:en;
-function cancel(){
- stopPreview();stopChessPreview();
-}
-function paint(){
- panel.querySelector('summary').textContent=local('Sounds','صداها');
- panel.querySelector('h3').textContent=local('Game sounds','صدای بازی‌ها');
- for(const k of SOUND_KEYS){
-  const row=panel.querySelector('[data-key="'+k+'"]');
-  row.querySelector('.sound-name').textContent=local(...labels[k]);
-  row.querySelector('button').textContent=local('Play','پخش');
-  row.querySelector('button').setAttribute('aria-label',local('Play sample: ','پخش نمونهٔ ')+local(...labels[k]));
- }
-}
-for(const k of SOUND_KEYS){
+const translated=[];
+function cancel(){stopPreview();stopChessPreview();}
+function bind(element,words){translated.push(()=>{element.textContent=local(...words)});return element;}
+function add(parent,k,words){
  const row=make('div');row.className='sound-row';row.dataset.key=k;
  const range=Object.assign(make('input'),{id:'sound-'+k,type:'range',min:'0',max:'100',step:'1',value:String(volumePercent(k))});
- const label=make('label');label.htmlFor=range.id;label.className='sound-name';
+ const label=bind(make('label'),words);label.htmlFor=range.id;label.className='sound-name';
  const out=make('output',range.value+'%');out.setAttribute('for',range.id);
- const play=make('button');play.type='button';
+ const play=bind(make('button'),['Play','پخش']);play.type='button';
+ translated.push(()=>play.setAttribute('aria-label',local('Play sample: ','پخش نمونهٔ ')+local(...words)));
  const audition=(restart)=>{
   if(k==='chessMove'){stopPreview();void previewMoveSound(restart);}
   else{stopChessPreview();void previewSound(k,range.value,restart);}
  };
- const change=()=>{
-  saveVolume(k,range.value);out.value=range.value+'%';
-  range.setAttribute('aria-valuetext',out.value);
+ const change=(persist=false)=>{
+  if(persist)saveVolume(k,range.value);
+  out.value=range.value+'%';range.setAttribute('aria-valuetext',out.value);
  };
- range.addEventListener('input',()=>{
-  change();audition(false);
- });
- range.addEventListener('change',()=>{
-  change();audition(true);
- });
+ range.addEventListener('input',()=>{change(true);audition(false);});
+ range.addEventListener('change',()=>{change(true);audition(true);});
  play.addEventListener('click',()=>{audition(true);});
- row.append(label,out,range,play);groups[k==='intro'?0:1].append(row);change();
+ row.append(label,out);
+ if(words.length>2){const hint=bind(make('small'),words.slice(2));hint.className='sound-hint';hint.id=range.id+'-hint';range.setAttribute('aria-describedby',hint.id);row.append(hint);}
+ row.append(range,play);parent.append(row);change();
 }
+bind(panel.querySelector('summary'),['Sounds','صداها']);
+add(body,'intro',['Intro melody','ملودی ورود (Tap to Go)']);
+for(const {title,sounds} of sections){
+ const group=make('details');group.className='sound-group';
+ group.append(bind(make('summary'),title));
+ const rows=make('div');rows.className='sound-group-rows';group.append(rows);
+ for(const [k,words] of Object.entries(sounds))add(rows,k,words);
+ group.addEventListener('toggle',()=>{if(!group.open)cancel();});
+ body.append(group);
+}
+function paint(){for(const refresh of translated)refresh();}
 paint();
 document.addEventListener('languagechange',paint);
 panel.addEventListener('toggle',()=>{if(!panel.open)cancel();});

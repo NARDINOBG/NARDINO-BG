@@ -291,41 +291,34 @@ const approval=document.getElementById('approval'),approve=document.getElementBy
 const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 refreshButton.after(soundButton);
-let joinAudio,pingFailed=false,pendingPing=null,shownRequest=null,popupRequest=null;
-function ping(context){
- const begin=context.currentTime;
- for(const [offset,hz] of [[0,710],[.12,920]]){
-  const tone=context.createOscillator(),gain=context.createGain(),start=begin+offset;
-  tone.frequency.value=hz;tone.type='sine';
-  gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.12,start+.025);
-  gain.gain.exponentialRampToValueAtTime(.001,start+.16);
-  tone.connect(gain).connect(context.destination);tone.start(start);tone.stop(start+.17);
- }
-}
+let joinSounds=null,pingFailed=false,pendingPing=null,shownRequest=null,popupRequest=null;
+const joinSoundModule=import('../audio-settings.mjs?v=sound-groups1');
+joinSoundModule.then(module=>{joinSounds=module;}).catch(()=>{pingFailed=true;});
 function playPendingPing(){
  if(!pendingPing||Date.now()>=pendingPing){pendingPing=null;return;}
- if(joinAudio?.state==='running'){try{ping(joinAudio);pendingPing=null;}catch{}}
+ if(joinSounds?.audioActive()){joinSounds.gameSound('matchRequest');pendingPing=null;}
 }
 async function armJoinSound(preview=false){
  try{
-  const AudioCtor=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtor){pingFailed=true;return;}
-  joinAudio??=new AudioCtor();
-  await joinAudio.resume();
-  if(joinAudio.state==='running'){
-   if(preview&&!pendingPing)ping(joinAudio);
+  if(!(window.AudioContext||window.webkitAudioContext)){pingFailed=true;return;}
+  const audio=joinSounds||await joinSoundModule;
+  if(await audio.prepareAudio(false)){
+   if(preview&&!pendingPing)audio.gameSound('matchRequest');
    playPendingPing();soundButton.hidden=true;
   }
  }catch{}
 }
 soundButton.onclick=()=>void armJoinSound(true);
-document.addEventListener('pointerdown',event=>{if(event.isTrusted&&event.target!==soundButton&&joinAudio?.state!=='running')void armJoinSound();},{passive:true});
-document.addEventListener('keydown',event=>{if(event.isTrusted&&event.target!==soundButton&&joinAudio?.state!=='running')void armJoinSound();});
+for(const name of ['pointerdown','touchend','keydown','click']){
+ document.addEventListener(name,event=>{
+  if(event.isTrusted&&event.target!==soundButton&&!joinSounds?.audioActive())void armJoinSound();
+ },{passive:true});
+}
 function syncApproval(){
  const openMine=allRooms.filter(r=>r.host_id===uid&&r.status==='requested'&&!r.waiting_paused_at&&publicWebRoom(r)&&joinSeconds(r)>0)
   .sort((a,b)=>Date.parse(a.requested_at)-Date.parse(b.requested_at));
  soundButton.textContent=currentLang()==='fa'?'فعال کردن صدای درخواست':'Enable join alert sound';
- soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinAudio?.state==='running';
+ soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinSounds?.audioActive()||joinSounds?.volumePercent('matchRequest')===0;
  const room=openMine[0],stamp=room?room.id+':'+room.requested_at:null;
  if(stamp&&stamp!==shownRequest){
   shownRequest=stamp;pendingPing=Date.parse(room.requested_at)+15000;

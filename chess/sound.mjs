@@ -1,4 +1,4 @@
-import {volumePercent,saveVolume} from '../audio-settings.mjs?v=chess5';
+import {volumePercent,saveVolume,prepareAudio,gameSound} from '../audio-settings.mjs?v=sound-groups1';
 
 let context=null,activePreview=[],previewRequest=0,lastPreview=-Infinity;
 const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -13,7 +13,7 @@ export async function prepareSound(){
 }
 export function installChessAudio(){
  for(const name of ['pointerdown','touchend','keydown','click']){
-  document.addEventListener(name,prepareSound,{capture:true,passive:true});
+  document.addEventListener(name,()=>{void prepareSound();void prepareAudio(false);},{capture:true,passive:true});
  }
 }
 function notes(volume,count=1){
@@ -60,20 +60,7 @@ export function toggleSound(){
  document.dispatchEvent(new Event('chesssoundchange'));
 }
 
-// Original soft synthesized alerts; use the existing Chess sound volume/mute.
+// The same samples and independent volume settings are used by the Sounds menu.
 export function playPositionSound(kind){
- const volume=volumePercent('chessMove')/100;
- if(!volume||context?.state!=='running'||document.hidden)return;
- const tones=kind==='mate'?[[392,0,.17],[330,.12,.32]]:[[470,0,.095]];
- for(const [hz,offset,length] of tones){
-  const start=context.currentTime+.01+offset,osc=context.createOscillator(),gain=context.createGain();
-  osc.type='sine';osc.frequency.setValueAtTime(hz,start);
-  const floor=.0001,peak=(kind==='mate'?.062:.072)*volume;
-  gain.gain.setValueAtTime(floor,start);
-  gain.gain.exponentialRampToValueAtTime(Math.max(floor,peak),start+.011);
-  gain.gain.exponentialRampToValueAtTime(floor,start+length);
-  osc.connect(gain).connect(context.destination);
-  osc.onended=()=>{osc.disconnect();gain.disconnect();};
-  osc.start(start);osc.stop(start+length+.008);
- }
+ gameSound(kind==='mate'?'chessMate':'chessCheck');
 }
