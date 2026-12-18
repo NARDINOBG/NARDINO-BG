@@ -1,4 +1,5 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=sound-menu-1';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=hit-tray1';
+import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
@@ -628,10 +629,12 @@ function animateComputerChecker({id,rect,ghost},[,to]){
 
 function playCheckerPath(path){
  lockedSource=null;
- playCheckerSound();
+ const effects=new Set();
+ const playEffects=()=>{const special=[...effects].filter(k=>k!=='checker');for(const k of special.length?special:effects)gameSound(k);};
  undoStack.push({game,diceOrder:diceOrder.slice(),reviewLength:reviewFrames.length});
  for(const [a,b,d] of path){
   const next=localSimulate(game,game.turn,a,b);
+  for(const key of checkerSoundKeys(game,next))effects.add(key);
   next.surfaces=moveSurface(game,game.turn,a,b);
   next.remaining=game.remaining.slice();next.remaining.splice(next.remaining.indexOf(d),1);
   if((game.turn==='w'?next.offW:next.offB)===15){
@@ -639,14 +642,14 @@ function playCheckerPath(path){
    const loserOff=winner==='w'?next.offB:next.offW;
    const loserBar=winner==='w'?next.barB:next.barW;
    const loserInWinnerHome=winner==='w'?next.points.slice(0,6).some(n=>n<0):next.points.slice(18,24).some(n=>n>0);
-   game=next;captureReview([a,b,d]);
+   game=next;captureReview([a,b,d]);playEffects();
    finish(winner,!computer||loserOff?1:loserBar||loserInWinnerHome?3:2);
    return;
   }
   game=next;
   captureReview([a,b,d]);
  }
- render();
+ playEffects();render();
 }
 function captureReview(move=null,blocked=false){
  if(!computer||(daily&&!dailyLevel))return;
@@ -1052,7 +1055,6 @@ el('chat-options').addEventListener('touchend',event=>{
  event.preventDefault();
  selectChatPhrase(choice);
 },{passive:false});
-function playCheckerSound(){gameSound('checker');}
 function sound(won){
  if(!audio||audio.state!=='running')return;
  const notes=won?[392,494,587,784,659,784]:[392,349,294];

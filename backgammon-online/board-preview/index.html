@@ -243,6 +243,6 @@ const onlineBoardRequested=new URLSearchParams(location.search).get('online')===
 if(new URLSearchParams(location.search).get('watch')==='1')document.documentElement.classList.add('spectator');
 const gameScript=document.createElement('script');
 gameScript.type='module';
-gameScript.src=onlineBoardRequested?'./game-online.js?rev=313-forced-play-audio':'./game-v16.js?v=313-audio';
+gameScript.src=onlineBoardRequested?'./game-online.js?rev=313-hit-tray1':'./game-v16.js?v=313-hit-tray1';
 document.body.append(gameScript);
 </script>

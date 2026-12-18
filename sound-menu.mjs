@@ -1,10 +1,12 @@
-import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=sound-groups2';
-import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=sound-groups2';
+import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=volume20';
+import {volumePercent,saveVolume,previewSound,stopPreview} from './audio-settings.mjs?v=hit-tray1';
 
 const sections=[
  {title:['Backgammon','تخته‌نرد'],sounds:{
   matchRequest:['Game request','درخواست بازی','When someone asks to join your online room.','وقتی کسی درخواست ورود به اتاق آنلاین تو می‌دهد.'],
-  dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره']
+  dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره'],
+  checkerHit:['Hitting a checker','زدن مهره','When an opposing checker is sent to the bar.','وقتی مهرهٔ حریف زده می‌شود و به وسط تخته می‌رود.'],
+  checkerBearOff:['Bearing off','جمع‌کردن مهره','When a checker drops into the tray.','وقتی مهره از تخته خارج می‌شود و توی سینی می‌افتد.']
  }},
  {title:['Chess','شطرنج'],sounds:{
   chessMove:['Piece movement','حرکت مهره'],chessCheck:['Check','کیش'],chessMate:['Checkmate','کیش‌ومات']

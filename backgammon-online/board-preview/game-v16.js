@@ -1,4 +1,5 @@
-import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=sound-menu-1';
+import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=hit-tray1';
+import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 
 // Client-side move guidance. The server validates and applies every move.
@@ -148,9 +149,9 @@ function move(from){
  const options=legalMoves(game,game.turn,false).filter(m=>m[0]===from);
  if(!options.length||flagStage)return;
  const [a,b,d]=options.find(m=>m[2]===diceOrder.at(-1))||options.sort((x,y)=>y[2]-x[2])[0];
- playCheckerSound();
  undoStack.push({game,diceOrder:diceOrder.slice()});
  const next=localSimulate(game,game.turn,a,b);
+ for(const key of checkerSoundKeys(game,next))gameSound(key);
  next.surfaces=moveSurface(game,game.turn,a,b);
  next.remaining=game.remaining.slice();next.remaining.splice(next.remaining.indexOf(d),1);
  if((game.turn==='w'?next.offW:next.offB)===15){next.phase='finished';next.winner=game.turn;next.pointsWon=game.cubeValue||1;}
@@ -314,7 +315,6 @@ el('chat-options').onclick=event=>{
  clearTimeout(chatTimeout);
  chatTimeout=setTimeout(()=>{target.textContent=''},2800);
 };
-function playCheckerSound(){gameSound('checker');}
 function sound(won){
  if(!audio||audio.state!=='running')return;
  const notes=won?[392,494,587,784,659,784]:[392,349,294];

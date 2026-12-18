@@ -1,4 +1,4 @@
-import {gameSound,installGameAudio} from './audio-settings.mjs?v=sound-menu-1';
+import {gameSound,installGameAudio} from './audio-settings.mjs?v=hit-tray1';
 import {bindPlayerProfile,recordPlayerGame} from './player-friends.mjs';
 import {entryControls} from './poker-entry.mjs';
 import {pokerTurn,flyFold} from './poker-turn.mjs';

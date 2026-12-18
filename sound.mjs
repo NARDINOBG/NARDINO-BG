@@ -1,4 +1,4 @@
-import {prepareAudio,gameSound} from './audio-settings.mjs?v=sound-menu-1';
+import {prepareAudio,gameSound} from './audio-settings.mjs?v=hit-tray1';
 import {t} from './language.mjs?v=academy-locale';
 export function tableSound(control){
  const preference='nardino-hokm-muted';

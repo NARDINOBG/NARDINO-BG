@@ -1,20 +1,15 @@
-export const SOUND_KEYS=['intro','dice','checker','cards','cardPlay','cardCollect','handScore','chipPlace','chipAllIn','chipCollect','pokerCheck','pokerFold','chessMove','chessCheck','chessMate','matchRequest'];
-export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,k==='intro'?5:100])));
+import {checkerFoley} from "./checker-audio.mjs?v=hit-tray1";
+export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','cards','cardPlay','cardCollect','handScore','chipPlace','chipAllIn','chipCollect','pokerCheck','pokerFold','chessMove','chessCheck','chessMate','matchRequest'];
+export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,20])));
 const pref=k=>'nardino-sound-v1:'+k;
 const cache=new Map();
 const clamp=v=>Math.min(100,Math.max(0,Math.round(v)));
 export function volumePercent(k){
  try{const raw=localStorage.getItem(pref(k));if(raw===null&&k==='chessMove'&&localStorage.getItem('nardino-chess-sound')==='off')return 0;if(raw!==null&&raw.trim()!==''&&Number.isFinite(+raw))return clamp(+raw);}catch{}
- return cache.get(k)??(k==='chessCheck'||k==='chessMate'?volumePercent('chessMove'):DEFAULTS[k])??100;
+ return cache.get(k)??DEFAULTS[k]??20;
 }
 export function saveVolume(k,n){
  if(!SOUND_KEYS.includes(k)||!Number.isFinite(+n))return;
- // Freeze inherited legacy chess alert levels before changing the move slider.
- if(k==='chessMove')for(const alert of ['chessCheck','chessMate']){
-  let hasSetting=cache.has(alert);
-  try{hasSetting ||= localStorage.getItem(pref(alert))!==null;}catch{}
-  if(!hasSetting)saveVolume(alert,volumePercent(alert));
- }
  const v=clamp(+n);cache.set(k,v);
  try{localStorage.setItem(pref(k),String(v));}catch{}
 }
@@ -36,12 +31,16 @@ function synthesize(tones){
    samples[i]+=Math.sin(2*Math.PI*hz*t)*peak*env;
   }
  }
+ let peak=0;
+ for(const sample of samples)peak=Math.max(peak,Math.abs(sample));
+ if(peak>0)for(let i=0;i<samples.length;i++)samples[i]*=.52/peak;
  return buffer;
 }
 function loadSample(k){
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
  if(!SOUND_KEYS.includes(k)||k==='chessMove'||!ctx)return Promise.resolve(null);
+ if(k==='checkerHit'||k==='checkerBearOff'){const sample=checkerFoley(ctx,k);ready.set(k,sample);return Promise.resolve(sample);}
  if(TONES[k]){const sample=synthesize(TONES[k]);ready.set(k,sample);return Promise.resolve(sample);}
  const name=k==='intro'?'./intro-final/assets/impact.mp3':'./audio/foley/'+k+'.mp3';
  const work=fetch(new URL(name,import.meta.url)).then(r=>r.ok?r.arrayBuffer():null)

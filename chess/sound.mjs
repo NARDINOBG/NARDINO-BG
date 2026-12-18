@@ -1,4 +1,4 @@
-import {volumePercent,saveVolume,prepareAudio,gameSound} from '../audio-settings.mjs?v=sound-groups2';
+import {volumePercent,saveVolume,prepareAudio,gameSound} from '../audio-settings.mjs?v=hit-tray1';
 
 let context=null,activePreview=[],previewRequest=0,lastPreview=-Infinity;
 const Constructor=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -23,7 +23,7 @@ function notes(volume,count=1){
    const t=start+i*.42+j*.085,osc=context.createOscillator(),gain=context.createGain();
    osc.type='sine';osc.frequency.setValueAtTime(hz,t);
    const floor=Math.min(.001,.02*volume);
-   gain.gain.setValueAtTime(floor,t);gain.gain.exponentialRampToValueAtTime(.055*volume,t+.009);
+   gain.gain.setValueAtTime(floor,t);gain.gain.exponentialRampToValueAtTime(.18*volume,t+.009);
    gain.gain.exponentialRampToValueAtTime(floor,t+.16);
    osc.connect(gain).connect(context.destination);
    osc.onended=()=>{osc.disconnect();gain.disconnect();};

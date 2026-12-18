@@ -1,4 +1,5 @@
-import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=sound-menu-1';
+import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=hit-tray1';
+import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showTurn,diceSlots,dieLabel} from '../../backgammon-play/turn-cue.mjs?v=313-turn-dice';
 
@@ -115,12 +116,14 @@ function render(data){
 }
 let soundState;
 function playBoardAudio(data){
- const g=data.game,cur={id:g.gameNumber,phase:g.phase,openW:g.openingWhite,openB:g.openingBlack,board:[...g.points,g.barW,g.barB,g.offW,g.offB].join('|')};
+ const g=data.game,cur={id:g.gameNumber,phase:g.phase,openW:g.openingWhite,openB:g.openingBlack,barW:g.barW,barB:g.barB,offW:g.offW,offB:g.offB,remaining:(g.remaining||[]).length,board:[...g.points,g.barW,g.barB,g.offW,g.offB].join('|')};
  const old=soundState;soundState=cur;
  if(!old||old.id!==cur.id||data.connectionLost)return;
  if(old.phase==='opening'&&cur.phase==='opening'&&(cur.openW!=null&&old.openW!==cur.openW||cur.openB!=null&&old.openB!==cur.openB))gameSound('dice');
  else if(old.phase==='roll'&&(cur.phase==='move'||cur.phase==='ready_end'))gameSound('dice');
- else if(old.board!==cur.board&&(old.phase==='move'||old.phase==='ready_end'))gameSound('checker');
+ else if(old.board!==cur.board&&(old.phase==='move'||old.phase==='ready_end')&&cur.remaining<=old.remaining){
+  for(const key of checkerSoundKeys(old,cur))gameSound(key);
+ }
 }
 function update(){
  const data=api()?.read();
