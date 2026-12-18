@@ -239,6 +239,7 @@ body main{max-width:1400px}
 #lobbyRoll:checked,#lobbyCube:checked{background:#35624e}#lobbyRoll:checked:before,#lobbyCube:checked:before{transform:translateX(1.02rem)}
 #lobbyRoll:disabled{cursor:default;opacity:.72}.lobby-toggle-state{font-size:.82rem;color:#f5d58f}
 img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-align:middle}.account-country-flag{margin-inline-start:.3em}
+.spectator-entry{display:grid;justify-items:center;gap:.2rem}.spectator-count{color:#ffe2ac;font-variant-numeric:tabular-nums}.spectator-entry .spectator-full{opacity:.59;cursor:not-allowed}
 .room-config{display:flex;flex-wrap:wrap;gap:.24rem;margin:.38rem 0}.room-config span{border:1px solid #9b6c57;border-radius:.32rem;padding:.08rem .3rem;color:#ffe2ac;font-size:.77rem}.lobby-code-help{color:#ead1aa;font-size:.8rem;margin:.25rem 0 .48rem}
 .lobby-section-hint{font-size:.82rem;color:#ead1aa;margin:.2rem 0 .65rem}
 @media(max-width:900px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#otherRoomColumn{grid-column:1/-1}}
@@ -596,11 +597,23 @@ function renderLiveRooms(){
   const names=document.createElement('strong');names.textContent=room.host_name+' · '+room.guest_name;
   const meta=document.createElement('small');meta.className='room-meta';meta.textContent=room.auto_roll!=null?roomMeta(room):nardinoMatchPointsLabel(room.match_length)+' · '+boardStyleLabel(room.board_style);
   detail.append(names,meta,roomLamp('active',currentLang()==='fa'?'در حال انجام':'In progress'));
-  const view=document.createElement('a');view.className='secondary nardino-enter-match';
-  view.href='./watch.html?'+new URLSearchParams({room:room.id,lang:currentLang()});
-  view.target='_blank';view.rel='noopener';
+  const limit=Number(room.viewer_limit),used=Math.max(0,Number(room.viewer_count)||0);
+  const counted=room.public_web===true&&limit>0,full=counted&&used>=limit;
+  const view=document.createElement(full?'button':'a');view.className='secondary nardino-enter-match';
+  if(full){view.type='button';view.disabled=true;view.classList.add('spectator-full');}
+  else {
+   view.href='./watch.html?'+new URLSearchParams({room:room.id,lang:currentLang(),v:'spectator-capacity1'});
+   view.target='_blank';view.rel='noopener';
+  }
   view.textContent=currentLang()==='fa'?'تماشا':'View';
-  card.append(detail,view);
+  if(counted){
+   const entry=document.createElement('div');entry.className='spectator-entry';
+   const count=document.createElement('small');count.className='spectator-count';
+   const number=new Intl.NumberFormat(currentLang()==='fa'?'fa-IR':'en');
+   count.textContent=number.format(used)+(full?(currentLang()==='fa'?' · تکمیل':' · Full'):'');
+   count.setAttribute('aria-label',(currentLang()==='fa'?'تماشاگر: ':'Spectators: ')+count.textContent);
+   entry.append(view,count);card.append(detail,entry);
+  }else card.append(detail,view);
   const myRoom=lobbyRooms.get(room.id);
   if(myRoom?.status==='active'&&(myRoom.host_id===uid||myRoom.guest_id===uid)){
    card.append(enterMatchLink(room.id));
@@ -987,6 +1000,10 @@ function showRefreshStatus(message,error=false){
  refreshStatus.hidden=false;
  if(error||message===t('refreshed'))refreshButton.removeAttribute('aria-busy');
 }
+async function getLiveRooms(signal){
+ const r=await sb.rpc('nardino_backgammon_games_in_progress_capacity').abortSignal(signal);
+ return r.error?.code==='PGRST202'?sb.rpc('nardino_backgammon_games_in_progress_v313').abortSignal(signal):r;
+}
 async function refresh(silent=true){
  if(!silent){
   refreshButton.setAttribute('aria-busy','true');
@@ -1019,7 +1036,7 @@ async function refresh(silent=true){
    .or('expires_at.gt.'+new Date().toISOString()+',and(status.eq.requested,requested_at.gt.'+new Date(Date.now()-15000).toISOString()+')').order('created_at',{ascending:true}).order('id',{ascending:true}).limit(100).abortSignal(abort.signal);
   const ownRequest=query().or('host_id.eq.'+uid+',guest_id.eq.'+uid+',pending_guest_id.eq.'+uid)
    .is('tournament_match_id',null).order('created_at',{ascending:false}).abortSignal(abort.signal);
-  const lists=Promise.all([waitingRequest,ownRequest,sb.rpc('nardino_backgammon_games_in_progress_v313').abortSignal(abort.signal),
+  const lists=Promise.all([waitingRequest,ownRequest,getLiveRooms(abort.signal),
    sb.rpc('nardino_online_match').abortSignal(abort.signal),
    sb.rpc('nardino_friendly_invitations',{p_booking:null}).abortSignal(abort.signal),sb.rpc('nardino_public_join_limits').abortSignal(abort.signal)]);
   const [waiting,own,progress,active,bookings,limits]=await Promise.race([lists,deadline]);

@@ -20,6 +20,32 @@ back.textContent=label('Back','برگشت');
 document.getElementById('title').textContent=label('Live match · Spectator','بازی زنده · تماشاچی');
 
 const scheduled=Boolean(booking||share);
+let watchTab=scheduled?null:crypto.randomUUID(), watchToken=null, noCapacity=false, nextCapacityCheck=0, holdsSeat=false;
+function leaveWatch(){
+ if(scheduled||!holdsSeat||!watchToken||!watchTab||!tokenPattern.test(room||''))return;
+ holdsSeat=false;
+ void fetch(origin+'/rest/v1/rpc/nardino_backgammon_spectator_leave',{
+  method:'POST',keepalive:true,
+  headers:{apikey:key,Authorization:'Bearer '+watchToken,'Content-Type':'application/json'},
+  body:JSON.stringify({p_room_id:room,p_tab_id:watchTab})
+ }).catch(()=>{});
+}
+async function publicWatch(){
+ if(Date.now()>=nextCapacityCheck){
+  const tab=watchTab;
+  const result=await client.rpc('nardino_backgammon_spectator_poll',{p_room_id:room,p_tab_id:tab});
+  if(tab!==watchTab)return {stale:true};
+  if(result.error?.code!=='PGRST202'){
+   if(result.error)return result;
+   if(result.data?.admission==='full')return {full:true};
+   holdsSeat=Boolean(result.data?.state);
+   return {data:result.data?.state??null};
+  }
+  // Only used during the frontend-first rollout.
+  nextCapacityCheck=Date.now()+6000;
+ }
+ return client.rpc('nardino_backgammon_spectator_state',{p_room_id:room});
+}
 let snapshot=null, busy=false, finished=false, returnTimer, startsAt=null, clockOffset=0;
 const startBoard={points:[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2],
  barW:0,barB:0,offW:0,offB:0,turn:'w',phase:'opening',dice:[],remaining:[],cubeValue:1,
@@ -89,7 +115,12 @@ if(booking||share){
  else client=window.supabase?.createClient(origin,key,{accessToken:async()=>session.token});
 }else{
  client=window.supabase?.createClient(origin,key,{auth:{storageKey:'nardino_staging_lobby_auth_v70',detectSessionInUrl:false}});
- if(client&&!(await client.auth.getSession()).data.session)await client.auth.signInAnonymously();
+ if(client){
+  const session=(await client.auth.getSession()).data.session
+   || (await client.auth.signInAnonymously()).data.session;
+  watchToken=session?.access_token??null;
+  client.auth.onAuthStateChange((_,session)=>{if(session?.access_token)watchToken=session.access_token;});
+ }
 }
 const timingPanel=document.getElementById('watchTiming'), turnLabel=document.getElementById('watchTurn');
 timingPanel.setAttribute('aria-label',label('Match clocks','ساعت‌های بازی'));
@@ -142,7 +173,7 @@ function showResult(data){
  scheduleReturn();
 }
 async function refresh(){
- if(busy||finished||document.hidden)return;
+ if(busy||finished||noCapacity||document.hidden)return;
  if(!client||!tokenPattern.test((share||booking||room)||'')){
   status.textContent=label('Match unavailable.','بازی در دسترس نیست.');
   return;
@@ -150,13 +181,20 @@ async function refresh(){
  busy=true;
  try{
   const sent=Date.now();
-  const {data,error}=await (share
+  const {data,error,full,stale}=await (share
    ?client.rpc('nardino_friendly_watch_link_state',{p_token:share})
    :booking?client.rpc('nardino_friendly_invited_watch_state',{p_booking:booking})
-   :client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
+   :publicWatch());
+  if(stale)return;
   if(error)throw error;
+  if(full){
+   noCapacity=true;timingState=null;snapshot=null;board.hidden=true;renderLiveClock();
+   status.textContent=label('Full · All 15 spectator spots are taken. Go back to the lobby and try when a spot opens.','تکمیل · هر ۱۵ جای تماشا پر است. به لابی برگرد و بعد از خالی شدن جا دوباره وارد شو.');
+   return;
+  }
   observerLost=false;
-  if(!data){timingState=null;renderLiveClock();calendar.set(null);delete status.dataset.waiting;hideCountdown();if(scheduled){snapshot=null;persons.hidden=true;}status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
+  if(data)board.hidden=false;
+  if(!data){leaveWatch();timingState=null;renderLiveClock();calendar.set(null);delete status.dataset.waiting;hideCountdown();if(scheduled){snapshot=null;persons.hidden=true;}status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
   if(scheduled){
    showPlayers(data);
    calendar.set(data.status==='waiting'&&data.guest&&Date.parse(data.starts_at)>Date.now()+clockOffset?
@@ -194,7 +232,7 @@ async function refresh(){
   else {
    delete status.dataset.waiting;
    hideCountdown();
-   if(finished)showResult(data);
+   if(finished){leaveWatch();showResult(data);}
    else status.textContent='';
   }
  }catch(error){
@@ -220,7 +258,9 @@ else setInterval(()=>{if(!document.hidden)renderLiveClock();},250);
 addEventListener('offline',()=>{observerLost=true;renderLiveClock()});
 addEventListener('online',refresh);
 addEventListener('focus',refresh);
-addEventListener('pageshow',refresh);
+back.addEventListener('click',event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)leaveWatch();});
+addEventListener('pagehide',()=>{leaveWatch();if(!scheduled)watchTab=crypto.randomUUID();});
+addEventListener('pageshow',event=>{if(event.persisted&&!scheduled){noCapacity=false;nextCapacityCheck=0;}refresh();});
 document.addEventListener('visibilitychange',()=>{
  if(finished)scheduleReturn();
  else refresh();
