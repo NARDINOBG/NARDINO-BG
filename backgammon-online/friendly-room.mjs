@@ -8,7 +8,7 @@ const params=new URLSearchParams(location.search);
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const editing=params.get('edit');
 let alreadyFull=false, inOnlineMatch=false;
-let ownPublicRooms=[],roomsShortcutTimer;
+let ownPublicRooms=[],ownPrivateRooms=false,activeRoomId=null;
 // Friendly rooms are free; no prize/amount selection.
 const ageMessage=()=>local('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');
 const inviteAgeMessage=()=>local('This friend does not meet the 18+ requirement for this room.','دوست انتخاب‌شده شرایط سنی ۱۸+ این اتاق را ندارد.');
@@ -37,19 +37,11 @@ function myRoomsURL(createdPrivate){
  return './play.html?'+new URLSearchParams({lobby:'1',view:'rooms',lang:document.documentElement.lang})+
   (createdPrivate&&uuid.test(createdPrivate)?'#private-room-'+createdPrivate:'#myRoomsHeading');
 }
-function publicRoomDeadline(room){
- if(room.app_friendly||room.waiting_paused_at||!['waiting','requested','active'].includes(room.status))return 0;
- const expiry=Date.parse(room.expires_at)||0;
- return room.status==='requested'?Math.max(expiry,(Date.parse(room.requested_at)||0)+15000):expiry;
-}
 function syncMyRoomsShortcut(){
- clearTimeout(roomsShortcutTimer);
- const deadlines=ownPublicRooms.map(publicRoomDeadline).filter(t=>t>Date.now());
- const next=Math.min(...deadlines);
- const available=!editing&&authState==='ready'&&!busy&&!navigating&&Number.isFinite(next);
+ const hasPublic=ownPublicRooms.some(r=>['waiting','requested'].includes(r.status)||r.id===activeRoomId);
+ const available=!editing&&authState==='ready'&&!busy&&!navigating&&(hasPublic||ownPrivateRooms);
  myRoomsButton.hidden=Boolean(editing);
- if(myRoomsButton.disabled===available)myRoomsButton.disabled=!available;
- if(available)roomsShortcutTimer=setTimeout(syncMyRoomsShortcut,Math.min(2147483647,Math.max(1,next-Date.now())));
+ myRoomsButton.disabled=!available;
 }
 let roomLookup=0;
 async function refreshPublicSlots(){
@@ -60,19 +52,24 @@ async function refreshPublicSlots(){
   tournament_match_id:'is.null',last_result:'is.null',
   status:'in.(waiting,requested,active)'
  });
- try{
-  const [rooms,active]=await Promise.all([
-   api.request('nardino_lobby_rooms?'+filters),
-   api.request('rpc/nardino_online_match',{})
-  ]);
-  if(lookup!==roomLookup||busy)return;
-  ownPublicRooms=rooms;
-  inOnlineMatch=Boolean(active);
-  alreadyFull=rooms.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now()).length>=3;
-  syncSubmit();
- }catch{
-  // Keep the last confirmed state during a connection failure.
+ const [rooms,active,bookings]=await Promise.allSettled([
+  api.request('nardino_lobby_rooms?'+filters),
+  api.request('rpc/nardino_online_match',{}),
+  api.request('rpc/nardino_friendly_invitations',{p_booking:null})
+ ]);
+ if(lookup!==roomLookup||busy)return;
+ // Keep the last confirmed state for each lookup if only one request fails.
+ if(rooms.status==='fulfilled'&&Array.isArray(rooms.value)){
+  ownPublicRooms=rooms.value;
+  alreadyFull=ownPublicRooms.filter(r=>!r.app_friendly&&['waiting','requested'].includes(r.status)&&!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now()).length>=3;
  }
+ if(active.status==='fulfilled'){
+  inOnlineMatch=Boolean(active.value);
+  activeRoomId=active.value?.kind==='backgammon'?active.value.room:null;
+ }
+ if(bookings.status==='fulfilled'&&Array.isArray(bookings.value))
+  ownPrivateRooms=bookings.value.some(row=>row.role==='host'&&!row.expired&&!row.finished);
+ syncSubmit();
 }
 addEventListener('pageshow',()=>{navigating=false;syncSubmit();void refreshPublicSlots();});
 addEventListener('focus',refreshPublicSlots);
