@@ -223,7 +223,8 @@ body main{max-width:1400px}
 #pastPublicRooms>div{margin-block-start:.4rem}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #roomsPanel h3,#roomsPanel h4,#createRoomHeading{color:#ffdd95;margin:.15rem 0 .55rem}
-#myRoomColumn{display:flex;flex-direction:column}
+#roomsPanel #myRoomColumn{display:flex;flex-direction:column;overflow:clip}
+#roomsPanel #myRoomColumn[open]>.lobby-column-head{position:sticky;inset-block-start:0;z-index:2}
 #privateArea{min-height:6.3rem;margin-block-start:.7rem;padding-block-start:.6rem;border-block-start:1px solid #835644}
 #pastPublicRooms{margin-block:.65rem 0}
 #roomSlots{font-size:.84rem;color:#f0d39c}
@@ -248,14 +249,15 @@ body main{max-width:1400px}
 #lobbyCreateStatus{display:block;margin:.4rem 0 .1rem;font-size:.86rem;color:#ffbeae}
 #lobbyCreateStatus:empty{display:none}
 #lobbySlotNotice{margin:.55rem 0 0;color:#ffd0c2;font-size:.88rem;line-height:1.45}
-#lobbyExpiredLink{display:inline-block;color:#ffdb86;font-weight:750;text-decoration:underline;text-underline-offset:.18em}
-#lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.65s ease-in-out 3}
-#lobbyExpiredLink:focus-visible,#expiredRoomsHeading:focus-visible{outline:2px solid #ffdb86;outline-offset:3px}
+#lobbyExpiredLink:not([hidden]){display:inline-block;color:#c7e8ff;background:#163454;box-shadow:inset 0 0 0 1px #498fca;border-radius:.32rem;padding:.04rem .34rem;font-weight:800;text-decoration:underline;text-underline-offset:.18em}
+#lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.15s ease-in-out 4}
+#lobbyExpiredLink:focus-visible{outline:2px solid #bce5ff;outline-offset:3px}
+#expiredRoomsHeading:focus-visible{outline:2px solid #ffdb86;outline-offset:3px}
 #pastPublicRooms{scroll-margin-block-start:1rem}
 #roomsPanel #expiredRoomsHeading.has-expired-rooms{color:#f5d486;text-shadow:0 0 .36rem #75b6ff55;animation:expired-rooms-glow 3.2s ease-in-out infinite}
 @keyframes expired-rooms-glow{0%,100%{text-shadow:0 0 .3rem #75b6ff26}50%{text-shadow:0 0 .35rem #93c7ff9e,0 0 .8rem #438fff70}}
 @media(prefers-reduced-motion:reduce){#roomsPanel #expiredRoomsHeading.has-expired-rooms{animation:none}}
-@keyframes lobby-expired-pulse{50%{color:#fff5d3;text-shadow:0 0 .5rem #ffc768a0}}
+@keyframes lobby-expired-pulse{50%{color:#101e31;background:#a1dbff;box-shadow:inset 0 0 0 1px #d2eeff,0 0 .64rem #66bfff9c}}
 @media(prefers-reduced-motion:reduce){#lobbyExpiredLink.is-pulsing{animation:none}}
 #createRoomForm .lobby-toggle{display:grid;grid-template-columns:1fr auto 3.2em;align-items:center;gap:.45rem}
 #lobbyRollRow[hidden],#lobbyCubeRow[hidden],#lobbyCountryLink[hidden]{display:none!important}
@@ -739,8 +741,10 @@ lobbyEl('lobbyExpiredLink').addEventListener('click',event=>{
  event.preventDefault();
  showLobbyPanel('myRoomColumn');
  pastPublicRooms.open=true;
+ const header=lobbyEl('myRoomColumn').firstElementChild;
+ pastPublicRooms.style.scrollMarginBlockStart=(Math.ceil(header.getBoundingClientRect().height)+12)+'px';
  lobbyEl('expiredRoomsHeading').focus({preventScroll:true});
- pastPublicRooms.scrollIntoView({block:'start'});
+ pastPublicRooms.scrollIntoView({block:'start',behavior:'instant'});
 });
 const myPending=()=>allRooms.find(r=>r.pending_guest_id===uid&&r.status==='requested'&&joinSeconds(r)>0) ||
  (pendingJoin?.player===uid&&!pendingJoin.expired&&Date.parse(pendingJoin.at)+15_000>Date.now()?pendingJoin:null);
