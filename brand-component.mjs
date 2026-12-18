@@ -39,7 +39,7 @@ export function pageShareURL(source=location.href){
 
 function installPageShare(){
  const excluded=/^\/(?:account|admin|brand-logo)\.html$|^\/backgammon-online\/(?:tournament-admin|tournament-program-admin)\.html$/;
- if(excluded.test(location.pathname)||document.querySelector('[data-nardino-page-share]'))return;
+ if(document.body.hasAttribute('data-no-page-share')||document.documentElement.classList.contains('nardino-embedded-match')||excluded.test(location.pathname)||document.querySelector('[data-nardino-page-share]'))return;
  const fa=()=>document.documentElement.lang==='fa';
  const text={
   title:()=>fa()?'اشتراک‌گذاری این صفحه':'Share this page',
