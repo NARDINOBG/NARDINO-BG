@@ -1,3 +1,4 @@
+import {watchTiming,spectatorClock,rememberTurn} from './watch-timing.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {spectatorCountdown} from './watch-countdown.mjs?v=1';
 import {origin,key} from '../nardino-auth-config.mjs';
@@ -90,6 +91,37 @@ if(booking||share){
  client=window.supabase?.createClient(origin,key,{auth:{storageKey:'nardino_staging_lobby_auth_v70',detectSessionInUrl:false}});
  if(client&&!(await client.auth.getSession()).data.session)await client.auth.signInAnonymously();
 }
+const timingPanel=document.getElementById('watchTiming'), turnLabel=document.getElementById('watchTurn');
+timingPanel.setAttribute('aria-label',label('Match clocks','ساعت‌های بازی'));
+let timingState=null, timingRx=0, timingNames=null, observerLost=false, lastObserved={w:null,b:null};
+const fmtClock=(seconds,elapsed=false)=>{
+ if(seconds===null)return '—';
+ const n=(elapsed?Math.floor:Math.ceil)(seconds);
+ return number.format(Math.floor(n/60))+':'+number.format(n%60);
+};
+const put=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+function renderLiveClock(){
+ if(!timingState||!timingNames){timingPanel.hidden=true;return;}
+ const now=timingState.now+(observerLost?0:Math.max(0,performance.now()-timingRx));
+ const f=spectatorClock(timingState,now,lastObserved);
+ const reconnect=f.reconnect;
+ const disconnected=f.disconnectedSide?timingNames[f.disconnectedSide]:null;
+ const text=observerLost?label('Spectator connection lost · Clock data unavailable','اتصال تماشاچی قطع است؛ زمان فعلی در دسترس نیست'):
+  reconnect!==null?(disconnected?label(disconnected+' disconnected', 'ارتباط '+disconnected+' قطع شد'):label('Player connection lost','ارتباط یک بازیکن قطع شد'))+' · '+label('Reconnect','اتصال دوباره')+' '+fmtClock(reconnect):
+  f.paused?label('Game paused','بازی متوقف است'):
+  f.turn?timingNames[f.turn]+' · '+label('Turn elapsed','زمان این نوبت')+' '+fmtClock(f.used,true)+' · '+label('Turn clock','ثانیه‌شمار نوبت')+' '+fmtClock(f.turnLeft):'';
+ put(turnLabel,text);turnLabel.hidden=!text;
+ for(const [i,side] of ['w','b'].entries()){
+  const p=f.players[side], row=document.getElementById('watchTimeCards').children[i];
+  row.toggleAttribute('data-active',f.turn===side&&!observerLost);
+  row.toggleAttribute('data-offline',!observerLost&&p.connected===false);
+  put(row.querySelector('strong'),timingNames[side]);
+  put(row.querySelector('span'),label('Bank','ذخیرهٔ زمانی')+' '+fmtClock(observerLost?null:p.bank)+
+   (!observerLost&&p.connected!==null?' · '+(p.connected?label('Connected','متصل'):label('Disconnected','قطع اتصال')):'')+
+   (!observerLost&&p.last!==null?' · '+label('Last seen turn','آخرین نوبتِ دیده‌شده')+' '+fmtClock(p.last,true):''));
+ }
+ timingPanel.hidden=false;
+}
 const pip=(game,side)=>game.points.reduce((total,n,i)=>
  total+(side==='w'?Math.max(0,n)*(i+1):Math.max(0,-n)*(24-i)),25*(game[side==='w'?'barW':'barB']||0));
 
@@ -123,7 +155,8 @@ async function refresh(){
    :booking?client.rpc('nardino_friendly_invited_watch_state',{p_booking:booking})
    :client.rpc('nardino_backgammon_spectator_state',{p_room_id:room}));
   if(error)throw error;
-  if(!data){calendar.set(null);delete status.dataset.waiting;hideCountdown();if(scheduled){snapshot=null;persons.hidden=true;}status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
+  observerLost=false;
+  if(!data){timingState=null;renderLiveClock();calendar.set(null);delete status.dataset.waiting;hideCountdown();if(scheduled){snapshot=null;persons.hidden=true;}status.textContent=label('Match unavailable.','بازی در دسترس نیست.');return;}
   if(scheduled){
    showPlayers(data);
    calendar.set(data.status==='waiting'&&data.guest&&Date.parse(data.starts_at)>Date.now()+clockOffset?
@@ -143,8 +176,15 @@ async function refresh(){
   const waiting=scheduled&&data.status==='waiting';
   const game=waiting?startBoard:data.game;
   if(!Array.isArray(game?.points)||game.points.length!==24){
+   timingState=null;renderLiveClock();
    status.textContent=label('Waiting for the players to start…','در انتظار شروع بازی…');return;
   }
+  const nextTiming=!scheduled&&!waiting?watchTiming(data):null;
+  lastObserved=rememberTurn(lastObserved,timingState,nextTiming);
+  timingState=nextTiming;
+  timingNames={w:data.host||label('Host','میزبان'),b:data.guest||label('Opponent','حریف')};
+  timingRx=performance.now()-(Date.now()-sent)/2;
+  renderLiveClock();
   snapshot={game,version:data.version,role:'w',readOnly:true,fa,
    traditional:data.style==='traditional',moves:[],messages:{w:'',b:''},
    names:{w:data.host,b:data.guest},pips:{w:pip(game,'w'),b:pip(game,'b')},
@@ -169,12 +209,15 @@ async function refresh(){
    status.textContent=label('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.');
    return;
   }
-  status.textContent=label('Reconnecting…','در حال اتصال دوباره…');
+  observerLost=true;renderLiveClock();
+  status.textContent=label('Spectator reconnecting…','تماشاچی در حال اتصال دوباره است…');
  }finally{busy=false;}
 }
 refresh();
 setInterval(refresh,1300);
 if(scheduled)setInterval(tick,250);
+else setInterval(()=>{if(!document.hidden)renderLiveClock();},250);
+addEventListener('offline',()=>{observerLost=true;renderLiveClock()});
 addEventListener('online',refresh);
 addEventListener('focus',refresh);
 addEventListener('pageshow',refresh);
