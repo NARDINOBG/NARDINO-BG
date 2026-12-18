@@ -256,6 +256,11 @@ body main{max-width:1400px}
 #lobbyCreateStatus:empty{display:none}
 #lobbyCreateBlocked{margin:.5rem 0 .1rem;font-size:.86rem;color:#ffbeae}
 #lobbyCreateBlocked[hidden]{display:none}
+#lobbyActiveMatch[hidden]{display:none!important}
+#lobbyActiveMatch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0 0 .85rem;padding:.7rem .85rem;border:1px solid #9f7956;border-radius:.75rem;background:#2d2330;color:#ffe0a4}
+#lobbyActiveMatch p{flex:1 1 15rem;margin:0;font-size:.94rem;line-height:1.4}
+#lobbyActiveMatch a:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:max-content;max-width:100%;box-sizing:border-box;padding:.4rem .75rem;border:1px solid #e1b675;border-radius:.55rem;background:#e8c176;color:#201627;text-decoration:none;font-weight:750;text-align:center}
+#lobbyActiveMatch a:focus-visible{outline:2px solid #fff0cb;outline-offset:3px}
 #lobbySlotNotice{margin:.55rem 0 0;color:#ffd0c2;font-size:.88rem;line-height:1.45}
 #lobbyExpiredLink:not([hidden]){display:inline-block;color:#c7e8ff;background:#163454;box-shadow:inset 0 0 0 1px #498fca;border-radius:.32rem;padding:.04rem .34rem;font-weight:800;text-decoration:underline;text-underline-offset:.18em}
 #lobbyExpiredLink.is-pulsing{animation:lobby-expired-pulse 1.15s ease-in-out 4}
@@ -308,6 +313,10 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
 @media(max-width:600px){#roomsPanel .room.has-join-request{grid-template-areas:"host incoming" "manage incoming"} .room-join-guest{align-self:end}}
 </style></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon.html?v=unified-lobby-nav"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon.html?v=unified-lobby-nav">Back</a></header><h1 class="bg-title"><span id="lobbyPageTitle">Online Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
  <h2 class="sr-only" id="open-rooms">Online Game</h2>
+ <section id="lobbyActiveMatch" aria-label="Active online match" hidden>
+  <p id="lobbyActiveMatchText" role="status"></p>
+  <a id="lobbyResumeMatch" hidden></a>
+ </section>
  <div class="lobby-columns">
   <details class="lobby-column room-group" id="createRoomColumn">
    <summary class="lobby-column-head" aria-labelledby="createRoomHeading" aria-describedby="lobbyCreateHint"><h3 id="createRoomHeading">Create Room</h3>
@@ -411,7 +420,7 @@ const phrases = {
  fa: {loading:'در حال اتصال به سرور اتاق‌ها…',online:'اتاق‌های آنلاین متصل شدند.',offline:'ارتباط با سرور اتاق‌ها برقرار نشد. اتصال اینترنت را بررسی کنید.',empty:'فعلاً اتاق منتظر وجود ندارد.',own:'اتاق شما',waiting:'در انتظار بازیکن',requested:'درخواست ورود',active:'بازیکن پذیرفته شد',join:'درخواست ورود',delete:'حذف',pending:'در انتظار تأیید میزبان (۱۵ ثانیه)…',expired:'مهلت درخواست تمام شد. دوباره تلاش کنید.',accept:'پذیرش',reject:'رد',missing:'نام، طول مسابقه و نوع تخته را وارد کنید.',signed:'برای ورود مهمان، قابلیت Anonymous Sign-ins در Supabase باید فعال باشد.',busy:'قبل از ساخت اتاق جدید، اتاق قبلی خودتان را ببندید.',connecting:'در حال اتصال…',approved:'درخواست پذیرفته شد! اتصال اتاق آماده است؛ تخته مسابقه آنلاین آماده است.',acceptedHost:'بازیکن پذیرفته شد. تخته مسابقه آنلاین آماده است.',refreshed:'اتاق‌ها به‌روز شدند.',time:'ثانیه باقی‌مانده',expiredHost:'مهلت درخواست تمام شده؛ با رد درخواست اتاق را دوباره باز کنید.',hostLabel:'میزبان',guestLabel:'مهمان',close:'خروج از اتاق'}
 };
 const t = name => phrases[currentLang()][name];
-let activeRoomId=null, inOnlineMatch=false;
+let activeRoomId=null, inOnlineMatch=false, activeMatchNotice=null;
 let profileName='',profileCountryCode=null,profileFlagNode=null,uid = null, allRooms = [], busy = false, channel = null, reloadInFlight=false;
 
 let waitingRules;
@@ -763,6 +772,42 @@ const waitingTimeLabel=room=>{
  const limit=Math.max(0,Math.round((end-start)/1000));
  return format(Math.min(limit,Math.max(0,Math.floor((Date.now()-start)/1000))))+' / '+format(limit);
 };
+function activeMatchEntry(match){
+ const id=match?.room??match?.room_id;
+ if(typeof id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))return null;
+ if(match.kind==='backgammon')return {id,kind:'backgammon',href:matchUrl(id)};
+ if(match.kind==='chess'){
+  const url=new URL('../chess/',location.href);
+  url.searchParams.set('view','play');url.searchParams.set('room',id);
+  url.searchParams.set('lang',currentLang());
+  return {id,kind:'chess',href:url.href};
+ }
+ return null;
+}
+function renderActiveMatchNotice(){
+ const banner=lobbyEl('lobbyActiveMatch'),link=lobbyEl('lobbyResumeMatch'),note=lobbyEl('lobbyActiveMatchText');
+ const entry=activeMatchEntry(activeMatchNotice);
+ banner.hidden=!uid||!inOnlineMatch;
+ banner.setAttribute('aria-label',le('Active online match','بازی آنلاین فعال'));
+ link.hidden=banner.hidden||!entry;
+ if(link.hidden){link.removeAttribute('href');link.onclick=null;}
+ else{
+  link.href=entry.href;
+  link.textContent=entry.kind==='chess'?le('Resume Chess','برگشت به بازی شطرنج'):le('Resume Backgammon','برگشت به بازی تخت‌نرد');
+  // Keep the native link as a fallback if the session helper isn't available.
+  link.onclick=event=>{
+   if(entry.kind!=='backgammon'||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+   if(openingMatch){event.preventDefault();return;}
+   event.preventDefault();openAcceptedMatch(entry.id);
+  };
+ }
+ const message=banner.hidden?'':entry?.kind==='chess'
+  ?le('Your online chess match is still active.','بازی آنلاین شطرنجت هنوز فعاله.')
+  :entry?.kind==='backgammon'
+   ?le('Your online backgammon match is still active.','بازی آنلاین تخت‌نردت هنوز فعاله.')
+   :le('Your online match is still active.','بازی آنلاینت هنوز فعاله.');
+ if(note.textContent!==message)note.textContent=message;
+}
 function lobbyCreateBlockReason(isPrivate){
  if(!uid)return '';
  if(isPrivate&&privateBookings.length)return le('You already have a scheduled private room.','از قبل یک اتاق خصوصی زمان‌بندی‌شده داری.');
@@ -808,11 +853,13 @@ function syncLobbyForm(){
   url.searchParams.set('country','1');url.searchParams.set('return',location.pathname+location.search);
   countryLink.href=url.href;countryLink.textContent=le('Choose your profile flag to create a room','برای ساخت اتاق، پرچم پروفایلت را انتخاب کن');
  }
+ renderActiveMatchNotice();
  const blockReason=lobbyCreateBlockReason(isPrivate),notice=lobbyEl('lobbyCreateBlocked');
- notice.hidden=!blockReason;
+ const matchIsBlocking=!isPrivate&&inOnlineMatch;
+ notice.hidden=!blockReason||matchIsBlocking;
  if(notice.textContent!==blockReason)notice.textContent=blockReason;
  createAnother.disabled=!uid||busy||!!blockReason;
- if(blockReason)createAnother.setAttribute('aria-describedby',notice.id);else createAnother.removeAttribute('aria-describedby');
+ if(blockReason)createAnother.setAttribute('aria-describedby',matchIsBlocking?'lobbyActiveMatchText':notice.id);else createAnother.removeAttribute('aria-describedby');
  syncSlotNotice();
 }
 function chooseLobbyMode(mode){
@@ -1226,10 +1273,14 @@ async function refresh(silent=true){
   if(limitsChanged)blockedJoinRooms=new Set(ids);
   liveUnavailable=!!progress.error;
   if(liveUnavailable&&!liveRooms.length)renderLiveRooms();
-  const activeRoom=active.data?.kind==='backgammon'?active.data.room:null;
-  const activeChanged=activeRoom!==activeRoomId||Boolean(active.data)!==inOnlineMatch;
+  const dataMatch=active.data;
+  const activeEntry=activeMatchEntry(dataMatch);
+  const activeRoom=activeEntry?.kind==='backgammon'?activeEntry.id:null;
+  const previousEntry=activeMatchEntry(activeMatchNotice);
+  const activeChanged=activeEntry?.href!==previousEntry?.href||activeRoom!==activeRoomId||Boolean(dataMatch)!==inOnlineMatch;
+  activeMatchNotice=dataMatch;
   activeRoomId=activeRoom;
-  inOnlineMatch=Boolean(active.data);
+  inOnlineMatch=Boolean(dataMatch);
   if(!silent||progressChanged||activeChanged||privateChanged||limitsChanged||JSON.stringify(fresh)!==JSON.stringify(allRooms)||!rooms.hasChildNodes()){
    allRooms=fresh;render();
   if(location.hash.startsWith('#room-')||location.hash.startsWith('#private-room-')||location.hash==='#myRoomsHeading'||roomParams.get('view')==='create'||location.hash==='#create-room')requestAnimationFrame(()=>{
