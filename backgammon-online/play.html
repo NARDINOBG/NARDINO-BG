@@ -208,9 +208,18 @@ html,body{overflow-anchor:none;overscroll-behavior-y:contain;touch-action:pan-x 
 #computerOffer button{margin-inline-end:8px;margin-bottom:4px}
 </style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./private-room-share.css?v=mobile-share1"><style id="unified-lobby-layout">
 body main{max-width:1400px}
-#roomsPanel{background:#342630;border-color:#885946;color:#f8e9ca}
-.lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:.75rem;align-items:start}
-#roomsPanel .lobby-column.room-group{min-width:0;margin:0;padding:.75rem;border:1px solid #875b4a;border-radius:.65rem;background:#392933}
+#roomsPanel{--lab-gold:#f5d486;--lab-text:#f5e9d1;--lab-muted:#c0aeb0;--lab-line:#8e634a;--lab-panel:#1f1825;--lab-card:#30202a;--lab-expired:#2d232d;--lab-empty:#241d28;
+ background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--lab-text);padding-inline:0}
+#roomsPanel .rooms-heading{margin-bottom:.75rem}
+.lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:clamp(.55rem,1.25vw,1rem);align-items:stretch}
+#roomsPanel .lobby-column.room-group{min-width:0;margin:0;padding:0;border:1px solid var(--lab-line);border-radius:16px;background:var(--lab-panel);overflow:hidden}
+#roomsPanel .lobby-column-head{min-height:79px;background:linear-gradient(155deg,#63353d,#512e34);padding:.82rem 1rem .76rem;border-block-end:1px solid var(--lab-line)}
+#roomsPanel .lobby-column-head h3{margin:0;color:var(--lab-gold);font-size:1.23rem}
+#roomsPanel .lobby-column-head .lobby-section-hint{margin:.2rem 0 0;color:var(--lab-muted);font-size:.84rem}
+#roomsPanel .lobby-column-body{padding:.85rem}
+#roomsPanel .lobby-column h4,#pastPublicRooms>summary{color:#e6d7cb}
+#roomsPanel :is(#rooms,#myRooms,#createdPrivateRoom,#pastPublicRooms>div):not(:empty):not(:has(.room)){padding:.54rem .63rem;border:1px dashed #69444a;border-radius:10px;background:var(--lab-empty);color:var(--lab-muted);font-size:.84rem}
+#pastPublicRooms>div{margin-block-start:.4rem}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #roomsPanel h3,#roomsPanel h4,#createRoomHeading{color:#ffdd95;margin:.15rem 0 .55rem}
 #myRoomColumn{display:flex;flex-direction:column}
@@ -218,18 +227,23 @@ body main{max-width:1400px}
 #pastPublicRooms{margin-block:.65rem 0}
 #roomSlots{font-size:.84rem;color:#f0d39c}
 .lobby-other-scroll{max-height:min(35rem,67dvh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#aa7961 #30242d}
-#roomsPanel .room{min-width:0;flex-wrap:wrap;background:#2c2430;border-color:#79534c}
+#roomsPanel .room{min-width:0;flex-wrap:wrap;background:var(--lab-card);border-color:#69444a}
 #roomsPanel .room>div:first-child{min-width:0;overflow-wrap:anywhere}
-#roomsPanel .room small{white-space:normal}
+#roomsPanel .room small{white-space:normal;color:#e1c7c2}
+#pastPublicRooms .room{background:var(--lab-expired)}
+#roomsPanel .room button.secondary:not(.spectator-full){background:#4b2b35;color:var(--lab-text);border-color:#9e7158}
+#roomsPanel .room button.danger{background:#53252f;color:#ffc2c0;border-color:#9e7158}
+#roomsPanel .room button.room-relist{background:#2f432e;color:#d1f0cd;border:1px solid #597b51}
+#roomsPanel :is(#createAnotherRoom,.lobby-visibility button[aria-pressed=true]){background:linear-gradient(135deg,#f5d487,#d2a252);color:#20141c;border:1px solid #f3d596}
+#roomsPanel :is(button,select):focus-visible{outline:2px solid var(--lab-gold);outline-offset:2px}
 #roomsPanel .room .room-actions{max-width:100%;flex-wrap:wrap}
 #roomsPanel .room button,#roomsPanel .room a{font-size:.85rem;min-height:38px}
 #createRoomForm fieldset{border:0;padding:0;margin:0;min-width:0}
-#createRoomForm select,#createRoomForm input[type=datetime-local]{display:block;width:100%;min-height:40px;margin:.25rem 0 .65rem;border:1px solid #a27752;background:#473144;color:#fff0c8;border-radius:.4rem;padding:.35rem}
+#createRoomForm select,#createRoomForm input[type=datetime-local]{display:block;width:100%;min-height:40px;margin:.25rem 0 .65rem;border:1px solid #91664d;background:#392530;color:var(--lab-text);border-radius:9px;padding:.44rem .55rem}
 
-#createRoomForm label{display:block;font-size:.88rem;color:#ffe2b2}
+#createRoomForm label{display:block;font-size:.88rem;color:var(--lab-text)}
 .lobby-visibility{display:flex;gap:.35rem;margin:.4rem 0 .75rem;flex-wrap:wrap}
-.lobby-visibility button{background:#433248;border:1px solid #9b6c57;color:#ffe7bc}
-.lobby-visibility button[aria-pressed=true]{background:#75503d;border-color:#ffd180;color:#fff0c7}
+.lobby-visibility button{background:#4b2b35;border:1px solid #9e7158;color:var(--lab-text)}
 #lobbyCreateStatus{display:block;margin:.4rem 0 .1rem;font-size:.86rem;color:#ffbeae}
 #lobbyCreateStatus:empty{display:none}
 #createRoomForm .lobby-toggle{display:grid;grid-template-columns:1fr auto 3.2em;align-items:center;gap:.45rem}
@@ -240,7 +254,7 @@ body main{max-width:1400px}
 #lobbyRoll:disabled{cursor:default;opacity:.72}.lobby-toggle-state{font-size:.82rem;color:#f5d58f}
 img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-align:middle}.account-country-flag{margin-inline-start:.3em}
 .spectator-entry{display:grid;justify-items:center;gap:.2rem}.spectator-count{color:#ffe2ac;font-variant-numeric:tabular-nums}.spectator-entry .spectator-full{opacity:.59;cursor:not-allowed}
-.room-config{display:flex;flex-wrap:wrap;gap:.24rem;margin:.38rem 0}.room-config span{border:1px solid #9b6c57;border-radius:.32rem;padding:.08rem .3rem;color:#ffe2ac;font-size:.77rem}.lobby-code-help{color:#ead1aa;font-size:.8rem;margin:.25rem 0 .48rem}
+.room-config{display:flex;flex-wrap:wrap;gap:.24rem;margin:.38rem 0}.room-config span{background:#473240;border:1px solid #7a5154;border-radius:.32rem;padding:.08rem .3rem;color:#f2dac8;font-size:.77rem}.lobby-code-help{color:var(--lab-muted);font-size:.8rem;margin:.25rem 0 .65rem}.lobby-code-help summary{color:var(--lab-gold)}.room-config .room-code-wbgf{background:#3e384e}.room-config .room-code-irn{background:#573526}
 .lobby-section-hint{font-size:.82rem;color:#ead1aa;margin:.2rem 0 .65rem}
 @media(max-width:900px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#otherRoomColumn{grid-column:1/-1}}
 @media(max-width:600px){.lobby-columns{grid-template-columns:minmax(0,1fr)}#otherRoomColumn{grid-column:auto}}
@@ -250,9 +264,9 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
  <p id="refreshStatus" role="status" hidden></p>
  <div class="lobby-columns">
   <section class="lobby-column room-group" aria-labelledby="createRoomHeading">
-   <h3 id="createRoomHeading" tabindex="-1">Create Room</h3>
-   <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p>
-   <form id="createRoomForm"><fieldset id="lobbyCreateFields" disabled>
+   <div class="lobby-column-head"><h3 id="createRoomHeading" tabindex="-1">Create Room</h3>
+   <p class="lobby-section-hint" id="lobbyCreateHint">Three public slots · Five-minute listings</p></div>
+   <div class="lobby-column-body"><form id="createRoomForm"><fieldset id="lobbyCreateFields" disabled>
     <div class="lobby-visibility">
      <button class="secondary" type="button" id="lobbyPublic" aria-pressed="true">Public</button>
      <button class="secondary" type="button" id="lobbyPrivate" aria-pressed="false">Private</button>
@@ -267,23 +281,24 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
     <a id="lobbyCountryLink" class="bg-button" hidden></a><button id="createAnotherRoom" type="submit" disabled>Create Room</button>
     <button id="lobbyStopEdit" class="secondary" type="button" hidden>Cancel edit</button>
     <span id="lobbyCreateStatus" role="status"></span>
-   </fieldset></form>
+   </fieldset></form></div>
   </section>
   <section id="myRoomColumn" class="lobby-column room-group" aria-labelledby="myRoomsHeading">
-   <h3 id="myRoomsHeading" tabindex="-1">My Rooms</h3>
+   <div class="lobby-column-head"><h3 id="myRoomsHeading" tabindex="-1">My Rooms</h3><p class="lobby-section-hint" id="lobbyMyHint">Your rooms and join requests</p></div>
+   <div class="lobby-column-body">
    <h4 id="lobbyPublicTitle">Public</h4>
    <span id="roomSlots" aria-live="polite"></span><div id="myRooms"></div>
    <details id="pastPublicRooms"><summary>Expired</summary><div></div></details>
-   <div id="privateArea"><h4 id="lobbyPrivateTitle">Private</h4><div id="createdPrivateRoom"></div></div>
+   <div id="privateArea"><h4 id="lobbyPrivateTitle">Private</h4><div id="createdPrivateRoom"></div></div></div>
   </section>
   <section id="otherRoomColumn" class="lobby-column room-group" aria-labelledby="otherRoomsHeading">
-   <h3 id="otherRoomsHeading">Other Rooms</h3>
-   <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p>
-   <details class="lobby-code-help"><summary id="lobbyCodeToggle">Game codes</summary><p id="lobbyCodeLegend" dir="auto">IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube</p></details>
+   <div class="lobby-column-head"><h3 id="otherRoomsHeading">Other Rooms</h3>
+   <p id="lobbyOtherHint" class="lobby-section-hint">Public rooms · Oldest first</p></div>
+   <div class="lobby-column-body"><details class="lobby-code-help"><summary id="lobbyCodeToggle">Game codes</summary><p id="lobbyCodeLegend" dir="auto">IRN: Traditional Iranian · WBGF: International · PT: Match points · AR: Auto Roll · DC: Doubling Cube</p></details>
    <div class="lobby-other-scroll" id="lobbyOtherScroll" tabindex="0" aria-labelledby="otherRoomsHeading">
     <div id="rooms"></div>
     <section id="in-progress" hidden><h4 id="inProgressTitle">Games in progress</h4><div id="liveRooms"></div></section>
-   </div>
+   </div></div>
   </section>
  </div>
 </section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><div id="approval" class="panel" hidden><div class="approval-card" role="alertdialog" aria-modal="true" aria-labelledby="joinHeading"><h2 id="joinHeading">Join request · <span id="countdown">15s</span></h2><p id="approvalDetails"></p><div class="approval-actions"><button id="acceptJoin">✓ ACCEPT</button><button id="rejectJoin">✕ REJECT</button></div></div></div><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
@@ -767,7 +782,7 @@ function roomLine(room){
   ['AR '+bit(!modern||room.auto_roll===true),le('Auto Roll','تاس خودکار')]
  ];
  if(modern)codes.push(['DC '+bit(room.doubling_enabled===true),le('Doubling Cube','داو')]);
- for(const [code,label] of codes){const chip=document.createElement('span');chip.dir='auto';chip.textContent=code;chip.title=label;meta.append(chip);}
+ for(const [code,label] of codes){const chip=document.createElement('span');chip.dir='auto';chip.textContent=code;chip.title=label;if(code==='WBGF'||code==='IRN')chip.className='room-code-'+code.toLowerCase();meta.append(chip);}
  if(room.last_result){
   const result=room.last_result,winner=result.winner==='w'?room.host_name:(room.guest_name||'Guest');
   const badge=document.createElement('div');badge.className='nardino-lobby-result';
@@ -857,7 +872,7 @@ function roomLine(room){
  d.append(left,actions);return d;
 }
 function relistButton(room,label){
- return newButton(label,'secondary',()=>withBusy(async()=>{
+ return newButton(label,'room-relist',()=>withBusy(async()=>{
   const {error}=await sb.rpc('nardino_friendly_repost',{p_room:room.id});
   if(error)throw error;
   await refresh(false);
@@ -866,6 +881,7 @@ function relistButton(room,label){
 function render(){
  const fa=currentLang()==='fa';
  document.getElementById('myRoomsHeading').textContent=fa?'اتاق‌های من':'My Rooms';
+ document.getElementById('lobbyMyHint').textContent=fa?'اتاق‌ها و درخواست‌های بازی شما':'Your rooms and join requests';
  document.getElementById('otherRoomsHeading').textContent=fa?'اتاق‌های دیگر':'Other Rooms';
  document.getElementById('inProgressTitle').textContent=fa?'بازی‌های در حال اجرا':'Games in progress';
  const scroller=lobbyEl('lobbyOtherScroll'),scrollTop=scroller.scrollTop;
