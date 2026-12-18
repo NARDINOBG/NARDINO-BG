@@ -1,15 +1,48 @@
-import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=286';
+import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=288';
 import {origin,key} from '/NARDINO-BG/nardino-auth-config.mjs';
 import {accountURL,verifiedSession} from '/NARDINO-BG/portal-session.mjs';
-import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs';
+import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs?v=bg-tour-cards1';
 
 const params=new URLSearchParams(location.search);
 const id=params.get('t');
 const groups={active:7,upcoming:8,completed:9};
-const recognized=Object.hasOwn(groups,params.get('group'))?params.get('group'):null;
+let recognized=Object.hasOwn(groups,params.get('group'))?params.get('group'):null;
 const root=document.querySelector('#events'), status=document.querySelector('#status');
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const route='/NARDINO-BG/backgammon-online/tournaments.html';
+const categories=document.querySelector('#categories');
+const cards=[...categories.querySelectorAll('[data-tour-group]')];
+const back=document.querySelector('.bg-back');
+let feed='loading',listingRequest;
+const descriptions={active:['active','فعال'],upcoming:['upcoming','آینده'],completed:['completed','پایان‌یافته']};
+const groupURL=name=>{
+ const url=new URL(location.href);
+ url.searchParams.delete('t');
+ if(name)url.searchParams.set('group',name);else url.searchParams.delete('group');
+ url.hash='';
+ return url.href;
+};
+const emptyMessage=name=>local('No '+descriptions[name][0]+' tournaments','تورنمنت '+descriptions[name][1]+' موجود نیست');
+const visibleEvents=name=>events.filter(event=>group(event)===name&&(name!=='upcoming'||event.schedule_state!=='needs_entries'));
+function updateCards(){
+ for(const card of cards){
+  const name=card.dataset.tourGroup,n=visibleEvents(name).length;
+  const state=feed==='ready'?(n?'available':'empty'):feed;
+  const number=new Intl.NumberFormat(document.documentElement.lang).format(n);
+  card.dataset.state=state;
+  card.setAttribute('aria-disabled',String(state==='empty'||state==='loading'));
+  card.querySelector('.tournament-count').textContent=state==='loading'?local('Checking tournaments…','در حال شمارش…'):
+   state==='error'?local('Could not check. Tap to retry.','شمارش ممکن نشد؛ برای تلاش دوباره بزن.'):
+   state==='empty'?emptyMessage(name):local(number+' '+descriptions[name][0]+' tournament'+(n===1?'':'s'),number+' تورنمنت '+descriptions[name][1]);
+ }
+}
+for(const card of cards)card.addEventListener('click',()=>{
+ const name=card.dataset.tourGroup;
+ if(card.dataset.state==='empty'){status.textContent=emptyMessage(name);return;}
+ if(card.dataset.state==='error'){void load();return;}
+ if(card.dataset.state==='available')location.assign(groupURL(name));
+});
+
 function countdown(date){
  const timer=E('time',undefined,'event-countdown');
  timer.dateTime=date;
@@ -74,17 +107,11 @@ function tournamentCard(event){
 }
 function render(){
  root.replaceChildren();
- const categories=document.querySelector('#categories');
  categories.hidden=Boolean(recognized||id);
- for(const [name] of Object.entries(groups)){const card=categories.querySelector('a[href="?group='+name+'"]');if(!card)continue;let count=card.querySelector('.tournament-count');if(!count){count=E('small',undefined,'tournament-count');count.style.cssText='display:block;font-size:.72em;color:#d6b36c;grid-column:1/-1;white-space:normal';card.append(count);}const n=events.filter(e=>group(e)===name&&(name!=='upcoming'||e.schedule_state!=='needs_entries')).length;const empty={active:local('No active tournaments','هیچ مسابقه فعالی وجود ندارد'),upcoming:local('No upcoming tournaments','هیچ مسابقه‌ای برای آینده وجود ندارد'),completed:local('No completed tournaments','هیچ مسابقه پایان‌یافته‌ای وجود ندارد')};count.textContent=status.textContent?status.textContent:n?local(n+' '+(n===1?'Tournament':'Tournaments'),n+' تورنمنت'):empty[name];}
- const back=document.querySelector('.bg-back');
- back.href=participant&&detail?urlFor(detail.event):detail?route+'?group='+group(detail.event):recognized||id?route:'/NARDINO-BG/backgammon.html';
- if(recognized&&!id){
-  root.append(E('h2',word(groups[recognized])));
-  const list=events.filter(event=>group(event)===recognized && (recognized!=='upcoming'||event.schedule_state!=='needs_entries'));
-  if(list.length)root.append(...list.map(tournamentCard));
-  else if(!status.textContent)root.append(E('p',local('No tournaments in this category.','تورنمنتی در این بخش موجود نیست.')));
-
+ updateCards();
+ back.href=participant&&detail?urlFor(detail.event):detail?route+'?group='+group(detail.event):recognized||id?groupURL(null):'/NARDINO-BG/backgammon.html';
+ if(recognized&&!id&&feed==='ready'){
+  root.append(E('h2',word(groups[recognized])),...visibleEvents(recognized).map(tournamentCard));
  }
  if(!detail)return;
  const {event,entries,matches,myEntry}=detail;
@@ -204,33 +231,53 @@ async function loadDetail(event){
  detail={event,entries,matches,myEntry};
 }
 document.addEventListener('backgammonlanguage',render);
-async function load(){
- 
- status.textContent=pending();render();
+function load(){
+ if(listingRequest)return listingRequest;
+ listingRequest=loadFeed().finally(()=>{listingRequest=null;});
+ return listingRequest;
+}
+async function loadFeed(){
+ if(feed!=='ready'){feed='loading';status.textContent=pending();render();}
  try{
-  session=await verifiedSession().catch(()=>null);
-  const options=session?{accessToken:async()=>session.token}:{auth:{storageKey:'nardino_staging_lobby_auth_v70',detectSessionInUrl:false}};
-  client=window.supabase?.createClient(origin,key,options);
-  if(!session){
-   const guest=await client.auth.getSession();
-   if(!guest.data.session)await result(client.auth.signInAnonymously());
-  }else{
-   profile=await result(client.from('nardino_card_player_profiles').select('username').eq('user_id',session.user.id).maybeSingle()).catch(()=>null);
+  if(!client){
+   session=await verifiedSession().catch(()=>null);
+   const options=session?{accessToken:async()=>session.token}:{auth:{storageKey:'nardino_staging_lobby_auth_v70',detectSessionInUrl:false}};
+   const nextClient=window.supabase?.createClient(origin,key,options);
+   if(!session){
+    const guest=await nextClient.auth.getSession();
+    if(!guest.data.session)await result(nextClient.auth.signInAnonymously());
+   }else if(id){
+    profile=await result(nextClient.from('nardino_card_player_profiles').select('username').eq('user_id',session.user.id).maybeSingle()).catch(()=>null);
+   }
+   client=nextClient;
   }
-  let query=client.from('nardino_tournaments').select('*').order('starts_at');
-  if(id&&uuid.test(id))query=query.eq('id',id);
-  events=(await result(query)).filter(event=>!event.archived_at&&event.schedule_state!=='cancelled'&&event.status!=='cancelled'&&!/^big\s+win(?:\s+big\s+win)*$/i.test(event.title.trim()));
+  if(id&&!uuid.test(id)){status.textContent=local('Tournament not found.','تورنمنت پیدا نشد.');return;}
+  const tournamentQuery=()=>client.from('nardino_tournaments').select('*').order('starts_at').order('id');
+  const rows=id?await result(tournamentQuery().eq('id',id)):await pages(tournamentQuery);
+  events=rows.filter(event=>!event.archived_at&&event.schedule_state!=='cancelled'&&event.status!=='cancelled'&&!/^big\s+win(?:\s+big\s+win)*$/i.test(event.title.trim()));
+  let message='';
   if(id){
    const event=events.find(e=>e.id===id);
-   if(!event){render();status.textContent=local('Tournament not found.','تورنمنت پیدا نشد.');return;}
-   await loadDetail(event);
+   if(event)await loadDetail(event);
+   else message=local('Tournament not found.','تورنمنت پیدا نشد.');
+  }else if(recognized&&!visibleEvents(recognized).length){
+   message=emptyMessage(recognized);
+   recognized=null;
+   history.replaceState(history.state,'',groupURL(null));
   }
-  status.textContent='';render();
+  feed='ready';status.textContent=message;render();
  }catch{
-  status.textContent=local('Tournament data is unavailable. Return and try again.','دادهٔ تورنمنت در دسترس نیست. برگرد و دوباره امتحان کن.');
+  feed='error';
+  status.textContent=local('Tournament data is unavailable. Try again.','دادهٔ تورنمنت در دسترس نیست؛ دوباره تلاش کن.');
+  render();
  }
 }
+
 load();
+const refreshCards=()=>{if(!id&&!recognized&&!document.hidden)void load();};
+setInterval(refreshCards,30000);
+document.addEventListener('visibilitychange',refreshCards);
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshCards();});
 let refreshing=false;
 setInterval(async()=>{
  if(refreshing||document.hidden||!detail||group(detail.event)==='completed')return;
