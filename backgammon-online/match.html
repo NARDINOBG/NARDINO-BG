@@ -276,7 +276,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
 @media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
 #reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
-</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=island-gutter"></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
+</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=edge-toolbar1"></head><body class="backgammon-landscape-only"><div class="board-rotate-guide" role="status">
 <svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <rect x="15" y="12" width="25" height="43" rx="5"/><path d="M23 48h9"/>
  <rect x="45" y="49" width="42" height="24" rx="5"/><path d="M80 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9"/>
@@ -1079,7 +1079,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
-   frame.src='./board-preview/index.html?online=1&rev=313-hit-tray1';
+   frame.src='./board-preview/index.html?online=1&rev=edge-toolbar1';
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }

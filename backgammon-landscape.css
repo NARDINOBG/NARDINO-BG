@@ -15,57 +15,66 @@
  [lang=fa] .board-rotate-guide .rotate-fa{display:block}
 }
 
- .board-island-actions{display:none}
+/* One top-level toolbar. Never render the old in-board duplicates. */
+body.backgammon-landscape-only .board-island-actions,
+html.nardino-embedded-match body > .nardino-toolbar-button{
+ display:none!important;
+}
+body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button{
+ top:max(10px,env(safe-area-inset-top,0px))!important;
+ left:calc(env(safe-area-inset-left,0px) + 10px)!important;
+ right:auto!important;bottom:auto!important;transform:none!important;
+ width:40px!important;height:40px!important;
+ min-width:0!important;min-height:0!important;z-index:31!important;
+}
+body.backgammon-landscape-only > button.site-back-button > .nardino-toolbar-icon{
+ width:20px!important;height:20px!important;bottom:8px!important;
+}
+body.backgammon-landscape-only > button.site-back-button .site-back-label{display:block!important}
 
- body.backgammon-landscape-only .board-island-actions button{
-  /* The cube well starts at 5.83% and the gold board edge at 4.225%. */
-  position:absolute;right:calc(100% + 1.605cqw + 3px);
-  top:50%;transform:translateY(-50%);
-  width:33px;height:33px;margin:0;padding:0;display:grid;place-items:center;
-  z-index:32;pointer-events:auto;touch-action:manipulation;
-  border:1px solid #bb9257;border-radius:6px;color:#ffdf96;
-  background:linear-gradient(145deg,#742933,#47151f);
+@media (orientation:landscape){
+ body.backgammon-landscape-only{
+  --edge-control-size:clamp(27px,8dvh,34px);
+  --edge-safe-left:env(safe-area-inset-left,0px);
+  --edge-safe-right:env(safe-area-inset-right,0px);
+  --edge-gutter-right:0px;
+  --edge-gutter-left:0px;
+  --edge-gold-x:calc(var(--edge-gutter-left) + (100vw - var(--edge-gutter-left) - var(--edge-gutter-right)) * .04225);
  }
- .board-island-actions svg{display:block;width:17px;height:17px;pointer-events:none}
-/* Desktop controls use the same cube-well anchors as the phone layout. */
-@media (orientation:landscape) and (any-pointer:fine){
- body.backgammon-landscape-only:has(.board-island-actions) :is(.site-back-button,[data-nardino-page-share]){display:none!important}
- body.backgammon-landscape-only .board-island-actions{display:contents}
+ body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share]{
+  left:max(4px,calc(var(--edge-gold-x) - var(--edge-control-size) - 3px))!important;
+  top:calc(50.455dvh + var(--edge-control-size) / 2 + 3px)!important;
+  right:auto!important;bottom:auto!important;transform:none!important;
+  width:var(--edge-control-size)!important;height:var(--edge-control-size)!important;
+  min-width:0!important;min-height:0!important;z-index:31!important;
+ }
+ body.backgammon-landscape-only > button[data-nardino-page-share] > .nardino-toolbar-icon{
+  width:17px!important;height:17px!important;bottom:0!important;
+ }
 }
 
-/* Keep the gold edge and the two navigation buttons clear of the iPhone cutout. */
+/* A narrow external gutter only when the board edge and safe area need it. */
 @media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse){
  body.backgammon-landscape-only{
-  --board-left-gutter:max(52px, calc(env(safe-area-inset-left,0px) + 3px));
-  --board-right-gutter:max(5px, env(safe-area-inset-right,0px));
+  --edge-gutter-right:max(0px,calc(var(--edge-safe-right) - 3.8vw));
+  --edge-gutter-left:max(0px,calc((var(--edge-safe-left) + var(--edge-control-size) + 8px - (100vw - var(--edge-gutter-right)) * .04225) / .95775));
  }
- body.backgammon-landscape-only>main{
-  box-sizing:border-box;
-  width:calc(100% - var(--board-left-gutter) - var(--board-right-gutter))!important;
-  margin-left:var(--board-left-gutter)!important;
-  margin-right:var(--board-right-gutter)!important;
+ html.local-backgammon-board body.backgammon-landscape-only > main{
+  width:calc(100vw - var(--edge-gutter-left) - var(--edge-gutter-right))!important;
+  margin-left:var(--edge-gutter-left)!important;
+  margin-right:var(--edge-gutter-right)!important;
  }
- body.backgammon-landscape-only:has(.board-island-actions)>main{
-  /* The gold edge is inset about 4% in the board artwork itself. */
-  --board-gold-edge:max(0px, calc(env(safe-area-inset-left,0px) - 10px));
-  --board-left-inset:max(0px, calc((var(--board-gold-edge) - (100vw - var(--board-right-inset)) * .04225) / .95775));
-  --board-right-inset:max(0px, calc(var(--board-right-gutter) - 3.8vw));
-  width:calc(100vw - var(--board-left-inset) - var(--board-right-inset))!important;
-  margin-left:var(--board-left-inset)!important;
-  margin-right:var(--board-right-inset)!important;
+ html.approved-online body.backgammon-landscape-only #board{
+  left:var(--edge-gutter-left)!important;right:var(--edge-gutter-right)!important;
+  width:auto!important;
  }
- body.backgammon-landscape-only:has(.board-island-actions) :is(.site-back-button,[data-nardino-page-share]){display:none!important}
- body.backgammon-landscape-only .board-island-actions{display:contents}
- body.backgammon-landscape-only>button.nardino-toolbar-button:is(.site-back-button,[data-nardino-page-share]){
-  position:fixed!important;
-  left:calc(var(--board-left-gutter) / 2)!important;right:auto!important;bottom:auto!important;
-  width:27px!important;height:27px!important;min-width:0!important;min-height:0!important;
-  transform:translate(-50%,-50%)!important;z-index:32!important;
-  border:1px solid #bb9257;padding:0;display:grid;place-items:center;color:#ffdf96;
-  border-radius:6px;background:linear-gradient(145deg,#742933,#47151f)
+ body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button{
+  left:calc(var(--edge-gold-x) - var(--edge-control-size) - 5px)!important;
+  top:calc(50.455dvh - var(--edge-control-size) - 3px)!important;
+  width:var(--edge-control-size)!important;height:var(--edge-control-size)!important;
  }
- body.backgammon-landscape-only>button.nardino-toolbar-button.site-back-button{top:16dvh!important}
- body.backgammon-landscape-only>button.nardino-toolbar-button[data-nardino-page-share]{top:77dvh!important}
- body.backgammon-landscape-only>button.nardino-toolbar-button>.nardino-toolbar-icon{width:15px;height:15px;bottom:0}
- body.backgammon-landscape-only .site-back-label{display:none}
+ body.backgammon-landscape-only > button.site-back-button .site-back-label{display:none!important}
+ body.backgammon-landscape-only > button.site-back-button > .nardino-toolbar-icon{
+  width:17px!important;height:17px!important;bottom:0!important;
+ }
 }
