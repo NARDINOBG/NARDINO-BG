@@ -26,7 +26,13 @@
    const route=new URL(url,location.href),room=roomFor(route);
    if(!idMatch.test(room||''))return;
    try{sessionStorage.removeItem('nardino-resume-dismissed')}catch{}
-   write({room,path:route.pathname+route.search,userId:userId||null,mode:'board'});
+   const saved=read();
+   const reconnectMs=saved?.room===room&&saved.userId===userId?saved.reconnectMs:undefined;
+   write({room,path:route.pathname+route.search,userId:userId||null,mode:'board',reconnectMs});
+  },
+  budget(room,reconnectMs){
+   const saved=read();
+   if(saved?.room===room&&saved.reconnectMs!==reconnectMs)write({...saved,reconnectMs});
   },
   leave(room){
    const saved=read();
@@ -50,7 +56,7 @@
   const fa=document.documentElement.lang==='fa';
   link.href=route.href;
   labels[0].textContent=fa?'برگشت به بازی تخته‌نرد':'Resume Backgammon';
-  const seconds=Math.max(0,Math.ceil(((saved.leftAt||0)+180000-Date.now())/1000));
+  const seconds=Math.max(0,Math.ceil(((saved.leftAt||0)+(saved.reconnectMs??0)-Date.now())/1000));
   labels[1].textContent=saved.mode==='menu'&&saved.leftAt&&seconds
    ?(fa?'فرصت تقریبی اتصال مجدد: ':'Approx. reconnect window: ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
    :(fa?'بازی هنوز فعاله':'Match still active');

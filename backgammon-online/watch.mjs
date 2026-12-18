@@ -1,4 +1,4 @@
-import {watchTiming,spectatorClock,rememberTurn} from './watch-timing.mjs?v=1';
+import {watchTiming,spectatorClock,rememberTurn} from './watch-timing.mjs?v=reconnect-budget1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {spectatorCountdown} from './watch-countdown.mjs?v=1';
 import {origin,key} from '../nardino-auth-config.mjs';

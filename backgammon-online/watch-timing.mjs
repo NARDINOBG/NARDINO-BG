@@ -7,7 +7,7 @@ export function watchTiming(data){
  const t=data?.watch_timing,g=data?.game;
  if(!t||!g)return null;
  const now=time(data.server_now), start=time(t.turn_started_at), disconnected=time(t.disconnected_at), pausedAt=time(t.paused_at);
- return {now,start,disconnected,pausedAt,disconnectedSide:side(t.disconnected_side),
+ return {now,start,disconnected,disconnectDeadline:time(t.disconnect_deadline),pausedAt,disconnectedSide:side(t.disconnected_side),
   version:Number(data.version),gameNumber:Number(g.gameNumber),turn:side(g.turn),opening:g.phase==='opening',finished:g.matchFinished===true||g.phase==='finished',
   bank:{w:seconds(t.bank_w),b:seconds(t.bank_b)},
   connection:{w:t.connection_w,b:t.connection_b}};
@@ -26,7 +26,7 @@ export function spectatorClock(s,serverNow,last={}){
  const known=Number.isFinite(serverNow), pause=[s.disconnected,s.pausedAt].filter(Number.isFinite);
  const live=known&&Number.isFinite(s.start)&&!s.finished&&!s.opening&&s.turn;
  const used=live?Math.max(0,((pause.length?Math.min(serverNow,...pause):serverNow)-s.start)/1000):null;
- const reconnect=known&&!s.finished&&Number.isFinite(s.disconnected)?Math.max(0,(RECONNECT_WINDOW_MS-Math.max(0,serverNow-s.disconnected))/1000):null;
+ const reconnect=known&&!s.finished&&Number.isFinite(s.disconnected)?Math.max(0,((Number.isFinite(s.disconnectDeadline)?s.disconnectDeadline:s.disconnected+RECONNECT_WINDOW_MS)-serverNow)/1000):null;
  return {turn:live?s.turn:null,used,paused:!s.finished&&pause.length>0,disconnectedSide:s.disconnectedSide,
   reconnect,turnLeft:used===null?null:Math.max(0,TURN_ALLOWANCE_MS/1000-used),
   players:Object.fromEntries(['w','b'].map(id=>[id,{

@@ -257,7 +257,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 .forced-move-setting[hidden],html.approved-online .forced-move-setting{display:none}
 .forced-move-setting input{accent-color:#e7b966;margin:2px}
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
-</style><script src="./resume.js?v=active-check1"></script><style>
+</style><script src="./resume.js?v=reconnect-budget1"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -1378,15 +1378,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    action('move',{from:move[0],to:move[1],die:move[2]});
  }
 
- let connectionLost=false, localDisconnectAt=0, opponentDisconnectAt=0;
+ let connectionLost=false, localDisconnectAt=0, opponentDeadline=0, ownReconnectMs=180000;
  function renderDisconnectClock(){
   const clock=$('disconnectClock');
   const local=connectionLost&&localDisconnectAt;
-  const paused=parseServerTime(game?.webDisconnectAt);
-  const start=local||(Number.isFinite(paused)?paused-serverOffsetMs:opponentDisconnectAt);
-  clock.hidden=!start||!!game?.matchFinished;
+  const serverDeadline=parseServerTime(game?.webDisconnectDeadline);
+  const deadline=local?local+ownReconnectMs:(Number.isFinite(serverDeadline)?serverDeadline-serverOffsetMs:opponentDeadline);
+  clock.hidden=!deadline||!!game?.matchFinished;
   if(clock.hidden)return;
-  const remaining=Math.max(0,180-Math.floor((Date.now()-start)/1000));
+  const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
   const text=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(remaining);
   if(clock.textContent!==text)clock.textContent=text;
  }
@@ -1419,10 +1419,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(recovering)toast(fa?'ارتباط با مسابقه دوباره برقرار شد.':'Match connection restored.');
  }
  window.addEventListener('offline',()=>showConnectionLost());
- window.addEventListener('pageshow',e=>{if(e.persisted&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
- window.addEventListener('online',()=>{if(!demo&&room){refreshGame();sendPresenceHeartbeat();pollQuickChat()}});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollQuickChat()});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&room){refreshGame();sendPresenceHeartbeat()}});
+ function reconnectToBoard(){
+   if(!demo&&room)void sendPresenceHeartbeat().then(()=>{refreshGame();pollQuickChat()});
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)reconnectToBoard()});
+ window.addEventListener('online',reconnectToBoard);
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden)void sendPresenceHeartbeat();
+   else reconnectToBoard();
+ });
  let consecutivePollFailures=0;
  async function refreshGame(){
    // Background tabs must not hammer the authoritative game RPC. Safari
@@ -1441,7 +1446,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(Number.isFinite(Number(data.serverTimeMs))&&Number(data.serverTimeMs)>0)serverOffsetMs=Number(data.serverTimeMs)-(requestStartedAt+responseReceivedAt)/2;
      const wasDisconnected=connectionLost;
      connectionRestored();
-     if(wasDisconnected)sendPresenceHeartbeat();
+     if(wasDisconnected)void sendPresenceHeartbeat();
      if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
    }catch(e){
      if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){showMatchConflict();return;}
@@ -1458,32 +1463,37 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    finally{fetchBusy=false}
  }
- // Optional presence heartbeat: enabled only after the staged SQL migration
- // is deployed. Absence of the RPC must never interrupt an existing match.
+ // A hidden tab still has a connection. Send lightweight presence, not game/chat polling.
  let presenceHeartbeatSupported=true;
- let presenceHeartbeatBusy=false;
+ let presenceHeartbeatBusy=null;
+ let sentBackground=null;
  let heartbeatFailureCount=0;
- async function sendPresenceHeartbeat(){
-   if(demo||!room||!uid||document.hidden||navigator.onLine===false||
-      !presenceHeartbeatSupported||presenceHeartbeatBusy||connectionLost)return;
-   presenceHeartbeatBusy=true;
-   try{
-     const {data,error}=await sb.rpc('nardino_web_match_presence',{p_room_id:roomId});
-     if(!error){
-      const start=Date.parse(data?.disconnectedAt), now=Date.parse(data?.serverTime);
-      opponentDisconnectAt=Number.isFinite(start)&&Number.isFinite(now)?Date.now()-Math.max(0,now-start):0;
-      renderDisconnectClock();
+ function sendPresenceHeartbeat(){
+   if(demo||!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
+   if(presenceHeartbeatBusy)return presenceHeartbeatBusy;
+   const background=document.hidden;
+   presenceHeartbeatBusy=(async()=>{
+    try{
+     const {data,error}=await sb.rpc('nardino_web_match_presence_v2',{p_room_id:roomId,p_background:background});
+     if(error)throw error;
+     if(Number.isFinite(data?.ownRemainingMs)){
+      ownReconnectMs=data.ownRemainingMs;
+      window.nardinoMatchResume?.budget?.(roomId,ownReconnectMs);
      }
-     if(error){
-       if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
-       heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
-       // Heartbeat failures are advisory; the authoritative match RPC remains
-       // the only source of truth for connection restoration and game clocks.
-     }else heartbeatFailureCount=0;
-   }catch(_e){
+     const deadline=Date.parse(data?.disconnectDeadline),now=Date.parse(data?.serverTime);
+     opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(now)?Date.now()+(deadline-now):0;
+     sentBackground=background;
+     heartbeatFailureCount=0;
+     renderDisconnectClock();
+    }catch(error){
+     if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
      heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
-     // Never treat a failed presence ping as a confirmed player disconnect.
-   }finally{presenceHeartbeatBusy=false}
+    }finally{
+     presenceHeartbeatBusy=null;
+     if(background!==document.hidden&&presenceHeartbeatSupported)void sendPresenceHeartbeat();
+    }
+   })();
+   return presenceHeartbeatBusy;
  }
  async function enterMatchWithIntro(){
    const own=role==='w'?room.host_name:room.guest_name;
@@ -1609,9 +1619,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(!game?.matchFinished){
       const token=presenceToken;
       if(!token)return;
-      fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_web_match_presence',{method:'POST',keepalive:true,
+      fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_web_match_presence_v2',{method:'POST',keepalive:true,
         headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({p_room_id:roomId,p_departed:true})}).catch(()=>{});
+        body:JSON.stringify({p_room_id:roomId,p_departed:true,p_background:false})}).catch(()=>{});
      }
     });
     // Lightweight fallback polling; the chat table is intentionally not exposed
@@ -1648,8 +1658,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       const delay=consecutivePollFailures
         ?Math.max(1500,Math.floor(base*(.5+Math.random())))
         :base+Math.floor(Math.random()*1400);
-      setTimeout(()=>{
-        if(!document.hidden)refreshGame();
+      setTimeout(async()=>{
+        if(!document.hidden){
+         if(connectionLost||sentBackground===true)await sendPresenceHeartbeat();
+         refreshGame();
+        }
         scheduleMatchPoll();
       },delay);
     };
@@ -1661,7 +1674,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       if(!presenceHeartbeatSupported)return;
       const delay=heartbeatFailureCount
         ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
-        :4500+Math.floor(Math.random()*1000);
+        :(document.hidden?18000:4500)+Math.floor(Math.random()*1000);
       setTimeout(async()=>{
         await sendPresenceHeartbeat();
         scheduleHeartbeat();
