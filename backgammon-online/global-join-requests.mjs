@@ -1,6 +1,7 @@
 import {origin,key} from '../nardino-auth-config.mjs';
 import {storedSession,verifiedSession,sessionKey} from '../portal-session.mjs';
 import {audioActive,prepareAudio,playCancellableGameSound,volumePercent} from '../audio-settings.mjs?v=audio-repair1';
+import {createJoinMediaAlarm} from './join-media-alarm.mjs?v=1';
 import {createJoinAlert} from './join-alert.mjs?v=1';
 import './match-session.js?v=accepted-player';
 
@@ -48,7 +49,12 @@ function install(){
  const rowKey=r=>r.id+':'+r.requested_at;
  const at=r=>Date.parse(r.requested_at);
  const live=r=>uuid.test(r.id)&&Number.isFinite(at(r))&&at(r)<=Date.now()+1000&&Date.now()<at(r)+limit;
- const alert=createJoinAlert({now:Date.now,play:()=>!document.hidden&&audioActive()?playCancellableGameSound('matchRequest'):null,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
+ const alarm=createJoinMediaAlarm(()=>volumePercent('matchRequest'));
+ const alert=createJoinAlert({now:Date.now,play:()=>{
+  if(document.hidden||!volumePercent('matchRequest'))return null;
+  const fallback=()=>audioActive()?playCancellableGameSound('matchRequest'):null;
+  return alarm?alarm.play(fallback):fallback();
+ },setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
  function message(text=''){
   status.textContent=text;status.hidden=!text;
   holdUntil=text?Date.now()+4000:0;
@@ -60,7 +66,7 @@ function install(){
   const row=eligible[0];
   strip.hidden=!row&&!(holdUntil>now&&!document.hidden&&!ended);
   details.hidden=actions.hidden=!row;
-  sound.hidden=!row||audioActive()||volumePercent('matchRequest')<=0||!(window.AudioContext||window.webkitAudioContext);
+  sound.hidden=!row||volumePercent('matchRequest')<=0;
   if(holdUntil&&holdUntil<=now)message();
   if(!row){shown=null;return;}
   const next=rowKey(row);
@@ -69,7 +75,7 @@ function install(){
   const remain=Math.max(0,Math.ceil((at(row)+limit-now)/1000));
   clock.textContent=remain+'s';
   accept.textContent=l('Accept','پذیرش');decline.textContent=l('Decline','رد درخواست');
-  sound.textContent='♪';sound.title=l('Enable request sound','فعال کردن صدای درخواست');sound.setAttribute('aria-label',sound.title);
+  sound.textContent='♪';sound.title=l('Test alert sound','تست صدای درخواست');sound.setAttribute('aria-label',sound.title);
   accept.disabled=decline.disabled=answering;
   strip.dir=l('ltr','rtl');
   if(shown!==next){announce.textContent=label.textContent+' · '+name.textContent;shown=next;}
@@ -135,11 +141,19 @@ function install(){
   }finally{answering=false;paint();void poll();}
  }
  function unlock(){
-  if(document.hidden||audioActive()||!volumePercent('matchRequest'))return;
+  if(document.hidden||!volumePercent('matchRequest'))return;
+  alarm?.prime();
+  if(audioActive())return;
   void prepareAudio(false).then(ok=>{if(ok)paint();}).catch(()=>{});
  }
- sound.onclick=unlock;
- for(const event of ['pointerdown','touchend','keydown','click'])document.addEventListener(event,e=>{if(e.isTrusted)unlock();},{capture:true,passive:true});
+ sound.onclick=()=>{
+  const preview=alarm?.preview();
+  const ctx=prepareAudio(false);
+  void (preview||Promise.resolve(false)).then(ok=>{
+   if(!ok)void ctx.then(ready=>{if(ready)playCancellableGameSound('matchRequest');});
+  });
+ };
+ for(const event of ['pointerdown','touchend','keydown','click'])document.addEventListener(event,e=>{if(e.isTrusted&&e.target!==sound)unlock();},{capture:true,passive:true});
  addEventListener('focus',poll);addEventListener('online',poll);
  addEventListener('nardino-notifications-change',poll);
  addEventListener('storage',e=>{

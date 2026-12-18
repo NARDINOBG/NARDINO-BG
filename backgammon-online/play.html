@@ -289,7 +289,14 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
 #approval .approval-card{pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(132px,38%);align-items:center;gap:.55rem;max-width:32rem;margin:auto;padding:.45rem .6rem;border:1px solid #be9750;border-radius:12px;background:#182236;box-shadow:0 5px 24px #0009}
 #approval .join-request-profile{margin:0}
 #approval .approval-title{display:block;font-size:.75rem;color:#f5d486}
+#approval,.has-join-request{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #approval .join-response-actions button{min-height:44px}
+#enableJoinSound{font-size:.75rem;min-height:34px;margin:.5rem 0 0}
+@media(max-width:450px){
+ #approval .approval-card{padding:.35rem .45rem;gap:.4rem}
+ #approval .join-request-profile img{width:26px;height:26px}
+ #approval .join-response-actions button{padding:0 .37rem;font-size:12px}
+}
 @media(max-width:600px){#roomsPanel .room.has-join-request{grid-template-areas:"host incoming" "manage incoming"} .room-join-guest{align-self:end}}
 </style></head><body><main><header data-game-header data-back="/NARDINO-BG/backgammon.html?v=unified-lobby-nav"><a class="bg-button bg-back" href="/NARDINO-BG/backgammon.html?v=unified-lobby-nav">Back</a></header><h1 class="bg-title"><span id="lobbyPageTitle">Online Game</span><span class="play-dice nd-board-pair" aria-hidden="true"><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><picture class="nd-board-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></span></h1><section class="panel" id="roomsPanel" aria-labelledby="open-rooms">
  <h2 class="sr-only" id="open-rooms">Online Game</h2>
@@ -333,7 +340,7 @@ img.account-country-flag{width:1.25em;height:.88em;object-fit:contain;vertical-a
    </div></div>
   </details>
  </div>
-</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><p id="readyMatch" hidden></p><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><aside id="approval" aria-labelledby="joinHeading" hidden><div class="approval-card"><div><strong class="approval-title" id="joinHeading">Join request</strong><div id="approvalDetails"></div></div><div class="join-response-actions"><button class="join-accept" type="button" id="acceptJoin">Accept</button><button class="join-decline" type="button" id="rejectJoin">Reject</button></div></div></aside><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
+</section><section id="computerOffer" class="panel" hidden><p role="status"></p><button id="acceptComputer" type="button">Play computer</button><button id="declineComputer" class="secondary" type="button">Keep waiting</button></section><section id="deleteRoomPrompt" class="panel" hidden><p></p><button class="danger" type="button">Delete</button><button class="secondary" type="button">Cancel</button></section><aside id="approval" aria-labelledby="joinHeading" hidden><div class="approval-card"><div><strong class="approval-title" id="joinHeading">Join request</strong><div id="approvalDetails"></div></div><div class="join-response-actions"><button class="join-accept" type="button" id="acceptJoin">Accept</button><button class="join-decline" type="button" id="rejectJoin">Reject</button></div></div></aside><dialog id="switchRequest" class="panel" aria-labelledby="switchRequestHeading" aria-describedby="switchRequestDetails">
  <h2 id="switchRequestHeading"></h2>
  <p id="switchRequestDetails"></p>
  <div class="room-actions">
@@ -398,10 +405,6 @@ const t = name => phrases[currentLang()][name];
 let activeRoomId=null, inOnlineMatch=false;
 let profileName='',profileCountryCode=null,profileFlagNode=null,uid = null, allRooms = [], busy = false, channel = null, reloadInFlight=false;
 
-// Each device can dismiss its own stale joined rooms; hosts can actually delete rooms.
-const hiddenRoomsKey='nardino_lobby_hidden_rooms_v78';
-const hiddenRooms=(()=>{try{return new Set(JSON.parse(localStorage.getItem(hiddenRoomsKey)||'[]'))}catch(e){return new Set()}})();
-function hideRoom(id){hiddenRooms.add(id);try{localStorage.setItem(hiddenRoomsKey,JSON.stringify([...hiddenRooms].slice(-300)))}catch(e){};render()}
 let waitingRules;
 const expirySeen=new Set();
 function waitingState(room){
@@ -420,28 +423,33 @@ const approval=document.getElementById('approval'),approve=document.getElementBy
 const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 document.getElementById('roomsPanel').append(soundButton);
-let joinSounds=null,pingFailed=false,joinAlert=null,openIncoming=[],popupRequest=null,popupKey='';
-const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=audio-repair1'),import('./join-alert.mjs?v=1')]).then(([audio,{createJoinAlert}])=>{
+let joinSounds=null,joinMedia=null,joinAlert=null,popupRequest=null,popupKey='';
+const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=audio-repair1'),import('./join-alert.mjs?v=1'),import('./join-media-alarm.mjs?v=1')]).then(([audio,{createJoinAlert},{createJoinMediaAlarm}])=>{
  joinSounds=audio;
- joinAlert=createJoinAlert({now:Date.now,play:()=>!document.hidden&&audio.audioActive()&&audio.volumePercent('matchRequest')>0?audio.playCancellableGameSound('matchRequest'):null,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
+ joinMedia=createJoinMediaAlarm(()=>audio.volumePercent('matchRequest'));
+ joinAlert=createJoinAlert({now:Date.now,play:()=>{
+  if(document.hidden||!audio.volumePercent('matchRequest'))return null;
+  const fallback=()=>audio.audioActive()?audio.playCancellableGameSound('matchRequest'):null;
+  return joinMedia?joinMedia.play(fallback):fallback();
+ },setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)});
  queueMicrotask(syncApproval);
- return audio;
-});
-joinSoundModule.catch(()=>{pingFailed=true;});
-function armJoinSound(preview=false){
- if(!(window.AudioContext||window.webkitAudioContext)){pingFailed=true;return;}
- const start=audio=>{
-  // Call resume directly in the trusted Safari event when the module is ready.
-  const started=audio.prepareAudio(false);
-  void started.then(ok=>{if(!ok)return;if(preview&&!openIncoming.length)audio.gameSound('matchRequest');joinAlert?.advance();soundButton.hidden=true;}).catch(()=>{});
- };
- if(joinSounds)start(joinSounds);
- else void joinSoundModule.then(start).catch(()=>{});
+}).catch(()=>{});
+function armJoinSound(){
+ joinMedia?.prime();
+ if(!joinSounds||joinSounds.audioActive())return;
+ void joinSounds.prepareAudio(false).then(ok=>{if(ok)joinAlert?.advance();}).catch(()=>{});
 }
-soundButton.onclick=()=>armJoinSound(true);
-for(const name of ['pointerdown','pointerup','touchend','keydown','click']){
+soundButton.onclick=()=>{
+ if(!joinSounds?.volumePercent('matchRequest'))return;
+ const preview=joinMedia?.preview();
+ const ctx=joinSounds.prepareAudio(false);
+ void (preview||Promise.resolve(false)).then(ok=>{
+  if(!ok)void ctx.then(allowed=>{if(allowed)joinSounds.gameSound('matchRequest');});
+ });
+};
+for(const name of ['pointerup','touchend','keydown','click']){
  document.addEventListener(name,event=>{
-  if(event.isTrusted&&event.target!==soundButton&&!joinSounds?.audioActive())armJoinSound();
+  if(event.isTrusted&&event.target!==soundButton)armJoinSound();
  },{capture:true,passive:true});
 }
 const joinProfileCache=new Map();
@@ -483,9 +491,8 @@ function refreshRequestClocks(){
 function syncApproval(){
  const openMine=allRooms.filter(r=>r.host_id===uid&&r.status==='requested'&&!r.waiting_paused_at&&publicWebRoom(r)&&joinSeconds(r)>0)
   .sort((a,b)=>Date.parse(a.requested_at)-Date.parse(b.requested_at));
- soundButton.textContent=currentLang()==='fa'?'فعال کردن صدای درخواست':'Enable join alert sound';
- soundButton.hidden=pingFailed||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinSounds?.audioActive()||joinSounds?.volumePercent('matchRequest')===0;
- openIncoming=openMine;
+ soundButton.textContent=le('Test alert sound','تست صدای درخواست');
+ soundButton.hidden=!joinSounds||!allRooms.some(r=>r.host_id===uid&&publicWebRoom(r)&&['waiting','requested'].includes(r.status)&&validRoom(r))||joinSounds.volumePercent('matchRequest')===0;
  joinAlert?.update(openMine.map(r=>({key:joinRequestKey(r),at:Date.parse(r.requested_at)})));
  const room=openMine[0];
  const show=!!room&&!document.getElementById('myRoomColumn').open&&!switchDialog.open&&!busy;
@@ -534,7 +541,7 @@ function matchUrl(id){
  u.searchParams.set('lang',lang.slice(0,2));
  return u.href;
 }
-let matchTab=null,tabRoom=null,requestDeadline=0,lobbySession=null;
+let openingMatch=null,lobbySession=null;
 let pendingJoin=null,checkingJoin=false,joinNotice='';
 function joinOutcomeMessage(outcome){
  const messages={
@@ -556,7 +563,6 @@ function endPendingJoin(request,notice){
  if(pendingJoin!==request)return;
  savePendingJoin(null);
  try{sessionStorage.removeItem('nardino_pending_join');}catch{}
- closePendingTab(request.room);
  joinNotice=notice;
  showRequest(notice);
 }
@@ -583,7 +589,6 @@ async function checkJoinOutcome(){
    endPendingJoin(request,joinOutcomeMessage('closed'));
    refresh();
   }else if(data==='expired'){
-   closePendingTab(request.room);
    joinNotice=joinOutcomeMessage('expired');
    showRequest(joinNotice);
    if(!request.expired){request.expired=true;render();}
@@ -591,67 +596,20 @@ async function checkJoinOutcome(){
  }catch{}finally{checkingJoin=false;}
 }
 
-function reserveMatchTab(id){
- if(matchTab&&!matchTab.closed&&tabRoom===id)return;
- if(matchTab&&!matchTab.closed&&requestDeadline)matchTab.close();
- matchTab=window.open('about:blank','_blank');
- tabRoom=id;requestDeadline=0;
- if(matchTab){
-  matchTab.document.title='NARDINO · Match';
-  matchTab.document.body.textContent=currentLang()==='fa'?'در انتظار ورود به بازی…':'Waiting to enter the match…';
-  matchTab.document.body.style.cssText='background:#081322;color:#ffe2a6;padding:2rem;font:18px system-ui';
- }
-}
-function closePendingTab(id){
- if(tabRoom!==id)return;
- if(matchTab&&!matchTab.closed)matchTab.close();
- matchTab=null;tabRoom=null;requestDeadline=0;
-}
-function markMatchOpen(id){
- try{sessionStorage.setItem('nardino_manual_lobby','1');
-  sessionStorage.setItem('nardino_match_open_elsewhere',id);
-  localStorage.setItem('nardino_match_tab:'+id,String(Date.now()));
- }catch{}
- requestDeadline=0;
-}
-function navigateMatchTab(id,url){
- if(!matchTab||matchTab.closed||tabRoom!==id)return false;
- if(new URL(url).pathname.endsWith('/match.html')&&!window.nardinoMatchSession.seed(matchTab,id,lobbySession))return false;
- try{matchTab.location.replace(url);}catch{return false;}
- markMatchOpen(id);
- try{matchTab.focus();}catch{}
- return true;
-}
-function displayMatchInTab(id,url){
- if(navigateMatchTab(id,url))return;
- closePendingTab(id);
- markMatchOpen(id);
- const status=document.getElementById('status');
- const open=document.createElement('a');
- open.href=url;open.className='secondary nardino-enter-match';
- open.addEventListener('click',event=>openMatchFromLink(event,id,url));
- open.textContent=currentLang()==='fa'?'باز کردن مسابقه در تب جدید':'Open match in a new tab';
- const next=document.getElementById('readyMatch');
- next.replaceChildren(open);next.hidden=false;
- if(status)status.hidden=false;
-}
-function openMatchFromLink(event,id,url){
- if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
- event.preventDefault();
- reserveMatchTab(id);
- if(navigateMatchTab(id,url))return;
- closePendingTab(id);
- window.nardinoMatchSession.seed(window,id,lobbySession);
- location.assign(url);
-}
 function openAcceptedMatch(id){
- if(!id||!/^[0-9a-f-]{36}$/i.test(id))return;
- try{sessionStorage.removeItem('nardino_pending_join')}catch{}
- if(matchTab&&!matchTab.closed&&tabRoom===id){
-  try{if(matchTab.location.pathname.endsWith('/match.html')&&new URLSearchParams(matchTab.location.search).get('room')===id){requestDeadline=0;return;}}catch{}
- }
- displayMatchInTab(id,matchUrl(id));
+ if(openingMatch||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||''))return;
+ openingMatch=id;
+ savePendingJoin(null);
+ try{
+  sessionStorage.removeItem('nardino_pending_join');
+  sessionStorage.removeItem('nardino_match_open_elsewhere');
+  sessionStorage.removeItem('nardino-resume-dismissed');
+  sessionStorage.setItem('nardino_manual_lobby','1');
+ }catch{}
+ window.nardinoMatchSession?.seed(window,id,lobbySession);
+ location.assign(matchUrl(id));
 }
+window.addEventListener('pageshow',event=>{if(event.persisted)openingMatch=null;});
 let liveRooms=[],liveUnavailable=false,privateBookings=[],focusedPrivateRoom='';
 let lobbyRoomShare=null;
 const inlineShareModule=import('./private-room-share.mjs?v=compact1').then(({createPrivateRoomShare})=>{
@@ -689,7 +647,11 @@ function renderLiveRooms(){
   }
  }
  const lobbyRooms=new Map(allRooms.map(room=>[room.id,room]));
- const visible=liveRooms.filter(room=>room.id!==computerRoom&&!lobbyRooms.get(room.id)?.last_result);
+ const visible=liveRooms.filter(room=>{
+  const state=lobbyRooms.get(room.id);
+  return room.id!==computerRoom&&room.id!==activeRoomId&&room.id!==openingMatch&&
+   !state?.last_result&&![room.host_id,room.guest_id,state?.host_id,state?.guest_id].includes(uid);
+ });
  document.getElementById('in-progress').hidden=!uid||(!liveUnavailable&&!visible.length&&!list.childElementCount&&location.hash!=='#in-progress');
  if(!visible.length&&!list.childElementCount){
   if(liveUnavailable){list.textContent=currentLang()==='fa'?'دریافت فهرست بازی‌ها ممکن نشد.':'Unable to load live games.';return;}
@@ -719,27 +681,10 @@ function renderLiveRooms(){
    count.setAttribute('aria-label',(currentLang()==='fa'?'تماشاگر: ':'Spectators: ')+count.textContent);
    entry.append(view,count);card.append(detail,entry);
   }else card.append(detail,view);
-  const myRoom=lobbyRooms.get(room.id);
-  if(myRoom?.status==='active'&&(myRoom.host_id===uid||myRoom.guest_id===uid)){
-   card.append(enterMatchLink(room.id));
-   if(myRoom.host_id===uid)card.append(newButton(t('delete'),'danger',()=>deleteRoom(myRoom)));
-   else card.append(newButton(currentLang()==='fa'?'ترک مسابقه':'Leave match','danger',()=>leaveActiveMatch(myRoom)));
-  }
   list.append(card);
  }
 }
 function completedRoom(r){return !!r.last_result;}
-function enterMatchLink(id){
- const link=document.createElement('a');
- link.href=matchUrl(id);
- link.addEventListener('click',event=>openMatchFromLink(event,id,link.href));
- link.className='secondary nardino-enter-match';
- link.textContent=currentLang()==='fa'?'بازگشت به بازی':'Return to game';
- return link;
-}
-
-
-
 function showStatus(message, error=false){statusEl.textContent = message; statusEl.hidden=false; statusEl.style.color=error?'#f6adad':''}
 function showRequest(message){requestStatus.textContent=message; requestStatus.hidden=!message}
 function newButton(label, css, cb){const b=document.createElement('button'); b.textContent=label; if(css)b.className=css; b.type='button'; b.disabled=busy; b.addEventListener('click', cb); return b}
@@ -994,7 +939,6 @@ function roomLine(room){
    actions.append(edit);
   }
   if(room.status!=='requested'||joinSeconds(room)===0)actions.append(newButton(t('delete'),'danger',()=>deleteRoom(room)));
-  if(room.status==='active'&&!completedRoom(room))actions.append(enterMatchLink(room.id));
 
   if(room.status==='requested'){
    const seconds=joinSeconds(room);
@@ -1004,8 +948,7 @@ function roomLine(room){
    else {const accept=newButton(t('accept'),'secondary',()=>respond(room.id,true,room.requested_at));accept.dataset.roomAccept=room.id;actions.append(accept);}
    actions.append(newButton(t('reject'),'secondary',()=>respond(room.id,false,room.requested_at)));
   }
- } else if(joined){const tag=document.createElement('span');tag.className='owner-label';tag.textContent=completedRoom(room)?(currentLang()==='fa'?'مسابقه تمام شد':'Match completed'):t('active');actions.append(tag);if(!completedRoom(room))actions.append(enterMatchLink(room.id));
-  actions.append(newButton(currentLang()==='fa'?'حذف از فهرست':'Hide from list','secondary',()=>hideRoom(room.id)))}
+ } else if(joined){return d;}
  else if(requested){
   const expired=joinSeconds(room)===0;
   const tag=document.createElement('span');tag.className='owner-label';tag.textContent=t(expired?'expired':'pending');actions.append(tag);
@@ -1040,7 +983,7 @@ function render(){
  if(!uid)return;
  const newest=(a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at);
  const mine=allRooms.filter(r=>r.host_id===uid&&r.tournament_match_id===null&&!completedRoom(r)&&
-  (r.status!=='active'||r.id===activeRoomId)).sort(newest);
+  r.status!=='active').sort(newest);
  const expired=mine.filter(isExpiredLobbyRoom);
  const visibleMine=mine.filter(r=>!expired.includes(r));
  for(const room of visibleMine)myRooms.append(roomLine(room));
@@ -1092,10 +1035,9 @@ function render(){
  syncApproval();
  if(!visibleMine.length)myRooms.textContent=fa?'اتاق عمومی فعالی نداری.':'You have no open public rooms.';
 
- const visible=allRooms.filter(r=>r.host_id!==uid&&!r.waiting_paused_at&&!hiddenRooms.has(r.id)&&(
-  (r.status==='active'&&r.id===activeRoomId&&r.guest_id===uid)||
+ const visible=allRooms.filter(r=>r.host_id!==uid&&r.guest_id!==uid&&!r.waiting_paused_at&&
   ((listOpen(r)&&['waiting','requested'].includes(r.status))||(validRoom(r)&&r.status==='requested'))
- )).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
+ ).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)));
  if(!visible.length)rooms.textContent=t('empty');
  else visible.forEach(r=>rooms.append(roomLine(r)));
  scroller.scrollTop=scrollTop;
@@ -1114,29 +1056,6 @@ async function deleteRoom(room){
   prompt.querySelector('button').onclick=()=>{prompt.hidden=true;removeRoom(room);};
   prompt.querySelector('button:last-child').onclick=()=>{prompt.hidden=true;};
  }
-}
-function leaveActiveMatch(room){
- const prompt=document.getElementById('deleteRoomPrompt');
- const button=prompt.querySelector('button');
- prompt.querySelector('p').textContent=currentLang()==='fa'?'با ترک مسابقه، حریف برنده اعلام می‌شود.':'Leaving awards the match to your opponent.';
- button.textContent=currentLang()==='fa'?'ترک مسابقه':'Leave match';
- prompt.hidden=false;prompt.scrollIntoView({block:'nearest'});
- button.onclick=()=>withBusy(async()=>{
-  button.disabled=true;
-  try{
-   const {error}=await sb.rpc('nardino_web_leave_match',{p_room_id:room.id});
-   if(error)throw error;
-   prompt.hidden=true;
-   window.nardinoMatchResume?.clear(room.id);
-   allRooms=allRooms.map(item=>item.id===room.id?{...item,last_result:{}}:item);
-   liveRooms=liveRooms.filter(item=>item.id!==room.id);
-   roomRevision++;
-   render();
-   await refresh();
-   showStatus(currentLang()==='fa'?'از مسابقه خارج شدی.':'You left the match.');
-  }finally{button.disabled=false;}
- });
- prompt.querySelector('button:last-child').onclick=()=>{prompt.hidden=true;};
 }
 let deletingRoom=false;
 async function removeRoom(room){
@@ -1255,17 +1174,13 @@ async function refresh(silent=true){
     }
    }else showRequest('');
   }
-  const activeGuest=allRooms.find(r=>r.id===activeRoomId&&!hiddenRooms.has(r.id)&&r.guest_id===uid);
-  if(activeGuest)showStatus(t('approved'));
-  const activeHost=allRooms.find(r=>r.id===activeRoomId&&r.host_id===uid);
-  if(activeHost)showStatus(t('acceptedHost'));
-  const readyRoom=activeGuest||activeHost;
+  const readyRoom=allRooms.find(r=>r.id===activeRoomId&&(r.guest_id===uid||r.host_id===uid));
   // Respect explicit lobby navigation; otherwise rejoin the same active match.
   if(readyRoom&&!pendingJoin&&!joinNotice&&!lobbyOnly){let manual=false;try{manual=sessionStorage.getItem('nardino_manual_lobby')==='1'}catch(e){}const localTab=window.nardinoMatchResume?.current()?.room===readyRoom.id;
    let tabAlive=false;
    try{tabAlive=Date.now()-Number(localStorage.getItem('nardino_match_tab:'+readyRoom.id))<15000;}catch{}
    let dismissed=false;try{dismissed=sessionStorage.getItem('nardino-resume-dismissed')===readyRoom.id;}catch{}
-   if(!dismissed&&!tabAlive&&(!manual||localTab)&&!requestDeadline){
+   if(!dismissed&&!tabAlive&&(!manual||localTab)){
     window.nardinoMatchSession.seed(window,readyRoom.id,lobbySession);
     location.assign(matchUrl(readyRoom.id));return;
    }}
@@ -1342,11 +1257,8 @@ async function resolveSwitch(accept){
  const request=switchRequest;
  if(!request||busy)return;
  const {incoming,outgoing}=request;
- // Keep the outgoing waiting tab available until the server decides which match won.
- const nextTab=accept?window.open('about:blank','_blank'):null;
  switchYes.disabled=switchNo.disabled=true;
  await withBusy(async()=>{
-  let keepNext=false;
   try{
    const {data,error}=await sb.rpc('nardino_web_switch_join',{
     p_room_id:incoming.room,p_accept:accept,p_requested_at:incoming.at,
@@ -1362,8 +1274,7 @@ async function resolveSwitch(accept){
    dismissSwitchRequest();
    if(data===incoming.room){
     if(pendingJoin?.room===outgoing.id)endPendingJoin(pendingJoin,'');
-    matchTab=nextTab;tabRoom=incoming.room;
-    keepNext=true;openAcceptedMatch(incoming.room);
+     openAcceptedMatch(incoming.room);
    }else if(data===outgoing.id){
     if(pendingJoin?.room===outgoing.id)savePendingJoin(null);
     joinNotice='';showRequest('');
@@ -1373,7 +1284,6 @@ async function resolveSwitch(accept){
    }
    await refresh(false);
   }finally{
-   if(!keepNext)nextTab?.close();
    switchYes.disabled=switchNo.disabled=false;
   }
  });
@@ -1387,18 +1297,16 @@ async function respond(roomId,accepted,requestedAt){
   const pending=allRooms.find(r=>r.status==='requested'&&r.pending_guest_id===uid&&validRoom(r)&&
    joinSeconds(r)>0);
   if(pending||myPending()){showRequest(le('Cancel your outgoing request before accepting another game.','پیش از پذیرش بازی دیگر، درخواست ارسالی خودت را لغو کن.'));return;}
-  if(!pendingJoin||pendingJoin.expired)reserveMatchTab(roomId);
  }
  await withBusy(async()=>{
   const requestKey=roomId+':'+requestedAt;joinAlert?.silence(requestKey);
   const {error}=await sb.rpc('nardino_web_respond_join',{p_room_id:roomId,p_accept:accepted,p_requested_at:requestedAt});
   if(error){
    joinAlert?.restore(requestKey);
-   if(accepted)closePendingTab(roomId);
    if(accepted&&error.message==='NARDINO_OUTGOING_JOIN_PENDING'){showRequest(le('Cancel the other pending request first.','ابتدا درخواست در انتظار دیگر را لغو کن.'));await refresh(false);return;}
    await refresh();throw error;
   }
-  if(accepted){openAcceptedMatch(roomId);await refresh();return;}
+  if(accepted){openAcceptedMatch(roomId);return;}
   await refresh();
   showStatus(!allRooms.some(room=>room.id===roomId)?
    (currentLang()==='fa'?'اتاق پس از رد سه بازیکن متفاوت بسته شد.':'Room closed after declining three different players.'):
@@ -1417,7 +1325,6 @@ async function requestJoin(roomId){await withBusy(async()=>{
  savePendingJoin(null);
  joinNotice='';showRequest('');
  const {data,error}=await sb.rpc('nardino_web_request_join',{p_room_id:roomId,p_guest_name:display});
- if(error)closePendingTab(roomId);
  if(error?.message==='NARDINO_ROOM_ADULT_REQUIRED')throw new Error(currentLang()==='fa'?'برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.':'You must be 18 or older to access this section.');
  if(error?.message==='NARDINO_ROOM_PAUSED')throw new Error(currentLang()==='fa'?'این اتاق تا پایان بازی میزبان معلق است.':'This room is paused until the host finishes their match.');
  if(error?.message==='NARDINO_JOIN_LIMIT'){blockedJoinRooms.add(roomId);render();throw new Error(publicJoinLimit());}
@@ -1428,7 +1335,7 @@ async function requestJoin(roomId){await withBusy(async()=>{
   throw new Error(currentLang()==='fa'?`تا ${minutes} دقیقه دیگر نمی‌توانی برای این پروفایل درخواست بفرستی.`:`You can request to join this host again in ${minutes} min.`);
  }
  if(error)throw error;
- if(!data){closePendingTab(roomId);throw new Error(currentLang()==='fa'?'درخواست ثبت نشد.':'The join request was not recorded.');}
+ if(!data){throw new Error(currentLang()==='fa'?'درخواست ثبت نشد.':'The join request was not recorded.');}
  savePendingJoin({room:roomId,at:data,player:uid});
  try{sessionStorage.setItem('nardino_pending_join',roomId);sessionStorage.setItem('nardino_manual_lobby','1');}catch{}
  showRequest(t('pending'));await refresh();
@@ -1511,10 +1418,6 @@ async function init(){
   window.addEventListener('focus',()=>{checkJoinOutcome();refresh();});
   window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
   window.addEventListener('online',()=>refresh());
-  window.addEventListener('message',event=>{
-   if(event.origin!==location.origin||event.source!==matchTab||event.data?.type!=='nardino-join-outcome')return;
-   if(event.data.room===pendingJoin?.room&&event.data.at===pendingJoin.at)checkJoinOutcome();
-  });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkJoinOutcome();refresh();}});
  }catch(e){
   showStatus(t('signed')+' '+(e.message||''),true);

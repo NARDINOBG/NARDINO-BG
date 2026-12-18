@@ -1,3 +1,4 @@
+import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=1';
 import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=volume20';
 import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=audio-repair1';
 installGameAudio();
@@ -29,7 +30,9 @@ const body=panel.querySelector('.sound-body');
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
 const local=(en,fa)=>document.documentElement.lang.toLowerCase().startsWith('fa')?fa:en;
 const translated=[];
-function cancel(){stopPreview();stopChessPreview();}
+const requestSound=createJoinMediaAlarm(()=>volumePercent('matchRequest'));
+let requestPreview=0;
+function cancel(){++requestPreview;requestSound?.stopPreview();stopPreview();stopChessPreview();}
 function bind(element,words){translated.push(()=>{element.textContent=local(...words)});return element;}
 function add(parent,k,words){
  const row=make('div');row.className='sound-row';row.dataset.key=k;
@@ -39,8 +42,16 @@ function add(parent,k,words){
  const play=bind(make('button'),['Play','پخش']);play.type='button';
  translated.push(()=>play.setAttribute('aria-label',local('Play sample: ','پخش نمونهٔ ')+local(...words)));
  const audition=(restart)=>{
-  if(k==='chessMove'){stopPreview();void previewMoveSound(restart);}
-  else{stopChessPreview();void previewSound(k,range.value,restart);}
+  if(k==='matchRequest'&&requestSound){
+   const revision=++requestPreview;
+   stopPreview();stopChessPreview();
+   if(!Number(range.value)){requestSound.stopPreview();return;}
+   void requestSound.preview().then(played=>{
+    if(!played&&requestPreview===revision)void previewSound(k,range.value,restart);
+   });
+  }
+  else if(k==='chessMove'){++requestPreview;requestSound?.stopPreview();stopPreview();void previewMoveSound(restart);}
+  else{++requestPreview;requestSound?.stopPreview();stopChessPreview();void previewSound(k,range.value,restart);}
  };
  const change=(persist=false)=>{
   if(persist)saveVolume(k,range.value);
