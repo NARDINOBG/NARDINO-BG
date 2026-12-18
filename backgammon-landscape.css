@@ -78,3 +78,25 @@ body.backgammon-landscape-only > button.site-back-button .site-back-label{displa
   width:17px!important;height:17px!important;bottom:0!important;
  }
 }
+
+
+/* On Mac/desktop, share matches Back in size and sits across the bottom cube well. */
+@media (orientation:landscape) and (any-pointer:fine) and (not (any-pointer:coarse)){
+ body.backgammon-landscape-only{
+  --edge-control-size:40px;
+  --edge-gutter-left:max(0px,calc((48px - 4.225vw) / .95775));
+ }
+ html.local-backgammon-board body.backgammon-landscape-only > main{
+  width:calc(100vw - var(--edge-gutter-left))!important;
+  margin-left:var(--edge-gutter-left)!important;
+ }
+ html.approved-online body.backgammon-landscape-only #board{
+  left:var(--edge-gutter-left)!important;right:0!important;width:auto!important;
+ }
+ body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share]{
+  top:calc(78.655dvh - 20px)!important;
+ }
+ body.backgammon-landscape-only > button[data-nardino-page-share] > .nardino-toolbar-icon{
+  width:20px!important;height:20px!important;
+ }
+}

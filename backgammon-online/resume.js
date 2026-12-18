@@ -49,9 +49,9 @@
   if(!validated||saved?.room!==validated.room||!route){link.hidden=true;return}
   const fa=document.documentElement.lang==='fa';
   link.href=route.href;
-  labels[0].textContent=validated.finished?(fa?'نتیجهٔ بازی تخته‌نرد':'Backgammon match result'):(fa?'برگشت به بازی تخته‌نرد':'Resume Backgammon');
+  labels[0].textContent=fa?'برگشت به بازی تخته‌نرد':'Resume Backgammon';
   const seconds=Math.max(0,Math.ceil(((saved.leftAt||0)+180000-Date.now())/1000));
-  labels[1].textContent=validated.finished?'':saved.mode==='menu'&&saved.leftAt&&seconds
+  labels[1].textContent=saved.mode==='menu'&&saved.leftAt&&seconds
    ?(fa?'فرصت تقریبی اتصال مجدد: ':'Approx. reconnect window: ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
    :(fa?'بازی هنوز فعاله':'Match still active');
   link.hidden=false;
@@ -72,36 +72,33 @@
    const {verifiedSession}=await import(new URL('portal-session.mjs',base));
    const {origin,key:anon}=await import(new URL('nardino-auth-config.mjs',base));
    const auth=await verifiedSession();
-   if(!auth||saved?.userId&&saved.userId!==auth.user.id){validated=null;render();return}
-   const query=new URLSearchParams({select:'id,host_id,guest_id,status',limit:'1'});
-   if(saved)query.set('id','eq.'+saved.room);
-   else{
-    if(!idMatch.test(auth.user.id))return;
-    query.set('or','(host_id.eq.'+auth.user.id+',guest_id.eq.'+auth.user.id+')');
-    query.set('status','eq.active');
-    query.set('guest_id','not.is.null');
-   }
-   const response=await fetch(origin+'/rest/v1/nardino_lobby_rooms?'+query,{headers:{apikey:anon,Authorization:'Bearer '+auth.token},cache:'no-store'});
+   if(!auth){validated=null;render();return}
+   // Use the very same active-match rule as Create Room, not the lobby row's
+   // lifecycle status (kept "active" for the replay / rematch after completion).
+   const response=await fetch(origin+'/rest/v1/rpc/nardino_online_match',{
+    method:'POST',headers:{apikey:anon,Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},body:'{}',cache:'no-store'
+   });
    if(!response.ok)return;
-   const [room]=await response.json(),current=read();
-   if(current?.room!==saved?.room)return;
-   if(!saved){
-    if(room?.status==='active'&&idMatch.test(room.id)&&[room.host_id,room.guest_id].includes(auth.user.id)){
-     const match=new URL(boardPath,location.origin);
-     match.searchParams.set('room',room.id);
-     // A server-only recovery cannot tell why you left. Offer a link rather
-     // than taking over the menu, until you resume the board yourself.
-     write({room:room.id,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});
-     validated={room:room.id,finished:false};render();
-    }
-    return;
+   const active=await response.json(),current=read();
+   if(current?.room!==saved?.room||current?.mode!==saved?.mode)return;
+   const room=active?.kind==='backgammon'&&idMatch.test(active.room||'')?active.room:null;
+   if(!room){
+    validated=null;
+    if(saved&&(!saved.userId||saved.userId===auth.user.id))window.nardinoMatchResume.clear(saved.room);
+    render();return;
    }
-   if(!room||![room.host_id,room.guest_id].includes(auth.user.id)){validated=null;render();return}
-   if(room.status!=='active'&&room.status!=='finished'){validated=null;render();return}
-   validated={room:saved.room,finished:room.status==='finished'};
+   if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
+    const match=new URL(boardPath,location.origin);
+    match.searchParams.set('room',room);
+    match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
+    // A server-only recovery can't tell why you left. Offer the link.
+    write({room,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});
+    validated={room};render();return;
+   }
+   validated={room};
    let openElsewhere=false;
-   try{openElsewhere=Date.now()-Number(localStorage.getItem('nardino_match_tab:'+saved.room))<15000}catch{}
-   if(!validated.finished&&!browserBack&&current.mode!=='menu'&&!openElsewhere&&(!intentionalEntry||current.mode==='board')){
+   try{openElsewhere=Date.now()-Number(localStorage.getItem('nardino_match_tab:'+room))<15000}catch{}
+   if(!browserBack&&current.mode!=='menu'&&!openElsewhere&&(!intentionalEntry||current.mode==='board')){
     location.replace(route.href);return;
    }
    render();
@@ -122,5 +119,5 @@
  addEventListener('online',check);
  addEventListener('pageshow',check);
  document.addEventListener('visibilitychange',check);
- addEventListener('storage',event=>{if(event.key===key){validated=null;render();void check()}});
+ addEventListener('storage',event=>{if(event.key===key||event.key==='nardino-staging-account'){validated=null;render();void check()}});
 })();

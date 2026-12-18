@@ -158,3 +158,29 @@ body.games-visible #gameChoices img{
   font:20px/1 system-ui;cursor:pointer;
 }
 #stormSound:focus-visible{outline:2px solid #ffd66e;outline-offset:3px}
+
+
+/* Keep the active-game link in the header gutter, never on the crown. */
+body > #nardino-resume-match{
+ top:max(12px,env(safe-area-inset-top))!important;
+ left:calc(max(14px,env(safe-area-inset-left)) + 58px)!important;
+ transform:none!important;
+ max-width:min(240px,calc(100% - max(14px,env(safe-area-inset-left)) - max(14px,env(safe-area-inset-right)) - 116px))!important;
+ box-sizing:border-box;
+}
+@media (orientation:portrait){
+ body > #nardino-resume-match{font-size:.82rem!important}
+ body > #nardino-resume-match small{font-size:.7rem}
+}
+@media (orientation:portrait), (orientation:landscape) and (min-height:541px){
+ body.games-visible:has(> #nardino-resume-match:not([hidden])) #logoFrame{
+  top:max(calc(var(--menu-logo-top) + 3dvh),calc(max(12px,env(safe-area-inset-top)) + 67px + 3dvh));
+ }
+}
+@media (orientation:landscape) and (max-height:540px){
+ body > #nardino-resume-match{
+  top:calc(max(12px,env(safe-area-inset-top)) + 54px)!important;
+  left:max(14px,env(safe-area-inset-left))!important;
+  max-width:min(240px,calc(50vw - var(--menu-logo-width) / 2 - max(14px,env(safe-area-inset-left)) - 8px))!important;
+ }
+}
