@@ -204,18 +204,18 @@ html,body{overflow-anchor:none;touch-action:pan-x pan-y pinch-zoom}body{min-heig
 #computerOffer button{margin-inline-end:8px;margin-bottom:4px}
 </style><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-clock"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-room-avatar{position:relative;overflow:hidden}.bg-room-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="../invite-share.css?v=1"><link rel="stylesheet" href="./private-room-share.css?v=mobile-share1"><style id="unified-lobby-layout">
 body main{max-width:1400px}
-#roomsPanel{--lab-gold:#f5d486;--lab-text:#f5e9d1;--lab-muted:#c0aeb0;--lab-line:#8e634a;--lab-panel:#1f1825;--lab-card:#30202a;--lab-expired:#2d232d;--lab-empty:#241d28;
+#roomsPanel{--lab-gold:#f5d486;--game-menu-red:#50202b;--game-menu-gold:#ffe0a1;--game-menu-rim:#be9750;--lab-text:#f5e9d1;--lab-muted:#c0aeb0;--lab-line:#8e634a;--lab-panel:#1f1825;--lab-card:#30202a;--lab-expired:#2d232d;--lab-empty:#241d28;
  background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--lab-text);padding:clamp(.3rem,1vw,.7rem) 0 0}
 .lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(275px,1.2fr);gap:clamp(.55rem,1.25vw,1rem);align-items:start}
 #roomsPanel .lobby-column.room-group{min-width:0;margin:0;padding:0;border:1px solid var(--lab-line);border-radius:16px;background:var(--lab-panel);overflow:hidden}
-#roomsPanel .lobby-column-head{position:relative;display:block;list-style:none;cursor:pointer;min-height:79px;background:linear-gradient(155deg,#63353d,#512e34);padding:.82rem 2.15rem .76rem 1rem;padding-inline:1rem 2.15rem}
+#roomsPanel .lobby-column-head{position:relative;display:block;list-style:none;cursor:pointer;min-height:79px;background:var(--game-menu-red);box-shadow:inset 0 0 0 1px var(--game-menu-rim);padding:.82rem 2.15rem .76rem 1rem;padding-inline:1rem 2.15rem}
 @media(max-width:600px){#roomsPanel .lobby-column-head{min-height:86px;padding-block:.97rem .85rem}}
 #roomsPanel .lobby-column[open]>.lobby-column-head{border-block-end:1px solid var(--lab-line)}
 #roomsPanel .lobby-column-head::-webkit-details-marker{display:none}
 #roomsPanel .lobby-column-head::after{content:"";position:absolute;inset-inline-end:1rem;inset-block-start:1.38rem;width:.55rem;height:.55rem;border:solid var(--lab-gold);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 #roomsPanel .lobby-column[open]>.lobby-column-head::after{transform:translateY(.15rem) rotate(225deg)}
 #roomsPanel .lobby-column-head:focus-visible{outline:2px solid var(--lab-gold);outline-offset:-4px}
-#roomsPanel .lobby-column-head h3{margin:0;color:var(--lab-gold);font-size:1.23rem}
+#roomsPanel .lobby-column-head h3{margin:0;color:var(--game-menu-gold);font-size:1.23rem}
 #roomsPanel .lobby-column-head .lobby-section-hint{margin:.2rem 0 0;color:var(--lab-muted);font-size:.84rem}
 #roomsPanel .lobby-column-body{padding:.85rem}
 #roomsPanel .lobby-column h4,#pastPublicRooms>summary{color:#e6d7cb}
