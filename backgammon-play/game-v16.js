@@ -21,7 +21,8 @@ const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&params.get('daily')==='1';
-let dailyLevel=null;
+let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
+const dailySettingsOpen=()=>daily&&!el('daily-level').hidden;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
 const SPEEDS=Object.freeze({
  slow:{rollDelay:420,rollDuration:650,moveDelay:2000,firstMoveDelay:1000,glideDuration:1500,finishDelay:500,blockedDelay:1350,openingDelay:650,openingRead:950},
@@ -152,13 +153,13 @@ forcedAuto?.addEventListener('click',()=>{
 document.addEventListener('languagechange',updateForcedButton);
 function scheduleForced(){
  clearTimeout(forcedTimer);forcedTimer=null;
- if(!autoForced||document.hidden||rolling||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
+ if(!autoForced||document.hidden||rolling||dailySettingsOpen()||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
  const choices=legalMoves(game,game.turn,traditional);
  const move=forcedCheckerMove(game,choices,{equivalentBearOff:!!computer});
  if(!move||(lockedSource!==null&&move[0]!==lockedSource))return;
  const position=game;
  forcedTimer=setTimeout(()=>{
-  if(game!==position||!autoForced||document.hidden||flagStage||checkerDrag||game.cubeOffer)return;
+  if(game!==position||!autoForced||document.hidden||dailySettingsOpen()||flagStage||checkerDrag||game.cubeOffer)return;
   playMove(move);
  },choices.every(([from])=>from===0)?350:650);
 }
@@ -352,7 +353,7 @@ function planComputerTurn(position,choices,traditional){
 let computerPlan=[];
 async function computerStep(){
  computerTimer=null;
- if(!computerTurn()||document.hidden||rolling||game.phase==='opening'||flagStage)return;
+ if(!computerTurn()||document.hidden||rolling||dailySettingsOpen()||game.phase==='opening'||flagStage)return;
  if(game.phase==='roll'){
   computerPlan=[];
   activateGo(true);return;
@@ -362,7 +363,7 @@ async function computerStep(){
  if(isMaster()&&!plannedMove(choices,computerPlan[0])){
   const job=requestMaster(position);
   const data=job&&(job.result!==undefined?job.result:await job.promise);
-  if(game!==position||document.hidden||rolling||flagStage||game.cubeOffer)return;
+  if(game!==position||document.hidden||rolling||dailySettingsOpen()||flagStage||game.cubeOffer)return;
   if(data&&plannedMove(choices,data.seq?.[0])){
    computerPlan=data.seq;
    const board=el('board');board.dataset.masterDecision=data.method||'neural';
@@ -386,7 +387,7 @@ function hintComputerMove(move,delay){
  if(!move||computerSpeed!=='slow')return;
  const position=game;
  computerHintTimer=setTimeout(()=>{
-  if(game!==position||!computerTurn())return;
+  if(game!==position||dailySettingsOpen()||!computerTurn())return;
   const {x,y,width,height,shape}=destinationRect(move[1]);
   const marker=document.createElement('span');
   marker.className='checker-drop computer-training-hint '+shape;
@@ -407,7 +408,7 @@ function scheduleComputer(){
   if(moves.length&&isMaster()&&!plannedMove(moves,computerPlan[0])){
    const position=game,job=requestMaster(position);
    if(job&&computerSpeed==='slow')job.promise.then(data=>{
-    if(game===position&&!document.hidden&&plannedMove(moves,data?.seq?.[0]))hintComputerMove(data.seq[0],undoStack.length?600:0);
+    if(game===position&&!document.hidden&&!dailySettingsOpen()&&plannedMove(moves,data?.seq?.[0]))hintComputerMove(data.seq[0],undoStack.length?600:0);
    });
   }else if(moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
  }
@@ -474,8 +475,8 @@ function advanceAfterResult(){
  if(daily&&isFinal())showDailySettings();
  else reset();
 }
-function reset(newMatch=game&&isFinal()){
- if(game&&game.phase!=='finished'&&handNumber)return;
+function reset(newMatch=game&&isFinal(),discardActive=false){
+ if(game&&game.phase!=='finished'&&handNumber&&!discardActive)return;
  if(newMatch){
   scores={w:0,b:0};crawfordPlayed=false;
   practiceMatch=crypto.randomUUID();
@@ -542,15 +543,15 @@ function scheduleOpening(){
  const position=game;
  if(game.openingWhite==null||game.openingWhite===game.openingBlack){
   if(!traditional&&!autoRoll)return;
-  openingTimer=setTimeout(()=>{if(game===position&&!document.hidden)activateGo();},game.openingWhite==null?COMPUTER_PACING.rollDelay:COMPUTER_PACING.blockedDelay);
+  openingTimer=setTimeout(()=>{if(game===position&&!document.hidden&&!dailySettingsOpen())activateGo();},game.openingWhite==null?COMPUTER_PACING.rollDelay:COMPUTER_PACING.blockedDelay);
  }else if(game.openingBlack==null){
   openingTimer=setTimeout(()=>{
-   if(game!==position||document.hidden)return;
+   if(game!==position||document.hidden||dailySettingsOpen())return;
    visibleRoll('b',1,([d])=>{game.openingBlack=d;diceOrder=[game.openingWhite,d];},[game.openingWhite]);
   },COMPUTER_PACING.openingDelay);
  }else{
   openingTimer=setTimeout(()=>{
-   if(game!==position||document.hidden)return;
+   if(game!==position||document.hidden||dailySettingsOpen())return;
    const {openingWhite,openingBlack}=game;
    game.turn=openingWhite>openingBlack?'w':'b';
    if(traditional){game.phase='roll';diceOrder=[];}
@@ -709,7 +710,9 @@ function render(){
  el('name-right').textContent=name(opposite(view));
  el('off-white').textContent=view==='w'?game.offW:game.offB;
  el('off-black').textContent=view==='w'?game.offB:game.offW;
- el('chat').hidden=false;
+ el('chat').hidden=daily;
+ const newGame=el('daily-new-game');
+ if(newGame)newGame.disabled=!dailyLevel||!!rolling||!!flagStage||dailySettingsOpen();
  el('chat').disabled=!!computer||game.phase==='finished'||!!game.cubeOffer||!!flagStage;
  if(el('chat').disabled||chatMuted)el('quick-chat').hidden=true;
  el('undo').disabled=traditional||computerTurn()||!!rolling||!undoStack.length||game.phase!=='move'||!!flagStage;
@@ -1346,7 +1349,10 @@ function onPracticeAccount(api){
  }
 }
 board.addEventListener('practice-account-ready',event=>onPracticeAccount(event.detail));
-function showDailySettings(){
+function showDailySettings(replaceActive=false){
+ dailyNewMatchPending=replaceActive;
+ draftAutoRoll=autoRoll;
+ clearTimeout(computerTimer);clearTimeout(openingTimer);clearTimeout(forcedTimer);clearComputerHint();
  closeLiveReview(false);
  closeResult();
  board.inert=true;
@@ -1359,32 +1365,69 @@ function showDailySettings(){
   button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===dailyLevel));
  }
  el('daily-level').hidden=false;
+ el('daily-close-settings').setAttribute('aria-label',replaceActive?(document.documentElement.lang==='fa'?'ادامه بازی':'Resume game'):(document.documentElement.lang==='fa'?'بازگشت به تخته‌نرد':'Back to Backgammon'));
  el('daily-style').focus();
 }
 if(daily){
  const chooser=el('daily-level'),style=el('daily-style');
  const toggle=el('daily-auto-roll');
+ const newGame=document.createElement('button');
+ newGame.id='daily-new-game';newGame.type='button';newGame.className='control-hit chat-hit';
+ const newGameStyle=document.createElement('style');
+ newGameStyle.textContent='#board:has(#daily-new-game) #chat{display:none!important}#board #daily-new-game{top:21.8%;border:1px solid #c59a58;background:linear-gradient(145deg,#742933,#47151f);color:#ffe7a8;display:grid;place-items:center;font:700 clamp(9px,2.65cqh,17px)/1.08 system-ui;padding:2px;touch-action:manipulation;white-space:normal}#board #daily-new-game:disabled{opacity:.5;cursor:default}#board #daily-new-game:focus-visible{outline:2px solid #ffdb87;outline-offset:2px}';
+ document.head.append(newGameStyle);
+ board.append(newGame);
+ const textNewGame=()=>{
+  const label=document.documentElement.lang==='fa'?'بازی جدید':'New Game';
+  newGame.textContent=label;newGame.title=label;newGame.setAttribute('aria-label',label);
+ };
+ textNewGame();document.addEventListener('languagechange',textNewGame);
+ newGame.onclick=()=>{
+  if(newGame.disabled||!account||rolling||flagStage||dailySettingsOpen())return;
+  saveComputer();
+  showDailySettings(!isFinal());
+ };
+ function cancelNewGame(){
+  if(!dailyNewMatchPending||chooser.hidden)return false;
+  dailyNewMatchPending=false;chooser.hidden=true;board.inert=false;
+  render();newGame.focus();return true;
+ }
+ el('daily-close-settings').addEventListener('click',event=>{
+  if(cancelNewGame()){event.preventDefault();event.stopImmediatePropagation();}
+ },true);
+ document.addEventListener('nardino:back',event=>{
+  if(cancelNewGame())event.preventDefault();
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&cancelNewGame()){event.preventDefault();event.stopImmediatePropagation();}
+ },true);
  function syncDailyAutoRoll(){
   toggle.disabled=style.value==='traditional';
-  toggle.checked=toggle.disabled||autoRoll;
+  toggle.checked=toggle.disabled||draftAutoRoll;
   el('daily-auto-roll-state').textContent=toggle.disabled?(document.documentElement.lang==='fa'?'روشن · اجباری':'ON · Required'):toggle.checked?(document.documentElement.lang==='fa'?'روشن':'ON'):(document.documentElement.lang==='fa'?'خاموش':'OFF');
  }
  style.addEventListener('change',syncDailyAutoRoll);
- toggle.addEventListener('change',()=>{autoRoll=toggle.checked;syncDailyAutoRoll();});
+ toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
  reset();
  showDailySettings();
  chooser.onclick=event=>{
   const button=event.target.closest('[data-daily-level]');
   if(!button||button.disabled||chooser.hidden)return;
-  const newMatch=game.phase==='finished'&&isFinal();
+  const discardActive=dailyNewMatchPending;
+  if(discardActive&&!window.confirm(document.documentElement.lang==='fa'
+    ?'بازی جدید شروع شود؟ بازی نیمه‌تمام فعلی جایگزین خواهد شد.'
+    :'Start a new game? Your unfinished match will be replaced.'))return;
+  const newMatch=discardActive||(game.phase==='finished'&&isFinal());
+  dailyNewMatchPending=false;
+  autoRoll=draftAutoRoll;
   dailyLevel=button.dataset.dailyLevel;
   dailyEngine=el('daily-engine').value==='ai'?'ai':'classic';
   traditional=style.value==='traditional';
   setComputerSpeed(el('daily-speed').value);
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
-  if(newMatch)reset(true);
+  if(newMatch)reset(true,discardActive);
   else{startClock();render();}
   el('go').focus();
  };

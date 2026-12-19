@@ -63,14 +63,14 @@ const siteURL=path=>new URL(path.replace(/^\//,''),siteBase).href;
 const home='/index.html?menu=1';
 const parentPages={
  '/backgammon.html':home,
- '/in-person-tournaments.html':'/backgammon.html',
+ '/in-person-tournaments.html':'/backgammon.html?menu=1',
  '/backgammon-board.html':'/backgammon.html',
- '/backgammon-history.html':'/backgammon.html',
- '/backgammon-online/friendly.html':'/backgammon.html',
- '/backgammon-online/friendly-room.html':'/backgammon-online/friendly.html',
- '/backgammon-online/friendly-invitations.html':'/backgammon-online/friendly.html',
- '/backgammon-online/play.html':'/backgammon-online/friendly.html',
- '/backgammon-online/tournaments.html':'/backgammon.html',
+ '/backgammon-history.html':'/backgammon.html?menu=1',
+ '/backgammon-online/friendly.html':'/backgammon.html?menu=1',
+ '/backgammon-online/friendly-room.html':'/backgammon-online/play.html?lobby=1&view=rooms',
+ '/backgammon-online/friendly-invitations.html':'/backgammon-online/play.html?lobby=1&view=rooms',
+ '/backgammon-online/play.html':'/backgammon.html?menu=1',
+ '/backgammon-online/tournaments.html':'/backgammon.html?menu=1',
  '/backgammon-online/tournament-admin.html':'/backgammon-online/tournaments.html',
  '/backgammon-online/tournament-program-admin.html':'/backgammon-online/tournaments.html',
  '/backgammon-online/board-preview/':'/backgammon.html',
@@ -155,10 +155,33 @@ function backThroughHistory(source){
  history.back();
  return true;
 }
+function installLobbyBack(){
+ const panels=[...document.querySelectorAll('#createRoomColumn,#myRoomColumn,#otherRoomColumn,#pastPublicRooms')];
+ const opened=panels.filter(panel=>panel.open);
+ for(const panel of panels)panel.addEventListener('toggle',()=>{
+  const index=opened.indexOf(panel);
+  if(index!==-1)opened.splice(index,1);
+  if(panel.open)opened.push(panel);
+ });
+ document.addEventListener('nardino:back',event=>{
+  const expired=document.querySelector('#pastPublicRooms');
+  // Close an inner subsection before closing its parent; never delete a room.
+  const panel=expired?.open&&expired.closest('#myRoomColumn')?.open?expired:
+   [...opened,...panels.filter(p=>!opened.includes(p))].reverse().find(p=>p.open&&p!==expired);
+  if(!panel)return;
+  event.preventDefault();panel.open=false;
+  const url=new URL(location.href);
+  url.hash='';url.searchParams.set('view','rooms');
+  history.replaceState(history.state,'',url);
+  try{sessionStorage.setItem('nardino_bg_lobby_sections_v1',JSON.stringify(panels.filter(p=>p!==expired&&p.open).map(p=>p.id)));}catch{}
+  panel.querySelector('summary')?.focus({preventScroll:true});
+ });
+}
 function installToolbarBack(){
  const path=localPath(location.pathname);
  if(path==='/'||path==='/index.html'||path==='/brand-logo.html'||document.querySelector('.site-back-button'))return;
  const params=new URLSearchParams(location.search);
+ if(path==='/backgammon-online/play.html')installLobbyBack();
  const legacySelector='.poker-back,[data-game-header] a.bg-back,a.portal-home,a.bg-back';
  const oldButton=matchPages[path];
  const selectors=[legacySelector,oldButton,path==='/backgammon-online/match.html'?'.desktop-top #back':null].filter(Boolean).join(',');
@@ -176,12 +199,13 @@ function installToolbarBack(){
   button.title=localized;button.setAttribute('aria-label',localized);
  }
  button.addEventListener('click',()=>{
+  if(!document.dispatchEvent(new Event('nardino:back',{cancelable:true})))return;
   const source=existingBack(path);
   if(path==='/backgammon.html'){location.replace(siteURL(home));return;}
   if(path==='/backgammon-board.html'||path==='/backgammon-online/match.html'){try{const saved=window.nardinoMatchResume?.current();if(saved)sessionStorage.setItem('nardino-resume-dismissed',saved.room);}catch{}}
   if(!parentPages[path]&&!matchPages[path]&&backThroughHistory(source))return;
   if(path==='/backgammon-board.html'){
-   const parent=new URL(siteURL('/backgammon.html'));
+   const parent=new URL(siteURL('/backgammon.html?menu=1'));
    if(params.has('lang'))parent.searchParams.set('lang',params.get('lang'));
    if(source){
     source.href=parent.href;
@@ -197,7 +221,9 @@ function installToolbarBack(){
   }
   if(matchPages[path]&&source?.getAttribute('href')){source.click();return;}
   if(!parentPages[path]&&source?.getAttribute('href')){source.click();return;}
-  location.assign(siteURL(parentPages[path]||home));
+  const parent=new URL(siteURL(parentPages[path]||home));
+  if(params.has('lang'))parent.searchParams.set('lang',params.get('lang'));
+  location.assign(parent.href);
  });
  const place=()=>{
   button.classList.toggle('site-back-next-to-share',!isBackgammonBoard()&&Boolean(document.querySelector('[data-nardino-page-share]')));
