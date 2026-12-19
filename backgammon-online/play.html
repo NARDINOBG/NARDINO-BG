@@ -629,7 +629,11 @@ function openAcceptedMatch(id){
 }
 window.addEventListener('pageshow',event=>{if(event.persisted)openingMatch=null;});
 let liveRooms=[],liveUnavailable=false,privateBookings=[],focusedPrivateRoom='';
-let lobbyRoomShare=null;
+let lobbyRoomShare=null,privateSchedule=null,privateStartControl=null,privateClockOffset=0;
+const privateScheduleReady=import('../private-schedule.mjs?v=1').then(module=>{
+ privateSchedule=module;privateStartControl=module.trackPrivateStart(document.getElementById('lobbyStart'));
+ syncLobbyForm();if(privateBookings.length)render();return module;
+}).catch(()=>null);
 const inlineShareModule=import('./private-room-share.mjs?v=compact1').then(({createPrivateRoomShare})=>{
  const request=async(path,params)=>{
   const {data,error}=await sb.rpc(path.replace(/^rpc\//,''),params);
@@ -844,6 +848,7 @@ function syncLobbyForm(){
  if(trad)lobbyEl('lobbyRoll').checked=true;
  for(const key of ['Roll','Cube'])lobbyEl('lobby'+key+'State').textContent=lobbyEl('lobby'+key).checked?le('On','روشن'):le('Off','خاموش');
  lobbyEl('lobbyStartRow').hidden=!isPrivate;lobbyEl('lobbyStart').required=isPrivate;
+ if(isPrivate)privateStartControl?.suggest();
  lobbyEl('lobbyStopEdit').hidden=!lobbyEdit;
  lobbyEl('lobbyCreateFields').disabled=!uid||busy;
  const countryLink=lobbyEl('lobbyCountryLink');
@@ -878,9 +883,10 @@ lobbyEl('lobbyPrivate').onclick=()=>chooseLobbyMode('private');
 lobbyEl('lobbyStopEdit').onclick=()=>chooseLobbyMode('public');
 for(const key of ['Roll','Cube'])lobbyEl('lobby'+key).onchange=syncLobbyForm;
 lobbyEl('lobbyStyle').onchange=event=>{lobbyEl('lobbyRoll').checked=event.target.value==='traditional';syncLobbyForm();};
-lobbyEl('createRoomForm').onsubmit=event=>{
+lobbyEl('createRoomForm').onsubmit=async event=>{
  event.preventDefault();
  if(createAnother.disabled)return;
+ if(lobbyMode==='private'&&!privateStartControl)await privateScheduleReady;
  if(syncSlotNotice(true)){
   const link=lobbyEl('lobbyExpiredLink');
   (link.hidden?lobbyEl('lobbySlotNotice'):link).scrollIntoView({block:'nearest'});
@@ -901,7 +907,7 @@ lobbyEl('createRoomForm').onsubmit=event=>{
   syncLobbyForm();
   const style=lobbyEl('lobbyStyle').value;
   const common={p_length:lobbyEl('lobbyLength').value,p_style:style,p_doubling:style==='modern'&&lobbyEl('lobbyCube').checked,p_auto_roll:style==='modern'&&lobbyEl('lobbyRoll').checked};
-  const start=mode==='private'?new Date(lobbyEl('lobbyStart').value):null;
+  const start=mode==='private'?(privateStartControl?.submitted()||new Date(lobbyEl('lobbyStart').value)):null;
   if(start&&(!Number.isFinite(start.getTime())||start.getTime()<=Date.now())){status.textContent=le('Select a future start time.','یک زمان آینده برای شروع انتخاب کن.');return;}
   const method=mode==='private'?'book_link_v1':edit?'edit_v313':'publish_v309';
   const args=mode==='private'?{...common,p_start:start.toISOString(),p_viewers:[]}:{...common,p_amount:0,...(edit?{p_room:edit.id}:{})};
@@ -1115,7 +1121,8 @@ function render(){
     booking.opponent?(fa?'در انتظار پذیرش حریف':'Waiting for opponent to accept'):
     (fa?'جای حریف خالی است':'Opponent spot open');
    detail.append(status);
-   if(booking.room||booking.reminder||booking.checked_in||booking.amount){
+   if(!booking.room&&booking.opponent_link_status!=='declined'&&privateSchedule)detail.append(privateSchedule.makePrivateCountdown(booking.starts_at));
+   {
     const link=document.createElement('a');link.className='secondary nardino-enter-match';
     link.textContent=booking.room?(fa?'ورود به بازی':'Join match'):
      booking.checked_in?(fa?'انتظار برای شروع بازی':'Match lobby'):
@@ -1129,6 +1136,7 @@ function render(){
    if(lobbyRoomShare&&!booking.amount)card.append(lobbyRoomShare(booking));
    privateRoom.append(card);
   }
+  privateSchedule?.tickPrivateCountdowns(privateRoom,currentLang(),privateClockOffset);
  }
  syncApproval();
  if(!visibleMine.length)myRooms.textContent=fa?'اتاق عمومی فعالی نداری.':'You have no open public rooms.';
@@ -1247,10 +1255,12 @@ async function refresh(silent=true){
    .or('expires_at.gt.'+new Date().toISOString()+',and(status.eq.requested,requested_at.gt.'+new Date(Date.now()-15000).toISOString()+')').order('created_at',{ascending:true}).order('id',{ascending:true}).limit(100).abortSignal(abort.signal);
   const ownRequest=query().or('host_id.eq.'+uid+',guest_id.eq.'+uid+',pending_guest_id.eq.'+uid)
    .is('tournament_match_id',null).order('created_at',{ascending:false}).abortSignal(abort.signal);
+  const sent=Date.now();
   const lists=Promise.all([waitingRequest,ownRequest,getLiveRooms(abort.signal),
    sb.rpc('nardino_online_match').abortSignal(abort.signal),
    sb.rpc('nardino_friendly_invitations',{p_booking:null}).abortSignal(abort.signal),sb.rpc('nardino_public_join_limits').abortSignal(abort.signal)]);
   const [waiting,own,progress,active,bookings,limits]=await Promise.race([lists,deadline]);
+  const bookingReceived=Date.now();
   if(waiting.error||own.error||active.error)throw waiting.error||own.error||active.error;
   const data=Array.from(new Map([...(waiting.data||[]),...(own.data||[])].map(room=>[room.id,room])).values());
   const photos=await Promise.all(Array.from({length:Math.ceil(data.length/150)},(_,batch)=>
@@ -1266,7 +1276,9 @@ async function refresh(silent=true){
   const progressChanged=!progress.error&&JSON.stringify(progress.data||[])!==JSON.stringify(liveRooms);
   if(progressChanged)liveRooms=progress.data||[];
   const hosted=Array.isArray(bookings.data)?bookings.data.filter(item=>item.role==='host'&&!item.finished&&!item.expired):privateBookings;
-  const privateChanged=JSON.stringify(hosted)!==JSON.stringify(privateBookings);
+  privateClockOffset=privateSchedule?.matchServerOffset(hosted[0]?.server_time,sent,bookingReceived,privateClockOffset)??privateClockOffset;
+  const stableBookings=(rows)=>JSON.stringify(rows,(key,value)=>key==='server_time'?undefined:value);
+  const privateChanged=stableBookings(hosted)!==stableBookings(privateBookings);
   privateBookings=hosted;
   const ids=Array.isArray(limits?.data)?limits.data:[...blockedJoinRooms];
   const limitsChanged=ids.length!==blockedJoinRooms.size||ids.some(id=>!blockedJoinRooms.has(id));
@@ -1482,6 +1494,7 @@ function boardStyleLabel(style){
 function nardinoMatchPointsLabel(value){const n=Number.parseInt(String(value||'1:1').split(':')[0],10);const points=[1,3,5,9,11].includes(n)?n:1;const fa=(typeof currentLang==='function'?currentLang():'fa')==='fa';return fa?(points===1?'تک امتیاز':new Intl.NumberFormat('fa-IR').format(points)+' امتیاز'):(points+'-Point Match');}
 let lastJoinRenderState='';
 function tick(){
+ privateSchedule?.tickPrivateCountdowns(document.getElementById('createdPrivateRoom'),currentLang(),privateClockOffset);
  const joinState=JSON.stringify([Boolean(myPending()),allRooms.filter(r=>r.status==='requested'&&joinSeconds(r)>0).map(r=>r.id)]);
  if(joinState!==lastJoinRenderState){lastJoinRenderState=joinState;render();}
  syncApproval();

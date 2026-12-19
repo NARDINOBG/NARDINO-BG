@@ -1,17 +1,17 @@
+import {localStartInput,makePrivateCountdown,matchServerOffset,tickPrivateCountdowns,trackPrivateStart} from '../private-schedule.mjs?v=1';
 import {makeMatchWaiting} from '../match-waiting.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {mountInviteShare} from '../invite-share.mjs?v=compact1';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const two=n=>String(n).padStart(2,"0");
 export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView,replaceInvite,forgetOpponent,onOwnRooms,onCreated}){
- const fields=$('chess-private-fields'),start=$('chess-start');
+ const fields=$('chess-private-fields'),start=$('chess-start'),startControl=trackPrivateStart(start);
  const sharePanel=$('chess-share-panel'),transferShare=$('chess-opponent-share'),friendPanel=$('chess-share-friends'),
   friend=$('chess-share-friend'),inviteFriend=$('chess-invite-friend'),shareStatus=$('chess-share-status');
  let shareKey='',shareOpen=false,ownPresent=false,friendRows=null,friendEpoch=0,friendLoading=false,friendSending=false,savedId=null;
  const choice=document.querySelector('input[name=visibility][value=private]');
  const options=()=>choice.checked;
  let current=null,poll=0,refreshing=false,notice='';
- let expiredRows=[],listGeneration=0,listKey='',listBusy=false;
+ let expiredRows=[],listGeneration=0,listKey='',listBusy=false,listOffset=0;
  const deleting=new Set(),removed=new Set(),cancelling=new Set();
  let expiredEditor=null;
  const open=id=>go('invite',{invite:id});
@@ -29,19 +29,18 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   ready:tr('Opening the board…','در حال باز کردن تخته…'),declined:tr('Invitation declined.','دعوت رد شد.'),
   cancelled:tr('Match cancelled.','بازی لغو شد.'),expired:tr('Invitation expired.','مهلت دعوت تمام شد.')
  })[row.status]||'';
- const localInput=d=>d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+'T'+two(d.getHours())+':'+two(d.getMinutes());
  function link(id){return routeURL('invite',{invite:id});}
  function opponentLink(token){const url=routeURL('invite');url.hash=new URLSearchParams({opponent:token}).toString();return url;}
  function toggle(){
   const priv=options();
   fields.hidden=!priv;$('chess-public-hint').hidden=priv;
   start.required=priv;start.disabled=!priv;
-  if(priv&&!start.value)start.value=localInput(new Date(Date.now()+15*60000));
+  if(priv)startControl.suggest();
  }
  document.querySelectorAll('input[name=visibility]').forEach(input=>input.addEventListener('change',toggle));
  async function create(name,minutes,increment){
   if($('host-room').disabled)return;
-  const d=new Date(start.value);
+  const d=startControl.submitted();
   if(!Number.isFinite(+d)||+d<Date.now()+45000){
    $('create-notice').textContent=tr('Choose a future start time.','یه زمان شروع در آینده انتخاب کن.');return;
   }
@@ -163,7 +162,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  }
  function paint(){
   const row=current?.row;
-  const countdown=!!row&&row.status==='scheduled'&&!row.room_id;
+  const countdown=!!row&&!row.room_id&&(row.status==='scheduled'||(row.mine&&row.status==='pending'));
   const confirmed=!!row&&!row.mine&&row.status==='scheduled';
   if(activeView()==='invite'){
    $('chess-page-title').toggleAttribute('data-invitation-countdown',countdown);
@@ -173,10 +172,10 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   calendar.set(confirmed?{startsAt:row.starts_at,game:'chess',role:'opponent',id:current.id,lang:document.documentElement.lang}:null);
   const pendingRecipient=row&&(row.status==='offered'||(row.status==='pending'&&!row.mine));
   paintRecipient(pendingRecipient?row:null,current?.terminal);
-  waiting.set(row?.status==='scheduled'?{
+  waiting.set(countdown?{
    startsAt:row.starts_at,offset:current?.offset,lang:document.documentElement.lang,waiting:tr('Waiting for both players…','منتظر حضور هر دو بازیکن…'),
    host:{name:row.host,avatar:row.host_avatar,label:row.mine?tr('You · White','شما · سفید'):tr('Opponent · White','حریف · سفید')},
-   guest:{name:row.guest,avatar:row.guest_avatar,label:row.mine?tr('Opponent · Black','حریف · سیاه'):tr('You · Black','شما · سیاه')}
+   guest:{name:row.guest||tr('Open seat','جای خالی'),avatar:row.guest_avatar,label:row.mine?tr('Opponent · Black','حریف · سیاه'):tr('You · Black','شما · سیاه')}
   }:null);
   if(pendingRecipient||current?.terminal)return;
   $('chess-invite-name').textContent=row?.name||'';
@@ -202,7 +201,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
    if(current!==v)return;
    if(!row){if(v.opponent)forgetOpponent();v.row=null;notice=v.opponent?tr('This opponent link has expired or been claimed.','این لینک حریف منقضی شده یا قبلاً پذیرفته شده است.'):tr('This invitation is only for its two players.','این دعوت فقط برای دو بازیکن است.');paint();return;}
    if(v.opponent&&uuid.test(row.booking_id||'')){replaceInvite(row.booking_id);return;}
-   v.row=row;v.offset=Date.parse(row.server_time)-(a+Date.now())/2;notice='';paint();
+   v.row=row;v.offset=matchServerOffset(row.server_time,a,Date.now(),v.offset);notice='';paint();
    if(row.status==='ready'&&uuid.test(row.room_id)){await openRoom(row.room_id,{invited:true});if(current!==v)return;}
    if(!['offered','pending','scheduled','ready'].includes(row.status))return;
   }catch{if(current===v){notice=tr('Reconnecting…','در حال اتصال دوباره…');paint();}}
@@ -255,6 +254,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
    }
   };
   syncLabel(row);label.replaceChildren(name,when,state);
+  if(!row.room_id&&['pending','scheduled'].includes(row.status))label.append(makePrivateCountdown(row.starts_at));
   if(row.status!=='pending'){
    const lobby=document.createElement('button');lobby.type='button';lobby.className='bg-button';lobby.textContent=tr('Match lobby','صفحهٔ بازی');lobby.onclick=()=>open(row.id);
    el.append(label,opponent,lobby);
@@ -356,8 +356,8 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   if(![...preset.options].some(o=>o.value===value))preset.add(new Option(value.replace(',',' + '),value));
   preset.value=value;
   const date=document.createElement('input');date.type='datetime-local';date.required=true;
-  date.value=localInput(new Date(Date.now()+15*60000));
-  date.min=localInput(new Date(Date.now()+60000));
+  const dateControl=trackPrivateStart(date);dateControl.suggest();
+  date.min=localStartInput(new Date(Date.now()+60000));
   const labelled=(label,input)=>{const el=document.createElement('label');el.append(label,input);return el;};
   if(edit)form.append(labelled(tr('Room name','نام اتاق'),name),labelled(tr('Time control','کنترل زمان'),preset));
   form.append(labelled(tr('New start date and time','تاریخ و ساعت شروع جدید'),date));
@@ -370,7 +370,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   close.onclick=()=>{expiredEditor=null;form.remove();controls[edit?0:1].focus();};
   form.onsubmit=async e=>{
    e.preventDefault();if(submit.disabled||deleting.has(row.id))return;
-   const when=new Date(date.value),roomName=name.value.trim(),[minutes,increment]=preset.value.split(',').map(Number);
+   const when=dateControl.submitted(),roomName=name.value.trim(),[minutes,increment]=preset.value.split(',').map(Number);
    if(!roomName||!Number.isFinite(+when)||+when<Date.now()+45000){reply.textContent=tr('Enter a room name and a future start time.','نام اتاق و زمان شروع در آینده را وارد کن.');return;}
    submit.disabled=close.disabled=name.disabled=preset.disabled=date.disabled=true;controls.forEach(b=>b.disabled=true);deleting.add(row.id);
    reply.textContent='';
@@ -436,7 +436,8 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   listBusy=true;
   const generation=++listGeneration;
   try{
-   const result=await r('list');if(generation!==listGeneration||activeView()!=='rooms')return;
+   const sent=Date.now(),result=await r('list');if(generation!==listGeneration||activeView()!=='rooms')return;
+   listOffset=matchServerOffset(result[0]?.server_time,sent,Date.now(),listOffset);
    const rows=result.filter(row=>!removed.has(row.id)&&!(row.mine&&['cancelled','declined'].includes(row.status)));
    const key=JSON.stringify([document.documentElement.lang,rows.map(({server_time,...row})=>row)]);
    if(quiet&&key===listKey)return;
@@ -463,15 +464,21 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
      b=document.createElement('button');b.className='bg-button';b.type='button';
      b.textContent=row.mine?tr('Match lobby','صفحهٔ بازی'):tr('Open invitation','دیدن دعوت');
      b.addEventListener('click',()=>open(row.id));el.append(label,b);
+     if(!row.room_id&&row.status==='scheduled')el.append(makePrivateCountdown(row.starts_at));
     }
     (row.mine?ownList:list).append(el);
     if(savedId===row.id){savedId=null;requestAnimationFrame(()=>{if(activeView()==='rooms'){b.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}});}
    }
    list.hidden=!rows.some(row=>!row.mine);
+   tickRoomCountdowns();
   }catch{if(!quiet&&activeView()==='rooms')$('chess-private-notice').textContent=tr('Could not load private rooms. Refresh to retry.','اتاق‌های خصوصی بارگذاری نشدند؛ دوباره تازه‌سازی کن.');}
   finally{if(generation===listGeneration)listBusy=false;}
  }
- setInterval(()=>{if(current&&!document.hidden)tick();},200);
+ function tickRoomCountdowns(){
+  const lang=document.documentElement.lang;
+  tickPrivateCountdowns(ownList,lang,listOffset);tickPrivateCountdowns(list,lang,listOffset);
+ }
+ setInterval(()=>{if(document.hidden)return;if(current)tick();if(activeView()==='rooms')tickRoomCountdowns();},250);
  setInterval(()=>{if(activeView()==='rooms'&&!document.hidden)void loadList(true);},3000);
  return {create,options,startView,stop,loadList,paint,toggle,paintExpired,hasOwnRooms:()=>ownPresent,hasExpiredRooms:()=>expiredRows.length>0};
 }

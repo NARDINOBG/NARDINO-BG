@@ -1,3 +1,4 @@
+import {matchServerOffset} from '../private-schedule.mjs?v=1';
 import {makeMatchWaiting} from '../match-waiting.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {createPrivateRoomShare} from './private-room-share.mjs?v=compact1';
@@ -41,7 +42,7 @@ const date=value=>new Intl.DateTimeFormat(document.documentElement.lang,{
 }).format(new Date(value));
 const node=(tag,content,cls)=>Object.assign(document.createElement(tag),{textContent:content,className:cls||''});
 let rows=[],api,busy=false,refreshing=false;
-let roomShare,waitingPanels=[],serverOffset=0;
+let roomShare,waitingPanels=[],serverOffset=0,joiningBooking=false;
 const expiredMessage=()=>local('This room expired because a player missed the scheduled start. Choose another match.',
  'اتاق به‌دلیل دیر رسیدن بازیکن منقضی شد. بازی دیگری انتخاب کنید.');
 function action(text,run){
@@ -138,7 +139,8 @@ async function respondToNamed(item,accept){
 }
 function render(){
  if(claimRoute){renderClaim();return;}
- const countdown=rows.some(item=>item.id===booking&&item.role!=='viewer'&&item.accepted&&!item.finished&&!item.expired&&!item.room);
+ const countdown=rows.some(item=>item.id===booking&&(item.role==='host'||item.role==='opponent'&&item.accepted)&&
+  !item.finished&&!item.expired&&!item.room&&item.opponent_link_status!=='declined');
  setHeading(countdown?local('Backgammon Invitations','دعوت‌های تخته‌نرد'):local('Invitations','دعوت‌ها'),countdown);
  if(!api){
   root.replaceChildren(href(local('Sign in or register','ورود یا ثبت‌نام'),accountURL(location.pathname+location.search)));
@@ -157,11 +159,11 @@ function render(){
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
-  if(item.accepted&&!item.finished&&!item.expired&&item.role!=='viewer'){
+  if((item.accepted&&item.role!=='viewer'||item.role==='host'&&item.opponent_link_status!=='declined')&&!item.finished&&!item.expired){
    const waiting=makeMatchWaiting();
    waiting.set({startsAt:item.room?null:item.starts_at,offset:serverOffset,lang:document.documentElement.lang,
     host:{name:item.host,avatar:item.host_avatar,label:item.role==='host'?local('You','شما'):local('Opponent','حریف')},
-    guest:{name:item.opponent,avatar:item.opponent_avatar,label:item.role==='opponent'?local('You','شما'):local('Opponent','حریف')}});
+    guest:{name:item.opponent||local('Open seat','جای خالی'),avatar:item.opponent_avatar,label:item.role==='opponent'?local('You','شما'):local('Opponent','حریف')}});
    card.append(waiting.box);waitingPanels.push(waiting);
   }
   if(item.role==='host'&&booking===item.id&&!item.expired&&!item.finished&&!item.amount)card.append(roomShare(item));
@@ -194,7 +196,9 @@ function render(){
   }else if(item.checked_in){
    card.append(node('p',local('Checked in. Stay here to join at the scheduled time.','حضور ثبت شد. برای ورود در ساعت تعیین‌شده اینجا بمان.')));
   }else{
-   card.append(node('p',item.accepted?local('Accepted. Players check in during the three minutes before the scheduled start.','دعوت پذیرفته شد. بازیکنان در سه دقیقهٔ پیش از شروع حضورشان را ثبت می‌کنند.'):
+   card.append(node('p',item.accepted?(booking===item.id&&!item.amount
+     ?local('Accepted. Stay on this page for the scheduled start.','دعوت پذیرفته شد. برای شروع بازی در همین صفحه بمان.')
+     :local('Accepted. Players check in during the three minutes before the scheduled start.','دعوت پذیرفته شد. بازیکنان در سه دقیقهٔ پیش از شروع حضورشان را ثبت می‌کنند.')):
     item.opponent?local('Waiting for the invited player to accept.','در انتظار پذیرش بازیکن دعوت‌شده.'):
      local('Opponent spot open.','جای حریف خالی است.')));
   }
@@ -218,20 +222,35 @@ function render(){
  // Legacy room-detail URLs still open the detail; only an explicit Share expands the panel.
 }
 const withoutClock=(key,value)=>key==='server_time'?undefined:value;
+const selectedPlayer=items=>items.find(item=>item.id===booking&&(item.role==='host'||item.role==='opponent')&&item.accepted&&!item.finished&&!item.expired&&!item.amount);
+function openSelectedMatch(item){
+ if(joiningBooking||document.hidden||!tokenPattern.test(item?.room||''))return;
+ joiningBooking=true;
+ const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang});
+ location.assign('./match.html?'+query);
+}
+addEventListener('pageshow',event=>{if(event.persisted)joiningBooking=false;});
 async function refresh(force=false){
  if(!api||claimRoute||(!force&&(refreshing||busy||document.hidden)))return;
  refreshing=true;
  try{
   const fetchedAt=Date.now();
   let next=await api.rpc('invitations',{p_booking:booking});
-  const stamp=Date.parse(next[0]?.server_time);
-  if(Number.isFinite(stamp))serverOffset=stamp-(fetchedAt+Date.now())/2;
-  const due=next.filter(item=>item.role!=='viewer'&&item.accepted&&!item.expired&&!item.room&&Date.parse(item.starts_at)<=Date.now());
+  serverOffset=matchServerOffset(next[0]?.server_time,fetchedAt,Date.now(),serverOffset);
+  let selected=selectedPlayer(next);
+  // Only count presence on the visible, specific match lobby. Merely opening
+  // Invitations or the sharing card never checks in a player.
+  if(selected&&!document.hidden&&!selected.checked_in&&!selected.room&&selected.reminder){
+   try{await api.rpc('check_in',{p_booking:selected.id});next=await api.rpc('invitations',{p_booking:booking});}catch{}
+  }
+  const due=next.filter(item=>item.role!=='viewer'&&item.accepted&&!item.expired&&!item.room&&Date.parse(item.starts_at)<=Date.now()+serverOffset);
   if(due.length){
    await Promise.allSettled(due.map(item=>api.rpc('open',{p_booking:item.id})));
    next=await api.rpc('invitations',{p_booking:booking});
   }
+  selected=selectedPlayer(next);
   if(force||JSON.stringify(next,withoutClock)!==JSON.stringify(rows,withoutClock)) {rows=next;render();}
+  if(selected?.room)openSelectedMatch(selected);
  }finally{refreshing=false;}
 }
 document.addEventListener('backgammonlanguage',render);

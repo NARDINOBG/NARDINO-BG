@@ -1,8 +1,9 @@
+import {trackPrivateStart} from '../private-schedule.mjs?v=1';
 import {local} from '../backgammon-shell.mjs?v=310';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const $=id=>document.getElementById(id);
-const form=$('roomForm'), f=form.elements, status=$('roomStatus');
+const form=$('roomForm'), f=form.elements, status=$('roomStatus'),startControl=trackPrivateStart(f.start);
 let mode='public', api, authState='loading', attempted=false, busy=false, navigating=false;
 const params=new URLSearchParams(location.search);
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -27,6 +28,7 @@ function setOptions(select,rows){
 function showMode(){
  $('privateFields').hidden=mode!=='private';
  f.start.required=mode==='private';
+ if(mode==='private')startControl.suggest();
  syncSubmit();
  $('visibilityDescription').textContent=mode==='private'
   ?local('Create a private room now. Open it from My Rooms to share and invite players.','اتاق خصوصی را بساز؛ بعد از «اتاق‌های من» بازش کن و دعوت‌ها را بفرست.')
@@ -178,13 +180,14 @@ form.onsubmit=async event=>{
  event.preventDefault();
  if(busy||button.disabled)return;
  attempted=true;
+ const start=mode==='private'?startControl.submitted():null;
  if(!validate(true)||authState!=='ready')return;
  busy=true;roomLookup++;syncSubmit();
  const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:0};
  try{
   const privateRoom=mode==='private';
   const created=privateRoom
-   ?await api.rpc('book_link_v1',{p_start:new Date(f.start.value).toISOString(),p_viewers:[],
+   ?await api.rpc('book_link_v1',{p_start:start.toISOString(),p_viewers:[],
      p_length:options.p_length,p_style:options.p_style,p_doubling:options.p_doubling,p_auto_roll:options.p_auto_roll})
    :editing?await api.rpc('edit_v313',{...options,p_room:editing}):await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
