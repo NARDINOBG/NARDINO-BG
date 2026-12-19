@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=unified-lobby1';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=private-room2';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -607,3 +607,4 @@ const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL
  history.replaceState({nardinoChess:true,view:'invite'},'',routeURL('invite',{invite:id}));display('invite');
 }});
 translate();restoreRoute();
+

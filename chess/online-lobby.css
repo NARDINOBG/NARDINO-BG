@@ -57,3 +57,12 @@ body.chess-page.chess-joined-view .bg-title.chess-chain-heading{margin:clamp(.45
 @media(max-width:600px){#chess-rooms .chess-lobby-columns{grid-template-columns:minmax(0,1fr)}#chess-wait-column{grid-column:auto}
  #chess-rooms .chess-lobby-head{min-height:82px}#chess-rooms :is(button,.bg-button){min-height:44px}
  #chess-rooms .chess-room-form :is(select,input:not([type=radio])){font-size:16px}}
+
+
+.chess-private-opponent:not(:empty){display:flex;align-items:center;gap:.55rem;margin:.35rem 0}
+.chess-private-opponent[data-pending="true"]{opacity:.62;filter:grayscale(1)}
+.chess-private-opponent-avatar{position:relative;display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;overflow:hidden;background:#432e39;color:#ffe3a9}
+.chess-private-opponent-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chess-private-cancel button{margin:.25rem .3rem .1rem 0}
+#chess-private-notice:empty{display:none}
+#chess-invite-list:not([hidden]){margin-top:.75rem}

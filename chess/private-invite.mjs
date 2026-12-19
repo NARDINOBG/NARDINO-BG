@@ -11,8 +11,8 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  const choice=document.querySelector('input[name=visibility][value=private]');
  const options=()=>choice.checked;
  let current=null,poll=0,refreshing=false,notice='';
- let expiredRows=[],listGeneration=0;
- const deleting=new Set(),removed=new Set();
+ let expiredRows=[],listGeneration=0,listKey='',listBusy=false;
+ const deleting=new Set(),removed=new Set(),cancelling=new Set();
  const open=id=>go('invite',{invite:id});
  const r=(kind,data)=>request('rpc/nardino_chess_private_'+kind,data??{});
  const card=$('chess-recipient-card'),details=$('chess-invite-details'),recipientAccept=$('chess-recipient-accept'),recipientDecline=$('chess-recipient-decline'),portrait=$('chess-recipient-avatar');
@@ -241,11 +241,28 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   el.classList.add('chess-private-room-card');
   label.className='chess-private-room-description';
   const name=document.createElement('strong'),when=document.createElement('small'),state=document.createElement('small');
-  const syncLabel=(r)=>{name.textContent=r.name||row.name;when.textContent=dateTime(r.starts_at||row.starts_at);state.textContent=status(r);};
+  const opponent=document.createElement('span');opponent.className='chess-private-opponent';
+  const syncLabel=(r)=>{
+   name.textContent=r.name||row.name;when.textContent=dateTime(r.starts_at||row.starts_at);state.textContent=status(r);
+   const confirmed=r.status==='scheduled'||r.status==='ready';
+   opponent.dataset.pending=String(!confirmed);
+   opponent.replaceChildren();
+   if(r.friend_targeted||confirmed||(r.status==='pending'&&!r.transferable&&r.guest)){
+    const avatar=document.createElement('span');avatar.className='chess-private-opponent-avatar';avatar.setAttribute('aria-hidden','true');avatar.textContent=r.guest?.slice(0,1)||'♟';
+    if(r.guest_avatar){const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.src=r.guest_avatar;img.onerror=()=>img.remove();avatar.append(img);}
+    const who=document.createElement('span');who.textContent=r.guest||tr('Opponent','حریف');opponent.append(avatar,who);
+   }
+  };
   syncLabel(row);label.replaceChildren(name,when,state);
+  if(row.status!=='pending'){
+   const lobby=document.createElement('button');lobby.type='button';lobby.className='bg-button';lobby.textContent=tr('Match lobby','صفحهٔ بازی');lobby.onclick=()=>open(row.id);
+   el.append(label,opponent,lobby);
+   if(row.status==='scheduled')el.append(cancelControl(row));
+   return lobby;
+  }
   const panel=document.createElement('details'),toggle=document.createElement('summary');
   panel.className='chess-private-room-share';toggle.className='bg-button';
-  toggle.textContent=tr('Share Game','اشتراک بازی');panel.append(toggle);
+  toggle.textContent=tr('Invite Opponent','دعوت حریف');panel.append(toggle);
   const channelRow=document.createElement('div'),transport=document.createElement('div'),picker=document.createElement('div');
   channelRow.className='private-share-channel-row';transport.className='private-share-transport';
   picker.className='native-friend-share';picker.hidden=true;picker.id='chess-inline-friends-'+row.id;
@@ -264,7 +281,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
     const rows=await request('rpc/nardino_friend_inbox',{});
     const friends=[...new Map(rows.filter(f=>f.status==='accepted'&&uuid.test(f.user_id)).map(f=>[f.user_id,f])).values()];
     friends.sort((a,b)=>a.username.localeCompare(b.username,document.documentElement.lang));
-    select.append(...friends.map(f=>new Option(f.username,f.user_id)));
+    select.append(...friends.map(f=>{const opt=new Option(f.username,f.user_id);opt.dataset.avatar=f.avatar_url||'';return opt;}));
     select.disabled=!friends.length;choicesLoaded=true;
     if(!friends.length)announce.textContent=tr('No accepted friends yet.','هنوز دوست تأییدشده‌ای نداری.');
    }catch{announce.textContent=tr('Could not load friends. Reopen the list to retry.','فهرست دوستان باز نشد؛ ببند و دوباره باز کن.');}
@@ -278,7 +295,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
    try{
     if(!await r('target_friend',{p_booking:row.id,p_friend:chosen}))throw Error('FRIEND');
     const friendName=select.selectedOptions[0]?.textContent||'';
-    hostRow={...hostRow,friend_targeted:true,guest:friendName};syncLabel(hostRow);
+    hostRow={...hostRow,friend_targeted:true,guest:friendName,guest_avatar:select.selectedOptions[0]?.dataset.avatar||null};syncLabel(hostRow);
     paintChannels(hostRow);
     announce.textContent=tr('Invitation sent in Nardino. Only this friend can use the link.','دعوت داخل ناردینو فرستاده شد. این لینک فقط برای همون دوسته.');
    }catch{announce.textContent=tr('The invitation could not be sent. Try again.','دعوت فرستاده نشد. دوباره امتحان کن.');}
@@ -304,10 +321,30 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
     hostRow=await r('state',{p_booking:row.id,p_present:false});
     if(!hostRow)throw Error('NO_SHARE');
     paintChannels(hostRow);syncLabel(hostRow);loaded=true;announce.textContent='';
-   }catch{announce.textContent=tr('The link is unavailable. Close and reopen Share Game to retry.','لینک آماده نشد. اشتراک بازی رو ببند و دوباره باز کن.');}
+   }catch{announce.textContent=tr('The link is unavailable. Close and reopen Invite Opponent to retry.','لینک آماده نشد. دعوت حریف رو ببند و دوباره باز کن.');}
    finally{loading=false;}
   });
-  el.append(label,panel);return toggle;
+  el.append(label,panel,opponent,cancelControl(row));return toggle;
+ }
+ function cancelControl(row){
+  const wrap=document.createElement('div'),button=document.createElement('button'),check=document.createElement('span'),yes=document.createElement('button'),no=document.createElement('button');
+  wrap.className='chess-private-cancel';check.hidden=true;
+  for(const b of [button,yes,no])b.type='button';
+  button.className=yes.className='danger';no.className='secondary';
+  button.textContent=tr('Cancel Match','لغو بازی');yes.textContent=tr('Yes, cancel','بله، لغو شود');no.textContent=tr('Keep match','بازی بماند');
+  button.onclick=()=>{button.hidden=true;check.hidden=false;no.focus();};
+  no.onclick=()=>{check.hidden=true;button.hidden=false;button.focus();};
+  yes.onclick=async()=>{
+   if(cancelling.has(row.id))return;
+   const message=$('chess-private-notice');cancelling.add(row.id);yes.disabled=no.disabled=true;message.textContent='';
+   try{
+    if(!await r('respond',{p_booking:row.id,p_accept:false}))throw Error('CANCEL');
+    removed.add(row.id);wrap.closest('.chess-private-room-card')?.remove();
+    message.textContent=tr('Match cancelled.','بازی لغو شد.');void loadList();
+   }catch{message.textContent=tr('Could not cancel the match. Try again.','بازی لغو نشد؛ دوباره امتحان کن.');}
+   finally{cancelling.delete(row.id);yes.disabled=no.disabled=false;}
+  };
+  check.append(yes,no);wrap.append(button,check);return wrap;
  }
  function paintExpired(){
   const group=$('chess-private-expired-list');
@@ -335,11 +372,17 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   }catch{message.textContent=tr('Could not delete the room. Try again.','اتاق حذف نشد. دوباره امتحان کن.');}
   finally{deleting.delete(row.id);button.disabled=false;message.hidden=false;}
  }
- async function loadList(){
+ async function loadList(quiet=false){
+  if(quiet&&listBusy)return;
+  listBusy=true;
   const generation=++listGeneration;
   try{
    const result=await r('list');if(generation!==listGeneration||activeView()!=='rooms')return;
-   const rows=result.filter(row=>!removed.has(row.id));
+   const rows=result.filter(row=>!removed.has(row.id)&&!(row.mine&&['cancelled','declined'].includes(row.status)));
+   const key=JSON.stringify([document.documentElement.lang,rows.map(({server_time,...row})=>row)]);
+   if(quiet&&key===listKey)return;
+   listKey=key;
+   const opened=new Set(Array.from(ownList.querySelectorAll('.chess-private-room-share[open]'),el=>el.parentElement.dataset.booking));
    expiredRows=rows.filter(row=>row.mine&&row.status==='expired');
    ownPresent=rows.some(row=>row.mine&&row.status!=='expired');
    if(activeView()==='rooms')paintExpired();
@@ -352,8 +395,9 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
     const el=document.createElement('div'),label=document.createElement('span');
     el.className='chess-room-item';
     let b;
-    if(row.mine&&row.status==='pending'){
-     b=ownInviteCard(row,el,label);
+    if(row.mine){
+     el.dataset.booking=row.id;b=ownInviteCard(row,el,label);
+     if(opened.has(row.id)&&b.parentElement.tagName==='DETAILS')b.parentElement.open=true;
     }else{
      label.textContent=row.name+' · '+dateTime(row.starts_at)+' · '+status(row);
      b=document.createElement('button');b.className='bg-button';b.type='button';
@@ -363,9 +407,12 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
     (row.mine?ownList:list).append(el);
     if(savedId===row.id){savedId=null;requestAnimationFrame(()=>{if(activeView()==='rooms'){b.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}});}
    }
-   if(!rows.some(row=>!row.mine))list.textContent=tr('No incoming private invitations.','دعوت خصوصی دریافتی نداری.');
-  }catch{if(activeView()==='rooms')list.textContent=tr('Could not load private rooms. Refresh to retry.','اتاق‌های خصوصی بارگذاری نشدند؛ دوباره تازه‌سازی کن.');}
+   list.hidden=!rows.some(row=>!row.mine);
+  }catch{if(!quiet&&activeView()==='rooms')$('chess-private-notice').textContent=tr('Could not load private rooms. Refresh to retry.','اتاق‌های خصوصی بارگذاری نشدند؛ دوباره تازه‌سازی کن.');}
+  finally{if(generation===listGeneration)listBusy=false;}
  }
  setInterval(()=>{if(current&&!document.hidden)tick();},200);
+ setInterval(()=>{if(activeView()==='rooms'&&!document.hidden)void loadList(true);},3000);
  return {create,options,startView,stop,loadList,paint,toggle,paintExpired,hasOwnRooms:()=>ownPresent,hasExpiredRooms:()=>expiredRows.length>0};
 }
+
