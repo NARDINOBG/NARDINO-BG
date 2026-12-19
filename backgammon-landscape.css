@@ -15,88 +15,38 @@
  [lang=fa] .board-rotate-guide .rotate-fa{display:block}
 }
 
-/* One top-level toolbar. Never render the old in-board duplicates. */
+/* V317: Playing boards use the full left edge. Back and Share are not
+   board controls; keep the underlying navigation handlers for existing links. */
 body.backgammon-landscape-only .board-island-actions,
+body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button,
+body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share],
+body.backgammon-landscape-only > [data-nardino-share-dialog],
+body.backgammon-landscape-only .board-back-to-rooms,
+body.backgammon-landscape-only.online-match .desktop-top #back,
 html.nardino-embedded-match body > .nardino-toolbar-button{
  display:none!important;
 }
-body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button{
- top:max(10px,env(safe-area-inset-top,0px))!important;
- left:calc(env(safe-area-inset-left,0px) + 10px)!important;
- right:auto!important;bottom:auto!important;transform:none!important;
- width:40px!important;height:40px!important;
- min-width:0!important;min-height:0!important;z-index:31!important;
-}
-body.backgammon-landscape-only > button.site-back-button > .nardino-toolbar-icon{
- width:20px!important;height:20px!important;bottom:8px!important;
-}
-body.backgammon-landscape-only > button.site-back-button .site-back-label{display:block!important}
 
 @media (orientation:landscape){
  body.backgammon-landscape-only{
-  --edge-control-size:clamp(27px,8dvh,34px);
-  --edge-safe-left:env(safe-area-inset-left,0px);
+  --edge-gutter-left:0px;
   --edge-safe-right:env(safe-area-inset-right,0px);
   --edge-gutter-right:0px;
-  --edge-gutter-left:0px;
-  --edge-gold-x:calc(var(--edge-gutter-left) + (100vw - var(--edge-gutter-left) - var(--edge-gutter-right)) * .04225);
- }
- body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share]{
-  left:max(4px,calc(var(--edge-gold-x) - var(--edge-control-size) - 3px))!important;
-  top:calc(50.455dvh + var(--edge-control-size) / 2 + 3px)!important;
-  right:auto!important;bottom:auto!important;transform:none!important;
-  width:var(--edge-control-size)!important;height:var(--edge-control-size)!important;
-  min-width:0!important;min-height:0!important;z-index:31!important;
- }
- body.backgammon-landscape-only > button[data-nardino-page-share] > .nardino-toolbar-icon{
-  width:17px!important;height:17px!important;bottom:0!important;
- }
-}
-
-/* A narrow external gutter only when the board edge and safe area need it. */
-@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse){
- body.backgammon-landscape-only{
-  --edge-gutter-right:max(0px,calc(var(--edge-safe-right) - 3.8vw));
-  --edge-gutter-left:max(0px,calc((var(--edge-safe-left) + var(--edge-control-size) + 8px - (100vw - var(--edge-gutter-right)) * .04225) / .95775));
  }
  html.local-backgammon-board body.backgammon-landscape-only > main{
-  width:calc(100vw - var(--edge-gutter-left) - var(--edge-gutter-right))!important;
-  margin-left:var(--edge-gutter-left)!important;
+  width:calc(100vw - var(--edge-gutter-right))!important;
+  margin-left:0!important;
   margin-right:var(--edge-gutter-right)!important;
  }
  html.approved-online body.backgammon-landscape-only #board{
-  left:var(--edge-gutter-left)!important;right:var(--edge-gutter-right)!important;
+  left:0!important;right:var(--edge-gutter-right)!important;
   width:auto!important;
- }
- body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button{
-  left:calc(var(--edge-gold-x) - var(--edge-control-size) - 5px)!important;
-  top:calc(50.455dvh - var(--edge-control-size) - 3px)!important;
-  width:var(--edge-control-size)!important;height:var(--edge-control-size)!important;
- }
- body.backgammon-landscape-only > button.site-back-button .site-back-label{display:none!important}
- body.backgammon-landscape-only > button.site-back-button > .nardino-toolbar-icon{
-  width:17px!important;height:17px!important;bottom:0!important;
  }
 }
 
-
-/* On Mac/desktop, share matches Back in size and sits across the bottom cube well. */
-@media (orientation:landscape) and (any-pointer:fine) and (not (any-pointer:coarse)){
+/* Preserve the existing right-side Dynamic Island clearance on phones. */
+@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse){
  body.backgammon-landscape-only{
-  --edge-control-size:40px;
-  --edge-gutter-left:max(0px,calc((48px - 4.225vw) / .95775));
- }
- html.local-backgammon-board body.backgammon-landscape-only > main{
-  width:calc(100vw - var(--edge-gutter-left))!important;
-  margin-left:var(--edge-gutter-left)!important;
- }
- html.approved-online body.backgammon-landscape-only #board{
-  left:var(--edge-gutter-left)!important;right:0!important;width:auto!important;
- }
- body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share]{
-  top:calc(78.655dvh - 20px)!important;
- }
- body.backgammon-landscape-only > button[data-nardino-page-share] > .nardino-toolbar-icon{
-  width:20px!important;height:20px!important;
+  --edge-gutter-right:max(0px,calc(var(--edge-safe-right) - 3.8vw));
  }
 }
