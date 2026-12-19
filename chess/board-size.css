@@ -93,3 +93,14 @@ body.chess-page.chess-playing.chess-board-expanded .bg-wrap {
  .chess-page.chess-playing.chess-board-expanded .chess-score-column {grid-column:1;grid-row:2;min-height:150px}
  .chess-page.chess-playing.chess-board-expanded .chess-capture-rail {grid-column:2;grid-row:2;align-self:stretch;align-content:space-between}
 }
+
+/* Two gold pulses, a pause, and stop after the third pair. */
+@media(prefers-reduced-motion:no-preference) {
+ body.chess-page.chess-playing button#chess-board-size[data-size-hint] {
+  animation:chess-board-size-hint 2.4s ease-in-out .35s 3;
+ }
+}
+@keyframes chess-board-size-hint {
+ 0%,17%,34%,100% {background-color:#13233b;border-color:#bb9257;box-shadow:0 0 0 0 transparent}
+ 8%,25% {background-color:#4c3b25;border-color:#ffe4a0;box-shadow:0 0 0 2px #ffce6480,0 0 11px #edbd5f72}
+}
