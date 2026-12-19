@@ -104,7 +104,7 @@
    validated={room};
    let openElsewhere=false;
    try{openElsewhere=Date.now()-Number(localStorage.getItem('nardino_match_tab:'+room))<15000}catch{}
-   if(!browserBack&&current.mode!=='menu'&&!openElsewhere&&(!intentionalEntry||current.mode==='board')){
+   if(!intentionalEntry&&current.mode!=='menu'&&!openElsewhere){
     location.replace(route.href);return;
    }
    render();
