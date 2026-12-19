@@ -116,3 +116,5 @@ function ensureInteriorBrand(){
  logo.classList.add('nardino-brand');logo.style.setProperty('width','clamp(100px,19vw,154px)','important');logo.style.setProperty('height','auto','important');logo.style.setProperty('aspect-ratio','1.48','important');logo.style.setProperty('visibility','visible','important');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInteriorBrand,{once:true});else ensureInteriorBrand();
+
+void import("./support-help.mjs?v=1").catch(()=>{});
