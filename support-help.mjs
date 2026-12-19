@@ -1,11 +1,11 @@
 import {origin,key} from './nardino-auth-config.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
-import {quickAnswer,supportPage} from './support-guide.mjs';
+import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
 
 const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=1',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=2',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
@@ -31,11 +31,10 @@ function install(){
   const header=node('header');const title=node('h2');title.id='nardino-help-title';
   const close=button('×',()=>dialog.close());close.dataset.closeHelp='';header.append(title,close);
   const intro=node('p');const contextChip=node('p');contextChip.className='help-context';
-  const prompts=node('div');prompts.className='help-actions';
-  const check=button('',()=>answerQuick('connection'));
-  const rooms=button('',()=>answerQuick('rooms'));
-  const myRooms=button('',checkMyRooms);
-  const rules=node('a');rules.href=new URL('legal.html',base).href;rules.target='_blank';rules.rel='noopener noreferrer';prompts.append(check,rooms,myRooms,rules);
+  const question=node('h3');question.id='nardino-help-question';
+  const prompts=node('div');prompts.className='help-actions help-options';
+  prompts.setAttribute('role','group');prompts.setAttribute('aria-labelledby',question.id);
+  const rules=node('a');rules.href=new URL('legal.html',base).href;rules.target='_blank';rules.rel='noopener noreferrer';rules.hidden=true;
   const thread=node('div');thread.className='help-messages';thread.setAttribute('role','log');thread.setAttribute('aria-live','polite');thread.tabIndex=0;
   const form=node('form');form.noValidate=true;
   const fieldLabel=node('label');fieldLabel.htmlFor='nardino-help-message';
@@ -53,8 +52,9 @@ function install(){
   const login=node('a');login.hidden=true;login.target='_blank';login.rel='noopener noreferrer';
   login.href=accountURL(location.pathname);
   form.append(fieldLabel,entry,actions);
-  frame.append(header,intro,contextChip,prompts,thread,form,privacy,review,message,login);dialog.append(frame);document.body.append(dialog);
+  frame.append(header,intro,contextChip,question,prompts,thread,rules,form,privacy,review,message,login);dialog.append(frame);document.body.append(dialog);
   dialog.addEventListener('close',()=>trigger.focus());
+  document.addEventListener('languagechange',()=>{if(dialog.open)render();});
   const context=()=>({...supportPage(location.pathname,location.search),online:navigator.onLine});
   const gameLabels={chess:['Chess','شطرنج'],backgammon:['Backgammon','تخته‌نرد'],nardino:['Nardino','ناردینو'],poker:['Poker','پوکر'],blackjack:['Blackjack','بلک‌جک'],hokm:['Hokm','حکم'],shalam:['Shalam','شلم'],'card-games':['Card Games','بازی‌های ورق']};
   const viewLabels={lobby:['Online lobby','لابی آنلاین'],menu:['Menu','منو'],daily:['Daily Game','بازی روزانه'],tournament:['Tournaments','تورنمنت‌ها'],rules:['Rules','قوانین'],account:['Account','حساب'],history:['History','تاریخچه'],cards:['Card game','بازی ورق'],invitation:['Invitation','دعوت'],request:['Join request','درخواست ورود'],match:['Match','مسابقه'],spectator:['Spectator','تماشا']};
@@ -63,12 +63,17 @@ function install(){
    contextChip.textContent=l(...gameLabels[game])+' · '+l(...viewLabels[view]);
    title.textContent=l('Nardino Help','راهنمای ناردینو');close.setAttribute('aria-label',l('Close help','بستن راهنما'));
    intro.textContent=l('Get help without leaving this page. An online match keeps running.','بدون خروج از صفحه راهنمایی بگیر. بازی آنلاین همچنان ادامه دارد.');
-   check.textContent=l('Check connection','بررسی اتصال');rooms.textContent=l('Expired rooms','اتاق‌های منقضی‌شده');rooms.hidden=!['chess','backgammon'].includes(game);
-   myRooms.textContent=l('Check my public rooms','بررسی اتاق‌های عمومی من');myRooms.hidden=rooms.hidden;
-   rules.textContent=l('Read rules','قوانین');fieldLabel.textContent=l('What went wrong?','چه مشکلی پیش آمد؟');
+   question.textContent=l('What’s the problem?','چه مشکلی پیش اومده؟');
+   prompts.replaceChildren(...helpOptions(context()).map(kind=>{
+    const opt=button(topicTitle(kind,fa()),()=>selectTopic(kind));
+    opt.dataset.helpTopic=kind;opt.disabled=busy;
+    return opt;
+   }));
+   rules.textContent=l('Open Nardino Rules','باز کردن قوانین ناردینو');
+   fieldLabel.textContent=l('Or describe a different problem','یا مشکل دیگه‌ای رو بنویس');
    entry.placeholder=l('Write what you saw…','بنویس چه چیزی دیدی…');
-   ask.textContent=l('Ask AI','از AI بپرس');report.textContent=l('Report to management','گزارش به مدیریت');
-   privacy.textContent=l('Ask AI shares your messages and game section with the AI provider. Do not include passwords or private links.','«از AI بپرس» متن گفتگو و نام بخش بازی را با سرویس هوش مصنوعی به اشتراک می‌گذارد. رمز یا لینک خصوصی وارد نکن.');
+   ask.textContent=l('Ask Help','از راهنما بپرس');report.textContent=l('Report to management','گزارش به مدیریت');
+   privacy.textContent=l('If an answer needs AI, the text and game section go to the AI provider when enabled. Do not include passwords or private links.','اگر پاسخ به AI نیاز داشته باشه و سرویس فعال باشه، متن گفتگو و نام بخش بازی به اون سرویس فرستاده می‌شه. رمز یا لینک خصوصی وارد نکن.');
    reviewTitle.textContent=l('Only this report and the game section go to management.','فقط همین گزارش و نام بخش بازی برای مدیریت می‌رود.');
    submitReport.textContent=l('Send report','ارسال گزارش');keep.textContent=l('Cancel','انصراف');login.textContent=l('Sign in to Nardino','ورود به ناردینو');
   };
@@ -78,12 +83,20 @@ function install(){
    thread.scrollTop=thread.scrollHeight;
   }
   function answerQuick(kind){add(quickAnswer(kind,context(),fa()));}
-  function setBusy(state){busy=state;myRooms.disabled=state;ask.disabled=report.disabled=submitReport.disabled=state;entry.readOnly=state;}
+  function selectTopic(kind,typed){
+   if(busy)return;
+   lastQuestion=typed||topicTitle(kind,fa());
+   message.textContent='';review.hidden=true;login.hidden=true;
+   add(lastQuestion,true);rules.hidden=kind!=='rules';
+   if(kind==='myRooms'){void checkMyRooms();return;}
+   add(topicAnswer(kind,context(),fa()));
+  }
+  function setBusy(state){busy=state;prompts.querySelectorAll('button').forEach(b=>{b.disabled=state;});ask.disabled=report.disabled=submitReport.disabled=state;entry.readOnly=state;}
   function note(en,f){message.textContent=l(en,f);}
   function cleanInput(){return entry.value.trim();}
   function validate(draft){
    if(!draft){note('Describe the problem first.','اول مشکل را بنویس.');entry.focus();return false;}
-   if(/(?:https?:\/\/\S+[?&#](?:token|code|t|key|invite|password|session|access_token|refresh_token)=|\b(?:sk-[\w-]{12,}|sb_secret_[\w-]+)\b)/i.test(draft)){
+   if(/(?:https?:\/\/\S+[?&#](?:token|code|t|key|invite|opponent|spectator|viewer|watch|token_hash|password|session|access_token|refresh_token)=|\b(?:sk-[\w-]{12,}|sb_secret_[\w-]+)\b)/i.test(draft)){
     note('Remove private links and keys before sending.','قبل از ارسال، لینک خصوصی یا کلید دسترسی را بردار.');return false;
    }return true;
   }
@@ -139,7 +152,9 @@ function install(){
    event.preventDefault();
    const draft=cleanInput();
    if(busy||!validate(draft))return;
-   review.hidden=true;setBusy(true);login.hidden=true;note('Checking…','در حال بررسی…');
+   const common=matchQuickTopic(draft,context());
+   if(common){selectTopic(common,draft);entry.value='';return;}
+   review.hidden=true;rules.hidden=true;setBusy(true);login.hidden=true;note('Checking…','در حال بررسی…');
    try{
     if(!navigator.onLine){answerQuick('connection');message.textContent='';return;}
     const account=await verifiedSession();
