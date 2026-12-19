@@ -276,7 +276,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
 @media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
 #reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
-</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=match-toolbar3"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=edge-toolbar2">
+</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=317-no-board-toolbar"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=317-full-left-no-toolbar">
 <style>
 /* Match-only layout: let the embedded board reach both screen edges. */
 html.approved-online body.online-match #board{inset:0!important;width:100%!important}
@@ -1114,7 +1114,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
-   frame.src='./board-preview/index.html?online=1&rev=match-toolbar3';
+   frame.src='./board-preview/index.html?online=1&rev=317-no-board-toolbar';
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
@@ -1143,7 +1143,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       style.textContent='html.nardino-embedded-match,html.nardino-embedded-match body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}html.nardino-embedded-match body>main{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important}html.nardino-embedded-match body>main>#board{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important}';
       doc.head.append(style);
      }
-     alignMatchBack();
     }
     const scheduleFit=()=>{if(!queued)queued=requestAnimationFrame(fillIPhoneViewport)};
     frame.addEventListener('load',scheduleFit);
@@ -1157,28 +1156,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     });
     scheduleFit();
    }
-   // If a phone cutout consumes the slot before the portrait, keep Back
-   // alongside it without sacrificing board width or covering the player name.
-   function alignMatchBack(){
-    const button=document.querySelector('body > .site-back-button');
-    const portrait=frame.contentDocument?.getElementById('profile-left');
-    if(!button||!portrait||!portrait.offsetWidth)return;
-    document.body.classList.remove('match-back-after-profile');
-    const rect=portrait.getBoundingClientRect();
-    if(button.getBoundingClientRect().right + 2 > rect.left){
-     document.body.classList.add('match-back-after-profile');
-     frame.contentDocument.documentElement.style.setProperty('--match-name-left',(button.getBoundingClientRect().right+6)+'px');
-    }else frame.contentDocument.documentElement.style.removeProperty('--match-name-left');
-   }
-   frame.addEventListener('load',alignMatchBack);
-   addEventListener('resize',alignMatchBack);
-   const toolbarReady=new MutationObserver(()=>{
-    if(document.querySelector('body > .site-back-button')){
-     toolbarReady.disconnect();
-     alignMatchBack();
-    }
-   });
-   if(!document.querySelector('body > .site-back-button'))toolbarReady.observe(document.body,{childList:true});
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
   }
