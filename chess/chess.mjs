@@ -49,7 +49,22 @@ const difficulty=$('difficulty'),savedLevel=read('nardino-chess-difficulty','med
 difficulty.value=['easy','medium','hard','expert'].includes(savedLevel)?savedLevel:'medium';
 difficulty.addEventListener('change',()=>save('nardino-chess-difficulty',difficulty.value));
 for(let i=0;i<64;i++){const cell=document.createElement('button'),glyph=document.createElement('span');cell.type='button';cell.className='square';glyph.setAttribute('aria-hidden','true');cell.append(glyph);board.append(cell);}
-function translate(){document.documentElement.lang=language==='fa'?'fa':'en';document.documentElement.dir='ltr';$('language').value=document.documentElement.lang;for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);if(view==='create')configureRoomForm(false);if(view==='rooms'){paintPublicRooms();privateInvite.paintExpired?.();}if(view==='invite')privateInvite.paint();$('chess-heading').textContent=tr(...titles[view]);document.dispatchEvent(new Event('languagechange'));render();}
+const boardSizeButton=$('chess-board-size');
+const expandedLabel=$('chess-expanded-label');
+function showBoardSize(expanded){
+ document.body.classList.toggle('chess-board-expanded',expanded);
+ const action=expanded?tr('Restore board size','بازگشت به اندازهٔ قبلی تخته'):tr('Expand board','بزرگ کردن تخته');
+ boardSizeButton.setAttribute('aria-pressed',String(expanded));
+ boardSizeButton.setAttribute('aria-label',action);
+ boardSizeButton.title=action;
+ expandedLabel.textContent=mode==='daily'?tr('Daily Game','بازی روزانه'):mode==='tournament'?tr('Tournament','مسابقه'):tr('Chess','شطرنج');
+}
+boardSizeButton.addEventListener('click',()=>{
+ if(view!=='play')return;
+ showBoardSize(boardSizeButton.getAttribute('aria-pressed')!=='true');
+ scrollTo(0,0);
+});
+function translate(){document.documentElement.lang=language==='fa'?'fa':'en';document.documentElement.dir='ltr';$('language').value=document.documentElement.lang;for(const [node,en] of translations)node.textContent=tr(en,node.dataset.fa);if(view==='create')configureRoomForm(false);if(view==='rooms'){paintPublicRooms();privateInvite.paintExpired?.();}if(view==='invite')privateInvite.paint();$('chess-heading').textContent=tr(...titles[view]);showBoardSize(document.body.classList.contains('chess-board-expanded'));document.dispatchEvent(new Event('languagechange'));render();}
 $('language').addEventListener('change',e=>{language=e.target.value;save('nardino-language',language);translate();});
 
 function persist(){if(mode==='daily'&&dailyKey())save(dailyKey(),JSON.stringify({pgn:game.pgn(),matchId,recordEligible}));}
@@ -137,7 +152,7 @@ function hasOpponentReturn(){return new URLSearchParams(location.search).has('op
 function opponentToken(){if(!hasOpponentReturn())return null;try{return sessionStorage.getItem('nardino-chess-opponent-return');}catch{return null;}}
 function forgetOpponent(){try{sessionStorage.removeItem('nardino-chess-opponent-return');}catch{}}
 function routeURL(next,extras={}){const url=new URL(location.href);for(const k of ['view','mode','room','watch','practice','invite','edit','expired','opponent_return'])url.searchParams.delete(k);if(next!=='menu')url.searchParams.set('view',next);for(const [k,v] of Object.entries(extras))if(v!=null)url.searchParams.set(k,v);return url;}
-function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();view=next;for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create'){configureRoomForm(true);paintPublicRooms();void refreshRooms(true);void privateInvite.loadList();}if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'),opponentToken(),hasOpponentReturn());}
+function display(next){if(view==='invite'&&next!=='invite')privateInvite.stop();const stayExpanded=view==='play'&&next==='play'&&document.body.classList.contains('chess-board-expanded');view=next;boardSizeButton.hidden=next!=='play';showBoardSize(stayExpanded);for(const [name,id] of Object.entries(views))$(id).hidden=name!==next;$('chess-credits').hidden=next!=='play';document.body.classList.toggle('chess-playing',next==='play');document.body.classList.toggle('chess-joined-view',next==='rooms');$('chess-heading').textContent=tr(...titles[next]);scrollTo(0,0);if(next==='create'){configureRoomForm(true);paintPublicRooms();void refreshRooms(true);void privateInvite.loadList();}if(next==='rooms'){if(new URL(location.href).searchParams.get('expired')==='1')$('chess-expired-rooms').open=true;paintPublicRooms();void refreshRooms();void privateInvite.loadList();}if(next==='invite')privateInvite.startView(new URL(location.href).searchParams.get('invite'),opponentToken(),hasOpponentReturn());}
 function go(next,extras={}){history.pushState({nardinoChess:true,view:next,parent:view,...extras},'',routeURL(next,extras));display(next);}
 function backOne(){
  if(view==='menu'){
