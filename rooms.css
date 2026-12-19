@@ -104,6 +104,23 @@
 .game-section-title{display:flex;align-items:center;gap:clamp(8px,2vw,16px);margin:12px 0}
 .game-section-title img{width:clamp(52px,11vw,100px);height:auto;flex:none;filter:drop-shadow(0 4px 5px #0007)}
 .game-section-title h1,#setup .game-section-title h1{margin:0}
+/* These emblems already show the game's name. Keep its semantic heading for navigation. */
+.game-section-title>.game-name-visually-hidden{
+ position:absolute;width:1px;height:1px;padding:0;border:0;
+ overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+/* Center the in-game emblem above the table without moving the outer toolbar. */
+[data-game-header]:has(>.card-game-emblem-title){position:relative}
+[data-game-header]>.card-game-emblem-title{
+ position:absolute;inset:auto auto auto 50%;top:50%;display:flex;justify-content:center;
+ margin:0;transform:translate(-50%,-50%);pointer-events:none;
+}
+[data-game-header]>.card-game-emblem-title img{width:clamp(54px,16vw,78px)}
+@media(max-width:380px){
+ [data-game-header]:has(>.card-game-emblem-title){margin-bottom:52px!important}
+ [data-game-header]>.card-game-emblem-title{top:calc(100% + 2px);transform:translateX(-50%)}
+ [data-game-header]>.card-game-emblem-title img{width:46px}
+}
 #setup .game-section-title{margin:0 0 10px}
 #setup .game-section-title img{width:60px}
 
