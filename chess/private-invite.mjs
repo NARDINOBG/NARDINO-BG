@@ -2,7 +2,8 @@ import {makeMatchWaiting} from '../match-waiting.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
 import {mountInviteShare} from '../invite-share.mjs?v=compact1';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView,replaceInvite,forgetOpponent,onOwnRooms}){
+const two=n=>String(n).padStart(2,"0");
+export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView,replaceInvite,forgetOpponent,onOwnRooms,onCreated}){
  const fields=$('chess-private-fields'),start=$('chess-start');
  const sharePanel=$('chess-share-panel'),transferShare=$('chess-opponent-share'),friendPanel=$('chess-share-friends'),
   friend=$('chess-share-friend'),inviteFriend=$('chess-invite-friend'),shareStatus=$('chess-share-status');
@@ -47,9 +48,9 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   try{
    const id=await r('link_create',{p_name:name,p_start:d.toISOString(),p_minutes:minutes,p_increment:increment});
    if(!uuid.test(id))throw Error('CREATE_ROOM');
-   if(activeView()==='create'){savedId=id;go('rooms');}
-  }catch{if(activeView()==='create')$('create-notice').textContent=tr('Could not save the room. Check the time, then retry.','اتاق ذخیره نشد؛ زمان رو بررسی کن و دوباره بزن.');}
-  finally{if(activeView()==='create')$('host-room').disabled=false;}
+   if(activeView()==='rooms'){savedId=id;onCreated?.();void loadList();}
+  }catch{if(activeView()==='rooms')$('create-notice').textContent=tr('Could not save the room. Check the time, then retry.','اتاق ذخیره نشد؛ زمان رو بررسی کن و دوباره بزن.');}
+  finally{$('host-room').disabled=false;}
  }
  function stop(){
   $('chess-page-title').removeAttribute('data-invitation-countdown');
@@ -337,7 +338,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  async function loadList(){
   const generation=++listGeneration;
   try{
-   const result=await r('list');if(generation!==listGeneration||!['rooms','create'].includes(activeView()))return;
+   const result=await r('list');if(generation!==listGeneration||activeView()!=='rooms')return;
    const rows=result.filter(row=>!removed.has(row.id));
    expiredRows=rows.filter(row=>row.mine&&row.status==='expired');
    ownPresent=rows.some(row=>row.mine&&row.status!=='expired');
@@ -345,7 +346,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
    onOwnRooms?.();
    if(activeView()!=='rooms')return;
    list.replaceChildren();ownList.replaceChildren();
-   ownSection.hidden=!ownPresent;
+   ownSection.hidden=!ownPresent;$('chess-private-empty').hidden=ownPresent;
    for(const row of rows){
     if(row.mine&&row.status==='expired')continue;
     const el=document.createElement('div'),label=document.createElement('span');
