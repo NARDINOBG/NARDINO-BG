@@ -91,6 +91,9 @@ export function isBackgammonBoard(path=location.pathname){
  return ['/backgammon-board.html','/backgammon-online/match.html',
   '/backgammon-online/watch.html','/backgammon-online/board-preview/','/backgammon-online/board-preview/index.html'].includes(localPath(path));
 }
+export function isPlayingBackgammonBoard(path=location.pathname){
+ return ['/backgammon-board.html','/backgammon-online/match.html','/backgammon-online/board-preview/','/backgammon-online/board-preview/index.html'].includes(localPath(path));
+}
 const boardControls=new Map();
 let boardLayoutFrame=0,boardObserver;
 function scheduleBoardControls(){
@@ -188,6 +191,8 @@ function installToolbarBack(){
  const hide=document.createElement('style');
  hide.textContent=selectors.split(',').map(selector=>'body.has-toolbar-back '+selector).join(',')+'{display:none!important}';
  document.head.append(hide);
+ // Playing boards have no page-level Back button, including standalone previews.
+ if(isPlayingBackgammonBoard(path)){document.body.classList.add('has-toolbar-back');return;}
  const button=document.createElement('button');
  button.type='button';button.className='site-back-button';
 
