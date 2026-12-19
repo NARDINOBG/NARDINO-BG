@@ -1,4 +1,4 @@
-import {createPrivateInvitationUI} from './private-invite.mjs?v=private-room2';
+import {createPrivateInvitationUI} from './private-invite.mjs?v=expired-tools1';
 import {initBoardTheme,woodPiece} from './board-themes.mjs?v=6';
 import {renderCaptures} from './captures.mjs?v=6';
 import {Chess} from './vendor/chess.mjs';
@@ -350,7 +350,8 @@ function roomRow(row,owned,expired=false){
  actions.className='room-actions';
  const incoming=owned&&waiting?publicRooms?.incoming?.find(x=>x.room_id===row.id&&Date.parse(x.expires_at)>Date.now()+publicOffset):null;
  if(waiting&&owned&&mine&&!incoming)actions.append(action(tr('Change','تغییر'),()=>setRoomEdit(row.id),'secondary nardino-enter-match'));
- if(expired&&owned)actions.append(action(tr('Re-list room','انتشار دوباره'),b=>void roomAction(b,'nardino_chess_public_relist',row,tr('Room re-listed.','اتاق دوباره لیست شد.'),tr('Could not re-list. You can have only one waiting room.','اتاق دوباره لیست نشد؛ فقط یک اتاق منتظر می‌توانی داشته باشی.'))));
+ if(expired&&owned)actions.append(action(tr('Edit','ویرایش'),()=>setRoomEdit(row.id),'secondary'));
+ if(expired&&owned)actions.append(action(tr('Re-list','ثبت دوباره'),b=>void roomAction(b,'nardino_chess_public_relist',row,tr('Room re-listed.','اتاق دوباره لیست شد.'),tr('Could not re-list. You can have only one waiting room.','اتاق دوباره لیست نشد؛ فقط یک اتاق منتظر می‌توانی داشته باشی.'))));
  if(owned&&(expired||(waiting&&mine&&!incoming)))actions.append(action(tr('Delete','حذف'),b=>{
   if(confirm(tr('Delete this room?','این اتاق حذف شود؟')))void roomAction(b,'nardino_chess_delete_waiting',row,tr('Room deleted.','اتاق حذف شد.'),tr('This room cannot be deleted.','نمی‌شود این اتاق را حذف کرد.'));
  },expired?'danger chess-expired-delete':'danger'));
@@ -543,7 +544,9 @@ function configureRoomForm(fill){
  const id=new URL(location.href).searchParams.get('edit');
  if(fill){
   const wasEditing=editRoom!==null;
-  editRoom=publicRooms?.mine.find(r=>r.id===id&&r.game_status==='waiting')||null;
+  const active=publicRooms?.mine.find(r=>r.id===id&&r.game_status==='waiting');
+  const expired=publicRooms?.expired.find(r=>r.id===id)||(active&&!liveUntil(active.expires_at,Date.now()+publicOffset)&&!liveUntil(active.request_pending_until,Date.now()+publicOffset)?active:null);
+  editRoom=expired?{...expired,relist:true}:active||null;
   if(editRoom){
    $('chess-visibility').querySelector('[value=public]').click();
    $('chess-private-fields').hidden=true;
@@ -557,8 +560,8 @@ function configureRoomForm(fill){
  }
  const editing=Boolean(id);
  $('chess-visibility').hidden=editing;$('chess-cancel-edit').hidden=!editing;
- $('chess-create-heading').textContent=editing?tr('Change','تغییر'):tr('Create Room','ساخت اتاق');
- $('host-room').textContent=editing?tr('Change','تغییر'):tr('Create Room','ساخت اتاق');
+ $('chess-create-heading').textContent=editing?(editRoom?.relist?tr('Edit expired room','ویرایش اتاق منقضی‌شده'):tr('Change','تغییر')):tr('Create Room','ساخت اتاق');
+ $('host-room').textContent=editing?(editRoom?.relist?tr('Save & Re-list','ذخیره و ثبت دوباره'):tr('Change','تغییر')):tr('Create Room','ساخت اتاق');
 }
 $('refresh-rooms').addEventListener('click',()=>{void refreshRooms();void privateInvite.loadList();});
 setInterval(()=>{if(view==='rooms'&&!document.hidden)void refreshRooms(true);},2200);
@@ -571,11 +574,25 @@ $('host-form').addEventListener('submit',async e=>{
  if(new URL(location.href).searchParams.has('edit')){
   const row=editRoom,submit=$('host-room');if(!row||submit.disabled)return;submit.disabled=true;
   try{
-   const ok=await request('rpc/nardino_chess_public_change',{p_room:row.id,p_name:name,p_minutes:minutes,p_increment:increment});
+   let ok,oldRemoved=true;
+   if(row.relist){
+    if(row.room_name===name&&row.base_minutes===minutes&&row.increment_seconds===increment){
+     ok=await request('rpc/nardino_chess_public_relist',{p_room:row.id});
+    }else{
+     const id=await request('rpc/nardino_chess_create_v302',{p_name:name,p_public:true,p_minutes:minutes,p_increment:increment});
+     ok=codePattern.test(id||'');
+     if(ok){try{oldRemoved=await request('rpc/nardino_chess_delete_waiting',{p_room:row.id})===true;}catch{oldRemoved=false;}}
+    }
+   }else ok=await request('rpc/nardino_chess_public_change',{p_room:row.id,p_name:name,p_minutes:minutes,p_increment:increment});
    if(view!=='rooms'||editRoom!==row)return;
    if(!ok)throw Error('CHANGE_ROOM');
-   setRoomEdit(null);hostMessage(tr('Room updated.','اتاق به‌روز شد.'));showMyRooms();void refreshRooms(false,true);
-  }catch{if(view==='rooms'&&editRoom===row)hostMessage(tr('Could not change this room. It may have expired.','اتاق تغییر نکرد؛ شاید مهلتش گذشته باشد.'));}
+   setRoomEdit(null);
+   hostMessage(!row.relist?tr('Room updated.','اتاق به‌روز شد.'):oldRemoved?tr('Room re-listed.','اتاق دوباره ثبت شد.'):tr('Room re-listed. The old copy is still in Expired.','اتاق دوباره ثبت شد؛ نسخهٔ قبلی هنوز در منقضی‌شده‌هاست.'));
+   showMyRooms();void refreshRooms(false,true);
+  }catch(e){if(view==='rooms'&&editRoom===row){
+   const limited=/PUBLIC_LIMIT/.test(e.message);
+   hostMessage(limited?tr('You already have a public room waiting.','یک اتاق عمومی منتظر داری.'):row.relist?tr('Could not re-list this room. The expired room was kept.','اتاق دوباره ثبت نشد؛ نسخهٔ منقضی‌شده دست‌نخورده است.'):tr('Could not change this room. It may have expired.','اتاق تغییر نکرد؛ شاید مهلتش گذشته باشد.'));
+  }}
   finally{if(editRoom===row)submit.disabled=false;}
   return;
  }
@@ -602,7 +619,7 @@ $('white-press').addEventListener('click',()=>void pressClock('w'));$('black-pre
 $('legacy-recover').addEventListener('click',()=>{if(!confirm(tr('Restore the earlier daily game only if it belongs to you?','فقط اگر بازی قبلی متعلق به شماست، آن را بازگردانید.')))return;try{const old=new Chess();old.loadPgn(read(legacyDailyKey,''));game=old;recordEligible=true;matchId=newMatchId();persist();render();if(game.turn()==='b')void think();}catch{error=tr('Could not restore earlier game.','بازی پیشین بازیابی نشد.');render();}});
 setInterval(()=>{if(view==='play'){if(clock&&!clock.stopped&&!game.isGameOver()&&localLeft(clock.turn)<=0)expireLocal();else renderClock();}},200);
 addEventListener('pagehide',persist);addEventListener('online',()=>{if(room?.timing?.game_status!=='completed'&&room)pollRoom(room);});
-const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view,forgetOpponent,onOwnRooms:paintPublicRooms,onCreated:()=>{hostMessage(tr('Private room created. Open Share Game in My Rooms.','اتاق خصوصی ساخته شد؛ از اتاق‌های من اشتراک بازی رو باز کن.'));showMyRooms();},replaceInvite:id=>{
+const privateInvite=createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,activeView:()=>view,forgetOpponent,onOwnRooms:paintPublicRooms,onCreated:()=>{hostMessage(tr('Private room created. Open Invite Opponent in My Rooms.','اتاق خصوصی ساخته شد؛ از اتاق‌های من دعوت حریف رو باز کن.'));showMyRooms();},replaceInvite:id=>{
  forgetOpponent();
  history.replaceState({nardinoChess:true,view:'invite'},'',routeURL('invite',{invite:id}));display('invite');
 }});

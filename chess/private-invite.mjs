@@ -13,6 +13,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
  let current=null,poll=0,refreshing=false,notice='';
  let expiredRows=[],listGeneration=0,listKey='',listBusy=false;
  const deleting=new Set(),removed=new Set(),cancelling=new Set();
+ let expiredEditor=null;
  const open=id=>go('invite',{invite:id});
  const r=(kind,data)=>request('rpc/nardino_chess_private_'+kind,data??{});
  const card=$('chess-recipient-card'),details=$('chess-invite-details'),recipientAccept=$('chess-recipient-accept'),recipientDecline=$('chess-recipient-decline'),portrait=$('chess-recipient-avatar');
@@ -346,18 +347,76 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   };
   check.append(yes,no);wrap.append(button,check);return wrap;
  }
+ function expiredEditorForm(row,edit,controls){
+  const old=$('chess-private-expired-notice');old.hidden=true;
+  const form=document.createElement('form');form.className='chess-expired-editor friendly-fields';
+  const name=document.createElement('input');name.required=true;name.maxLength=60;name.value=row.name;
+  const preset=$('online-clock-preset').cloneNode(true);preset.removeAttribute('id');
+  const value=Number(row.time_minutes)+','+Number(row.increment_seconds);
+  if(![...preset.options].some(o=>o.value===value))preset.add(new Option(value.replace(',',' + '),value));
+  preset.value=value;
+  const date=document.createElement('input');date.type='datetime-local';date.required=true;
+  date.value=localInput(new Date(Date.now()+15*60000));
+  date.min=localInput(new Date(Date.now()+60000));
+  const labelled=(label,input)=>{const el=document.createElement('label');el.append(label,input);return el;};
+  if(edit)form.append(labelled(tr('Room name','نام اتاق'),name),labelled(tr('Time control','کنترل زمان'),preset));
+  form.append(labelled(tr('New start date and time','تاریخ و ساعت شروع جدید'),date));
+  const hint=document.createElement('small');hint.textContent=tr('This creates a fresh opponent link. The old invitation stays expired.','لینک تازه‌ای برای حریف ساخته می‌شود؛ دعوت قبلی منقضی می‌ماند.');
+  const buttons=document.createElement('div');buttons.className='room-actions';
+  const submit=document.createElement('button');submit.type='submit';submit.className='bg-button';submit.textContent=edit?tr('Save & Re-list','ذخیره و ثبت دوباره'):tr('Re-list','ثبت دوباره');
+  const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent=tr('Cancel','انصراف');
+  const reply=document.createElement('p');reply.setAttribute('role','status');
+  buttons.append(submit,close);form.append(hint,buttons,reply);
+  close.onclick=()=>{expiredEditor=null;form.remove();controls[edit?0:1].focus();};
+  form.onsubmit=async e=>{
+   e.preventDefault();if(submit.disabled||deleting.has(row.id))return;
+   const when=new Date(date.value),roomName=name.value.trim(),[minutes,increment]=preset.value.split(',').map(Number);
+   if(!roomName||!Number.isFinite(+when)||+when<Date.now()+45000){reply.textContent=tr('Enter a room name and a future start time.','نام اتاق و زمان شروع در آینده را وارد کن.');return;}
+   submit.disabled=close.disabled=name.disabled=preset.disabled=date.disabled=true;controls.forEach(b=>b.disabled=true);deleting.add(row.id);
+   reply.textContent='';
+   try{
+    const id=await r('link_create',{p_name:roomName,p_start:when.toISOString(),p_minutes:minutes,p_increment:increment});
+    if(!uuid.test(id||''))throw Error('NO_ROOM');
+    let oldHidden=false;
+    try{oldHidden=await r('delete_expired',{p_booking:row.id})===true;}catch{}
+    if(oldHidden)removed.add(row.id);
+    if(expiredEditor?.form===form)expiredEditor=null;
+    if(activeView()==='rooms'){
+     savedId=id;onCreated?.();
+     $('chess-private-notice').textContent=oldHidden?tr('Room re-listed with a new start time.','اتاق با زمان شروع جدید ثبت شد.'):tr('Room re-listed. The old copy is still in Expired.','اتاق دوباره ثبت شد؛ نسخهٔ قبلی هنوز در منقضی‌شده‌هاست.');
+     await loadList();
+    }
+   }catch{reply.textContent=tr('Could not re-list this room. Your expired room was kept.','اتاق دوباره ثبت نشد. اتاق منقضی‌شده دست‌نخورده است.');}
+   finally{
+    deleting.delete(row.id);controls.forEach(b=>b.disabled=false);submit.disabled=close.disabled=name.disabled=preset.disabled=date.disabled=false;
+    for(const control of $('chess-private-expired-list').querySelectorAll('[data-booking="'+row.id+'"] .room-actions > button'))if(!control.closest('form'))control.disabled=false;
+   }
+  };
+  return form;
+ }
  function paintExpired(){
   const group=$('chess-private-expired-list');
   if(!group)return;
   group.replaceChildren(...expiredRows.map(row=>{
    const card=document.createElement('div'),info=document.createElement('div'),name=document.createElement('strong'),detail=document.createElement('small'),actions=document.createElement('div'),button=document.createElement('button');
-   card.className='room';card.dataset.privateExpiredRoom='';
+   card.className='room';card.dataset.privateExpiredRoom='';card.dataset.booking=row.id;
    name.textContent=row.name;
    detail.className='room-meta';detail.textContent=tr('Private Chess Room','اتاق خصوصی شطرنج')+' · '+dateTime(row.starts_at)+' · '+status(row);
    actions.className='room-actions';button.type='button';button.className='danger chess-expired-delete';
+   const controls=[true,false].map(edit=>{
+    const b=document.createElement('button');b.type='button';b.className='secondary';b.disabled=deleting.has(row.id);b.textContent=edit?tr('Edit','ویرایش'):tr('Re-list','ثبت دوباره');
+    b.onclick=()=>{
+     if(expiredEditor?.form.querySelector('button[type=submit]')?.disabled)return;
+     expiredEditor?.form.remove();
+     const form=expiredEditorForm(row,edit,controls);
+     expiredEditor={id:row.id,form};card.append(form);form.querySelector('input')?.focus();
+    };
+    return b;
+   });
+   controls.push(button);
    button.textContent=tr('Delete','حذف');button.disabled=deleting.has(row.id);
    button.addEventListener('click',()=>void deleteExpired(row,button));
-   info.append(name,detail);actions.append(button);card.append(info,actions);return card;
+   info.append(name,detail);actions.append(...controls);card.append(info,actions);if(expiredEditor?.id===row.id)card.append(expiredEditor.form);return card;
   }));
  }
  async function deleteExpired(row,button){
@@ -366,7 +425,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
   deleting.add(row.id);button.disabled=true;message.hidden=true;
   try{
    if(await r('delete_expired',{p_booking:row.id})!==true)throw Error('NOT_REMOVED');
-   removed.add(row.id);expiredRows=expiredRows.filter(x=>x.id!==row.id);
+   removed.add(row.id);if(expiredEditor?.id===row.id)expiredEditor=null;expiredRows=expiredRows.filter(x=>x.id!==row.id);
    paintExpired();onOwnRooms?.();
    message.textContent=tr('Room deleted from My Rooms.','اتاق از اتاق‌های من حذف شد.');
   }catch{message.textContent=tr('Could not delete the room. Try again.','اتاق حذف نشد. دوباره امتحان کن.');}
@@ -384,6 +443,7 @@ export function createPrivateInvitationUI({request,$,tr,go,openRoom,routeURL,act
    listKey=key;
    const opened=new Set(Array.from(ownList.querySelectorAll('.chess-private-room-share[open]'),el=>el.parentElement.dataset.booking));
    expiredRows=rows.filter(row=>row.mine&&row.status==='expired');
+   if(expiredEditor&&!expiredRows.some(row=>row.id===expiredEditor.id))expiredEditor=null;
    ownPresent=rows.some(row=>row.mine&&row.status!=='expired');
    if(activeView()==='rooms')paintExpired();
    onOwnRooms?.();
