@@ -1,5 +1,5 @@
 import './pull-to-refresh.mjs';
-import {placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=308';
+import {isPlayingBackgammonBoard,placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=317-no-board-toolbar';
 import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=313-logo-continuity';
 
 function makeLogoFocusable(image){
@@ -39,7 +39,7 @@ export function pageShareURL(source=location.href){
 
 function installPageShare(){
  const excluded=/^\/(?:account|admin|brand-logo)\.html$|^\/backgammon-online\/(?:tournament-admin|tournament-program-admin)\.html$/;
- if(document.body.hasAttribute('data-no-page-share')||document.documentElement.classList.contains('nardino-embedded-match')||excluded.test(location.pathname)||document.querySelector('[data-nardino-page-share]'))return;
+ if(isPlayingBackgammonBoard()||document.body.hasAttribute('data-no-page-share')||document.documentElement.classList.contains('nardino-embedded-match')||excluded.test(location.pathname)||document.querySelector('[data-nardino-page-share]'))return;
  const fa=()=>document.documentElement.lang==='fa';
  const text={
   title:()=>fa()?'اشتراک‌گذاری این صفحه':'Share this page',
@@ -97,7 +97,7 @@ function installPageShare(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPageShare,{once:true});else installPageShare();
 
 
-void import("/NARDINO-BG/site-notifications.mjs?v=match-label1");
+void import("/NARDINO-BG/site-notifications.mjs?v=317-no-board-toolbar");
 if(!/\/(?:play|match)\.html$/i.test(location.pathname)){
  void import("/NARDINO-BG/backgammon-online/global-join-requests.mjs?v=same-tab-join1").catch(()=>{});
 }
