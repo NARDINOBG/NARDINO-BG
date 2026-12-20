@@ -19,8 +19,9 @@ body.board-lab { box-sizing:border-box; margin:0; min-height:100vh; min-height:1
 .board-lab #targets {position:absolute;inset:0;z-index:2;pointer-events:none}
 .board-lab #targets .spot {pointer-events:auto;touch-action:none}
 .board-lab #targets .spot:focus-visible {outline:2px solid #ffdf88;outline-offset:-3px}
-.board-lab #board .profile-left {left:0;top:0}
-.board-lab #board .profile-left img {left:50%;top:0;width:105%;height:auto;transform:translateX(-50%);border:0;background:none}
+.board-lab #board .profile-left {left:4%;top:2%}
+.board-lab #board .profile-left::after {display:none}
+.board-lab #board .profile-left img {left:50%;top:0;width:92%;height:auto;transform:translateX(-50%);border:0;background:none}
 .board-lab #board #dice {z-index:3}
 .board-lab [hidden] {display:none}
 </style>
