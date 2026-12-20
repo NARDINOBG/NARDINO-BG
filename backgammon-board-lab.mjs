@@ -4,6 +4,12 @@ const fields = [[229,871],[912,1554]];
 const laneWidth = (fields[0][1] - fields[0][0]) / 6;
 const diameter = laneWidth * .94;
 const pointLength = (bottom - top) * .382;
+const stackStep = 62;
+// Anchor the circle's edge, not a fixed center offset, after vertical resizing.
+function pointY(lower, rank) {
+  const anchor = lower ? bottom - rank * stackStep : top + rank * stackStep;
+  return `calc(${100 * anchor / H}% ${lower ? '-' : '+'} var(--checker-size) / 2)`;
+}
 const ns = 'http://www.w3.org/2000/svg';
 
 function drawField() {
@@ -56,7 +62,7 @@ try {
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
   const board = boardPage.querySelector('#board');
   board.dataset.profileName='Player';
-  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep:62,inset:diameter/2+3,
+  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,inset:diameter/2+3,pointY,
     centers:fields.flatMap(([left])=>Array.from({length:6},(_,i)=>left+(i+.5)*laneWidth))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   board.prepend(drawField());
@@ -66,7 +72,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview4');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview6');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);

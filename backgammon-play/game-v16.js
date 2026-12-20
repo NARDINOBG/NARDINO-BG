@@ -676,7 +676,7 @@ function positionPieces(game,starts=new Set()){
  rows.forEach((row,half)=>row.forEach((position,i)=>{
   const point=position;
   const n=game.points[point-1],x=xs[i];
-  const y=j=>preview?(half?preview.bottom-preview.inset-j*preview.stackStep:preview.top+preview.inset+j*preview.stackStep):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))';
+  const y=j=>preview?(preview.pointY?.(half,j)??(half?preview.bottom-preview.inset-j*preview.stackStep:preview.top+preview.inset+j*preview.stackStep)):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))';
   for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,y(j),j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j);
   const lane=preview?.laneWidth ?? 106;
   if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-lane/2,preview?(half?preview.bottom-preview.pointLength-55:preview.top):half?446:105)+';width:'+(preview?100*lane/1846:5.74)+'%;height:40%"></button>';
