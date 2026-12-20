@@ -33,8 +33,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #dice {z-index:3}
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
-  --lab-tray-center:86.9%;
-  --lab-tray-width:5.2%;
+  --lab-tray-center:86.25%;
+  --lab-tray-width:3.25%;
   --lab-control-center:92.65%;
   --lab-key-width:max(6%,min(44px,6.2%));
 }
@@ -62,19 +62,22 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board :is(.tray-well,.tray-stack) {
   left:var(--lab-tray-center);
   width:var(--lab-tray-width);
-  height:35%;
+  height:32%;
   transform:translateX(-50%);
 }
 .board-lab #board .tray-well {
   z-index:1;
   background:var(--board-well-burgundy);
-  border:1px solid #744632;
+  border:1px solid #622631;
   border-radius:17% / 5.5%;
-  box-shadow:inset 0 4px 8px #050307cf,inset 0 -1px 2px #d49a6277;
+  box-shadow:inset 0 4px 8px #050307cf,inset 0 -1px 2px #a74b5855;
 }
+/* Leave the original red rail visible on both sides of each recessed well.
+   Size the borne-off pieces to the well, not to a checker on the playfield. */
+.board-lab #board .tray-stack .tray-checker {width:84%}
 .board-lab #board:has(#forced-auto:not([hidden])) .board-velvet-patch {z-index:0}
-.board-lab #board :is(.tray-well,.tray-stack).tray-top {top:11.1%;bottom:auto}
-.board-lab #board :is(.tray-well,.tray-stack).tray-bottom {top:auto;bottom:5.8%}
+.board-lab #board :is(.tray-well,.tray-stack).tray-top {top:13.2%;bottom:auto}
+.board-lab #board :is(.tray-well,.tray-stack).tray-bottom {top:auto;bottom:7.9%}
 .board-lab #board :is(#off-black,#off-white) {left:var(--lab-tray-center);transform:translate(-50%,-50%)}
 .board-lab [hidden] {display:none}
 </style>
@@ -84,6 +87,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=9"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=10"></script>
 </body>
 </html>
