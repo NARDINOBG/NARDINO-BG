@@ -6,7 +6,7 @@ import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTit
 const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=3',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=4',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;

@@ -1,5 +1,6 @@
-#homeMenuControls{display:none;position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:100002;align-items:flex-start;gap:8px;direction:ltr}
+#homeMenuControls{display:none;position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:100002;align-items:flex-start;gap:24px;direction:ltr}
 body.games-visible #homeMenuControls{display:flex}
+#homeMenuControls > button.site-notification-bell{translate:none!important;transform:none!important}
 #mainDrawer{position:relative;width:46px;flex:none;color:#ffe8b9;font:600 16px/1.4 system-ui}
 #mainDrawer > summary{cursor:pointer;display:grid;place-content:center;gap:4px;box-sizing:border-box;width:46px;height:46px;list-style:none;background:#13233b;border:1px solid #bb9257;border-radius:9px;touch-action:manipulation}
 #mainDrawer > summary::-webkit-details-marker{display:none}

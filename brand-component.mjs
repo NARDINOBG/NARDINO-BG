@@ -117,4 +117,4 @@ function ensureInteriorBrand(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInteriorBrand,{once:true});else ensureInteriorBrand();
 
-void import("./support-help.mjs?v=6").catch(()=>{});
+void import("./support-help.mjs?v=7").catch(()=>{});
