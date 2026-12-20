@@ -97,7 +97,7 @@ function installPageShare(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installPageShare,{once:true});else installPageShare();
 
 
-void import("/NARDINO-BG/site-notifications.mjs?v=drawer-bell2");
+void import("/NARDINO-BG/site-notifications.mjs?v=booking-expiry1");
 if(!/\/(?:play|match)\.html$/i.test(location.pathname)){
  void import("/NARDINO-BG/backgammon-online/global-join-requests.mjs?v=same-tab-join1").catch(()=>{});
 }

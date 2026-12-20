@@ -244,7 +244,15 @@ function install(){
    })):items.filter(row=>row.type==='join');
    if(newsReads.status==='fulfilled')for(const row of newsReads.value)readNews.add(row.news_id);
    const publicNews=news.status==='fulfilled'?news.value.map(row=>({...row,type:'news',url:siteURL('news.html#news-'+encodeURIComponent(row.id))})):items.filter(row=>row.type==='news');
-   const individual=personal.status==='fulfilled'?personal.value.map(row=>{if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal'};}):items.filter(row=>row.type==='personal');
+   // A linked Backgammon notice is actionable only while its booking is still
+   // available. The invitations RPC omits old bookings and supplies live status
+   // for the rest. Keep records intact; exclude stale alerts from both badge and list.
+   const availableBackgammon=new Set(games.status==='fulfilled'
+    ?games.value.filter(row=>!row.expired&&!row.finished).map(row=>row.id):[]);
+   const individual=(personal.status==='fulfilled'?personal.value.map(row=>{
+    if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal'};
+   }):items.filter(row=>row.type==='personal'))
+    .filter(row=>row.match_game!=='backgammon'||!row.match_booking_id||availableBackgammon.has(row.match_booking_id));
    const registrations=referrals.status==='fulfilled'?referrals.value.map(row=>{
     const friend=friends.status==='fulfilled'&&friends.value.find(f=>f.user_id===row.id&&['pending','accepted'].includes(f.status));
     return {...row,type:'referral',sent:!!friend||items.some(x=>x.type==='referral'&&x.id===row.id&&x.sent)};
