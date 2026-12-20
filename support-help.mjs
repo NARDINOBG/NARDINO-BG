@@ -2,7 +2,7 @@ import {origin,key} from './nardino-auth-config.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
 import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
 
-const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11V9a8 7 0 0 1 16 0v2"/><rect x="3" y="10" width="4" height="5.5" rx="1.5"/><rect x="17" y="10" width="4" height="5.5" rx="1.5"/><path d="M7.4 13.4c.5 2.7 2.3 4 4.6 4 1 0 2-.3 2.8-.9M19 15.5v.8a2 2 0 0 1-2 2h-2M4.2 22c.9-2 2.9-3.2 5.2-3.5m5.2 1.4c2.4.2 4.2.7 5.2 2.1"/></svg>';
+const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
 const dialogCss=new URL('./support-help.css?v=2',import.meta.url).href;
