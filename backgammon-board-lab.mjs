@@ -3,6 +3,7 @@ const W = 1846, H = 852, top = 93, bottom = 803;
 const fields = [[229,871],[912,1554]];
 const laneWidth = (fields[0][1] - fields[0][0]) / 6;
 const diameter = laneWidth * .94;
+const pointLength = (bottom - top) * .382;
 const ns = 'http://www.w3.org/2000/svg';
 
 function drawField() {
@@ -18,7 +19,6 @@ function drawField() {
     <linearGradient id="lab-red" x2="0%" y2="100%"><stop stop-color="#650e17"/><stop offset="1" stop-color="#41040b"/></linearGradient>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
-  const pointLength = (bottom - top) * .382;
   svg.innerHTML = defs + fields.map(([left,right]) => {
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     for (let i=0;i<6;i++) {
@@ -32,59 +32,43 @@ function drawField() {
   return svg;
 }
 
-function fitCheckers(pieces) {
-  // Keep the original starting position; align centers to the new equal-width lanes.
-  const count = new Map();
-  for (const piece of pieces.querySelectorAll('.checker')) {
-    const oldX = parseFloat(piece.style.left) * W / 100;
-    const side = parseFloat(piece.style.top) < 53 ? 'top' : 'bottom';
-    const left = fields[oldX < W/2 ? 0 : 1][0];
-    const column = Math.max(0,Math.min(5,Math.floor((oldX-left)/laneWidth)));
-    const x = left + (column+.5)*laneWidth;
-    const key = x + ':' + side;
-    const rank = count.get(key) || 0;
-    count.set(key, rank+1);
-    const inset = diameter/2 + 3 + rank*58;
-    const y = side === 'top' ? top+inset : bottom-inset;
-    Object.assign(piece.style, {left:`${100*x/W}%`,top:`${100*y/H}%`,width:`${100*diameter/W}%`});
-  }
-}
 
 const status = document.querySelector('#lab-status');
 try {
-  const response = await fetch('/NARDINO-BG/backgammon-board.html', {credentials:'omit'});
+  const root = '/NARDINO-BG/';
+  const response = await fetch(root+'backgammon-board.html', {credentials:'omit'});
   if (!response.ok) throw new Error('Board source unavailable');
-
-  // Read the production artwork and initial layout, never execute its game scripts.
+  // Import the real board's layout and styles without executing its portal/auth scripts.
   const source = document.createElement('template');
   source.innerHTML = await response.text();
   const templateBoard = source.content.querySelector('#board');
-  const artStyles = [...source.content.querySelectorAll('style')].filter(
-    node => node.textContent.includes('--board-art:url(') || node.textContent.includes('--board-key-burgundy:')
-  );
-  if (!artStyles.length || !templateBoard?.querySelector('.checker')) throw new Error('Board layout unavailable');
-
-  const board = document.createElement('div');
-  board.id = 'board';
-  board.setAttribute('role', 'img');
-  board.setAttribute('aria-label', 'Nardino backgammon board with the starting checker positions');
-  board.append(drawField());
-  const show = '.board-rails,#pieces,.lotus,.rail-well,.tray-well';
-  for (const child of templateBoard.children) {
-    if (!child.matches(show)) continue;
-    const copy = child.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true');
-    if (copy.id === 'pieces') fitCheckers(copy);
-    board.append(copy);
-  }
+  const main = templateBoard?.closest('main');
+  if (!main?.querySelector('#daily-level')) throw new Error('Board layout unavailable');
   const layout = document.querySelector('#lab-layout');
-  for (const {textContent} of artStyles) {
-    const style = document.createElement('style');
-    style.textContent = textContent;
-    layout.before(style);
+  const sheets = new Set(['board-rails.css','match-result.css','level-shield.css','checker-layout.css','backgammon-landscape.css','turn-cue.css']);
+  for (const style of source.content.querySelectorAll('style,link[rel=stylesheet]')) {
+    if(style.tagName==='STYLE' || sheets.has(new URL(style.getAttribute('href'),document.baseURI).pathname.split('/').pop())){
+      layout.before(style.cloneNode(true));
+    }
   }
-  status.replaceWith(board);
+  const boardPage = main.cloneNode(true);
+  boardPage.querySelectorAll('script,[id^=daily-auth],#daily-sign-in').forEach(node=>node.remove());
+  boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
+  const board = boardPage.querySelector('#board');
+  board.dataset.profileName='Player';
+  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep:58,inset:diameter/2+3,
+    centers:fields.flatMap(([left])=>Array.from({length:6},(_,i)=>left+(i+.5)*laneWidth))});
+  board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
+  board.prepend(drawField());
+  const avatar=document.createElement('img');
+  avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=4';
+  board.querySelector('#profile-left').append(avatar);
+  const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
+  if(rotate)document.body.prepend(rotate);
+  document.querySelector('main').replaceWith(boardPage);
+  await import(root+'backgammon-play/game-v16.js?v=board-preview4');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
+  if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);
   console.error(error);
 }

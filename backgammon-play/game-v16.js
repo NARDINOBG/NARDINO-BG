@@ -12,15 +12,17 @@ import {showTurn,diceSlots,dieLabel} from './turn-cue.mjs?v=313-turn-dice';
 import {forcedCheckerMove} from './forced-play.mjs?v=313-forced-bear-off';
 
 const el=id=>document.getElementById(id);
-const xs=[285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
+// Only the Board Preview supplies alternate coordinates and guest storage.
+const preview=location.pathname.endsWith('/backgammon-board-lab.html') ? el('board')?.previewGeometry : null;
+const xs=preview?.centers ?? [285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
 let game,diceOrder,undoStack,deadline,flagStage;
 const view='w';
 const params=new URLSearchParams(location.search);
 const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
-const computerIndex=params.get('computer');
+const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
-const daily=!!computer&&params.get('daily')==='1';
+const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
 const dailySettingsOpen=()=>daily&&!el('daily-level').hidden;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
@@ -43,9 +45,9 @@ let computerMatch=params.get('computerMatch');
 const persistentComputer=!!computer&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
 let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
-const computerKey=()=>persistentComputer?'nardino-computer-match:'+computerMatch:
+const computerKey=()=>preview?'nardino-board-preview-match:v1':persistentComputer?'nardino-computer-match:'+computerMatch:
  daily?'nardino-daily-match:'+account?.user.id:'nardino-board:'+location.search;
-const matchStorage=()=>persistentComputer||daily?localStorage:sessionStorage;
+const matchStorage=()=>!preview&&(persistentComputer||daily)?localStorage:sessionStorage;
 const rollDie=()=>1+Math.floor(Math.random()*6);
 const isFinal=()=>!computer||Math.max(scores.w,scores.b)>=target;
 const matchScore=()=>scores.w+' – '+scores.b;
@@ -123,7 +125,7 @@ if(computer){
   try{sessionStorage.setItem('nardino_match_open_elsewhere',computerMatch)}catch{}
  });
 }
-const forcedMovePreference='nardino-backgammon-auto-forced-move';
+const forcedMovePreference=preview?'nardino-board-preview-auto-forced-move':'nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
 let autoRoll=false,autoForced=true,forcedTimer=null,forcedUndoPosition=null;
 try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
@@ -571,7 +573,7 @@ function openingMessage(){
  return dice+(w>b?(fa?'شما شروع می‌کنید':'You start'):(fa?'کامپیوتر شروع می‌کند':'Computer starts'));
 }
 function coords(x,y){return 'left:'+x/1846*100+'%;top:'+(typeof y==='string'?y:y/852*100+'%')}
-const checkerDiameter=68;
+const checkerDiameter=preview?.diameter ?? 68;
 function checker(color,x,y,n='',size=checkerDiameter,id=1){
  const fold=';--fold-angle:'+((id*137.5)%360)+'deg;--fold-x:'+((id*37)%101)+'%;--fold-y:'+((id*53)%101)+'%';
  return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+size/1846*100+'%'+fold+'">'+n+'</span>';
@@ -674,8 +676,10 @@ function positionPieces(game,starts=new Set()){
  rows.forEach((row,half)=>row.forEach((position,i)=>{
   const point=position;
   const n=game.points[point-1],x=xs[i];
-  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))',j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j);
-  if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-53,half?446:105)+';width:5.74%;height:40%"></button>';
+  const y=j=>preview?(half?preview.bottom-preview.inset-j*preview.stackStep:preview.top+preview.inset+j*preview.stackStep):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))';
+  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,y(j),j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j);
+  const lane=preview?.laneWidth ?? 106;
+  if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-lane/2,preview?(half?preview.bottom-preview.pointLength-55:preview.top):half?446:105)+';width:'+(preview?100*lane/1846:5.74)+'%;height:40%"></button>';
  }));
  for(const color of ['w','b']){
   const near=color===view,bar=color==='w'?game.barW:game.barB,off=color==='w'?game.offW:game.offB;
@@ -865,6 +869,7 @@ function destinationRect(point){
  const center=xs[column];
  // Match the triangle bases and tips of the 1846 × 852 board artwork.
  const burgundy=(column%2===0)===bottom;
+ if(preview)return {x:center-preview.laneWidth/2,y:bottom?preview.bottom-preview.pointLength:preview.top,width:preview.laneWidth,height:preview.pointLength,shape:(bottom?'bottom':'top')+(burgundy?' burgundy':'')};
  return {x:center-53.25,y:bottom?472:94,width:106.5,height:bottom?331:316,
   shape:(bottom?'bottom':'top')+(burgundy?' burgundy':'')};
 }
@@ -1070,7 +1075,7 @@ function sound(won){
   osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+interval);
  });
 }
-const statsKey='nardino-local-player-stats-v1';
+const statsKey=preview?'nardino-board-preview-player-stats':'nardino-local-player-stats-v1';
 const statRow=()=>({games:0,wins:0,streak:0,best:0});
 let playerStats={w:statRow(),b:statRow()};
 try{
@@ -1383,7 +1388,7 @@ if(daily){
  };
  textNewGame();document.addEventListener('languagechange',textNewGame);
  newGame.onclick=()=>{
-  if(newGame.disabled||!account||rolling||flagStage||dailySettingsOpen())return;
+  if(newGame.disabled||(!preview&&!account)||rolling||flagStage||dailySettingsOpen())return;
   saveComputer();
   showDailySettings(!isFinal());
  };
@@ -1409,8 +1414,11 @@ if(daily){
  style.addEventListener('change',syncDailyAutoRoll);
  toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
- reset();
- showDailySettings();
+ if(preview){
+  el('daily-close-settings').onclick=()=>location.assign('/NARDINO-BG/backgammon.html#boardPreview');
+  if(!restoreComputer()) {dailyLevel='expert';reset();}
+  if(game.phase==='finished'&&isFinal())showDailySettings();else render();
+ }else{reset();showDailySettings();}
  chooser.onclick=event=>{
   const button=event.target.closest('[data-daily-level]');
   if(!button||button.disabled||chooser.hidden)return;
