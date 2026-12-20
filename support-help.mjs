@@ -1,3 +1,4 @@
+import {placeBoardControl} from './site-toolbar.mjs?v=317-no-board-toolbar';
 import {origin,key} from './nardino-auth-config.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
 import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
@@ -5,7 +6,7 @@ import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTit
 const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=2',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=3',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
@@ -15,7 +16,9 @@ function install(){
  const trigger=button('',open);trigger.dataset.nardinoHelp='';trigger.className='nardino-toolbar-button';trigger.style.borderRadius='50%';trigger.innerHTML=svg;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','nardino-help-panel');trigger.hidden=true;
  const label=()=>{trigger.title=l('Help','راهنما');trigger.setAttribute('aria-label',trigger.title);};
  document.addEventListener('languagechange',label);label();
- document.body.append(trigger);css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
+ document.body.append(trigger);
+ if(document.documentElement.classList.contains('local-backgammon-board')&&document.querySelector('#board #flag'))placeBoardControl(trigger,'help');
+ css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
  let dialog,history=[],lastQuestion="",busy=false,render;
  function open(){
   const gate=document.documentElement.dataset.access;

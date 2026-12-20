@@ -5,8 +5,9 @@ body button[data-nardino-help]{
  width:var(--nardino-header-action-size,42px);height:var(--nardino-header-action-size,42px);margin:0;padding:0;
  color:#ffdf96;background:#13233b;border:1px solid #bb9257;border-radius:9px;cursor:pointer;touch-action:manipulation;
 }
+body button[data-nardino-help].board-toolbar-control > svg{width:78%;height:78%}
 body button[data-nardino-help][hidden]{display:none}
-body:has([data-nardino-help]:not([hidden])) button:is([data-nardino-page-share],.site-notification-bell,.site-back-button,#chess-board-size):not(.board-toolbar-control){
+body:has([data-nardino-help]:not([hidden],.board-toolbar-control)) button:is([data-nardino-page-share],.site-notification-bell,.site-back-button,#chess-board-size):not(.board-toolbar-control){
  translate:calc(-1 * (var(--nardino-header-action-size,42px) + var(--nardino-header-action-gap,8px))) 0;
 }
 @media(min-width:900px) and (min-aspect-ratio:5/4){
