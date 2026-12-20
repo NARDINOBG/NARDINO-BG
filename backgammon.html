@@ -83,6 +83,16 @@ const paint=()=>{
 };
 paint();document.addEventListener('backgammonlanguage',paint);
 
+// Opt-in preview; the normal game menu has no new item until approved.
+if (new URLSearchParams(location.search).get('board-lab') === '1') {
+ const link=document.createElement('a');
+ link.href='/NARDINO-BG/backgammon-board-lab.html';
+ link.textContent=local('Board Preview','پیش‌نمایش تخته');
+ link.style.cssText='display:inline-block;margin:.65rem auto;color:#f4d599;font:600 .9rem system-ui;text-underline-offset:.2em';
+ document.querySelector('.game-menu').after(link);
+}
+
+
 const icons=[...document.querySelectorAll('.game-menu .event-symbol')];
 const delays=icons.map((_,index)=>index*125);
 for(let index=delays.length-1;index>0;index--){

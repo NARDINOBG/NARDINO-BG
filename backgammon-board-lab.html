@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080811">
+<base href="/NARDINO-BG/backgammon-play/">
+<title>NARDINO · Board Preview</title>
+<link rel="stylesheet" href="board-rails.css?v=1">
+<style id="lab-layout">
+body.board-lab { box-sizing:border-box; margin:0; min-height:100vh; min-height:100svh; padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); display:grid; place-items:center; background:#080811; color:#f4d599; font:600 14px system-ui,sans-serif }
+.board-lab main { width:94%; width:min(94%,192svh,1600px); height:auto; }
+.board-lab #board { width:100%; height:auto; aspect-ratio:1846/852; }
+.board-lab [hidden] {display:none}
+</style>
+</head>
+<body class="board-lab">
+<main aria-label="Nardino backgammon board preview">
+  <p id="lab-status" role="status">Loading board…</p>
+</main>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=1"></script>
+</body>
+</html>
