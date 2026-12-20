@@ -56,7 +56,7 @@ try {
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
   const board = boardPage.querySelector('#board');
   board.dataset.profileName='Player';
-  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep:58,inset:diameter/2+3,
+  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep:62,inset:diameter/2+3,
     centers:fields.flatMap(([left])=>Array.from({length:6},(_,i)=>left+(i+.5)*laneWidth))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   board.prepend(drawField());
