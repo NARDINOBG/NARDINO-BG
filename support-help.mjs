@@ -4,9 +4,10 @@ import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
 import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
 
 const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
+const headsetSvg='<svg class="help-headset-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 10c2-3 7-4 10-1.5 2.5 2 3.4 5 3.4 8l3.1 4.7h-3.6v2.4c0 3-1.6 4.6-4.2 4.6H21v3.6M14 27v4.8m-8.5 5c.5-3 3.5-4.8 8.5-5l3.5 3 3.5-3c5.4.3 8.6 2.2 9 5"/><path d="M8 18v-2a10 10 0 0 1 17-7.1"/><rect x="6.5" y="17" width="6" height="10" rx="2.6"/><path d="M12 24.5c1.3 1.8 3.2 2.4 5.4 2l3.4-.6"/><path d="m20.8 25.9 2.8-.45" stroke-width="2.7"/></svg>';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=4',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=5',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
@@ -32,7 +33,10 @@ function install(){
   dialog=node('dialog');dialog.id='nardino-help-panel';dialog.setAttribute('aria-labelledby','nardino-help-title');
   const frame=node('section');frame.className='nardino-help-frame';
   const header=node('header');const title=node('h2');title.id='nardino-help-title';
-  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';header.append(title,close);
+  const heading=node('div');heading.className='help-heading';
+  const avatar=node('span');avatar.className='help-heading-avatar';avatar.setAttribute('aria-hidden','true');avatar.innerHTML=headsetSvg;
+  heading.append(avatar,title);
+  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';header.append(heading,close);
   const intro=node('p');const contextChip=node('p');contextChip.className='help-context';
   const question=node('h3');question.id='nardino-help-question';
   const prompts=node('div');prompts.className='help-actions help-options';
