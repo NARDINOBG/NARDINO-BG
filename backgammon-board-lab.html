@@ -12,6 +12,11 @@
 body.board-lab { box-sizing:border-box; margin:0; min-height:100vh; min-height:100svh; padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)); display:grid; place-items:center; background:#080811; color:#f4d599; font:600 14px system-ui,sans-serif }
 .board-lab main { width:94%; width:min(94%,192svh,1600px); height:auto; }
 .board-lab #board { width:100%; height:auto; aspect-ratio:1846/852; }
+.board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
+.board-lab .lab-field {pointer-events:none;z-index:0}
+.board-lab .board-rails {z-index:1}
+.board-lab #pieces {z-index:2;pointer-events:none}
+.board-lab #pieces .checker {max-width:none}
 .board-lab [hidden] {display:none}
 </style>
 </head>
@@ -19,6 +24,6 @@ body.board-lab { box-sizing:border-box; margin:0; min-height:100vh; min-height:1
 <main aria-label="Nardino backgammon board preview">
   <p id="lab-status" role="status">Loading board…</p>
 </main>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=1"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=3"></script>
 </body>
 </html>
