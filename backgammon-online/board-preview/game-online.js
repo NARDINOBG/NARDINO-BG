@@ -48,6 +48,13 @@ function render(data){
  const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
  if(lockVersion!==data.version){lockedSource=null;lockVersion=data.version;}
  const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.filter(m=>!data.traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]):[]);
+ // A blocked roll can pass the turn in the same server update as the actual roll.
+ const passedRoll=!data.readOnly&&g.phase==='roll'&&/^No legal moves\. Turn passed\.$/i.test(g.last||'')&&
+  ['w','b'].includes(g.turn)&&Array.isArray(g.dice)&&g.dice.length===2&&g.dice.every(d=>Number.isInteger(d)&&d>=1&&d<=6);
+ const diceSide=passedRoll?opposite(g.turn):g.turn;
+ const diceLocal=diceSide===role;
+ const legalDice=Array.isArray(data.legalDice)?new Set(data.legalDice):null;
+ const noMoves=rolled&&g.remaining?.length>0&&legalDice?.size===0;
  const key=[g.gameNumber,g.turn,g.turnStartedAt,g.phase,(g.dice||[]).join()].join('|');
  if(key!==diceKey){
   diceKey=key;
@@ -67,12 +74,12 @@ function render(data){
   face.setAttribute('aria-label',value?'Opening die '+value:'');
  }
  const startNote=el('opening-start-note');
- startNote.hidden=!data.openingDisplay&&!data.barPass;
+ startNote.hidden=!data.openingDisplay;
  const tied=openingValues?.[0]===openingValues?.[1];
  startNote.dir=data.fa?'rtl':'ltr';
- startNote.textContent=data.barPass&&!data.openingDisplay?(data.fa?'حرکت قانونی ندارید. نوبت رد شد.':'You have no legal moves · Turn skipped'):tied?(data.fa?'مساوی شد. دوباره تاس بریزید.':'Tie. Roll again.'):g.turn===role?
+ startNote.textContent=tied?(data.fa?'مساوی شد. دوباره تاس بریزید.':'Tie. Roll again.'):g.turn===role?
   (data.fa?'شروع بازی با شماست':'You start the game'):(data.fa?'شروع بازی با حریف است':'Your opponent starts the game');
- el('dice').hidden=showOpening||!rolled;
+ el('dice').hidden=showOpening||(!rolled&&!passedRoll);
  const waitingForOpener=g.openingWhite==null||g.openingBlack==null;
  // In opening each seat may roll independently; acknowledge the local roll first.
  const opener=canRoll(data)?role:waitingForOpener?other:null;
@@ -92,11 +99,15 @@ function render(data){
   if(bar&&near&&targets.has(0))buttons.push('<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+position(858,471)+';width:3.69%;height:38.5%"></button>');
  }
  el('pieces').innerHTML=pieces.join('');el('targets').innerHTML=buttons.join('');
- el('dice').classList.toggle('opponent-dice',!turn);
- const diceSlotsNow=diceSlots(dice,data.barPass?[]:(g.remaining||[]).map(Number));
- el('dice').dataset.zone=turn?'right':'left';
+ el('dice').classList.toggle('opponent-dice',!diceLocal&&legalDice===null&&!passedRoll);
+ const diceSlotsNow=diceSlots(dice,(g.remaining||[]).map(Number),passedRoll);
+ el('dice').dataset.zone=diceLocal?'right':'left';
  el('dice').dataset.double=String(diceSlotsNow.length===4);
- el('dice').innerHTML=diceSlotsNow.map(({face,spent})=>'<button '+(!turn||data.readOnly?'disabled ':'')+'data-die="'+face+'" aria-label="'+dieLabel(face,spent,data.fa)+'" class="'+(spent?'spent':'')+'">'+(dots[face]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ el('dice').innerHTML=diceSlotsNow.map(({face,spent})=>{
+  const unavailable=passedRoll||(!spent&&legalDice!==null&&!legalDice.has(face));
+  const label=dieLabel(face,spent,data.fa)+(unavailable?(data.fa?' · بدون حرکت مجاز':' · No legal move'):'');
+  return '<button '+(passedRoll||!turn||data.readOnly?'disabled ':'')+'data-die="'+face+'" aria-label="'+label+'" class="'+(spent?'spent':unavailable?'unavailable':'')+'">'+(dots[face]||[]).map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>';
+ }).join('');
  text('name-left',data.names[role]);text('name-right',data.names[other]);
  text('pips-white',data.pips[role]);text('pips-black',data.pips[other]);
  text('score',(g[role==='w'?'scoreWhite':'scoreBlack']||0)+' - '+(g[role==='w'?'scoreBlack':'scoreWhite']||0));
@@ -111,7 +122,10 @@ function render(data){
  if(el('chat').disabled)chatOpen=false;
  el('quick-chat').hidden=!chatOpen;
  el('flag').disabled=!enabled||!data.canResign;
- const message=data.readOnly?'':data.connectionLost?'Reconnecting…':data.barPass?(data.fa?'حرکت قانونی ندارید · رد نوبت':'No legal moves · Turn passed'):g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
+ const message=data.readOnly?'':data.connectionLost?'Reconnecting…':passedRoll||noMoves?
+  (diceLocal?(data.fa?'شما حرکت مجاز ندارید.':'You have no legal moves.'):(data.fa?'حریف حرکت مجاز ندارد.':'Opponent has no legal moves.')):g.phase==='opening'&&!canRoll(data)?'Waiting for opening roll':enabled&&turn&&rolled&&!moves.length&&g.remaining?.length?'No legal moves · Tap DONE':'';
+ el('status').dir=data.fa?'rtl':'ltr';
+ el('status').classList.toggle('bar-pass-note',passedRoll||noMoves);
  text('status',message);el('status').hidden=!message;
 }
 let soundState;
@@ -236,7 +250,7 @@ el('targets').onclick=event=>{
  const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 };
-el('dice').onclick=event=>{if(snapshot&&active(snapshot)&&snapshot.game.turn===snapshot.role&&event.target.closest('[data-die]')){dice.reverse();render(snapshot)}};
+el('dice').onclick=event=>{if(snapshot&&active(snapshot)&&snapshot.game.turn===snapshot.role&&event.target.closest('[data-die]:not(:disabled)')){dice.reverse();render(snapshot)}};
 function setRuleControl(id,traditional,disabled){
  const control=el(id);
  control.classList.toggle('traditional-locked',traditional);

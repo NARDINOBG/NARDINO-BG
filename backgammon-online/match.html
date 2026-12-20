@@ -1078,7 +1078,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   if(demo&&reviewIndex===null&&!$('approved-online-board'))return false;
   const host=$('board');
   if(!$('approved-online-board')){
-   let cachedGame,cachedMoves;
+   let cachedGame,cachedMoves,cachedLegalDice;
    window.nardinoOnlineBoard={
     read(){
      if(!game||!room||!role)return null;
@@ -1089,11 +1089,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
        pips:{w:pipCount(position,'w'),b:pipCount(position,'b')}};
      }
-     if(cachedGame!==game){cachedGame=game;cachedMoves=moves()}
+     if(cachedGame!==game){
+      cachedGame=game;
+      const turnMoves=legalMoves(game,game.turn,room.board_style==='traditional');
+      cachedMoves=game.turn===role?turnMoves:[];
+      cachedLegalDice=[...new Set(turnMoves.map(move=>move[2]))];
+     }
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
      return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,fa,canResign:canResign(),traditional:room.board_style==='traditional',
-      cubeLocked:cubeLockReason(),moves:cachedMoves,openingDisplay:openingDisplayActive(),
-      barPass:game.phase==='roll'&&/No legal moves/i.test(game.last||'')&&game.turn!==role,autoRoll:autoRollEnabled(),
+      cubeLocked:cubeLockReason(),moves:cachedMoves,legalDice:cachedLegalDice,openingDisplay:openingDisplayActive(),
+      autoRoll:autoRollEnabled(),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
       messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
@@ -1114,7 +1119,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
-   frame.src='./board-preview/index.html?online=1&rev=317-no-board-toolbar';
+   frame.src='./board-preview/index.html?online=1&rev=317-pass-dice1';
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
