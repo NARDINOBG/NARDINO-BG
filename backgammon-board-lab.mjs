@@ -41,7 +41,7 @@ function drawField() {
 
 // Reload from an empty area of the board. Handle only downward pulls at the top,
 // never a touch that starts on a checker, game control, or modal.
-const hint = document.querySelector('#lab-refresh-hint');
+function installPullRefresh(hint) {
 const threshold = 72;
 let pull = null;
 function cancelPull() {
@@ -50,7 +50,7 @@ function cancelPull() {
 }
 document.addEventListener('touchstart', event => {
   if (event.touches.length !== 1 || window.scrollY > 1 ||
-      event.target.closest('button,a,input,select,textarea,[role="dialog"],#checker-drops')) {
+      event.target.closest?.('button,a,input,select,textarea,[role="dialog"],#checker-drops')) {
     cancelPull();return;
   }
   const finger = event.touches[0];
@@ -82,6 +82,10 @@ document.addEventListener('touchend', event => {
   url.searchParams.set('_refresh', Date.now());
   location.replace(url.href);
 }, {passive:true});
+
+}
+const refreshHint = document.querySelector('#lab-refresh-hint');
+if (refreshHint) installPullRefresh(refreshHint);
 
 const status = document.querySelector('#lab-status');
 try {
