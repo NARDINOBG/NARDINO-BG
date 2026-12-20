@@ -1,11 +1,13 @@
-#mainDrawer{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:100000;color:#ffe8b9;font:600 16px/1.4 system-ui}
-body.games-visible #mainDrawer{display:block}
-/* The home bell already has its own slot next to the drawer. */
-body:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{translate:none}
-#mainDrawer summary{cursor:pointer;display:grid;place-content:center;gap:4px;width:46px;height:46px;list-style:none;background:#13233b;border:1px solid #bb9257;border-radius:9px}
-#mainDrawer summary::-webkit-details-marker{display:none}
-#mainDrawer summary span{width:18px;height:2px;border-radius:2px;background:#ffdf96}
-#mainDrawer nav{display:grid;min-width:195px;margin-top:7px;max-height:calc(100dvh - 74px);overflow:auto;border:1px solid #b89258;border-radius:10px;background:#101d33;box-shadow:0 10px 28px #0008}
+#homeMenuControls{display:none;position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:100002;align-items:flex-start;gap:8px;direction:ltr}
+body.games-visible #homeMenuControls{display:flex}
+#mainDrawer{position:relative;width:46px;flex:none;color:#ffe8b9;font:600 16px/1.4 system-ui}
+#mainDrawer > summary{cursor:pointer;display:grid;place-content:center;gap:4px;box-sizing:border-box;width:46px;height:46px;list-style:none;background:#13233b;border:1px solid #bb9257;border-radius:9px;touch-action:manipulation}
+#mainDrawer > summary::-webkit-details-marker{display:none}
+#mainDrawer > summary > span{width:18px;height:2px;border-radius:2px;background:#ffdf96}
+#mainDrawer:not([open]) > nav{display:none}
+#mainDrawer nav{position:absolute;left:0;top:100%;display:grid;min-width:195px;margin-top:7px;max-height:calc(100dvh - 74px);overflow:auto;border:1px solid #b89258;border-radius:10px;background:#101d33;box-shadow:0 10px 28px #0008}
+html[dir=rtl] #mainDrawer nav{direction:rtl}
+body #mainDrawer select.language{position:static;inset:auto;inline-size:auto;max-inline-size:100%;transform:none}
 #mainDrawer .drawer-brand{width:86px;height:82px;justify-self:center;margin:6px 0 2px}
 #mainDrawer a,#mainDrawer label{padding:10px 13px;color:inherit;text-decoration:none}
 #mainDrawer a:hover,#mainDrawer a:focus-visible{background:#243952}

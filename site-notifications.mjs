@@ -53,8 +53,7 @@ function install(){
  const close=element('button');close.type='button';close.onclick=()=>panel.close();
  const header=element('header');header.className='site-notification-header';header.append(title,close);
  const style=element('style');style.textContent=`
- body:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{display:none;left:calc(max(14px,env(safe-area-inset-left)) + 54px);right:auto;top:max(12px,env(safe-area-inset-top));width:46px;height:46px;border-radius:9px;z-index:100001}
- body.games-visible:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{display:grid}
+ #homeMenuControls > button.nardino-toolbar-button.site-notification-bell{position:relative;inset:auto;translate:none;transform:none;display:grid;flex:none;width:46px;height:46px;border-radius:9px;z-index:auto}
  .site-notification-bell.has-unread{box-shadow:0 0 10px #ffce644f}
  .site-notification-bell>.site-notification-count{position:absolute;inset:auto;top:-5px;right:-5px;min-width:15px;box-sizing:border-box;padding:1px 4px;border-radius:12px;background:#a52741;color:white;font:700 11px/1.2 system-ui;pointer-events:none}
  .site-notification-bell>.site-notification-count[hidden]{display:none}
@@ -80,7 +79,9 @@ function install(){
  .site-notification-panel button{margin-top:8px}
  .site-notification-panel::backdrop{background:#020710a6}
  `;
- panel.append(header,list);document.head.append(style);document.body.append(bell,panel);
+ panel.append(header,list);document.head.append(style);
+ (document.getElementById('homeMenuControls')||document.body).append(bell);
+ document.body.append(panel);
  dispatchEvent(new Event('nardino-toolbar-notifications-ready'));
  let items=[],active=false,accountId=null,loading=false,queued=false,seen=new Set(),readNews=new Set(),readPersonal=new Set(),currentSession=null;
  let previousUnread=new Set(),ringAnimation,client,channel,subscribedUser,accessToken;
