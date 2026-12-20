@@ -860,6 +860,14 @@ function cancelCheckerDrag(){
 function destinationRect(point){
  if(point===25){
   const board=checkerBoard.getBoundingClientRect();
+  if(preview){
+   const well=checkerBoard.querySelector(game.turn===view?'.tray-well.tray-bottom':'.tray-well.tray-top');
+   if(well){
+    const r=well.getBoundingClientRect();
+    return {x:(r.left-board.left)/board.width*1846,y:(r.top-board.top)/board.height*852,
+     width:r.width/board.width*1846,height:r.height/board.height*852,shape:'tray'};
+   }
+  }
   const count=el(game.turn===view?'off-white':'off-black').getBoundingClientRect();
   const x=(count.left+count.width/2-board.left)/board.width*1846;
   return {x:x-36,y:game.turn===view?452:92,width:72,height:308,shape:'tray'};
