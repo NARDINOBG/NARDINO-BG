@@ -1,5 +1,7 @@
 #mainDrawer{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:100000;color:#ffe8b9;font:600 16px/1.4 system-ui}
 body.games-visible #mainDrawer{display:block}
+/* The home bell already has its own slot next to the drawer. */
+body:has(#mainDrawer) button.nardino-toolbar-button.site-notification-bell{translate:none}
 #mainDrawer summary{cursor:pointer;display:grid;place-content:center;gap:4px;width:46px;height:46px;list-style:none;background:#13233b;border:1px solid #bb9257;border-radius:9px}
 #mainDrawer summary::-webkit-details-marker{display:none}
 #mainDrawer summary span{width:18px;height:2px;border-radius:2px;background:#ffdf96}
