@@ -50,7 +50,7 @@ body.trick-table-page>main{
 .trick-table-page #table #hand:empty{height:clamp(42px,8cqw,75px)}
 .trick-table-page #table .trick-quick-start{
  position:absolute;z-index:5;top:57%;left:50%;translate:-50% -50%;
- background:#642039;border-color:#c29b62;color:#fff0cd;font-weight:750;white-space:nowrap;
+ background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);border-color:#c29b62;color:#fff0cd;font-weight:750;white-space:nowrap;
 }
 .trick-table-page #table:not([data-idle]) .trick-quick-start{display:none}
 .trick-table-page .table-workspace>#setup,

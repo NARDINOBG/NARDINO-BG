@@ -6,7 +6,7 @@
 .friendly-pick{display:flex!important;align-items:center;gap:8px;padding:3px}.friendly-pick input{margin:0}
 .friendly-voice{position:fixed;z-index:1000;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));max-width:48vw;color:#ffe8bd;background:#152238;border:1px solid #a78956;border-radius:9px;padding:8px;font:14px system-ui;display:grid;gap:5px}
 .friendly-voice[hidden],.friendly-fields [hidden]{display:none!important}
-.friendly-voice button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;color:#ffe8bd;background:#512e34;border:1px solid #a78956;border-radius:6px;padding:5px 8px}
+.friendly-voice button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;color:#ffe8bd;background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);border:1px solid #a78956;border-radius:6px;padding:5px 8px}
 .friendly-reminders{position:fixed;z-index:100100;right:12px;top:max(68px,env(safe-area-inset-top));max-width:min(86vw,400px);color:#ffe8bd;background:#152238;border:1px solid #a78956;border-radius:9px;padding:12px;font:15px system-ui}
 .friendly-reminders a{color:inherit;display:block}
 .friendly-fields [aria-invalid=true]{border-color:#ff858a!important;box-shadow:0 0 0 1px #ff858a;background-color:#3b202d!important}

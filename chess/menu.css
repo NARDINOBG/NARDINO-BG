@@ -7,7 +7,7 @@ body.chess-page{min-height:100dvh}
 .chess-page .game-menu{display:grid;gap:14px;width:100%;align-items:stretch;justify-content:stretch}
 .chess-page .game-menu .event-choice{width:100%;min-width:0;color:#ffe0a1;font-family:system-ui,sans-serif;letter-spacing:normal;flex-wrap:nowrap;text-align:start}
 .chess-page .game-menu .game-menu-label strong{font-family:system-ui,sans-serif;letter-spacing:normal}
-.chess-page .game-menu button.event-choice{background:#50202b;color:#ffe0a1}
+.chess-page .game-menu button.event-choice{background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#ffe0a1}
 .chess-page .game-menu .game-menu-learning{background:#182333}
 .chess-page .game-menu .event-choice:focus-visible{outline:2px solid #ffd380;outline-offset:2px}
 .chess-page .game-menu .event-choice:active{filter:brightness(1.12)}

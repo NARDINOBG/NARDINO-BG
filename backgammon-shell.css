@@ -9,7 +9,7 @@ body.bg-page{margin:0;background:#0b162b;color:#f1e4ca;font:16px/1.5 system-ui,s
 .bg-back{background:#dcb874!important;color:#152031!important;font-weight:750}
 .bg-title{display:flex;align-items:center;justify-content:center;gap:18px;border-bottom:1px solid #b992514f;padding:0 0 20px;color:#f5d486;flex-direction:row;direction:ltr}
 .bg-choices,.bg-list{display:grid;gap:14px}.bg-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.bg-choice{display:grid;text-align:center;justify-items:center;gap:7px;padding:24px 12px;background:#50202b;color:#ffe0a1;border:1px solid #be9750;border-radius:14px;font-weight:750;text-decoration:none}
+.bg-choice{display:grid;text-align:center;justify-items:center;gap:7px;padding:24px 12px;background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#ffe0a1;border:1px solid #be9750;border-radius:14px;font-weight:750;text-decoration:none}
 .bg-choice span[aria-hidden]{font-size:1.75rem}
 .bg-panel{border:1px solid #b9925159;border-radius:12px;padding:16px;margin:14px 0;background:#142039}
 .bg-panel h2{font-size:1.15rem;margin-top:0;color:#f5d486}.bg-table{overflow:auto}.bg-table table{border-collapse:collapse;width:100%}.bg-table td,.bg-table th{padding:7px 10px;border-bottom:1px solid #7a684c55;text-align:start}
