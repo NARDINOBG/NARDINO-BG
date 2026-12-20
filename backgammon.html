@@ -8,17 +8,13 @@
   <link rel="stylesheet" href="/NARDINO-BG/backgammon-shell.css?v=staggered-menu&amp;theme=ochre1">
   <link rel="stylesheet" href="/NARDINO-BG/backgammon-dice.css">
   <script type="module" src="/NARDINO-BG/portal-gate.mjs"></script>
-<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-heading-gold-die{width:clamp(38px,10vw,60px);height:auto;object-fit:contain}.bg-heading-gold-die.second{transform:scaleX(-1)}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="/NARDINO-BG/play-now.css?v=3"><script defer type="module" src="/NARDINO-BG/play-now-neon.mjs?v=1"></script><style>
-.board-preview-link{display:table;margin:0 auto .6rem;padding:.35rem .8rem;min-height:36px;box-sizing:border-box;align-content:center;border:1px solid #a87b46;border-radius:8px;background:#241a2b;color:#f4d599;text-decoration:none;font:600 .86rem system-ui,sans-serif}
-.board-preview-link:hover,.board-preview-link:focus-visible{background:#3d2136;outline:2px solid #f4d599;outline-offset:2px}
-</style></head>
+<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=313-logo-continuity"></script><style>.bg-heading-gold-die{width:clamp(38px,10vw,60px);height:auto;object-fit:contain}.bg-heading-gold-die.second{transform:scaleX(-1)}</style><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><script type="module" src="/NARDINO-BG/board-dice-motion.mjs?v=313-free-spin"></script><link rel="stylesheet" href="/NARDINO-BG/play-now.css?v=3"><script defer type="module" src="/NARDINO-BG/play-now-neon.mjs?v=1"></script></head>
 <body class="bg-page">
   <script src="/NARDINO-BG/backgammon-online/resume.js?v=302" data-restore-match></script>
   <p class="portal-auth-error" role="status">Could not verify sign-in. Reload to retry.</p>
   <main class="bg-wrap">
     <header data-game-header data-back="/NARDINO-BG/index.html?menu=1" data-main></header>
     <h1 class="bg-title"><picture class="nd-board-die nd-board-title-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture><span data-word="2">Backgammon</span><picture class="nd-board-die nd-board-title-die" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/NARDINO-BG/brand-laurel/die-still.png"><img src="/NARDINO-BG/brand-laurel/die-spin.webp" alt="" width="512" height="512" draggable="false"></picture></h1>
-    <a id="boardPreview" class="board-preview-link" href="/NARDINO-BG/backgammon-board-lab.html?v=2">Board Preview</a>
     <nav class="event-categories game-menu">
       <a class="bg-choice play-now" href="/NARDINO-BG/backgammon-board.html?computer=1&amp;daily=1&amp;quick=0" aria-label="Play Now"><span class="play-now-title" aria-hidden="true"><span class="play-now-word"><span style="--letter:0">P</span><span style="--letter:1">l</span><span style="--letter:2">a</span><span style="--letter:3">y</span></span><span class="play-now-word"><span style="--letter:4">N</span><span style="--letter:5">o</span><span style="--letter:6">w</span></span></span></a>
       <a class="bg-choice event-choice" href="/NARDINO-BG/backgammon-online/play.html?lobby=1&amp;view=rooms&amp;v=same-tab-join1">
@@ -78,7 +74,6 @@ import {local} from '/NARDINO-BG/backgammon-shell.mjs?v=284';
 import {labels} from '/NARDINO-BG/academy-locales.mjs';
 const paint=()=>{
  document.querySelectorAll('[data-caption-en]').forEach(n=>n.textContent='('+local(n.dataset.captionEn,n.dataset.captionFa)+')');
- document.querySelector('#boardPreview').textContent=local('Board Preview','پیش‌نمایش تخته');
  const lang=document.documentElement.lang;
  document.querySelector('#inPersonLabel').textContent=local('In-Person Tournaments','مسابقات حضوری');
  document.querySelector('#inPersonCaption').textContent=local('Meet and compete locally','دیدار و رقابت حضوری');
@@ -88,6 +83,14 @@ const paint=()=>{
 };
 paint();document.addEventListener('backgammonlanguage',paint);
 
+// Opt-in preview; the normal game menu has no new item until approved.
+if (new URLSearchParams(location.search).get('board-lab') === '1') {
+ const link=document.createElement('a');
+ link.href='/NARDINO-BG/backgammon-board-lab.html';
+ link.textContent=local('Board Preview','پیش‌نمایش تخته');
+ link.style.cssText='display:inline-block;margin:.65rem auto;color:#f4d599;font:600 .9rem system-ui;text-underline-offset:.2em';
+ document.querySelector('.game-menu').after(link);
+}
 
 
 const icons=[...document.querySelectorAll('.game-menu .event-symbol')];
