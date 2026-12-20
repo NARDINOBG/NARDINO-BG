@@ -12,7 +12,7 @@ const l=(en,f)=>fa()?f:en;
 function install(){
  if(window.top!==window||document.querySelector('[data-nardino-help]'))return;
  const css=node('link');css.rel='stylesheet';css.href=dialogCss;document.head.append(css);
- const trigger=button('',open);trigger.dataset.nardinoHelp='';trigger.className='nardino-toolbar-button';trigger.innerHTML=svg;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','nardino-help-panel');trigger.hidden=true;
+ const trigger=button('',open);trigger.dataset.nardinoHelp='';trigger.className='nardino-toolbar-button';trigger.style.borderRadius='50%';trigger.innerHTML=svg;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','nardino-help-panel');trigger.hidden=true;
  const label=()=>{trigger.title=l('Help','راهنما');trigger.setAttribute('aria-label',trigger.title);};
  document.addEventListener('languagechange',label);label();
  document.body.append(trigger);css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
