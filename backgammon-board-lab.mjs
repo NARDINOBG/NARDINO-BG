@@ -196,13 +196,28 @@ try {
   sampleCube.setAttribute('aria-hidden', 'true');
   sampleCube.textContent = '2';
   cube.after(sampleCube);
-  // Classify preview reactions without changing the shared chat/game engine.
-  for (const reaction of board.querySelectorAll('.chat-text')) {
-    const classify = () => {
-      reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(reaction.textContent) ? 'emoji' : 'text';
+  // Keep both statuses immediately after their own pip counter in the preview header.
+  for (const [side,selector] of [['white','.player-left'],['black','.player-right']]) {
+    const reaction = board.querySelector('#chat-'+side);
+    const row = board.querySelector(selector);
+    if (!reaction || !row) continue;
+    const slot = document.createElement('span');
+    slot.className = 'lab-chat-slot';
+    slot.append(reaction);
+    row.append(slot);
+    const fit = () => {
+      const message = reaction.textContent.trim();
+      if (!message || slot.clientWidth < 4 || slot.clientHeight < 4) return;
+      reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(message) ? 'emoji' : 'text';
+      reaction.style.setProperty('--lab-chat-fit','30px');
+      const bounds = reaction.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const size = Math.floor(300 * Math.min((slot.clientWidth - 4) / bounds.width,
+        (slot.clientHeight - 3) / bounds.height)) / 10;
+      reaction.style.setProperty('--lab-chat-fit',Math.max(1,size)+'px');
     };
-    classify();
-    new MutationObserver(classify).observe(reaction, {childList:true,characterData:true,subtree:true});
+    new MutationObserver(fit).observe(reaction,{childList:true,characterData:true,subtree:true});
+    new ResizeObserver(fit).observe(slot);
   }
   const undo = board.querySelector('#undo');
   const undoArrow = undo?.querySelector('svg path');
