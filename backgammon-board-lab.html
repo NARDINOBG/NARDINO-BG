@@ -121,6 +121,20 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   min-height:0;
   pointer-events:none;
 }
+/* Only the arrow lights up when Undo is available. */
+.board-lab #board #undo:enabled svg path {
+  stroke:#ff414e;
+  filter:drop-shadow(0 0 1.5px #ff263eaa);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .board-lab #board #undo:enabled svg path {
+    animation:lab-undo-red-pulse 2.4s ease-in-out infinite;
+  }
+}
+@keyframes lab-undo-red-pulse {
+  0%,100% {opacity:.76}
+  50% {opacity:1}
+}
 .board-lab #board .lab-undo-label {
   font-size:clamp(8px,2.55cqh,16px);
   font-weight:750;
