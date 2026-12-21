@@ -73,24 +73,39 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   left:var(--lab-control-center);
   right:auto;
   width:min(6.35cqw,16.8cqh);
+  --lab-key-scale:1;
+  transform:translate(-50%,-50%) scale(var(--lab-key-scale));
+  transition:transform 180ms ease-in,opacity .16s ease;
 }
-/* Guest action key: glossy blue before rolling, green while playing. */
+.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {
+  --lab-key-scale:1.32;
+  transition-timing-function:cubic-bezier(.18,.74,.34,1.36),ease;
+  transition-duration:340ms,.16s;
+}
+@media (prefers-reduced-motion:reduce) {
+  .board-lab #board #go,.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {
+    transition:none;
+  }
+}
+/* Inflated keys and their countdown rim scale together; the glass stays transparent. */
 .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done],[data-lab-action=playing]) {
-  --lab-glass-light:#86edff;--lab-glass-mid:#2877db;--lab-glass-base:#123776;
-  --lab-glass-rim:#21caff;
-  --lab-clock-lit:#4df51d;--lab-clock-empty:#09131d;
+  --lab-glass-light:#50c9ff50;--lab-glass-base:#1958d157;
+  --lab-glass-rim:#39cfff;
+  --lab-glass-rim-tint:#39cfff80;
+  --lab-clock-lit:#70ff24;--lab-clock-empty:#112311a6;
   color:#fff;
   background:
-    radial-gradient(ellipse at 34% 10%,#ffffff99,transparent 46%),
-    radial-gradient(circle,transparent 62%,var(--lab-glass-rim) 84%,transparent 96%),
-    linear-gradient(155deg,var(--lab-glass-light),var(--lab-glass-mid) 38%,var(--lab-glass-base) 86%)!important;
+    radial-gradient(ellipse at 34% 8%,#ffffff80,transparent 43%),
+    radial-gradient(circle,transparent 65%,var(--lab-glass-rim-tint) 87%,transparent 98%),
+    linear-gradient(155deg,var(--lab-glass-light),var(--lab-glass-base))!important;
   border-color:#081827;
-  box-shadow:inset 0 0 0 2px #ffffff52,inset 0 0 6px var(--lab-glass-rim),inset 0 -5px 8px #03173477,0 2px 5px #080609b0;
+  box-shadow:inset 0 0 0 1px #ffffff64,inset 0 0 6px var(--lab-glass-rim),inset 0 -4px 7px #02150b60,0 2px 5px #080609a0;
   text-shadow:0 1px 2px #001923;
 }
-.board-lab #board #go[data-lab-action=done] {
-  --lab-glass-light:#b7ffe3;--lab-glass-mid:#24ae66;--lab-glass-base:#05482d;
-  --lab-glass-rim:#75ffc5;
+.board-lab #board #go:is([data-lab-action=done],[data-lab-action=playing]) {
+  --lab-glass-light:#7eff482b;--lab-glass-base:#36dd1847;
+  --lab-glass-rim:#8bff4a;
+  --lab-glass-rim-tint:#7dff4d85;
 }
 .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done],[data-lab-action=playing])::before {
   inset:-3px;
@@ -99,14 +114,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 /* While moves remain, show only the clock over translucent green glass. */
 .board-lab #board #go[data-lab-action=playing] {
-  --lab-glass-rim:#67faae;
   opacity:1;
-  background:
-    radial-gradient(ellipse at 34% 13%,#d5ffe273,transparent 48%),
-    radial-gradient(circle,transparent 57%,#50f2ae70 83%,transparent 95%),
-    linear-gradient(150deg,#41da8d66,#08644268)!important;
-  -webkit-backdrop-filter:blur(.8px) saturate(1.15);
-  backdrop-filter:blur(.8px) saturate(1.15);
+  --lab-glass-rim-tint:#7dff4d66;
 }
 .board-lab #board #go[data-lab-action=playing] #go-label {display:none}
 .board-lab #board #go[data-lab-action=playing] #go-time {
@@ -186,6 +195,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=18"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=19"></script>
 </body>
 </html>
