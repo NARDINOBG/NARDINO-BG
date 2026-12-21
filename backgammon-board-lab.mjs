@@ -49,7 +49,7 @@ function drawField() {
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
   // Follow the existing perimeter, leaving the corner transitions behind the avatars.
   const outline = 'M142 17.5 H1712 Q1760 17.5 1771 61 M1748 104 Q1772.5 120 1772.5 151 V745 Q1772.5 807.5 1711 807.5 H143 Q80.5 807.5 80.5 745 V151 Q80.5 120 106 104 M83 61 Q94 17.5 142 17.5';
-  const rim = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  const rim = `<g class="lab-rim-strokes" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="${outline}" stroke="#5c301b" stroke-width="8"/>
     <path d="${outline}" stroke="url(#lab-rim-gold)" stroke-width="5.3"/>
     <path d="${outline}" stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5"/>
@@ -190,7 +190,12 @@ try {
   board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
-  board.prepend(drawField());
+  const field = drawField();
+  // Draw the perimeter above the original inner rails, including the bottom edge.
+  const rimLayer = field.cloneNode(false);
+  rimLayer.classList.replace('lab-field','lab-rim');
+  rimLayer.append(field.querySelector('.lab-rim-strokes'));
+  board.prepend(field,rimLayer);
   const avatar=document.createElement('img');
   avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=4';
   board.querySelector('#profile-left').append(avatar);
