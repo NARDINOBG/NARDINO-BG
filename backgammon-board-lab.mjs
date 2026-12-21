@@ -30,9 +30,9 @@ function drawField() {
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
   const railWidth = trayRailEdge-rightFieldEdge;
-  const rail = `<rect x="${rightFieldEdge}" y="86" width="${railWidth}" height="725" fill="url(#lab-tray-velvet)"/>
-    <rect x="${rightFieldEdge}" y="86" width="${railWidth}" height="725" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>
-    <rect x="${rightFieldEdge-1}" y="86" width="4" height="725" fill="url(#lab-tray-trim)"/>`;
+  const rail = `<rect x="${rightFieldEdge}" y="${top+1}" width="${railWidth}" height="${bottom-top-1}" fill="url(#lab-tray-velvet)"/>
+    <rect x="${rightFieldEdge}" y="${top+1}" width="${railWidth}" height="${bottom-top-1}" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>
+    <rect x="${rightFieldEdge-1}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
   svg.innerHTML = defs + rail + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
