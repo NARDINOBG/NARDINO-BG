@@ -5,6 +5,7 @@ const leafWidth = 41; // Each folding half gets the width of the former single b
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
 const rightFieldEdge = 1516, trayRailEdge = 1629;
+const rightFrameEdge = 1777;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
@@ -150,6 +151,7 @@ try {
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
+  board.style.setProperty('--lab-control-center', 50 * (trayRailEdge + rightFrameEdge) / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
