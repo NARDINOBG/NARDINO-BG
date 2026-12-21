@@ -758,7 +758,14 @@ function render(){
  el('go-label').textContent=rolling?(fa?'تاس…':'ROLLING'):computerTurn()?'CPU':game.phase==='finished'?(isFinal()?(fa?'بازی دوباره':'PLAY AGAIN'):(fa?'دست بعدی':'NEXT GAME')):
   tie?(fa?'تاس دوباره':'RE-ROLL'):opening||game.phase==='roll'?(fa?'تاس':'ROLL'):(fa?'تمام':'DONE');
  el('go').classList.toggle('done',game.phase==='move');
- if(preview)el('go').dataset.labAction=previewAction();
+ if(preview){
+  const go=el('go'),label=el('go-label'),action=previewAction();
+  const playing=action==='done'&&moves.length>0;
+  go.dataset.labAction=playing?'playing':action;
+  label.hidden=playing;
+  if(playing)go.setAttribute('aria-label',fa?'زمان باقی‌ماندهٔ حرکت':'Time remaining for moves');
+  else go.removeAttribute('aria-label');
+ }
  const cube=el('cube');
  const nextCube=game.cubeValue?Math.min(64,game.cubeValue*2):2;
  cube.hidden=!!computer||traditional;

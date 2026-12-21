@@ -75,7 +75,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   width:min(6.35cqw,16.8cqh);
 }
 /* Guest action key: glossy blue before rolling, green while playing. */
-.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]) {
+.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done],[data-lab-action=playing]) {
   --lab-glass-light:#86edff;--lab-glass-mid:#2877db;--lab-glass-base:#123776;
   --lab-glass-rim:#21caff;
   --lab-clock-lit:#4df51d;--lab-clock-empty:#09131d;
@@ -92,10 +92,26 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   --lab-glass-light:#b7ffe3;--lab-glass-mid:#24ae66;--lab-glass-base:#05482d;
   --lab-glass-rim:#75ffc5;
 }
-.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done])::before {
+.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done],[data-lab-action=playing])::before {
   inset:-3px;
   background:conic-gradient(var(--lab-clock-lit) 0 var(--clock),var(--lab-clock-empty) var(--clock) 360deg);
   filter:none;
+}
+/* While moves remain, show only the clock over translucent green glass. */
+.board-lab #board #go[data-lab-action=playing] {
+  --lab-glass-rim:#67faae;
+  opacity:1;
+  background:
+    radial-gradient(ellipse at 34% 13%,#d5ffe273,transparent 48%),
+    radial-gradient(circle,transparent 57%,#50f2ae70 83%,transparent 95%),
+    linear-gradient(150deg,#41da8d66,#08644268)!important;
+  -webkit-backdrop-filter:blur(.8px) saturate(1.15);
+  backdrop-filter:blur(.8px) saturate(1.15);
+}
+.board-lab #board #go[data-lab-action=playing] #go-label {display:none}
+.board-lab #board #go[data-lab-action=playing] #go-time {
+  font-size:clamp(11px,4.4cqh,25px);
+  line-height:1;
 }
 .board-lab #board #go[data-lab-action=waiting]::before {display:none}
 .board-lab #board #go:not(:disabled):active {filter:brightness(1.2)}
@@ -170,6 +186,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=17"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=18"></script>
 </body>
 </html>
