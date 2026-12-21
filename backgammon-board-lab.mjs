@@ -61,8 +61,8 @@ function drawField() {
     <g stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}</g>
     <g stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5">${base}</g>
   </g>`;
-  svg.innerHTML = defs + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
-    <g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g>
+  svg.innerHTML = defs + `<defs><clipPath id="lab-velvet-clip">${base}</clipPath></defs>` + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
+    <g clip-path="url(#lab-velvet-clip)"><g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g></g>
     <path fill="#101b31" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>
     <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
@@ -172,8 +172,8 @@ try {
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * mirror(rightWellCenter) / W + '%');
   board.style.setProperty('--lab-profile-right', 100 * rightWellCenter / W + '%');
-  board.style.setProperty('--lab-player-left', 100 * (leftFieldEdge + 26) / W + '%');
-  board.style.setProperty('--lab-player-right', 100 * (W - rightFieldEdge + 26) / W + '%');
+  board.style.setProperty('--lab-player-left', 100 * (leftFieldEdge + 70) / W + '%');
+  board.style.setProperty('--lab-player-right', 100 * (W - rightFieldEdge + 70) / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');

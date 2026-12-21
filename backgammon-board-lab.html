@@ -58,6 +58,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board .profile-right {left:var(--lab-profile-right)}
 .board-lab #board .player-left {left:var(--lab-player-left)}
 .board-lab #board .player-right {right:var(--lab-player-right)}
+.board-lab #board #turn-cue {left:var(--lab-player-left)}
+.board-lab #board[data-turn-cue="opponent"] #turn-cue {left:auto;right:var(--lab-player-right)}
 .board-lab #board .profile-tap img {
   inset:0;width:100%;height:100%;transform:none;border:0;box-shadow:none;
   border-radius:50%;object-fit:cover;
@@ -106,8 +108,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   transition:transform 180ms ease-in,opacity .16s ease;
 }
 .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {
-  left:calc(var(--lab-control-center) - 1.22cqw);
-  --lab-key-scale:1.32;
+  --lab-key-scale:1.12;
   transition-timing-function:cubic-bezier(.18,.74,.34,1.36),ease;
   transition-duration:340ms,.16s;
 }
@@ -168,11 +169,11 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 @keyframes lab-roll-inflate {
   from {transform:translate(-50%,-50%) scale(1)}
-  to {transform:translate(-50%,-50%) scale(1.26)}
+  to {transform:translate(-50%,-50%) scale(1.08)}
 }
 @keyframes lab-roll-breathe {
-  0%,100% {transform:translate(-50%,-50%) scale(1.26)}
-  50% {transform:translate(-50%,-50%) scale(1.51)}
+  0%,100% {transform:translate(-50%,-50%) scale(1.08)}
+  50% {transform:translate(-50%,-50%) scale(1.16)}
 }
 @keyframes lab-roll-light {
   0%,100% {--lab-roll-x:30%;--lab-roll-y:45%;--lab-roll-back-x:65%;--lab-roll-back-y:60%}
@@ -194,7 +195,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   text-shadow:0 1px 3px #03352f,0 0 4px #073c35;
 }
 @media (prefers-reduced-motion:reduce) {
-  .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {--lab-key-scale:1.32}
+  .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {--lab-key-scale:1.12}
 }
 @media (prefers-reduced-motion:no-preference) {
   .board-lab #board #go[data-lab-action=done]:enabled {
@@ -316,6 +317,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=42"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=43"></script>
 </body>
 </html>
