@@ -142,6 +142,7 @@ window.addEventListener('resize',closePreview);
 for (const art of artwork) {
   const frame = art.querySelector('iframe');
   const isBackgammon = art.parentElement.id === 'backgammonChoice';
+  if (isBackgammon) continue; // The static tile opens the full preview board on one tap.
   let boardDice = null, rollPending = false, boardDocument = null;
   async function loadBoardDice() {
     const doc = frame?.contentDocument;
