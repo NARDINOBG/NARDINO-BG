@@ -112,6 +112,35 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   background:conic-gradient(var(--lab-clock-lit) 0 var(--clock),var(--lab-clock-empty) var(--clock) 360deg);
   filter:none;
 }
+/* Roll only: inset collar around a convex translucent electric-blue/violet dome. */
+.board-lab #board #go[data-lab-action=roll] {
+  background:
+    radial-gradient(ellipse at 34% 24%,#edfbffb3 0%,#93cfff4d 21%,transparent 43%),
+    radial-gradient(ellipse at 58% 67%,transparent 39%,#46bfff9c 59%,transparent 69%),
+    radial-gradient(circle at 49% 43%,#5baaff66 0%,#6252f778 54%,#201574cd 66%,#91a0ff8c 70%,#12113dcb 75%,#1d1967ab 100%)!important;
+  border-color:#18113c;
+  box-shadow:inset 0 0 0 1px #c5b5ff91,inset 0 2px 4px #090921b3,inset 0 -2px 4px #7b68ff9c,0 3px 7px #0a051fa3;
+  text-shadow:0 1px 2px #101044,0 0 5px #a7bcff86;
+}
+.board-lab #board #go[data-lab-action=roll]::before {
+  --lab-clock-lit:#72ff16;
+  --lab-clock-empty:#0a200eb8;
+  filter:drop-shadow(0 0 2px #64ff2b99);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .board-lab #board #go[data-lab-action=roll]:enabled {
+    animation:lab-roll-inflate 290ms cubic-bezier(.18,.74,.34,1.18) backwards,
+      lab-roll-breathe 1.65s ease-in-out 290ms infinite;
+  }
+}
+@keyframes lab-roll-inflate {
+  from {transform:translate(-50%,-50%) scale(1)}
+  to {transform:translate(-53%,-50%) scale(1.26)}
+}
+@keyframes lab-roll-breathe {
+  0%,100% {transform:translate(-53%,-50%) scale(1.26)}
+  50% {transform:translate(-59%,-50%) scale(1.44)}
+}
 /* While moves remain, show only the clock over translucent green glass. */
 .board-lab #board #go[data-lab-action=playing] {
   opacity:1;
