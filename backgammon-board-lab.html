@@ -106,6 +106,27 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   position:absolute;
   inset:calc((100% - min(7.55cqw,16.8cqh)) / 2 - 2px);
 }
+.board-lab #board #undo {
+  display:grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  place-items:center;
+  gap:0;
+  padding:clamp(1px,.5cqh,4px) 0;
+  border-radius:16% 16% 30% 30% / 18% 18% 33% 33%!important;
+}
+.board-lab #board #undo svg {
+  display:block;
+  width:53%;
+  height:100%;
+  min-height:0;
+  pointer-events:none;
+}
+.board-lab #board .lab-undo-label {
+  font-size:clamp(8px,2.55cqh,16px);
+  font-weight:750;
+  line-height:1;
+  pointer-events:none;
+}
 .board-lab #board .undo-cover {left:calc(var(--lab-control-center) - var(--lab-key-width) / 2)}
 .board-lab #board :is(.tray-well,.tray-stack) {
   left:var(--lab-tray-center);
@@ -135,6 +156,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=14"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=15"></script>
 </body>
 </html>
