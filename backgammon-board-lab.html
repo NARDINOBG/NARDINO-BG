@@ -74,6 +74,32 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   right:auto;
   width:min(6.35cqw,16.8cqh);
 }
+/* Guest action key: glossy blue before rolling, green while playing. */
+.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]) {
+  --lab-glass-light:#86edff;--lab-glass-mid:#2877db;--lab-glass-base:#123776;
+  --lab-glass-rim:#21caff;
+  --lab-clock-lit:#4df51d;--lab-clock-empty:#09131d;
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 34% 10%,#ffffff99,transparent 46%),
+    radial-gradient(circle,transparent 62%,var(--lab-glass-rim) 84%,transparent 96%),
+    linear-gradient(155deg,var(--lab-glass-light),var(--lab-glass-mid) 38%,var(--lab-glass-base) 86%)!important;
+  border-color:#081827;
+  box-shadow:inset 0 0 0 2px #ffffff52,inset 0 0 6px var(--lab-glass-rim),inset 0 -5px 8px #03173477,0 2px 5px #080609b0;
+  text-shadow:0 1px 2px #001923;
+}
+.board-lab #board #go[data-lab-action=done] {
+  --lab-glass-light:#b7ffe3;--lab-glass-mid:#24ae66;--lab-glass-base:#05482d;
+  --lab-glass-rim:#75ffc5;
+}
+.board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done])::before {
+  inset:-3px;
+  background:conic-gradient(var(--lab-clock-lit) 0 var(--clock),var(--lab-clock-empty) var(--clock) 360deg);
+  filter:none;
+}
+.board-lab #board #go[data-lab-action=waiting]::before {display:none}
+.board-lab #board #go:not(:disabled):active {filter:brightness(1.2)}
+.board-lab #board #go > :is(span,small) {position:relative;z-index:2}
 /* Preserve the original Roll hit area while its visible ring fits inside the frame. */
 .board-lab #board #go::after {
   content:"";
@@ -109,6 +135,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=13"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=14"></script>
 </body>
 </html>

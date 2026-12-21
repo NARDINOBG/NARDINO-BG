@@ -32,7 +32,7 @@ const SPEEDS=Object.freeze({
  fast:{rollDelay:15,rollDuration:0,moveDelay:15,firstMoveDelay:15,glideDuration:0,finishDelay:15,blockedDelay:70,openingDelay:30,openingRead:65}
 });
 let computerSpeed=computer?'medium':'slow',COMPUTER_PACING=SPEEDS[computerSpeed];
-function setComputerSpeed(value){computerSpeed=Object.hasOwn(SPEEDS,value)?value:'medium';COMPUTER_PACING=SPEEDS[computerSpeed];}
+function setComputerSpeed(value){computerSpeed=preview?'medium':Object.hasOwn(SPEEDS,value)?value:'medium';COMPUTER_PACING=SPEEDS[computerSpeed];}
 let rolling=null,rollFrameTimer=null,rollFinishTimer=null;
 let dailyEngine='classic';
 const dailyHistory=[];
@@ -437,7 +437,29 @@ function bankLeft(now=performance.now()){
  if(computer)return banks[game.turn];
  return Math.max(0,banks[game.turn]-Math.max(0,now-deadline));
 }
+// Phase controls and the display-only clock on the guest test board.
+function previewAction(){
+ if(game.phase==='opening'){
+  const {openingWhite:w,openingBlack:b}=game;
+  return (rolling ? rolling.side==='w' : w==null||w===b)?'roll':'waiting';
+ }
+ if(game.turn!==view||game.phase==='finished')return 'waiting';
+ if(rolling||game.phase==='roll')return 'roll';
+ return game.phase==='move'?'done':'waiting';
+}
+function updatePreviewClock(){
+ const go=el('go'),time=el('go-time'),action=previewAction();
+ const show=action!=='waiting'&&!dailySettingsOpen()&&!flagStage;
+ const ms=show?Math.max(0,Math.min(12000,deadline-performance.now())):0;
+ const seconds=String(Math.ceil(ms/1000));
+ if(time.textContent!==seconds)time.textContent=seconds;
+ time.hidden=!show;
+ go.style.setProperty('--clock',ms*.03+'deg');
+ go.classList.remove('banking');
+ el('bank').hidden=true;
+}
 function updateClock(){
+ if(preview){updatePreviewClock();return;}
  if(computer){
   el('bank').hidden=true;el('go-time').hidden=true;el('go').classList.remove('banking');
   el('go').style.setProperty('--clock','360deg');return;
@@ -522,7 +544,8 @@ function visibleRoll(side,count,commit,prefix=[]){
  gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
- if(computer&&COMPUTER_PACING.rollDuration===0){commit(result);render();return;}
+ const duration=preview?380:COMPUTER_PACING.rollDuration;
+ if(computer&&duration===0){commit(result);render();return;}
  rolling={side,faces:[...prefix,...Array.from({length:count},rollDie)]};
  render();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -537,7 +560,7 @@ function visibleRoll(side,count,commit,prefix=[]){
   if(game!==position)return;
   commit(result);
   render();
- },reduced?260:COMPUTER_PACING.rollDuration);
+ },reduced?260:duration);
 }
 function scheduleOpening(){
  clearTimeout(openingTimer);
@@ -549,7 +572,7 @@ function scheduleOpening(){
  }else if(game.openingBlack==null){
   openingTimer=setTimeout(()=>{
    if(game!==position||document.hidden||dailySettingsOpen())return;
-   visibleRoll('b',1,([d])=>{game.openingBlack=d;diceOrder=[game.openingWhite,d];},[game.openingWhite]);
+   visibleRoll('b',1,([d])=>{game.openingBlack=d;diceOrder=[game.openingWhite,d];if(preview&&d===game.openingWhite)startClock();},[game.openingWhite]);
   },COMPUTER_PACING.openingDelay);
  }else{
   openingTimer=setTimeout(()=>{
@@ -729,6 +752,7 @@ function render(){
  el('go-label').textContent=rolling?(fa?'تاس…':'ROLLING'):computerTurn()?'CPU':game.phase==='finished'?(isFinal()?(fa?'بازی دوباره':'PLAY AGAIN'):(fa?'دست بعدی':'NEXT GAME')):
   tie?(fa?'تاس دوباره':'RE-ROLL'):opening||game.phase==='roll'?(fa?'تاس':'ROLL'):(fa?'تمام':'DONE');
  el('go').classList.toggle('done',game.phase==='move');
+ if(preview)el('go').dataset.labAction=previewAction();
  const cube=el('cube');
  const nextCube=game.cubeValue?Math.min(64,game.cubeValue*2):2;
  cube.hidden=!!computer||traditional;
@@ -1426,6 +1450,7 @@ if(daily){
  toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
  if(preview){
+  el('daily-speed').disabled=true;
   el('daily-close-settings').onclick=()=>location.assign('/NARDINO-BG/backgammon.html#boardPreview');
   if(!restoreComputer()) {dailyLevel='expert';reset();}
   if(game.phase==='finished'&&isFinal())showDailySettings();else render();
@@ -1457,4 +1482,4 @@ if(persistentComputer){
  if(Math.max(scores.w,scores.b)<target)window.nardinoMatchResume?.remember(location.href);
  setInterval(touchComputerTab,4000);
 }
-if(!computer)setInterval(updateClock,80);
+if(!computer||preview)setInterval(updateClock,80);
