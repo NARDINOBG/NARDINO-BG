@@ -112,15 +112,23 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   background:conic-gradient(var(--lab-clock-lit) 0 var(--clock),var(--lab-clock-empty) var(--clock) 360deg);
   filter:none;
 }
-/* Roll only: inset collar around a convex translucent electric-blue/violet dome. */
+/* Roll only: a deep-blue glass dome with cyan light drifting under its surface. */
+@property --lab-roll-x {syntax:"<percentage>";inherits:false;initial-value:30%}
+@property --lab-roll-y {syntax:"<percentage>";inherits:false;initial-value:45%}
+@property --lab-roll-back-x {syntax:"<percentage>";inherits:false;initial-value:65%}
+@property --lab-roll-back-y {syntax:"<percentage>";inherits:false;initial-value:60%}
 .board-lab #board #go[data-lab-action=roll] {
   background:
-    radial-gradient(ellipse at 34% 24%,#edfbffb3 0%,#93cfff4d 21%,transparent 43%),
-    radial-gradient(ellipse at 58% 67%,transparent 39%,#46bfff9c 59%,transparent 69%),
-    radial-gradient(circle at 49% 43%,#5baaff66 0%,#6252f778 54%,#201574cd 66%,#91a0ff8c 70%,#12113dcb 75%,#1d1967ab 100%)!important;
-  border-color:#18113c;
-  box-shadow:inset 0 0 0 1px #c5b5ff91,inset 0 2px 4px #090921b3,inset 0 -2px 4px #7b68ff9c,0 3px 7px #0a051fa3;
-  text-shadow:0 1px 2px #101044,0 0 5px #a7bcff86;
+    radial-gradient(ellipse at 42% 36%,#a1ffffcf,#05f4ffae 17%,#00baff60 34%,transparent 55%),
+    radial-gradient(ellipse at 67% 63%,#00d9ff92,#0661ff55 29%,transparent 52%),
+    radial-gradient(circle at 50% 46%,#185cf997 7%,#0739e2a8 53%,#07135fd5 65%,#17c9ff9c 70%,#081863e6 76%,#061834c7 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:150% 145%,135% 145%,100% 100%!important;
+  background-position:var(--lab-roll-x,30%) var(--lab-roll-y,45%),var(--lab-roll-back-x,65%) var(--lab-roll-back-y,60%),center!important;
+  background-blend-mode:screen,screen,normal;
+  border-color:#081741;
+  box-shadow:inset 0 0 0 1px #7cddffad,inset 0 2px 4px #030f3bd1,inset 0 -2px 4px #1b9effb0,0 3px 7px #020d32a3;
+  text-shadow:0 1px 3px #031342,0 0 4px #052d82;
 }
 .board-lab #board #go[data-lab-action=roll]::before {
   --lab-clock-lit:#72ff16;
@@ -130,16 +138,22 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 @media (prefers-reduced-motion:no-preference) {
   .board-lab #board #go[data-lab-action=roll]:enabled {
     animation:lab-roll-inflate 290ms cubic-bezier(.18,.74,.34,1.18) backwards,
-      lab-roll-breathe 1.65s ease-in-out 290ms infinite;
+      lab-roll-breathe 1.65s ease-in-out 290ms infinite,
+      lab-roll-light 3.7s ease-in-out infinite;
   }
 }
 @keyframes lab-roll-inflate {
   from {transform:translate(-50%,-50%) scale(1)}
-  to {transform:translate(-53%,-50%) scale(1.26)}
+  to {transform:translate(-53%,-52%) scale(1.26)}
 }
 @keyframes lab-roll-breathe {
-  0%,100% {transform:translate(-53%,-50%) scale(1.26)}
-  50% {transform:translate(-59%,-50%) scale(1.44)}
+  0%,100% {transform:translate(-53%,-52%) scale(1.26)}
+  50% {transform:translate(-61%,-55%) scale(1.51)}
+}
+@keyframes lab-roll-light {
+  0%,100% {--lab-roll-x:30%;--lab-roll-y:45%;--lab-roll-back-x:65%;--lab-roll-back-y:60%}
+  37% {--lab-roll-x:82%;--lab-roll-y:12%;--lab-roll-back-x:16%;--lab-roll-back-y:81%}
+  69% {--lab-roll-x:11%;--lab-roll-y:83%;--lab-roll-back-x:80%;--lab-roll-back-y:23%}
 }
 /* While moves remain, show only the clock over translucent green glass. */
 .board-lab #board #go[data-lab-action=playing] {
