@@ -158,7 +158,14 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* While moves remain, show only the clock over translucent green glass. */
 .board-lab #board #go[data-lab-action=playing] {
   opacity:1;
-  --lab-glass-rim-tint:#7dff4d66;
+  background:
+    radial-gradient(ellipse at 33% 5%,#d4ffff9c,transparent 37%),
+    radial-gradient(ellipse at 62% 112%,#11ffe26b,transparent 48%),
+    radial-gradient(circle,transparent 64%,#00e4d26b 87%,#8bfff49c 96%,transparent 100%),
+    linear-gradient(155deg,#08f5dd1f,#008e8d14 53%,#00bcb22b)!important;
+  border-color:#03cfc675;
+  box-shadow:inset 0 0 0 1px #b7fff450,inset 0 0 6px #13ffe074,0 1px 3px #001c2370;
+  text-shadow:0 1px 3px #002529,0 0 4px #002529;
 }
 .board-lab #board #go[data-lab-action=playing] #go-label {display:none}
 .board-lab #board #go[data-lab-action=playing] #go-time {
