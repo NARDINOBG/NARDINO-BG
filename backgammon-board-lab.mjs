@@ -1,7 +1,10 @@
-// The right tray expands toward the felt; the center bar and control rail stay put.
+// Mirror the pockets and playfields across the existing center bar.
 const W = 1846, H = 852, top = 93, bottom = 803;
+const barLeft = 871, barRight = 912;
+const mirror = x => barLeft + barRight - x;
 const rightFieldEdge = 1512, trayRailEdge = 1625;
-const fields = [[229,871],[912,rightFieldEdge]];
+const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
+const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
 const laneWidth = Math.min(...fields.map(widthOfLane));
 const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
@@ -29,10 +32,12 @@ function drawField() {
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
-  const railWidth = trayRailEdge-rightFieldEdge;
-  const rail = `<rect x="${rightFieldEdge}" y="${top+1}" width="${railWidth}" height="${bottom-top-1}" fill="url(#lab-tray-velvet)"/>
-    <rect x="${rightFieldEdge}" y="${top+1}" width="${railWidth}" height="${bottom-top-1}" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>
-    <rect x="${rightFieldEdge-1}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
+  const divider = x => `<rect x="${x}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
+  const velvet = (a,b) => `<rect x="${a}" y="${top+1}" width="${b-a}" height="${bottom-top-1}" fill="url(#lab-tray-velvet)"/>
+    <rect x="${a}" y="${top+1}" width="${b-a}" height="${bottom-top-1}" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>`;
+  // Cover the old left felt border without covering the outer gold frame.
+  const rail = velvet(leftTrayRailEdge,leftFieldEdge) + velvet(rightFieldEdge,trayRailEdge)
+    + divider(leftTrayRailEdge) + divider(leftFieldEdge-2) + divider(rightFieldEdge-1);
   svg.innerHTML = defs + rail + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
@@ -135,6 +140,23 @@ try {
   boardPage.querySelectorAll('script,[id^=daily-auth],#daily-sign-in').forEach(node=>node.remove());
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
   const board = boardPage.querySelector('#board');
+  board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
+  const rightWellCenter = W * (.87875 - .0522 / 2);
+  board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
+  board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
+  // Left controls are intentionally blank. The cube remains a visual preview
+  // when the AI game does not allow doubling.
+  const cube = board.querySelector('#cube');
+  const cubeRail = document.createElement('div');
+  cubeRail.className = 'lab-cube-rail';
+  cubeRail.setAttribute('aria-hidden', 'true');
+  cubeRail.innerHTML = '<div class="tray-well tray-top"></div><div class="tray-well tray-bottom"></div>';
+  board.insertBefore(cubeRail, cube);
+  const sampleCube = document.createElement('span');
+  sampleCube.className = 'cube lab-cube-sample';
+  sampleCube.setAttribute('aria-hidden', 'true');
+  sampleCube.textContent = '1';
+  cube.after(sampleCube);
   const undo = board.querySelector('#undo');
   const undoArrow = undo?.querySelector('svg path');
   if (undoArrow) {
