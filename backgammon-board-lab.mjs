@@ -7,10 +7,10 @@ const mirror = x => 2 * barCenter - x;
 // Reclaim unused margins next to the wells and rails; keep both playing halves equal.
 const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
 const sideGap = 12; // Twice the six-unit red seam in the center of the board.
-const sideWidth = 128, sideCorner = 26;
+const sideWidth = 136, sideCorner = 26;
 const rightMenuLeft = trayRailEdge + sideGap;
 const leftMenuLeft = mirror(rightMenuLeft + sideWidth);
-const leftProfileCenter = leftMenuLeft + sideWidth * .76;
+const leftProfileCenter = leftMenuLeft + sideWidth / 2;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
@@ -60,10 +60,12 @@ function drawField() {
   const boardShape = `<path d="${boardOutline}"/>`;
   const sideRects = [leftMenuLeft,rightMenuLeft].map(x => frameRect(x,145,sideWidth,662.5,sideCorner)).join('');
   const base = boardShape + sideRects;
+  // Continue the perimeter’s bevel and gold across the bottom of the score header.
+  const headerRule = `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
   const rim = `<g class="lab-rim-strokes" fill="none">
-    <g stroke="#4a2217" stroke-width="8">${base}</g>
-    <g stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}</g>
-    <g stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5">${base}</g>
+    <g stroke="#4a2217" stroke-width="8">${base}${headerRule}</g>
+    <g stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}${headerRule}</g>
+    <g stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5">${base}${headerRule}</g>
   </g>`;
   svg.innerHTML = defs + `<defs><clipPath id="lab-velvet-clip">${base}</clipPath></defs>` + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
     <g clip-path="url(#lab-velvet-clip)"><g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g></g>
