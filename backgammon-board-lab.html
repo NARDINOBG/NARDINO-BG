@@ -38,7 +38,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   --lab-control-center:92.65%;
   --lab-key-width:max(6%,min(44px,6.2%));
 }
-.board-lab #board :is(#daily-new-game,#forced-auto,#undo,#flag,#chat) {
+.board-lab #board :is(#undo,#flag,#chat) {
   left:calc(var(--lab-control-center) - var(--lab-key-width) / 2)!important;
   right:auto!important;
   width:var(--lab-key-width)!important;
@@ -47,6 +47,10 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board:has(#forced-auto:not([hidden])) :is(#chat,#forced-auto,#undo,#flag) {
   background:var(--board-key-burgundy)!important;
 }
+/* Preserve the rail layout without exposing the Autoplay control. */
+.board-lab #board #forced-auto {display:none!important}
+.board-lab #board #chat {top:21.8%!important;display:grid;place-items:center}
+.board-lab #board #chat svg {display:block}
 .board-lab #board #go {
   left:var(--lab-control-center);
   right:auto;
@@ -87,6 +91,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=10"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=11"></script>
 </body>
 </html>
