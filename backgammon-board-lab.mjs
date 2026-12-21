@@ -178,8 +178,8 @@ try {
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
   board.style.setProperty('--lab-profile-right', 100 * mirror(leftProfileCenter) / W + '%');
-  board.style.setProperty('--lab-player-left', 100 * (leftFieldEdge + 70) / W + '%');
-  board.style.setProperty('--lab-player-right', 100 * (W - rightFieldEdge + 70) / W + '%');
+  board.style.setProperty('--lab-player-left', 100 * (leftTrayRailEdge + 18) / W + '%');
+  board.style.setProperty('--lab-player-right', 100 * (W - trayRailEdge + 18) / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
