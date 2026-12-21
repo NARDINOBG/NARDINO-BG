@@ -4,8 +4,8 @@ const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy
 const leafWidth = 32.2; // Keep both leaves equal while narrowing the center bar by 30%.
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
-const fieldWidening = 62; // Extend each playing half into the slimmed side rails without shrinking the controls.
-const rightFieldEdge = 1516 + fieldWidening, trayRailEdge = rightFieldEdge + 79;
+// Reclaim unused margins next to the wells and rails; keep both playing halves equal.
+const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
 const rightFrameEdge = 1777;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];

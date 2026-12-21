@@ -74,9 +74,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
   /* The two recessed side columns share the same width. */
-  --lab-tray-width:3.72%;
+  --lab-tray-width:3.30%;
   --lab-cube-width:3.5%;
-  --lab-cube-slot-width:3.85%;
+  --lab-cube-slot-width:3.56%;
   --lab-upper-cube:24.65%;
   --lab-lower-cube:80.65%;
   --lab-control-center:92.25%;
@@ -105,6 +105,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   transition:transform 180ms ease-in,opacity .16s ease;
 }
 .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {
+  left:calc(var(--lab-control-center) - .46cqw);
   --lab-key-scale:1.32;
   transition-timing-function:cubic-bezier(.18,.74,.34,1.36),ease;
   transition-duration:340ms,.16s;
@@ -314,6 +315,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=40"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=41"></script>
 </body>
 </html>
