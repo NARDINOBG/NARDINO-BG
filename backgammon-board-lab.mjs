@@ -196,6 +196,14 @@ try {
   sampleCube.setAttribute('aria-hidden', 'true');
   sampleCube.textContent = '2';
   cube.after(sampleCube);
+  // Classify preview reactions without changing the shared chat/game engine.
+  for (const reaction of board.querySelectorAll('.chat-text')) {
+    const classify = () => {
+      reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(reaction.textContent) ? 'emoji' : 'text';
+    };
+    classify();
+    new MutationObserver(classify).observe(reaction, {childList:true,characterData:true,subtree:true});
+  }
   const undo = board.querySelector('#undo');
   const undoArrow = undo?.querySelector('svg path');
   if (undoArrow) {
