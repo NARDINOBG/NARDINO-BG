@@ -35,8 +35,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* Leave a slim breathing space above and below the entire frame on phones. */
 @media (orientation:landscape) and (any-pointer:coarse) {
   body.board-lab {--lab-top-trim:.9%;--lab-bottom-trim:4%}
-  /* Use the space up to the larger of the two side safe areas, in either orientation. */
-  .board-lab > main {width:min(100%,240svh)}
+  /* The board artwork carries its own ~4% blank margin on each side.
+     Let that blank margin overlap the safe-area gutters, not the playable surface. */
+  .board-lab > main {width:min(108%,260svh)}
 }
 .board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
 .board-lab .lab-field {pointer-events:none;z-index:0}
@@ -73,7 +74,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
   /* The two recessed side columns share the same width. */
-  --lab-tray-width:4.28%;
+  --lab-tray-width:3.72%;
   --lab-cube-width:3.5%;
   --lab-cube-slot-width:3.85%;
   --lab-upper-cube:24.65%;
@@ -313,6 +314,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=39"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=40"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 // Mirror the pockets and playfields across the existing center bar.
 const W = 1846, H = 852, top = 93, bottom = 803;
 const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy artwork.
-const leafWidth = 46; // Equal folding leaves; give the red seam room to breathe.
+const leafWidth = 32.2; // Keep both leaves equal while narrowing the center bar by 30%.
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
-const fieldWidening = 50; // Extend each playing half into the slimmed side rails without shrinking the controls.
-const rightFieldEdge = 1516 + fieldWidening, trayRailEdge = rightFieldEdge + 91;
+const fieldWidening = 62; // Extend each playing half into the slimmed side rails without shrinking the controls.
+const rightFieldEdge = 1516 + fieldWidening, trayRailEdge = rightFieldEdge + 79;
 const rightFrameEdge = 1777;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
