@@ -84,6 +84,23 @@ document.addEventListener('touchend', event => {
 }, {passive:true});
 
 }
+// Safari's visible height changes with its controls, independently of screen size.
+const landscape = matchMedia('(orientation: landscape)');
+const viewport = window.visualViewport;
+function syncBoardHeight() {
+  const root = document.documentElement;
+  if (landscape.matches && viewport && Math.abs(viewport.scale - 1) < .01 && viewport.height > 0) {
+    root.style.setProperty('--lab-visible-height', Math.ceil(viewport.height) + 'px');
+  } else {
+    root.style.removeProperty('--lab-visible-height');
+  }
+}
+syncBoardHeight();
+viewport?.addEventListener('resize', syncBoardHeight);
+window.addEventListener('resize', syncBoardHeight);
+window.addEventListener('pageshow', syncBoardHeight);
+landscape.addEventListener?.('change', syncBoardHeight);
+
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 

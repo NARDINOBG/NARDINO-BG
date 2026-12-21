@@ -13,11 +13,27 @@ html.board-lab-page {overscroll-behavior-y:none}
 body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-area-inset-right)); box-sizing:border-box; margin:0; min-height:100vh; min-height:100svh; padding:max(10px,env(safe-area-inset-top)) var(--lab-side-gutter) max(10px,env(safe-area-inset-bottom)); display:grid; grid-template-columns:minmax(0,1fr); place-items:center; background:#080811; color:#f4d599; font:600 14px system-ui,sans-serif }
 .board-lab main { width:94%; width:min(100%,calc(94vw - 18.8px),192svh,1600px); height:auto; }
 .board-lab #board { width:100%; height:auto; aspect-ratio:1846/852; }
-/* Use equal safe gutters even when the iPhone cutout is only on one side. */
+/* Fill the visible landscape viewport, keeping the same horizontal gutters. */
 @media (orientation:landscape) {
-  body.board-lab {min-height:100dvh;padding-block:0}
-  .board-lab > main {height:100vh;height:100dvh}
-  .board-lab #board {height:100%;aspect-ratio:auto}
+  html.board-lab-page {overflow:hidden}
+  body.board-lab {
+    --lab-edge-bleed:0px;
+    min-height:0;
+    height:100vh;
+    height:var(--lab-visible-height,100dvh);
+    padding-block:0;
+  }
+  .board-lab > main {height:100%;position:relative}
+  .board-lab #board {
+    position:absolute;
+    top:calc(0px - var(--lab-edge-bleed));
+    height:calc(100% + 2 * var(--lab-edge-bleed));
+    aspect-ratio:auto;
+  }
+}
+/* Draw the board rim into the last pixels, without widening the playfield. */
+@media (orientation:landscape) and (any-pointer:coarse) {
+  body.board-lab {--lab-edge-bleed:clamp(2px,1dvh,4px)}
 }
 .board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
 .board-lab .lab-field {pointer-events:none;z-index:0}
@@ -91,6 +107,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=11"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=12"></script>
 </body>
 </html>
