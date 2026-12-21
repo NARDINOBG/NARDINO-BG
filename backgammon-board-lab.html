@@ -35,6 +35,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* Leave a slim breathing space above and below the entire frame on phones. */
 @media (orientation:landscape) and (any-pointer:coarse) {
   body.board-lab {--lab-top-trim:.9%;--lab-bottom-trim:4%}
+  /* Use the space up to the larger of the two side safe areas, in either orientation. */
+  .board-lab > main {width:min(100%,240svh)}
 }
 .board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
 .board-lab .lab-field {pointer-events:none;z-index:0}
@@ -71,7 +73,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
   /* The two recessed side columns share the same width. */
-  --lab-tray-width:5.22%;
+  --lab-tray-width:4.28%;
+  --lab-cube-width:3.5%;
+  --lab-cube-slot-width:3.85%;
   --lab-upper-cube:24.65%;
   --lab-lower-cube:80.65%;
   --lab-control-center:92.25%;
@@ -279,19 +283,19 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board :is(#cube,.lab-cube-sample,.lab-cube-slot) {
   left:var(--lab-cube-center);
   top:52.65%;
-  width:var(--lab-tray-width);
+  width:var(--lab-cube-width);
   height:auto;
   aspect-ratio:1;
   transform:translate(-50%,-50%);
 }
 .board-lab #board :is(#cube[data-owner=b],.lab-cube-slot-top) {top:var(--lab-upper-cube)}
 .board-lab #board :is(#cube[data-owner=w],.lab-cube-slot-bottom) {top:var(--lab-lower-cube)}
-.board-lab #board .lab-cube-slot {z-index:1}
+.board-lab #board .lab-cube-slot {z-index:1;width:var(--lab-cube-slot-width)}
 .board-lab #board .lab-cube-sample {
   display:grid;
   place-items:center;
   pointer-events:none;
-  font-size:clamp(11px,4.6cqh,32px);
+  font-size:clamp(10px,3.3cqh,24px);
 }
 .board-lab #board #cube:not([hidden]) + .lab-cube-sample {display:none}
 /* Leave the original red rail visible on both sides of each recessed well.
@@ -309,6 +313,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=38"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=39"></script>
 </body>
 </html>
