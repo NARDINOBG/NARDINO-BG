@@ -10,6 +10,7 @@ const sideGap = 12; // Twice the six-unit red seam in the center of the board.
 const sideWidth = 128;
 const rightMenuLeft = trayRailEdge + sideGap;
 const leftMenuLeft = mirror(rightMenuLeft + sideWidth);
+const leftProfileCenter = leftMenuLeft + sideWidth * .76;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
@@ -170,8 +171,8 @@ try {
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
-  board.style.setProperty('--lab-profile-left', 100 * mirror(rightWellCenter) / W + '%');
-  board.style.setProperty('--lab-profile-right', 100 * rightWellCenter / W + '%');
+  board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
+  board.style.setProperty('--lab-profile-right', 100 * mirror(leftProfileCenter) / W + '%');
   board.style.setProperty('--lab-player-left', 100 * (leftFieldEdge + 70) / W + '%');
   board.style.setProperty('--lab-player-right', 100 * (W - rightFieldEdge + 70) / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
