@@ -432,9 +432,11 @@ let banks;
 let chatTimeout,audio,chatMuted=false;
 const opposite=side=>side==='w'?'b':'w';
 const name=side=>side==='w'?(computer?(el('board').dataset.profileName||'Player 1'):'Player 1'):(computer?(difficulty()==='master'?'Nardino Master':'Nardino Training'):'Player 2');
+const PREVIEW_BANK_MS=120000;
 function startClock(){deadline=performance.now()+12000}
 function bankLeft(now=performance.now()){
- if(computer)return banks[game.turn];
+ if(computer&&!preview)return banks[game.turn];
+ if(preview&&(game.phase==='finished'||(game.phase==='opening'&&game.openingWhite!=null&&game.openingWhite!==game.openingBlack)))return banks[game.turn];
  return Math.max(0,banks[game.turn]-Math.max(0,now-deadline));
 }
 // Phase controls and the display-only clock on the guest test board.
@@ -450,11 +452,15 @@ function previewAction(){
 function updatePreviewClock(){
  const go=el('go'),time=el('go-time'),action=previewAction();
  const show=action!=='waiting'&&!dailySettingsOpen()&&!flagStage;
- const ms=show?Math.max(0,Math.min(12000,deadline-performance.now())):0;
- const seconds=String(Math.ceil(ms/1000));
+ const now=performance.now();
+ const moveMs=show?Math.max(0,Math.min(12000,deadline-now)):0;
+ const usingBank=show&&moveMs===0;
+ const bankMs=usingBank?bankLeft(now):0;
+ const remaining=Math.ceil((usingBank?bankMs:moveMs)/1000);
+ const seconds=usingBank?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):String(remaining);
  if(time.textContent!==seconds)time.textContent=seconds;
  time.hidden=!show;
- go.style.setProperty('--clock',ms*.03+'deg');
+ go.style.setProperty('--clock',(usingBank?bankMs/PREVIEW_BANK_MS:moveMs/12000)*360+'deg');
  go.classList.remove('banking');
  el('bank').hidden=true;
 }
@@ -822,7 +828,7 @@ function activateGo(byComputer=false){
  if(rolling||flagStage||(daily&&!el('daily-level').hidden)||(byComputer?(!computerTurn()||legalMoves(game,game.turn,traditional).length>0):el('go').disabled)||!el('result').hidden)return;
  if(game.phase==='finished'){advanceAfterResult();return}
  if(game.phase==='opening'){
-  if(computer){visibleRoll('w',1,([d])=>{game.openingWhite=d;game.openingBlack=null;diceOrder=[d];});return;}
+  if(computer){visibleRoll('w',1,([d])=>{if(preview)banks.w=bankLeft();game.openingWhite=d;game.openingBlack=null;diceOrder=[d];});return;}
   game.openingWhite=rollDie();game.openingBlack=null;diceOrder=[game.openingWhite];
  }else if(game.phase==='roll'){
   if(computer||traditional){visibleRoll(game.turn,2,([a,b])=>rollForTurn(a,b));return;}
