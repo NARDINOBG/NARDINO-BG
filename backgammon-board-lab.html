@@ -102,7 +102,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   box-shadow:inset 0 0 0 1px #ffffff64,inset 0 0 6px var(--lab-glass-rim),inset 0 -4px 7px #02150b60,0 2px 5px #080609a0;
   text-shadow:0 1px 2px #001923;
 }
-.board-lab #board #go:is([data-lab-action=done],[data-lab-action=playing]) {
+.board-lab #board #go[data-lab-action=done] {
   --lab-glass-light:#7eff482b;--lab-glass-base:#36dd1847;
   --lab-glass-rim:#8bff4a;
   --lab-glass-rim-tint:#7dff4d85;
@@ -158,15 +158,19 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* While moves remain, show only the clock over translucent green glass. */
 .board-lab #board #go[data-lab-action=playing] {
   opacity:1;
+  --lab-clock-lit:#00ffe4;
+  --lab-clock-empty:#073332c2;
+  color:#fff;
   background:
-    radial-gradient(ellipse at 33% 5%,#d4ffff9c,transparent 37%),
-    radial-gradient(ellipse at 62% 112%,#11ffe26b,transparent 48%),
-    radial-gradient(circle,transparent 64%,#00e4d26b 87%,#8bfff49c 96%,transparent 100%),
-    linear-gradient(155deg,#08f5dd1f,#008e8d14 53%,#00bcb22b)!important;
-  border-color:#03cfc675;
-  box-shadow:inset 0 0 0 1px #b7fff450,inset 0 0 6px #13ffe074,0 1px 3px #001c2370;
+    radial-gradient(ellipse at 48% -12%,#d3fffede 0%,#18ffe1b0 16%,transparent 45%),
+    radial-gradient(ellipse at 52% 118%,#b9fff4df 0%,#00ddcca8 21%,transparent 52%),
+    radial-gradient(circle,transparent 56%,#00b6ab80 76%,#00f5dfa8 90%,#9afff27d 97%,transparent 100%),
+    linear-gradient(155deg,#00e9d739,#029e9a29 50%,#00ddc43d)!important;
+  border-color:#23ffde9e;
+  box-shadow:inset 0 0 0 1px #b7fff488,inset 0 0 6px #13ffe0aa,0 1px 3px #001c2370;
   text-shadow:0 1px 3px #002529,0 0 4px #002529;
 }
+.board-lab #board #go[data-lab-action=playing]::before {filter:drop-shadow(0 0 2px #00ffdf8a)}
 .board-lab #board #go[data-lab-action=playing] #go-label {display:none}
 .board-lab #board #go[data-lab-action=playing] #go-time {
   font-size:clamp(11px,4.4cqh,25px);
