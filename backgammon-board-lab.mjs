@@ -1,7 +1,9 @@
 // Mirror the pockets and playfields across the existing center bar.
 const W = 1846, H = 852, top = 93, bottom = 803;
-const barLeft = 871, barRight = 912;
-const mirror = x => barLeft + barRight - x;
+const barCenter = W/2;
+const leafWidth = 41; // Each folding half gets the width of the former single bar.
+const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
+const mirror = x => W - x;
 const rightFieldEdge = 1512, trayRailEdge = 1625;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
@@ -37,8 +39,13 @@ function drawField() {
     <rect x="${a}" y="${top+1}" width="${b-a}" height="${bottom-top-1}" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>`;
   // Cover the old left felt border without covering the outer gold frame.
   const rail = velvet(leftTrayRailEdge,leftFieldEdge) + velvet(rightFieldEdge,trayRailEdge)
-    + divider(leftTrayRailEdge) + divider(leftFieldEdge-2) + divider(rightFieldEdge-1);
-  svg.innerHTML = defs + rail + fields.map(([left,right]) => {
+    + divider(leftTrayRailEdge-2) + divider(leftFieldEdge-2)
+    + divider(rightFieldEdge-2) + divider(trayRailEdge-2);
+  const bar = velvet(barLeft,barCenter) + velvet(barCenter,barRight)
+    + divider(barLeft) + divider(barRight-4)
+    + `<rect x="${barCenter-4}" y="${top+1}" width="8" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>
+      <rect x="${barCenter-1.5}" y="${top+1}" width="3" height="${bottom-top-1}" fill="#22080d"/>`;
+  svg.innerHTML = defs + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     for (let i=0;i<6;i++) {
@@ -141,16 +148,17 @@ try {
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
   const board = boardPage.querySelector('#board');
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
-  const rightWellCenter = W * (.87875 - .0522 / 2);
+  const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
+  board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
-  board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
+  board.style.setProperty('--lab-field-inset', 100 * leftFieldEdge / W + '%');
   // Left controls are intentionally blank. The cube remains a visual preview
   // when the AI game does not allow doubling.
   const cube = board.querySelector('#cube');
   const cubeRail = document.createElement('div');
   cubeRail.className = 'lab-cube-rail';
   cubeRail.setAttribute('aria-hidden', 'true');
-  cubeRail.innerHTML = '<div class="tray-well tray-top"></div><div class="tray-well tray-bottom"></div>';
+  cubeRail.innerHTML = '<div class="rail-well lab-cube-slot lab-cube-slot-top"></div><div class="rail-well lab-cube-slot lab-cube-slot-bottom"></div>';
   board.insertBefore(cubeRail, cube);
   const sampleCube = document.createElement('span');
   sampleCube.className = 'cube lab-cube-sample';
@@ -168,7 +176,7 @@ try {
     undo.append(undoLabel);
   }
   board.dataset.profileName='Player';
-  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,inset:diameter/2+3,pointY,
+  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   board.prepend(drawField());
@@ -178,7 +186,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview18');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview33');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);

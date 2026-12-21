@@ -53,7 +53,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board {
   /* The two recessed side columns share the same width. */
   --lab-tray-width:5.22%;
-  --lab-tray-center:calc(87.875% - var(--lab-tray-width) / 2);
+  --lab-upper-cube:24.65%;
+  --lab-lower-cube:80.65%;
   --lab-control-center:92.65%;
   --lab-key-width:max(6%,min(44px,6.2%));
 }
@@ -253,11 +254,10 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 .board-lab #board .board-rails::before,
 .board-lab #board .board-rails::after {
-  left:var(--lab-field-left);
-  right:18.09%;
+  left:var(--lab-field-inset);
+  right:var(--lab-field-inset);
 }
-.board-lab #board .lab-cube-rail > .tray-well {left:var(--lab-cube-center)}
-.board-lab #board :is(#cube,.lab-cube-sample) {
+.board-lab #board :is(#cube,.lab-cube-sample,.lab-cube-slot) {
   left:var(--lab-cube-center);
   top:52.65%;
   width:var(--lab-tray-width);
@@ -265,8 +265,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   aspect-ratio:1;
   transform:translate(-50%,-50%);
 }
-.board-lab #board #cube[data-owner=b] {top:29.2%}
-.board-lab #board #cube[data-owner=w] {top:76.1%}
+.board-lab #board :is(#cube[data-owner=b],.lab-cube-slot-top) {top:var(--lab-upper-cube)}
+.board-lab #board :is(#cube[data-owner=w],.lab-cube-slot-bottom) {top:var(--lab-lower-cube)}
+.board-lab #board .lab-cube-slot {z-index:1}
 .board-lab #board .lab-cube-sample {
   display:grid;
   place-items:center;
@@ -289,6 +290,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=32"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=33"></script>
 </body>
 </html>

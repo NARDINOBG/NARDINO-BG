@@ -714,10 +714,11 @@ function positionPieces(game,starts=new Set()){
   const near=color===view,bar=color==='w'?game.barW:game.barB,off=color==='w'?game.offW:game.offB;
   const y=near?505:376,step=near?1:-1;
   const spacing='min(var(--checker-size), '+(250/Math.max(1,bar-1)/852*100)+'cqh)';
-  for(let j=0;j<bar;j++)pieces+=checker(color,892,'calc('+y/852*100+'% + '+step*j+' * '+spacing+')','',checkerDiameter,game.surfaces?.[color][j]??125+j);
+  const barX=preview?.barX ?? 892;
+  for(let j=0;j<bar;j++)pieces+=checker(color,barX,'calc('+y/852*100+'% + '+step*j+' * '+spacing+')','',checkerDiameter,game.surfaces?.[color][j]??125+j);
   if(off)pieces+='<div class="tray-stack tray-'+(near?'bottom':'top')+'" aria-hidden="true">'+
    ('<span class="tray-checker '+color+'"></span>').repeat(off)+'</div>';
-  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(892-checkerDiameter/2,near?471:91)+';width:'+(checkerDiameter/1846*100)+'%;height:38.5%"></button>';
+  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(barX-checkerDiameter/2,near?471:91)+';width:'+(checkerDiameter/1846*100)+'%;height:38.5%"></button>';
  }
  return {pieces,targets};
 }
