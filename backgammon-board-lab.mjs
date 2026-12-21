@@ -7,7 +7,7 @@ const mirror = x => 2 * barCenter - x;
 // Reclaim unused margins next to the wells and rails; keep both playing halves equal.
 const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
 const sideGap = 12; // Twice the six-unit red seam in the center of the board.
-const sideWidth = 128;
+const sideWidth = 128, sideCorner = 26;
 const rightMenuLeft = trayRailEdge + sideGap;
 const leftMenuLeft = mirror(rightMenuLeft + sideWidth);
 const leftProfileCenter = leftMenuLeft + sideWidth * .76;
@@ -31,6 +31,9 @@ function drawField() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
+  // Keep the original top corners; match both lower corners to the side panels.
+  const x0 = leftTrayRailEdge, x1 = trayRailEdge, y0 = 17.5, y1 = 807.5, t = 54, b = sideCorner;
+  const boardOutline = `M${x0+t} ${y0}H${x1-t}A${t} ${t} 0 0 1 ${x1} ${y0+t}V${y1-b}A${b} ${b} 0 0 1 ${x1-b} ${y1}H${x0+b}A${b} ${b} 0 0 1 ${x0} ${y1-b}V${y0+t}A${t} ${t} 0 0 1 ${x0+t} ${y0}Z`;
   // Palette sampled from Nardino's own felt and points; texture has no stitched edges.
   const defs = `<defs>
     <linearGradient id="lab-felt" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#0a1b39"/><stop offset=".5" stop-color="#05132e"/><stop offset="1" stop-color="#091934"/></linearGradient>
@@ -40,7 +43,7 @@ function drawField() {
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
     <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
     <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
-    <clipPath id="lab-main-clip"><rect x="${leftTrayRailEdge}" y="17.5" width="${trayRailEdge-leftTrayRailEdge}" height="790" rx="54"/></clipPath>
+    <clipPath id="lab-main-clip"><path d="${boardOutline}"/></clipPath>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
   const divider = x => `<rect x="${x}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
@@ -54,9 +57,9 @@ function drawField() {
     + divider(barLeft) + divider(barRight-4)
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
   const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
-  const boardRect = frameRect(leftTrayRailEdge,17.5,trayRailEdge-leftTrayRailEdge,790,54);
-  const sideRects = [leftMenuLeft,rightMenuLeft].map(x => frameRect(x,145,sideWidth,662.5,26)).join('');
-  const base = boardRect + sideRects;
+  const boardShape = `<path d="${boardOutline}"/>`;
+  const sideRects = [leftMenuLeft,rightMenuLeft].map(x => frameRect(x,145,sideWidth,662.5,sideCorner)).join('');
+  const base = boardShape + sideRects;
   const rim = `<g class="lab-rim-strokes" fill="none">
     <g stroke="#4a2217" stroke-width="8">${base}</g>
     <g stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}</g>
