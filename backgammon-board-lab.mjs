@@ -6,7 +6,10 @@ const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
 // Reclaim unused margins next to the wells and rails; keep both playing halves equal.
 const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
-const rightFrameEdge = 1777;
+const sideGap = 12; // Twice the six-unit red seam in the center of the board.
+const sideWidth = 128;
+const rightMenuLeft = trayRailEdge + sideGap;
+const leftMenuLeft = mirror(rightMenuLeft + sideWidth);
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
@@ -36,26 +39,32 @@ function drawField() {
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
     <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
     <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
+    <clipPath id="lab-main-clip"><rect x="${leftTrayRailEdge}" y="17.5" width="${trayRailEdge-leftTrayRailEdge}" height="790" rx="54"/></clipPath>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
   const divider = x => `<rect x="${x}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
   const velvet = (a,b) => `<rect x="${a}" y="${top+1}" width="${b-a}" height="${bottom-top-1}" fill="url(#lab-tray-velvet)"/>
     <rect x="${a}" y="${top+1}" width="${b-a}" height="${bottom-top-1}" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>`;
-  // Cover the old left felt border without covering the outer gold frame.
+  // Keep the cube and bear-off wells attached to the two playing halves.
   const rail = velvet(leftTrayRailEdge,leftFieldEdge) + velvet(rightFieldEdge,trayRailEdge)
     + divider(leftTrayRailEdge-2) + divider(leftFieldEdge-2)
     + divider(rightFieldEdge-2) + divider(trayRailEdge-2);
   const bar = velvet(barLeft,barCenter) + velvet(barCenter,barRight)
     + divider(barLeft) + divider(barRight-4)
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
-  // Follow the existing perimeter, leaving the corner transitions behind the avatars.
-  const outline = 'M142 17.5 H1712 Q1760 17.5 1771 61 M1748 104 Q1772.5 120 1772.5 151 V745 Q1772.5 807.5 1711 807.5 H143 Q80.5 807.5 80.5 745 V151 Q80.5 120 106 104 M83 61 Q94 17.5 142 17.5';
-  const rim = `<g class="lab-rim-strokes" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${outline}" stroke="#5c301b" stroke-width="8"/>
-    <path d="${outline}" stroke="url(#lab-rim-gold)" stroke-width="5.3"/>
-    <path d="${outline}" stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5"/>
+  const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+  const boardRect = frameRect(leftTrayRailEdge,17.5,trayRailEdge-leftTrayRailEdge,790,54);
+  const sideRects = [leftMenuLeft,rightMenuLeft].map(x => frameRect(x,145,sideWidth,662.5,26)).join('');
+  const base = boardRect + sideRects;
+  const rim = `<g class="lab-rim-strokes" fill="none">
+    <g stroke="#4a2217" stroke-width="8">${base}</g>
+    <g stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}</g>
+    <g stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5">${base}</g>
   </g>`;
-  svg.innerHTML = defs + rim + rail + bar + fields.map(([left,right]) => {
+  svg.innerHTML = defs + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
+    <g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g>
+    <path fill="#101b31" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>
+    <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     for (let i=0;i<6;i++) {
@@ -65,7 +74,7 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
     }
     return shapes + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
-  }).join('');
+  }).join('') + '</g>';
   return svg;
 }
 
@@ -160,7 +169,11 @@ try {
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
-  board.style.setProperty('--lab-control-center', 50 * (trayRailEdge + rightFrameEdge) / W + '%');
+  board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
+  board.style.setProperty('--lab-profile-left', 100 * mirror(rightWellCenter) / W + '%');
+  board.style.setProperty('--lab-profile-right', 100 * rightWellCenter / W + '%');
+  board.style.setProperty('--lab-player-left', 100 * (leftFieldEdge + 26) / W + '%');
+  board.style.setProperty('--lab-player-right', 100 * (W - rightFieldEdge + 26) / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
