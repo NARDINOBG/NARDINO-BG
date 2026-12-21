@@ -4,7 +4,8 @@ const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy
 const leafWidth = 46; // Equal folding leaves; give the red seam room to breathe.
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
-const rightFieldEdge = 1516, trayRailEdge = 1629;
+const fieldWidening = 28; // Extend each playing half outward without resizing the board or the wells.
+const rightFieldEdge = 1516 + fieldWidening, trayRailEdge = 1629 + fieldWidening;
 const rightFrameEdge = 1777;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
