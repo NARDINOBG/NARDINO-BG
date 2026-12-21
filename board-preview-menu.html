@@ -333,7 +333,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{
  if(drawer.open&&!drawer.contains(event.target))drawer.open=false;
 });
-</script><link rel="stylesheet" href="/NARDINO-BG/backgammon-online/friendly-rooms.css?theme=ochre1"><script type="module" src="/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=check-in"></script><script type="module" src="./language.mjs?v=308"></script><script defer src="./board-preview-menu-interactions.js?v=27"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><style>
+</script><link rel="stylesheet" href="/NARDINO-BG/backgammon-online/friendly-rooms.css?theme=ochre1"><script type="module" src="/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=check-in"></script><script type="module" src="./language.mjs?v=308"></script><script defer src="./board-preview-menu-interactions.js?v=28"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><style>
 /* This layout belongs only to the Board Preview menu. Portrait uses the main menu's styles. */
 @media (orientation:landscape) {
   body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
@@ -345,12 +345,8 @@ document.addEventListener('click',event=>{
     transform:translateX(-50%);
   }
   body.games-visible:has(#gameChoices.has-preview) :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
-    --menu-logo-width:min(23vw,28dvh,244px);
-    --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
-    left:50%;
-    right:auto;
+    /* Move straight up without shrinking when a game tile is opened. */
     top:max(1.8dvh,env(safe-area-inset-top));
-    transform:translateX(-50%);
   }
   body.games-visible #gameChoices {
     top:39dvh!important;
@@ -373,4 +369,4 @@ document.addEventListener('click',event=>{
   }
 }
 </style>
-</body></html>
+<script type="module" src="./board-preview-notifications.mjs?v=28"></script></body></html>

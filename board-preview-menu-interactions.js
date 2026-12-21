@@ -24,7 +24,7 @@ function closePreview() {
 function previewLayout(width, height, tileWidth, titleHeight, selected, dockLogo) {
   if(width>height){
     const gap=Math.max(8,Math.min(20,height*.035));
-    const top=Math.max(Math.ceil(height*.259),62);
+    const top=Math.max(Math.ceil(height*.338)+30,74);
     const bottomClearance=Math.max(42,titleHeight+20);
     const mainSize=Math.min(tileWidth*1.66,height-top-bottomClearance,width*.43);
     const sideSize=Math.min(tileWidth*.84,(width-mainSize-4*gap)/2);
