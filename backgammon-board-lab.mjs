@@ -1,10 +1,10 @@
 // Mirror the pockets and playfields across the existing center bar.
 const W = 1846, H = 852, top = 93, bottom = 803;
-const barCenter = W/2;
+const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy artwork.
 const leafWidth = 41; // Each folding half gets the width of the former single bar.
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
-const mirror = x => W - x;
-const rightFieldEdge = 1512, trayRailEdge = 1625;
+const mirror = x => 2 * barCenter - x;
+const rightFieldEdge = 1516, trayRailEdge = 1629;
 const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
@@ -151,7 +151,8 @@ try {
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
   board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
-  board.style.setProperty('--lab-field-inset', 100 * leftFieldEdge / W + '%');
+  board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
+  board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
   // Left controls are intentionally blank. The cube remains a visual preview
   // when the AI game does not allow doubling.
   const cube = board.querySelector('#cube');
