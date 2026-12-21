@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="48">
+<meta name="board-preview-version" content="49">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -105,13 +105,12 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   right:auto;
   width:min(6.35cqw,16.8cqh);
   --lab-key-scale:1;
-  --lab-key-drift:0px;
-  transform:translate(calc(-50% - var(--lab-key-drift)),-50%) scale(var(--lab-key-scale));
+  transform:translate(-50%,-50%) scale(var(--lab-key-scale));
+  transform-origin:50% 50%;
   transition:transform 180ms ease-in,opacity .16s ease;
 }
 .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {
   --lab-key-scale:1.48;
-  --lab-key-drift:1.02cqw;
   /* Do not run a separate transform transition when the pulse starts. */
   transition:opacity .16s ease;
 }
@@ -171,7 +170,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 /* First frame matches the in-box timer; every beat starts at the same size. */
 @keyframes lab-key-pulse {
   0%,100% {transform:translate(-50%,-50%) scale(1)}
-  50% {transform:translate(calc(-50% - 1.35cqw),-50%) scale(1.64)}
+  50% {transform:translate(-50%,-50%) scale(1.64)}
 }
 @keyframes lab-roll-light {
   0%,100% {--lab-roll-x:30%;--lab-roll-y:45%;--lab-roll-back-x:65%;--lab-roll-back-y:60%}
