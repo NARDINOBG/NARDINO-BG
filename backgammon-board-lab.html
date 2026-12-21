@@ -51,8 +51,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #dice {z-index:3}
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
-  --lab-tray-center:86.25%;
-  --lab-tray-width:3.25%;
+  /* Match the left cube wells; keep the right edge fixed at 87.875%. */
+  --lab-tray-width:5.22%;
+  --lab-tray-center:calc(87.875% - var(--lab-tray-width) / 2);
   --lab-control-center:92.65%;
   --lab-key-width:max(6%,min(44px,6.2%));
 }
@@ -246,9 +247,13 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board .tray-well {
   z-index:1;
   background:var(--board-well-burgundy);
-  border:1px solid #622631;
-  border-radius:17% / 5.5%;
-  box-shadow:inset 0 4px 8px #050307cf,inset 0 -1px 2px #a74b5855;
+  border:1px solid #744632;
+  border-radius:17% / 6.01%;
+  box-shadow:inset 0 4px 8px #050307cf,inset 0 -1px 2px #d49a6277;
+}
+.board-lab #board .board-rails::before,
+.board-lab #board .board-rails::after {
+  right:18.09%;
 }
 /* Leave the original red rail visible on both sides of each recessed well.
    Size the borne-off pieces to the well, not to a checker on the playfield. */
@@ -265,6 +270,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=19"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=30"></script>
 </body>
 </html>

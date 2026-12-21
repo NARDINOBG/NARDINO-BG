@@ -1,8 +1,10 @@
-// Coordinates use the original 1846 × 852 artwork. The rails and center bar are untouched.
+// The right tray expands toward the felt; the center bar and control rail stay put.
 const W = 1846, H = 852, top = 93, bottom = 803;
-const fields = [[229,871],[912,1554]];
-const laneWidth = (fields[0][1] - fields[0][0]) / 6;
-const diameter = laneWidth * .94;
+const rightFieldEdge = 1512, trayRailEdge = 1625;
+const fields = [[229,871],[912,rightFieldEdge]];
+const widthOfLane = ([left,right]) => (right-left)/6;
+const laneWidth = Math.min(...fields.map(widthOfLane));
+const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
 const pointLength = (bottom - top) * .382;
 const stackStep = 62;
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
@@ -23,12 +25,19 @@ function drawField() {
     <linearGradient id="lab-felt" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#0a1b39"/><stop offset=".5" stop-color="#05132e"/><stop offset="1" stop-color="#091934"/></linearGradient>
     <linearGradient id="lab-gold" x2="0%" y2="100%"><stop stop-color="#b3935b"/><stop offset="1" stop-color="#a58149"/></linearGradient>
     <linearGradient id="lab-red" x2="0%" y2="100%"><stop stop-color="#650e17"/><stop offset="1" stop-color="#41040b"/></linearGradient>
+    <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop stop-color="#641a20"/><stop offset=".5" stop-color="#661018"/><stop offset="1" stop-color="#460911"/></linearGradient>
+    <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
-  svg.innerHTML = defs + fields.map(([left,right]) => {
+  const railWidth = trayRailEdge-rightFieldEdge;
+  const rail = `<rect x="${rightFieldEdge}" y="86" width="${railWidth}" height="725" fill="url(#lab-tray-velvet)"/>
+    <rect x="${rightFieldEdge}" y="86" width="${railWidth}" height="725" filter="url(#lab-nap)" opacity=".26" style="mix-blend-mode:soft-light"/>
+    <rect x="${rightFieldEdge-1}" y="86" width="4" height="725" fill="url(#lab-tray-trim)"/>`;
+  svg.innerHTML = defs + rail + fields.map(([left,right]) => {
+    const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     for (let i=0;i<6;i++) {
-      const a=left+i*laneWidth,b=a+laneWidth,m=(a+b)/2;
+      const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
       shapes += `<polygon points="${a},${top} ${b},${top} ${m},${top+pointLength}" fill="url(#${up})"/>`;
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
@@ -138,7 +147,7 @@ try {
   }
   board.dataset.profileName='Player';
   board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,inset:diameter/2+3,pointY,
-    centers:fields.flatMap(([left])=>Array.from({length:6},(_,i)=>left+(i+.5)*laneWidth))});
+    centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   board.prepend(drawField());
   const avatar=document.createElement('img');
