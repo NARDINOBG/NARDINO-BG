@@ -17,7 +17,8 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 @media (orientation:landscape) {
   html.board-lab-page {overflow:hidden}
   body.board-lab {
-    --lab-edge-bleed:0px;
+    --lab-top-trim:0%;
+    --lab-bottom-trim:0%;
     min-height:0;
     height:100vh;
     height:var(--lab-visible-height,100dvh);
@@ -26,14 +27,15 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   .board-lab > main {height:100%;position:relative}
   .board-lab #board {
     position:absolute;
-    top:calc(0px - var(--lab-edge-bleed));
-    height:calc(100% + 2 * var(--lab-edge-bleed));
+    top:calc(0px - var(--lab-top-trim));
+    height:calc(100% + var(--lab-top-trim) + var(--lab-bottom-trim));
     aspect-ratio:auto;
   }
 }
-/* Draw the board rim into the last pixels, without widening the playfield. */
+/* The 852px-tall artwork has dark padding above y=13 and below y=812.
+   Fit the remaining 799px, keeping the entire gold rim and same width. */
 @media (orientation:landscape) and (any-pointer:coarse) {
-  body.board-lab {--lab-edge-bleed:clamp(2px,1dvh,4px)}
+  body.board-lab {--lab-top-trim:1.627034%;--lab-bottom-trim:5.006258%}
 }
 .board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
 .board-lab .lab-field {pointer-events:none;z-index:0}
@@ -107,6 +109,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=12"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=13"></script>
 </body>
 </html>
