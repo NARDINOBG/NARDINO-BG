@@ -32,10 +32,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
     aspect-ratio:auto;
   }
 }
-/* The 852px-tall artwork has dark padding above y=13 and below y=812.
-   Fit the remaining 799px, keeping the entire gold rim and same width. */
+/* Leave a slim breathing space above and below the entire frame on phones. */
 @media (orientation:landscape) and (any-pointer:coarse) {
-  body.board-lab {--lab-top-trim:1.627034%;--lab-bottom-trim:5.006258%}
+  body.board-lab {--lab-top-trim:.9%;--lab-bottom-trim:4%}
 }
 .board-lab .lab-field,.board-lab #pieces {position:absolute;inset:0;width:100%;height:100%}
 .board-lab .lab-field {pointer-events:none;z-index:0}
@@ -45,9 +44,25 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #targets {position:absolute;inset:0;z-index:2;pointer-events:none}
 .board-lab #targets .spot {pointer-events:auto;touch-action:none}
 .board-lab #targets .spot:focus-visible {outline:2px solid #ffdf88;outline-offset:-3px}
-.board-lab #board .profile-left {left:4%;top:2%}
-.board-lab #board .profile-left::after {display:none}
-.board-lab #board .profile-left img {left:50%;top:0;width:92%;height:auto;transform:translateX(-50%);border:0;background:none}
+.board-lab #board .profile-tap {
+  top:1.95%;right:auto;
+  width:max(7cqw,13.55cqh);height:auto;min-height:0;aspect-ratio:1;
+  transform:translateX(-50%);
+  border:2px solid #d6ae67;border-radius:50%;
+  background:#101b31;box-shadow:0 1px 3px #12090e;
+}
+.board-lab #board .profile-left {left:7.584%}
+.board-lab #board .profile-right {left:92.85%}
+.board-lab #board .profile-tap img {
+  inset:0;width:100%;height:100%;transform:none;border:0;box-shadow:none;
+  border-radius:50%;object-fit:cover;
+}
+.board-lab #board .profile-left::after {left:82%;right:auto}
+.board-lab #board .profile-right::after {right:82%;left:auto}
+.board-lab #board .profile-tap::after {top:43%;width:40%;height:66%}
+.board-lab #board .computer-shield-backdrop {display:none}
+.board-lab #board #score-plaque,.board-lab #board #score-bed {left:50.217%}
+.board-lab #board #score-bed {width:16.1%;transform:translateX(-50%)}
 .board-lab #board #dice {z-index:3}
 /* Align the right-side controls within the rail, clear of the trays and edge. */
 .board-lab #board {
@@ -290,6 +305,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=35"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=36"></script>
 </body>
 </html>

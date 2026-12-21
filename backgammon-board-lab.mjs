@@ -1,7 +1,7 @@
 // Mirror the pockets and playfields across the existing center bar.
 const W = 1846, H = 852, top = 93, bottom = 803;
 const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy artwork.
-const leafWidth = 41; // Each folding half gets the width of the former single bar.
+const leafWidth = 46; // Equal folding leaves; give the red seam room to breathe.
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const mirror = x => 2 * barCenter - x;
 const rightFieldEdge = 1516, trayRailEdge = 1629;
@@ -33,6 +33,8 @@ function drawField() {
     <linearGradient id="lab-red" x2="0%" y2="100%"><stop stop-color="#650e17"/><stop offset="1" stop-color="#41040b"/></linearGradient>
     <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop stop-color="#641a20"/><stop offset=".5" stop-color="#661018"/><stop offset="1" stop-color="#460911"/></linearGradient>
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
+    <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
+    <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
   const divider = x => `<rect x="${x}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
@@ -44,9 +46,15 @@ function drawField() {
     + divider(rightFieldEdge-2) + divider(trayRailEdge-2);
   const bar = velvet(barLeft,barCenter) + velvet(barCenter,barRight)
     + divider(barLeft) + divider(barRight-4)
-    + `<rect x="${barCenter-4}" y="${top+1}" width="8" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>
-      <rect x="${barCenter-1.5}" y="${top+1}" width="3" height="${bottom-top-1}" fill="#22080d"/>`;
-  svg.innerHTML = defs + rail + bar + fields.map(([left,right]) => {
+    + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
+  // Follow the existing perimeter, leaving the corner transitions behind the avatars.
+  const outline = 'M142 17.5 H1712 Q1760 17.5 1771 61 M1748 104 Q1772.5 120 1772.5 151 V745 Q1772.5 807.5 1711 807.5 H143 Q80.5 807.5 80.5 745 V151 Q80.5 120 106 104 M83 61 Q94 17.5 142 17.5';
+  const rim = `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${outline}" stroke="#5c301b" stroke-width="8"/>
+    <path d="${outline}" stroke="url(#lab-rim-gold)" stroke-width="5.3"/>
+    <path d="${outline}" stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5"/>
+  </g>`;
+  svg.innerHTML = defs + rim + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     for (let i=0;i<6;i++) {
