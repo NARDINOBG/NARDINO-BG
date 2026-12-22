@@ -40,11 +40,16 @@ const boardLooks={
  beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
 };
-// Keep the already-approved exterior artwork separate from the new playing-side woods.
-const iranianBackPalettes=Object.fromEntries(Object.entries(boardLooks).filter(([,look])=>look.family==='iranian').map(([id,look])=>[id,[...look.colors]]));
-Object.assign(boardLooks.walnut,{colors:['#755034','#38241a','#5b3927','#d6b889','#a9845a','#805230','#54341f','#694127','#27160d','#56341d','#986a40','#704527','#49301f']});
-Object.assign(boardLooks.beech,{colors:['#d2ad7d','#9b744a','#bc9365','#eed4ae','#c9a16d','#a77b4d','#6b472c','#b08454','#5d3b24','#754d2d','#b48353','#8b623e','#785436']});
-Object.assign(boardLooks.inlay,{colors:['#a87347','#573522','#80522f','#e4bd88','#bd8e58','#8b5431','#60381f','#794829','#3c2315','#63381d','#af8050','#7e4d2c','#654023']});
+// Three wood-only palettes sampled by eye from the supplied board references.
+// Shapes are unchanged; exterior woods use separate shades to frame the reliefs.
+const iranianBackPalettes={
+ walnut:['#a5723e','#664023','#87592f','#f2ce93','#ca9c60','#a3703d','#5b351e','#9b6332','#59351d','#713e21','#c49358','#86562e','#6f492b'],
+ beech:['#905535','#512b1b','#78462d','#edbb86','#b47a50','#91552f','#492416','#7d4728','#321c13','#5b2f1a','#b97849','#714026','#613923'],
+ inlay:['#594436','#2e2118','#493529','#dfb578','#aa8353','#72513b','#35271e','#4b3326','#261b15','#543726','#a4774d','#694a34','#423024']
+};
+Object.assign(boardLooks.walnut,{colors:['#a67542','#6c462b','#8a5c37','#f3cd8c','#ce9e60','#8d5b33','#6c462a','#936033','#51301d','#794925','#b57d46','#6e4224','#684529']});
+Object.assign(boardLooks.beech,{colors:['#885435','#492a1c','#70432a','#ddb07b','#b58050','#74482f','#50301f','#79462a','#44261a','#663b24','#ab7249','#74472f','#613d2a']});
+Object.assign(boardLooks.inlay,{colors:['#524235','#2d231c','#413327','#e7bc78','#b98d50','#70573f','#423226','#594737','#281c15','#4c3629','#916849','#694b37','#3c2e23']});
 const diceLooks={
  classic:{en:'Ivory White',fa:'سفید عاجی',colors:['#fffdf2','#dfcba8','#342b24'],one:'#a81727'},
  wood:{en:'Brown Glass',fa:'شیشهٔ قهوه‌ای',material:'glass',colors:['#b86a38','#4d2113','#fff0d1']},
@@ -171,12 +176,17 @@ function flatInlayMedallion(x,y,scale,color){
  '<path d="M-.75 -9.44Q0 -12.12.75 -9.44Q0 -10.12-.75 -9.44Z" fill="'+color+'"/>';
  return '<g class="lab-flat-inlay-medallion" transform="translate('+x+' '+y+') scale('+scale+')">'+center+Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+')">'+arm+'</g>').join('')+'</g>';
 }
+function raisedWoodArt(motif){
+ return '<g opacity=".64" transform="translate(1.0 1.58)" style="filter:brightness(0)">'+motif+'</g>'+
+  '<g opacity=".90" transform="translate(.40 .76)" style="filter:brightness(.47)">'+motif+'</g>'+
+  '<g style="filter:contrast(1.13) drop-shadow(-.22px -.28px .12px #ffcd8f91)">'+motif+'</g>';
+}
 function scrollCarvedFaravahar(c){
  const scroll=['M25 32C21 23 10 28 9 17C8 9 17 7 20 13C23 18 15 22 13 17C11 13 16 11 17 15',
   'M24 28C17 27 16 32 9 31C5 31 5 25 8 24C11 22 13 26 10 27',
   'M20 23C23 19 25 14 23 8','M15 26C10 22 8 21 5 21','M21 11C19 7 16 6 14 7','M18 29C19 32 21 34 24 35'];
  const leaves=['M6 18Q8 12 11 10Q10 17 6 18Z','M10 21Q14 18 18 20Q15 25 10 21Z','M17 25Q18 21 23 19Q22 25 17 25Z','M5 28Q5 23 8 22Q9 26 5 28Z','M12 31Q15 28 18 29Q17 33 12 31Z','M21 25Q24 23 25 20Q26 25 21 25Z','M17 8Q20 5 23 6Q22 9 17 8Z'];
- const group=scroll.map(d=>'<path d="'+d+'" fill="none" stroke="'+c[8]+'" stroke-width="2.1"/><path d="'+d+'" fill="none" stroke="'+c[10]+'" stroke-width=".92"/><path d="'+d+'" transform="translate(-.17 -.25)" fill="none" stroke="'+c[3]+'" stroke-opacity=".46" stroke-width=".34"/>').join('')+
+ const group=scroll.map(d=>'<path d="'+d+'" fill="none" stroke="'+c[8]+'" stroke-width="2.48"/><path d="'+d+'" transform="translate(.14 .37)" fill="none" stroke="#170e09" stroke-width="1.83"/><path d="'+d+'" fill="none" stroke="'+c[10]+'" stroke-width="1.14"/><path d="'+d+'" transform="translate(-.18 -.24)" fill="none" stroke="'+c[3]+'" stroke-opacity=".69" stroke-width=".38"/>').join('')+
  leaves.map(d=>'<path d="'+d+'" fill="'+c[11]+'" stroke="'+c[10]+'" stroke-width=".55"/>').join('');
  const tendrils='<g stroke-linecap="round" stroke-linejoin="round">'+group+'<g transform="translate(52 0) scale(-1 1)">'+group+'</g></g>';
  const ring='<circle cx="26" cy="52" r="19" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width="1.15"/><circle cx="26" cy="51.65" r="17.45" fill="'+c[9]+'" stroke="'+c[4]+'" stroke-width=".58"/><circle cx="26" cy="51.65" r="15.95" fill="'+c[7]+'" stroke="'+c[11]+'" stroke-width=".64"/>';
@@ -186,7 +196,7 @@ function scrollCarvedFaravahar(c){
  '<rect x="3.45" y="3.45" width="45.1" height="97.1" rx="3" fill="none" stroke="'+c[3]+'" stroke-width=".41" stroke-dasharray=".8 .73"/>';
  return '<g class="lab-scroll-carved-faravahar"><title>Ornate wooden relief with Faravahar</title>'+frame+tendrils+
   '<g transform="translate(0 104) scale(1 -1)">'+tendrils+'</g>'+ring+
-  '<g transform="translate(.55 .65)" opacity=".74" style="filter:brightness(0)">'+motif+'</g>'+motif+'</g>';
+  raisedWoodArt(motif)+'</g>';
 }
 
 function boardMiniFace(id,look,side){
@@ -252,7 +262,7 @@ function boardMiniBack(id,look){
   const motif='<image '+box+' href="'+src+'" preserveAspectRatio="xMidYMid meet"/>';
   const attribution=gate?'Gate of All Nations, after the photograph by M.,T.,M. Burri (CC BY-SA 4.0).':'Faravahar, after Shaahin’s public-domain artwork.';
   art='<title>'+attribution+'</title>'+floralBackTrim(c)+
-   '<g transform="translate(.85 1.15)" opacity=".75" style="filter:brightness(0)">'+motif+'</g>'+motif;
+   raisedWoodArt(motif);
  }else if(id==='stone'){
   art='<path d="M1 35 13 39 22 24 39 26 51 18M1 66l14-6 13 13 23-16M2 91l15-7 16 11 18-8" fill="none" stroke="#c4cad7" stroke-width="1.2" opacity=".42"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
  }else{
@@ -612,10 +622,10 @@ function drawField() {
     <linearGradient id="lab-felt" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop style="stop-color:var(--lab-board-color-0,#0a1b39)"/><stop offset=".5" style="stop-color:var(--lab-board-color-1,#05132e)"/><stop offset="1" style="stop-color:var(--lab-board-color-2,#091934)"/></linearGradient>
     <linearGradient id="lab-gold" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-3,#b3935b)"/><stop offset="1" style="stop-color:var(--lab-board-color-4,#a58149)"/></linearGradient>
     <linearGradient id="lab-red" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-5,#650e17)"/><stop offset="1" style="stop-color:var(--lab-board-color-6,#41040b)"/></linearGradient>
-    <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-7,#641a20)"/><stop offset=".5" stop-color="#661018"/><stop offset="1" style="stop-color:var(--lab-board-color-8,#460911)"/></linearGradient>
+    <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-7,#641a20)"/><stop offset=".5" style="stop-color:var(--lab-tray-mid-tone,#661018)"/><stop offset="1" style="stop-color:var(--lab-board-color-8,#460911)"/></linearGradient>
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop style="stop-color:var(--lab-board-color-9,#603121)"/><stop offset=".5" style="stop-color:var(--lab-board-color-10,#e0ab62)"/><stop offset="1" style="stop-color:var(--lab-board-color-11,#82482b)"/></linearGradient>
     <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
-    <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
+    <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop style="stop-color:var(--lab-seam-0,#6f2028)"/><stop offset=".49" style="stop-color:var(--lab-seam-1,#2e0a11)"/><stop offset=".58" style="stop-color:var(--lab-seam-1,#350c12)"/><stop offset="1" style="stop-color:var(--lab-seam-2,#9a3c42)"/></linearGradient>
     <clipPath id="lab-main-clip"><path d="${boardOutline}"/></clipPath>
     <filter id="lab-skin-grain"><feTurbulence type="fractalNoise" baseFrequency=".37 .47" numOctaves="3" seed="24" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
     <filter id="lab-skin-mineral"><feTurbulence type="turbulence" baseFrequency=".021 .084" numOctaves="3" seed="8" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
