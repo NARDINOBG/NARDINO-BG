@@ -202,6 +202,24 @@ try {
   sampleCube.setAttribute('aria-hidden', 'true');
   sampleCube.textContent = '2';
   cube.after(sampleCube);
+  // Noto's actual frame-animated reactions, stored locally for portable deployment.
+  const reactionAssets = new Map([
+    ['😂','1f602'], ['😭','1f62d'], ['😠','1f620'], ['😡','1f621'],
+    ['👏','1f44f'], ['😴','1f634'], ['😲','1f632'], ['🤑','1f911']
+  ]);
+  const motionAllowed = matchMedia('(prefers-reduced-motion:no-preference)');
+  const localEmoji = new Set(["1f602","1f62d","1f620","1f621","1f44f"]);
+  const emojiURL = cp => localEmoji.has(cp) ? root+'backgammon-play/animated-emoji/'+cp+'.webp' :
+    'https://fonts.gstatic.com/s/e/notoemoji/latest/'+cp+'/512.webp';
+  const emojiCache = [];
+  if(motionAllowed.matches) for(const cp of localEmoji){
+    const img = new Image(); img.src=emojiURL(cp); emojiCache.push(img);
+  }
+  const credit=document.createElement('a');
+  credit.className='lab-emoji-credit';credit.href=root+'backgammon-play/animated-emoji/notice.html';
+  credit.textContent='Emoji: Noto · CC BY 4.0';
+  credit.target='_blank';credit.rel='noopener';
+  board.querySelector('#quick-chat').append(credit);
   // Keep both statuses immediately after their own pip counter in the preview header.
   for (const [side,selector] of [['white','.player-left'],['black','.player-right']]) {
     const reaction = board.querySelector('#chat-'+side);
@@ -211,25 +229,40 @@ try {
     slot.className = 'lab-chat-slot';
     slot.append(reaction);
     row.append(slot);
+    const art=document.createElement('span');
+    art.className='lab-emoji-art';art.hidden=true;art.setAttribute('aria-hidden','true');
+    slot.append(art);
     const fit = () => {
       const message = reaction.textContent.trim();
       if (!message || slot.clientWidth < 4 || slot.clientHeight < 4) return;
       reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(message) ? 'emoji' : 'text';
-      reaction.dataset.chatMood = message === '😡' ? 'angry' : '';
+      if(!art.hidden){
+        art.style.setProperty('--lab-emoji-size',Math.floor(Math.min(slot.clientWidth-4,slot.clientHeight-3))+'px');
+        return;
+      }
       reaction.style.setProperty('--lab-chat-fit','30px');
-      const bounds = {width:reaction.offsetWidth,height:reaction.offsetHeight}; // Untransformed layout size.
+      const bounds = {width:reaction.offsetWidth,height:reaction.offsetHeight};
       if (!bounds.width || !bounds.height) return;
       const size = Math.floor(300 * Math.min((slot.clientWidth - 4) / bounds.width,
         (slot.clientHeight - 3) / bounds.height)) / 10;
       reaction.style.setProperty('--lab-chat-fit',Math.max(1,size)+'px');
     };
     const showReaction = () => {
-      reaction.classList.remove('lab-emoji-pop');
-      fit();
-      if(reaction.dataset.chatKind==='emoji' && reaction.textContent.trim()){
-        void reaction.offsetWidth; // Restart even when the same emoji is sent twice.
-        reaction.classList.add('lab-emoji-pop');
-      }
+      art.classList.remove('lab-emoji-pop');art.hidden=true;art.replaceChildren();
+      slot.classList.remove('lab-has-art');
+      const message=reaction.textContent.trim(),cp=reactionAssets.get(message);
+      if(!message)return;
+      if(cp && motionAllowed.matches){
+        const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+        img.onerror=()=>{if(img.parentElement===art){
+          art.hidden=true;art.classList.remove('lab-emoji-pop');slot.classList.remove('lab-has-art');fit();
+        }};
+        art.dataset.chatMood=message==='😡'?'angry':'';
+        art.append(img);
+        img.src=emojiURL(cp);
+        slot.classList.add('lab-has-art');art.hidden=false;
+        fit();void art.offsetWidth;art.classList.add('lab-emoji-pop');
+      }else fit();
     };
     new MutationObserver(showReaction).observe(reaction,{childList:true,characterData:true,subtree:true});
     new ResizeObserver(fit).observe(slot);

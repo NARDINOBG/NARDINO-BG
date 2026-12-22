@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="67">
+<meta name="board-preview-version" content="68">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -113,11 +113,24 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 .board-lab #board .chat-text:empty {display:none}
 .board-lab #board .chat-text[data-chat-kind="emoji"] {font-weight:400;text-shadow:none}
+.board-lab #board .lab-chat-slot.lab-has-art > .chat-text {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.board-lab #board .lab-emoji-art {
+  position:relative;display:block;flex:none;
+  width:var(--lab-emoji-size,40px);height:var(--lab-emoji-size,40px);
+  font-size:var(--lab-emoji-size,40px);line-height:1;
+  pointer-events:none;
+}
+.board-lab #board .lab-emoji-art[hidden] {display:none!important}
+.board-lab #board .lab-emoji-art img {display:block;width:100%;height:100%;object-fit:contain}
+.board-lab #board #quick-chat:not([hidden]) {grid-template-rows:minmax(0,9fr) 1fr auto}
+.board-lab #board .lab-emoji-credit {color:#dfc18d;font-size:clamp(6px,1.4cqh,10px);line-height:1.25;text-align:center;text-decoration:none;padding:2px;overflow:hidden;white-space:nowrap}
 /* Only animated emoji may escape the slot; plain chat text still fits inside the gold header. */
 @media (prefers-reduced-motion:no-preference) {
   .board-lab #board .player:has(.lab-emoji-pop:not(:empty)) {z-index:8}
   .board-lab #board .lab-chat-slot:has(.lab-emoji-pop:not(:empty)) {overflow:visible}
-  .board-lab #board .chat-text.lab-emoji-pop:not(:empty) {
+  .board-lab #board .lab-emoji-art.lab-emoji-pop:not([hidden]) {
     transform-origin:50% 0%;
     animation:lab-emoji-pop 2.7s ease-in-out both;
     will-change:transform,opacity;
@@ -145,12 +158,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 @keyframes lab-emoji-pop {
   0% {transform:scale(.85);opacity:1}
-  17% {transform:scale(3);opacity:1}
-  30% {transform:scale(2.85) rotate(-9deg)}
-  43% {transform:scale(3) rotate(8deg)}
-  56% {transform:scale(2.86) rotate(-7deg)}
-  70% {transform:scale(3) rotate(5deg);opacity:1}
-  78% {transform:scale(2.85);opacity:1}
+  15%,76% {transform:scale(3);opacity:1}
   94% {transform:scale(1);opacity:1}
   100% {transform:scale(.12);opacity:0}
 }
@@ -426,6 +434,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=67"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=68"></script>
 </body>
 </html>
