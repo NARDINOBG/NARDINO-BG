@@ -276,27 +276,69 @@ function openBoardDetail(id,look,fa,select){
  document.body.append(dialog);
  dialog.showModal();
 }
+const menuDiceState=new WeakMap();
+function dicePose(state,t){
+ if(state.drag)return state.drag;
+ const dt=(t-state.epoch)/1000,spin=dt*state.speed*state.dir;
+ return 'translateY('+(-2+2.2*Math.sin(dt*1.7+state.phase))+'px) rotateX('+(spin*state.axis)+'deg) rotateY('+spin+'deg) rotateZ('+(spin*.42)+'deg) '+state.base;
+}
+function animateMenuDice(layer){
+ const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let frame=0;
+ const canSpin=()=>layer.isConnected&&!layer.hidden&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
+ function draw(t){
+  frame=0;
+  if(!canSpin())return;
+  for(const die of dice){
+   const state=menuDiceState.get(die);
+   if(state)die.style.transform=dicePose(state,t);
+  }
+  frame=requestAnimationFrame(draw);
+ }
+ function sync(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;
+  if(canSpin())frame=requestAnimationFrame(draw);
+ }
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ reduce.addEventListener?.('change',sync);
+ new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
+ sync();
+}
 function bindDiceDrag(button){
- const pair=button.querySelector('.lab-menu-die-pair'),dice=[...pair.querySelectorAll('.lab-css-die')];
- const base=[];
- let resume;
+ const dice=[...button.querySelectorAll('.lab-css-die')];
+ const flip=Math.random()<.5?-1:1,states=dice.map((die,i)=>{
+  const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
+   base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
+  menuDiceState.set(die,state);die.style.transform=state.base;return state;
+ });
+ let lastX,lastY,matrices;
  bindLookDrag(button,{
-  start(){for(let i=0;i<dice.length;i++)base[i]=getComputedStyle(dice[i]).transform;},
+  start(){lastX=0;lastY=0;matrices=null;},
   move(x,y){
-   clearTimeout(resume);
-   dice.forEach((die,i)=>{
-    const dir=i===0?1:-1,original=base[i]==='none'?'':base[i]||'';
-    die.style.animationPlayState='paused';
-    die.style.transform='rotateX('+(-y*1.5*dir)+'deg) rotateY('+(x*1.6*dir)+'deg) '+original;
-    die.style.setProperty('transform',die.style.transform,'important');
+   if(!matrices)matrices=dice.map(die=>{
+    const pose=getComputedStyle(die).transform;
+    return pose&&pose!=='none'?new DOMMatrix(pose):new DOMMatrix();
    });
+   const dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;
+   for(let i=0;i<dice.length;i++){
+    const z=states[i].dir;
+    const delta=new DOMMatrix().rotate(-dy*3.2*z,dx*3.2*z,dx*.32*z);
+    matrices[i]=delta.multiply(matrices[i]);
+    states[i].drag=matrices[i].toString();
+    dice[i].style.transform=states[i].drag;
+   }
   },
   end(){
-   resume=setTimeout(()=>{for(const die of dice){die.style.removeProperty('transform');die.style.removeProperty('animation-play-state');}},350);
+   for(let i=0;i<dice.length;i++){
+    const state=states[i];
+    if(state.drag){state.base=state.drag;state.epoch=performance.now();state.drag=null;}
+   }
   }
  },true);
 }
-
 function randomThree(nodes,rng=Math.random){
  const pool=[...nodes];
  for(let i=0;i<Math.min(3,pool.length);i++){
@@ -340,13 +382,6 @@ function makeAppearanceChoices(kind,fa){
   }else{
    look.colors.forEach((color,i)=>button.style.setProperty('--lab-dice-color-'+i,color));
    button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+cssPreviewDie()+cssPreviewDie()+'</span>';
-   const spin=5.5+Math.random()*4,flip=Math.random()<.5;
-   [...button.querySelectorAll('.lab-css-die')].forEach((die,i)=>{
-    die.style.setProperty('--spin-time',(spin+i*(.7+Math.random()*1.7))+'s');
-    die.style.setProperty('--spin-offset',(-Math.random()*7)+'s');
-    die.style.setProperty('--spin-way',i===Number(flip)?'normal':'reverse');
-    die.style.setProperty('--spin-motion',Math.random()<.5?'lab-css-die-rotate':'lab-css-die-cross');
-   });
    bindDiceDrag(button);
   }
   grid.append(button);
@@ -782,7 +817,13 @@ function showEntryMenu(board,openAI){
  card.append(modes,error);
  const layout=document.createElement('div');layout.className='lab-entry-layout';
  layout.append(makeAppearanceChoices('board',fa),card,makeAppearanceChoices('dice',fa));
- layer.append(layout);document.body.append(layer);animateBoardLids(layer);
+ const refresh=document.createElement('button');
+ refresh.type='button';refresh.className='lab-entry-refresh';
+ refresh.setAttribute('aria-label',fa?'تازه‌سازی صفحه':'Refresh page');
+ refresh.title=fa?'تازه‌سازی صفحه':'Refresh page';
+ refresh.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ refresh.addEventListener('click',()=>{refresh.disabled=true;location.reload();});
+ layer.append(layout,refresh);document.body.append(layer);animateBoardLids(layer);animateMenuDice(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
