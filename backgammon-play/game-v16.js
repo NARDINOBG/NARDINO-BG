@@ -1711,7 +1711,7 @@ function showDailySettings(replaceActive=false){
  }
  el('daily-level').hidden=false;
  el('daily-close-settings').setAttribute('aria-label',replaceActive?(document.documentElement.lang==='fa'?'ادامه بازی':'Resume game'):(document.documentElement.lang==='fa'?'بازگشت به تخته‌نرد':'Back to Backgammon'));
- el('daily-style').focus();
+ (preview?el('daily-level').querySelector('[data-daily-style][aria-pressed="true"]')||el('daily-style'):el('daily-style')).focus();
 }
 function syncPreviewSpeedButtons(){
  if(!preview)return;
@@ -1768,7 +1768,12 @@ if(daily){
   toggle.checked=toggle.disabled||draftAutoRoll;
   el('daily-auto-roll-state').textContent=toggle.disabled?(document.documentElement.lang==='fa'?'روشن · اجباری':'ON · Required'):toggle.checked?(document.documentElement.lang==='fa'?'روشن':'ON'):(document.documentElement.lang==='fa'?'خاموش':'OFF');
  }
- style.addEventListener('change',syncDailyAutoRoll);
+ style.addEventListener('change',()=>{
+  syncDailyAutoRoll();
+  if(preview)for(const button of chooser.querySelectorAll('[data-daily-style]')){
+   button.setAttribute('aria-pressed',String(button.dataset.dailyStyle===style.value));
+  }
+ });
  toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
  if(preview){
@@ -1796,6 +1801,12 @@ if(daily){
   if(chooser.hidden)return;
   let button=event.target.closest('[data-daily-level]');
   if(preview){
+   const styleButton=event.target.closest('[data-daily-style]');
+   if(styleButton){
+    style.value=styleButton.dataset.dailyStyle;
+    style.dispatchEvent(new Event('change'));
+    return;
+   }
    const speedButton=event.target.closest('[data-daily-speed]');
    if(speedButton){
     el('daily-speed').value=speedButton.dataset.dailySpeed;

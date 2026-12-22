@@ -436,6 +436,28 @@ try {
   const styleLabel = chooser.querySelector('label[for="daily-style"]');
   styleLabel.textContent = 'Game Style';
   styleLabel.dataset.fa = 'سبک بازی';
+  const styleSelect = chooser.querySelector('#daily-style');
+  const styleSetting = styleLabel.closest('.daily-setting');
+  const styleGroup = document.createElement('fieldset');
+  styleGroup.className = 'lab-setup-choice lab-setup-style';
+  const styleLegend = document.createElement('legend');
+  styleLegend.textContent = styleLabel.textContent;
+  styleLegend.dataset.fa = styleLabel.dataset.fa;
+  const styleButtons = document.createElement('div');
+  styleButtons.className = 'daily-level-options';
+  for(const option of styleSelect.options){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.dailyStyle = option.value;
+    button.dataset.fa = option.value==='traditional'?'سنتی ایرانی':'بین‌المللی';
+    button.textContent = option.value==='traditional'?'Traditional Iranian':'International';
+    button.setAttribute('aria-pressed', String(option.selected));
+    styleButtons.append(button);
+  }
+  styleGroup.append(styleLegend, styleButtons);
+  styleSetting.hidden = true;
+  styleSetting.before(styleGroup);
+  chooser.querySelector('.auto-roll-row').hidden = true;
 
   const speedSelect = chooser.querySelector('#daily-speed');
   const speedSetting = speedLabel.closest('.daily-setting');
@@ -662,7 +684,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview122');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview124');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
