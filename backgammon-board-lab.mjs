@@ -27,6 +27,63 @@ function pointY(lower, rank) {
   return `calc(${100 * anchor / H}% ${lower ? '-' : '+'} var(--checker-size) / 2)`;
 }
 const ns = 'http://www.w3.org/2000/svg';
+const boardLooks={
+ original:{en:'Original',fa:'اصلی',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
+ walnut:{en:'Walnut',fa:'چوب گردویی',colors:['#5c483f','#3d2d25','#524037','#ddbd89','#bb955f','#75482f','#482519','#784a33','#3b2018','#57331f','#c49051','#6a4428','#2c201c']},
+ navy:{en:'Navy',fa:'سرمه‌ای',colors:['#1c3557','#10243e','#182d4b','#bccadd','#8da4bd','#38618a','#203f67','#183652','#0a1a31','#28415d','#a5c2db','#344d68','#0b1b31']}
+};
+const diceLooks={
+ classic:{en:'Classic',fa:'کلاسیک',colors:['#fffefa','#e8e3da','#23202a']},
+ ivory:{en:'Ivory',fa:'عاجی',colors:['#fff0c7','#c99d63','#54321b']},
+ onyx:{en:'Onyx',fa:'مشکی',colors:['#454858','#181921','#f6e5b7']}
+};
+const appearance={};
+function setAppearance(kind,id,save=false){
+ const collection=kind==='board'?boardLooks:diceLooks;
+ if(!Object.hasOwn(collection,id))id=Object.keys(collection)[0];
+ appearance[kind]=id;
+ const root=document.documentElement;
+ root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
+ collection[id].colors.forEach((color,index)=>root.style.setProperty('--lab-'+kind+'-color-'+index,color));
+ if(save)try{localStorage.setItem('nardino-preview-look:'+kind,id);}catch{}
+ return id;
+}
+function readAppearance(kind){
+ let saved;try{saved=localStorage.getItem('nardino-preview-look:'+kind);}catch{}
+ return setAppearance(kind,saved);
+}
+readAppearance('board');readAppearance('dice');
+
+function drawAppearanceSample(kind,look){
+ if(kind==='board'){
+  const c=look.colors,points=Array.from({length:8},(_,i)=>{
+   const x=7+i*8+(i>=4?5:0),fill=i%2===0?c[3]:c[5];
+   return '<path d="M'+x+' 8h8l-4 12z M'+x+' 34h8l-4-12z" fill="'+fill+'"/>';
+  }).join('');
+  return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="1" y="1" width="80" height="40" rx="5" fill="'+c[7]+'" stroke="'+c[10]+'"/><rect x="6" y="7" width="70" height="28" rx="2" fill="'+c[0]+'"/><path d="M39 7h5v28h-5z" fill="'+c[7]+'"/>'+points+'</svg>';
+ }
+ const [light,dark,pip]=look.colors;
+ return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="13" y="7" width="27" height="28" rx="6" fill="'+dark+'" stroke="'+light+'"/><rect x="43" y="7" width="27" height="28" rx="6" fill="'+light+'" stroke="'+dark+'"/><path d="M20 14h.1m6 7h.1m6 7h.1m18-14h.1m12 0h.1m-6 7h.1m-6 7h.1m12 0h.1" stroke="'+pip+'" stroke-width="3" stroke-linecap="round"/></svg>';
+}
+function makeAppearanceChoices(kind,fa){
+ const collection=kind==='board'?boardLooks:diceLooks;
+ const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
+ const title=document.createElement('h2');title.id='lab-look-title-'+kind;title.textContent=kind==='board'?(fa?'تخته':'Board'):(fa?'تاس':'Dice');
+ group.setAttribute('aria-labelledby',title.id);
+ const grid=document.createElement('div');grid.className='lab-look-options';
+ for(const [id,look] of Object.entries(collection)){
+  const button=document.createElement('button');button.type='button';button.className='lab-look-choice';
+  button.dataset.look=id;button.setAttribute('aria-pressed',String(id===appearance[kind]));
+  button.innerHTML=drawAppearanceSample(kind,look);
+  const name=document.createElement('span');name.textContent=fa?look.fa:look.en;
+  button.append(name);grid.append(button);
+  button.addEventListener('click',()=>{
+   const selected=setAppearance(kind,id,true);
+   for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
+  });
+ }
+ group.append(title,grid);return group;
+}
 
 function drawField() {
   const svg = document.createElementNS(ns, 'svg');
@@ -39,11 +96,11 @@ function drawField() {
   const boardOutline = `M${x0+t} ${y0}H${x1-t}A${t} ${t} 0 0 1 ${x1} ${y0+t}V${y1-b}A${b} ${b} 0 0 1 ${x1-b} ${y1}H${x0+b}A${b} ${b} 0 0 1 ${x0} ${y1-b}V${y0+t}A${t} ${t} 0 0 1 ${x0+t} ${y0}Z`;
   // Palette sampled from Nardino's own felt and points; texture has no stitched edges.
   const defs = `<defs>
-    <linearGradient id="lab-felt" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop stop-color="#0a1b39"/><stop offset=".5" stop-color="#05132e"/><stop offset="1" stop-color="#091934"/></linearGradient>
-    <linearGradient id="lab-gold" x2="0%" y2="100%"><stop stop-color="#b3935b"/><stop offset="1" stop-color="#a58149"/></linearGradient>
-    <linearGradient id="lab-red" x2="0%" y2="100%"><stop stop-color="#650e17"/><stop offset="1" stop-color="#41040b"/></linearGradient>
-    <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop stop-color="#641a20"/><stop offset=".5" stop-color="#661018"/><stop offset="1" stop-color="#460911"/></linearGradient>
-    <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop stop-color="#603121"/><stop offset=".5" stop-color="#e0ab62"/><stop offset="1" stop-color="#82482b"/></linearGradient>
+    <linearGradient id="lab-felt" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="objectBoundingBox"><stop style="stop-color:var(--lab-board-color-0,#0a1b39)"/><stop offset=".5" style="stop-color:var(--lab-board-color-1,#05132e)"/><stop offset="1" style="stop-color:var(--lab-board-color-2,#091934)"/></linearGradient>
+    <linearGradient id="lab-gold" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-3,#b3935b)"/><stop offset="1" style="stop-color:var(--lab-board-color-4,#a58149)"/></linearGradient>
+    <linearGradient id="lab-red" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-5,#650e17)"/><stop offset="1" style="stop-color:var(--lab-board-color-6,#41040b)"/></linearGradient>
+    <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-7,#641a20)"/><stop offset=".5" stop-color="#661018"/><stop offset="1" style="stop-color:var(--lab-board-color-8,#460911)"/></linearGradient>
+    <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop style="stop-color:var(--lab-board-color-9,#603121)"/><stop offset=".5" style="stop-color:var(--lab-board-color-10,#e0ab62)"/><stop offset="1" style="stop-color:var(--lab-board-color-11,#82482b)"/></linearGradient>
     <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
     <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
     <clipPath id="lab-main-clip"><path d="${boardOutline}"/></clipPath>
@@ -73,7 +130,7 @@ function drawField() {
   </g>`;
   svg.innerHTML = defs + `<defs><clipPath id="lab-velvet-clip">${base}</clipPath></defs>` + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
     <g clip-path="url(#lab-velvet-clip)"><g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g></g>
-    <path fill="#101b31" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>
+    <path style="fill:var(--lab-board-color-12,#101b31)" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>
     <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
@@ -399,11 +456,14 @@ function showEntryMenu(board,openAI){
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  modes.append(play,friends,tournaments);
- card.append(modes,error);layer.append(card);document.body.append(layer);
+ card.append(modes,error);
+ const layout=document.createElement('div');layout.className='lab-entry-layout';
+ layout.append(makeAppearanceChoices('board',fa),card,makeAppearanceChoices('dice',fa));
+ layer.append(layout);document.body.append(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
-  const controls=[play,friends,tournaments].filter(control=>!control.disabled);
+  const controls=[...layer.querySelectorAll('button:not([disabled]),a[href]')];
   const at=controls.indexOf(document.activeElement);
   if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
