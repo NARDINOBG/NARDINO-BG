@@ -102,12 +102,14 @@ function playBuffer(b,v,key){
  return source;
 }
 export function playCancellableGameSound(k){
+ const isLab=location.pathname.endsWith('/backgammon-board-lab.html');
+ const soundVolume=()=>{const current=volumePercent(k);return isLab&&document.documentElement.dataset.labGameSound==='on'&&!current?(DEFAULTS[k]??20):current;};
  let source=null,cancelled=false;
  const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
- const muted=()=>location.pathname.endsWith('/backgammon-board-lab.html')&&document.documentElement.dataset.labGameSound==='off';
- if(document.hidden||muted()||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
+ const muted=()=>isLab&&document.documentElement.dataset.labGameSound==='off';
+ if(document.hidden||muted()||!SOUND_KEYS.includes(k)||!soundVolume())return null;
  const started=performance.now();
- const start=clip=>{if(!cancelled&&!document.hidden&&!muted())source=playBuffer(clip,volumePercent(k)/100,null);};
+ const start=clip=>{if(!cancelled&&!document.hidden&&!muted())source=playBuffer(clip,soundVolume()/100,null);};
  if(engine.ctx?.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
  const allowed=prepareAudio(false);
  if(!engine.ctx)return null;

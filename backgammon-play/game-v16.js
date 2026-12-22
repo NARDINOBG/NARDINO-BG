@@ -1,6 +1,7 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=preview91';
+import {installGameAudio,gameSound,prepareAudio} from '../audio-settings.mjs?v=preview92';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
+if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{void prepareAudio(true);});
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
@@ -888,6 +889,7 @@ function barEntryClosed(position,side){
  return bar>0&&home.every(count=>side==='w'?count<=-2:count>=2);
 }
 function activateGo(byComputer=false){
+ if(!byComputer&&preview&&document.documentElement.dataset.labGameSound==='on')void prepareAudio(true);
  if(rolling||flagStage||(daily&&!el('daily-level').hidden)||(byComputer?(!computerTurn()||legalMoves(game,game.turn,traditional).length>0):el('go').disabled)||!el('result').hidden)return;
  if(game.phase==='finished'){advanceAfterResult();return}
  if(game.phase==='opening'){

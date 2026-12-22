@@ -195,6 +195,7 @@ function installPreviewSettings(board){
       prefs[key]=!prefs[key];
       try{localStorage.setItem('nardino-preview-setting:'+key,prefs[key]?'on':'off');}catch{}
       sync();if(key==='animations')board.dispatchEvent(new Event('nardino-preview-motion'));
+      else if(prefs.sound)document.dispatchEvent(new Event('nardino-preview-sound'));
     };
   }
   function sync(){
@@ -404,7 +405,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview91');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview92');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
