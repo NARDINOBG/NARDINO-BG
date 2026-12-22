@@ -181,6 +181,25 @@ export function makeMaster(net,deps){
   top.sort((a,b)=>score(b)-score(a));
   return result(top[0].seq,count,top.length);
  }
- return {plan,probabilities};
+ // Post-game only, for the uncubed international practice board. Rank legal
+ // complete turns by the same neural estimate, never by the next recorded roll.
+ function analyseTurn(before,played,role,maxMs=350){
+  const deadline=ttl()+maxMs,roller=other(role);
+  const gameWin=pos=>off(pos,role)===15?1:off(pos,roller)===15?0:1-probabilities(pos,roller)[0];
+  const playedWin=gameWin(played);
+  const candidates=finals(before,role,false,deadline);
+  if(!candidates)return {playedWin};
+  // A truncated/reloaded recording must not be represented as a complete turn.
+  if(!candidates.some(c=>c.key===boardKey(played)))return null;
+  let best=null,bestWin=playedWin;
+  for(const candidate of candidates){
+   if(ttl()>deadline)return {playedWin};
+   const win=gameWin(candidate.pos);
+   if(win>bestWin+1e-7){bestWin=win;best=candidate;}
+  }
+  return {playedWin,bestWin,alternatives:candidates.length,
+   suggested:best?.seq??null,suggestedPosition:best?.pos??null};
+ }
+ return {plan,probabilities,analyseTurn};
 }
 

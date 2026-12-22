@@ -393,6 +393,13 @@ try {
   board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
+  board.previewReviewBackdrop=()=>{
+    const image=drawField();
+    image.innerHTML=image.innerHTML.replace(/(id="|url\(#)(lab-)/g,'$1review-$2');
+    image.classList.add('lab-review-art');
+    image.setAttribute('aria-hidden','true');
+    return image;
+  };
   const field = drawField();
   // Draw the perimeter above the original inner rails, including the bottom edge.
   const rimLayer = field.cloneNode(false);
@@ -405,7 +412,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview94');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview96');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
