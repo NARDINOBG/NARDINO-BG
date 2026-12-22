@@ -215,6 +215,27 @@ function installPreviewSettings(board){
   board.append(shade,panel,entrance);sync();
 }
 
+function installNardinoAIAvatar(board){
+ const profile=board.querySelector('#profile-right'),portrait=profile?.querySelector('img');if(!portrait)return;
+ const mark='M23 23V75H43Z M57 23H77V75Z M23 23H36L77 75H64Z';
+ const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient><linearGradient id="g" x2="0" y2="100%"><stop stop-color="#fff0b3"/><stop offset=".53" stop-color="#e5bb6b"/><stop offset="1" stop-color="#a9693c"/></linearGradient></defs><rect width="100" height="100" fill="url(#b)"/><path d="'+mark+'" fill="url(#g)"/></svg>';
+ portrait.src='data:image/svg+xml,'+encodeURIComponent(avatar);
+ const rain=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ rain.setAttribute('viewBox','0 0 100 100');rain.setAttribute('aria-hidden','true');rain.classList.add('lab-ai-rain');
+ const alphabet='NARDINO0123456789';
+ const lines=Array.from({length:12},(_,column)=>{
+  const x=4+8*column,shift=(column*13)%28,duration=2.5+(column%5)*.43;
+  const glyphs=Array.from({length:16},(_,row)=>{
+   const y=row*8-36+shift,i=(column*7+row*5+row*row)%alphabet.length;
+   const opacity=[.35,.55,.82,1][(row+column*2)%4];
+   return '<text x="'+x+'" y="'+y+'" opacity="'+opacity+'">'+alphabet[i]+'</text>';
+  }).join('');
+  return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+((column*.37)%2.4)+'s">'+glyphs+'</g>';
+ }).join('');
+ rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" fill="black" stroke="black" stroke-width="4"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
+ profile.append(rain);
+}
+
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 
@@ -404,6 +425,7 @@ try {
   const avatar=document.createElement('img');
   avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=5';
   board.querySelector('#profile-left').append(avatar);
+  installNardinoAIAvatar(board);
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);

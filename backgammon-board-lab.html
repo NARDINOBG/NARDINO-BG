@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="99">
+<meta name="board-preview-version" content="100">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -564,6 +564,14 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
 .board-lab #inspect-analysis .lab-analysis-legend{display:flex;flex-wrap:wrap;gap:.4em 1em}
 .board-lab #inspect-analysis .lab-analysis-legend span::before{content:"";display:inline-block;width:1.2em;margin-inline-end:.35em;vertical-align:.24em;border-top:2px solid currentColor}
 .board-lab #inspect-analysis .lab-analysis-legend .lab-analysis-suggested::before{border-top-style:dashed}
+.board-lab #board #profile-right .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;overflow:hidden;z-index:1;color:#65ff42;font:750 6.2px ui-monospace,monospace;text-anchor:middle;opacity:1;transition:opacity .15s linear}
+.board-lab #board #profile-right .lab-ai-rain text{fill:currentColor;paint-order:stroke}
+.board-lab #board #profile-right .lab-ai-rain-stream{animation:lab-ai-rain-fall var(--rain-time) steps(8,end) var(--rain-delay) infinite}
+@keyframes lab-ai-rain-fall{from{transform:translateY(-16px)}to{transform:translateY(16px)}}
+.board-lab #board[data-turn-cue="opponent"] #profile-right .lab-ai-rain{opacity:0}
+.board-lab #board[data-turn-cue="opponent"] #profile-right .lab-ai-rain-stream{animation-play-state:paused}
+html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-stream{animation:none}
+@media(prefers-reduced-motion:reduce){.board-lab #board #profile-right .lab-ai-rain-stream{animation:none}}
 </style>
 </head>
 <body class="board-lab backgammon-landscape-only">
@@ -579,6 +587,6 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
  <span class="lab-rotate-fa" lang="fa">برای نمایش بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=97"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=100"></script>
 </body>
 </html>
