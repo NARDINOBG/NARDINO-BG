@@ -402,6 +402,9 @@ try {
   const boardPage = main.cloneNode(true);
   boardPage.querySelectorAll('script,[id^=daily-auth],#daily-sign-in').forEach(node=>node.remove());
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
+  boardPage.querySelectorAll('#daily-target option').forEach(option => {
+    if(option.value==='2')option.remove();
+  });
   const speedLabel = boardPage.querySelector('label[for="daily-speed"]');
   speedLabel.textContent = 'Game Speed';
   speedLabel.dataset.fa = 'سرعت بازی';
@@ -582,7 +585,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview117');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview118');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';

@@ -1701,7 +1701,7 @@ function showDailySettings(replaceActive=false){
  board.inert=true;
  el('daily-style').value=traditional?'traditional':'modern';
  el('daily-style').dispatchEvent(new Event('change'));
- el('daily-target').value=String(target);
+ el('daily-target').value=String(preview&&target===2?1:target);
  el('daily-speed').value=computerSpeed;
  el('daily-engine').value=dailyEngine;
  for(const button of el('daily-level').querySelectorAll('[data-daily-level]')){
