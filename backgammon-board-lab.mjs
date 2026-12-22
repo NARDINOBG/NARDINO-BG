@@ -218,24 +218,25 @@ function installPreviewSettings(board){
 function installNardinoAIAvatar(board){
  const profile=board.querySelector('#profile-right'),portrait=profile?.querySelector('img');if(!portrait)return;
  const mark='M23 23V75H43Z M57 23H77V75Z M23 23H36L77 75H64Z';
- const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient><linearGradient id="g" x2="0" y2="100%"><stop stop-color="#fff0b3"/><stop offset=".53" stop-color="#e5bb6b"/><stop offset="1" stop-color="#a9693c"/></linearGradient></defs><rect width="100" height="100" fill="url(#b)"/><path d="'+mark+'" fill="url(#g)"/></svg>';
+ const transform='translate(9 9) scale(.82)';
+ const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient><linearGradient id="g" x1="5%" y1="0%" x2="89%" y2="100%"><stop stop-color="#fff1ba"/><stop offset=".28" stop-color="#ffdb83"/><stop offset=".48" stop-color="#bd783a"/><stop offset=".63" stop-color="#fff1b1"/><stop offset=".84" stop-color="#e5bb6b"/><stop offset="1" stop-color="#ae6935"/></linearGradient></defs><rect width="100" height="100" fill="url(#b)"/><path d="'+mark+'" transform="'+transform+'" fill="url(#g)" stroke="#ffde93" stroke-width=".85" stroke-linejoin="round"/></svg>';
  portrait.src='data:image/svg+xml,'+encodeURIComponent(avatar);
  const rain=document.createElementNS('http://www.w3.org/2000/svg','svg');
  rain.setAttribute('viewBox','0 0 100 100');rain.setAttribute('aria-hidden','true');rain.classList.add('lab-ai-rain');
- const alphabet='NARDINO0123456789';
- const lines=Array.from({length:12},(_,column)=>{
-  const x=4+8*column,shift=(column*13)%28,duration=2.5+(column%5)*.43;
-  const glyphs=Array.from({length:16},(_,row)=>{
-   const y=row*8-36+shift,i=(column*7+row*5+row*row)%alphabet.length;
-   const opacity=[.35,.55,.82,1][(row+column*2)%4];
-   return '<text x="'+x+'" y="'+y+'" opacity="'+opacity+'">'+alphabet[i]+'</text>';
+ const alphabet='NARDINO0123456789',spacing=[.64,1.51,2.31,1.08,.12,2.2,1.7,.35,1.93,.79,2.72,1.15,1.57];
+ const lines=spacing.map((delay,column)=>{
+  const x=3+7.8*column+(column%3-1)*.7,len=5+((column*7)%6),duration=1.78+(column*3%8)*.19;
+  const glyphs=Array.from({length:len},(_,row)=>{
+   const y=-(len-1-row)*(5.1+(column%4)*.29),i=(column*7+row*5+row*row)%alphabet.length;
+   const opacity=(.12+.88*(row/(len-1))**1.55).toFixed(2),head=row===len-1;
+   return '<text x="'+x+'" y="'+y+'" opacity="'+opacity+'"'+(head?' class="lab-ai-rain-head"':'')+'>'+alphabet[i]+'</text>';
   }).join('');
-  return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+((column*.37)%2.4)+'s">'+glyphs+'</g>';
+  const streak='<path d="M'+x+' -25V-1" stroke="currentColor" stroke-width=".48" opacity=".27"/>';
+  return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+delay+'s;--rain-rest:'+(16+(column*17)%91)+'px">'+streak+glyphs+'</g>';
  }).join('');
- rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" fill="black" stroke="black" stroke-width="4"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
+ rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
  profile.append(rain);
 }
-
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 
