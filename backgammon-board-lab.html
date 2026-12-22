@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="146">
+<meta name="board-preview-version" content="147">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -577,13 +577,30 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 @media(prefers-reduced-motion:reduce){.board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
 .board-lab-page .lab-entry{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(148deg,rgba(28,47,83,.60),rgba(9,20,40,.66));-webkit-backdrop-filter:blur(4px) saturate(.9);backdrop-filter:blur(4px) saturate(.9)}
 .board-lab-page .lab-entry[hidden]{display:none}
-.board-lab-page .lab-entry-layout{display:grid;grid-template-columns:minmax(148px,228px) minmax(200px,360px) minmax(100px,140px);align-items:center;justify-content:center;gap:clamp(8px,2.3vw,22px);width:min(100%,850px);margin:auto}
+.board-lab-page .lab-entry-layout{display:grid;grid-template-columns:minmax(126px,278px) minmax(174px,360px) minmax(106px,254px);align-items:center;justify-content:space-between;gap:clamp(11px,2.7vw,29px);width:min(100%,1040px);margin:auto}
 .board-lab-page .lab-entry-card{display:grid;justify-items:center;gap:clamp(8px,2.6dvh,18px);width:100%;min-width:0;margin:auto;padding:0;border:0;background:none;box-shadow:none;color:#fff0ce}
 .board-lab-page .lab-look-group{min-width:0;text-align:center;color:#f5ddad}
-.board-lab-page .lab-look-group h2{margin:0 0 .4rem;font:750 clamp(12px,3.2dvh,17px)/1.1 system-ui}
-.board-lab-page .lab-look-options{display:grid;gap:6px}
-.board-lab-page .lab-look-board .lab-look-options{grid-template-columns:repeat(3,minmax(0,1fr))}
-.board-lab-page .lab-look-board h3{margin:.55em 0 .35em;color:#dbcab6;font:650 clamp(11px,2.6dvh,14px)/1 system-ui}
+.board-lab-page .lab-look-options{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5dvh,14px)}
+.board-lab-page .lab-look-choice{display:grid;place-items:center;border:0;padding:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;min-width:0;min-height:44px;overflow:visible}
+.board-lab-page .lab-mini-board{display:block;position:relative;aspect-ratio:1;width:min(100%,clamp(54px,24dvh,136px));perspective:480px;isolation:isolate;overflow:visible}
+.board-lab-page :is(.lab-mini-fixed,.lab-mini-lid){position:absolute;top:0;bottom:0;width:50%}
+.board-lab-page .lab-mini-fixed{left:50%}
+.board-lab-page .lab-mini-lid{left:0;transform-origin:100% 50%;transform-style:preserve-3d;z-index:1}
+.board-lab-page :is(.lab-mini-front,.lab-mini-back){position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.board-lab-page .lab-mini-back{transform:rotateY(180deg)}
+.board-lab-page .lab-mini-board svg{display:block;width:100%;height:100%;overflow:visible}
+.board-lab-page .lab-look-board .lab-look-choice[aria-pressed="true"] .lab-mini-board{filter:drop-shadow(0 0 5px #ffd68adf) drop-shadow(0 0 9px #e8994bb3)}
+.board-lab-page .lab-look-dice .lab-look-choice[aria-pressed="true"] .lab-menu-die-pair{filter:drop-shadow(0 0 6px #ffe6a2b6)}
+.board-lab-page .lab-menu-die-pair{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.25vw,21px);width:100%;height:clamp(44px,22dvh,115px);perspective:400px}
+.board-lab-page .lab-menu-die-pair .lab-css-die{--die-size:clamp(15px,min(8.5dvh,3.3vw),37px);animation-name:var(--spin-motion,lab-css-die-rotate);animation-duration:var(--spin-time,7s);animation-delay:var(--spin-offset,0s);animation-direction:var(--spin-way,normal)}
+.board-lab-page .lab-look-choice[data-look="steel"] .lab-css-die-face{border-radius:2%;background:linear-gradient(132deg,#eef6ff,#9caaba 26%,#f6fbff 43%,#7e8b97 81%)}
+.board-lab-page .lab-look-choice[data-look="gold"] .lab-css-die-face{border-radius:15%;background:linear-gradient(133deg,#ffe598,#ad762f 27%,#fff2bb 52%,#835523 84%)}
+.board-lab-page .lab-look-choice[data-look="wood"] .lab-css-die-face{background:repeating-linear-gradient(8deg,#613b2533 0 1px,transparent 2px 4px),linear-gradient(140deg,var(--lab-dice-color-0),var(--lab-dice-color-1))}
+@keyframes lab-css-die-cross{from{transform:translateY(-1px) rotateY(32deg) rotateX(20deg) rotateZ(10deg)}50%{transform:translateY(-5px) rotateY(212deg) rotateX(200deg) rotateZ(-14deg)}to{transform:translateY(-1px) rotateY(392deg) rotateX(380deg) rotateZ(10deg)}}
+html[data-lab-animations="off"] .lab-menu-die-pair .lab-css-die{animation:none;transform:rotateX(-22deg) rotateY(26deg)}
+@media(prefers-reduced-motion:reduce){.lab-menu-die-pair .lab-css-die{animation:none!important;transform:rotateX(-22deg) rotateY(26deg)}}
+
+
 .board-lab-page .lab-material{display:none;pointer-events:none}
 .board-lab-page[data-lab-board-look="leather"] .lab-material-leather{display:block;opacity:.35;mix-blend-mode:soft-light}
 .board-lab-page[data-lab-board-look="stone"] .lab-material-stone{display:block;opacity:.27;mix-blend-mode:soft-light}
@@ -591,13 +608,13 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 .board-lab-page[data-lab-board-look="inlay"] .lab-material-inlay{display:block;opacity:.79}
 .board-lab-page[data-lab-board-family="iranian"] #board :is(.lab-cube-rail,.lab-cube-sample){display:none!important}
 .board-lab-page[data-lab-board-family="iranian"] #board .tray-well{border-color:var(--lab-board-color-10);box-shadow:inset 0 4px 8px #170d08dd;background:linear-gradient(90deg,#1b0f0973,transparent 24% 75%,#1b0f0973),repeating-linear-gradient(180deg,var(--lab-board-color-9) 0 4%,var(--lab-board-color-11) 5.1%,var(--lab-board-color-10) 5.8%,#2f1c12 6.67%)}
-.board-lab-page .lab-look-choice{appearance:none;display:grid;justify-items:center;gap:2px;min-width:0;min-height:44px;width:100%;padding:3px 5px;border:1px solid #9c927b;border-radius:9px;background:#111b32bd;color:#fce7c6;font:650 clamp(10px,2.8dvh,14px)/1.1 system-ui;cursor:pointer;touch-action:manipulation}
-.board-lab-page .lab-look-choice svg{display:block;width:min(100%,74px);height:clamp(18px,8.2dvh,35px)}
-.board-lab-page .lab-look-choice[aria-pressed="true"]{border-color:#ffe6a4;box-shadow:inset 0 0 0 1px #ffe6a4,0 0 10px 1px #ffce79a8}
+
 .board-lab-page .lab-look-choice:focus-visible{outline:2px solid #a5e6ff;outline-offset:2px}
 @media(max-width:530px){
  .board-lab-page .lab-entry-layout{grid-template-columns:minmax(0,1fr);max-width:360px}
- .board-lab-page .lab-look-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .board-lab-page .lab-look-group{width:min(100%,245px);justify-self:center}
+ .board-lab-page .lab-mini-board{width:min(100%,65px)}
+ .board-lab-page .lab-menu-die-pair{height:48px}
 }
 .board-lab-page[data-lab-dice-look] :is(#board #dice button,#inspect-board .lab-review-die){background:linear-gradient(140deg,var(--lab-dice-color-0),var(--lab-dice-color-1));border:1px solid var(--lab-dice-color-0);box-shadow:inset 0 1px 2px #fff5,inset 0 -2px 4px #0005,0 3px 5px #0008}
 .board-lab-page[data-lab-dice-look] :is(#board #dice i,#inspect-board .lab-review-die i){background:var(--lab-dice-color-2);box-shadow:inset 0 1px 1px #0005}
@@ -605,18 +622,12 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 .board-lab-page[data-lab-dice-look="gold"] :is(#board #dice button,#inspect-board .lab-review-die){border-radius:19%;background:linear-gradient(142deg,#eed086 2%,#a16b2d 25%,#fff0ba 43%,#bd8a3f 67%,#806037 83%,#efc16b)}
 .board-lab-page[data-lab-dice-look="steel"] :is(#board #dice button,#inspect-board .lab-review-die){border-radius:2%;background:linear-gradient(142deg,#eff7ff,#9ca9b6 25%,#f8fcff 41%,#788491 79%,#ccd5df)}
 .board-lab-page[data-lab-dice-look="wood"] :is(#board #dice button,#inspect-board .lab-review-die){background:repeating-linear-gradient(8deg,#613b2533 0 1px,transparent 2px 4px),linear-gradient(140deg,var(--lab-dice-color-0),var(--lab-dice-color-1))}
-.board-lab-page .lab-look-dice .lab-look-options{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:530px){.board-lab-page .lab-look-dice .lab-look-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .board-lab-page .lab-look-choice{position:relative}
-.board-lab-page .lab-dice-pair-preview{position:relative;display:grid;place-items:center;height:clamp(38px,15dvh,88px);margin:0 0 .42rem;pointer-events:none}
-.board-lab-page .lab-dice-css-live{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(13px,3vw,30px);perspective:450px;visibility:hidden}
-.board-lab-page .lab-look-css-spinning .lab-dice-css-live{visibility:visible}
-.board-lab-page .lab-look-css-spinning .lab-dice-pair-flat{visibility:hidden}
 .board-lab-page .lab-css-die{display:block;--die-size:clamp(20px,8dvh,46px);width:var(--die-size);aspect-ratio:1;position:relative;transform-style:preserve-3d;animation:lab-css-die-rotate 6.2s linear infinite}
 .board-lab-page .lab-css-die:nth-child(2){animation-duration:7.8s;animation-direction:reverse;animation-delay:-1.35s}
 .board-lab-page .lab-css-die-face{box-sizing:border-box;position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:13%;border-radius:21%;border:1px solid var(--lab-dice-color-0);background:linear-gradient(128deg,var(--lab-dice-color-0),var(--lab-dice-color-1));box-shadow:inset 0 1px 2px #fff6,inset 0 -1px 2px #0007;backface-visibility:hidden}
-.board-lab-page[data-lab-dice-look="steel"] .lab-css-die-face{border-radius:2%;background:linear-gradient(132deg,#eef6ff,#9caaba 26%,#f6fbff 43%,#7e8b97 81%)}
-.board-lab-page[data-lab-dice-look="gold"] .lab-css-die-face{border-radius:15%;background:linear-gradient(133deg,#ffe598,#ad762f 27%,#fff2bb 52%,#835523 84%)}
+.board-lab-page[data-lab-dice-look="steel"] #dice .lab-css-die-face{border-radius:2%;background:linear-gradient(132deg,#eef6ff,#9caaba 26%,#f6fbff 43%,#7e8b97 81%)}
+.board-lab-page[data-lab-dice-look="gold"] #dice .lab-css-die-face{border-radius:15%;background:linear-gradient(133deg,#ffe598,#ad762f 27%,#fff2bb 52%,#835523 84%)}
 .board-lab-page .lab-css-die-face i{width:56%;aspect-ratio:1;border-radius:50%;background:var(--lab-dice-color-2)}
 .lab-css-face-1{transform:translateZ(calc(var(--die-size)/2))}
 .lab-css-face-6{transform:rotateY(180deg) translateZ(calc(var(--die-size)/2))}
@@ -628,12 +639,6 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 .board-lab-page #board #dice .lab-css-game-spin .lab-css-die{--die-size:clamp(20px,7cqh,42px);position:absolute;left:calc(50% - var(--die-size)/2);top:calc(50% - var(--die-size)/2);animation-duration:.72s;animation-iteration-count:1;pointer-events:none}
 .board-lab-page #board #dice .lab-css-game-spin:nth-child(even) .lab-css-die{animation-direction:reverse}
 .board-lab-page #board #dice .lab-css-game-spin .lab-css-die-face i{visibility:visible}
-.board-lab-page .lab-dice-pair-flat svg{width:clamp(66px,12vw,115px);max-width:100%;height:clamp(34px,14dvh,78px)}
-.board-lab-page .lab-look-spinning .lab-dice-pair-flat{visibility:hidden}
-.board-lab-page .lab-look-dice-live{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;visibility:hidden}
-.board-lab-page .lab-look-spinning .lab-look-dice-live{visibility:visible}
-.board-lab-page .lab-look-dice-live canvas{width:min(54%,78px);height:100%;object-fit:contain;filter:drop-shadow(0 7px 5px #050710a0);animation:lab-die-float 2.65s ease-in-out infinite alternate}
-.board-lab-page .lab-look-dice-live canvas:nth-child(2){animation-duration:3.1s;animation-delay:-1.15s}
 @keyframes lab-die-float{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
 .board-lab-page #board #dice button.lab-has-spin{position:relative;background:none!important;border-color:transparent;box-shadow:none}
 .board-lab-page #board #dice button.lab-has-spin i{visibility:hidden}
@@ -724,6 +729,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=146"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=147"></script>
 </body>
 </html>

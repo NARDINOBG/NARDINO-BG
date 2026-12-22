@@ -122,80 +122,105 @@ function paintRollingDie(die,face,progress,index){
  }
  die.classList.add('lab-has-spin');return true;
 }
-function animateSelectedDice(layer){
- const stage=layer.querySelector('.lab-dice-pair-preview');
- const flat=stage.querySelector('.lab-dice-pair-flat');
- const strip=stage.querySelector('.lab-look-dice-live');
- const cssPair=stage.querySelector('.lab-dice-css-live');cssPair.innerHTML=cssPreviewDie()+cssPreviewDie();
- const canvases=Array.from({length:2},makePreviewDieCanvas);strip.append(...canvases);
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let raf=0,last=0,model=null;
- function updateFlat(){
-  if(model===appearance.dice)return;
-  model=appearance.dice;flat.innerHTML=drawAppearanceSample('dice',diceLooks[model]);
+function boardMiniFace(id,look,side){
+ const c=look.colors,iranian=look.family==='iranian';
+ const origin=side==='left'?9:4,span=iranian?37:40,lane=span/6;
+ const points=Array.from({length:6},(_,i)=>{
+  const x=origin+i*lane,m=x+lane/2;
+  return '<path d="M'+x+' 8h'+lane+'L'+m+' 43Z" fill="'+(i%2?c[3]:c[5])+'"/><path d="M'+x+' 96h'+lane+'L'+m+' 61Z" fill="'+(i%2?c[5]:c[3])+'"/>';
+ }).join('');
+ const stack=(i,n,fromTop,dark)=>{
+  const x=origin+(i+.5)*lane;
+  return Array.from({length:n},(_,j)=>'<circle cx="'+x+'" cy="'+(fromTop?12+j*4:92-j*4)+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>').join('');
+ };
+ const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
+ const rack=iranian?Array.from({length:15},(_,i)=>'<path d="M'+(side==='left'?3:44)+' '+(11+i*5.8)+'h5" stroke="'+c[10]+'" stroke-opacity=".65" stroke-width="1.15"/>').join(''):'';
+ const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
+  iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
+ const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+rack+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+}
+function carvedTrim(c){
+ const diamonds=Array.from({length:6},(_,i)=>{
+  const x=6.5+i*7.8;
+  return '<path d="M'+(x-2.5)+' 11l2.5-3 2.5 3-2.5 3z M'+(x-2.5)+' 93l2.5-3 2.5 3-2.5 3z" fill="none" stroke="'+c[10]+'" stroke-width=".8"/>';
+ }).join('');
+ return '<rect x="4" y="4" width="44" height="96" rx="3" fill="none" stroke="'+c[10]+'" stroke-width=".8"/>'+diamonds;
+}
+function boardMiniBack(id,look){
+ const c=look.colors;
+ const base='<rect x="1" y="1" width="50" height="102" rx="4" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width="1.5"/>';
+ let art='';
+ if(id==='walnut'){
+  const chess=Array.from({length:64},(_,n)=>'<rect x="'+(7+n%8*4.75)+'" y="'+(33+Math.floor(n/8)*4.75)+'" width="4.75" height="4.75" fill="'+((n%8+Math.floor(n/8))%2?c[6]:c[3])+'"/>').join('');
+  art=carvedTrim(c)+chess+'<rect x="6" y="32" width="40" height="40" fill="none" stroke="'+c[10]+'"/>';
+ }else if(id==='beech'||id==='inlay'){
+  const relief=Array.from({length:8},(_,i)=>'<ellipse cx="26" cy="37" rx="5.5" ry="12" transform="rotate('+(i*45)+' 26 52)" fill="'+(i%2?c[6]:c[11])+'" stroke="'+c[10]+'" stroke-width=".75"/>').join('');
+  art=carvedTrim(c)+'<path d="M26 16 43 52 26 88 9 52Z" fill="'+c[7]+'" stroke="'+c[10]+'"/>'+relief+'<circle cx="26" cy="52" r="4" fill="'+c[3]+'" stroke="'+c[10]+'"/>';
+ }else if(id==='stone'){
+  art='<path d="M1 35 13 39 22 24 39 26 51 18M1 66l14-6 13 13 23-16M2 91l15-7 16 11 18-8" fill="none" stroke="#c4cad7" stroke-width="1.2" opacity=".42"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
+ }else{
+  art='<rect x="4" y="4" width="44" height="96" rx="3" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width=".8" '+(id==='leather'?'stroke-dasharray="1.4 1.7"':'')+'/><path d="M16 5v94m20-94v94" stroke="'+c[11]+'" opacity=".27" stroke-width="2"/><path d="M21 4q0 7 5 7t5-7" fill="none" stroke="'+c[10]+'" stroke-width="1.6"/>';
  }
- function frame(now){
-  raf=0;
-  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'||!layer.isConnected)return;
-  updateFlat();
-  if(now-last>31){
-   last=now;
-   const drawn=canvases.every((c,i)=>drawPreviewDie(c,i===0?3:5,(now%600000)/1000,i));
-   stage.classList.toggle('lab-look-spinning',drawn);stage.classList.toggle('lab-look-css-spinning',!drawn);
-   if(!drawn)return;
-  }
-  raf=requestAnimationFrame(frame);
+ return '<svg viewBox="0 0 52 104" aria-hidden="true">'+base+art+'</svg>';
+}
+function randomThree(nodes,rng=Math.random){
+ const pool=[...nodes];
+ for(let i=0;i<Math.min(3,pool.length);i++){
+  const j=i+Math.floor(rng()*(pool.length-i));[pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ return pool.slice(0,3);
+}
+function animateBoardLids(layer){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let timer,active=[];
+ const canAnimate=()=>layer.isConnected&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
+ function tick(){
+  if(!canAnimate())return;
+  active=randomThree(layer.querySelectorAll('.lab-mini-lid')).map((lid,i)=>lid.animate?.([
+   {transform:'rotateY(0deg)',offset:0,easing:'ease-in-out'},
+   {transform:'rotateY(179deg)',offset:.36},
+   {transform:'rotateY(179deg)',offset:.62,easing:'ease-in-out'},
+   {transform:'rotateY(0deg)',offset:1}
+  ],{duration:1570,delay:i*215})).filter(Boolean);
+  timer=setTimeout(tick,4800+Math.random()*3600);
  }
  function sync(){
-  if(raf)cancelAnimationFrame(raf);raf=0;updateFlat();
-  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'){stage.classList.remove('lab-look-spinning','lab-look-css-spinning');return;}
-  stage.classList.add('lab-look-css-spinning');raf=requestAnimationFrame(frame);
+  clearTimeout(timer);active.forEach(animation=>animation.cancel());active=[];
+  if(canAnimate())timer=setTimeout(tick,2600+Math.random()*2300);
  }
- layer.addEventListener('nardino-dice-look',sync);
- document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);reduce.addEventListener?.('change',sync);sync();
-}
-function drawAppearanceSample(kind,look){
- if(kind==='board'){
-  const c=look.colors,points=Array.from({length:8},(_,i)=>{
-   const x=7+i*8+(i>=4?5:0),fill=i%2===0?c[3]:c[5];
-   return '<path d="M'+x+' 8h8l-4 12z M'+x+' 34h8l-4-12z" fill="'+fill+'"/>';
-  }).join('');
-  return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="1" y="1" width="80" height="40" rx="5" fill="'+c[7]+'" stroke="'+c[10]+'"/><rect x="6" y="7" width="70" height="28" rx="2" fill="'+c[0]+'"/><path d="M39 7h5v28h-5z" fill="'+c[7]+'"/>'+points+'</svg>';
- }
- const [light,dark,pip]=look.colors,corner=look.material==='metal'?'1':look.en==='Nardino Gold'?'4':'7';
- return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="13" y="7" width="27" height="28" rx="'+corner+'" fill="'+dark+'" stroke="'+light+'"/><rect x="43" y="7" width="27" height="28" rx="'+corner+'" fill="'+light+'" stroke="'+dark+'"/><path d="M20 14h.1m6 7h.1m6 7h.1m18-14h.1m12 0h.1m-6 7h.1m-6 7h.1m12 0h.1" stroke="'+pip+'" stroke-width="3" stroke-linecap="round"/></svg>';
+ document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);
+ reduce.addEventListener?.('change',sync);sync();
 }
 function makeAppearanceChoices(kind,fa){
  const collection=kind==='board'?boardLooks:diceLooks;
  const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
- const title=document.createElement('h2');title.id='lab-look-title-'+kind;title.textContent=kind==='board'?(fa?'تخته':'Board'):(fa?'تاس':'Dice');
- group.setAttribute('aria-labelledby',title.id);
- if(kind==='dice'){
-  const stage=document.createElement('div');stage.className='lab-dice-pair-preview';stage.setAttribute('aria-hidden','true');
-  stage.innerHTML='<span class="lab-dice-pair-flat"></span><span class="lab-look-dice-live"></span><span class="lab-dice-css-live"></span>';
-  group.append(stage);
- }
- const groups=kind==='board'?[
-  {family:'modern',label:fa?'مدرن':'Modern'},{family:'iranian',label:fa?'ایرانی':'Iranian'}
- ]:[{family:null,label:null}];
- for(const {family,label} of groups){
-  if(label){const subtitle=document.createElement('h3');subtitle.textContent=label;group.append(subtitle);}
-  const grid=document.createElement('div');grid.className='lab-look-options';
-  for(const [id,look] of Object.entries(collection).filter(([,look])=>!family||look.family===family)){
+ group.setAttribute('aria-label',kind==='board'?(fa?'طرح تخته':'Board designs'):(fa?'طرح تاس':'Dice designs'));
+ const grid=document.createElement('div');grid.className='lab-look-options';
+ for(const [id,look] of Object.entries(collection)){
   const button=document.createElement('button');button.type='button';button.className='lab-look-choice';
-  button.dataset.look=id;button.setAttribute('aria-pressed',String(id===appearance[kind]));
-  button.innerHTML=drawAppearanceSample(kind,look);
-  const name=document.createElement('span');name.textContent=fa?look.fa:look.en;
-  button.append(name);grid.append(button);
+  button.dataset.look=id;button.setAttribute('aria-label',fa?look.fa:look.en);
+  button.setAttribute('aria-pressed',String(id===appearance[kind]));
+  if(kind==='board'){
+   button.innerHTML='<span class="lab-mini-board" aria-hidden="true"><span class="lab-mini-fixed">'+boardMiniFace(id,look,'right')+'</span><span class="lab-mini-lid"><span class="lab-mini-front">'+boardMiniFace(id,look,'left')+'</span><span class="lab-mini-back">'+boardMiniBack(id,look)+'</span></span></span>';
+  }else{
+   look.colors.forEach((color,i)=>button.style.setProperty('--lab-dice-color-'+i,color));
+   button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+cssPreviewDie()+cssPreviewDie()+'</span>';
+   const spin=5.5+Math.random()*4,flip=Math.random()<.5;
+   [...button.querySelectorAll('.lab-css-die')].forEach((die,i)=>{
+    die.style.setProperty('--spin-time',(spin+i*(.7+Math.random()*1.7))+'s');
+    die.style.setProperty('--spin-offset',(-Math.random()*7)+'s');
+    die.style.setProperty('--spin-way',i===Number(flip)?'normal':'reverse');
+    die.style.setProperty('--spin-motion',Math.random()<.5?'lab-css-die-rotate':'lab-css-die-cross');
+   });
+  }
+  grid.append(button);
   button.addEventListener('click',()=>{
    const selected=setAppearance(kind,id,true);
-   for(const option of group.querySelectorAll('.lab-look-choice'))option.setAttribute('aria-pressed',String(option.dataset.look===selected));
-   if(kind==='dice')group.dispatchEvent(new Event('nardino-dice-look',{bubbles:true}));
+   for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
   });
-  }
-  group.append(grid);
  }
- group.prepend(title);return group;
+ group.append(grid);return group;
 }
 
 function drawField() {
@@ -617,7 +642,7 @@ function showEntryMenu(board,openAI){
  card.append(modes,error);
  const layout=document.createElement('div');layout.className='lab-entry-layout';
  layout.append(makeAppearanceChoices('board',fa),card,makeAppearanceChoices('dice',fa));
- layer.append(layout);document.body.append(layer);animateSelectedDice(layer);
+ layer.append(layout);document.body.append(layer);animateBoardLids(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
