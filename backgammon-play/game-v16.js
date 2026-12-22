@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=roll79';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=roll80';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
@@ -550,8 +550,8 @@ function rollForTurn(a,b){
 }
 function visibleRoll(side,count,commit,prefix=[]){
  if(rolling)return;
- // The approved sample's first contact is 0.10 s in; start it as the dice approach the board.
- if(preview&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>gameSound('dice'),190);
+ // The approved sample's first contact is about 0.04 s in; start it as the dice approach the board.
+ if(preview&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>gameSound('dice'),260);
  else gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
