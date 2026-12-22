@@ -16,7 +16,7 @@ const laneWidth = Math.min(...fields.map(widthOfLane));
 const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
 const pointLength = (bottom - top) * .382;
 const stackStep = 62;
-const checkerVisualScale = .86;
+const checkerVisualScale = .75;
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
 function pointY(lower, rank) {
   const anchor = lower ? bottom - rank * stackStep : top + rank * stackStep;
