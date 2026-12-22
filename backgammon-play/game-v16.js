@@ -52,7 +52,31 @@ let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
 const computerKey=()=>preview?'nardino-board-preview-match:v1':persistentComputer?'nardino-computer-match:'+computerMatch:
  daily?'nardino-daily-match:'+account?.user.id:'nardino-board:'+location.search;
-const matchStorage=()=>!preview&&(persistentComputer||daily)?localStorage:sessionStorage;
+const matchStorage=()=>preview||persistentComputer||daily?localStorage:sessionStorage;
+function readMatchSnapshot(){
+ const key=computerKey();
+ let stored=null;
+ try{stored=matchStorage().getItem(key);}catch{}
+ if(stored===null&&daily)try{stored=sessionStorage.getItem(key);}catch{}
+ try{return JSON.parse(stored);}catch{return null;}
+}
+function writeMatchSnapshot(data){
+ const key=computerKey(),value=JSON.stringify(data);
+ try{
+  matchStorage().setItem(key,value);
+  if(preview)try{sessionStorage.removeItem(key);}catch{}
+ }catch{
+  if(preview)try{sessionStorage.setItem(key,value);}catch{}
+ }
+}
+function clearPreviewMatchSnapshot(){
+ const key=computerKey();
+ // Clear the old per-tab slot as well as the durable guest slot.
+ try{sessionStorage.removeItem(key);}catch{}
+ try{localStorage.removeItem(key);}
+ catch{try{if(localStorage.getItem(key)!==null)return false;}catch{}}
+ return true;
+}
 const rollDie=()=>1+Math.floor(Math.random()*6);
 const isFinal=()=>!computer||Math.max(scores.w,scores.b)>=target;
 const matchScore=()=>scores.w+' – '+scores.b;
@@ -84,17 +108,15 @@ function touchComputerTab(){
 function saveComputer(){
  if(!game||!banks||(daily&&!dailyLevel)||(preview&&(!previewMatchStarted||previewLeaving)))return;
  const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
- try{matchStorage().setItem(computerKey(),JSON.stringify(data));}catch{}
+ writeMatchSnapshot(data);
  if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
 }
 function restoreComputer(){
- let saved;
- try{
-  const stored=matchStorage().getItem(computerKey());
-  saved=JSON.parse(stored??(daily?sessionStorage.getItem(computerKey()):null));
- }catch{}
+ const saved=readMatchSnapshot();
  if(!Array.isArray(saved?.game?.points)||saved.game.points.length!==24||!saved.game.surfaces||
     !['w','b'].includes(saved.game.turn)||!['opening','roll','move','finished'].includes(saved.game.phase)||!saved.banks||!saved.scores)return false;
+ // A completed preview match has already shown its result. Entry opens setup, not that result again.
+ if(preview&&saved.game.phase==='finished'&&Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1))return false;
  if(daily){
   if(!['club','expert','master'].includes(saved.dailyLevel))return false;
   dailyLevel=saved.dailyLevel;
@@ -1850,8 +1872,9 @@ if(daily){
    if(!canEndPreviewMatch())return;
    const fa=document.documentElement.lang==='fa';
    if(!window.confirm(fa?'مسابقه بسته شود؟ پیشرفت همین مسابقه پاک می‌شود، ولی باختی ثبت نمی‌شود.':'End this match? Its progress will be cleared. This doesn’t count as a loss.'))return;
-   try{matchStorage().removeItem(computerKey());}
-   catch{window.alert(fa?'پاک‌کردن بازی ذخیره‌شده ممکن نشد.':'Couldn’t clear the saved match.');return;}
+   if(!clearPreviewMatchSnapshot()){
+    window.alert(fa?'پاک‌کردن بازی ذخیره‌شده ممکن نشد.':'Couldn’t clear the saved match.');return;
+   }
    previewLeaving=true;previewMatchStarted=false;
    board.inert=true;
    for(const timer of [computerTimer,openingTimer,forcedTimer,rollFinishTimer])clearTimeout(timer);
