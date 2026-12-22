@@ -50,7 +50,7 @@ const diceLooks={
  wood:{en:'Brown Glass',fa:'شیشهٔ قهوه‌ای',material:'glass',colors:['#b86a38','#4d2113','#fff0d1']},
  gold:{en:'Nardino Gold',fa:'طلایی ناردینو',colors:['#ffe094','#a26b28','#24160a']},
  steel:{en:'Stainless Steel',fa:'استیل نقره‌ای',material:'metal',colors:['#e7edf3','#7d8997','#18222c']},
- red:{en:'Red',fa:'قرمز',colors:['#fa716d','#a1192b','#fff8ed'],one:'#161414'},
+ red:{en:'Ruby Glass',fa:'شیشهٔ یاقوتی',material:'glass',colors:['#ee3b72','#4f071f','#fff8ed'],one:'#161414'},
  onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff'],one:'#ed4350'}
 };
 const appearance={};
@@ -144,11 +144,15 @@ function checkerSeat(x,y,r,lower,wood,edge,floor){
  '</g>';
 }
 function checkerGuide(x,y,w,h,lower,wood,edge,shade){
- const n=v=>Number(v.toFixed(2)),a=n(w),b=n(h),half=n(w*.53);
+ const n=v=>Number(v.toFixed(2)),a=n(w),b=n(h),short=n(h*.68),s=n(w*.36);
+ // No outline at the tip: a stroked acute join was blunting the teeth in small previews.
  return '<g class="lab-checker-guide" transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
- '<path d="M'+n(-a)+' 0H'+a+'L0 '+b+'Z" fill="'+wood+'" stroke="'+shade+'" stroke-width="'+n(w*.12)+'" stroke-linejoin="miter"/>'+
- '<path d="M'+n(-half)+' 0H0V'+b+'Z" fill="'+edge+'" opacity=".59"/>'+
- '<path d="M0 0L0 '+b+'L'+a+' 0Z" fill="'+shade+'" opacity=".51"/></g>';
+ '<path d="M'+n(-a)+' 0H'+a+'Q'+s+' '+short+' 0 '+b+'Q'+n(-s)+' '+short+' '+n(-a)+' 0Z" fill="'+wood+'"/>'+
+ '<path d="M'+n(-a)+' 0H0V'+b+'Q'+n(-s)+' '+short+' '+n(-a)+' 0Z" fill="'+edge+'" opacity=".54"/>'+
+ '<path d="M0 0H'+a+'Q'+s+' '+short+' 0 '+b+'Z" fill="'+shade+'" opacity=".57"/></g>';
+}
+function checkerRail(x,y,w,h,wood){
+ return '<rect class="lab-checker-rail" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+wood+'"/>';
 }
 function modernMiniStorage(side,c){
  const x=side==='left'?2:45.3;
@@ -183,10 +187,10 @@ function boardMiniFace(id,look,side){
   }).join('');
  };
  const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const seats=iranian?Array.from({length:6},(_,i)=>{
+ const seats=iranian?checkerRail(origin,7.1,span,2.7,c[9])+checkerRail(origin,94.2,span,2.7,c[9])+Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
   return checkerSeat(x,12,2.94,false,c[9],c[10],i%2?c[3]:c[5])+checkerSeat(x,92,2.94,true,c[9],c[10],i%2?c[5]:c[3])+
-    (i<5?checkerGuide(x+lane/2,8.5,1.55,5.3,false,c[9],c[10],c[8])+checkerGuide(x+lane/2,95.5,1.55,5.3,true,c[9],c[10],c[8]):'');
+    (i<5?checkerGuide(x+lane/2,8.1,2.03,7.2,false,c[9],c[10],c[8])+checkerGuide(x+lane/2,95.9,2.03,7.2,true,c[9],c[10],c[8]):'');
  }).join(''):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
@@ -393,7 +397,10 @@ function paintMenuCube(ctx,matrix,key){
  for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
   const i=face.i,map=menuFaceMaps[i],p=corners.map(([x,y])=>view(map(x,y)));
   const g=ctx.createLinearGradient(p[0][0],p[0][1],p[2][0],p[2][1]);
-  g.addColorStop(0,look.colors[0]);g.addColorStop(.44,look.colors[0]);g.addColorStop(1,look.colors[1]);
+  if(key==='red'){
+   g.addColorStop(0,'#ffd5e5');g.addColorStop(.12,'#fa6998');g.addColorStop(.36,'#df164e');
+   g.addColorStop(.62,'#a40835');g.addColorStop(.88,'#620521');g.addColorStop(1,'#fa6594');
+  }else{g.addColorStop(0,look.colors[0]);g.addColorStop(.44,look.colors[0]);g.addColorStop(1,look.colors[1]);}
   const path=()=>{
    ctx.beginPath();
    p.forEach(([x,y],k)=>{
@@ -404,10 +411,10 @@ function paintMenuCube(ctx,matrix,key){
    });
    ctx.closePath();
   };
-  path();ctx.fillStyle=g;ctx.globalAlpha=key==='wood'?.79:1;ctx.fill();ctx.globalAlpha=1;
+  path();ctx.fillStyle=g;ctx.globalAlpha=look.material==='glass'?.82:1;ctx.fill();ctx.globalAlpha=1;
   ctx.save();path();ctx.clip();
   ctx.fillStyle='rgba(20,12,6,'+(Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
-  ctx.strokeStyle=key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=key==='wood'?1.8:1.25;path();ctx.stroke();
+  ctx.strokeStyle=key==='red'?'#ffe0f0c9':key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=look.material==='glass'?1.8:1.25;path();ctx.stroke();
   ctx.fillStyle=i===0?(look.one||(key==='gold'?'#a51f36':look.colors[2])):look.colors[2];
   for(const cell of menuPipCells[i]){
    const px=((cell-1)%3-1)*.42,py=(Math.floor((cell-1)/3)-1)*.42;
@@ -621,7 +628,8 @@ function drawField() {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)';
-    let seats='';
+    const rootDepth=Math.max(5,firstCheckerCenter-checkerVisualDiameter*.42);
+    let seats=checkerRail(left,top,right-left,rootDepth,wood)+checkerRail(left,bottom-rootDepth,right-left,rootDepth,wood);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
@@ -631,8 +639,8 @@ function drawField() {
         checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.54,true,wood,edge,i%2?'var(--lab-board-color-4)':'var(--lab-board-color-6)');
       if(i<5){
         const shade='var(--lab-board-color-8)';
-        seats+=checkerGuide(b,top+5,lane*.125,firstCheckerCenter+checkerVisualDiameter*.29,false,wood,edge,shade)+
-          checkerGuide(b,bottom-5,lane*.125,firstCheckerCenter+checkerVisualDiameter*.29,true,wood,edge,shade);
+        seats+=checkerGuide(b,top+5,lane*.165,firstCheckerCenter+checkerVisualDiameter*.43,false,wood,edge,shade)+
+          checkerGuide(b,bottom-5,lane*.165,firstCheckerCenter+checkerVisualDiameter*.43,true,wood,edge,shade);
       }
     }
     return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
