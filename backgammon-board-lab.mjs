@@ -164,6 +164,114 @@ function boardMiniBack(id,look){
  }
  return '<svg viewBox="0 0 52 104" aria-hidden="true">'+base+art+'</svg>';
 }
+
+function makeMiniBoard(id,look){
+ return '<span class="lab-mini-board" aria-hidden="true">'+['left','right'].map(side=>
+  '<span class="lab-mini-lid lab-mini-'+side+'" data-side="'+side+'"><span class="lab-mini-front">'+boardMiniFace(id,look,side)+'</span><span class="lab-mini-back">'+boardMiniBack(id,look)+'</span></span>'
+ ).join('')+'</span>';
+}
+function bindLookDrag(target,handlers,twoAxis=false){
+ let start=null,blockClick=false;
+ target.addEventListener('pointerdown',e=>{
+  if(start||!e.isPrimary||e.button!==0)return;
+  blockClick=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  handlers.start?.(e);
+  target.setPointerCapture?.(e.pointerId);
+ });
+ target.addEventListener('pointermove',e=>{
+  if(start?.id!==e.pointerId)return;
+  const x=e.clientX-start.x,y=e.clientY-start.y;
+  if(!start.drag&&(twoAxis?Math.hypot(x,y)>=8:Math.abs(x)>=8&&Math.abs(x)>Math.abs(y)))start.drag=true;
+  if(start.drag)handlers.move(x,y);
+ });
+ function finish(e,cancelled){
+  if(start?.id!==e.pointerId)return;
+  const {x,y,drag}=start;start=null;
+  if(drag){
+   blockClick=true;
+   handlers.end(e.clientX-x,e.clientY-y,cancelled);
+  }
+ }
+ target.addEventListener('pointerup',e=>finish(e,false));
+ target.addEventListener('pointercancel',e=>finish(e,true));
+ target.addEventListener('lostpointercapture',e=>finish(e,true));
+ target.addEventListener('click',e=>{
+  if(blockClick&&e.detail!==0){blockClick=false;e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+}
+function foldAngle(side,closed,x,width){
+ const sign=side==='left'?1:-1;
+ return sign*Math.max(0,Math.min(179,(closed?179:0)+sign*x/Math.max(1,width)*179));
+}
+function bindBoardFold(target,art){
+ let closed=null,side='left',width=1;
+ const draw=angle=>art.querySelector('[data-side="'+side+'"]').style.transform='rotateY('+angle+'deg)';
+ bindLookDrag(target,{
+  start(e){
+   const box=art.getBoundingClientRect();
+   side=closed||(e.clientX<box.left+box.width/2?'left':'right');
+   width=box.width/2;
+  },
+  move(x){
+   art.dataset.interacting=side;
+   for(const lid of art.querySelectorAll('.lab-mini-lid'))lid.getAnimations?.().forEach(a=>{if(a.effect?.target===lid)a.cancel();});
+   draw(foldAngle(side,!!closed,x,width));
+  },
+  end(x,_y,cancelled){
+   const inward=(side==='left'?1:-1)*x;
+   const threshold=Math.max(12,width*.26);
+   if(!cancelled){
+    if(closed&&inward<-threshold)closed=null;
+    else if(!closed&&inward>threshold)closed=side;
+   }
+   delete art.dataset.interacting;
+   art.dataset.closed=closed||'';
+   draw(closed?(side==='left'?179:-179):0);
+  }
+ });
+}
+function openBoardDetail(id,look,fa,select){
+ if(document.querySelector('.lab-board-detail[open]'))return;
+ const dialog=document.createElement('dialog');
+ dialog.className='lab-board-detail';
+ dialog.setAttribute('aria-label',fa?look.fa:look.en);
+ const surface=document.createElement('div');surface.className='lab-board-detail-art';
+ surface.innerHTML=makeMiniBoard(id,look);
+ bindBoardFold(surface,surface.firstElementChild);
+ const actions=document.createElement('div');actions.className='lab-board-detail-actions';
+ for(const [label,use] of [[fa?'بستن':'Close',false],[fa?'انتخاب تخته':'Use Board',true]]){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  if(!use)button.autofocus=true;
+  button.onclick=()=>{if(use)select();dialog.close();};
+  actions.append(button);
+ }
+ dialog.append(surface,actions);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ document.body.append(dialog);
+ dialog.showModal();
+}
+function bindDiceDrag(button){
+ const pair=button.querySelector('.lab-menu-die-pair'),dice=[...pair.querySelectorAll('.lab-css-die')];
+ const base=[];
+ let resume;
+ bindLookDrag(button,{
+  start(){for(let i=0;i<dice.length;i++)base[i]=getComputedStyle(dice[i]).transform;},
+  move(x,y){
+   clearTimeout(resume);
+   dice.forEach((die,i)=>{
+    const dir=i===0?1:-1,original=base[i]==='none'?'':base[i]||'';
+    die.style.animationPlayState='paused';
+    die.style.transform='rotateX('+(-y*1.5*dir)+'deg) rotateY('+(x*1.6*dir)+'deg) '+original;
+    die.style.setProperty('transform',die.style.transform,'important');
+   });
+  },
+  end(){
+   resume=setTimeout(()=>{for(const die of dice){die.style.removeProperty('transform');die.style.removeProperty('animation-play-state');}},350);
+  }
+ },true);
+}
+
 function randomThree(nodes,rng=Math.random){
  const pool=[...nodes];
  for(let i=0;i<Math.min(3,pool.length);i++){
@@ -177,7 +285,7 @@ function animateBoardLids(layer){
  const canAnimate=()=>layer.isConnected&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
  function tick(){
   if(!canAnimate())return;
-  active=randomThree(layer.querySelectorAll('.lab-mini-lid')).map((lid,i)=>lid.animate?.([
+  active=randomThree([...layer.querySelectorAll('.lab-mini-board')].filter(art=>!art.dataset.closed&&!art.dataset.interacting&&!document.querySelector('.lab-board-detail[open]')).map(art=>art.querySelector('.lab-mini-left'))).map((lid,i)=>lid.animate?.([
    {transform:'rotateY(0deg)',offset:0,easing:'ease-in-out'},
    {transform:'rotateY(179deg)',offset:.36},
    {transform:'rotateY(179deg)',offset:.62,easing:'ease-in-out'},
@@ -202,7 +310,8 @@ function makeAppearanceChoices(kind,fa){
   button.dataset.look=id;button.setAttribute('aria-label',fa?look.fa:look.en);
   button.setAttribute('aria-pressed',String(id===appearance[kind]));
   if(kind==='board'){
-   button.innerHTML='<span class="lab-mini-board" aria-hidden="true"><span class="lab-mini-fixed">'+boardMiniFace(id,look,'right')+'</span><span class="lab-mini-lid"><span class="lab-mini-front">'+boardMiniFace(id,look,'left')+'</span><span class="lab-mini-back">'+boardMiniBack(id,look)+'</span></span></span>';
+   button.innerHTML=makeMiniBoard(id,look);
+   bindBoardFold(button,button.firstElementChild);
   }else{
    look.colors.forEach((color,i)=>button.style.setProperty('--lab-dice-color-'+i,color));
    button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+cssPreviewDie()+cssPreviewDie()+'</span>';
@@ -213,12 +322,14 @@ function makeAppearanceChoices(kind,fa){
     die.style.setProperty('--spin-way',i===Number(flip)?'normal':'reverse');
     die.style.setProperty('--spin-motion',Math.random()<.5?'lab-css-die-rotate':'lab-css-die-cross');
    });
+   bindDiceDrag(button);
   }
   grid.append(button);
-  button.addEventListener('click',()=>{
+  const select=()=>{
    const selected=setAppearance(kind,id,true);
    for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
-  });
+  };
+  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else select();});
  }
  group.append(grid);return group;
 }

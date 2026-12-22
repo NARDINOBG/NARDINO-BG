@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="147">
+<meta name="board-preview-version" content="148">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -584,14 +584,30 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 .board-lab-page .lab-look-choice{display:grid;place-items:center;border:0;padding:0;background:none;box-shadow:none;cursor:pointer;touch-action:manipulation;min-width:0;min-height:44px;overflow:visible}
 .board-lab-page .lab-mini-board{display:block;position:relative;aspect-ratio:1;width:min(100%,clamp(54px,24dvh,136px));perspective:480px;isolation:isolate;overflow:visible}
 .board-lab-page :is(.lab-mini-fixed,.lab-mini-lid){position:absolute;top:0;bottom:0;width:50%}
-.board-lab-page .lab-mini-fixed{left:50%}
-.board-lab-page .lab-mini-lid{left:0;transform-origin:100% 50%;transform-style:preserve-3d;z-index:1}
+.board-lab-page .lab-mini-lid{transform-style:preserve-3d;transition:transform .18s ease}
+.board-lab-page .lab-mini-left{left:0;transform-origin:100% 50%}
+.board-lab-page .lab-mini-right{left:50%;transform-origin:0 50%}
+.board-lab-page .lab-mini-board[data-interacting] .lab-mini-lid{transition:none}
+.board-lab-page .lab-mini-board[data-closed="left"] .lab-mini-left,.board-lab-page .lab-mini-board[data-closed="right"] .lab-mini-right{z-index:1}
+.board-lab-page .lab-mini-lid{z-index:auto}
+.board-lab-page .lab-mini-lid:has(.lab-mini-back){backface-visibility:visible}
+.board-lab-page .lab-mini-left{z-index:1}
+.board-lab-page .lab-mini-board:is([data-closed="right"],[data-interacting="right"]) .lab-mini-right{z-index:2}
+.board-lab-page .lab-board-detail{position:fixed;inset:0;margin:auto;border:1px solid #cda66c88;border-radius:16px;padding:clamp(10px,2vmin,20px);background:#101d35;color:#fff0ce;box-shadow:0 12px 65px #000a;overflow:auto}
+.board-lab-page .lab-board-detail::backdrop{background:#030915b8}
+.board-lab-page .lab-board-detail .lab-mini-board{width:min(65vh,83vw,490px);width:min(65dvh,83vw,490px);margin:auto}
+.board-lab-page .lab-board-detail-art,.board-lab-page .lab-look-board .lab-look-choice{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.board-lab-page .lab-look-dice .lab-look-choice{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.board-lab-page .lab-board-detail-actions{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.board-lab-page .lab-board-detail-actions button{min-height:42px;padding:5px 14px;border-radius:9px;border:1px solid #cda66c80;background:#23324c;color:#fff0ce;cursor:pointer}
+.board-lab-page .lab-board-detail-actions button:last-child{background:#86602c}
+@media(prefers-reduced-motion:reduce){.board-lab-page .lab-mini-lid{transition:none}}
 .board-lab-page :is(.lab-mini-front,.lab-mini-back){position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .board-lab-page .lab-mini-back{transform:rotateY(180deg)}
 .board-lab-page .lab-mini-board svg{display:block;width:100%;height:100%;overflow:visible}
 .board-lab-page .lab-look-board .lab-look-choice[aria-pressed="true"] .lab-mini-board{filter:drop-shadow(0 0 5px #ffd68adf) drop-shadow(0 0 9px #e8994bb3)}
 .board-lab-page .lab-look-dice .lab-look-choice[aria-pressed="true"] .lab-menu-die-pair{filter:drop-shadow(0 0 6px #ffe6a2b6)}
-.board-lab-page .lab-menu-die-pair{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.25vw,21px);width:100%;height:clamp(44px,22dvh,115px);perspective:400px}
+.board-lab-page .lab-menu-die-pair{display:flex;align-items:center;justify-content:center;gap:clamp(13px,min(5.1dvh,2.1vw),29px);width:100%;height:clamp(44px,22dvh,115px);perspective:400px}
 .board-lab-page .lab-menu-die-pair .lab-css-die{--die-size:clamp(15px,min(8.5dvh,3.3vw),37px);animation-name:var(--spin-motion,lab-css-die-rotate);animation-duration:var(--spin-time,7s);animation-delay:var(--spin-offset,0s);animation-direction:var(--spin-way,normal)}
 .board-lab-page .lab-look-choice[data-look="steel"] .lab-css-die-face{border-radius:2%;background:linear-gradient(132deg,#eef6ff,#9caaba 26%,#f6fbff 43%,#7e8b97 81%)}
 .board-lab-page .lab-look-choice[data-look="gold"] .lab-css-die-face{border-radius:15%;background:linear-gradient(133deg,#ffe598,#ad762f 27%,#fff2bb 52%,#835523 84%)}
@@ -729,6 +745,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=147"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=148"></script>
 </body>
 </html>
