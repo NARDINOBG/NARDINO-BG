@@ -36,7 +36,7 @@ const SPEEDS=Object.freeze({
  fast:{rollDelay:15,rollDuration:0,moveDelay:15,firstMoveDelay:15,glideDuration:0,finishDelay:15,blockedDelay:70,openingDelay:30,openingRead:65}
 });
 let computerSpeed=computer?'medium':'slow',COMPUTER_PACING=SPEEDS[computerSpeed];
-function setComputerSpeed(value){computerSpeed=preview?'medium':Object.hasOwn(SPEEDS,value)?value:'medium';COMPUTER_PACING=SPEEDS[computerSpeed];}
+function setComputerSpeed(value){computerSpeed=Object.hasOwn(SPEEDS,value)?value:'medium';COMPUTER_PACING=SPEEDS[computerSpeed];}
 let rolling=null,rollFrameTimer=null,rollFinishTimer=null;
 let dailyEngine='classic';
 const dailyHistory=[];
@@ -413,10 +413,10 @@ function scheduleComputer(){
  else if(isCPU){delay=moves.length?(undoStack.length?COMPUTER_PACING.moveDelay:COMPUTER_PACING.firstMoveDelay):undoStack.length?Math.max(COMPUTER_PACING.finishDelay,COMPUTER_PACING.glideDuration+100):COMPUTER_PACING.blockedDelay;
   if(moves.length&&isMaster()&&!plannedMove(moves,computerPlan[0])){
    const position=game,job=requestMaster(position);
-   if(job&&computerSpeed==='slow')job.promise.then(data=>{
+   if(job&&!preview&&computerSpeed==='slow')job.promise.then(data=>{
     if(game===position&&!document.hidden&&!dailySettingsOpen()&&plannedMove(moves,data?.seq?.[0]))hintComputerMove(data.seq[0],undoStack.length?600:0);
    });
-  }else if(moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
+  }else if(!preview&&moves.length&&computerSpeed==='slow')hintComputerMove(nextComputerMove(moves),undoStack.length?1000:0);
  }
  else if(game.phase==='move'&&!moves.length){
   // A roll with no legal play always passes automatically. After a real move,
@@ -1756,7 +1756,6 @@ if(daily){
  toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
  if(preview){
-  el('daily-speed').disabled=true;
   const fromEntry=params.get('entry')==='1'&&params.get('stage')==='ai';
   const backToEntry=()=>{
    if(!fromEntry){location.assign('/NARDINO-BG/backgammon.html#boardPreview');return;}
