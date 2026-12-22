@@ -131,8 +131,11 @@ if(computer){
 }
 const forcedMovePreference=preview?'nardino-board-preview-auto-forced-move':'nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
-let autoRoll=false,previewAutoPlay=false,autoForced=!preview,forcedTimer=null,forcedUndoPosition=null;
-if(!preview)try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
+const previewAutoPlayPreference='nardino-preview-setting:auto-play';
+let autoRoll=false,previewAutoPlay=!!preview,autoForced=!preview,forcedTimer=null,forcedUndoPosition=null;
+if(preview){
+ try{previewAutoPlay=localStorage.getItem(previewAutoPlayPreference)!=='off';}catch{}
+}else try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
 let autoStatusTimer;
 function updateForcedButton(){
  if(!forcedAuto)return;
@@ -1817,7 +1820,10 @@ if(daily){
    toggle(key){
     if(game.phase==='finished'||dailySettingsOpen())return;
     if(key==='roll'&&!traditional){autoRoll=!autoRoll;draftAutoRoll=autoRoll;saveComputer();}
-    if(key==='play')previewAutoPlay=!previewAutoPlay;
+    if(key==='play'){
+     previewAutoPlay=!previewAutoPlay;
+     try{localStorage.setItem(previewAutoPlayPreference,previewAutoPlay?'on':'off');}catch{}
+    }
     board.dispatchEvent(new Event('nardino-preview-automation'));
     scheduleForced();
    },
@@ -1894,10 +1900,7 @@ if(daily){
   setComputerSpeed(el('daily-speed').value);
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
-  if(preview){
-   previewAutoPlay=false;
-   board.dispatchEvent(new Event('nardino-preview-automation'));
-  }
+  if(preview)board.dispatchEvent(new Event('nardino-preview-automation'));
   if(newMatch)reset(true,discardActive);
   else{startClock();render();}
   el('go').focus();
