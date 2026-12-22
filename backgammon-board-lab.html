@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="66">
+<meta name="board-preview-version" content="67">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -122,6 +122,26 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
     animation:lab-emoji-pop 2.7s ease-in-out both;
     will-change:transform,opacity;
   }
+}
+/* Two little translucent steam clouds rise from the red angry face. */
+@media (prefers-reduced-motion:no-preference) {
+  .board-lab #board .lab-emoji-pop[data-chat-mood="angry"] {position:relative}
+  .board-lab #board .lab-emoji-pop[data-chat-mood="angry"]::before,
+  .board-lab #board .lab-emoji-pop[data-chat-mood="angry"]::after {
+    content:"";position:absolute;top:21%;width:.38em;height:.42em;pointer-events:none;
+    background:radial-gradient(circle at 36% 58%,#fffaf0e8 0 25%,transparent 28%),
+      radial-gradient(circle at 63% 36%,#dfecf3db 0 29%,transparent 32%),
+      radial-gradient(circle at 65% 74%,#e5edf1ee 0 24%,transparent 27%);
+    opacity:0;animation:lab-angry-steam .82s .12s ease-out 3 both;
+  }
+  .board-lab #board .lab-emoji-pop[data-chat-mood="angry"]::before {left:0;--steam-x:-.12em}
+  .board-lab #board .lab-emoji-pop[data-chat-mood="angry"]::after {right:0;--steam-x:.12em;animation-delay:.3s}
+}
+@keyframes lab-angry-steam {
+  0% {opacity:0;transform:translate(0,.15em) scale(.4)}
+  24% {opacity:.95}
+  65% {opacity:.85}
+  100% {opacity:0;transform:translate(var(--steam-x),-.32em) scale(1.15)}
 }
 @keyframes lab-emoji-pop {
   0% {transform:scale(.85);opacity:1}
@@ -406,6 +426,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=66"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=67"></script>
 </body>
 </html>

@@ -215,6 +215,7 @@ try {
       const message = reaction.textContent.trim();
       if (!message || slot.clientWidth < 4 || slot.clientHeight < 4) return;
       reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(message) ? 'emoji' : 'text';
+      reaction.dataset.chatMood = message === '😡' ? 'angry' : '';
       reaction.style.setProperty('--lab-chat-fit','30px');
       const bounds = {width:reaction.offsetWidth,height:reaction.offsetHeight}; // Untransformed layout size.
       if (!bounds.width || !bounds.height) return;
