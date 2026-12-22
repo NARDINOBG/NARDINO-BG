@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=hit-tray1';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=tray74';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
@@ -752,7 +752,7 @@ function paintDice(values,isRolling=false,moves=[]){
 function render(){
  cancelCheckerDrag();
  const moves=legalMoves(game,game.turn,traditional),starts=new Set(computerTurn()?[]:moves.filter(m=>!traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]));
- const {pieces,targets}=positionPieces(game,rolling?new Set():starts);
+ const {pieces,targets}=positionPieces(game,rolling||(preview&&flagStage)?new Set():starts);
  el('pieces').innerHTML=pieces;el('targets').innerHTML=targets;
  paintDice(rolling?.faces??diceOrder,!!rolling,moves);
  el('name-left').textContent=name(view);
@@ -1016,7 +1016,7 @@ checkerBoard.addEventListener('click',event=>{
  event.stopImmediatePropagation();
 },true);
 el('targets').onclick=e=>{if(e.target.dataset.point!==undefined)move(Number(e.target.dataset.point))};
-el('dice').onclick=e=>{if(game.phase==='move'&&!rolling&&!computerTurn()&&e.target.closest('[data-die]')&&diceOrder.length>1){diceOrder.reverse();render()}};
+el('dice').onclick=e=>{if(game.phase==='move'&&!rolling&&!computerTurn()&&!(preview&&flagStage)&&e.target.closest('[data-die]')&&diceOrder.length>1){diceOrder.reverse();render()}};
 el('undo').onclick=()=>{
  if(el('undo').disabled)return;
  const previous=undoStack.pop();
@@ -1030,7 +1030,7 @@ el('flag').onclick=()=>{
  if(daily){
   const fa=document.documentElement.lang==='fa';
   flagStage={multiplier:null};
-  el('flag-message').textContent=fa?'نوع واگذاری را انتخاب کن':'Choose what to concede';
+  el('flag-message').textContent=preview?(fa?'درخواست واگذاری':'Resignation Offer'):(fa?'نوع واگذاری را انتخاب کن':'Choose what to concede');
   const translations={1:'باخت ساده',2:'گمن',3:'بکگمون'};
   for(const button of el('flag-choices').querySelectorAll('[data-resign]')){
    const multiplier=Number(button.dataset.resign);
@@ -1039,7 +1039,7 @@ el('flag').onclick=()=>{
   }
   el('flag-choices').hidden=false;
   el('forfeit-match').hidden=false;
-  el('forfeit-match').textContent=fa?(target===1?'واگذاری مسابقه':'واگذاری کل مسابقه'):(target===1?'Concede match':'Forfeit match');
+  el('forfeit-match').textContent=fa?(target===1?'واگذاری مسابقه':'واگذاری کل مسابقه'):(preview||target===1?'Concede Match':'Forfeit match');
   el('flag-confirm').hidden=true;
   el('flag-cancel').textContent=fa?'انصراف':'Cancel';
   el('flag-panel').hidden=false;
@@ -1090,6 +1090,7 @@ el('flag-confirm').onclick=()=>{
 };
 el('flag-cancel').onclick=()=>{
  flagStage=null;el('flag-panel').hidden=true;render();
+ if(preview)el('flag').focus();
 };
 const phrases=['Good luck','Thanks','Well played','So lucky','Go...','😂','😭','😠',preview?'😡':'😬','👏','😴','😲','🤑'];
 el('chat-options').innerHTML=phrases.map((phrase,i)=>'<button class="'+(i<5?'word':'emoji')+'" data-phrase="'+i+'">'+phrase+'</button>').join('');

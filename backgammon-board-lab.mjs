@@ -191,6 +191,29 @@ try {
   board.style.setProperty('--lab-dice-opening-left',100*(leftDiceCenter-.119*openingWidth)/W+'%');
   board.style.setProperty('--lab-dice-opening-width',100*openingWidth/W+'%');
   // The cube remains a visual preview when doubling is unavailable.
+  const flagPanel=board.querySelector('#flag-panel');
+  const overlay=document.createElement('div');
+  overlay.className='lab-resign-overlay';
+  overlay.setAttribute('aria-hidden','true');
+  flagPanel.before(overlay);
+  flagPanel.setAttribute('role','dialog');
+  flagPanel.setAttribute('aria-modal','true');
+  flagPanel.setAttribute('aria-labelledby','flag-message');
+  document.addEventListener('keydown',event=>{
+    if(flagPanel.hidden)return;
+    if(event.key==='Escape'){
+      event.preventDefault();
+      board.querySelector('#flag-cancel').click();
+    }else if(event.key==='Tab'){
+      const buttons=[...flagPanel.querySelectorAll('button')].filter(button=>!button.disabled&&!button.closest('[hidden]'));
+      if(!buttons.length)return;
+      const index=buttons.indexOf(document.activeElement);
+      if(index<0||(!event.shiftKey&&index===buttons.length-1)||(event.shiftKey&&index===0)){
+        event.preventDefault();
+        buttons[event.shiftKey?buttons.length-1:0].focus();
+      }
+    }
+  },true);
   const cube = board.querySelector('#cube');
   const cubeRail = document.createElement('div');
   cubeRail.className = 'lab-cube-rail';
@@ -311,7 +334,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview73');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview74');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);
