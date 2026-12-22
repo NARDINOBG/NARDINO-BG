@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=foley76';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=dice77';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
@@ -555,11 +555,25 @@ function visibleRoll(side,count,commit,prefix=[]){
  const result=Array.from({length:count},rollDie),position=game;
  const duration=preview?870:COMPUTER_PACING.rollDuration;
  if(computer&&duration===0){commit(result);render();return;}
- // Preview shows the actual dice throughout the animation, never placeholder faces.
+ // Reserve the real result and grid up front. In-flight pips are purely visual.
  const shown=preview?(count===2?result.slice().sort((a,b)=>a-b):result):Array.from({length:count},rollDie);
  rolling={side,faces:[...prefix,...shown],animatedFrom:prefix.length};
- render();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const changingFaces=preview&&!reduced;
+ const startedAt=performance.now();
+ if(changingFaces)rolling.tumbling=true;
+ render();
+ if(changingFaces){
+  paintTumblingPips();
+  rollFrameTimer=setInterval(()=>{
+   if(!rolling)return;
+   if(performance.now()-startedAt>=746){
+    rolling.tumbling=false;
+    paintTumblingPips(true);
+    clearInterval(rollFrameTimer);rollFrameTimer=null;
+   }else paintTumblingPips();
+  },75);
+ }
  if(!preview&&!reduced)rollFrameTimer=setInterval(()=>{
   if(!rolling)return;
   rolling.faces=[...prefix,...Array.from({length:count},rollDie)];
@@ -727,8 +741,19 @@ function positionPieces(game,starts=new Set()){
  }
  return {pieces,targets};
 }
+const dicePips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const pipMarkup=face=>dicePips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('');
+function paintTumblingPips(settled=false){
+ // Edit the pips only; replacing a die button would restart its throw.
+ for(const die of el('dice').querySelectorAll('.lab-die-fall')){
+  const final=Number(die.dataset.finalFace);
+  const old=Number(die.dataset.shownFace)||final;
+  const face=settled?final:1+(old+Math.floor(Math.random()*5))%6;
+  die.dataset.shownFace=String(face);
+  die.innerHTML=pipMarkup(face);
+ }
+}
 function paintDice(values,isRolling=false,moves=[]){
- const pips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
  const dice=el('dice');
  dice.classList.toggle('rolling',isRolling);
  dice.dataset.rollingSide=rolling?.side||'';
@@ -746,7 +771,9 @@ function paintDice(values,isRolling=false,moves=[]){
   const falling=preview&&isRolling&&!extra&&index>=rolling.animatedFrom;
   const label=dieLabel(face,spent,fa)+(blocked?(fa?' · حرکت ندارد':' · No legal move'):'');
   const style=(spent?'spent':blocked?'lab-die-blocked':'')+(extra?' lab-die-extra':falling?' lab-die-fall':'');
-  return '<button data-die="'+index+'" aria-label="'+label+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2&&!blocked?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+style+'">'+pips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>';
+  const motionLabel=falling&&rolling.tumbling?(fa?'تاس در حال چرخش':'Die tumbling'):label;
+  const finalFace=falling?' data-final-face="'+face+'"':'';
+  return '<button data-die="'+index+'"'+finalFace+' aria-label="'+motionLabel+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2&&!blocked?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+style+'">'+pipMarkup(face)+'</button>';
  }).join('');
  // Avoid restarting a throw or moving a settled die on an unrelated render.
  if(!preview||dice.previewMarkup!==markup){dice.innerHTML=markup;if(preview)dice.previewMarkup=markup;}

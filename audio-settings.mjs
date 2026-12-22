@@ -47,20 +47,12 @@ function loadSample(k){
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
  if(!SOUND_KEYS.includes(k)||k==='chessMove'||!engine.ctx)return Promise.resolve(null);
- const diceThrow=k==='dice'&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- if((k==='checkerBearOff'||diceThrow)&&location.pathname.endsWith('/backgammon-board-lab.html')){
-  const work=import('./backgammon-play/tray-foley.mjs?v=76')
-   .then(({trayRecording,diceRecording})=>{
-    const clip=diceThrow?diceRecording:trayRecording;
-    return engine.ctx.decodeAudioData(Uint8Array.from(atob(clip),c=>c.charCodeAt(0)).buffer);
-   })
-   .catch(async()=>{
-    if(!diceThrow)return checkerFoley(engine.ctx,k);
-    const response=await fetch(new URL('./audio/foley/dice.mp3',import.meta.url));
-    return response.ok?engine.ctx.decodeAudioData(await response.arrayBuffer()):null;
-   })
-   .then(sample=>{if(sample)ready.set(k,sample);return sample;})
-   .catch(()=>null).finally(()=>pending.delete(k));
+ if(k==='checkerBearOff'&&location.pathname.endsWith('/backgammon-board-lab.html')){
+  const work=import('./backgammon-play/tray-foley.mjs?v=77')
+   .then(({trayRecording})=>engine.ctx.decodeAudioData(Uint8Array.from(atob(trayRecording),c=>c.charCodeAt(0)).buffer))
+   .catch(()=>checkerFoley(engine.ctx,k))
+   .then(sample=>{ready.set(k,sample);return sample;})
+   .finally(()=>pending.delete(k));
   pending.set(k,work);return work;
  }
  if(k==='checkerHit'||k==='checkerBearOff'){const sample=checkerFoley(engine.ctx,k);ready.set(k,sample);return Promise.resolve(sample);}
