@@ -186,6 +186,11 @@ function installPreviewSettings(board){
   const panel=document.createElement('section');panel.id='lab-settings-panel';panel.hidden=true;
   panel.setAttribute('aria-labelledby','lab-settings-title');panel.setAttribute('role','region');
   const title=document.createElement('h2');title.id='lab-settings-title';title.textContent=root.lang==='fa'?'تنظیمات بازی':'Game Settings';panel.append(title);
+  const endMatch=document.createElement('button');
+  endMatch.id='lab-settings-end-match';endMatch.type='button';endMatch.className='lab-setting';
+  endMatch.textContent=root.lang==='fa'?'پایان مسابقه':'End Match';
+  endMatch.onclick=()=>board.previewAutomation?.endMatch();
+  panel.append(endMatch);
   const controls=[];
   for(const [key,en,fa] of [['sound','Game Sound','صدای بازی'],['animations','Animations','انیمیشن‌ها']]){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
@@ -215,6 +220,7 @@ function installPreviewSettings(board){
   }
   function sync(){
     const modes=board.previewAutomation?.state();
+    endMatch.hidden=!modes?.canEnd;
     root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
     const cubeVisible=prefs.cube&&!modes?.locked;
     board.dataset.labCubeVisible=cubeVisible?'on':'off';
@@ -714,7 +720,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview131');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview132');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
