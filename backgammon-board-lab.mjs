@@ -176,6 +176,16 @@ function carvedTrim(c){
  }).join('');
  return '<rect x="4" y="4" width="44" height="96" rx="3" fill="none" stroke="'+c[10]+'" stroke-width=".8"/>'+diamonds;
 }
+function floralBackTrim(c){
+ const petal='<path d="M0-.6C-2.7-1.65-2.6-4.1 0-5.5C2.6-4.1 2.7-1.65 0-.6Z"/>';
+ const blossoms=[];
+ for(const y of [12,92]) for(const x of [11,26,41]){
+  blossoms.push('<g transform="translate('+x+' '+y+')" fill="'+c[11]+'" stroke="'+c[10]+'" stroke-width=".47">'+
+   Array.from({length:6},(_,k)=>'<g transform="rotate('+(k*60)+')">'+petal+'</g>').join('')+
+   '<circle r="1.28" fill="'+c[3]+'" stroke="'+c[9]+'"/></g>');
+ }
+ return '<rect x="3.5" y="3.5" width="45" height="97" rx="3" fill="none" stroke="'+c[10]+'" stroke-width=".55"/>'+blossoms.join('');
+}
 function boardMiniBack(id,look){
  const c=look.colors;
  const base='<rect x="1" y="1" width="50" height="102" rx="4" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width="1.5"/>';
@@ -183,29 +193,14 @@ function boardMiniBack(id,look){
  if(id==='walnut'){
   const chess=Array.from({length:64},(_,n)=>'<rect x="'+(7+n%8*4.75)+'" y="'+(33+Math.floor(n/8)*4.75)+'" width="4.75" height="4.75" fill="'+((n%8+Math.floor(n/8))%2?c[6]:c[3])+'"/>').join('');
   art=carvedTrim(c)+chess+'<rect x="6" y="32" width="40" height="40" fill="none" stroke="'+c[10]+'"/>';
- }else if(id==='beech'){
-  // The terrace stairs, tall columns and double capitals evoke Persepolis in miniature.
-  const columns=[14,22,30,38].map((x,i)=>'<path d="M'+(x-3)+' 39l1.5 2H'+(x+1.5)+'l1.5-2v3l-2 1v23h2v2h-6v-2h2V43l-2-1z" fill="'+(i%2?c[11]:c[9])+'"/>').join('');
-  art=carvedTrim(c)+'<g class="lab-relief-persepolis" stroke-linecap="round" stroke-linejoin="round">'+
-    '<path d="M8 71h36v4H8zM11 68h30v3H11zM14 75h24v3H14zM17 78h18v3H17z" fill="'+c[9]+'" stroke="'+c[10]+'" stroke-width=".67"/>'+
-    '<g transform="translate(1.2 1.2)" opacity=".48" stroke="#25150e" stroke-width="1.8">'+columns+'</g>'+
-    '<g stroke="'+c[3]+'" stroke-width=".53">'+columns+'</g>'+
-    '<path d="M9 37h34v3H9zM11 34h30v3H11zM15 30h22v4H15z" fill="'+c[11]+'" stroke="'+c[3]+'" stroke-width=".62"/>'+
-    '<path d="M11 46v18m30-18v18" fill="none" stroke="'+c[10]+'" stroke-width=".6" opacity=".52"/>'+
-    '</g>';
- }else if(id==='inlay'){
-  const wing='M24 49c-4-1-8-5-18-4l2.8 3 3 .7 2.5 2 3 .4 2.6 2 4.2-.7z';
-  const faravahar='<path d="'+wing+'"/><path transform="translate(52 0) scale(-1 1)" d="'+wing+'"/>'+
-    '<circle cx="26" cy="51" r="5.1" fill="none" stroke-width="1.2"/>'+
-    '<path d="M24 55l-2.2 7 2 2.3L26 62l2.2 2.3 2-2.3-2.3-7z"/>'+
-    '<path d="M25 50v-5.5l-1.2-2 1.4-1.8 3 1.5-1 2.4 1 1.4h3v1.3h-3.6V50z"/>'+
-    '<path d="M8 46.8l10.7 3.4m-8.5-1.2 9 2.9m24.8-5.1-10.7 3.4m8.5-1.2-9 2.9M25 56l-1 5m4-5 1 5" fill="none" stroke-width=".48"/>'+
-    '<path d="M31 46v-2.4m-7.2 10.8-3.8 2.7m8.3-2.7 3.8 2.7" fill="none"/>';
-  art=carvedTrim(c)+'<g class="lab-relief-faravahar" stroke-linecap="round" stroke-linejoin="round">'+
-    '<path d="M7 42 26 33 45 42v17L26 69 7 59z" fill="'+c[9]+'" stroke="'+c[10]+'" stroke-width=".64"/>'+
-    '<g transform="translate(.8 1.1)" fill="'+c[8]+'" stroke="#1c100c" stroke-width="1.03">'+faravahar+'</g>'+
-    '<g fill="'+c[10]+'" stroke="'+c[3]+'" stroke-width=".63">'+faravahar+'</g>'+
-    '</g>';
+ }else if(id==='beech'||id==='inlay'){
+  const gate=id==='beech';
+  const src='/NARDINO-BG/board-preview-art/'+(gate?'gate-wood.webp':'faravahar-wood.webp')+'?v=156';
+  const box=gate?'x="7" y="24" width="38" height="56"':'x="4" y="36" width="44" height="32"';
+  const motif='<image '+box+' href="'+src+'" preserveAspectRatio="xMidYMid meet"/>';
+  const attribution=gate?'Gate of All Nations, after the photograph by M.,T.,M. Burri (CC BY-SA 4.0).':'Faravahar, after Shaahin’s public-domain artwork.';
+  art='<title>'+attribution+'</title>'+floralBackTrim(c)+
+   '<g transform="translate(.85 1.15)" opacity=".75" style="filter:brightness(0)">'+motif+'</g>'+motif;
  }else if(id==='stone'){
   art='<path d="M1 35 13 39 22 24 39 26 51 18M1 66l14-6 13 13 23-16M2 91l15-7 16 11 18-8" fill="none" stroke="#c4cad7" stroke-width="1.2" opacity=".42"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
  }else{
@@ -295,6 +290,11 @@ function openBoardDetail(id,look,fa,select){
   actions.append(button);
  }
  dialog.append(surface,actions);
+ if(id==='beech'||id==='inlay'){
+  const credit=document.createElement('a');credit.className='lab-board-art-credit';
+  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
+  credit.textContent=fa?'منبع طرح':'Artwork source';dialog.append(credit);
+ }
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  document.body.append(dialog);
