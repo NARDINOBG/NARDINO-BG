@@ -181,6 +181,9 @@ function raisedWoodArt(motif){
   '<g opacity=".90" transform="translate(.40 .76)" style="filter:brightness(.47)">'+motif+'</g>'+
   '<g style="filter:contrast(1.13) drop-shadow(-.22px -.28px .12px #ffcd8f91)">'+motif+'</g>';
 }
+function flatBoardFaravahar(x,y,width){
+ return '<image class="lab-flat-board-faravahar" x="'+(x-width/2)+'" y="'+(y-width*.235)+'" width="'+width+'" height="'+(width*.47)+'" opacity=".80" href="/NARDINO-BG/board-preview-art/faravahar-wood.webp?v=156" preserveAspectRatio="xMidYMid meet"/>';
+}
 function scrollCarvedFaravahar(c){
  const scroll=['M25 32C21 23 10 28 9 17C8 9 17 7 20 13C23 18 15 22 13 17C11 13 16 11 17 15',
   'M24 28C17 27 16 32 9 31C5 31 5 25 8 24C11 22 13 26 10 27',
@@ -227,7 +230,7 @@ function boardMiniFace(id,look,side){
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -672,7 +675,7 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
 
     }
-    return shapes+'<g class="lab-walnut-lotus">'+flatAchaemenidLotus((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g><g class="lab-inlay-medallion">'+flatInlayMedallion((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g>' + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
+    return shapes+'<g class="lab-walnut-lotus">'+flatAchaemenidLotus((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g><g class="lab-inlay-medallion">'+flatInlayMedallion((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g><g class="lab-beech-faravahar">'+flatBoardFaravahar((left+right)/2,(top+bottom)/2,(right-left)*.54)+'</g>' + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
     <rect class="lab-material lab-material-leather" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-grain)"/>
     <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
