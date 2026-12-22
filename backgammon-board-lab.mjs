@@ -310,19 +310,27 @@ function showEntryMenu(board,openAI){
  const portrait=board.querySelector('#profile-right img');
  if(portrait){
   const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
-  const thumbnail=document.createElement('img');thumbnail.src=portrait.src;thumbnail.alt='';badge.append(thumbnail);
+  const thumbnail=document.createElement('img');thumbnail.alt='';
+  const prefix='data:image/svg+xml,',smallMark='translate(15 15) scale(.70)';
+  thumbnail.src=portrait.src.startsWith(prefix)?prefix+encodeURIComponent(decodeURIComponent(portrait.src.slice(prefix.length)).replace('translate(9 9) scale(.82)',smallMark)):portrait.src;
+  badge.append(thumbnail);
   const rain=board.querySelector('#profile-right .lab-ai-rain')?.cloneNode(true);
   if(rain){
-   rain.querySelector('mask')?.setAttribute('id','lab-entry-ai-rain-mask');
-   rain.querySelector('[mask]')?.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
-   // A thumbnail cannot resolve densely packed letters. Keep distinct drops,
-   // without the glow/streaks used on the full-size board portrait.
-   [...rain.querySelectorAll('.lab-ai-rain-stream')].forEach((stream,column)=>{
-    if(column%2){stream.remove();return;}
-    stream.querySelector('path')?.remove();
-    const glyphs=[...stream.querySelectorAll('text')];
-    glyphs.forEach((glyph,index)=>{if((glyphs.length-1-index)%2)glyph.remove();});
-   });
+   const mask=rain.querySelector('mask'),drops=rain.querySelector('[mask]');
+   mask?.setAttribute('id','lab-entry-ai-rain-mask');mask?.querySelector('path')?.setAttribute('transform',smallMark);
+   if(drops){
+    drops.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
+    const signs='101100NARDINO23456789';
+    const frames=[[-.37,2.72],[-1.72,3.32],[-.86,2.87],[-2.46,3.16],[-1.15,2.52],[-2.02,3.08]];
+    drops.innerHTML=frames.map(([delay,time],column)=>{
+     const x=9+16.25*column,rest=14+(column*23)%92;
+     const glyphs=Array.from({length:4},(_,row)=>{
+      const glyph=signs[(column*9+row*3+row*row)%signs.length],y=(row-3)*17;
+      return '<text x="'+x+'" y="'+y+'" opacity="'+[.46,.64,.84,1][row]+'"'+(row===3?' class="lab-ai-rain-head"':'')+'>'+glyph+'</text>';
+     }).join('');
+     return '<g class="lab-ai-rain-stream" style="--rain-time:'+time+'s;--rain-delay:'+delay+'s;--rain-rest:'+rest+'px">'+glyphs+'</g>';
+    }).join('');
+   }
    badge.append(rain);
   }
   play.append(badge);
