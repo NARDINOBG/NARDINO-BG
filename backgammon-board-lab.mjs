@@ -31,6 +31,8 @@ const checkerVisualDiameter = laneWidth * (pointLength - firstCheckerCenter) / (
 const checkerVisualScale = checkerVisualDiameter / diameter;
 const iranianCheckerRadius = checkerVisualDiameter * iranianCheckerScale / 2;
 document.documentElement.style.setProperty('--lab-iranian-checker-scale', String(iranianCheckerScale));
+// CSS individual scale also scales the base translate(-50%,-50%). Cancel only that positional shift.
+document.documentElement.style.setProperty('--lab-iranian-checker-center-shift', ((iranianCheckerScale - 1) * 50).toFixed(3) + '%');
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
 function pointY(lower, rank) {
   if(boardLooks[appearance.board]?.family==='iranian'){
