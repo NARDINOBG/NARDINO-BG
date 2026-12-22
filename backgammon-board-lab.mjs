@@ -175,7 +175,7 @@ function installReversePhoneHint(){
 function installPreviewSettings(board){
   const root=document.documentElement;
   const read=k=>{try{return localStorage.getItem('nardino-preview-setting:'+k)!=='off';}catch{return true;}};
-  const prefs={sound:read('sound'),animations:read('animations')};
+  const prefs={sound:read('sound'),animations:read('animations'),cube:read('cube')};
   const entrance=document.createElement('button');
   entrance.id='lab-settings-button';entrance.type='button';
   entrance.setAttribute('aria-controls','lab-settings-panel');entrance.setAttribute('aria-expanded','false');
@@ -198,26 +198,38 @@ function installPreviewSettings(board){
       else document.dispatchEvent(new Event('nardino-preview-sound'));
     };
   }
-  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['play','Auto Play','بازی خودکار']]){
+  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['play','Auto Play','بازی خودکار'],['cube','Double Cube','دابل کیوب']]){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';
     button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
     const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
     const state=document.createElement('span');state.className='lab-setting-state';state.setAttribute('aria-hidden','true');
     button.append(label,state);panel.append(button);controls.push({key,button,state});
-    button.onclick=()=>board.previewAutomation?.toggle(key);
+    button.onclick=()=>{
+      if(key!=='cube'){board.previewAutomation?.toggle(key);return;}
+      if(board.previewAutomation?.state().locked)return;
+      prefs.cube=!prefs.cube;
+      try{localStorage.setItem('nardino-preview-setting:cube',prefs.cube?'on':'off');}catch{}
+      sync();
+    };
   }
   function sync(){
     const modes=board.previewAutomation?.state();
     root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
+    const cubeVisible=prefs.cube&&!modes?.locked;
+    board.dataset.labCubeVisible=cubeVisible?'on':'off';
     for(const {key,button,state} of controls){
-      const isMode=key==='roll'||key==='play',on=isMode?!!modes?.[key]:prefs[key],locked=key==='roll'&&modes?.locked;
+      const isMode=key==='roll'||key==='play',on=key==='cube'?cubeVisible:isMode?!!modes?.[key]:prefs[key],
+        locked=(key==='roll'||key==='cube')&&!!modes?.locked;
       button.setAttribute('aria-checked',String(on));
-      button.disabled=isMode&&(!modes||!!locked);
+      button.disabled=locked||(isMode&&!modes);
       state.textContent=root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off');
       if(locked){
-        const required=root.lang==='fa'?'تاس خودکار، اجباری در سبک ایرانی':'Auto Roll, required in Traditional Iranian';
+        const required=key==='cube'?(root.lang==='fa'?'دابل کیوب در سبک ایرانی وجود ندارد':'Double Cube unavailable in Traditional Iranian'):(root.lang==='fa'?'تاس خودکار، اجباری در سبک ایرانی':'Auto Roll, required in Traditional Iranian');
         button.setAttribute('aria-label',required);button.title=required;
-      }else if(key==='roll'){button.setAttribute('aria-label',root.lang==='fa'?'تاس خودکار':'Auto Roll');button.removeAttribute('title');}
+      }else if(key==='roll'||key==='cube'){
+        button.setAttribute('aria-label',key==='cube'?(root.lang==='fa'?'دابل کیوب':'Double Cube'):(root.lang==='fa'?'تاس خودکار':'Auto Roll'));
+        button.removeAttribute('title');
+      }
     }
   }
   function open(yes){
