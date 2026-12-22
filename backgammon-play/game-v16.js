@@ -1758,8 +1758,10 @@ if(daily){
  if(preview){
   el('daily-speed').disabled=true;
   el('daily-close-settings').onclick=()=>location.assign('/NARDINO-BG/backgammon.html#boardPreview');
-  if(!restoreComputer()) {dailyLevel='expert';reset();}
-  if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
+  const restored=restoreComputer();
+  if(!restored) {dailyLevel='expert';reset();}
+  if(!restored&&params.get('entry')==='1')showDailySettings();
+  else if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
  }else{reset();showDailySettings();}
  chooser.onclick=event=>{
   const button=event.target.closest('[data-daily-level]');

@@ -237,6 +237,47 @@ function installNardinoAIAvatar(board){
  rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
  profile.append(rain);
 }
+function drawEntryCheckers(board){
+ const points=[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2];
+ const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
+ const pieces=board.querySelector('#pieces');pieces.replaceChildren();
+ rows.forEach((row,half)=>row.forEach((point,index)=>{
+  const n=points[point-1],x=board.previewGeometry.centers[index];
+  for(let rank=0;rank<Math.abs(n);rank++){
+   const checker=document.createElement('span');checker.className='checker '+(n<0?'b':'w');
+   checker.style.left=100*x/W+'%';checker.style.top=pointY(half,rank);
+   checker.style.width=100*diameter/W+'%';pieces.append(checker);
+  }
+ }));
+}
+function showEntryMenu(board,start){
+ drawEntryCheckers(board);
+ const root=document.documentElement,fa=root.lang==='fa';
+ try{root.dataset.labAnimations=localStorage.getItem('nardino-preview-setting:animations')==='off'?'off':'on';}catch{}
+ const old=[...board.children].filter(node=>!node.inert);
+ for(const node of old)node.inert=true;
+ const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
+ layer.setAttribute('aria-labelledby','lab-entry-title');
+ const card=document.createElement('section');card.className='lab-entry-card';
+ const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'تخته‌نرد':'Backgammon';
+ const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
+ const label=document.createElement('span');label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';play.append(label);
+ const portrait=board.querySelector('#profile-right img');
+ if(portrait){
+  const thumbnail=document.createElement('img');thumbnail.className='lab-entry-ai-avatar';
+  thumbnail.src=portrait.src;thumbnail.alt='';thumbnail.setAttribute('aria-hidden','true');play.append(thumbnail);
+ }
+ const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
+ card.append(title,play,error);layer.append(card);board.append(layer);play.focus();
+ layer.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();play.focus();}});
+ play.addEventListener('click',async()=>{
+  if(play.disabled)return;play.disabled=true;error.hidden=true;
+  for(const node of old)node.inert=false;
+  try{await start();layer.remove();if(!board.inert)board.querySelector('#go')?.focus();}
+  catch{for(const node of old)node.inert=true;error.hidden=false;error.textContent=fa?'بازی باز نشد. صفحه رو دوباره بارگذاری کن.':'The game could not start. Reload this page.';}
+ });
+}
+
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 
@@ -430,7 +471,9 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview96');
+  const start=()=>import(root+'backgammon-play/game-v16.js?v=board-preview103');
+  if(new URLSearchParams(location.search).get('entry')==='1')showEntryMenu(board,start);
+  else await start();
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
