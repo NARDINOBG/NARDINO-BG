@@ -1,7 +1,7 @@
 // The preview uses the former empty left rail for the two playing fields.
-const W = 1846, H = 852, top = 93, bottom = 803;
+const W = 1982, H = 852, top = 93, bottom = 803;
 const leafWidth = 32.2;
-const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
+const rightFieldEdge = 1740, trayRailEdge = rightFieldEdge + 70;
 const sideGap = 12, sideWidth = 136, sideCorner = 26;
 const rightMenuLeft = trayRailEdge + sideGap;
 const leftTrayRailEdge = 32; // Outside edge of the removed empty rail.
@@ -176,7 +176,7 @@ try {
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
   board.style.setProperty('--lab-profile-right', 100 * rightProfileCenter / W + '%');
-  const avatarEnd = 'min(3.5cqw,6.775cqh) + .65cqw';
+  const avatarEnd = 'min(3.2598cqw,6.775cqh) + .60.5399cqw';
   board.style.setProperty('--lab-player-left', 'calc('+100 * leftProfileCenter / W+'% + '+avatarEnd+')');
   board.style.setProperty('--lab-player-right', 'calc('+100 * (W-rightProfileCenter) / W+'% + '+avatarEnd+')');
   board.style.setProperty('--lab-cube-center', 100 * (leftTrayRailEdge + 35) / W + '%');
@@ -235,7 +235,7 @@ try {
     undo.append(undoLabel);
   }
   board.dataset.profileName='Player';
-  board.previewGeometry = Object.freeze({top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
+  board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   const field = drawField();
@@ -250,7 +250,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview54');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview58');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);

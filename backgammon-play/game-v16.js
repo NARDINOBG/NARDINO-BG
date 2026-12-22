@@ -14,6 +14,7 @@ import {forcedCheckerMove} from './forced-play.mjs?v=313-forced-bear-off';
 const el=id=>document.getElementById(id);
 // Only the Board Preview supplies alternate coordinates and guest storage.
 const preview=location.pathname.endsWith('/backgammon-board-lab.html') ? el('board')?.previewGeometry : null;
+const boardWidth=preview?.width ?? 1846;
 const xs=preview?.centers ?? [285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
 let game,diceOrder,undoStack,deadline,flagStage;
@@ -393,7 +394,7 @@ function hintComputerMove(move,delay){
   const {x,y,width,height,shape}=destinationRect(move[1]);
   const marker=document.createElement('span');
   marker.className='checker-drop computer-training-hint '+shape;
-  marker.style.cssText=coords(x,y)+';width:'+width/1846*100+'%;height:'+height/852*100+'%;position:absolute;z-index:17;pointer-events:none;background:#ffce406b;filter:drop-shadow(0 0 8px #ffdf65);outline:2px solid #ffe38a;';
+  marker.style.cssText=coords(x,y)+';width:'+width/boardWidth*100+'%;height:'+height/852*100+'%;position:absolute;z-index:17;pointer-events:none;background:#ffce406b;filter:drop-shadow(0 0 8px #ffdf65);outline:2px solid #ffe38a;';
   el('board').append(marker);computerHint=marker;
  },delay);
 }
@@ -601,11 +602,11 @@ function openingMessage(){
  if(w===b)return dice+(fa?'مساوی · تاس مجدد':'Tie · rolling again');
  return dice+(w>b?(fa?'شما شروع می‌کنید':'You start'):(fa?'کامپیوتر شروع می‌کند':'Computer starts'));
 }
-function coords(x,y){return 'left:'+x/1846*100+'%;top:'+(typeof y==='string'?y:y/852*100+'%')}
+function coords(x,y){return 'left:'+x/boardWidth*100+'%;top:'+(typeof y==='string'?y:y/852*100+'%')}
 const checkerDiameter=preview?.diameter ?? 68;
 function checker(color,x,y,n='',size=checkerDiameter,id=1){
  const fold=';--fold-angle:'+((id*137.5)%360)+'deg;--fold-x:'+((id*37)%101)+'%;--fold-y:'+((id*53)%101)+'%';
- return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+size/1846*100+'%'+fold+'">'+n+'</span>';
+ return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+size/boardWidth*100+'%'+fold+'">'+n+'</span>';
 }
 function moveSurface(before,side,from,to){
  const prior=before.surfaces;
@@ -645,7 +646,7 @@ function animateComputerChecker({id,rect,ghost},[,to]){
  if(!end&&to!==25){
   const x=to<=12?xs[12-to]:xs[to-13];
   const y=to<=12?.897887:.1467136;
-  end={left:bounds.left+x/1846*bounds.width-rect.width/2,top:bounds.top+y*bounds.height-rect.height/2,width:rect.width,height:rect.height};
+  end={left:bounds.left+x/boardWidth*bounds.width-rect.width/2,top:bounds.top+y*bounds.height-rect.height/2,width:rect.width,height:rect.height};
  }
  if(!end)return;
  delete ghost.dataset.surface;ghost.classList.add('computer-checker-glide');
@@ -708,7 +709,7 @@ function positionPieces(game,starts=new Set()){
   const y=j=>preview?(preview.pointY?.(half,j)??(half?preview.bottom-preview.inset-j*preview.stackStep:preview.top+preview.inset+j*preview.stackStep)):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))';
   for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,y(j),j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j);
   const lane=preview?.laneWidth ?? 106;
-  if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-lane/2,preview?(half?preview.bottom-preview.pointLength-55:preview.top):half?446:105)+';width:'+(preview?100*lane/1846:5.74)+'%;height:40%"></button>';
+  if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-lane/2,preview?(half?preview.bottom-preview.pointLength-55:preview.top):half?446:105)+';width:'+(preview?100*lane/boardWidth:5.74)+'%;height:40%"></button>';
  }));
  for(const color of ['w','b']){
   const near=color===view,bar=color==='w'?game.barW:game.barB,off=color==='w'?game.offW:game.offB;
@@ -718,7 +719,7 @@ function positionPieces(game,starts=new Set()){
   for(let j=0;j<bar;j++)pieces+=checker(color,barX,'calc('+y/852*100+'% + '+step*j+' * '+spacing+')','',checkerDiameter,game.surfaces?.[color][j]??125+j);
   if(off)pieces+='<div class="tray-stack tray-'+(near?'bottom':'top')+'" aria-hidden="true">'+
    ('<span class="tray-checker '+color+'"></span>').repeat(off)+'</div>';
-  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(barX-checkerDiameter/2,near?471:91)+';width:'+(checkerDiameter/1846*100)+'%;height:38.5%"></button>';
+  if(bar&&color===game.turn&&starts.has(0))targets+='<button class="spot" data-point="0" aria-label="Enter checker from the bar" style="'+coords(barX-checkerDiameter/2,near?471:91)+';width:'+(checkerDiameter/boardWidth*100)+'%;height:38.5%"></button>';
  }
  return {pieces,targets};
 }
@@ -902,12 +903,12 @@ function destinationRect(point){
    const well=checkerBoard.querySelector(game.turn===view?'.tray-well.tray-bottom':'.tray-well.tray-top');
    if(well){
     const r=well.getBoundingClientRect();
-    return {x:(r.left-board.left)/board.width*1846,y:(r.top-board.top)/board.height*852,
-     width:r.width/board.width*1846,height:r.height/board.height*852,shape:'tray'};
+    return {x:(r.left-board.left)/board.width*boardWidth,y:(r.top-board.top)/board.height*852,
+     width:r.width/board.width*boardWidth,height:r.height/board.height*852,shape:'tray'};
    }
   }
   const count=el(game.turn===view?'off-white':'off-black').getBoundingClientRect();
-  const x=(count.left+count.width/2-board.left)/board.width*1846;
+  const x=(count.left+count.width/2-board.left)/board.width*boardWidth;
   return {x:x-36,y:game.turn===view?452:92,width:72,height:308,shape:'tray'};
  }
  const bottom=point<=12;
@@ -950,7 +951,7 @@ checkerBoard.addEventListener('pointerdown',event=>{
   const marker=document.createElement('span');
   marker.className='checker-drop '+shape;
   marker.dataset.drop=point;
-  marker.style.cssText=coords(x,y)+';width:'+width/1846*100+'%;height:'+height/852*100+'%';
+  marker.style.cssText=coords(x,y)+';width:'+width/boardWidth*100+'%;height:'+height/852*100+'%';
   dropLayer.append(marker);
  }
  clearTimeout(forcedTimer);
