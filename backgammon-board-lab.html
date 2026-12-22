@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="68">
+<meta name="board-preview-version" content="69">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -113,6 +113,19 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 }
 .board-lab #board .chat-text:empty {display:none}
 .board-lab #board .chat-text[data-chat-kind="emoji"] {font-weight:400;text-shadow:none}
+.board-lab #board .chat-text[data-chat-kind="text"]:not(:empty) {
+  font-weight:900;color:#fff2df;
+  text-shadow:0 0 .06em #ff8cd6,0 0 .15em #ff2fa9,0 0 .28em #e70091;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .board-lab #board .chat-text[data-chat-kind="text"]:not(:empty) {
+    animation:lab-text-neon 1.15s ease-in-out infinite;
+  }
+}
+@keyframes lab-text-neon {
+  0%,100% {color:#fff2df;text-shadow:0 0 .04em #ff8cd6,0 0 .09em #ff2fa9}
+  50% {color:#fff8f6;text-shadow:0 0 .08em #fff0fc,0 0 .17em #ff55ba,0 0 .32em #ff009d,0 0 .44em #d60088}
+}
 .board-lab #board .lab-chat-slot.lab-has-art > .chat-text {
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
