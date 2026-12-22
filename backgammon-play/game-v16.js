@@ -1704,6 +1704,7 @@ function showDailySettings(replaceActive=false){
  el('daily-target').value=String(preview&&target===2?1:target);
  el('daily-speed').value=computerSpeed;
  syncPreviewSpeedButtons();
+ syncPreviewTargetButtons();
  el('daily-engine').value=dailyEngine;
  for(const button of el('daily-level').querySelectorAll('[data-daily-level]')){
   button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===(dailyLevel||(preview?'expert':null))));
@@ -1717,6 +1718,13 @@ function syncPreviewSpeedButtons(){
  const selected=el('daily-speed').value;
  for(const button of el('daily-level').querySelectorAll('[data-daily-speed]')){
   button.setAttribute('aria-pressed',String(button.dataset.dailySpeed===selected));
+ }
+}
+function syncPreviewTargetButtons(){
+ if(!preview)return;
+ const selected=el('daily-target').value;
+ for(const button of el('daily-level').querySelectorAll('[data-daily-target]')){
+  button.setAttribute('aria-pressed',String(button.dataset.dailyTarget===selected));
  }
 }
 if(daily){
@@ -1792,6 +1800,12 @@ if(daily){
    if(speedButton){
     el('daily-speed').value=speedButton.dataset.dailySpeed;
     syncPreviewSpeedButtons();
+    return;
+   }
+   const targetButton=event.target.closest('[data-daily-target]');
+   if(targetButton){
+    el('daily-target').value=targetButton.dataset.dailyTarget;
+    syncPreviewTargetButtons();
     return;
    }
    if(button){

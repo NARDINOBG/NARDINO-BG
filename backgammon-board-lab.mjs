@@ -454,6 +454,28 @@ try {
   speedSetting.before(speedGroup);
   levelLabel.closest('fieldset').classList.add('lab-setup-choice');
   speedGroup.after(levelLabel.closest('fieldset'));
+  const targetSelect = chooser.querySelector('#daily-target');
+  const targetSetting = matchLengthLabel.closest('.daily-setting');
+  const targetGroup = document.createElement('fieldset');
+  targetGroup.className = 'lab-setup-choice lab-setup-target';
+  const targetLegend = document.createElement('legend');
+  targetLegend.textContent = matchLengthLabel.textContent;
+  targetLegend.dataset.fa = matchLengthLabel.dataset.fa;
+  const targetButtons = document.createElement('div');
+  targetButtons.className = 'daily-level-options';
+  for(const option of targetSelect.options){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.dailyTarget = option.value;
+    button.dataset.fa = Number(option.value).toLocaleString('fa-IR');
+    button.textContent = option.value;
+    button.setAttribute('aria-label', document.documentElement.lang==='fa'?option.dataset.fa:option.textContent);
+    button.setAttribute('aria-pressed', String(option.selected));
+    targetButtons.append(button);
+  }
+  targetGroup.append(targetLegend, targetButtons);
+  targetSetting.hidden = true;
+  targetSetting.before(targetGroup);
   const start = document.createElement('button');
   start.id = 'lab-setup-start';
   start.type = 'button';
@@ -634,7 +656,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview120');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview122');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
