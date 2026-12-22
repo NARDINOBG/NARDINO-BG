@@ -203,27 +203,18 @@ function canPreviewAutoPlay(){
   !computerTurn()&&game.phase==='move'&&!game.cubeOffer&&!flagStage&&el('result').hidden&&el('match-inspect').hidden;
 }
 function schedulePreviewAutoPlay(){
- if(!canPreviewAutoPlay())return;
+ if(!canPreviewAutoPlay()||game===forcedUndoPosition)return;
  const position=game;
- const moves=legalMoves(position,position.turn,traditional).filter(([from])=>lockedSource===null||from===lockedSource);
- // The regular engine already passes blocked turns and commits Traditional turns.
- if(!moves.length&&(traditional||!undoStack.length||!el('go').matches(':enabled')))return;
- let move=null,best=-Infinity;
- for(const candidate of moves){
-  const n=simulateDie(position,candidate);
-  const own=n.points.map((count,i)=>count>0?[count,i+1]:null).filter(Boolean);
-  const pips=own.reduce((sum,[count,point])=>sum+count*point,0)+25*n.barW;
-  const blots=own.filter(([count])=>count===1).length;
-  const madeHome=own.filter(([count,point])=>count>=2&&point<=6).length;
-  const score=50*n.offW+12*n.barB-pips-2*blots+3*madeHome;
-  if(score>best){best=score;move=candidate;}
- }
+ const available=()=>legalMoves(position,position.turn,traditional)
+  .filter(([from])=>lockedSource===null||from===lockedSource);
+ const choices=available();
+ if(choices.length!==1)return;
  forcedTimer=setTimeout(()=>{
-  if(game!==position||!canPreviewAutoPlay())return;
+  if(game!==position||!canPreviewAutoPlay()||position===forcedUndoPosition)return;
   if(checkerDrag){scheduleForced();return;}
-  if(move)playMove(move);
-  else activateGo();
- },move?430:340);
+  const moves=available();
+  if(moves.length===1)playMove(moves[0]);
+ },choices[0][0]===0?350:500);
 }
 function computerPositionValue(position){
  if(position.offB===15)return 10000;
