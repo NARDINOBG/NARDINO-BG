@@ -134,6 +134,16 @@ function checkerSeat(x,y,r,lower,wood,edge,inside){
  '<path d="M'+n(-rim)+' '+n(r*.38)+' Q0 '+n(r*.77)+' '+rim+' '+n(r*.38)+'" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.07)+'" opacity=".38"/>'+
  '</g>';
 }
+function modernMiniStorage(side,c){
+ const x=side==='left'?2:45.3;
+ const w=5.1;
+ const well=(y,height,rx)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+height+'" rx="'+rx+'" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width=".46"/>'+
+   '<path d="M'+(x+.9)+' '+(y+1.5)+'v'+(height-3)+'" stroke="'+c[11]+'" stroke-width=".5" stroke-linecap="round"/>';
+ if(side==='right')return '<g class="lab-mini-bearing-trays">'+well(9,39,1.35)+well(56,39,1.35)+'</g>';
+ return '<g class="lab-mini-cube-bar">'+well(11,8,1.2)+well(46,12,1.2)+well(85,8,1.2)+
+  '<rect x="'+(x+.40)+'" y="49.9" width="4.3" height="4.3" rx=".55" fill="'+c[3]+'" stroke="'+c[11]+'" stroke-width=".42"/>'+
+  '<path d="M'+(x+1.65)+' 51.35q0-.8 .9-.8t.85 .68q0 .45-.65 .8l-1.1 .86h1.85" fill="none" stroke="'+c[8]+'" stroke-width=".39" stroke-linecap="round" stroke-linejoin="round"/></g>';
+}
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
  const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
@@ -149,7 +159,7 @@ function boardMiniFace(id,look,side){
  const seats=iranian?Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
   return checkerSeat(x,12,3.22,false,c[9],c[10],c[8])+checkerSeat(x,92,3.22,true,c[9],c[10],c[8]);
- }).join(''):'';
+ }).join(''):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
