@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=tray84';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=preview89';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
@@ -15,6 +15,7 @@ const el=id=>document.getElementById(id);
 // Only the Board Preview supplies alternate coordinates and guest storage.
 const preview=location.pathname.endsWith('/backgammon-board-lab.html') ? el('board')?.previewGeometry : null;
 const boardWidth=preview?.width ?? 1846;
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||!!preview&&document.documentElement.dataset.labAnimations==='off';
 const xs=preview?.centers ?? [285.0, 391.5, 498.0, 604.0, 710.5, 817.0, 967.0, 1073.5, 1180.0, 1286.0, 1392.5, 1499.0];
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
 let game,diceOrder,undoStack,deadline,flagStage;
@@ -551,7 +552,7 @@ function rollForTurn(a,b){
 function visibleRoll(side,count,commit,prefix=[]){
  if(rolling)return;
  // The approved sample's first contact is about 0.04 s in; start it as the dice approach the board.
- if(preview&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>gameSound('dice'),260);
+ if(preview&&!reducedMotion())setTimeout(()=>gameSound('dice'),260);
  else gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
@@ -560,7 +561,7 @@ function visibleRoll(side,count,commit,prefix=[]){
  // Reserve the real result and grid up front. In-flight pips are purely visual.
  const shown=preview?(count===2?result.slice().sort((a,b)=>a-b):result):Array.from({length:count},rollDie);
  rolling={side,faces:[...prefix,...shown],animatedFrom:prefix.length};
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=reducedMotion();
  const changingFaces=preview&&!reduced;
  const startedAt=performance.now();
  if(changingFaces)rolling.tumbling=true;
@@ -650,7 +651,7 @@ function playMove(move){
  if(visual)animateComputerChecker(visual,move);
 }
 function captureComputerChecker([from]){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+ if(reducedMotion())return null;
  const stack=from===0?game.surfaces.b:game.surfaces.points[from-1];
  const id=stack.at(-1);
  const visibleId=from===0?id:stack[Math.min(4,stack.length-1)];
@@ -1278,9 +1279,9 @@ function showResult(withSound=true){
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
  el('result-again').textContent=final?(fa?'بازی دوباره':'Play Again'):(fa?'دست بعدی':'Next Game');
- celebrate(el('confetti'),won);
+ if(!preview||!reducedMotion())celebrate(el('confetti'),won);
  el('result-close').focus();
- if(!withSound)return;
+ if(!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
  if(won)playVictory(audio,(account?.user.id||'local')+':'+practiceMatch+':'+handNumber);
  else sound(false);
 }

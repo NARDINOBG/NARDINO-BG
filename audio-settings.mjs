@@ -104,9 +104,10 @@ function playBuffer(b,v,key){
 export function playCancellableGameSound(k){
  let source=null,cancelled=false;
  const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
- if(document.hidden||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
+ const muted=()=>location.pathname.endsWith('/backgammon-board-lab.html')&&document.documentElement.dataset.labGameSound==='off';
+ if(document.hidden||muted()||!SOUND_KEYS.includes(k)||!volumePercent(k))return null;
  const started=performance.now();
- const start=clip=>{if(!cancelled&&!document.hidden)source=playBuffer(clip,volumePercent(k)/100,null);};
+ const start=clip=>{if(!cancelled&&!document.hidden&&!muted())source=playBuffer(clip,volumePercent(k)/100,null);};
  if(engine.ctx?.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
  const allowed=prepareAudio(false);
  if(!engine.ctx)return null;

@@ -172,6 +172,48 @@ function installReversePhoneHint(){
  queue();
 }
 
+function installPreviewSettings(board){
+  const root=document.documentElement;
+  const read=k=>{try{return localStorage.getItem('nardino-preview-setting:'+k)!=='off';}catch{return true;}};
+  const prefs={sound:read('sound'),animations:read('animations')};
+  const entrance=document.createElement('button');
+  entrance.id='lab-settings-button';entrance.type='button';
+  entrance.setAttribute('aria-controls','lab-settings-panel');entrance.setAttribute('aria-expanded','false');
+  entrance.setAttribute('aria-label',root.lang==='fa'?'تنظیمات بازی':'Game Settings');
+  entrance.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  const shade=document.createElement('div');shade.id='lab-settings-backdrop';shade.hidden=true;shade.setAttribute('aria-hidden','true');
+  const panel=document.createElement('section');panel.id='lab-settings-panel';panel.hidden=true;
+  panel.setAttribute('aria-labelledby','lab-settings-title');panel.setAttribute('role','region');
+  const title=document.createElement('h2');title.id='lab-settings-title';title.textContent=root.lang==='fa'?'تنظیمات بازی':'Game Settings';panel.append(title);
+  const controls=[];
+  for(const [key,en,fa] of [['sound','Game Sound','صدای بازی'],['animations','Animations','انیمیشن‌ها']]){
+    const button=document.createElement('button');button.type='button';button.className='lab-setting';button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
+    const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
+    const state=document.createElement('span');state.className='lab-setting-state';state.setAttribute('aria-hidden','true');
+    button.append(label,state);panel.append(button);controls.push({key,button,state});
+    button.onclick=()=>{
+      prefs[key]=!prefs[key];
+      try{localStorage.setItem('nardino-preview-setting:'+key,prefs[key]?'on':'off');}catch{}
+      sync();if(key==='animations')board.dispatchEvent(new Event('nardino-preview-motion'));
+    };
+  }
+  function sync(){
+    root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
+    for(const {key,button,state} of controls){
+      button.setAttribute('aria-checked',String(prefs[key]));
+      state.textContent=root.lang==='fa'?(prefs[key]?'روشن':'خاموش'):(prefs[key]?'On':'Off');
+    }
+  }
+  function open(yes){
+    panel.hidden=shade.hidden=!yes;entrance.setAttribute('aria-expanded',String(yes));
+    if(yes){const chat=board.querySelector('#quick-chat');if(chat)chat.hidden=true;controls[0]?.button.focus();}
+    else entrance.focus();
+  }
+  entrance.onclick=()=>open(panel.hidden);shade.onclick=()=>open(false);
+  board.addEventListener('keydown',event=>{if(!panel.hidden&&event.key==='Escape'){event.stopPropagation();open(false);}});
+  board.append(shade,panel,entrance);sync();
+}
+
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 
@@ -217,6 +259,7 @@ try {
   board.style.setProperty('--lab-dice-opening-left',100*(leftDiceCenter-.119*openingWidth)/W+'%');
   board.style.setProperty('--lab-dice-opening-width',100*openingWidth/W+'%');
   // The cube remains a visual preview when doubling is unavailable.
+  installPreviewSettings(board);
   const flagPanel=board.querySelector('#flag-panel');
   const overlay=document.createElement('div');
   overlay.className='lab-resign-overlay';
@@ -261,7 +304,7 @@ try {
   const emojiURL = cp => localEmoji.has(cp) ? root+'backgammon-play/animated-emoji/'+cp+'.webp' :
     'https://fonts.gstatic.com/s/e/notoemoji/latest/'+cp+'/512.webp';
   const emojiCache = [];
-  if(motionAllowed.matches) for(const cp of localEmoji){
+  if(motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off') for(const cp of localEmoji){
     const img = new Image(); img.src=emojiURL(cp); emojiCache.push(img);
   }
   const credit=document.createElement('a');
@@ -301,7 +344,7 @@ try {
       slot.classList.remove('lab-has-art');
       const message=reaction.textContent.trim(),cp=reactionAssets.get(message);
       if(!message)return;
-      if(cp && motionAllowed.matches){
+      if(cp && motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off'){
         const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
         img.onerror=()=>{if(img.parentElement===art){
           art.hidden=true;art.classList.remove('lab-emoji-pop');slot.classList.remove('lab-has-art');fit();
@@ -315,6 +358,7 @@ try {
     };
     new MutationObserver(showReaction).observe(reaction,{childList:true,characterData:true,subtree:true});
     new ResizeObserver(fit).observe(slot);
+    board.addEventListener('nardino-preview-motion',showReaction);
   }
   const undo = board.querySelector('#undo');
   const undoArrow = undo?.querySelector('svg path');
@@ -360,7 +404,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview84');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview89');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
