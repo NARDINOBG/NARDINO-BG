@@ -355,7 +355,7 @@ try {
   rimLayer.append(field.querySelector('.lab-rim-strokes'));
   board.prepend(field,rimLayer);
   const avatar=document.createElement('img');
-  avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=4';
+  avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=5';
   board.querySelector('#profile-left').append(avatar);
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
