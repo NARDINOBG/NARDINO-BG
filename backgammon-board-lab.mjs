@@ -359,9 +359,11 @@ function showEntryMenu(board,openAI){
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
  layer.setAttribute('aria-labelledby','lab-entry-title');
  const card=document.createElement('section');card.className='lab-entry-card';
- const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
+ const title=document.createElement('span');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
- const label=document.createElement('span');label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';play.append(label);
+ const action=document.createElement('span');action.className='lab-entry-ai-action';
+ const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';
+ action.append(label);play.append(title,action);play.setAttribute('aria-labelledby',label.id);
  const portrait=board.querySelector('#profile-right img');
  if(portrait){
   const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
@@ -391,17 +393,13 @@ function showEntryMenu(board,openAI){
    }
    badge.append(rain);
   }
-  play.append(badge);
+  action.append(badge);
  }
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  modes.append(play,friends,tournaments);
- const heading=document.createElement('header');heading.className='lab-entry-heading';
- const slogan=document.createElement('p');slogan.className='lab-entry-slogan';
- slogan.textContent=fa?'هر وقت آماده‌ای، حریف آماده‌ست.':'Ready when you are.';
- heading.append(title,slogan);
- card.append(heading,modes,error);layer.append(card);document.body.append(layer);
+ card.append(modes,error);layer.append(card);document.body.append(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
