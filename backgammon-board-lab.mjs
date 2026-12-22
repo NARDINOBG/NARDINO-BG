@@ -21,6 +21,8 @@ const laneWidth = Math.min(...fields.map(widthOfLane));
 const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
 const pointLength = (bottom - top) * .382;
 const stackStep = 62;
+const iranianStackStep = 47;
+const iranianFirstCheckerCenter = diameter * .417;
 // Match the horizontal width of the tapered point at the inner edge of the
 // first checker; its center and the independent hit target stay unchanged.
 const firstCheckerCenter = diameter / 2;
@@ -28,6 +30,10 @@ const checkerVisualDiameter = laneWidth * (pointLength - firstCheckerCenter) / (
 const checkerVisualScale = checkerVisualDiameter / diameter;
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
 function pointY(lower, rank) {
+  if(boardLooks[appearance.board]?.family==='iranian'){
+    const offset=iranianFirstCheckerCenter+rank*iranianStackStep;
+    return 100*(lower?bottom-offset:top+offset)/H+'%';
+  }
   const anchor = lower ? bottom - rank * stackStep : top + rank * stackStep;
   return `calc(${100 * anchor / H}% ${lower ? '-' : '+'} var(--checker-size) / 2)`;
 }
@@ -140,8 +146,10 @@ function sharedCheckerRail(x,y,width,depth,scoop,lower,wood,edge,shade){
  let cut='';
  for(let i=5;i>=0;i--){
   const right=(i+1)*step,left=i*step,mid=(left+right)/2;
-  cut+='C'+n(right-step*.16)+' '+n(depth-scoop*.84)+' '+n(mid+step*.21)+' '+v+' '+n(mid)+' '+v+
-       'C'+n(mid-step*.21)+' '+v+' '+n(left+step*.16)+' '+n(depth-scoop*.84)+' '+n(left)+' '+d;
+  cut+='C'+n(right-step*.105)+' '+d+' '+n(mid+step*.31)+' '+n(depth-scoop*.37)+' '+n(mid+step*.29)+' '+n(depth-scoop*.52)+
+       'C'+n(mid+step*.24)+' '+n(depth-scoop*.85)+' '+n(mid+step*.13)+' '+v+' '+n(mid)+' '+v+
+       'C'+n(mid-step*.13)+' '+v+' '+n(mid-step*.24)+' '+n(depth-scoop*.85)+' '+n(mid-step*.29)+' '+n(depth-scoop*.52)+
+       'C'+n(mid-step*.31)+' '+n(depth-scoop*.37)+' '+n(left+step*.105)+' '+d+' '+n(left)+' '+d;
  }
  const profile='M0 0H'+n(width)+'V'+d+cut+'Z';
  const lip='M'+n(width)+' '+d+cut;
@@ -202,6 +210,7 @@ function scrollCarvedFaravahar(c){
   raisedWoodArt(motif)+'</g>';
 }
 
+const miniOpeningRows=[[5,0,0,0,-3,0,-5,0,0,0,0,2],[-5,0,0,0,3,0,5,0,0,0,0,-2]];
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
  const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
@@ -212,21 +221,22 @@ function boardMiniFace(id,look,side){
  const stack=(i,n,fromTop,dark)=>{
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
-   const y=fromTop?12+j*4:92-j*4;
+   const y=iranian?(fromTop?11.3+j*2.98:92.7-j*2.98):(fromTop?12+j*4:92-j*4);
    if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>';
+   const shades=dark?['#151513','#655950','#292521','#514740','#27231f','#817369']:['#ae936a','#fff1cb','#b69a6e','#fff0c8','#d7bf98','#fff7de'];
    return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+y+') scale(.7395)">'+
-    '<circle cy=".22" r="3.12" fill="#1b0e08" opacity=".56"/>'+
-    '<circle r="3.03" fill="'+(dark?'#111110':'#bcb8ae')+'"/>'+
-    '<circle cy="-.1" r="2.83" fill="'+(dark?'#565652':'#f9f6ec')+'"/>'+
-    '<circle cy=".10" r="2.15" fill="'+(dark?'#1f201f':'#c4bfb1')+'"/>'+
-    '<circle cx="-.1" cy="-.13" r="1.51" fill="'+(dark?'#454642':'#f4f0e4')+'"/>'+
-    '<circle class="lab-iranian-checker-center" r=".32" fill="'+(dark?'#20211f':'#c4bcae')+'" stroke="'+(dark?'#686963':'#fffefa')+'" stroke-width=".15"/>'+
-    '<path d="M-1.95 -1.34Q-.27 -2.78 1.74 -1.9M-.93 -.55Q-.18 -1.18 .71 -.74" fill="none" stroke="'+(dark?'#92928a':'#fffdf8')+'" stroke-width=".33" stroke-linecap="round" opacity=".85"/></g>';
+    '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
+    '<circle r="3.03" fill="'+shades[0]+'"/><circle cy="-.10" r="2.82" fill="'+shades[1]+'"/>'+
+    '<circle cy=".04" r="2.43" fill="'+shades[2]+'"/><circle cy="-.07" r="2.23" fill="'+shades[3]+'"/>'+
+    '<circle cy=".10" r="1.82" fill="'+shades[4]+'"/>'+
+    '<path d="M-1.47 .69Q0 1.76 1.42 .73M-2.03 -1.21Q-.89 -2.5 .98 -2.39" fill="none" stroke="'+shades[5]+'" stroke-width=".27" stroke-linecap="round" opacity=".79"/></g>';
   }).join('');
  };
- const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const seats=iranian?sharedCheckerRail(origin,7.1,span,8,4.6,false,c[9],c[10],c[8])+
-  sharedCheckerRail(origin,96.9,span,8,4.6,true,c[9],c[10],c[8]):modernMiniStorage(side,c);
+ const offset=side==='left'?0:6;
+ const pieces=iranian?miniOpeningRows.map((row,r)=>row.slice(offset,offset+6).map((n,i)=>stack(i,Math.abs(n),r===0,n<0)).join('')).join(''):
+   side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
+ const seats=iranian?sharedCheckerRail(origin,7.1,span,7.7,4.7,false,c[9],c[10],c[8])+
+  sharedCheckerRail(origin,96.9,span,7.7,4.7,true,c[9],c[10],c[8]):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
