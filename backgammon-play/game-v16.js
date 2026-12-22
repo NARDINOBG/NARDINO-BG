@@ -1703,13 +1703,21 @@ function showDailySettings(replaceActive=false){
  el('daily-style').dispatchEvent(new Event('change'));
  el('daily-target').value=String(preview&&target===2?1:target);
  el('daily-speed').value=computerSpeed;
+ syncPreviewSpeedButtons();
  el('daily-engine').value=dailyEngine;
  for(const button of el('daily-level').querySelectorAll('[data-daily-level]')){
-  button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===dailyLevel));
+  button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===(dailyLevel||(preview?'expert':null))));
  }
  el('daily-level').hidden=false;
  el('daily-close-settings').setAttribute('aria-label',replaceActive?(document.documentElement.lang==='fa'?'ادامه بازی':'Resume game'):(document.documentElement.lang==='fa'?'بازگشت به تخته‌نرد':'Back to Backgammon'));
  el('daily-style').focus();
+}
+function syncPreviewSpeedButtons(){
+ if(!preview)return;
+ const selected=el('daily-speed').value;
+ for(const button of el('daily-level').querySelectorAll('[data-daily-speed]')){
+  button.setAttribute('aria-pressed',String(button.dataset.dailySpeed===selected));
+ }
 }
 if(daily){
  const chooser=el('daily-level'),style=el('daily-style');
@@ -1777,8 +1785,25 @@ if(daily){
   else if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
  }else{reset();showDailySettings();}
  chooser.onclick=event=>{
-  const button=event.target.closest('[data-daily-level]');
-  if(!button||button.disabled||chooser.hidden)return;
+  if(chooser.hidden)return;
+  let button=event.target.closest('[data-daily-level]');
+  if(preview){
+   const speedButton=event.target.closest('[data-daily-speed]');
+   if(speedButton){
+    el('daily-speed').value=speedButton.dataset.dailySpeed;
+    syncPreviewSpeedButtons();
+    return;
+   }
+   if(button){
+    for(const level of chooser.querySelectorAll('[data-daily-level]')){
+     level.setAttribute('aria-pressed',String(level===button));
+    }
+    return;
+   }
+   if(!event.target.closest('#lab-setup-start'))return;
+   button=chooser.querySelector('[data-daily-level][aria-pressed="true"]');
+  }
+  if(!button||button.disabled)return;
   const discardActive=dailyNewMatchPending;
   if(discardActive&&!window.confirm(document.documentElement.lang==='fa'
     ?'بازی جدید شروع شود؟ بازی نیمه‌تمام فعلی جایگزین خواهد شد.'

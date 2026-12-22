@@ -416,6 +416,43 @@ try {
   const slowSpeed = boardPage.querySelector('#daily-speed option[value="slow"]');
   slowSpeed.textContent = 'Slow';
   slowSpeed.dataset.fa = 'آهسته';
+  const chooser = boardPage.querySelector('#daily-level');
+  const headline = chooser.querySelector('#daily-level-title');
+  headline.textContent = 'Ready when you are.';
+  headline.dataset.fa = 'هر وقت آماده‌ای، حریف آماده‌ست.';
+  const opponent = chooser.querySelector('#daily-opponent');
+  opponent.textContent = 'Play vs Nardino AI';
+  opponent.dataset.fa = 'بازی با هوش مصنوعی ناردینو';
+
+  const speedSelect = chooser.querySelector('#daily-speed');
+  const speedSetting = speedLabel.closest('.daily-setting');
+  const speedGroup = document.createElement('fieldset');
+  speedGroup.className = 'lab-setup-choice lab-setup-speed';
+  const speedLegend = document.createElement('legend');
+  speedLegend.textContent = speedLabel.textContent;
+  speedLegend.dataset.fa = speedLabel.dataset.fa;
+  const speedButtons = document.createElement('div');
+  speedButtons.className = 'daily-level-options';
+  for(const option of speedSelect.options){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.dailySpeed = option.value;
+    button.dataset.fa = option.dataset.fa;
+    button.textContent = option.textContent;
+    button.setAttribute('aria-pressed', String(option.selected));
+    speedButtons.append(button);
+  }
+  speedGroup.append(speedLegend, speedButtons);
+  speedSetting.hidden = true;
+  speedSetting.before(speedGroup);
+  levelLabel.closest('fieldset').classList.add('lab-setup-choice');
+  speedGroup.after(levelLabel.closest('fieldset'));
+  const start = document.createElement('button');
+  start.id = 'lab-setup-start';
+  start.type = 'button';
+  start.textContent = 'Start Game';
+  start.dataset.fa = 'شروع بازی';
+  chooser.querySelector('section').append(start);
   const board = boardPage.querySelector('#board');
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
@@ -590,7 +627,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview118');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview120');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
