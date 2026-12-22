@@ -401,7 +401,7 @@ function showEntryMenu(board,openAI){
  const slogan=document.createElement('p');slogan.className='lab-entry-slogan';
  slogan.textContent=fa?'هر وقت آماده‌ای، حریف آماده‌ست.':'Ready when you are.';
  heading.append(title,slogan);
- card.append(heading,modes,error);layer.append(card);board.append(layer);
+ card.append(heading,modes,error);layer.append(card);document.body.append(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;

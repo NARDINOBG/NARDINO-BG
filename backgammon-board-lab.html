@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="137">
+<meta name="board-preview-version" content="138">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -575,46 +575,46 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
 .board-lab #board[data-turn-cue="local"] #profile-right .lab-ai-rain{opacity:.43}
 html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
 @media(prefers-reduced-motion:reduce){.board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
-.board-lab #board .lab-entry{position:absolute;inset:0;z-index:22;display:grid;place-items:center;padding:4cqh 4cqw;box-sizing:border-box;background:#060b16a8;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.board-lab #board .lab-entry[hidden]{display:none}
-.board-lab #board .lab-entry-card{display:grid;justify-items:center;gap:3cqh;max-width:92%;padding:4.3cqh 4.2cqw;border:1px solid #b7946c;border-radius:clamp(10px,2.8cqh,24px);background:linear-gradient(148deg,#283454d9,#0b1325d9);box-shadow:0 8px 32px #0507118a;color:#fff0ce}
-.board-lab #board .lab-entry-card h1{margin:0;font-size:clamp(14px,5.4cqh,35px);line-height:1.08;letter-spacing:.02em}
-.board-lab #board .lab-entry-ai{display:inline-flex;align-items:center;justify-content:center;gap:.52em;padding:.62em 1.1em;min-height:44px;border:1px solid #d7ae70;border-radius:.65em;background:linear-gradient(#772d3a55,#1b07173c),#641f2d;color:#ffdf95;font:800 clamp(12px,4cqh,26px)/1.15 system-ui;cursor:pointer}
-.board-lab #board .lab-entry-ai .lab-entry-ai-avatar{position:relative;width:2.86em;height:2.86em;flex:0 0 auto;border:1px solid #e5bb6b;border-radius:50%;overflow:hidden;background:#101b31;pointer-events:none}
-.board-lab #board .lab-entry-ai-avatar img,.board-lab #board .lab-entry-ai-avatar .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
-.board-lab #board .lab-entry-ai-avatar .lab-ai-rain{color:#77ff52;font:730 10.5px ui-monospace,monospace;text-anchor:middle}
-.board-lab #board .lab-entry-ai-avatar .lab-ai-rain text{fill:currentColor}
-.board-lab #board .lab-entry-ai-avatar .lab-ai-rain .lab-ai-rain-head{fill:#dfffad;filter:none}
-.board-lab #board .lab-entry-ai-avatar .lab-ai-rain-stream{animation:lab-ai-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
-html[data-lab-animations="off"] .board-lab #board .lab-entry-ai-avatar .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
-@media(prefers-reduced-motion:reduce){.board-lab #board .lab-entry-ai-avatar .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
-.board-lab #board .lab-entry-ai:focus-visible{outline:2px solid #ffe2a1;outline-offset:4px}
-.board-lab #board .lab-entry-error{margin:0;font-size:.85em}
-.board-lab #board .lab-entry-ai span{display:block}
+.board-lab-page .lab-entry{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(148deg,rgba(28,47,83,.60),rgba(9,20,40,.66));-webkit-backdrop-filter:blur(4px) saturate(.9);backdrop-filter:blur(4px) saturate(.9)}
+.board-lab-page .lab-entry[hidden]{display:none}
+.board-lab-page .lab-entry-card{display:grid;justify-items:center;gap:clamp(8px,2.6dvh,18px);width:min(100%,360px);min-width:0;margin:auto;padding:0;border:0;background:none;box-shadow:none;color:#fff0ce}
+.board-lab-page .lab-entry-card h1{margin:0;font-size:clamp(14px,5.4dvh,35px);line-height:1.08;letter-spacing:.02em}
+.board-lab-page .lab-entry-ai{display:inline-flex;align-items:center;justify-content:center;gap:.52em;padding:.62em 1.1em;min-height:44px;border:1px solid #d7ae70;border-radius:.65em;background:linear-gradient(#772d3a55,#1b07173c),#641f2d;color:#ffdf95;font:800 clamp(12px,4dvh,26px)/1.15 system-ui;cursor:pointer}
+.board-lab-page .lab-entry-ai .lab-entry-ai-avatar{position:relative;width:2.86em;height:2.86em;flex:0 0 auto;border:1px solid #e5bb6b;border-radius:50%;overflow:hidden;background:#101b31;pointer-events:none}
+.board-lab-page .lab-entry-ai-avatar img,.board-lab-page .lab-entry-ai-avatar .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.board-lab-page .lab-entry-ai-avatar .lab-ai-rain{color:#77ff52;font:730 10.5px ui-monospace,monospace;text-anchor:middle}
+.board-lab-page .lab-entry-ai-avatar .lab-ai-rain text{fill:currentColor}
+.board-lab-page .lab-entry-ai-avatar .lab-ai-rain .lab-ai-rain-head{fill:#dfffad;filter:none}
+.board-lab-page .lab-entry-ai-avatar .lab-ai-rain-stream{animation:lab-ai-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
+html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
+@media(prefers-reduced-motion:reduce){.board-lab-page .lab-entry-ai-avatar .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
+.board-lab-page .lab-entry-ai:focus-visible{outline:2px solid #ffe2a1;outline-offset:4px}
+.board-lab-page .lab-entry-error{margin:0;font-size:.85em}
+.board-lab-page .lab-entry-ai span{display:block}
 
-.board-lab #board .lab-entry-ai{border-color:#b18052;box-shadow:none;background-color:#4f1827;color:#efc88b}
-.board-lab #board .lab-entry-ai[data-bright="on"]{border-color:#fff0b1;box-shadow:inset 0 0 .7em #ffcb7585,0 0 .64em #ffbd64c4,0 .28em 1.22em #ff893685;background-color:#8c2935;color:#fff2c0;text-shadow:0 0 .36em #ffcd82b0}
-.board-lab #board .lab-entry-card h1{color:#dfc696}
-.board-lab #board .lab-entry-card h1[data-bright="on"]{color:#fff1df;text-shadow:0 0 .18em var(--play-now-neon,#ffc977),0 0 .42em var(--play-now-neon,#ffc977),0 0 .82em var(--play-now-halo,#f8a73a)}
-.board-lab #board .lab-entry-modes{display:grid;gap:1.25cqh;width:100%}
-.board-lab #board .lab-entry-modes .lab-entry-ai{min-width:100%;justify-content:space-between}
-.board-lab #board .lab-entry-mode{display:flex;align-items:center;justify-content:space-between;gap:.52em;min-height:42px;padding:.28em 1.1em;border:1px solid #a77d51;border-radius:.65em;color:#ffe3b2;font:800 clamp(12px,3.6cqh,23px)/1.14 system-ui;text-decoration:none}
-.board-lab #board .lab-entry-mode-friends{background:linear-gradient(130deg,#1c3443,#1d263c)}
-.board-lab #board .lab-entry-mode-tournaments{background:linear-gradient(130deg,#39233e,#332334)}
-.board-lab #board .lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
-.board-lab #board .lab-entry-mode-icon{width:2.02em;height:2.02em;flex:0 0 auto;overflow:visible}
-.board-lab #board .lab-friend-left{animation:lab-friend-left 3s ease-in-out infinite}
-.board-lab #board .lab-friend-right{animation:lab-friend-right 3s ease-in-out infinite}
-.board-lab #board .lab-friend-link{animation:lab-friend-link 3s ease-out infinite}
+.board-lab-page .lab-entry-ai{border-color:#b18052;box-shadow:none;background-color:#4f1827;color:#efc88b}
+.board-lab-page .lab-entry-ai[data-bright="on"]{border-color:#fff0b1;box-shadow:inset 0 0 .7em #ffcb7585,0 0 .64em #ffbd64c4,0 .28em 1.22em #ff893685;background-color:#8c2935;color:#fff2c0;text-shadow:0 0 .36em #ffcd82b0}
+.board-lab-page .lab-entry-card h1{color:#dfc696}
+.board-lab-page .lab-entry-card h1[data-bright="on"]{color:#fff1df;text-shadow:0 0 .18em var(--play-now-neon,#ffc977),0 0 .42em var(--play-now-neon,#ffc977),0 0 .82em var(--play-now-halo,#f8a73a)}
+.board-lab-page .lab-entry-modes{display:grid;gap:1.25dvh;width:100%}
+.board-lab-page .lab-entry-modes .lab-entry-ai{min-width:100%;justify-content:space-between}
+.board-lab-page .lab-entry-mode{display:flex;align-items:center;justify-content:space-between;gap:.52em;min-height:42px;padding:.28em 1.1em;border:1px solid #a77d51;border-radius:.65em;color:#ffe3b2;font:800 clamp(12px,3.6dvh,23px)/1.14 system-ui;text-decoration:none}
+.board-lab-page .lab-entry-mode-friends{background:linear-gradient(130deg,#1c3443,#1d263c)}
+.board-lab-page .lab-entry-mode-tournaments{background:linear-gradient(130deg,#39233e,#332334)}
+.board-lab-page .lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
+.board-lab-page .lab-entry-mode-icon{width:2.02em;height:2.02em;flex:0 0 auto;overflow:visible}
+.board-lab-page .lab-friend-left{animation:lab-friend-left 3s ease-in-out infinite}
+.board-lab-page .lab-friend-right{animation:lab-friend-right 3s ease-in-out infinite}
+.board-lab-page .lab-friend-link{animation:lab-friend-link 3s ease-out infinite}
 @keyframes lab-friend-left{0%,100%{transform:translateX(-1px)}44%,61%{transform:translateX(2px)}}
 @keyframes lab-friend-right{0%,100%{transform:translateX(1px)}44%,61%{transform:translateX(-2px)}}
 @keyframes lab-friend-link{0%,100%{opacity:.38}48%,72%{opacity:1}}
-.board-lab #board .lab-tourney-cup{animation:lab-tourney-lift 3.6s ease-in-out infinite}
-.board-lab #board .lab-tourney-star{animation:lab-tourney-star 3.6s ease-in-out infinite}
+.board-lab-page .lab-tourney-cup{animation:lab-tourney-lift 3.6s ease-in-out infinite}
+.board-lab-page .lab-tourney-star{animation:lab-tourney-star 3.6s ease-in-out infinite}
 @keyframes lab-tourney-lift{0%,100%{transform:translateY(1px)}42%,61%{transform:translateY(-2px)}}
 @keyframes lab-tourney-star{0%,100%{opacity:.3}44%,63%{opacity:1}}
-html[data-lab-animations="off"] .board-lab #board .lab-entry-mode-icon *{animation:none}
-@media(prefers-reduced-motion:reduce){.board-lab #board .lab-entry-mode-icon *{animation:none}}
+html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation:none}
+@media(prefers-reduced-motion:reduce){.board-lab-page .lab-entry-mode-icon *{animation:none}}
 /* Preview-only match setup. Keep the original selects/state for engine integration. */
 #daily-level .daily-setting[hidden],#daily-level .auto-roll-row[hidden]{display:none}
 #daily-level .lab-setup-style button{min-width:0}
@@ -628,8 +628,8 @@ html[data-lab-animations="off"] .board-lab #board .lab-entry-mode-icon *{animati
 #daily-level .lab-setup-choice button{min-height:40px;padding:5px 8px;font:600 clamp(12px,2vw,15px) system-ui}
 #daily-level .lab-setup-choice button[aria-pressed="true"]{color:#2f1723;background:#f0cc7e;border-color:#ffe3aa}
 #daily-level #lab-setup-start{width:100%;min-height:44px;margin-top:12px;color:#2c1821;background:linear-gradient(#ffe4a3,#e2ad5a);border-color:#f7d78f;font-weight:750}
-.board-lab #board .lab-entry-heading{text-align:center}
-.board-lab #board .lab-entry-slogan{margin:.35em 0 0;color:#e9dbc2;font:500 clamp(11px,2.75cqh,17px) system-ui}
+.board-lab-page .lab-entry-heading{text-align:center}
+.board-lab-page .lab-entry-slogan{margin:.35em 0 0;color:#e9dbc2;font:500 clamp(11px,2.75dvh,17px) system-ui}
 #daily-level:not([hidden]){padding-bottom:clamp(16px,4.2vh,28px)}
 #daily-level section{padding-top:max(30px,3vw)}
 #daily-level .lab-setup-sr-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0;padding:0}
@@ -648,6 +648,6 @@ html[data-lab-animations="off"] .board-lab #board .lab-entry-mode-icon *{animati
  <span class="lab-rotate-fa" lang="fa">برای نمایش بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=137"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=138"></script>
 </body>
 </html>
