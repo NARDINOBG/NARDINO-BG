@@ -664,8 +664,9 @@ function openingMessage(){
 function coords(x,y){return 'left:'+x/boardWidth*100+'%;top:'+(typeof y==='string'?y:y/852*100+'%')}
 const checkerDiameter=preview?.diameter ?? 68;
 function checker(color,x,y,n='',size=checkerDiameter,id=1){
+ const visualSize=size*(preview?.checkerVisualScale??1);
  const fold=';--fold-angle:'+((id*137.5)%360)+'deg;--fold-x:'+((id*37)%101)+'%;--fold-y:'+((id*53)%101)+'%';
- return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+size/boardWidth*100+'%'+fold+'">'+n+'</span>';
+ return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+visualSize/boardWidth*100+'%'+fold+'">'+n+'</span>';
 }
 function moveSurface(before,side,from,to){
  const prior=before.surfaces;

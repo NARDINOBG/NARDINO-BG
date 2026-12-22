@@ -16,6 +16,7 @@ const laneWidth = Math.min(...fields.map(widthOfLane));
 const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
 const pointLength = (bottom - top) * .382;
 const stackStep = 62;
+const checkerVisualScale = .97;
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
 function pointY(lower, rank) {
   const anchor = lower ? bottom - rank * stackStep : top + rank * stackStep;
@@ -276,7 +277,7 @@ function drawEntryCheckers(board){
   for(let rank=0;rank<Math.abs(n);rank++){
    const checker=document.createElement('span');checker.className='checker '+(n<0?'b':'w');
    checker.style.left=100*x/W+'%';checker.style.top=pointY(half,rank);
-   checker.style.width=100*diameter/W+'%';pieces.append(checker);
+   checker.style.width=100*diameter*checkerVisualScale/W+'%';pieces.append(checker);
   }
  }));
 }
@@ -685,7 +686,7 @@ try {
   const scoreStack=document.createElement('span');scoreStack.className='lab-score-stack';
   score.replaceWith(scoreStack);scoreStack.append(matchInfo,score);
   board.dataset.profileName='Player';
-  board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
+  board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,checkerVisualScale,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
   board.style.setProperty('--checker-size', (diameter/W*100)+'cqw');
   board.previewReviewBackdrop=()=>{
@@ -713,7 +714,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview127');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview131');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
