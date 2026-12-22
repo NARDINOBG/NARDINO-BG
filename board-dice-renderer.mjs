@@ -28,7 +28,8 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
-    uniform bool customMaterial, metallic, woodGrain;
+    uniform bool customMaterial, metallic, woodGrain, glassLike, specialOne;
+    uniform vec3 singlePip;
     uniform vec3 customLight,customDark,customPip;
 
     float pip(vec2 center) {
@@ -72,7 +73,9 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
       silver=mix(silver,vec3(.98,.99,1.),clamp(.69*shine+.29*fill,0.,.94));
       float grain=.5+.5*sin(101.*mark.y+4.5*sin(18.*mark.x+5.*mark.y)+2.*sin(mark.y*61.));
       if(woodGrain)matte=mix(matte,customDark,.24*grain);
-      gl_FragColor=vec4(customMaterial?mix(metallic?silver:matte,customPip,ink):mix(gold,pigment,ink),1.);
+      vec3 glass=mix(matte,vec3(.99,.79,.58),clamp(.62*brightPanel+.68*shine,0.,.9));
+      vec3 markColor=(value==1. && specialOne)?singlePip:customPip;
+      gl_FragColor=vec4(customMaterial?mix(glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(.80,1.,ink):1.);
     }
   `;
   const program = gl.createProgram();
@@ -139,13 +142,16 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
   const custom=gl.getUniformLocation(program,'customMaterial');
   const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
   const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
-  return (ctx,matrix,colors,material) => {
+  const glass=gl.getUniformLocation(program,'glassLike'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
+  return (ctx,matrix,colors,material,onePip) => {
     if(gl.isContextLost()) return false;
     gl.uniformMatrix4fv(rotation,false,matrix);
     gl.uniform1f(lift,0);
     gl.uniform1i(custom,colors?1:0);
     gl.uniform1i(metal,material==='metal'?1:0);
     gl.uniform1i(grain,material==='wood'?1:0);
+    gl.uniform1i(glass,material==='glass'?1:0);gl.uniform1i(one,onePip?1:0);
+    if(onePip)gl.uniform3fv(pip,onePip);
     if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);

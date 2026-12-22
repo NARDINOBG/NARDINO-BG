@@ -1,4 +1,4 @@
-import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview142';
+import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview162';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -46,12 +46,12 @@ Object.assign(boardLooks.walnut,{colors:['#755034','#38241a','#5b3927','#d6b889'
 Object.assign(boardLooks.beech,{colors:['#d2ad7d','#9b744a','#bc9365','#eed4ae','#c9a16d','#a77b4d','#6b472c','#b08454','#5d3b24','#754d2d','#b48353','#8b623e','#785436']});
 Object.assign(boardLooks.inlay,{colors:['#a87347','#573522','#80522f','#e4bd88','#bd8e58','#8b5431','#60381f','#794829','#3c2315','#63381d','#af8050','#7e4d2c','#654023']});
 const diceLooks={
- classic:{en:'Ivory White',fa:'سفید عاجی',colors:['#fffef5','#e9dcc5','#241f23']},
- wood:{en:'Brown Wood',fa:'چوب قهوه‌ای',material:'wood',colors:['#ba885c','#6d422a','#fff1c8']},
+ classic:{en:'Ivory White',fa:'سفید عاجی',colors:['#fffdf2','#dfcba8','#342b24'],one:'#a81727'},
+ wood:{en:'Brown Glass',fa:'شیشهٔ قهوه‌ای',material:'glass',colors:['#b86a38','#4d2113','#fff0d1']},
  gold:{en:'Nardino Gold',fa:'طلایی ناردینو',colors:['#ffe094','#a26b28','#24160a']},
  steel:{en:'Stainless Steel',fa:'استیل نقره‌ای',material:'metal',colors:['#e7edf3','#7d8997','#18222c']},
- red:{en:'Red',fa:'قرمز',colors:['#fa716d','#a1192b','#fff8ed']},
- onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff']}
+ red:{en:'Red',fa:'قرمز',colors:['#fa716d','#a1192b','#fff8ed'],one:'#161414'},
+ onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff'],one:'#ed4350'}
 };
 const appearance={};
 let explicitBoardLook=false;
@@ -87,9 +87,10 @@ function applyBoardForStyle(traditional){
 
 const previewDieRenderers=new Map();
 const dieCanvasSize=160;
-const diceRGB=Object.fromEntries(Object.entries(diceLooks).map(([id,look])=>[id,look.colors.map(hex=>(hex.length===4?[1,2,3].map(i=>parseInt(hex[i]+hex[i],16)/255):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)))]));
-function getPreviewDieRenderer(){
- const kind=appearance.dice==='gold'?'gold':appearance.dice==='steel'?'square':'round';
+const hexRGB=hex=>(hex.length===4?[1,2,3].map(i=>parseInt(hex[i]+hex[i],16)/255):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+const diceRGB=Object.fromEntries(Object.entries(diceLooks).map(([id,look])=>[id,look.colors.map(hexRGB)]));
+function getPreviewDieRenderer(palette=appearance.dice){
+ const kind=palette==='gold'?'gold':palette==='steel'?'square':'round';
  if(!previewDieRenderers.has(kind)){
   let renderer=null;
   try{renderer=createBoardDieRenderer({rounded:kind==='round',square:kind==='square'});}catch{}
@@ -101,7 +102,7 @@ function drawPreviewDie(canvas,face,seconds,index,progress=null){
  const renderer=getPreviewDieRenderer(),ctx=canvas.getContext('2d');
  if(!renderer||!ctx)return false;
  const palette=appearance.dice;
- return renderer(ctx,previewDieSpinMatrix(face,seconds,index,progress),palette==='gold'?null:diceRGB[palette],diceLooks[palette].material);
+ return renderer(ctx,previewDieSpinMatrix(face,seconds,index,progress),palette==='gold'?null:diceRGB[palette],diceLooks[palette].material,diceLooks[palette].one?hexRGB(diceLooks[palette].one):null);
 }
 function makePreviewDieCanvas(){
  const c=document.createElement('canvas');c.width=c.height=dieCanvasSize;c.setAttribute('aria-hidden','true');return c;
@@ -142,6 +143,13 @@ function checkerSeat(x,y,r,lower,wood,edge,floor){
  
  '</g>';
 }
+function checkerGuide(x,y,w,h,lower,wood,edge,shade){
+ const n=v=>Number(v.toFixed(2)),a=n(w),b=n(h),half=n(w*.53);
+ return '<g class="lab-checker-guide" transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
+ '<path d="M'+n(-a)+' 0H'+a+'L0 '+b+'Z" fill="'+wood+'" stroke="'+shade+'" stroke-width="'+n(w*.12)+'" stroke-linejoin="miter"/>'+
+ '<path d="M'+n(-half)+' 0H0V'+b+'Z" fill="'+edge+'" opacity=".59"/>'+
+ '<path d="M0 0L0 '+b+'L'+a+' 0Z" fill="'+shade+'" opacity=".51"/></g>';
+}
 function modernMiniStorage(side,c){
  const x=side==='left'?2:45.3;
  const w=5.1;
@@ -177,7 +185,8 @@ function boardMiniFace(id,look,side){
  const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
  const seats=iranian?Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
-  return checkerSeat(x,12,2.94,false,c[9],c[10],i%2?c[3]:c[5])+checkerSeat(x,92,2.94,true,c[9],c[10],i%2?c[5]:c[3]);
+  return checkerSeat(x,12,2.94,false,c[9],c[10],i%2?c[3]:c[5])+checkerSeat(x,92,2.94,true,c[9],c[10],i%2?c[5]:c[3])+
+    (i<5?checkerGuide(x+lane/2,8.5,1.55,5.3,false,c[9],c[10],c[8])+checkerGuide(x+lane/2,95.5,1.55,5.3,true,c[9],c[10],c[8]):'');
  }).join(''):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
@@ -231,21 +240,32 @@ function makeMiniBoard(id,look){
 }
 function bindLookDrag(target,handlers,twoAxis=false){
  let start=null,blockClick=false;
+ const root=target.ownerDocument?.defaultView;
+ const lost=e=>finish(e,true), up=e=>finish(e,false);
+ const stop=()=>{if(start)finish({pointerId:start.id,clientX:start.x,clientY:start.y,timeStamp:performance.now()},true);};
+ function guards(on){
+  if(!twoAxis||!root)return;
+  const method=on?'addEventListener':'removeEventListener';
+  root[method]('pointerup',up,true);root[method]('pointercancel',lost,true);
+  root[method]('blur',stop);root[method]('pagehide',stop);
+  target.ownerDocument[method]('visibilitychange',stop);
+ }
  target.addEventListener('pointerdown',e=>{
   if(start||!e.isPrimary||e.button!==0)return;
   blockClick=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
-  handlers.start?.(e);
-  target.setPointerCapture?.(e.pointerId);
+  handlers.start?.(e);guards(true);
+  try{target.setPointerCapture?.(e.pointerId);}catch{}
  });
  target.addEventListener('pointermove',e=>{
   if(start?.id!==e.pointerId)return;
+  if(twoAxis&&e.pointerType==='mouse'&&e.buttons===0){finish(e,true);return;}
   const x=e.clientX-start.x,y=e.clientY-start.y;
   if(!start.drag&&(twoAxis?Math.hypot(x,y)>=8:Math.abs(x)>=8&&Math.abs(x)>Math.abs(y)))start.drag=true;
   if(start.drag)handlers.move(x,y,e);
  });
  function finish(e,cancelled){
   if(start?.id!==e.pointerId)return;
-  const {x,y,drag}=start;start=null;
+  const {x,y,drag}=start;start=null;guards(false);
   if(drag){
    blockClick=true;
    handlers.end(e.clientX-x,e.clientY-y,cancelled,e);
@@ -343,6 +363,26 @@ function dicePose(state,t){
  const x=-vy*glide.coast*3.2*dir,y=vx*glide.coast*3.2*dir,z=vx*glide.coast*.32*dir;
  return 'translateY('+((-2+2.2*Math.sin(seconds*1.7+state.phase))*glide.fade)+'px) rotateX('+(spin*state.axis)+'deg) rotateY('+spin+'deg) rotateZ('+(spin*.42)+'deg) rotateX('+x+'deg) rotateY('+y+'deg) rotateZ('+z+'deg) '+state.base;
 }
+function safeDieMatrix(pose){
+ try{
+  const matrix=pose&&pose!=='none'?new DOMMatrix(pose):new DOMMatrix();
+  return Number.isFinite(matrix.m11)&&Number.isFinite(matrix.m33)?matrix:new DOMMatrix();
+ }catch{return new DOMMatrix();}
+}
+function paintMenuDie(die,state,t){
+ const pose=dicePose(state,t);die.style.transform=pose;
+ const gold=state.gold;
+ if(!gold?.ctx||!gold.renderer)return;
+ try{
+  const matrix=safeDieMatrix(pose),xy=matrix.m42;
+  matrix.m41=matrix.m42=matrix.m43=0;
+  if(gold.renderer(gold.ctx,matrix.toFloat32Array())){
+   gold.canvas.style.transform='translate(-50%,-50%) translateY('+xy+'px)';
+   gold.canvas.hidden=false;die.classList.add('lab-gold-die-rendered');return;
+  }
+ }catch{}
+ gold.canvas.hidden=true;die.classList.remove('lab-gold-die-rendered');
+}
 function animateMenuDice(layer){
  const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -351,11 +391,11 @@ function animateMenuDice(layer){
  function draw(t){
   frame=0;
   if(!canSpin())return;
+  frame=requestAnimationFrame(draw);
   for(const die of dice){
    const state=menuDiceState.get(die);
-   if(state)die.style.transform=dicePose(state,t);
+   if(state)paintMenuDie(die,state,t);
   }
-  frame=requestAnimationFrame(draw);
  }
  function sync(){
   if(frame)cancelAnimationFrame(frame);
@@ -373,7 +413,12 @@ function bindDiceDrag(button){
  const flip=Math.random()<.5?-1:1,states=dice.map((die,i)=>{
   const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
    base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
-  menuDiceState.set(die,state);die.style.transform=state.base;return state;
+  if(button.dataset.look==='gold'){
+   const canvas=makePreviewDieCanvas(),renderer=getPreviewDieRenderer('gold');
+   canvas.className='lab-menu-gold-canvas';canvas.hidden=true;die.after(canvas);
+   state.gold={canvas,ctx:canvas.getContext('2d'),renderer};
+  }
+  menuDiceState.set(die,state);paintMenuDie(die,state,state.epoch);return state;
  });
  let lastX,lastY,matrices,samples;
  bindLookDrag(button,{
@@ -381,7 +426,7 @@ function bindDiceDrag(button){
   move(x,y,e){
    if(!matrices)matrices=dice.map(die=>{
     const pose=getComputedStyle(die).transform;
-    return pose&&pose!=='none'?new DOMMatrix(pose):new DOMMatrix();
+    return safeDieMatrix(pose);
    });
    samples.push({x,y,t:e.timeStamp});
    while(samples.length>2&&e.timeStamp-samples[0].t>105)samples.shift();
@@ -391,7 +436,7 @@ function bindDiceDrag(button){
     const delta=new DOMMatrix().rotate(-dy*3.2*z,dx*3.2*z,dx*.32*z);
     matrices[i]=delta.multiply(matrices[i]);
     states[i].drag=matrices[i].toString();
-    dice[i].style.transform=states[i].drag;
+    paintMenuDie(dice[i],states[i],performance.now());
    }
   },
   end(_x,_y,cancelled,e){
@@ -402,7 +447,7 @@ function bindDiceDrag(button){
     const state=states[i];
     if(!state.drag)continue;
     state.base=state.drag;state.epoch=now;state.drag=null;state.glide=velocity;
-    dice[i].style.transform=dicePose(state,now);
+    paintMenuDie(dice[i],state,now);
    }
   }
  },true);
@@ -450,7 +495,8 @@ function makeAppearanceChoices(kind,fa){
    bindBoardFold(button,button.firstElementChild);
   }else{
    look.colors.forEach((color,i)=>button.style.setProperty('--lab-dice-color-'+i,color));
-   button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+cssPreviewDie()+cssPreviewDie()+'</span>';
+   if(look.one)button.style.setProperty('--lab-dice-single-pip',look.one);
+   button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+('<span class="lab-menu-die-slot">'+cssPreviewDie()+'</span>').repeat(2)+'</span>';
    bindDiceDrag(button);
   }
   grid.append(button);
@@ -525,6 +571,11 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
       seats+=checkerSeat(m,top+firstCheckerCenter,checkerVisualDiameter*.54,false,wood,edge,i%2?'var(--lab-board-color-5)':'var(--lab-board-color-3)')+
         checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.54,true,wood,edge,i%2?'var(--lab-board-color-4)':'var(--lab-board-color-6)');
+      if(i<5){
+        const shade='var(--lab-board-color-8)';
+        seats+=checkerGuide(b,top+5,lane*.125,firstCheckerCenter+checkerVisualDiameter*.29,false,wood,edge,shade)+
+          checkerGuide(b,bottom-5,lane*.125,firstCheckerCenter+checkerVisualDiameter*.29,true,wood,edge,shade);
+      }
     }
     return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
