@@ -312,12 +312,17 @@ function showEntryMenu(board,openAI){
   const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
   const thumbnail=document.createElement('img');thumbnail.alt='';
   const prefix='data:image/svg+xml,',smallMark='translate(15 15) scale(.70)';
-  thumbnail.src=portrait.src.startsWith(prefix)?prefix+encodeURIComponent(decodeURIComponent(portrait.src.slice(prefix.length)).replace('translate(9 9) scale(.82)',smallMark)):portrait.src;
+  const slimN='M23 23V75H37Z M63 23H77V75Z M23 23H33L77 75H67Z';
+  thumbnail.src=portrait.src.startsWith(prefix)?prefix+encodeURIComponent(decodeURIComponent(portrait.src.slice(prefix.length))
+   .replace('translate(9 9) scale(.82)',smallMark)
+   .replace('M23 23V75H43Z M57 23H77V75Z M23 23H36L77 75H64Z',slimN)
+   .replace('stroke-width=".85"','stroke-width=".65"')):portrait.src;
   badge.append(thumbnail);
   const rain=board.querySelector('#profile-right .lab-ai-rain')?.cloneNode(true);
   if(rain){
    const mask=rain.querySelector('mask'),drops=rain.querySelector('[mask]');
-   mask?.setAttribute('id','lab-entry-ai-rain-mask');mask?.querySelector('path')?.setAttribute('transform',smallMark);
+   mask?.setAttribute('id','lab-entry-ai-rain-mask');
+   const cutout=mask?.querySelector('path');cutout?.setAttribute('transform',smallMark);cutout?.setAttribute('d',slimN);
    if(drops){
     drops.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
     const signs='101100NARDINO23456789';
