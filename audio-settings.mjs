@@ -48,7 +48,7 @@ function loadSample(k){
  if(pending.has(k))return pending.get(k);
  if(!SOUND_KEYS.includes(k)||k==='chessMove'||!engine.ctx)return Promise.resolve(null);
  if((k==='checkerBearOff'||k==='checkerHit'||k==='dice')&&location.pathname.endsWith('/backgammon-board-lab.html')){
-  const work=import('./backgammon-play/tray-foley.mjs?v=82')
+  const work=import('./backgammon-play/tray-foley.mjs?v=83')
    .then(({trayRecording,hitRecording,rollRecording})=>engine.ctx.decodeAudioData(Uint8Array.from(atob(k==='dice'?rollRecording:k==='checkerHit'?hitRecording:trayRecording),c=>c.charCodeAt(0)).buffer))
    .catch(async()=>{
     if(k!=='dice')return checkerFoley(engine.ctx,k);
