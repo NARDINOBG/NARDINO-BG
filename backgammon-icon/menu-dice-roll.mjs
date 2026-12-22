@@ -38,6 +38,16 @@ export function facePose(value,yaw,pitch=CAMERA_PITCH){
  return norm(mul(qrot([1,0,0],pitch),mul(qrot([0,0,1],yaw),qrot(axis,angle))));
 }
 
+// Reuse the icon's quaternion rotation and exact face poses without its decorative roll RNG.
+export function previewDieSpinMatrix(face, seconds, index=0, progress=null){
+ const other=index%2===1,sign=other?-1:1,phase=progress===null?seconds:seconds*4.5;
+ const axis=norm([Math.sin(phase*.31+index*Math.PI/2),Math.cos(phase*.26+index*Math.PI/2),.15]);
+ const base=facePose(face,other?-.76:.69);
+ if(progress===null)return matrix(norm(mul(qrot(axis,seconds*(other?.59:.84)*sign),base)));
+ const t=clamp(progress),angle=t<.38?t*12*sign:mix(.38*12*sign,sign*Math.PI*4.5,1-(1-(t-.38)/.62)**1.48);
+ const motion=norm(mul(qrot(axis,angle),base));
+ return matrix(slerp(motion,facePose(face,0,0),smooth((t-.69)/.31)));
+}
 export function planRoll(starts,side,rng=Math.random){
  const target=side==='right'?'left':'right';
  const pockets=FLOOR_POCKETS[target];

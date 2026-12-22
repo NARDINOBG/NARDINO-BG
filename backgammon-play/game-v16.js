@@ -617,6 +617,7 @@ function visibleRoll(side,count,commit,prefix=[]){
  const reduced=reducedMotion();
  const changingFaces=preview&&!reduced;
  const startedAt=performance.now();
+ rolling.startedAt=startedAt;
  if(changingFaces)rolling.tumbling=true;
  render();
  if(changingFaces){
@@ -628,7 +629,7 @@ function visibleRoll(side,count,commit,prefix=[]){
     paintTumblingPips(true);
     clearInterval(rollFrameTimer);rollFrameTimer=null;
    }else paintTumblingPips();
-  },75);
+  },33);
  }
  if(!preview&&!reduced)rollFrameTimer=setInterval(()=>{
   if(!rolling)return;
@@ -802,8 +803,11 @@ const dicePips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const pipMarkup=face=>dicePips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('');
 function paintTumblingPips(settled=false){
  // Edit the pips only; replacing a die button would restart its throw.
- for(const die of el('dice').querySelectorAll('.lab-die-fall')){
+ for(const [index,die] of [...el('dice').querySelectorAll('.lab-die-fall')].entries()){
   const final=Number(die.dataset.finalFace);
+  const now=performance.now(),progress=Math.max(0,Math.min(1,(now-(rolling?.startedAt??now))/746));
+  if(!settled&&el('board').previewPaintRollingDie?.(die,final,progress,index))continue;
+  die.classList.remove('lab-has-spin');
   const old=Number(die.dataset.shownFace)||final;
   const face=settled?final:1+(old+Math.floor(Math.random()*5))%6;
   die.dataset.shownFace=String(face);

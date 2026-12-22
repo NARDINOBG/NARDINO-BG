@@ -1,5 +1,5 @@
 // Shared offscreen renderer. Matches the approved gold die materials without mounting or editing the logo.
-export function createBoardDieRenderer() {
+export function createBoardDieRenderer({rounded=false,square=false}={}) {
   const canvas = document.createElement('canvas');
   const size = 160;
   canvas.width = canvas.height = size;
@@ -28,6 +28,8 @@ export function createBoardDieRenderer() {
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
+    uniform bool customMaterial, metallic, woodGrain;
+    uniform vec3 customLight,customDark,customPip;
 
     float pip(vec2 center) {
       return 1. - smoothstep(.073, .086, distance(mark, center));
@@ -65,7 +67,12 @@ export function createBoardDieRenderer() {
       ruby = mix(ruby, vec3(1.,.48,.51), .30 * gemFlash);
       vec3 pigment = value == 1. ? ruby
                                 : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
-      gl_FragColor = vec4(mix(gold, pigment, ink), 1.);
+      vec3 matte=mix(customDark,customLight,clamp(.48+.30*light+.20*brightPanel-.14*darkPanel,0.,1.));
+      vec3 silver=mix(customDark,customLight,clamp(.65+.28*light+.25*brightPanel-.58*darkPanel,0.,1.));
+      silver=mix(silver,vec3(.98,.99,1.),clamp(.69*shine+.29*fill,0.,.94));
+      float grain=.5+.5*sin(101.*mark.y+4.5*sin(18.*mark.x+5.*mark.y)+2.*sin(mark.y*61.));
+      if(woodGrain)matte=mix(matte,customDark,.24*grain);
+      gl_FragColor=vec4(customMaterial?mix(metallic?silver:matte,customPip,ink):mix(gold,pigment,ink),1.);
     }
   `;
   const program = gl.createProgram();
@@ -99,7 +106,13 @@ export function createBoardDieRenderer() {
         const surface = point.map(c => c * .5 / distance);
         const gradient = point.map(c => c ** 5);
         const length = Math.hypot(...gradient);
-        vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
+        if(square){vertices.push(...point,...map(0,0).map(c=>2*c),u,v,number);}
+        else if(rounded){
+          const core=point.map(c=>Math.min(.34,Math.max(-.34,c)));
+          const delta=point.map((c,i)=>c-core[i]),mag=Math.hypot(...delta)||1;
+          const normals=delta.map(c=>c/mag);
+          vertices.push(...core.map((c,i)=>c+.16*normals[i]),...normals,u,v,number);
+        }else vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
       }
     }
     for (let y=0; y<row-1; y++) {
@@ -123,10 +136,17 @@ export function createBoardDieRenderer() {
   gl.enable(gl.DEPTH_TEST);
   gl.viewport(0,0,size,size);
   gl.clearColor(0,0,0,0);
-  return (ctx,matrix) => {
+  const custom=gl.getUniformLocation(program,'customMaterial');
+  const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
+  const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
+  return (ctx,matrix,colors,material) => {
     if(gl.isContextLost()) return false;
     gl.uniformMatrix4fv(rotation,false,matrix);
     gl.uniform1f(lift,0);
+    gl.uniform1i(custom,colors?1:0);
+    gl.uniform1i(metal,material==='metal'?1:0);
+    gl.uniform1i(grain,material==='wood'?1:0);
+    if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
     ctx.clearRect(0,0,size,size);

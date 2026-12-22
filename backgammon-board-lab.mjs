@@ -1,3 +1,5 @@
+import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview142';
+import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 // The preview uses the former empty left rail for the two playing fields.
 const W = 1982, H = 852, top = 93, bottom = 803;
 const leafWidth = 32.2;
@@ -36,9 +38,12 @@ const boardLooks={
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
 };
 const diceLooks={
- classic:{en:'Classic',fa:'کلاسیک',colors:['#fffefa','#e8e3da','#23202a']},
- ivory:{en:'Ivory',fa:'عاجی',colors:['#fff0c7','#c99d63','#54321b']},
- onyx:{en:'Onyx',fa:'مشکی',colors:['#454858','#181921','#f6e5b7']}
+ classic:{en:'Ivory White',fa:'سفید عاجی',colors:['#fffef5','#e9dcc5','#241f23']},
+ wood:{en:'Brown Wood',fa:'چوب قهوه‌ای',material:'wood',colors:['#ba885c','#6d422a','#fff1c8']},
+ gold:{en:'Nardino Gold',fa:'طلایی ناردینو',colors:['#ffe094','#a26b28','#24160a']},
+ steel:{en:'Stainless Steel',fa:'استیل نقره‌ای',material:'metal',colors:['#e7edf3','#7d8997','#18222c']},
+ red:{en:'Red',fa:'قرمز',colors:['#fa716d','#a1192b','#fff8ed']},
+ onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff']}
 };
 const appearance={};
 function setAppearance(kind,id,save=false){
@@ -68,6 +73,70 @@ function applyBoardForStyle(traditional){
  setAppearance('board',boardLooks[preferred]?.family===family?preferred:boardLooks[entryBoardLook].family===family?entryBoardLook:traditional?'walnut':'original');
 }
 
+const previewDieRenderers=new Map();
+const dieCanvasSize=160;
+const diceRGB=Object.fromEntries(Object.entries(diceLooks).map(([id,look])=>[id,look.colors.map(hex=>(hex.length===4?[1,2,3].map(i=>parseInt(hex[i]+hex[i],16)/255):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)))]));
+function getPreviewDieRenderer(){
+ const kind=appearance.dice==='gold'?'gold':appearance.dice==='steel'?'square':'round';
+ if(!previewDieRenderers.has(kind)){
+  let renderer=null;
+  try{renderer=createBoardDieRenderer({rounded:kind==='round',square:kind==='square'});}catch{}
+  previewDieRenderers.set(kind,renderer);
+ }
+ return previewDieRenderers.get(kind);
+}
+function drawPreviewDie(canvas,face,seconds,index,progress=null){
+ const renderer=getPreviewDieRenderer(),ctx=canvas.getContext('2d');
+ if(!renderer||!ctx)return false;
+ const palette=appearance.dice;
+ return renderer(ctx,previewDieSpinMatrix(face,seconds,index,progress),palette==='gold'?null:diceRGB[palette],diceLooks[palette].material);
+}
+function makePreviewDieCanvas(){
+ const c=document.createElement('canvas');c.width=c.height=dieCanvasSize;c.setAttribute('aria-hidden','true');return c;
+}
+function paintRollingDie(die,face,progress,index){
+ if(!getPreviewDieRenderer())return false;
+ let canvas=die.querySelector('.lab-spin-canvas');
+ if(!canvas){
+  canvas=makePreviewDieCanvas();canvas.className='lab-spin-canvas';die.append(canvas);
+ }
+ if(!drawPreviewDie(canvas,face,progress*.746,index,progress)){
+  canvas.remove();die.classList.remove('lab-has-spin');return false;
+ }
+ die.classList.add('lab-has-spin');return true;
+}
+function animateSelectedDice(layer){
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let raf=0,last=0,current=null,canvases=[];
+ function clear(){
+  current?.querySelector('.lab-look-dice-live')?.remove();
+  current?.classList.remove('lab-look-spinning');current=null;canvases=[];
+ }
+ function frame(now){
+  raf=0;
+  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'||!layer.isConnected)return;
+  const selected=layer.querySelector('.lab-look-dice .lab-look-choice[aria-pressed="true"]');
+  if(selected&&getPreviewDieRenderer()){
+   if(current!==selected){
+    clear();current=selected;
+    const strip=document.createElement('span');strip.className='lab-look-dice-live';strip.setAttribute('aria-hidden','true');
+    canvases=Array.from({length:2},makePreviewDieCanvas);strip.append(...canvases);current.prepend(strip);
+   }
+   if(now-last>31){
+    last=now;
+    if(canvases.every((c,i)=>drawPreviewDie(c,i===0?3:5,now/1000,i)))current.classList.add('lab-look-spinning');
+    else {clear();return;}
+   }
+  }else if(current)clear();
+  raf=requestAnimationFrame(frame);
+ }
+ function sync(){
+  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'){clear();return;}
+  raf=requestAnimationFrame(frame);
+ }
+ document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);reduce.addEventListener?.('change',sync);sync();
+}
 function drawAppearanceSample(kind,look){
  if(kind==='board'){
   const c=look.colors,points=Array.from({length:8},(_,i)=>{
@@ -76,8 +145,8 @@ function drawAppearanceSample(kind,look){
   }).join('');
   return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="1" y="1" width="80" height="40" rx="5" fill="'+c[7]+'" stroke="'+c[10]+'"/><rect x="6" y="7" width="70" height="28" rx="2" fill="'+c[0]+'"/><path d="M39 7h5v28h-5z" fill="'+c[7]+'"/>'+points+'</svg>';
  }
- const [light,dark,pip]=look.colors;
- return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="13" y="7" width="27" height="28" rx="6" fill="'+dark+'" stroke="'+light+'"/><rect x="43" y="7" width="27" height="28" rx="6" fill="'+light+'" stroke="'+dark+'"/><path d="M20 14h.1m6 7h.1m6 7h.1m18-14h.1m12 0h.1m-6 7h.1m-6 7h.1m12 0h.1" stroke="'+pip+'" stroke-width="3" stroke-linecap="round"/></svg>';
+ const [light,dark,pip]=look.colors,corner=look.material==='metal'?'1':look.en==='Nardino Gold'?'4':'7';
+ return '<svg viewBox="0 0 82 42" aria-hidden="true" focusable="false"><rect x="13" y="7" width="27" height="28" rx="'+corner+'" fill="'+dark+'" stroke="'+light+'"/><rect x="43" y="7" width="27" height="28" rx="'+corner+'" fill="'+light+'" stroke="'+dark+'"/><path d="M20 14h.1m6 7h.1m6 7h.1m18-14h.1m12 0h.1m-6 7h.1m-6 7h.1m12 0h.1" stroke="'+pip+'" stroke-width="3" stroke-linecap="round"/></svg>';
 }
 function makeAppearanceChoices(kind,fa){
  const collection=kind==='board'?boardLooks:diceLooks;
@@ -489,7 +558,7 @@ function showEntryMenu(board,openAI){
  card.append(modes,error);
  const layout=document.createElement('div');layout.className='lab-entry-layout';
  layout.append(makeAppearanceChoices('board',fa),card,makeAppearanceChoices('dice',fa));
- layer.append(layout);document.body.append(layer);
+ layer.append(layout);document.body.append(layer);animateSelectedDice(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -640,6 +709,7 @@ try {
   chooser.querySelector('section').append(start);
   const board = boardPage.querySelector('#board');
   board.previewBoardForStyle=applyBoardForStyle;
+  board.previewPaintRollingDie=paintRollingDie;
   board.previewSelectedIranian=boardLooks[entryBoardLook].family==='iranian';
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
@@ -814,7 +884,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview141');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview142');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
