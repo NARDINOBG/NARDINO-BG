@@ -159,12 +159,17 @@ function modernMiniStorage(side,c){
   '<path d="M'+(x+1.65)+' 51.35q0-.8 .9-.8t.85 .68q0 .45-.65 .8l-1.1 .86h1.85" fill="none" stroke="'+c[8]+'" stroke-width=".39" stroke-linecap="round" stroke-linejoin="round"/></g>';
 }
 function flatAchaemenidLotus(x,y,scale,color){
- const leaf='M0 2C-2.9 -1.3-4.1 -7.5 0 -11.5C4.1 -7.5 2.9 -1.3 0 2Z';
- const petals=[-63,-42,-21,0,21,42,63].map((angle,i)=>
-  '<path d="'+leaf+'" transform="rotate('+angle+' 0 2) scale('+(1-Math.abs(3-i)*.095)+')" fill="'+color+'" fill-opacity="'+(i===3?.89:.66)+'"/>').join('');
- return '<g class="lab-flat-achaemenid-lotus" transform="translate('+x+' '+y+') scale('+scale+')" fill="'+color+'">'+petals+
- '<path d="M-9.3 .1Q-4.3 2.9-1 4.1L-1.4 5.8H1.4L1 4.1Q4.3 2.9 9.3 .1Q4.2 .4 0 2.5Q-4.2 .4-9.3 .1Z" opacity=".79"/>'+
- '<path d="M-.42 4.8h.84v6.2h-.84zM-4.1 11h8.2v.9h-8.2z" opacity=".67"/></g>';
+ const rosette=Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+')">'+
+  '<path d="M0 -11.7C1.02 -9.85 2.22 -9 2.68 -7.67Q1.25 -7.22 0 -5.96Q-1.25 -7.22-2.68 -7.67C-2.22 -9-1.02 -9.85 0 -11.7Z"/>'+
+  '<path transform="rotate(22.5)" d="M0 -6.35C.58 -5.13 1.18 -4.88 1.18 -4.08Q1.18 -3.02 0 -3.02Q-1.18 -3.02-1.18 -4.08C-1.18 -4.88-.58 -5.13 0 -6.35Z"/></g>').join('');
+ return '<g class="lab-flat-achaemenid-lotus" transform="translate('+x+' '+y+') scale('+scale+')" fill="'+color+'">'+'<circle r="2.44"/>'+rosette+'</g>';
+}
+function flatInlayMedallion(x,y,scale,color){
+ const center='<circle r="4.55" fill="none" stroke="'+color+'" stroke-width=".39"/><circle r="3.89" fill="none" stroke="'+color+'" stroke-width=".36" stroke-dasharray=".26 .38"/>'+
+ '<path d="M-2.57 0Q0 -2.6 2.57 0Q0 2.6-2.57 0Z M-.58 0L0 -.55.58 0 0 .55Z" fill="none" stroke="'+color+'" stroke-width=".31"/>';
+ const arm='<path d="M0 -4.9C-.2 -6.45-3.55 -6.4-2.8 -8.36C-2.28 -9.64-.78 -8.69-1.35 -7.85C-1.55 -7.57-2.1 -7.6-2.04 -8.1M0 -4.9C.2 -6.45 3.55 -6.4 2.8 -8.36C2.28 -9.64 .78 -8.69 1.35 -7.85C1.55 -7.57 2.1 -7.6 2.04 -8.1M0 -6.35Q-1.76 -8.73 0 -10.5Q1.76 -8.73 0 -6.35M-3.02 -6.87Q-4.47 -7.87-3.56 -9.07M3.02 -6.87Q4.47 -7.87 3.56 -9.07" fill="none" stroke="'+color+'" stroke-width=".46" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<path d="M-.75 -9.44Q0 -12.12.75 -9.44Q0 -10.12-.75 -9.44Z" fill="'+color+'"/>';
+ return '<g class="lab-flat-inlay-medallion" transform="translate('+x+' '+y+') scale('+scale+')">'+center+Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+')">'+arm+'</g>').join('')+'</g>';
 }
 function scrollCarvedFaravahar(c){
  const scroll=['M25 32C21 23 10 28 9 17C8 9 17 7 20 13C23 18 15 22 13 17C11 13 16 11 17 15',
@@ -212,7 +217,7 @@ function boardMiniFace(id,look,side){
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,53,1.06,c[4]):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -657,7 +662,7 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
 
     }
-    return shapes+'<g class="lab-walnut-lotus">'+flatAchaemenidLotus((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-4)')+'</g>' + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
+    return shapes+'<g class="lab-walnut-lotus">'+flatAchaemenidLotus((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g><g class="lab-inlay-medallion">'+flatInlayMedallion((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-3)')+'</g>' + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
     <rect class="lab-material lab-material-leather" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-grain)"/>
     <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
