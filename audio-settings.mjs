@@ -43,6 +43,56 @@ function synthesize(tones){
  if(peak>0)for(let i=0;i<samples.length;i++)samples[i]*=.52/peak;
  return buffer;
 }
+// iOS WebAudio can run silently after an interruption; use media elements
+// for the original Preview effects there, without changing the stored clips.
+const useLabMedia=location.pathname.endsWith('/backgammon-board-lab.html')&&typeof globalThis.Audio==='function'&&
+ (/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const labNodes=new Map();
+let labLoading;
+const labOn=()=>document.documentElement.dataset.labGameSound==='on';
+function loadLabMedia(){
+ if(!useLabMedia||labLoading)return;
+ labLoading=import('./backgammon-play/tray-foley.mjs?v=84').then(({trayRecording,hitRecording,rollRecording})=>{
+  for(const [key,url] of Object.entries({dice:'data:audio/mpeg;base64,'+rollRecording,
+   checkerHit:'data:audio/mpeg;base64,'+hitRecording,checkerBearOff:'data:audio/wav;base64,'+trayRecording,
+   checker:new URL('./audio/foley/checker.mp3',import.meta.url).href})){
+   const node=new globalThis.Audio();node.preload='auto';node.src=url;labNodes.set(key,{node,url,token:0,armed:false,priming:false});
+  }
+ }).catch(()=>{labLoading=null;});
+}
+export function waitForPreviewMedia(){
+ if(!useLabMedia)return null;
+ loadLabMedia();
+ return Promise.race([labLoading,new Promise(resolve=>setTimeout(resolve,650))]);
+}
+// 10 ms of silent PCM. Unlock each element inside the device's trusted touch;
+// only after the silent play settles, switch it back to the same approved clip.
+function armLabMedia(){
+ if(!useLabMedia||!labOn())return;
+ loadLabMedia();
+ for(const slot of labNodes.values()){
+  if(slot.armed||slot.priming)continue;
+  const {node,url}=slot,token=++slot.token;
+  slot.priming=true;
+  node.src='data:audio/wav;base64,'+btoa('RIFF'+String.fromCharCode(196,0,0,0)+'WAVEfmt '+String.fromCharCode(16,0,0,0,1,0,1,0,64,31,0,0,128,62,0,0,2,0,16,0)+'data'+String.fromCharCode(160,0,0,0)+'\0'.repeat(160));
+  const finish=ok=>{if(slot.token!==token)return;node.pause();node.src=url;slot.priming=false;slot.armed=ok;};
+  try{Promise.resolve(node.play()).then(()=>finish(true),()=>finish(false));}catch{finish(false);}
+ }
+}
+export function stopPreviewGameSounds(rearm=false){
+ for(const slot of labNodes.values()){
+  ++slot.token;slot.node.pause();if(slot.priming){slot.priming=false;slot.node.src=slot.url;}
+  if(rearm)slot.armed=false;
+ }
+}
+function playLabEffect(slot,volume,onBlocked){
+ const {node,url}=slot,token=++slot.token;
+ if(slot.priming){slot.priming=false;node.src=url;}
+ const blocked=()=>{if(slot.token===token&&labOn()&&!document.hidden){slot.armed=false;onBlocked();}};
+ try{node.currentTime=0;node.volume=volume;Promise.resolve(node.play()).then(()=>{if(slot.token===token)slot.armed=true;},blocked);}
+ catch{blocked();}
+ return ()=>{if(slot.token===token){++slot.token;node.pause();}};
+}
 function loadSample(k){
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
@@ -104,10 +154,19 @@ function playBuffer(b,v,key){
 export function playCancellableGameSound(k){
  const isLab=location.pathname.endsWith('/backgammon-board-lab.html');
  const soundVolume=()=>{const current=volumePercent(k);return isLab&&document.documentElement.dataset.labGameSound==='on'&&!current?(DEFAULTS[k]??20):current;};
- let source=null,cancelled=false;
- const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
  const muted=()=>isLab&&document.documentElement.dataset.labGameSound==='off';
  if(document.hidden||muted()||!SOUND_KEYS.includes(k)||!soundVolume())return null;
+ const slot=labNodes.get(k);
+ if(slot){
+  let stopFallback=null;
+  const stopMedia=playLabEffect(slot,soundVolume()/100,()=>{stopFallback=playThroughContext(k,soundVolume,muted);});
+  return ()=>{stopMedia();stopFallback?.();};
+ }
+ return playThroughContext(k,soundVolume,muted);
+}
+function playThroughContext(k,soundVolume,muted){
+ let source=null,cancelled=false;
+ const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
  const started=performance.now();
  const start=clip=>{if(!cancelled&&!document.hidden&&!muted())source=playBuffer(clip,soundVolume()/100,null);};
  if(engine.ctx?.state==='running'&&ready.has(k)){start(ready.get(k));return stop;}
@@ -135,7 +194,12 @@ export async function previewSound(k,n,restart=true){
 export function installGameAudio(){
  if(engine.gestures)return;
  engine.gestures=true;
- const prime=event=>{if(event.isTrusted)void prepareAudio(true);};
+ loadLabMedia();
+ if(useLabMedia){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreviewGameSounds(true);});
+  globalThis.addEventListener('pageshow',e=>{if(e.persisted)stopPreviewGameSounds(true);});
+ }
+ const prime=event=>{if(event.isTrusted){armLabMedia();void prepareAudio(true);}};
  for(const type of ['pointerdown','pointerup','touchend','keydown','click'])
   document.addEventListener(type,prime,{capture:true,passive:true});
 }

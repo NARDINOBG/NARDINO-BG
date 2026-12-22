@@ -1,7 +1,8 @@
-import {installGameAudio,gameSound,prepareAudio} from '../audio-settings.mjs?v=preview93';
+import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=preview94';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
-if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{void prepareAudio(true);});
+const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;
+if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{if(document.documentElement.dataset.labGameSound==='off')stopPreviewGameSounds();else void prepareAudio(true);});
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
