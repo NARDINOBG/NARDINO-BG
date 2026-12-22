@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="142">
+<meta name="board-preview-version" content="143">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -608,9 +608,14 @@ html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-st
 .board-lab-page .lab-look-dice .lab-look-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:530px){.board-lab-page .lab-look-dice .lab-look-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .board-lab-page .lab-look-choice{position:relative}
-.board-lab-page .lab-look-spinning svg{visibility:hidden}
-.board-lab-page .lab-look-dice-live{position:absolute;inset:1px 0 auto;display:flex;justify-content:center;pointer-events:none}
-.board-lab-page .lab-look-dice-live canvas{width:min(48%,35px);height:clamp(18px,8.2dvh,35px);object-fit:contain}
+.board-lab-page .lab-dice-pair-preview{position:relative;display:grid;place-items:center;height:clamp(38px,15dvh,88px);margin:0 0 .42rem;pointer-events:none}
+.board-lab-page .lab-dice-pair-flat svg{width:clamp(66px,12vw,115px);max-width:100%;height:clamp(34px,14dvh,78px)}
+.board-lab-page .lab-look-spinning .lab-dice-pair-flat{visibility:hidden}
+.board-lab-page .lab-look-dice-live{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;visibility:hidden}
+.board-lab-page .lab-look-spinning .lab-look-dice-live{visibility:visible}
+.board-lab-page .lab-look-dice-live canvas{width:min(54%,78px);height:100%;object-fit:contain;filter:drop-shadow(0 7px 5px #050710a0);animation:lab-die-float 2.65s ease-in-out infinite alternate}
+.board-lab-page .lab-look-dice-live canvas:nth-child(2){animation-duration:3.1s;animation-delay:-1.15s}
+@keyframes lab-die-float{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
 .board-lab-page #board #dice button.lab-has-spin{position:relative;background:none!important;border-color:transparent;box-shadow:none}
 .board-lab-page #board #dice button.lab-has-spin i{visibility:hidden}
 .board-lab-page #board #dice .lab-spin-canvas{position:absolute;left:50%;top:50%;width:142%;height:142%;transform:translate(-50%,-50%);pointer-events:none}
@@ -685,6 +690,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نمایش بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=142"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=143"></script>
 </body>
 </html>
