@@ -232,13 +232,24 @@ function boardMiniFace(id,look,side){
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
    const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):(fromTop?12+j*4:92-j*4);
-   if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*previewCheckerGrowth)+'" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width="'+(.65*previewCheckerGrowth)+'"/>';
-   const shades=dark?['#151513','#655950','#292521','#514740','#27231f','#817369']:['#ae936a','#fff1cb','#b69a6e','#fff0c8','#d7bf98','#fff7de'];
-   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+miniIranianCheckerScale+')">'+
+   if(id==='original')return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*previewCheckerGrowth)+'" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width="'+(.65*previewCheckerGrowth)+'"/>';
+   const palettes={
+    iranian:['#99754b','#f5e1b5','#b79a6f','#f9e8c2','#e3cda3','#a99068'],
+    charcoal:['#171210','#6e6253','#161413','#56473a','#3b3530','#756a58'],
+    brown:['#412719','#b98450','#472817','#9e6b3e','#794c2e','#bf9565'],
+    gold:['#a7875c','#fff1cc','#9e7f52','#f6e3bd','#dfc69c','#fff7de'],
+    bronze:['#171310','#78695d','#151311','#65574c','#4a4039','#817369'],
+    silver:['#8794a4','#e7f2fc','#6c7a8a','#eef5fd','#c8d4e0','#f1f8fd'],
+    slate:['#12171d','#626f82','#171e28','#4a5361','#343d4a','#657180']
+   };
+   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'slate':'silver'))];
+   const scale=iranian?miniIranianCheckerScale:(2.925*previewCheckerGrowth/3.03);
+   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+scale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
     '<circle r="3.03" fill="'+shades[0]+'"/><circle cy="-.10" r="2.82" fill="'+shades[1]+'"/>'+
     '<circle cy=".04" r="2.43" fill="'+shades[2]+'"/><circle cy="-.07" r="2.23" fill="'+shades[3]+'"/>'+
     '<circle cy=".10" r="1.82" fill="'+shades[4]+'"/>'+
+    (iranian?'<circle cy=".03" r=".28" fill="'+shades[5]+'"/><circle cy=".01" r=".12" fill="'+shades[0]+'"/>':'')+
     '<path d="M-1.47 .69Q0 1.76 1.42 .73M-2.03 -1.21Q-.89 -2.5 .98 -2.39" fill="none" stroke="'+shades[5]+'" stroke-width=".27" stroke-linecap="round" opacity=".79"/></g>';
   }).join('');
  };
