@@ -46,6 +46,7 @@ const diceLooks={
  onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff']}
 };
 const appearance={};
+let explicitBoardLook=false;
 function setAppearance(kind,id,save=false){
  const collection=kind==='board'?boardLooks:diceLooks;
  if(!Object.hasOwn(collection,id))id=Object.keys(collection)[0];
@@ -54,6 +55,7 @@ function setAppearance(kind,id,save=false){
  root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
  if(kind==='board')root.dataset.labBoardFamily=collection[id].family;
  collection[id].colors.forEach((color,index)=>root.style.setProperty('--lab-'+kind+'-color-'+index,color));
+ if(save&&kind==='board')explicitBoardLook=true;
  if(save)try{
   localStorage.setItem('nardino-preview-look:'+kind,id);
   if(kind==='board')localStorage.setItem('nardino-preview-board:'+collection[id].family,id);
@@ -62,11 +64,13 @@ function setAppearance(kind,id,save=false){
 }
 function readAppearance(kind){
  let saved;try{saved=localStorage.getItem('nardino-preview-look:'+kind);}catch{}
+ if(kind==='board')explicitBoardLook=Object.hasOwn(boardLooks,saved);
  return setAppearance(kind,saved);
 }
 readAppearance('board');readAppearance('dice');
 const entryBoardLook=appearance.board;
 function applyBoardForStyle(traditional){
+ if(explicitBoardLook)return; // An explicit cosmetic choice survives an unfinished match.
  const family=traditional?'iranian':'modern';
  if(boardLooks[appearance.board].family===family)return;
  let preferred;try{preferred=localStorage.getItem('nardino-preview-board:'+family);}catch{}
@@ -94,14 +98,24 @@ function drawPreviewDie(canvas,face,seconds,index,progress=null){
 function makePreviewDieCanvas(){
  const c=document.createElement('canvas');c.width=c.height=dieCanvasSize;c.setAttribute('aria-hidden','true');return c;
 }
+function cssPreviewDie(){
+ const rows=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+ return '<span class="lab-css-die" aria-hidden="true">'+rows.map((dots,i)=>'<span class="lab-css-die-face lab-css-face-'+(i+1)+'">'+dots.map(n=>'<i style="grid-area:'+Math.ceil(n/3)+'/'+((n-1)%3+1)+'"></i>').join('')+'</span>').join('')+'</span>';
+}
+function fallbackRollingDie(die){
+ if(!die.querySelector('.lab-css-die'))die.insertAdjacentHTML('beforeend',cssPreviewDie());
+ die.classList.add('lab-has-spin','lab-css-game-spin');
+ return true;
+}
 function paintRollingDie(die,face,progress,index){
- if(!getPreviewDieRenderer())return false;
+ if(die.classList.contains('lab-css-game-spin'))return true;
+ if(!getPreviewDieRenderer())return fallbackRollingDie(die);
  let canvas=die.querySelector('.lab-spin-canvas');
  if(!canvas){
   canvas=makePreviewDieCanvas();canvas.className='lab-spin-canvas';die.append(canvas);
  }
  if(!drawPreviewDie(canvas,face,progress*.746,index,progress)){
-  canvas.remove();die.classList.remove('lab-has-spin');return false;
+  canvas.remove();return fallbackRollingDie(die);
  }
  die.classList.add('lab-has-spin');return true;
 }
@@ -109,6 +123,7 @@ function animateSelectedDice(layer){
  const stage=layer.querySelector('.lab-dice-pair-preview');
  const flat=stage.querySelector('.lab-dice-pair-flat');
  const strip=stage.querySelector('.lab-look-dice-live');
+ const cssPair=stage.querySelector('.lab-dice-css-live');cssPair.innerHTML=cssPreviewDie()+cssPreviewDie();
  const canvases=Array.from({length:2},makePreviewDieCanvas);strip.append(...canvases);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let raf=0,last=0,model=null;
@@ -122,14 +137,16 @@ function animateSelectedDice(layer){
   updateFlat();
   if(now-last>31){
    last=now;
-   stage.classList.toggle('lab-look-spinning',canvases.every((c,i)=>drawPreviewDie(c,i===0?3:5,(now%600000)/1000,i)));
+   const drawn=canvases.every((c,i)=>drawPreviewDie(c,i===0?3:5,(now%600000)/1000,i));
+   stage.classList.toggle('lab-look-spinning',drawn);stage.classList.toggle('lab-look-css-spinning',!drawn);
+   if(!drawn)return;
   }
   raf=requestAnimationFrame(frame);
  }
  function sync(){
   if(raf)cancelAnimationFrame(raf);raf=0;updateFlat();
-  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'){stage.classList.remove('lab-look-spinning');return;}
-  raf=requestAnimationFrame(frame);
+  if(document.hidden||reduce.matches||document.documentElement.dataset.labAnimations==='off'){stage.classList.remove('lab-look-spinning','lab-look-css-spinning');return;}
+  stage.classList.add('lab-look-css-spinning');raf=requestAnimationFrame(frame);
  }
  layer.addEventListener('nardino-dice-look',sync);
  document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);reduce.addEventListener?.('change',sync);sync();
@@ -152,7 +169,7 @@ function makeAppearanceChoices(kind,fa){
  group.setAttribute('aria-labelledby',title.id);
  if(kind==='dice'){
   const stage=document.createElement('div');stage.className='lab-dice-pair-preview';stage.setAttribute('aria-hidden','true');
-  stage.innerHTML='<span class="lab-dice-pair-flat"></span><span class="lab-look-dice-live"></span>';
+  stage.innerHTML='<span class="lab-dice-pair-flat"></span><span class="lab-look-dice-live"></span><span class="lab-dice-css-live"></span>';
   group.append(stage);
  }
  const groups=kind==='board'?[
@@ -311,22 +328,28 @@ window.addEventListener('pageshow', syncBoardHeight);
 landscape.addEventListener?.('change', syncBoardHeight);
 
 // This is a hint, not an orientation lock or a layout rule.
+function cameraOnRight({wide,mobile,iphone,left,right,legacyAngle,screenAngle}){
+ if(!wide||!mobile)return false;
+ if(Math.max(left,right)>=16&&Math.abs(left-right)>8)return right>left;
+ // Notched iPhones can expose equal landscape insets at both ends.
+ if(iphone&&Math.max(left,right)>=28)return Number.isFinite(legacyAngle)?legacyAngle===-90:screenAngle===270;
+ return false;
+}
 function installReversePhoneHint(){
- if(!/iPhone/i.test(navigator.userAgent))return;
- const probe=document.querySelector('#lab-edge-probe'), hint=document.querySelector('#lab-reverse-phone');
+ const iphone=/iPhone/i.test(navigator.userAgent),mobile=iphone||/Android.*Mobile|Mobile.*Android/i.test(navigator.userAgent);
+ if(!mobile)return;
+ const probe=document.querySelector('#lab-edge-probe'),hint=document.querySelector('#lab-reverse-phone');
  if(!probe||!hint)return;
- let wasReversed=false,timer,raf;
+ let raf,settleCheck;
  function check(){
   const style=getComputedStyle(probe);
-  const left=parseFloat(style.paddingLeft)||0,right=parseFloat(style.paddingRight)||0;
-  // WebKit's -90 is clockwise from upright: the physical camera is on the right.
-  const reversed=landscape.matches&&Math.max(left,right)>=28&&
-    (Math.abs(left-right)>8?right>left:window.orientation===-90);
-  if(!reversed){hint.hidden=true;clearTimeout(timer);}
-  else if(!wasReversed){hint.hidden=false;timer=setTimeout(()=>{hint.hidden=true;},5600);}
-  wasReversed=reversed;
+  hint.hidden=!cameraOnRight({wide:landscape.matches,mobile,iphone,left:parseFloat(style.paddingLeft)||0,
+   right:parseFloat(style.paddingRight)||0,legacyAngle:window.orientation,screenAngle:screen.orientation?.angle});
  }
- function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(check);}
+ function queue(){
+  cancelAnimationFrame(raf);clearTimeout(settleCheck);
+  raf=requestAnimationFrame(check);settleCheck=setTimeout(check,230);
+ }
  window.addEventListener('orientationchange',queue);
  window.addEventListener('resize',queue);
  window.addEventListener('pageshow',queue);
