@@ -216,13 +216,21 @@ try {
       if (!message || slot.clientWidth < 4 || slot.clientHeight < 4) return;
       reaction.dataset.chatKind = /\p{Extended_Pictographic}/u.test(message) ? 'emoji' : 'text';
       reaction.style.setProperty('--lab-chat-fit','30px');
-      const bounds = reaction.getBoundingClientRect();
+      const bounds = {width:reaction.offsetWidth,height:reaction.offsetHeight}; // Untransformed layout size.
       if (!bounds.width || !bounds.height) return;
       const size = Math.floor(300 * Math.min((slot.clientWidth - 4) / bounds.width,
         (slot.clientHeight - 3) / bounds.height)) / 10;
       reaction.style.setProperty('--lab-chat-fit',Math.max(1,size)+'px');
     };
-    new MutationObserver(fit).observe(reaction,{childList:true,characterData:true,subtree:true});
+    const showReaction = () => {
+      reaction.classList.remove('lab-emoji-pop');
+      fit();
+      if(reaction.dataset.chatKind==='emoji' && reaction.textContent.trim()){
+        void reaction.offsetWidth; // Restart even when the same emoji is sent twice.
+        reaction.classList.add('lab-emoji-pop');
+      }
+    };
+    new MutationObserver(showReaction).observe(reaction,{childList:true,characterData:true,subtree:true});
     new ResizeObserver(fit).observe(slot);
   }
   const undo = board.querySelector('#undo');
