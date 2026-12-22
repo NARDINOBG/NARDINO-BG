@@ -146,6 +146,32 @@ window.addEventListener('resize', syncBoardHeight);
 window.addEventListener('pageshow', syncBoardHeight);
 landscape.addEventListener?.('change', syncBoardHeight);
 
+// This is a hint, not an orientation lock or a layout rule.
+function installReversePhoneHint(){
+ if(!/iPhone/i.test(navigator.userAgent))return;
+ const probe=document.querySelector('#lab-edge-probe'), hint=document.querySelector('#lab-reverse-phone');
+ if(!probe||!hint)return;
+ let wasReversed=false,timer,raf;
+ function check(){
+  const style=getComputedStyle(probe);
+  const left=parseFloat(style.paddingLeft)||0,right=parseFloat(style.paddingRight)||0;
+  // WebKit's -90 is clockwise from upright: the physical camera is on the right.
+  const reversed=landscape.matches&&Math.max(left,right)>=28&&
+    (Math.abs(left-right)>8?right>left:window.orientation===-90);
+  if(!reversed){hint.hidden=true;clearTimeout(timer);}
+  else if(!wasReversed){hint.hidden=false;timer=setTimeout(()=>{hint.hidden=true;},5600);}
+  wasReversed=reversed;
+ }
+ function queue(){cancelAnimationFrame(raf);raf=requestAnimationFrame(check);}
+ window.addEventListener('orientationchange',queue);
+ window.addEventListener('resize',queue);
+ window.addEventListener('pageshow',queue);
+ viewport?.addEventListener('resize',queue);
+ screen.orientation?.addEventListener?.('change',queue);
+ landscape.addEventListener?.('change',queue);
+ queue();
+}
+
 const refreshHint = document.querySelector('#lab-refresh-hint');
 if (refreshHint) installPullRefresh(refreshHint);
 
@@ -335,6 +361,7 @@ try {
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
   await import(root+'backgammon-play/game-v16.js?v=board-preview84');
+  installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);
