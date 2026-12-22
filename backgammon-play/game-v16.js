@@ -131,8 +131,8 @@ if(computer){
 }
 const forcedMovePreference=preview?'nardino-board-preview-auto-forced-move':'nardino-backgammon-auto-forced-move';
 const forcedAuto=el('forced-auto');
-let autoRoll=false,autoForced=true,forcedTimer=null,forcedUndoPosition=null;
-try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
+let autoRoll=false,previewAutoPlay=false,autoForced=!preview,forcedTimer=null,forcedUndoPosition=null;
+if(!preview)try{autoForced=localStorage.getItem(forcedMovePreference)!=='off';}catch{}
 let autoStatusTimer;
 function updateForcedButton(){
  if(!forcedAuto)return;
@@ -159,6 +159,7 @@ forcedAuto?.addEventListener('click',()=>{
 document.addEventListener('languagechange',updateForcedButton);
 function scheduleForced(){
  clearTimeout(forcedTimer);forcedTimer=null;
+ if(preview){if(previewAutoPlay)schedulePreviewAutoPlay();return;}
  if(!autoForced||document.hidden||rolling||dailySettingsOpen()||computerTurn()||game.phase!=='move'||game.cubeOffer||flagStage||game===forcedUndoPosition)return;
  const choices=legalMoves(game,game.turn,traditional);
  const move=forcedCheckerMove(game,choices,{equivalentBearOff:!!computer});
@@ -168,6 +169,37 @@ function scheduleForced(){
   if(game!==position||!autoForced||document.hidden||dailySettingsOpen()||flagStage||checkerDrag||game.cubeOffer)return;
   playMove(move);
  },choices.every(([from])=>from===0)?350:650);
+}
+function previewSettingsMenuOpen(){
+ const panel=preview&&el('lab-settings-panel');
+ return !!panel&&!panel.hidden;
+}
+function canPreviewAutoPlay(){
+ return previewAutoPlay&&!document.hidden&&!rolling&&!dailySettingsOpen()&&!previewSettingsMenuOpen()&&
+  !computerTurn()&&game.phase==='move'&&!game.cubeOffer&&!flagStage&&el('result').hidden&&el('match-inspect').hidden;
+}
+function schedulePreviewAutoPlay(){
+ if(!canPreviewAutoPlay())return;
+ const position=game;
+ const moves=legalMoves(position,position.turn,traditional).filter(([from])=>lockedSource===null||from===lockedSource);
+ // The regular engine already passes blocked turns and commits Traditional turns.
+ if(!moves.length&&(traditional||!undoStack.length||!el('go').matches(':enabled')))return;
+ let move=null,best=-Infinity;
+ for(const candidate of moves){
+  const n=simulateDie(position,candidate);
+  const own=n.points.map((count,i)=>count>0?[count,i+1]:null).filter(Boolean);
+  const pips=own.reduce((sum,[count,point])=>sum+count*point,0)+25*n.barW;
+  const blots=own.filter(([count])=>count===1).length;
+  const madeHome=own.filter(([count,point])=>count>=2&&point<=6).length;
+  const score=50*n.offW+12*n.barB-pips-2*blots+3*madeHome;
+  if(score>best){best=score;move=candidate;}
+ }
+ forcedTimer=setTimeout(()=>{
+  if(game!==position||!canPreviewAutoPlay())return;
+  if(checkerDrag){scheduleForced();return;}
+  if(move)playMove(move);
+  else activateGo();
+ },move?430:340);
 }
 function computerPositionValue(position){
  if(position.offB===15)return 10000;
@@ -409,7 +441,10 @@ function scheduleComputer(){
  if(isMaster())warmMaster();
  const moves=legalMoves(game,game.turn,traditional);
  let delay=null;
- if(game.phase==='roll'&&(isCPU||traditional||autoRoll))delay=COMPUTER_PACING.rollDelay;
+ if(game.phase==='roll'&&(isCPU||traditional||autoRoll)){
+  if(!isCPU&&previewSettingsMenuOpen())return;
+  delay=COMPUTER_PACING.rollDelay;
+ }
  else if(isCPU){delay=moves.length?(undoStack.length?COMPUTER_PACING.moveDelay:COMPUTER_PACING.firstMoveDelay):undoStack.length?Math.max(COMPUTER_PACING.finishDelay,COMPUTER_PACING.glideDuration+100):COMPUTER_PACING.blockedDelay;
   if(moves.length&&isMaster()&&!plannedMove(moves,computerPlan[0])){
    const position=game,job=requestMaster(position);
@@ -598,7 +633,7 @@ function scheduleOpening(){
  if(!dailyLevel||game.phase!=='opening'||rolling||document.hidden||!el('daily-level').hidden)return;
  const position=game;
  if(game.openingWhite==null||game.openingWhite===game.openingBlack){
-  if(!traditional&&!autoRoll)return;
+  if((!traditional&&!autoRoll)||previewSettingsMenuOpen())return;
   openingTimer=setTimeout(()=>{if(game===position&&!document.hidden&&!dailySettingsOpen())activateGo();},game.openingWhite==null?COMPUTER_PACING.rollDelay:COMPUTER_PACING.blockedDelay);
  }else if(game.openingBlack==null){
   openingTimer=setTimeout(()=>{
@@ -1777,6 +1812,22 @@ if(daily){
  toggle.addEventListener('change',()=>{draftAutoRoll=toggle.checked;syncDailyAutoRoll();});
  target=[1,2,3,5,9,11].includes(target)?target:1;
  if(preview){
+  board.previewAutomation={
+   state:()=>({roll:traditional||autoRoll,play:previewAutoPlay,locked:traditional}),
+   toggle(key){
+    if(game.phase==='finished'||dailySettingsOpen())return;
+    if(key==='roll'&&!traditional){autoRoll=!autoRoll;draftAutoRoll=autoRoll;saveComputer();}
+    if(key==='play')previewAutoPlay=!previewAutoPlay;
+    board.dispatchEvent(new Event('nardino-preview-automation'));
+    scheduleForced();
+   },
+   menuChanged(){
+    if(!game||dailySettingsOpen())return;
+    scheduleForced();
+    if(!computerTurn()&&game.phase==='roll')scheduleComputer();
+    if(game.phase==='opening'&&(game.openingWhite==null||game.openingWhite===game.openingBlack))scheduleOpening();
+   }
+  };
   const fromEntry=params.get('entry')==='1'&&params.get('stage')==='ai';
   const backToEntry=()=>{
    if(!fromEntry){location.assign('/NARDINO-BG/backgammon.html#boardPreview');return;}
@@ -1796,6 +1847,7 @@ if(daily){
   if(!restored) {dailyLevel='expert';reset();}
   if(!restored&&params.get('entry')==='1')showDailySettings();
   else if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
+  board.dispatchEvent(new Event('nardino-preview-automation'));
  }else{reset();showDailySettings();}
  chooser.onclick=event=>{
   if(chooser.hidden)return;
@@ -1842,6 +1894,10 @@ if(daily){
   setComputerSpeed(el('daily-speed').value);
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
+  if(preview){
+   previewAutoPlay=false;
+   board.dispatchEvent(new Event('nardino-preview-automation'));
+  }
   if(newMatch)reset(true,discardActive);
   else{startClock();render();}
   el('go').focus();

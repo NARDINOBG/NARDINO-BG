@@ -198,20 +198,37 @@ function installPreviewSettings(board){
       else document.dispatchEvent(new Event('nardino-preview-sound'));
     };
   }
+  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['play','Auto Play','بازی خودکار']]){
+    const button=document.createElement('button');button.type='button';button.className='lab-setting';
+    button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
+    const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
+    const state=document.createElement('span');state.className='lab-setting-state';state.setAttribute('aria-hidden','true');
+    button.append(label,state);panel.append(button);controls.push({key,button,state});
+    button.onclick=()=>board.previewAutomation?.toggle(key);
+  }
   function sync(){
+    const modes=board.previewAutomation?.state();
     root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
     for(const {key,button,state} of controls){
-      button.setAttribute('aria-checked',String(prefs[key]));
-      state.textContent=root.lang==='fa'?(prefs[key]?'روشن':'خاموش'):(prefs[key]?'On':'Off');
+      const isMode=key==='roll'||key==='play',on=isMode?!!modes?.[key]:prefs[key],locked=key==='roll'&&modes?.locked;
+      button.setAttribute('aria-checked',String(on));
+      button.disabled=isMode&&(!modes||!!locked);
+      state.textContent=root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off');
+      if(locked){
+        const required=root.lang==='fa'?'تاس خودکار، اجباری در سبک ایرانی':'Auto Roll, required in Traditional Iranian';
+        button.setAttribute('aria-label',required);button.title=required;
+      }else if(key==='roll'){button.setAttribute('aria-label',root.lang==='fa'?'تاس خودکار':'Auto Roll');button.removeAttribute('title');}
     }
   }
   function open(yes){
-    panel.hidden=shade.hidden=!yes;entrance.setAttribute('aria-expanded',String(yes));
+    panel.hidden=shade.hidden=!yes;entrance.setAttribute('aria-expanded',String(yes));sync();
+    board.previewAutomation?.menuChanged();
     if(yes){const chat=board.querySelector('#quick-chat');if(chat)chat.hidden=true;controls[0]?.button.focus();}
     else entrance.focus();
   }
   entrance.onclick=()=>open(panel.hidden);shade.onclick=()=>open(false);
   board.addEventListener('keydown',event=>{if(!panel.hidden&&event.key==='Escape'){event.stopPropagation();open(false);}});
+  board.addEventListener('nardino-preview-automation',sync);
   board.append(shade,panel,entrance);sync();
 }
 
@@ -684,7 +701,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview124');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview125');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
