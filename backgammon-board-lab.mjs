@@ -231,14 +231,14 @@ function bindLookDrag(target,handlers,twoAxis=false){
   if(start?.id!==e.pointerId)return;
   const x=e.clientX-start.x,y=e.clientY-start.y;
   if(!start.drag&&(twoAxis?Math.hypot(x,y)>=8:Math.abs(x)>=8&&Math.abs(x)>Math.abs(y)))start.drag=true;
-  if(start.drag)handlers.move(x,y);
+  if(start.drag)handlers.move(x,y,e);
  });
  function finish(e,cancelled){
   if(start?.id!==e.pointerId)return;
   const {x,y,drag}=start;start=null;
   if(drag){
    blockClick=true;
-   handlers.end(e.clientX-x,e.clientY-y,cancelled);
+   handlers.end(e.clientX-x,e.clientY-y,cancelled,e);
   }
  }
  target.addEventListener('pointerup',e=>finish(e,false));
@@ -301,25 +301,32 @@ function openBoardDetail(id,look,fa,select){
  dialog.showModal();
 }
 const menuDiceState=new WeakMap();
-const tapSpinSeconds=1.55, tapSpinSpeed=940;
-function tapSpinAngle(state,t){
- if(!Number.isFinite(state.tapStart))return state.tapCarry||0;
- const u=Math.max(0,Math.min(1,(t-state.tapStart)/1000/tapSpinSeconds));
- return (state.tapCarry||0)+tapSpinSpeed*tapSpinSeconds*(u-u*u+u*u*u/3);
+const coastMs=875;
+function releaseVelocity(samples,t){
+ const last=samples.at(-1);
+ if(samples.length<2||!last||t-last.t>75)return {x:0,y:0};
+ const first=samples.find(p=>p!==last&&last.t-p.t<=105)??samples.at(-2);
+ const duration=Math.max(16,t-first.t);
+ const x=(last.x-first.x)/duration,y=(last.y-first.y)/duration,length=Math.hypot(x,y);
+ if(length<.085)return {x:0,y:0};
+ const scale=Math.min(1,1.15/length);
+ return {x:x*scale,y:y*scale};
 }
-function boostDicePair(button){
- if(document.documentElement.dataset.labAnimations==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const t=performance.now();
- for(const die of button.querySelectorAll('.lab-css-die')){
-  const state=menuDiceState.get(die);
-  if(!state||state.drag)continue;
-  state.tapCarry=tapSpinAngle(state,t);state.tapStart=t;
- }
+function coastState(elapsed){
+ const t=Math.max(0,elapsed),u=Math.min(1,t/coastMs);
+ // Integrated easing: hand speed falls to zero, while autopilot gently takes over.
+ return {coast:coastMs*(u-u*u+u*u*u/3),
+  ambient:coastMs*(u*u*u-.5*u*u*u*u)+Math.max(0,t-coastMs),
+  fade:u*u*(3-2*u)};
 }
 function dicePose(state,t){
  if(state.drag)return state.drag;
- const dt=(t-state.epoch)/1000,spin=(dt*state.speed+tapSpinAngle(state,t))*state.dir;
- return 'translateY('+(-2+2.2*Math.sin(dt*1.7+state.phase))+'px) rotateX('+(spin*state.axis)+'deg) rotateY('+spin+'deg) rotateZ('+(spin*.42)+'deg) '+state.base;
+ const ms=t-state.epoch,seconds=ms/1000;
+ const glide=state.glide?coastState(ms):{coast:0,ambient:ms,fade:1};
+ const spin=glide.ambient/1000*state.speed*state.dir;
+ const vx=state.glide?.x||0,vy=state.glide?.y||0,dir=state.dir;
+ const x=-vy*glide.coast*3.2*dir,y=vx*glide.coast*3.2*dir,z=vx*glide.coast*.32*dir;
+ return 'translateY('+((-2+2.2*Math.sin(seconds*1.7+state.phase))*glide.fade)+'px) rotateX('+(spin*state.axis)+'deg) rotateY('+spin+'deg) rotateZ('+(spin*.42)+'deg) rotateX('+x+'deg) rotateY('+y+'deg) rotateZ('+z+'deg) '+state.base;
 }
 function animateMenuDice(layer){
  const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
@@ -353,14 +360,16 @@ function bindDiceDrag(button){
    base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
   menuDiceState.set(die,state);die.style.transform=state.base;return state;
  });
- let lastX,lastY,matrices;
+ let lastX,lastY,matrices,samples;
  bindLookDrag(button,{
-  start(){lastX=0;lastY=0;matrices=null;},
-  move(x,y){
+  start(e){lastX=0;lastY=0;matrices=null;samples=[{x:0,y:0,t:e.timeStamp}];},
+  move(x,y,e){
    if(!matrices)matrices=dice.map(die=>{
     const pose=getComputedStyle(die).transform;
     return pose&&pose!=='none'?new DOMMatrix(pose):new DOMMatrix();
    });
+   samples.push({x,y,t:e.timeStamp});
+   while(samples.length>2&&e.timeStamp-samples[0].t>105)samples.shift();
    const dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;
    for(let i=0;i<dice.length;i++){
     const z=states[i].dir;
@@ -370,14 +379,20 @@ function bindDiceDrag(button){
     dice[i].style.transform=states[i].drag;
    }
   },
-  end(){
+  end(_x,_y,cancelled,e){
+   const noMotion=cancelled||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.labAnimations==='off';
+   const velocity=noMotion?{x:0,y:0}:releaseVelocity(samples,e.timeStamp);
+   const now=performance.now();
    for(let i=0;i<dice.length;i++){
     const state=states[i];
-    if(state.drag){state.base=state.drag;state.epoch=performance.now();state.drag=null;state.tapStart=null;state.tapCarry=0;}
+    if(!state.drag)continue;
+    state.base=state.drag;state.epoch=now;state.drag=null;state.glide=velocity;
+    dice[i].style.transform=dicePose(state,now);
    }
   }
  },true);
 }
+
 function randomThree(nodes,rng=Math.random){
  const pool=[...nodes];
  for(let i=0;i<Math.min(3,pool.length);i++){
@@ -428,7 +443,7 @@ function makeAppearanceChoices(kind,fa){
    const selected=setAppearance(kind,id,true);
    for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
   };
-  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else{select();boostDicePair(button);}});
+  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else select();});
  }
  group.append(grid);return group;
 }
