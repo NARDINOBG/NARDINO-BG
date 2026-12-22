@@ -269,8 +269,31 @@ function installPlayNowColors(title){
   title.style.setProperty('--play-now-neon',neon);
   title.style.setProperty('--play-now-halo',halo);
  };
- title.addEventListener('animationiteration',event=>{if(event.animationName==='lab-entry-title-blink')next();});
- next();
+ return next;
+}
+function runEntryLights(title,button,chooseColor){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const random=(lo,hi)=>lo+Math.random()*(hi-lo);
+ const lights=[
+  {node:title,first:[150,480],bright:[800,1450],dim:[820,1750],on:false,timer:null},
+  {node:button,first:[520,950],bright:[850,1550],dim:[690,1630],on:false,timer:null}
+ ];
+ const sync=()=>{
+  const animate=!document.hidden&&!reduced.matches&&document.documentElement.dataset.labAnimations!=='off';
+  for(const light of lights){
+   clearTimeout(light.timer);light.on=false;light.node.dataset.bright='off';
+   if(!animate)continue;
+   const toggle=()=>{
+    light.on=!light.on;
+    if(light.on&&light.node===title)chooseColor();
+    light.node.dataset.bright=light.on?'on':'off';
+    light.timer=setTimeout(toggle,random(...(light.on?light.bright:light.dim)));
+   };
+   light.timer=setTimeout(toggle,random(...light.first));
+  }
+ };
+ document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);sync();
+ return ()=>{document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);for(const light of lights)clearTimeout(light.timer);};
 }
 function showEntryMenu(board,start){
  drawEntryCheckers(board);
@@ -281,7 +304,7 @@ function showEntryMenu(board,start){
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
  layer.setAttribute('aria-labelledby','lab-entry-title');
  const card=document.createElement('section');card.className='lab-entry-card';
- const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';installPlayNowColors(title);
+ const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const label=document.createElement('span');label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';play.append(label);
  const portrait=board.querySelector('#profile-right img');
@@ -305,10 +328,11 @@ function showEntryMenu(board,start){
   play.append(badge);
  }
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
- card.append(title,play,error);layer.append(card);board.append(layer);play.focus();
+ card.append(title,play,error);layer.append(card);board.append(layer);
+ const stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();play.focus();}});
  play.addEventListener('click',async()=>{
-  if(play.disabled)return;play.disabled=true;error.hidden=true;
+  if(play.disabled)return;play.disabled=true;error.hidden=true;stopBlink();
   for(const node of old)node.inert=false;
   try{await start();layer.remove();if(!board.inert)board.querySelector('#go')?.focus();}
   catch{for(const node of old)node.inert=true;error.hidden=false;error.textContent=fa?'بازی باز نشد. صفحه رو دوباره بارگذاری کن.':'The game could not start. Reload this page.';}
