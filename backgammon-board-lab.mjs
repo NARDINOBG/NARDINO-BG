@@ -402,8 +402,15 @@ try {
   const boardPage = main.cloneNode(true);
   boardPage.querySelectorAll('script,[id^=daily-auth],#daily-sign-in').forEach(node=>node.remove());
   boardPage.querySelectorAll('[data-daily-level]').forEach(button=>button.disabled=false);
+  const matchLengthLabel = boardPage.querySelector('label[for="daily-target"]');
+  matchLengthLabel.textContent = 'Match Length';
+  matchLengthLabel.dataset.fa = 'طول مسابقه';
   boardPage.querySelectorAll('#daily-target option').forEach(option => {
-    if(option.value==='2')option.remove();
+    const points = option.value;
+    if(points==='2'){option.remove();return;}
+    option.value = points;
+    option.textContent = points + (points==='1'?' point':' points');
+    option.dataset.fa = Number(points).toLocaleString('fa-IR') + ' امتیاز';
   });
   const levelLabel = boardPage.querySelector('#daily-level .daily-level-options')?.previousElementSibling;
   if(levelLabel?.tagName==='LEGEND'){
