@@ -158,6 +158,32 @@ function modernMiniStorage(side,c){
   '<rect x="'+(x+.40)+'" y="49.9" width="4.3" height="4.3" rx=".55" fill="'+c[3]+'" stroke="'+c[11]+'" stroke-width=".42"/>'+
   '<path d="M'+(x+1.65)+' 51.35q0-.8 .9-.8t.85 .68q0 .45-.65 .8l-1.1 .86h1.85" fill="none" stroke="'+c[8]+'" stroke-width=".39" stroke-linecap="round" stroke-linejoin="round"/></g>';
 }
+function flatAchaemenidLotus(x,y,scale,color){
+ const leaf='M0 2C-2.9 -1.3-4.1 -7.5 0 -11.5C4.1 -7.5 2.9 -1.3 0 2Z';
+ const petals=[-63,-42,-21,0,21,42,63].map((angle,i)=>
+  '<path d="'+leaf+'" transform="rotate('+angle+' 0 2) scale('+(1-Math.abs(3-i)*.095)+')" fill="'+color+'" fill-opacity="'+(i===3?.89:.66)+'"/>').join('');
+ return '<g class="lab-flat-achaemenid-lotus" transform="translate('+x+' '+y+') scale('+scale+')" fill="'+color+'">'+petals+
+ '<path d="M-9.3 .1Q-4.3 2.9-1 4.1L-1.4 5.8H1.4L1 4.1Q4.3 2.9 9.3 .1Q4.2 .4 0 2.5Q-4.2 .4-9.3 .1Z" opacity=".79"/>'+
+ '<path d="M-.42 4.8h.84v6.2h-.84zM-4.1 11h8.2v.9h-8.2z" opacity=".67"/></g>';
+}
+function scrollCarvedFaravahar(c){
+ const scroll=['M25 32C21 23 10 28 9 17C8 9 17 7 20 13C23 18 15 22 13 17C11 13 16 11 17 15',
+  'M24 28C17 27 16 32 9 31C5 31 5 25 8 24C11 22 13 26 10 27',
+  'M20 23C23 19 25 14 23 8','M15 26C10 22 8 21 5 21','M21 11C19 7 16 6 14 7','M18 29C19 32 21 34 24 35'];
+ const leaves=['M6 18Q8 12 11 10Q10 17 6 18Z','M10 21Q14 18 18 20Q15 25 10 21Z','M17 25Q18 21 23 19Q22 25 17 25Z','M5 28Q5 23 8 22Q9 26 5 28Z','M12 31Q15 28 18 29Q17 33 12 31Z','M21 25Q24 23 25 20Q26 25 21 25Z','M17 8Q20 5 23 6Q22 9 17 8Z'];
+ const group=scroll.map(d=>'<path d="'+d+'" fill="none" stroke="'+c[8]+'" stroke-width="2.1"/><path d="'+d+'" fill="none" stroke="'+c[10]+'" stroke-width=".92"/><path d="'+d+'" transform="translate(-.17 -.25)" fill="none" stroke="'+c[3]+'" stroke-opacity=".46" stroke-width=".34"/>').join('')+
+ leaves.map(d=>'<path d="'+d+'" fill="'+c[11]+'" stroke="'+c[10]+'" stroke-width=".55"/>').join('');
+ const tendrils='<g stroke-linecap="round" stroke-linejoin="round">'+group+'<g transform="translate(52 0) scale(-1 1)">'+group+'</g></g>';
+ const ring='<circle cx="26" cy="52" r="19" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width="1.15"/><circle cx="26" cy="51.65" r="17.45" fill="'+c[9]+'" stroke="'+c[4]+'" stroke-width=".58"/><circle cx="26" cy="51.65" r="15.95" fill="'+c[7]+'" stroke="'+c[11]+'" stroke-width=".64"/>';
+ const motif='<image href="/NARDINO-BG/board-preview-art/faravahar-wood.webp?v=156" x="10.4" y="39" width="31.2" height="25" preserveAspectRatio="xMidYMid meet"/>';
+ const frame='<rect x="2.3" y="2.3" width="47.4" height="99.4" rx="3.3" fill="none" stroke="'+c[5]+'" stroke-width="1.5"/>'+
+ '<rect x="4.8" y="4.8" width="42.4" height="94.4" rx="3" fill="'+c[8]+'" stroke="'+c[10]+'" stroke-width=".72"/>'+
+ '<rect x="3.45" y="3.45" width="45.1" height="97.1" rx="3" fill="none" stroke="'+c[3]+'" stroke-width=".41" stroke-dasharray=".8 .73"/>';
+ return '<g class="lab-scroll-carved-faravahar"><title>Ornate wooden relief with Faravahar</title>'+frame+tendrils+
+  '<g transform="translate(0 104) scale(1 -1)">'+tendrils+'</g>'+ring+
+  '<g transform="translate(.55 .65)" opacity=".74" style="filter:brightness(0)">'+motif+'</g>'+motif+'</g>';
+}
+
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
  const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
@@ -186,7 +212,7 @@ function boardMiniFace(id,look,side){
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,53,1.06,c[4]):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -212,8 +238,10 @@ function boardMiniBack(id,look){
  if(id==='walnut'){
   const chess=Array.from({length:64},(_,n)=>'<rect x="'+(7+n%8*4.75)+'" y="'+(33+Math.floor(n/8)*4.75)+'" width="4.75" height="4.75" fill="'+((n%8+Math.floor(n/8))%2?c[6]:c[3])+'"/>').join('');
   art=carvedTrim(c)+chess+'<rect x="6" y="32" width="40" height="40" fill="none" stroke="'+c[10]+'"/>';
- }else if(id==='beech'||id==='inlay'){
-  const gate=id==='beech';
+ }else if(id==='inlay'){
+  art=scrollCarvedFaravahar(c);
+ }else if(id==='beech'){
+  const gate=true;
   const src='/NARDINO-BG/board-preview-art/'+(gate?'gate-wood.webp':'faravahar-wood.webp')+'?v=156';
   const box=gate?'x="7" y="24" width="38" height="56"':'x="4" y="36" width="44" height="32"';
   const motif='<image '+box+' href="'+src+'" preserveAspectRatio="xMidYMid meet"/>';
@@ -629,7 +657,7 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
 
     }
-    return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
+    return shapes+'<g class="lab-walnut-lotus">'+flatAchaemenidLotus((left+right)/2,(top+bottom)/2,9.5,'var(--lab-board-color-4)')+'</g>' + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
     <rect class="lab-material lab-material-leather" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-grain)"/>
     <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
