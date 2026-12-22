@@ -270,6 +270,14 @@ function showEntryMenu(board,start){
   if(rain){
    rain.querySelector('mask')?.setAttribute('id','lab-entry-ai-rain-mask');
    rain.querySelector('[mask]')?.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
+   // A thumbnail cannot resolve densely packed letters. Keep distinct drops,
+   // without the glow/streaks used on the full-size board portrait.
+   [...rain.querySelectorAll('.lab-ai-rain-stream')].forEach((stream,column)=>{
+    if(column%2){stream.remove();return;}
+    stream.querySelector('path')?.remove();
+    const glyphs=[...stream.querySelectorAll('text')];
+    glyphs.forEach((glyph,index)=>{if((glyphs.length-1-index)%2)glyph.remove();});
+   });
    badge.append(rain);
   }
   play.append(badge);
