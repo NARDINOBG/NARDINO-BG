@@ -1,17 +1,15 @@
-// Mirror the pockets and playfields across the existing center bar.
+// The preview uses the former empty left rail for the two playing fields.
 const W = 1846, H = 852, top = 93, bottom = 803;
-const barCenter = 927; // Midpoint of the visible outer gold frame in the legacy artwork.
-const leafWidth = 32.2; // Keep both leaves equal while narrowing the center bar by 30%.
-const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
-const mirror = x => 2 * barCenter - x;
-// Reclaim unused margins next to the wells and rails; keep both playing halves equal.
+const leafWidth = 32.2;
 const rightFieldEdge = 1604, trayRailEdge = rightFieldEdge + 70;
-const sideGap = 12; // Twice the six-unit red seam in the center of the board.
-const sideWidth = 136, sideCorner = 26;
+const sideGap = 12, sideWidth = 136, sideCorner = 26;
 const rightMenuLeft = trayRailEdge + sideGap;
-const leftMenuLeft = mirror(rightMenuLeft + sideWidth);
-const leftProfileCenter = leftMenuLeft + sideWidth / 2;
-const leftFieldEdge = mirror(rightFieldEdge), leftTrayRailEdge = mirror(trayRailEdge);
+const leftTrayRailEdge = 32; // Outside edge of the removed empty rail.
+const leftFieldEdge = leftTrayRailEdge + 70;
+const barCenter = (leftFieldEdge + rightFieldEdge) / 2;
+const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
+const leftProfileCenter = leftTrayRailEdge + 33;
+const rightProfileCenter = rightMenuLeft + sideWidth / 2;
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
 const laneWidth = Math.min(...fields.map(widthOfLane));
@@ -58,7 +56,7 @@ function drawField() {
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
   const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
   const boardShape = `<path d="${boardOutline}"/>`;
-  const sideRects = [leftMenuLeft,rightMenuLeft].map(x => frameRect(x,145,sideWidth,662.5,sideCorner)).join('');
+  const sideRects = frameRect(rightMenuLeft,145,sideWidth,662.5,sideCorner);
   const base = boardShape + sideRects;
   // Continue the perimeter’s bevel and gold across the bottom of the score header.
   const headerRule = `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
@@ -177,14 +175,20 @@ try {
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
-  board.style.setProperty('--lab-profile-right', 100 * mirror(leftProfileCenter) / W + '%');
-  board.style.setProperty('--lab-player-left', 100 * (leftTrayRailEdge + 18) / W + '%');
+  board.style.setProperty('--lab-profile-right', 100 * rightProfileCenter / W + '%');
+  board.style.setProperty('--lab-player-left', 100 * 198 / W + '%');
   board.style.setProperty('--lab-player-right', 100 * (W - trayRailEdge + 18) / W + '%');
-  board.style.setProperty('--lab-cube-center', 100 * mirror(rightWellCenter) / W + '%');
+  board.style.setProperty('--lab-cube-center', 100 * (leftTrayRailEdge + 35) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
-  // Left controls are intentionally blank. The cube remains a visual preview
-  // when the AI game does not allow doubling.
+  const leftDiceCenter = (leftFieldEdge + barLeft)/2, rightDiceCenter = (barRight + rightFieldEdge)/2;
+  const openingWidth = (rightDiceCenter-leftDiceCenter)/.762;
+  board.style.setProperty('--lab-score-center',100*barCenter/W+'%');
+  board.style.setProperty('--lab-dice-left',100*leftDiceCenter/W+'%');
+  board.style.setProperty('--lab-dice-right',100*rightDiceCenter/W+'%');
+  board.style.setProperty('--lab-dice-opening-left',100*(leftDiceCenter-.119*openingWidth)/W+'%');
+  board.style.setProperty('--lab-dice-opening-width',100*openingWidth/W+'%');
+  // The cube remains a visual preview when doubling is unavailable.
   const cube = board.querySelector('#cube');
   const cubeRail = document.createElement('div');
   cubeRail.className = 'lab-cube-rail';
