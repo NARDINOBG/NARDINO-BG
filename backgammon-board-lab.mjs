@@ -235,6 +235,20 @@ try {
     undoLabel.textContent = 'Undo';
     undo.append(undoLabel);
   }
+  // Add a real gold vector outline around each glyph, never around the hit area.
+  for (const id of ['chat','undo','flag']) {
+    const icon=board.querySelector('#'+id+' svg');
+    if(!icon)continue;
+    const outline=document.createElementNS(ns,'g');
+    outline.setAttribute('class','lab-icon-outline');
+    outline.setAttribute('stroke','#e9bd6b');
+    outline.setAttribute('stroke-width','3.6');
+    outline.setAttribute('fill','none');
+    outline.setAttribute('stroke-linecap','round');
+    outline.setAttribute('stroke-linejoin','round');
+    for(const path of [...icon.querySelectorAll('path')]) outline.append(path.cloneNode(true));
+    icon.prepend(outline);
+  }
   board.dataset.profileName='Player';
   board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
