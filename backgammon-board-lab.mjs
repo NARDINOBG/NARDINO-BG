@@ -365,11 +365,6 @@ try {
   const undoArrow = undo?.querySelector('svg path');
   if (undoArrow) {
     undoArrow.setAttribute('d', 'M9 5 4 10l5 5M4 10h9c4 0 7 2.1 7 5.4s-3 5.1-7 5.1H9');
-    const undoLabel = document.createElement('span');
-    undoLabel.className = 'lab-undo-label';
-    undoLabel.setAttribute('aria-hidden', 'true');
-    undoLabel.textContent = 'Undo';
-    undo.append(undoLabel);
   }
   // Add a real gold vector outline around each glyph, never around the hit area.
   for (const id of ['chat','undo','flag']) {
