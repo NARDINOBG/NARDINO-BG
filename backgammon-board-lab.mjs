@@ -160,7 +160,7 @@ function boardMiniFace(id,look,side){
   return Array.from({length:n},(_,j)=>'<circle cx="'+x+'" cy="'+(fromTop?12+j*4:92-j*4)+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>').join('');
  };
  const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const seats=iranian?checkerSeatBed(3.45,8.05,45.1,7.9,c[9],c[10])+checkerSeatBed(3.45,88.05,45.1,7.9,c[9],c[10])+Array.from({length:6},(_,i)=>{
+ const seats=iranian?checkerSeatBed(3.45,8.05,45.1,7.9,c[8],c[10])+checkerSeatBed(3.45,88.05,45.1,7.9,c[8],c[10])+Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
   return checkerSeat(x,12,3.45,false,c[9],c[10],c[8])+checkerSeat(x,92,3.45,true,c[9],c[10],c[8]);
  }).join(''):modernMiniStorage(side,c);
@@ -183,9 +183,29 @@ function boardMiniBack(id,look){
  if(id==='walnut'){
   const chess=Array.from({length:64},(_,n)=>'<rect x="'+(7+n%8*4.75)+'" y="'+(33+Math.floor(n/8)*4.75)+'" width="4.75" height="4.75" fill="'+((n%8+Math.floor(n/8))%2?c[6]:c[3])+'"/>').join('');
   art=carvedTrim(c)+chess+'<rect x="6" y="32" width="40" height="40" fill="none" stroke="'+c[10]+'"/>';
- }else if(id==='beech'||id==='inlay'){
-  const relief=Array.from({length:8},(_,i)=>'<ellipse cx="26" cy="37" rx="5.5" ry="12" transform="rotate('+(i*45)+' 26 52)" fill="'+(i%2?c[6]:c[11])+'" stroke="'+c[10]+'" stroke-width=".75"/>').join('');
-  art=carvedTrim(c)+'<path d="M26 16 43 52 26 88 9 52Z" fill="'+c[7]+'" stroke="'+c[10]+'"/>'+relief+'<circle cx="26" cy="52" r="4" fill="'+c[3]+'" stroke="'+c[10]+'"/>';
+ }else if(id==='beech'){
+  // The terrace stairs, tall columns and double capitals evoke Persepolis in miniature.
+  const columns=[14,22,30,38].map((x,i)=>'<path d="M'+(x-3)+' 39l1.5 2H'+(x+1.5)+'l1.5-2v3l-2 1v23h2v2h-6v-2h2V43l-2-1z" fill="'+(i%2?c[11]:c[9])+'"/>').join('');
+  art=carvedTrim(c)+'<g class="lab-relief-persepolis" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M8 71h36v4H8zM11 68h30v3H11zM14 75h24v3H14zM17 78h18v3H17z" fill="'+c[9]+'" stroke="'+c[10]+'" stroke-width=".67"/>'+
+    '<g transform="translate(1.2 1.2)" opacity=".48" stroke="#25150e" stroke-width="1.8">'+columns+'</g>'+
+    '<g stroke="'+c[3]+'" stroke-width=".53">'+columns+'</g>'+
+    '<path d="M9 37h34v3H9zM11 34h30v3H11zM15 30h22v4H15z" fill="'+c[11]+'" stroke="'+c[3]+'" stroke-width=".62"/>'+
+    '<path d="M11 46v18m30-18v18" fill="none" stroke="'+c[10]+'" stroke-width=".6" opacity=".52"/>'+
+    '</g>';
+ }else if(id==='inlay'){
+  const wing='M24 49c-4-1-8-5-18-4l2.8 3 3 .7 2.5 2 3 .4 2.6 2 4.2-.7z';
+  const faravahar='<path d="'+wing+'"/><path transform="translate(52 0) scale(-1 1)" d="'+wing+'"/>'+
+    '<circle cx="26" cy="51" r="5.1" fill="none" stroke-width="1.2"/>'+
+    '<path d="M24 55l-2.2 7 2 2.3L26 62l2.2 2.3 2-2.3-2.3-7z"/>'+
+    '<path d="M25 50v-5.5l-1.2-2 1.4-1.8 3 1.5-1 2.4 1 1.4h3v1.3h-3.6V50z"/>'+
+    '<path d="M8 46.8l10.7 3.4m-8.5-1.2 9 2.9m24.8-5.1-10.7 3.4m8.5-1.2-9 2.9M25 56l-1 5m4-5 1 5" fill="none" stroke-width=".48"/>'+
+    '<path d="M31 46v-2.4m-7.2 10.8-3.8 2.7m8.3-2.7 3.8 2.7" fill="none"/>';
+  art=carvedTrim(c)+'<g class="lab-relief-faravahar" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M7 42 26 33 45 42v17L26 69 7 59z" fill="'+c[9]+'" stroke="'+c[10]+'" stroke-width=".64"/>'+
+    '<g transform="translate(.8 1.1)" fill="'+c[8]+'" stroke="#1c100c" stroke-width="1.03">'+faravahar+'</g>'+
+    '<g fill="'+c[10]+'" stroke="'+c[3]+'" stroke-width=".63">'+faravahar+'</g>'+
+    '</g>';
  }else if(id==='stone'){
   art='<path d="M1 35 13 39 22 24 39 26 51 18M1 66l14-6 13 13 23-16M2 91l15-7 16 11 18-8" fill="none" stroke="#c4cad7" stroke-width="1.2" opacity=".42"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
  }else{
@@ -468,7 +488,7 @@ function drawField() {
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',inside='var(--lab-board-color-8)';
     const bedH=checkerVisualDiameter*1.36;
-    let seats=checkerSeatBed(left+4,top+firstCheckerCenter-bedH/2,right-left-8,bedH,wood,edge)+checkerSeatBed(left+4,bottom-firstCheckerCenter-bedH/2,right-left-8,bedH,wood,edge);
+    let seats=checkerSeatBed(left+4,top+firstCheckerCenter-bedH/2,right-left-8,bedH,inside,edge)+checkerSeatBed(left+4,bottom-firstCheckerCenter-bedH/2,right-left-8,bedH,inside,edge);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
