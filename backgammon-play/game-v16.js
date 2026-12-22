@@ -422,6 +422,8 @@ function scheduleComputer(){
   else if(traditional)delay=COMPUTER_PACING.finishDelay;
  }
  if(delay===null)return;
+ // Leave the settled dice and the no-move message visible before passing.
+ if(preview&&game.phase==='move'&&!moves.length&&!undoStack.length)delay=1150;
  const position=game;
  computerTimer=setTimeout(()=>{
   if(game!==position||document.hidden||rolling||flagStage||(daily&&!el('daily-level').hidden))return;
@@ -551,12 +553,14 @@ function visibleRoll(side,count,commit,prefix=[]){
  gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
- const duration=preview?380:COMPUTER_PACING.rollDuration;
+ const duration=preview?740:COMPUTER_PACING.rollDuration;
  if(computer&&duration===0){commit(result);render();return;}
- rolling={side,faces:[...prefix,...Array.from({length:count},rollDie)]};
+ // Preview shows the actual dice throughout the animation, never placeholder faces.
+ const shown=preview?(count===2?result.slice().sort((a,b)=>a-b):result):Array.from({length:count},rollDie);
+ rolling={side,faces:[...prefix,...shown],animatedFrom:prefix.length};
  render();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!reduced)rollFrameTimer=setInterval(()=>{
+ if(!preview&&!reduced)rollFrameTimer=setInterval(()=>{
   if(!rolling)return;
   rolling.faces=[...prefix,...Array.from({length:count},rollDie)];
   paintDice(rolling.faces,true);
@@ -567,7 +571,7 @@ function visibleRoll(side,count,commit,prefix=[]){
   if(game!==position)return;
   commit(result);
   render();
- },reduced?260:duration);
+ },reduced?(preview?0:260):duration);
 }
 function scheduleOpening(){
  clearTimeout(openingTimer);
@@ -723,24 +727,34 @@ function positionPieces(game,starts=new Set()){
  }
  return {pieces,targets};
 }
-function paintDice(values,isRolling=false){
+function paintDice(values,isRolling=false,moves=[]){
  const pips=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
  const dice=el('dice');
  dice.classList.toggle('rolling',isRolling);
  dice.dataset.rollingSide=rolling?.side||'';
  const opening=game.phase==='opening',fa=document.documentElement.lang==='fa';
  const side=rolling?.side||(game.phase==='roll'?opposite(game.turn):game.turn);
- const slots=diceSlots(values,game.phase==='move'?game.remaining:[],opening||isRolling);
+ const doubleRoll=!!(preview&&isRolling&&!opening&&values.length===2&&values[0]===values[1]);
+ const slots=diceSlots(doubleRoll?Array(4).fill(values[0]):values,game.phase==='move'?game.remaining:[],opening||isRolling);
+ const playable=preview&&!opening&&!isRolling&&game.phase==='move'?new Set(moves.map(move=>move[2])):null;
  dice.dataset.zone=opening?'opening':side===view?'right':'left';
  dice.dataset.double=String(slots.length===4);
- dice.innerHTML=slots.map(({face,spent},index)=>'<button data-die="'+index+'" aria-label="'+dieLabel(face,spent,fa)+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+(spent?'spent':'')+'">'+pips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>').join('');
+ if(preview)dice.dataset.rollMotion=isRolling?'drop':'';
+ dice.innerHTML=slots.map(({face,spent},index)=>{
+  const blocked=playable&&!spent&&!playable.has(face);
+  const extra=doubleRoll&&(index===0||index===3);
+  const falling=preview&&isRolling&&!extra&&index>=rolling.animatedFrom;
+  const label=dieLabel(face,spent,fa)+(blocked?(fa?' · حرکت ندارد':' · No legal move'):'');
+  const style=(spent?'spent':blocked?'lab-die-blocked':'')+(extra?' lab-die-extra':falling?' lab-die-fall':'');
+  return '<button data-die="'+index+'" aria-label="'+label+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2&&!blocked?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+style+'">'+pips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>';
+ }).join('');
 }
 function render(){
  cancelCheckerDrag();
  const moves=legalMoves(game,game.turn,traditional),starts=new Set(computerTurn()?[]:moves.filter(m=>!traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]));
  const {pieces,targets}=positionPieces(game,rolling?new Set():starts);
  el('pieces').innerHTML=pieces;el('targets').innerHTML=targets;
- paintDice(rolling?.faces??diceOrder,!!rolling);
+ paintDice(rolling?.faces??diceOrder,!!rolling,moves);
  el('name-left').textContent=name(view);
  el('name-right').textContent=name(opposite(view));
  el('off-white').textContent=view==='w'?game.offW:game.offB;

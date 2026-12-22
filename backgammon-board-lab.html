@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="72">
+<meta name="board-preview-version" content="73">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -209,6 +209,31 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #dice[data-double="true"] {--dice-half:10.7575%}
 .board-lab #board #dice[data-zone="left"] {--dice-center:var(--lab-dice-left)}
 .board-lab #board #dice[data-zone="opening"] {left:var(--lab-dice-opening-left);width:var(--lab-dice-opening-width)}
+
+/* Two physical dice fall into the current player's half. */
+.board-lab #board #dice button.lab-die-blocked {opacity:1;filter:saturate(.42) brightness(.59)}
+.board-lab #board #dice[data-roll-motion="drop"] > button {animation:none}
+.board-lab #board #dice[data-roll-motion="drop"] > .lab-die-extra {visibility:hidden}
+@media (prefers-reduced-motion:no-preference) {
+ .board-lab #board #dice[data-roll-motion="drop"] > .lab-die-fall {
+  --travel:-26%;--tilt:1;
+  animation:lab-dice-drop .66s linear both;
+  transform-origin:center center;
+ }
+ .board-lab #board #dice[data-roll-motion="drop"] > .lab-die-fall:nth-child(even) {
+  --travel:26%;--tilt:-1;animation-delay:.065s;
+ }
+}
+@keyframes lab-dice-drop {
+ 0% {opacity:0;transform:perspective(360px) translate3d(var(--travel),-42cqh,0) rotate(0deg) rotateX(52deg) scale(.74);animation-timing-function:ease-in}
+ 9% {opacity:1}
+ 48% {transform:perspective(360px) translate3d(calc(var(--travel) * .35),5%,0) rotate(calc(235deg * var(--tilt))) rotateX(-15deg) scale(1.04,.91);animation-timing-function:ease-out}
+ 65% {transform:perspective(360px) translate3d(calc(var(--travel) * -.26),-46%,0) rotate(calc(313deg * var(--tilt))) rotateX(20deg);animation-timing-function:ease-in}
+ 80% {transform:perspective(360px) translate3d(calc(var(--travel) * -.12),4%,0) rotate(calc(346deg * var(--tilt))) scale(1.03,.94);animation-timing-function:ease-out}
+ 90% {transform:translateY(-12%) rotate(calc(359deg * var(--tilt)))}
+ 100% {opacity:1;transform:none}
+}
+
 .board-lab #board .opening-left {left:var(--lab-dice-right)}
 .board-lab #board .opening-right {left:var(--lab-dice-left)}
 /* Align the right-side controls within the rail, clear of the trays and edge. */
@@ -472,6 +497,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=72"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=73"></script>
 </body>
 </html>
