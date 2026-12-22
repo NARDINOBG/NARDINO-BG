@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="97">
+<meta name="board-preview-version" content="98">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -517,10 +517,12 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab [hidden] {display:none}
 
 /* Fit the compact action rail above the original centered Roll. */
+.board-lab #board #undo svg{top:36%}
+.board-lab #board #flag svg{top:59%}
 .board-lab #board :is(#chat,#undo,#flag){height:8.7%!important;bottom:auto!important}
-.board-lab #board #chat{top:13.65%!important}
+.board-lab #board #chat{top:13.35%!important}
 .board-lab #board #undo,.board-lab #board .undo-cover{top:22.75%!important;height:8.7%}
-.board-lab #board #flag{top:31.85%!important}
+.board-lab #board #flag{top:32%!important}
 .board-lab #board #go{top:52%!important}
 .board-lab #board #quick-chat{top:14%;max-height:66%}
 .board-lab #board #lab-settings-button{position:absolute;left:calc(var(--lab-control-center) + .35cqw);top:3.35%;transform:translateX(-50%);z-index:6;width:min(5cqw,11.5cqh);height:9.5%;display:grid;place-items:center;padding:0;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;box-shadow:none;color:#f6cf87;touch-action:manipulation}
