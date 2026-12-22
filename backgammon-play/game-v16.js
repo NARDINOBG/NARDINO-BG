@@ -1093,7 +1093,8 @@ el('chat-close').onclick=()=>{
 };
 function selectChatPhrase(choice){
  if(!choice||el('chat').disabled||chatMuted||el('quick-chat').hidden)return;
- const target=el(opposite(game.turn)===view?'chat-white':'chat-black');
+ // Guest practice reactions belong to the human sender, regardless of whose turn it is.
+ const target=el(preview?'chat-white':opposite(game.turn)===view?'chat-white':'chat-black');
  clearChat();
  target.textContent=phrases[Number(choice.dataset.phrase)];
  closeChat();
