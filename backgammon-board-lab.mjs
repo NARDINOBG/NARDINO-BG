@@ -22,16 +22,19 @@ const diameter = Math.min(widthOfLane(fields[0])*.94, laneWidth-1);
 const pointLength = (bottom - top) * .382;
 const stackStep = 62;
 const iranianStackStep = 47;
-const iranianFirstCheckerCenter = diameter * .417;
+const iranianSeatDepth = diameter * .51;
+const iranianCheckerScale = .8585;
 // Match the horizontal width of the tapered point at the inner edge of the
 // first checker; its center and the independent hit target stay unchanged.
 const firstCheckerCenter = diameter / 2;
 const checkerVisualDiameter = laneWidth * (pointLength - firstCheckerCenter) / (pointLength + laneWidth / 2);
 const checkerVisualScale = checkerVisualDiameter / diameter;
+const iranianCheckerRadius = checkerVisualDiameter * iranianCheckerScale / 2;
+document.documentElement.style.setProperty('--lab-iranian-checker-scale', String(iranianCheckerScale));
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
 function pointY(lower, rank) {
   if(boardLooks[appearance.board]?.family==='iranian'){
-    const offset=iranianFirstCheckerCenter+rank*iranianStackStep;
+    const offset=iranianSeatDepth+rank*iranianStackStep;
     return 100*(lower?bottom-offset:top+offset)/H+'%';
   }
   const anchor = lower ? bottom - rank * stackStep : top + rank * stackStep;
@@ -141,24 +144,23 @@ function paintRollingDie(die,face,progress,index){
 }
 // A shallow circular seat for the first checker at the broad foot of each point.
 // Carve six open scoops from one solid wooden strip, as on a physical shoneh.
-function sharedCheckerRail(x,y,width,depth,scoop,lower,wood,edge,shade){
- const n=v=>Number(v.toFixed(2)),step=width/6,d=n(depth),v=n(depth-scoop);
+function sharedCheckerRail(x,y,width,mouth,checkerRadius,lower,wood,edge,shade){
+ const n=v=>Number(v.toFixed(2)),step=width/6;
+ const shadow=n(step*.023),outline=n(step*.034),clearance=shadow+outline/2+step*.012;
+ const radius=Math.min(step*.452,checkerRadius+clearance),rad=n(radius);
+ const tip=n(mouth+step*.12),at=n(mouth);
  let cut='';
  for(let i=5;i>=0;i--){
-  const right=(i+1)*step,left=i*step,mid=(left+right)/2;
-  cut+='C'+n(right-step*.105)+' '+d+' '+n(mid+step*.31)+' '+n(depth-scoop*.37)+' '+n(mid+step*.29)+' '+n(depth-scoop*.52)+
-       'C'+n(mid+step*.24)+' '+n(depth-scoop*.85)+' '+n(mid+step*.13)+' '+v+' '+n(mid)+' '+v+
-       'C'+n(mid-step*.13)+' '+v+' '+n(mid-step*.24)+' '+n(depth-scoop*.85)+' '+n(mid-step*.29)+' '+n(depth-scoop*.52)+
-       'C'+n(mid-step*.31)+' '+n(depth-scoop*.37)+' '+n(left+step*.105)+' '+d+' '+n(left)+' '+d;
+  const left=i*step,cx=left+step/2;
+  cut+='L'+n(cx+radius)+' '+at+'A'+rad+' '+rad+' 0 0 0 '+n(cx-radius)+' '+at+'L'+n(left)+' '+tip;
  }
- const profile='M0 0H'+n(width)+'V'+d+cut+'Z';
- const lip='M'+n(width)+' '+d+cut;
- const rise=n(step*.085);
+ const profile='M0 0H'+n(width)+'V'+tip+cut+'Z';
+ const lip='M'+n(width)+' '+tip+cut;
  const transform=lower?'translate('+n(x+width)+' '+n(y)+') rotate(180)':'translate('+n(x)+' '+n(y)+')';
  return '<g class="lab-shared-checker-rail" transform="'+transform+'">'+
- '<path transform="translate(0 '+rise+')" d="'+profile+'" fill="'+shade+'" opacity=".83"/>'+
+ '<path transform="translate(0 '+shadow+')" d="'+profile+'" fill="'+shade+'" opacity=".83"/>'+
  '<path d="'+profile+'" fill="'+wood+'"/>'+
- '<path d="'+lip+'" fill="none" stroke="'+edge+'" stroke-width="'+n(step*.045)+'" opacity=".75"/>'+
+ '<path d="'+lip+'" fill="none" stroke="'+edge+'" stroke-width="'+outline+'" stroke-linejoin="miter" opacity=".75"/>'+
  '<path d="M0 '+n(step*.1)+'H'+n(width)+'" fill="none" stroke="'+edge+'" stroke-width="'+n(step*.037)+'" opacity=".39"/></g>';
 }
 function modernMiniStorage(side,c){
@@ -210,6 +212,7 @@ function scrollCarvedFaravahar(c){
   raisedWoodArt(motif)+'</g>';
 }
 
+const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
 const miniOpeningRows=[[5,0,0,0,-3,0,-5,0,0,0,0,2],[-5,0,0,0,3,0,5,0,0,0,0,-2]];
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
@@ -221,10 +224,10 @@ function boardMiniFace(id,look,side){
  const stack=(i,n,fromTop,dark)=>{
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
-   const y=iranian?(fromTop?11.3+j*2.98:92.7-j*2.98):(fromTop?12+j*4:92-j*4);
+   const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):(fromTop?12+j*4:92-j*4);
    if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>';
    const shades=dark?['#151513','#655950','#292521','#514740','#27231f','#817369']:['#ae936a','#fff1cb','#b69a6e','#fff0c8','#d7bf98','#fff7de'];
-   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+y+') scale(.7395)">'+
+   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+miniIranianCheckerScale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
     '<circle r="3.03" fill="'+shades[0]+'"/><circle cy="-.10" r="2.82" fill="'+shades[1]+'"/>'+
     '<circle cy=".04" r="2.43" fill="'+shades[2]+'"/><circle cy="-.07" r="2.23" fill="'+shades[3]+'"/>'+
@@ -235,8 +238,8 @@ function boardMiniFace(id,look,side){
  const offset=side==='left'?0:6;
  const pieces=iranian?miniOpeningRows.map((row,r)=>row.slice(offset,offset+6).map((n,i)=>stack(i,Math.abs(n),r===0,n<0)).join('')).join(''):
    side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const seats=iranian?sharedCheckerRail(origin,7.1,span,7.7,4.7,false,c[9],c[10],c[8])+
-  sharedCheckerRail(origin,96.9,span,7.7,4.7,true,c[9],c[10],c[8]):modernMiniStorage(side,c);
+ const seats=iranian?sharedCheckerRail(origin,7.1,span,miniIranianSeatDepth,miniIranianCheckerRadius,false,c[9],c[10],c[8])+
+  sharedCheckerRail(origin,96.9,span,miniIranianSeatDepth,miniIranianCheckerRadius,true,c[9],c[10],c[8]):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
@@ -675,9 +678,8 @@ function drawField() {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',shade='var(--lab-board-color-8)';
-    const depth=firstCheckerCenter+checkerVisualDiameter*.25;
-    const seats=sharedCheckerRail(left,top,right-left,depth,lane*.33,false,wood,edge,shade)+
-      sharedCheckerRail(left,bottom,right-left,depth,lane*.33,true,wood,edge,shade);
+    const seats=sharedCheckerRail(left,top,right-left,iranianSeatDepth,iranianCheckerRadius,false,wood,edge,shade)+
+      sharedCheckerRail(left,bottom,right-left,iranianSeatDepth,iranianCheckerRadius,true,wood,edge,shade);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
