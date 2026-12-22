@@ -222,7 +222,7 @@ function installPreviewSettings(board){
         locked=(key==='roll'||key==='cube')&&!!modes?.locked;
       button.setAttribute('aria-checked',String(on));
       button.disabled=locked||(isMode&&!modes);
-      state.textContent=root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off');
+      state.textContent=key==='roll'&&locked?(root.lang==='fa'?'اجباری در IRN':'IRN Required'):(root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off'));
       if(locked){
         const required=key==='cube'?(root.lang==='fa'?'دابل کیوب در سبک ایرانی وجود ندارد':'Double Cube unavailable in Traditional Iranian'):(root.lang==='fa'?'تاس خودکار، اجباری در سبک ایرانی':'Auto Roll, required in Traditional Iranian');
         button.setAttribute('aria-label',required);button.title=required;
