@@ -1069,7 +1069,7 @@ el('flag-confirm').onclick=()=>{
 el('flag-cancel').onclick=()=>{
  flagStage=null;el('flag-panel').hidden=true;render();
 };
-const phrases=['Good luck','Thanks','Well played','So lucky','Go...','😂','😭','😠','😬','👏','😴','😲','🤑'];
+const phrases=['Good luck','Thanks','Well played','So lucky','Go...','😂','😭','😠',preview?'😡':'😬','👏','😴','😲','🤑'];
 el('chat-options').innerHTML=phrases.map((phrase,i)=>'<button class="'+(i<5?'word':'emoji')+'" data-phrase="'+i+'">'+phrase+'</button>').join('');
 function closeChat(){el('quick-chat').hidden=true}
 function clearChat(){
