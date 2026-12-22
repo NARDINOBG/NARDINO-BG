@@ -362,6 +362,36 @@ function installReversePhoneHint(){
  queue();
 }
 
+function installEndMatchDialog(board){
+ const dialog=document.createElement('dialog');
+ if(typeof dialog.showModal!=='function')return;
+ const fa=document.documentElement.lang==='fa',text=(en,faText)=>fa?faText:en;
+ dialog.id='lab-end-confirm';dialog.dir=fa?'rtl':'ltr';
+ dialog.setAttribute('aria-labelledby','lab-end-title');
+ dialog.setAttribute('aria-describedby','lab-end-detail');
+ const badge=document.createElement('div');badge.className='lab-end-badge';badge.setAttribute('aria-hidden','true');
+ badge.innerHTML='<svg viewBox="0 0 64 48" fill="none"><ellipse cx="23" cy="28" rx="13" ry="10" fill="#672139" stroke="#f1bd72" stroke-width="2"/><ellipse cx="23" cy="26" rx="11" ry="7" stroke="#dfa968"/><ellipse cx="40" cy="20" rx="13" ry="10" fill="#d6a456" stroke="#ffe6a4" stroke-width="2"/><ellipse cx="40" cy="18" rx="10" ry="6" stroke="#fff0c5"/></svg>';
+ const title=document.createElement('h2');title.id='lab-end-title';title.textContent=text('End this match?','مسابقه رو می‌بندی؟');
+ const detail=document.createElement('p');detail.id='lab-end-detail';
+ detail.textContent=text("Your progress in this match will be cleared. This won’t count as a loss.",'پیشرفت همین مسابقه پاک می‌شه، ولی باختی ثبت نمی‌شه.');
+ const actions=document.createElement('div');actions.className='lab-end-actions';
+ const keep=document.createElement('button');keep.type='button';keep.autofocus=true;keep.textContent=text('Keep Playing','ادامهٔ بازی');
+ const end=document.createElement('button');end.type='button';end.className='lab-end-action';end.textContent=text('End Match','پایان مسابقه');
+ keep.onclick=()=>dialog.close('keep');
+ end.onclick=()=>dialog.close('end');
+ actions.append(keep,end);dialog.append(badge,title,detail,actions);document.body.append(dialog);
+ board.confirmPreviewEndMatch=()=>new Promise(resolve=>{
+  if(dialog.open){resolve(false);return;}
+  dialog.returnValue='';
+  dialog.addEventListener('close',()=>{
+   resolve(dialog.returnValue==='end');
+   board.dispatchEvent(new Event('nardino-preview-end-dialog'));
+  },{once:true});
+  dialog.showModal();
+  keep.focus();
+  board.dispatchEvent(new Event('nardino-preview-end-dialog'));
+ });
+}
 function installPreviewSettings(board){
   const root=document.documentElement;
   const read=k=>{try{return localStorage.getItem('nardino-preview-setting:'+k)!=='off';}catch{return true;}};
@@ -920,8 +950,9 @@ try {
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=menu.href;
   if(route.searchParams.get('stage')==='ai'){
+   installEndMatchDialog(board);
    history.replaceState(history.state,'',playRoute.href);
-   await import(root+'backgammon-play/game-v16.js?v=board-preview145');
+   await import(root+'backgammon-play/game-v16.js?v=board-preview146');
   }else{
    history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,()=>location.assign(playRoute.href));

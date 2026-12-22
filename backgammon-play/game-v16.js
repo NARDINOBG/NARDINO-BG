@@ -28,7 +28,8 @@ const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
-let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false;
+let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false;
+const previewEndDialogOpen=()=>!!(preview&&el('lab-end-confirm')?.open);
 const dailySettingsOpen=()=>daily&&!el('daily-level').hidden;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
 const SPEEDS=Object.freeze({
@@ -199,7 +200,7 @@ function previewSettingsMenuOpen(){
  return !!panel&&!panel.hidden;
 }
 function canPreviewAutoPlay(){
- return previewAutoPlay&&!previewLeaving&&previewMatchStarted&&!document.hidden&&!rolling&&!dailySettingsOpen()&&!previewSettingsMenuOpen()&&
+ return previewAutoPlay&&!previewLeaving&&!previewEndDialogOpen()&&previewMatchStarted&&!document.hidden&&!rolling&&!dailySettingsOpen()&&!previewSettingsMenuOpen()&&
   !computerTurn()&&game.phase==='move'&&!game.cubeOffer&&!flagStage&&el('result').hidden&&el('match-inspect').hidden;
 }
 function schedulePreviewAutoPlay(){
@@ -406,7 +407,7 @@ function planComputerTurn(position,choices,traditional){
 let computerPlan=[];
 async function computerStep(){
  computerTimer=null;
- if(previewLeaving||!computerTurn()||document.hidden||rolling||dailySettingsOpen()||game.phase==='opening'||flagStage)return;
+ if(previewLeaving||previewEndDialogOpen()||!computerTurn()||document.hidden||rolling||dailySettingsOpen()||game.phase==='opening'||flagStage)return;
  if(game.phase==='roll'){
   computerPlan=[];
   activateGo(true);return;
@@ -416,7 +417,7 @@ async function computerStep(){
  if(isMaster()&&!plannedMove(choices,computerPlan[0])){
   const job=requestMaster(position);
   const data=job&&(job.result!==undefined?job.result:await job.promise);
-  if(previewLeaving||game!==position||document.hidden||rolling||dailySettingsOpen()||flagStage||game.cubeOffer)return;
+  if(previewLeaving||previewEndDialogOpen()||game!==position||document.hidden||rolling||dailySettingsOpen()||flagStage||game.cubeOffer)return;
   if(data&&plannedMove(choices,data.seq?.[0])){
    computerPlan=data.seq;
    const board=el('board');board.dataset.masterDecision=data.method||'neural';
@@ -450,7 +451,7 @@ function hintComputerMove(move,delay){
 }
 function scheduleComputer(){
  clearTimeout(computerTimer);computerTimer=null;clearComputerHint();
- if((preview&&(!previewMatchStarted||previewLeaving))||(!computer&&!traditional)||document.hidden||rolling||flagStage||game.phase==='opening'||game.phase==='finished'||(daily&&(!dailyLevel||!el('daily-level').hidden)))return;
+ if((preview&&(!previewMatchStarted||previewLeaving||previewEndDialogOpen()))||(!computer&&!traditional)||document.hidden||rolling||flagStage||game.phase==='opening'||game.phase==='finished'||(daily&&(!dailyLevel||!el('daily-level').hidden)))return;
  if(game.cubeOffer)return; // A human offer waits for the other human.
  const isCPU=computerTurn();
  if(isMaster())warmMaster();
@@ -646,7 +647,7 @@ function visibleRoll(side,count,commit,prefix=[]){
 }
 function scheduleOpening(){
  clearTimeout(openingTimer);
- if((preview&&(!previewMatchStarted||previewLeaving))||!dailyLevel||game.phase!=='opening'||rolling||document.hidden||!el('daily-level').hidden)return;
+ if((preview&&(!previewMatchStarted||previewLeaving||previewEndDialogOpen()))||!dailyLevel||game.phase!=='opening'||rolling||document.hidden||!el('daily-level').hidden)return;
  const position=game;
  if(game.openingWhite==null||game.openingWhite===game.openingBlack){
   if((!traditional&&!autoRoll)||previewSettingsMenuOpen())return;
@@ -1860,10 +1861,17 @@ if(daily){
   function canEndPreviewMatch(){
    return previewMatchStarted&&!previewLeaving&&!!game&&game.phase!=='finished'&&!dailySettingsOpen();
   }
-  function abandonPreviewMatch(){
-   if(!canEndPreviewMatch())return;
+  board.addEventListener('nardino-preview-end-dialog',()=>{scheduleComputer();scheduleOpening();scheduleForced();});
+  async function abandonPreviewMatch(){
+   if(previewEndPending||!canEndPreviewMatch())return;
+   previewEndPending=true;
    const fa=document.documentElement.lang==='fa';
-   if(!window.confirm(fa?'مسابقه بسته شود؟ پیشرفت همین مسابقه پاک می‌شود، ولی باختی ثبت نمی‌شود.':'End this match? Its progress will be cleared. This doesn’t count as a loss.'))return;
+   let confirmed=false;
+   try{
+    confirmed=board.confirmPreviewEndMatch?await board.confirmPreviewEndMatch():window.confirm(
+     fa?'مسابقه بسته شود؟ پیشرفت همین مسابقه پاک می‌شود، ولی باختی ثبت نمی‌شود.':'End this match? Its progress will be cleared. This doesn’t count as a loss.');
+   }finally{previewEndPending=false;}
+   if(!confirmed||!canEndPreviewMatch())return;
    if(!clearPreviewMatchSnapshot()){
     window.alert(fa?'پاک‌کردن بازی ذخیره‌شده ممکن نشد.':'Couldn’t clear the saved match.');return;
    }

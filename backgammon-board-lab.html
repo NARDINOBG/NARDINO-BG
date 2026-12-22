@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="145">
+<meta name="board-preview-version" content="146">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -694,6 +694,21 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 #daily-level:not([hidden]){padding-bottom:clamp(16px,4.2vh,28px)}
 #daily-level section{padding-top:max(30px,3vw)}
 #daily-level .lab-setup-sr-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0;padding:0}
+#lab-end-confirm{width:min(90vw,386px);max-height:88dvh;overflow:auto;margin:auto;box-sizing:border-box;padding:clamp(12px,3.4dvh,24px);text-align:center;color:#fff1d4;background:linear-gradient(145deg,#25283bea,#131828f5);border:1px solid #cfab70;border-radius:16px;box-shadow:0 16px 46px #050712bd;font:600 14px/1.45 system-ui}
+#lab-end-confirm::backdrop{background:#0709149c;backdrop-filter:blur(3px)}
+#lab-end-confirm h2{margin:.12em 0 .25em;font:700 clamp(19px,4.8dvh,27px)/1.08 Georgia,system-ui}
+#lab-end-confirm p{margin:.38em auto .95em;color:#e3d4bd;max-width:31ch}
+#lab-end-confirm .lab-end-badge svg{display:block;width:clamp(40px,11dvh,60px);margin:0 auto .18em}
+#lab-end-confirm .lab-end-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#lab-end-confirm button{min-height:44px;padding:5px 8px;border-radius:9px;border:1px solid #aa936d;background:#2a3147;color:#fff1d1;font:750 13px system-ui;cursor:pointer;touch-action:manipulation}
+#lab-end-confirm button.lab-end-action{background:linear-gradient(#793d45,#532431);border-color:#c78980;color:#fff1eb}
+#lab-end-confirm button:focus-visible{outline:2px solid #ffe6a8;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lab-animations="off"]) #lab-end-confirm[open]{animation:lab-end-appear .21s cubic-bezier(.2,.8,.22,1) both}
+ html:not([data-lab-animations="off"]) #lab-end-confirm[open] .lab-end-badge{animation:lab-end-mark .32s .03s ease-out both}
+}
+@keyframes lab-end-appear{from{opacity:0;transform:translateY(9px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes lab-end-mark{from{opacity:.2;transform:translateY(3px) scale(.92)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body class="board-lab backgammon-landscape-only">
@@ -709,6 +724,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=145"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=146"></script>
 </body>
 </html>
