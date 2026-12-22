@@ -9,7 +9,7 @@ const leftFieldEdge = leftTrayRailEdge + 70;
 const barCenter = (leftFieldEdge + rightFieldEdge) / 2;
 const barLeft = barCenter - leafWidth, barRight = barCenter + leafWidth;
 const leftProfileCenter = leftTrayRailEdge + 33;
-const rightProfileCenter = rightMenuLeft + sideWidth / 2;
+const rightProfileCenter = 2 * barCenter - leftProfileCenter; // Mirror about the main board, not the detached controls.
 const fields = [[leftFieldEdge,barLeft],[barRight,rightFieldEdge]];
 const widthOfLane = ([left,right]) => (right-left)/6;
 const laneWidth = Math.min(...fields.map(widthOfLane));
@@ -176,8 +176,9 @@ try {
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
   board.style.setProperty('--lab-profile-right', 100 * rightProfileCenter / W + '%');
-  board.style.setProperty('--lab-player-left', 100 * 198 / W + '%');
-  board.style.setProperty('--lab-player-right', 100 * (W - trayRailEdge + 18) / W + '%');
+  const avatarEnd = 'min(3.5cqw,6.775cqh) + .65cqw';
+  board.style.setProperty('--lab-player-left', 'calc('+100 * leftProfileCenter / W+'% + '+avatarEnd+')');
+  board.style.setProperty('--lab-player-right', 'calc('+100 * (W-rightProfileCenter) / W+'% + '+avatarEnd+')');
   board.style.setProperty('--lab-cube-center', 100 * (leftTrayRailEdge + 35) / W + '%');
   board.style.setProperty('--lab-field-left', 100 * leftFieldEdge / W + '%');
   board.style.setProperty('--lab-field-right', 100 * (W - rightFieldEdge) / W + '%');
