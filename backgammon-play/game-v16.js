@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound,prepareAudio} from '../audio-settings.mjs?v=preview92';
+import {installGameAudio,gameSound,prepareAudio} from '../audio-settings.mjs?v=preview93';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{void prepareAudio(true);});
