@@ -296,6 +296,20 @@ function runEntryLights(title,button,chooseColor){
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);sync();
  return ()=>{document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);for(const light of lights)clearTimeout(light.timer);};
 }
+function makeEntryMode(board,kind){
+ const fa=document.documentElement.lang==='fa';
+ const friend=kind==='friends',link=document.createElement('a');
+ link.className='lab-entry-mode lab-entry-mode-'+kind;
+ // These are the existing lobby and tournament pages; opening the menu does
+ // not sign in, create a room, or send an invite.
+ link.href=friend?'/NARDINO-BG/backgammon-online/play.html?lobby=1&view=rooms&v=same-tab-join1':'/NARDINO-BG/backgammon-online/tournaments.html';
+ const label=document.createElement('span');label.textContent=friend?(fa?'بازی با دوستان':'Play vs Friends'):(fa?'تورنومنت‌ها':'Tournaments');
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
+ svg.innerHTML=friend
+  ?'<g class="lab-friend-coin lab-friend-left"><circle cx="13" cy="27" r="8.5" fill="#e2be83" stroke="#fff0c5" stroke-width="1.2"/><circle cx="13" cy="27" r="5.6" fill="none" stroke="#9b612d" stroke-width="1.0"/></g><g class="lab-friend-coin lab-friend-right"><circle cx="39" cy="27" r="8.5" fill="#6f2750" stroke="#f6ce85" stroke-width="1.2"/><circle cx="39" cy="27" r="5.6" fill="none" stroke="#bc7899" stroke-width="1.0"/></g><path class="lab-friend-link" d="M23 26h6m-2-3 3 3-3 3" fill="none" stroke="#c7fff1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+  :'<g class="lab-tourney-laurel" fill="none" stroke="#ae7949" stroke-width="1.5" stroke-linecap="round"><path d="M15 39C7 36 5 29 7 22m0 7 5-2m-3 7 5-2m1 7v-5M37 39c8-3 10-10 8-17m0 7-5-2m3 7-5-2m-1 7v-5"/></g><g class="lab-tourney-cup" stroke="#ffe3a4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15h-5v5c0 5 3 8 7 8m12-13h5v5c0 5-3 8-7 8" fill="none" stroke-width="1.7"/><path d="M19 11h14v9c0 7-3 11-7 11s-7-4-7-11z" fill="#ce9452" stroke-width="1.4"/><path d="M26 31v6m-6 1h12" fill="none" stroke-width="2.1"/></g><path class="lab-tourney-star" d="M26 6v4m-2-2h4" fill="none" stroke="#fff4c6" stroke-width="1.35" stroke-linecap="round"/>';
+ link.append(label,svg);return link;
+}
 function showEntryMenu(board,openAI){
  drawEntryCheckers(board);
  const root=document.documentElement,fa=root.lang==='fa';
@@ -340,9 +354,19 @@ function showEntryMenu(board,openAI){
   play.append(badge);
  }
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
- card.append(title,play,error);layer.append(card);board.append(layer);
+ const modes=document.createElement('div');modes.className='lab-entry-modes';
+ const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
+ modes.append(play,friends,tournaments);
+ card.append(title,modes,error);layer.append(card);board.append(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
- layer.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();play.focus();}});
+ layer.addEventListener('keydown',event=>{
+  if(event.key!=='Tab')return;
+  const controls=[play,friends,tournaments].filter(control=>!control.disabled);
+  const at=controls.indexOf(document.activeElement);
+  if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
+   event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
+  }
+ });
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   stopBlink();play.disabled=false;error.hidden=true;stopBlink=runEntryLights(title,play,chooseColor);play.focus();
