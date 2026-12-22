@@ -215,9 +215,10 @@ function installPreviewSettings(board){
   board.append(shade,panel,entrance);sync();
 }
 
+const labAiMonogram='M23 23V75H37Z M63 23H77V75Z M23 23H33L77 75H67Z';
 function installNardinoAIAvatar(board){
  const profile=board.querySelector('#profile-right'),portrait=profile?.querySelector('img');if(!portrait)return;
- const mark='M23 23V75H43Z M57 23H77V75Z M23 23H36L77 75H64Z';
+ const mark=labAiMonogram;
  const transform='translate(9 9) scale(.82)';
  const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient><linearGradient id="g" x1="5%" y1="0%" x2="89%" y2="100%"><stop stop-color="#fff1ba"/><stop offset=".28" stop-color="#ffdb83"/><stop offset=".48" stop-color="#bd783a"/><stop offset=".63" stop-color="#fff1b1"/><stop offset=".84" stop-color="#e5bb6b"/><stop offset="1" stop-color="#ae6935"/></linearGradient></defs><rect width="100" height="100" fill="url(#b)"/><path d="'+mark+'" transform="'+transform+'" fill="url(#g)" stroke="#ffde93" stroke-width=".85" stroke-linejoin="round"/></svg>';
  portrait.src='data:image/svg+xml,'+encodeURIComponent(avatar);
@@ -312,17 +313,15 @@ function showEntryMenu(board,openAI){
   const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
   const thumbnail=document.createElement('img');thumbnail.alt='';
   const prefix='data:image/svg+xml,',smallMark='translate(15 15) scale(.70)';
-  const slimN='M23 23V75H37Z M63 23H77V75Z M23 23H33L77 75H67Z';
   thumbnail.src=portrait.src.startsWith(prefix)?prefix+encodeURIComponent(decodeURIComponent(portrait.src.slice(prefix.length))
    .replace('translate(9 9) scale(.82)',smallMark)
-   .replace('M23 23V75H43Z M57 23H77V75Z M23 23H36L77 75H64Z',slimN)
    .replace('stroke-width=".85"','stroke-width=".65"')):portrait.src;
   badge.append(thumbnail);
   const rain=board.querySelector('#profile-right .lab-ai-rain')?.cloneNode(true);
   if(rain){
    const mask=rain.querySelector('mask'),drops=rain.querySelector('[mask]');
    mask?.setAttribute('id','lab-entry-ai-rain-mask');
-   const cutout=mask?.querySelector('path');cutout?.setAttribute('transform',smallMark);cutout?.setAttribute('d',slimN);
+   const cutout=mask?.querySelector('path');cutout?.setAttribute('transform',smallMark);cutout?.setAttribute('d',labAiMonogram);
    if(drops){
     drops.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
     const signs='101100NARDINO23456789';
