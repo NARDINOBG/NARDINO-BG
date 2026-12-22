@@ -405,6 +405,11 @@ try {
   boardPage.querySelectorAll('#daily-target option').forEach(option => {
     if(option.value==='2')option.remove();
   });
+  const levelLabel = boardPage.querySelector('#daily-level .daily-level-options')?.previousElementSibling;
+  if(levelLabel?.tagName==='LEGEND'){
+    levelLabel.textContent = 'Game Level';
+    levelLabel.dataset.fa = 'سطح بازی';
+  }
   const speedLabel = boardPage.querySelector('label[for="daily-speed"]');
   speedLabel.textContent = 'Game Speed';
   speedLabel.dataset.fa = 'سرعت بازی';
