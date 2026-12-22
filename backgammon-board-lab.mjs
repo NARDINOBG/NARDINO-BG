@@ -214,7 +214,7 @@ function boardMiniFace(id,look,side){
   return Array.from({length:n},(_,j)=>{
    const y=fromTop?12+j*4:92-j*4;
    if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>';
-   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+y+') scale(.79)">'+
+   return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+y+') scale(.7395)">'+
     '<circle cy=".22" r="3.12" fill="#1b0e08" opacity=".56"/>'+
     '<circle r="3.03" fill="'+(dark?'#111110':'#bcb8ae')+'"/>'+
     '<circle cy="-.1" r="2.83" fill="'+(dark?'#565652':'#f9f6ec')+'"/>'+
