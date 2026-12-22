@@ -27,7 +27,8 @@ const iranianCheckerScale = .8585;
 // Match the horizontal width of the tapered point at the inner edge of the
 // first checker; its center and the independent hit target stay unchanged.
 const firstCheckerCenter = diameter / 2;
-const checkerVisualDiameter = laneWidth * (pointLength - firstCheckerCenter) / (pointLength + laneWidth / 2);
+const previewCheckerGrowth = 1.04;
+const checkerVisualDiameter = previewCheckerGrowth * laneWidth * (pointLength - firstCheckerCenter) / (pointLength + laneWidth / 2);
 const checkerVisualScale = checkerVisualDiameter / diameter;
 const iranianCheckerRadius = checkerVisualDiameter * iranianCheckerScale / 2;
 document.documentElement.style.setProperty('--lab-iranian-checker-scale', String(iranianCheckerScale));
@@ -146,15 +147,16 @@ function paintRollingDie(die,face,progress,index){
 }
 // A shallow circular seat for the first checker at the broad foot of each point.
 // Carve six open scoops from one solid wooden strip, as on a physical shoneh.
-function sharedCheckerRail(x,y,width,mouth,checkerRadius,lower,wood,edge,shade){
+function sharedCheckerRail(x,y,width,mouth,checkerRadius,lower,wood,edge,shade,yRatio=1){
  const n=v=>Number(v.toFixed(2)),step=width/6;
- const shadow=n(step*.023),outline=n(step*.034),clearance=shadow+outline/2+step*.012;
+ const shadow=n(step*.023),outline=n(step*.034),clearance=outline/2+step*.008;
  const radius=Math.min(step*.452,checkerRadius+clearance),rad=n(radius);
+ const verticalRadius=n(radius*yRatio);
  const tip=n(mouth+step*.12),at=n(mouth);
  let cut='';
  for(let i=5;i>=0;i--){
   const left=i*step,cx=left+step/2;
-  cut+='L'+n(cx+radius)+' '+at+'A'+rad+' '+rad+' 0 0 0 '+n(cx-radius)+' '+at+'L'+n(left)+' '+tip;
+  cut+='L'+n(cx+radius)+' '+at+'A'+rad+' '+verticalRadius+' 0 0 0 '+n(cx-radius)+' '+at+'L'+n(left)+' '+tip;
  }
  const profile='M0 0H'+n(width)+'V'+tip+cut+'Z';
  const lip='M'+n(width)+' '+tip+cut;
@@ -214,7 +216,7 @@ function scrollCarvedFaravahar(c){
   raisedWoodArt(motif)+'</g>';
 }
 
-const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
+const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395*previewCheckerGrowth,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
 const miniOpeningRows=[[5,0,0,0,-3,0,-5,0,0,0,0,2],[-5,0,0,0,3,0,5,0,0,0,0,-2]];
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
@@ -227,7 +229,7 @@ function boardMiniFace(id,look,side){
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
    const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):(fromTop?12+j*4:92-j*4);
-   if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>';
+   if(!iranian)return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*previewCheckerGrowth)+'" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width="'+(.65*previewCheckerGrowth)+'"/>';
    const shades=dark?['#151513','#655950','#292521','#514740','#27231f','#817369']:['#ae936a','#fff1cb','#b69a6e','#fff0c8','#d7bf98','#fff7de'];
    return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+miniIranianCheckerScale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
@@ -626,6 +628,12 @@ function makeAppearanceChoices(kind,fa){
  group.append(grid);return group;
 }
 
+function fullSizeCheckerSeats(left,right,yRatio=1) {
+  const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',shade='var(--lab-board-color-8)';
+  return sharedCheckerRail(left,top,right-left,iranianSeatDepth,iranianCheckerRadius,false,wood,edge,shade,yRatio)+
+    sharedCheckerRail(left,bottom,right-left,iranianSeatDepth,iranianCheckerRadius,true,wood,edge,shade,yRatio);
+}
+
 function drawField() {
   const svg = document.createElementNS(ns, 'svg');
   svg.classList.add('lab-field');
@@ -679,9 +687,7 @@ function drawField() {
     <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
-    const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',shade='var(--lab-board-color-8)';
-    const seats=sharedCheckerRail(left,top,right-left,iranianSeatDepth,iranianCheckerRadius,false,wood,edge,shade)+
-      sharedCheckerRail(left,bottom,right-left,iranianSeatDepth,iranianCheckerRadius,true,wood,edge,shade);
+    const seats=fullSizeCheckerSeats(left,right);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
@@ -696,6 +702,23 @@ function drawField() {
     <rect class="lab-material lab-material-wood" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-wood)"/>
     <rect class="lab-material lab-material-inlay" x="${barCenter-12}" y="${top+8}" width="24" height="${bottom-top-16}" fill="url(#lab-inlay-trim)"/>
   </g></g>`;
+  // The wood SVG may stretch vertically on a phone, but CSS checkers stay circular.
+  // Correct the seat arc in board coordinates; it then matches the disk on screen.
+  if (typeof ResizeObserver === 'function') {
+    let ratio = 1;
+    const observer = new ResizeObserver(([entry]) => {
+      const {width,height} = entry.contentRect;
+      if (!width || !height) return;
+      const next = (width/W)/(height/H);
+      if (Math.abs(next-ratio)<.002) return;
+      ratio = next;
+      svg.querySelectorAll('.lab-checker-seats').forEach((seats,i) => {
+        const [left,right] = fields[i];
+        seats.innerHTML = fullSizeCheckerSeats(left,right,ratio);
+      });
+    });
+    observer.observe(svg);
+  }
   return svg;
 }
 
