@@ -295,7 +295,7 @@ function runEntryLights(title,button,chooseColor){
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);sync();
  return ()=>{document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);for(const light of lights)clearTimeout(light.timer);};
 }
-function showEntryMenu(board,start){
+function showEntryMenu(board,openAI){
  drawEntryCheckers(board);
  const root=document.documentElement,fa=root.lang==='fa';
  try{root.dataset.labAnimations=localStorage.getItem('nardino-preview-setting:animations')==='off'?'off':'on';}catch{}
@@ -329,13 +329,16 @@ function showEntryMenu(board,start){
  }
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  card.append(title,play,error);layer.append(card);board.append(layer);
- const stopBlink=runEntryLights(title,play,chooseColor);play.focus();
+ let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();play.focus();}});
- play.addEventListener('click',async()=>{
+ window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  stopBlink();play.disabled=false;error.hidden=true;stopBlink=runEntryLights(title,play,chooseColor);play.focus();
+ });
+ play.addEventListener('click',()=>{
   if(play.disabled)return;play.disabled=true;error.hidden=true;stopBlink();
-  for(const node of old)node.inert=false;
-  try{await start();layer.remove();if(!board.inert)board.querySelector('#go')?.focus();}
-  catch{for(const node of old)node.inert=true;error.hidden=false;error.textContent=fa?'بازی باز نشد. صفحه رو دوباره بارگذاری کن.':'The game could not start. Reload this page.';}
+  try{openAI();}
+  catch{play.disabled=false;stopBlink=runEntryLights(title,play,chooseColor);error.hidden=false;error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';}
  });
 }
 
@@ -532,9 +535,12 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  const start=()=>import(root+'backgammon-play/game-v16.js?v=board-preview103');
-  if(new URLSearchParams(location.search).get('entry')==='1')showEntryMenu(board,start);
-  else await start();
+  const route=new URL(location.href);
+  const entry=route.searchParams.get('entry')==='1',aiStage=route.searchParams.get('stage')==='ai';
+  if(entry&&!aiStage)showEntryMenu(board,()=>{
+   route.searchParams.set('stage','ai');location.assign(route.href);
+  });
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview112');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';

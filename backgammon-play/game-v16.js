@@ -1757,7 +1757,21 @@ if(daily){
  target=[1,2,3,5,9,11].includes(target)?target:1;
  if(preview){
   el('daily-speed').disabled=true;
-  el('daily-close-settings').onclick=()=>location.assign('/NARDINO-BG/backgammon.html#boardPreview');
+  const fromEntry=params.get('entry')==='1'&&params.get('stage')==='ai';
+  const backToEntry=()=>{
+   if(!fromEntry){location.assign('/NARDINO-BG/backgammon.html#boardPreview');return;}
+   saveComputer();
+   const here=new URL(location.href),target=new URL(here);target.searchParams.delete('stage');
+   let referred=null;try{referred=new URL(document.referrer);}catch{}
+   // Browser back naturally returns to the glass menu. A shared direct game link
+   // has no menu history entry, so open the menu instead of leaving Nardino.
+   if(referred?.origin===here.origin&&referred.pathname===here.pathname&&referred.searchParams.get('entry')==='1'&&!referred.searchParams.has('stage'))history.back();
+   else location.replace(target.href);
+  };
+  el('daily-close-settings').onclick=backToEntry;
+  if(fromEntry)document.addEventListener('nardino:back',event=>{
+   if(event.defaultPrevented)return;event.preventDefault();backToEntry();
+  });
   const restored=restoreComputer();
   if(!restored) {dailyLevel='expert';reset();}
   if(!restored&&params.get('entry')==='1')showDailySettings();
