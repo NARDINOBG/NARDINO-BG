@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="61">
+<meta name="board-preview-version" content="62">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -159,12 +159,15 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   background:transparent!important;border:0!important;box-shadow:none!important;
 }
 .board-lab #board #chat {color:#23ee68!important}
-.board-lab #board #undo {color:#ff414e!important}
+.board-lab #board #undo {color:#080811!important}
+.board-lab #board #undo:enabled {color:#ff414e!important}
 .board-lab #board #flag {color:#fff!important}
 .board-lab #board :is(#chat,#undo,#flag) svg {overflow:visible}
 .board-lab #board :is(#chat,#undo,#flag) svg > path {stroke-width:2.15}
 .board-lab #board :is(#chat,#flag) svg {width:62%;height:72%}
-.board-lab #board :is(#flag,#undo):disabled svg {opacity:.78}
+.board-lab #board #flag:disabled svg {opacity:.78}
+/* Gold outline remains visible until the actual game engine enables Undo. */
+.board-lab #board #undo:disabled svg > path {stroke:#080811;filter:none}
 .board-lab #board :is(#chat,#undo,#flag):focus-visible {outline:2px solid #ffdf88;outline-offset:2px}
 /* Preserve the rail layout without exposing the Autoplay control. */
 .board-lab #board #forced-auto {display:none!important}
@@ -325,6 +328,10 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   paint-order:stroke fill;
   text-shadow:0 0 1px #e9bd6b;
   pointer-events:none;
+}
+.board-lab #board #undo:disabled .lab-undo-label {
+  color:#080811!important;-webkit-text-stroke:.55px #e9bd6b;
+  paint-order:fill stroke;text-shadow:none;
 }
 .board-lab #board .undo-cover {left:calc(var(--lab-control-center) - var(--lab-key-width) / 2)!important;width:var(--lab-key-width)!important;background:none!important}
 .board-lab #board :is(.tray-well,.tray-stack) {
