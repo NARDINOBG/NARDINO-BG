@@ -369,29 +369,91 @@ function safeDieMatrix(pose){
   return Number.isFinite(matrix.m11)&&Number.isFinite(matrix.m33)?matrix:new DOMMatrix();
  }catch{return new DOMMatrix();}
 }
-function paintMenuDie(die,state,t){
- const pose=dicePose(state,t);die.style.transform=pose;
- const gold=state.gold;
- if(!gold?.ctx||!gold.renderer)return;
- try{
-  const matrix=safeDieMatrix(pose),xy=matrix.m42;
-  matrix.m41=matrix.m42=matrix.m43=0;
-  if(gold.renderer(gold.ctx,matrix.toFloat32Array())){
-   gold.canvas.style.transform='translate(-50%,-50%) translateY('+xy+'px)';
-   gold.canvas.hidden=false;die.classList.add('lab-gold-die-rendered');return;
+// Draw menu faces into a stable 2D layer. Safari no longer has to composite
+// six backface-culled DOM children per cube while a finger is on the menu.
+const menuFaceMaps=[
+ (u,v)=>[u,v,1],(u,v)=>[1,v,-u],(u,v)=>[u,1,-v],
+ (u,v)=>[u,-1,v],(u,v)=>[-1,v,u],(u,v)=>[-u,v,-1]
+];
+const menuPipCells=[[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+function pointThrough(matrix,x,y,z){
+ return [matrix.m11*x+matrix.m21*y+matrix.m31*z,matrix.m12*x+matrix.m22*y+matrix.m32*z,matrix.m13*x+matrix.m23*y+matrix.m33*z];
+}
+function paintMenuCube(ctx,matrix,key){
+ const look=diceLooks[key],size=dieCanvasSize, center=size/2, lift=Math.max(-8,Math.min(8,matrix.m42||0))*1.25;
+ const view=xyz=>{
+  const [x,y,z]=pointThrough(matrix,...xyz);
+  const scale=34/(1-z*.115);
+  return [center+x*scale,center+y*scale+lift];
+ };
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ const normals=[[0,0,1],[1,0,0],[0,1,0],[0,-1,0],[-1,0,0],[0,0,-1]];
+ const rounded=key==='steel'?.005:key==='classic'?.20:.135;
+ ctx.clearRect(0,0,size,size);
+ for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
+  const i=face.i,map=menuFaceMaps[i],p=corners.map(([x,y])=>view(map(x,y)));
+  const g=ctx.createLinearGradient(p[0][0],p[0][1],p[2][0],p[2][1]);
+  g.addColorStop(0,look.colors[0]);g.addColorStop(.44,look.colors[0]);g.addColorStop(1,look.colors[1]);
+  const path=()=>{
+   ctx.beginPath();
+   p.forEach(([x,y],k)=>{
+    const q=p[(k+3)%4],n=p[(k+1)%4];
+    const a=[x+(q[0]-x)*rounded,y+(q[1]-y)*rounded],b=[x+(n[0]-x)*rounded,y+(n[1]-y)*rounded];
+    if(k===0)ctx.moveTo(...a);else ctx.lineTo(...a);
+    ctx.quadraticCurveTo(x,y,...b);
+   });
+   ctx.closePath();
+  };
+  path();ctx.fillStyle=g;ctx.globalAlpha=key==='wood'?.79:1;ctx.fill();ctx.globalAlpha=1;
+  ctx.save();path();ctx.clip();
+  ctx.fillStyle='rgba(20,12,6,'+(Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
+  ctx.strokeStyle=key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=key==='wood'?1.8:1.25;path();ctx.stroke();
+  ctx.fillStyle=i===0?(look.one||(key==='gold'?'#a51f36':look.colors[2])):look.colors[2];
+  for(const cell of menuPipCells[i]){
+   const px=((cell-1)%3-1)*.42,py=(Math.floor((cell-1)/3)-1)*.42;
+   ctx.beginPath();
+   for(let j=0;j<10;j++){
+    const t=j*Math.PI/5,L=view(map(px+Math.cos(t)*.135,py+Math.sin(t)*.135));
+    if(j===0)ctx.moveTo(...L);else ctx.lineTo(...L);
+   }
+   ctx.closePath();ctx.fill();
   }
- }catch{}
- gold.canvas.hidden=true;die.classList.remove('lab-gold-die-rendered');
+  ctx.restore();
+ }
+}
+function paintMenuDie(die,state,t){
+ const pose=dicePose(state,t);state.pose=pose;
+ const surface=state.surface;
+ if(surface?.ctx){
+  try{
+   const matrix=safeDieMatrix(pose);
+   if(surface.renderer){
+    const lift=matrix.m42;
+    const orientation=new DOMMatrix(matrix.toString());orientation.m41=orientation.m42=orientation.m43=0;
+    if(surface.renderer(surface.ctx,orientation.toFloat32Array())){
+     surface.canvas.style.transform='translate(-50%,-50%) translateY('+lift+'px)';
+     surface.canvas.hidden=false;die.classList.add('lab-menu-die-rendered');return;
+    }
+    surface.renderer=null;
+   }
+   paintMenuCube(surface.ctx,matrix,state.key);
+   surface.canvas.style.transform='translate(-50%,-50%)';
+   surface.canvas.hidden=false;die.classList.add('lab-menu-die-rendered');return;
+  }catch{surface.canvas.hidden=true;die.classList.remove('lab-menu-die-rendered');}
+ }
+ die.style.transform=pose;
 }
 function animateMenuDice(layer){
  const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let frame=0;
+ let frame=0,lastPaint=-Infinity;
  const canSpin=()=>layer.isConnected&&!layer.hidden&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
  function draw(t){
   frame=0;
   if(!canSpin())return;
   frame=requestAnimationFrame(draw);
+  if(t-lastPaint<24)return;
+  lastPaint=t;
   for(const die of dice){
    const state=menuDiceState.get(die);
    if(state)paintMenuDie(die,state,t);
@@ -413,21 +475,17 @@ function bindDiceDrag(button){
  const flip=Math.random()<.5?-1:1,states=dice.map((die,i)=>{
   const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
    base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
-  if(button.dataset.look==='gold'){
-   const canvas=makePreviewDieCanvas(),renderer=getPreviewDieRenderer('gold');
-   canvas.className='lab-menu-gold-canvas';canvas.hidden=true;die.after(canvas);
-   state.gold={canvas,ctx:canvas.getContext('2d'),renderer};
-  }
+  state.key=button.dataset.look;
+  const canvas=makePreviewDieCanvas(),renderer=state.key==='gold'?getPreviewDieRenderer('gold'):null;
+  canvas.className='lab-menu-die-canvas';canvas.hidden=true;die.after(canvas);
+  state.surface={canvas,ctx:canvas.getContext('2d'),renderer};
   menuDiceState.set(die,state);paintMenuDie(die,state,state.epoch);return state;
  });
  let lastX,lastY,matrices,samples;
  bindLookDrag(button,{
   start(e){lastX=0;lastY=0;matrices=null;samples=[{x:0,y:0,t:e.timeStamp}];},
   move(x,y,e){
-   if(!matrices)matrices=dice.map(die=>{
-    const pose=getComputedStyle(die).transform;
-    return safeDieMatrix(pose);
-   });
+   if(!matrices)matrices=states.map(state=>safeDieMatrix(state.pose||state.base));
    samples.push({x,y,t:e.timeStamp});
    while(samples.length>2&&e.timeStamp-samples[0].t>105)samples.shift();
    const dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;
