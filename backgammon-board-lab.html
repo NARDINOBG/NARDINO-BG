@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="69">
+<meta name="board-preview-version" content="70">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -220,7 +220,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board:has(#forced-auto:not([hidden])) :is(#chat,#forced-auto,#undo,#flag) {
   background:transparent!important;border:0!important;box-shadow:none!important;
 }
-.board-lab #board #chat {color:#23ee68!important}
+.board-lab #board #chat:enabled {color:#23ee68!important}
+.board-lab #board #chat:disabled {color:#080811!important}
+.board-lab #board #chat:disabled svg > path {stroke:#080811}
 .board-lab #board #undo {color:#080811!important}
 .board-lab #board #undo:enabled {color:#ff414e!important}
 .board-lab #board #flag {color:#fff!important}
@@ -447,6 +449,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=68"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=70"></script>
 </body>
 </html>

@@ -748,15 +748,18 @@ function render(){
  el('chat').hidden=daily&&!preview;
  const newGame=el('daily-new-game');
  if(newGame)newGame.disabled=!dailyLevel||!!rolling||!!flagStage||dailySettingsOpen();
- el('chat').disabled=(!!computer&&!preview)||game.phase==='finished'||!!game.cubeOffer||!!flagStage;
- if(el('chat').disabled||chatMuted)el('quick-chat').hidden=true;
  el('undo').disabled=traditional||computerTurn()||!!rolling||!undoStack.length||game.phase!=='move'||!!flagStage;
  el('flag').disabled=!canResign()||!!flagStage||!!rolling;
  const fa=document.documentElement.lang==='fa';
  const opening=game.phase==='opening';
  const tie=opening&&game.openingWhite!=null&&game.openingWhite===game.openingBlack;
  const openingRoller=rolling?.side||(game.openingWhite==null||tie?'w':game.openingBlack==null?'b':null);
- showTurn(game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn,view,fa);
+ const turnSide=game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn;
+ // In the practice preview, only the waiting player can use quick chat.
+ el('chat').disabled=(!!computer&&!preview)||game.phase==='finished'||!!game.cubeOffer||!!flagStage||
+   (!!preview&&(turnSide!==opposite(view)||dailySettingsOpen()));
+ if(el('chat').disabled||chatMuted)el('quick-chat').hidden=true;
+ showTurn(turnSide,view,fa);
  el('go-label').textContent=rolling?(fa?'تاس…':'ROLLING'):computerTurn()?'CPU':game.phase==='finished'?(isFinal()?(fa?'بازی دوباره':'PLAY AGAIN'):(fa?'دست بعدی':'NEXT GAME')):
   tie?(fa?'تاس دوباره':'RE-ROLL'):opening||game.phase==='roll'?(fa?'تاس':'ROLL'):(fa?'تمام':'DONE');
  el('go').classList.toggle('done',game.phase==='move');
