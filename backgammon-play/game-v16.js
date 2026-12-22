@@ -1130,6 +1130,18 @@ try{
   if(saved?.[side]&&Object.keys(statRow()).every(key=>Number.isSafeInteger(saved[side][key])&&saved[side][key]>=0))playerStats[side]=saved[side];
  }
 }catch{}
+function updatePreviewLevels(){
+ if(!preview)return;
+ for(const [side,id] of [['w','profile-left'],['b','profile-right']]){
+  const {games,wins}=playerStats[side];
+  // The guest board uses the existing practice XP rates without signing in.
+  const level=levelFor(15*games+15*Math.min(wins,games));
+  const frame=el(id);
+  frame.dataset.level=level;
+  frame.setAttribute('aria-description','Level '+level);
+ }
+}
+updatePreviewLevels();
 function closeProfile(){
  document.querySelector('.player-profile[open]')?.close();
 }
@@ -1159,6 +1171,7 @@ function recordGame(){
   if(game.winner===side){record.wins++;record.streak++;record.best=Math.max(record.best,record.streak)}
   else record.streak=0;
  }
+ updatePreviewLevels();
  try{globalThis.localStorage?.setItem(statsKey,JSON.stringify(playerStats))}catch{}
 }
 const practicePrefix=()=> 'nardino-practice-result:'+account.user.id+':';
