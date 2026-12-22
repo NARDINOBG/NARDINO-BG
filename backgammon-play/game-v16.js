@@ -553,7 +553,7 @@ function visibleRoll(side,count,commit,prefix=[]){
  gameSound('dice');
  // The final result is generated once; interim pips are purely cosmetic.
  const result=Array.from({length:count},rollDie),position=game;
- const duration=preview?740:COMPUTER_PACING.rollDuration;
+ const duration=preview?870:COMPUTER_PACING.rollDuration;
  if(computer&&duration===0){commit(result);render();return;}
  // Preview shows the actual dice throughout the animation, never placeholder faces.
  const shown=preview?(count===2?result.slice().sort((a,b)=>a-b):result):Array.from({length:count},rollDie);
@@ -740,7 +740,7 @@ function paintDice(values,isRolling=false,moves=[]){
  dice.dataset.zone=opening?'opening':side===view?'right':'left';
  dice.dataset.double=String(slots.length===4);
  if(preview)dice.dataset.rollMotion=isRolling?'drop':'';
- dice.innerHTML=slots.map(({face,spent},index)=>{
+ const markup=slots.map(({face,spent},index)=>{
   const blocked=playable&&!spent&&!playable.has(face);
   const extra=doubleRoll&&(index===0||index===3);
   const falling=preview&&isRolling&&!extra&&index>=rolling.animatedFrom;
@@ -748,6 +748,8 @@ function paintDice(values,isRolling=false,moves=[]){
   const style=(spent?'spent':blocked?'lab-die-blocked':'')+(extra?' lab-die-extra':falling?' lab-die-fall':'');
   return '<button data-die="'+index+'" aria-label="'+label+(index===slots.length-1&&game.phase==='move'&&!rolling&&slots.length===2&&!blocked?(fa?' · اولویت':' · Priority'):'')+'" '+(isRolling||computerTurn()?'disabled':'')+' class="'+style+'">'+pips[face].map(cell=>'<i style="grid-area:'+Math.ceil(cell/3)+'/'+((cell-1)%3+1)+'"></i>').join('')+'</button>';
  }).join('');
+ // Avoid restarting a throw or moving a settled die on an unrelated render.
+ if(!preview||dice.previewMarkup!==markup){dice.innerHTML=markup;if(preview)dice.previewMarkup=markup;}
 }
 function render(){
  cancelCheckerDrag();
