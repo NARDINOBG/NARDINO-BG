@@ -291,6 +291,10 @@ try {
     for(const path of [...icon.querySelectorAll('path')]) outline.append(path.cloneNode(true));
     icon.prepend(outline);
   }
+  const score=board.querySelector('#score');
+  const matchInfo=document.createElement('span');matchInfo.id='lab-match-info';matchInfo.dir='auto';
+  const scoreStack=document.createElement('span');scoreStack.className='lab-score-stack';
+  score.replaceWith(scoreStack);scoreStack.append(matchInfo,score);
   board.dataset.profileName='Player';
   board.previewGeometry = Object.freeze({width:W,top,bottom,laneWidth,diameter,pointLength,stackStep,barX:barCenter,inset:diameter/2+3,pointY,
     centers:fields.flatMap(field=>Array.from({length:6},(_,i)=>field[0]+(i+.5)*widthOfLane(field)))});
@@ -307,7 +311,7 @@ try {
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
-  await import(root+'backgammon-play/game-v16.js?v=board-preview70');
+  await import(root+'backgammon-play/game-v16.js?v=board-preview72');
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);

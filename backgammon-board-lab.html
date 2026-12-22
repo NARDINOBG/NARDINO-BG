@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="71">
+<meta name="board-preview-version" content="72">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -193,6 +193,18 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board .computer-shield-backdrop {display:none}
 .board-lab #board #score-plaque,.board-lab #board #score-bed {left:var(--lab-score-center)}
 .board-lab #board #score-bed {width:14.9953%;transform:translateX(-50%)}
+.board-lab #board #score-plaque {width:14.9953%;justify-content:center}
+.board-lab #board .score-leaves {width:min(5.99cqh,25%)}
+.board-lab #board .lab-score-stack {
+  min-width:0;flex:1;display:grid;grid-template-rows:1fr 1.6fr;align-items:stretch;
+  background:linear-gradient(180deg,#15101a 0%,#120e13 22%,#1d1114 72%,#683712 97%,#edb868 100%);
+}
+.board-lab #board #lab-match-info {
+  display:grid;place-items:end center;color:#85f4e5;
+  white-space:nowrap;font:750 clamp(5px,min(1.45cqh,.82cqw),13px)/1.1 system-ui;
+  font-variant-numeric:tabular-nums;
+}
+.board-lab #board #score {background:none;min-width:0}
 .board-lab #board #dice {z-index:3;--dice-center:var(--lab-dice-right);--dice-half:5.3787%}
 .board-lab #board #dice[data-double="true"] {--dice-half:10.7575%}
 .board-lab #board #dice[data-zone="left"] {--dice-center:var(--lab-dice-left)}
@@ -460,6 +472,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=70"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=72"></script>
 </body>
 </html>

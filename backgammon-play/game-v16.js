@@ -795,6 +795,11 @@ function render(){
  el('pips-white').textContent=pipCount(game,view);
  el('pips-black').textContent=pipCount(game,opposite(view));
  el('score').textContent=computer?matchScore():game.phase==='finished'?(game.winner===view?game.pointsWon+' – 0':'0 – '+game.pointsWon):'0 – 0';
+ if(preview){
+  const matchInfo=el('lab-match-info'),hand=Math.max(1,handNumber);
+  const label=fa?target+' امتیاز · دست '+hand:target+' PT · GAME '+hand;
+  if(matchInfo&&matchInfo.textContent!==label)matchInfo.textContent=label;
+ }
  el('result-reopen').hidden=!computer||game.phase!=='finished'||!el('result').hidden;
  captureReview(null,blocked&&!undoStack.length);
  syncLiveReview();
