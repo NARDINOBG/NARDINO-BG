@@ -176,7 +176,7 @@ try {
   board.style.setProperty('--lab-control-center', 100 * (rightMenuLeft + sideWidth / 2) / W + '%');
   board.style.setProperty('--lab-profile-left', 100 * leftProfileCenter / W + '%');
   board.style.setProperty('--lab-profile-right', 100 * rightProfileCenter / W + '%');
-  const avatarEnd = 'min(3.2598cqw,6.775cqh) + .60.5399cqw';
+  const avatarEnd = 'min(3.2598cqw,6.775cqh) + .6054cqw';
   board.style.setProperty('--lab-player-left', 'calc('+100 * leftProfileCenter / W+'% + '+avatarEnd+')');
   board.style.setProperty('--lab-player-right', 'calc('+100 * (W-rightProfileCenter) / W+'% + '+avatarEnd+')');
   board.style.setProperty('--lab-cube-center', 100 * (leftTrayRailEdge + 35) / W + '%');
