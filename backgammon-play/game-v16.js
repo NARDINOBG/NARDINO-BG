@@ -42,7 +42,7 @@ let rolling=null,rollFrameTimer=null,rollFinishTimer=null;
 let dailyEngine='classic';
 const dailyHistory=[];
 let account, progress, practiceSync=false;
-let traditional=params.get('style')==='traditional',lockedSource=null;
+let traditional=params.get('style')==='traditional'||!!(preview&&params.get('entry')==='1'&&el('board')?.previewSelectedIranian),lockedSource=null;
 const cubeEnabled=!computer&&params.get('doubling')!=='0';
 let target=Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
 let scores={w:0,b:0},computerTimer,openingTimer,crawfordPlayed=false,crawford=false;
@@ -836,6 +836,7 @@ function paintDice(values,isRolling=false,moves=[]){
  if(!preview||dice.previewMarkup!==markup){dice.innerHTML=markup;if(preview)dice.previewMarkup=markup;}
 }
 function render(){
+ if(preview)el('board').previewBoardForStyle?.(traditional);
  cancelCheckerDrag();
  const moves=legalMoves(game,game.turn,traditional),starts=new Set(computerTurn()?[]:moves.filter(m=>!traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]));
  const {pieces,targets}=positionPieces(game,rolling||(preview&&flagStage)?new Set():starts);
@@ -1821,6 +1822,7 @@ if(daily){
  }
  style.addEventListener('change',()=>{
   syncDailyAutoRoll();
+  if(preview)el('board').previewBoardForStyle?.(style.value==='traditional');
   if(preview)for(const button of chooser.querySelectorAll('[data-daily-style]')){
    button.setAttribute('aria-pressed',String(button.dataset.dailyStyle===style.value));
   }

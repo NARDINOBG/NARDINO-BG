@@ -28,9 +28,12 @@ function pointY(lower, rank) {
 }
 const ns = 'http://www.w3.org/2000/svg';
 const boardLooks={
- original:{en:'Original',fa:'اصلی',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
- walnut:{en:'Walnut',fa:'چوب گردویی',colors:['#5c483f','#3d2d25','#524037','#ddbd89','#bb955f','#75482f','#482519','#784a33','#3b2018','#57331f','#c49051','#6a4428','#2c201c']},
- navy:{en:'Navy',fa:'سرمه‌ای',colors:['#1c3557','#10243e','#182d4b','#bccadd','#8da4bd','#38618a','#203f67','#183652','#0a1a31','#28415d','#a5c2db','#344d68','#0b1b31']}
+ original:{en:'Felt',fa:'جیر',family:'modern',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
+ leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#52332d','#301c1c','#4b2b25','#cfab79','#aa7b57','#71383b','#421a24','#5e322d','#2c1718','#58301f','#d09461','#754732','#231822']},
+ stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#383c46','#252730','#32343d','#c0c7d3','#9fa7b4','#616975','#434954','#333843','#191b25','#272c38','#bdc8d5','#424853','#141821']},
+ walnut:{en:'Walnut',fa:'گردو',family:'iranian',colors:['#614735','#3f271c','#503728','#dfbb83','#bd8e54','#874c33','#582a1d','#7a4831','#3c2017','#57331f','#c49051','#6a4428','#2c201c']},
+ beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
+ inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
 };
 const diceLooks={
  classic:{en:'Classic',fa:'کلاسیک',colors:['#fffefa','#e8e3da','#23202a']},
@@ -44,8 +47,12 @@ function setAppearance(kind,id,save=false){
  appearance[kind]=id;
  const root=document.documentElement;
  root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
+ if(kind==='board')root.dataset.labBoardFamily=collection[id].family;
  collection[id].colors.forEach((color,index)=>root.style.setProperty('--lab-'+kind+'-color-'+index,color));
- if(save)try{localStorage.setItem('nardino-preview-look:'+kind,id);}catch{}
+ if(save)try{
+  localStorage.setItem('nardino-preview-look:'+kind,id);
+  if(kind==='board')localStorage.setItem('nardino-preview-board:'+collection[id].family,id);
+ }catch{}
  return id;
 }
 function readAppearance(kind){
@@ -53,6 +60,13 @@ function readAppearance(kind){
  return setAppearance(kind,saved);
 }
 readAppearance('board');readAppearance('dice');
+const entryBoardLook=appearance.board;
+function applyBoardForStyle(traditional){
+ const family=traditional?'iranian':'modern';
+ if(boardLooks[appearance.board].family===family)return;
+ let preferred;try{preferred=localStorage.getItem('nardino-preview-board:'+family);}catch{}
+ setAppearance('board',boardLooks[preferred]?.family===family?preferred:boardLooks[entryBoardLook].family===family?entryBoardLook:traditional?'walnut':'original');
+}
 
 function drawAppearanceSample(kind,look){
  if(kind==='board'){
@@ -70,8 +84,13 @@ function makeAppearanceChoices(kind,fa){
  const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
  const title=document.createElement('h2');title.id='lab-look-title-'+kind;title.textContent=kind==='board'?(fa?'تخته':'Board'):(fa?'تاس':'Dice');
  group.setAttribute('aria-labelledby',title.id);
- const grid=document.createElement('div');grid.className='lab-look-options';
- for(const [id,look] of Object.entries(collection)){
+ const groups=kind==='board'?[
+  {family:'modern',label:fa?'مدرن':'Modern'},{family:'iranian',label:fa?'ایرانی':'Iranian'}
+ ]:[{family:null,label:null}];
+ for(const {family,label} of groups){
+  if(label){const subtitle=document.createElement('h3');subtitle.textContent=label;group.append(subtitle);}
+  const grid=document.createElement('div');grid.className='lab-look-options';
+  for(const [id,look] of Object.entries(collection).filter(([,look])=>!family||look.family===family)){
   const button=document.createElement('button');button.type='button';button.className='lab-look-choice';
   button.dataset.look=id;button.setAttribute('aria-pressed',String(id===appearance[kind]));
   button.innerHTML=drawAppearanceSample(kind,look);
@@ -79,10 +98,12 @@ function makeAppearanceChoices(kind,fa){
   button.append(name);grid.append(button);
   button.addEventListener('click',()=>{
    const selected=setAppearance(kind,id,true);
-   for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
+   for(const option of group.querySelectorAll('.lab-look-choice'))option.setAttribute('aria-pressed',String(option.dataset.look===selected));
   });
+  }
+  group.append(grid);
  }
- group.append(title,grid);return group;
+ group.prepend(title);return group;
 }
 
 function drawField() {
@@ -104,6 +125,10 @@ function drawField() {
     <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
     <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop stop-color="#6f2028"/><stop offset=".49" stop-color="#2e0a11"/><stop offset=".58" stop-color="#350c12"/><stop offset="1" stop-color="#9a3c42"/></linearGradient>
     <clipPath id="lab-main-clip"><path d="${boardOutline}"/></clipPath>
+    <filter id="lab-skin-grain"><feTurbulence type="fractalNoise" baseFrequency=".37 .47" numOctaves="3" seed="24" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="lab-skin-mineral"><feTurbulence type="turbulence" baseFrequency=".021 .084" numOctaves="3" seed="8" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="lab-skin-wood"><feTurbulence type="fractalNoise" baseFrequency=".016 .15" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <pattern id="lab-inlay-trim" width="24" height="25" patternUnits="userSpaceOnUse"><path d="M0 12.5 12 1l12 11.5L12 24Z" fill="none" stroke="#f1cb93" stroke-width="1.4"/><path d="M6 12.5 12 7l6 5.5L12 18Z" fill="#a97460"/></pattern>
     <filter id="lab-nap" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="14" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>`;
   const divider = x => `<rect x="${x}" y="${top+1}" width="4" height="${bottom-top-1}" fill="url(#lab-tray-trim)"/>`;
@@ -141,7 +166,12 @@ function drawField() {
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
     }
     return shapes + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
-  }).join('') + '</g>';
+  }).join('') + `<g aria-hidden="true">
+    <rect class="lab-material lab-material-leather" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-grain)"/>
+    <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
+    <rect class="lab-material lab-material-wood" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-wood)"/>
+    <rect class="lab-material lab-material-inlay" x="${barCenter-12}" y="${top+8}" width="24" height="${bottom-top-16}" fill="url(#lab-inlay-trim)"/>
+  </g></g>`;
   return svg;
 }
 
@@ -609,6 +639,8 @@ try {
   start.dataset.fa = 'شروع بازی';
   chooser.querySelector('section').append(start);
   const board = boardPage.querySelector('#board');
+  board.previewBoardForStyle=applyBoardForStyle;
+  board.previewSelectedIranian=boardLooks[entryBoardLook].family==='iranian';
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
@@ -782,7 +814,7 @@ try {
   if(entry&&!aiStage)showEntryMenu(board,()=>{
    route.searchParams.set('stage','ai');location.assign(route.href);
   });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview137');
+  else await import(root+'backgammon-play/game-v16.js?v=board-preview141');
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
