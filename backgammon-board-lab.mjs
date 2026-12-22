@@ -332,32 +332,7 @@ try {
   avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=4';
   board.querySelector('#profile-left').append(avatar);
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
-  const iPhone=/iPhone|iPod/i.test(navigator.userAgent);
-  if(rotate){
-    if(iPhone){
-      rotate.querySelector('.rotate-en').textContent='Turn your iPhone sideways with the Dynamic Island on the left.';
-      rotate.querySelector('.rotate-fa').textContent='آیفون را افقی بگیر؛ داینامیک آیلند سمت چپ باشد.';
-      const cutout=rotate.querySelector('svg path:nth-of-type(2)');
-      if(cutout)cutout.setAttribute('d','M52 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9');
-    }
-    document.body.prepend(rotate);
-  }
-  const hint=document.querySelector('#lab-orientation-hint');
-  if(iPhone&&hint){
-    let shown=false;
-    const guide=()=>{
-      if(!landscape.matches){hint.hidden=true;return;}
-      if(shown||!matchMedia('(hover: none) and (any-pointer: coarse)').matches)return;
-      shown=true;
-      let fa=document.documentElement.lang==='fa';
-      try{fa=fa||localStorage.getItem('nardino-language')==='fa';}catch{}
-      hint.textContent=fa?'جهت پیشنهادی: داینامیک آیلند سمت چپ':'Best orientation: Dynamic Island on the left';
-      hint.hidden=false;
-      setTimeout(()=>{hint.hidden=true;},4200);
-    };
-    landscape.addEventListener?.('change',guide);
-    guide();
-  }
+  if(rotate)document.body.prepend(rotate);
   document.querySelector('main').replaceWith(boardPage);
   await import(root+'backgammon-play/game-v16.js?v=board-preview84');
 } catch (error) {
