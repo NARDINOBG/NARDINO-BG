@@ -125,14 +125,18 @@ function paintRollingDie(die,face,progress,index){
 // A shallow circular seat for the first checker at the broad foot of each point.
 function checkerSeat(x,y,r,lower,wood,edge,inside){
  const n=value=>Number(value.toFixed(2));
- const a=n(r), b=n(r*.88), left=n(-r*.81), right=n(r*.81), rim=n(r*.56);
- return '<g transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
- '<circle r="'+a+'" fill="'+wood+'"/>'+
- '<ellipse cy="'+n(r*.08)+'" rx="'+b+'" ry="'+n(r*.82)+'" fill="'+inside+'"/>'+
- '<path d="M'+left+' 0 Q0 '+n(-r*1.48)+' '+right+' 0" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.18)+'" stroke-linecap="round" opacity=".92"/>'+
- '<path d="M'+left+' '+n(r*.15)+' Q0 '+n(r*1.38)+' '+right+' '+n(r*.15)+'" fill="none" stroke="#190c0a" stroke-width="'+n(r*.15)+'" opacity=".65"/>'+
- '<path d="M'+n(-rim)+' '+n(r*.38)+' Q0 '+n(r*.77)+' '+rim+' '+n(r*.38)+'" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.07)+'" opacity=".38"/>'+
+ const a=n(r), b=n(r*.76), left=n(-r*.82), right=n(r*.82);
+ return '<g class="lab-checker-socket" transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
+ '<circle r="'+a+'" fill="'+wood+'" stroke="#21100c" stroke-width="'+n(r*.08)+'"/>'+
+ '<circle cy="'+n(r*.04)+'" r="'+n(r*.88)+'" fill="'+edge+'" opacity=".88"/>'+
+ '<ellipse cy="'+n(r*.09)+'" rx="'+b+'" ry="'+n(r*.71)+'" fill="#24120e"/>'+
+ '<ellipse cy="'+n(r*.20)+'" rx="'+n(r*.68)+'" ry="'+n(r*.56)+'" fill="'+inside+'" opacity=".74"/>'+
+ '<path d="M'+left+' '+n(-r*.06)+' Q0 '+n(-r*1.59)+' '+right+' '+n(-r*.06)+'" fill="none" stroke="#ffdeb1" stroke-width="'+n(r*.16)+'" stroke-linecap="round" opacity=".91"/>'+
+ '<path d="M'+n(-r*.64)+' '+n(r*.35)+' Q0 '+n(r*1.14)+' '+n(r*.64)+' '+n(r*.35)+'" fill="none" stroke="#1a0b08" stroke-width="'+n(r*.15)+'" opacity=".85"/>'+
  '</g>';
+}
+function checkerSeatBed(x,y,w,height,wood,edge){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+height+'" rx="'+(height*.22)+'" fill="'+wood+'" stroke="'+edge+'" stroke-opacity=".8" stroke-width="'+(height*.045)+'"/>';
 }
 function modernMiniStorage(side,c){
  const x=side==='left'?2:45.3;
@@ -156,9 +160,9 @@ function boardMiniFace(id,look,side){
   return Array.from({length:n},(_,j)=>'<circle cx="'+x+'" cy="'+(fromTop?12+j*4:92-j*4)+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>').join('');
  };
  const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const seats=iranian?Array.from({length:6},(_,i)=>{
+ const seats=iranian?checkerSeatBed(3.45,8.05,45.1,7.9,c[9],c[10])+checkerSeatBed(3.45,88.05,45.1,7.9,c[9],c[10])+Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
-  return checkerSeat(x,12,3.22,false,c[9],c[10],c[8])+checkerSeat(x,92,3.22,true,c[9],c[10],c[8]);
+  return checkerSeat(x,12,3.45,false,c[9],c[10],c[8])+checkerSeat(x,92,3.45,true,c[9],c[10],c[8]);
  }).join(''):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
@@ -277,9 +281,24 @@ function openBoardDetail(id,look,fa,select){
  dialog.showModal();
 }
 const menuDiceState=new WeakMap();
+const tapSpinSeconds=1.55, tapSpinSpeed=940;
+function tapSpinAngle(state,t){
+ if(!Number.isFinite(state.tapStart))return state.tapCarry||0;
+ const u=Math.max(0,Math.min(1,(t-state.tapStart)/1000/tapSpinSeconds));
+ return (state.tapCarry||0)+tapSpinSpeed*tapSpinSeconds*(u-u*u+u*u*u/3);
+}
+function boostDicePair(button){
+ if(document.documentElement.dataset.labAnimations==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const t=performance.now();
+ for(const die of button.querySelectorAll('.lab-css-die')){
+  const state=menuDiceState.get(die);
+  if(!state||state.drag)continue;
+  state.tapCarry=tapSpinAngle(state,t);state.tapStart=t;
+ }
+}
 function dicePose(state,t){
  if(state.drag)return state.drag;
- const dt=(t-state.epoch)/1000,spin=dt*state.speed*state.dir;
+ const dt=(t-state.epoch)/1000,spin=(dt*state.speed+tapSpinAngle(state,t))*state.dir;
  return 'translateY('+(-2+2.2*Math.sin(dt*1.7+state.phase))+'px) rotateX('+(spin*state.axis)+'deg) rotateY('+spin+'deg) rotateZ('+(spin*.42)+'deg) '+state.base;
 }
 function animateMenuDice(layer){
@@ -334,7 +353,7 @@ function bindDiceDrag(button){
   end(){
    for(let i=0;i<dice.length;i++){
     const state=states[i];
-    if(state.drag){state.base=state.drag;state.epoch=performance.now();state.drag=null;}
+    if(state.drag){state.base=state.drag;state.epoch=performance.now();state.drag=null;state.tapStart=null;state.tapCarry=0;}
    }
   }
  },true);
@@ -389,7 +408,7 @@ function makeAppearanceChoices(kind,fa){
    const selected=setAppearance(kind,id,true);
    for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
   };
-  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else select();});
+  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else{select();boostDicePair(button);}});
  }
  group.append(grid);return group;
 }
@@ -447,15 +466,16 @@ function drawField() {
     <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
-    let seats='';
+    const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',inside='var(--lab-board-color-8)';
+    const bedH=checkerVisualDiameter*1.36;
+    let seats=checkerSeatBed(left+4,top+firstCheckerCenter-bedH/2,right-left-8,bedH,wood,edge)+checkerSeatBed(left+4,bottom-firstCheckerCenter-bedH/2,right-left-8,bedH,wood,edge);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
       shapes += `<polygon points="${a},${top} ${b},${top} ${m},${top+pointLength}" fill="url(#${up})"/>`;
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
-      const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',inside='var(--lab-board-color-8)';
-      seats+=checkerSeat(m,top+firstCheckerCenter,checkerVisualDiameter*.57,false,wood,edge,inside)+
-        checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.57,true,wood,edge,inside);
+      seats+=checkerSeat(m,top+firstCheckerCenter,checkerVisualDiameter*.62,false,wood,edge,inside)+
+        checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.62,true,wood,edge,inside);
     }
     return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
