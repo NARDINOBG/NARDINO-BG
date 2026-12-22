@@ -122,9 +122,21 @@ function paintRollingDie(die,face,progress,index){
  }
  die.classList.add('lab-has-spin');return true;
 }
+// A shallow circular seat for the first checker at the broad foot of each point.
+function checkerSeat(x,y,r,lower,wood,edge,inside){
+ const n=value=>Number(value.toFixed(2));
+ const a=n(r), b=n(r*.88), left=n(-r*.81), right=n(r*.81), rim=n(r*.56);
+ return '<g transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
+ '<circle r="'+a+'" fill="'+wood+'"/>'+
+ '<ellipse cy="'+n(r*.08)+'" rx="'+b+'" ry="'+n(r*.82)+'" fill="'+inside+'"/>'+
+ '<path d="M'+left+' 0 Q0 '+n(-r*1.48)+' '+right+' 0" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.18)+'" stroke-linecap="round" opacity=".92"/>'+
+ '<path d="M'+left+' '+n(r*.15)+' Q0 '+n(r*1.38)+' '+right+' '+n(r*.15)+'" fill="none" stroke="#190c0a" stroke-width="'+n(r*.15)+'" opacity=".65"/>'+
+ '<path d="M'+n(-rim)+' '+n(r*.38)+' Q0 '+n(r*.77)+' '+rim+' '+n(r*.38)+'" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.07)+'" opacity=".38"/>'+
+ '</g>';
+}
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
- const origin=side==='left'?9:4,span=iranian?37:40,lane=span/6;
+ const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
  const points=Array.from({length:6},(_,i)=>{
   const x=origin+i*lane,m=x+lane/2;
   return '<path d="M'+x+' 8h'+lane+'L'+m+' 43Z" fill="'+(i%2?c[3]:c[5])+'"/><path d="M'+x+' 96h'+lane+'L'+m+' 61Z" fill="'+(i%2?c[5]:c[3])+'"/>';
@@ -134,11 +146,14 @@ function boardMiniFace(id,look,side){
   return Array.from({length:n},(_,j)=>'<circle cx="'+x+'" cy="'+(fromTop?12+j*4:92-j*4)+'" r="2.6" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width=".65"/>').join('');
  };
  const pieces=side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
- const rack=iranian?Array.from({length:15},(_,i)=>'<path d="M'+(side==='left'?3:44)+' '+(11+i*5.8)+'h5" stroke="'+c[10]+'" stroke-opacity=".65" stroke-width="1.15"/>').join(''):'';
+ const seats=iranian?Array.from({length:6},(_,i)=>{
+  const x=origin+(i+.5)*lane;
+  return checkerSeat(x,12,3.22,false,c[9],c[10],c[8])+checkerSeat(x,92,3.22,true,c[9],c[10],c[8]);
+ }).join(''):'';
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+rack+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -387,13 +402,17 @@ function drawField() {
     <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
+    let seats='';
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
       const up=i%2 ? 'lab-red' : 'lab-gold', down=i%2 ? 'lab-gold' : 'lab-red';
       shapes += `<polygon points="${a},${top} ${b},${top} ${m},${top+pointLength}" fill="url(#${up})"/>`;
       shapes += `<polygon points="${a},${bottom} ${b},${bottom} ${m},${bottom-pointLength}" fill="url(#${down})"/>`;
+      const wood='var(--lab-board-color-9)',edge='var(--lab-board-color-10)',inside='var(--lab-board-color-8)';
+      seats+=checkerSeat(m,top+firstCheckerCenter,checkerVisualDiameter*.57,false,wood,edge,inside)+
+        checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.57,true,wood,edge,inside);
     }
-    return shapes + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
+    return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
   }).join('') + `<g aria-hidden="true">
     <rect class="lab-material lab-material-leather" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-grain)"/>
     <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
