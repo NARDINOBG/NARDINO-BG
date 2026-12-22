@@ -136,20 +136,20 @@ function checkerSeat(x,y,r,lower,wood,edge,floor){
  const inner='M'+n(-r*.69)+' '+mouth+'V0 A'+n(r*.69)+' '+n(r*.69)+' 0 0 1 '+n(r*.69)+' 0 V'+mouth;
  return '<g class="lab-checker-socket" transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
  '<path class="lab-checker-socket-floor" d="'+u+'" fill="'+floor+'"/>'+
- '<path d="'+u+'" fill="none" stroke="'+wood+'" stroke-width="'+n(r*.37)+'" stroke-linecap="round"/>'+
- '<path d="'+u+'" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.12)+'" stroke-linecap="round"/>'+
+ '<path d="'+u+'" fill="none" stroke="'+wood+'" stroke-width="'+n(r*.37)+'" stroke-linecap="butt"/>'+
+ '<path d="'+u+'" fill="none" stroke="'+edge+'" stroke-width="'+n(r*.12)+'" stroke-linecap="butt"/>'+
+ '<path class="lab-seat-point" d="M'+n(-r*1.185)+' '+mouth+'L'+left+' '+n(r*.92)+'L'+n(-r*.815)+' '+mouth+'Z M'+n(r*.815)+' '+mouth+'L'+r0+' '+n(r*.92)+'L'+n(r*1.185)+' '+mouth+'Z" fill="'+wood+'"/>'+
  '<path d="'+inner+'" fill="none" stroke="#21140d" stroke-width="'+n(r*.17)+'" opacity=".77"/>'+
  '<path d="M'+n(-r*.85)+' '+n(-r*.34)+' Q0 '+hi+' '+n(r*.85)+' '+n(-r*.34)+'" fill="none" stroke="#f1d3aa" stroke-width="'+n(r*.08)+'" stroke-linecap="round" opacity=".64"/>'+
  
  '</g>';
 }
 function checkerGuide(x,y,w,h,lower,wood,edge,shade){
- const n=v=>Number(v.toFixed(2)),a=n(w),b=n(h),short=n(h*.68),s=n(w*.36);
- // No outline at the tip: a stroked acute join was blunting the teeth in small previews.
+ const n=v=>Number(v.toFixed(2)),a=n(w),b=n(h);
  return '<g class="lab-checker-guide" transform="translate('+n(x)+' '+n(y)+')'+(lower?' rotate(180)':'')+'">'+
- '<path d="M'+n(-a)+' 0H'+a+'Q'+s+' '+short+' 0 '+b+'Q'+n(-s)+' '+short+' '+n(-a)+' 0Z" fill="'+wood+'"/>'+
- '<path d="M'+n(-a)+' 0H0V'+b+'Q'+n(-s)+' '+short+' '+n(-a)+' 0Z" fill="'+edge+'" opacity=".54"/>'+
- '<path d="M0 0H'+a+'Q'+s+' '+short+' 0 '+b+'Z" fill="'+shade+'" opacity=".57"/></g>';
+ '<path d="M'+n(-a)+' 0H'+a+'L0 '+b+'Z" fill="'+wood+'"/>'+
+ '<path d="M'+n(-a)+' 0H0V'+b+'Z" fill="'+edge+'" opacity=".54"/>'+
+ '<path d="M0 0H'+a+'L0 '+b+'Z" fill="'+shade+'" opacity=".57"/></g>';
 }
 function checkerRail(x,y,w,h,wood){
  return '<rect class="lab-checker-rail" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+wood+'"/>';
