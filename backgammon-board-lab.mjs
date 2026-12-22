@@ -259,13 +259,20 @@ function showEntryMenu(board,start){
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
  layer.setAttribute('aria-labelledby','lab-entry-title');
  const card=document.createElement('section');card.className='lab-entry-card';
- const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'تخته‌نرد':'Backgammon';
+ const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const label=document.createElement('span');label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';play.append(label);
  const portrait=board.querySelector('#profile-right img');
  if(portrait){
-  const thumbnail=document.createElement('img');thumbnail.className='lab-entry-ai-avatar';
-  thumbnail.src=portrait.src;thumbnail.alt='';thumbnail.setAttribute('aria-hidden','true');play.append(thumbnail);
+  const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
+  const thumbnail=document.createElement('img');thumbnail.src=portrait.src;thumbnail.alt='';badge.append(thumbnail);
+  const rain=board.querySelector('#profile-right .lab-ai-rain')?.cloneNode(true);
+  if(rain){
+   rain.querySelector('mask')?.setAttribute('id','lab-entry-ai-rain-mask');
+   rain.querySelector('[mask]')?.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
+   badge.append(rain);
+  }
+  play.append(badge);
  }
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  card.append(title,play,error);layer.append(card);board.append(layer);play.focus();
