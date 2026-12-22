@@ -250,6 +250,28 @@ function drawEntryCheckers(board){
   }
  }));
 }
+function installPlayNowColors(title){
+ const palettes=[
+  ['#ff80ca','#d467ff'], // pink
+  ['#bd8aff','#9154ff'], // purple
+  ['#ff766e','#fb503d'], // red
+  ['#fff08d','#ffc246'], // yellow
+  ['#ffad69','#f77e44'], // orange
+  ['#ea91ff','#ff75ab']  // purple and pink
+ ];
+ let previous=-1;
+ const next=()=>{
+  const count=previous<0?palettes.length:palettes.length-1;
+  let pick=Math.floor(Math.random()*count);
+  if(previous>=0&&pick>=previous)pick++;
+  previous=pick;
+  const [neon,halo]=palettes[pick];
+  title.style.setProperty('--play-now-neon',neon);
+  title.style.setProperty('--play-now-halo',halo);
+ };
+ title.addEventListener('animationiteration',event=>{if(event.animationName==='lab-entry-title-blink')next();});
+ next();
+}
 function showEntryMenu(board,start){
  drawEntryCheckers(board);
  const root=document.documentElement,fa=root.lang==='fa';
@@ -259,7 +281,7 @@ function showEntryMenu(board,start){
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
  layer.setAttribute('aria-labelledby','lab-entry-title');
  const card=document.createElement('section');card.className='lab-entry-card';
- const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';
+ const title=document.createElement('h1');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const label=document.createElement('span');label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';play.append(label);
  const portrait=board.querySelector('#profile-right img');
