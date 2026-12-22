@@ -357,7 +357,11 @@ function showEntryMenu(board,openAI){
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  modes.append(play,friends,tournaments);
- card.append(title,modes,error);layer.append(card);board.append(layer);
+ const heading=document.createElement('header');heading.className='lab-entry-heading';
+ const slogan=document.createElement('p');slogan.className='lab-entry-slogan';
+ slogan.textContent=fa?'هر وقت آماده‌ای، حریف آماده‌ست.':'Ready when you are.';
+ heading.append(title,slogan);
+ card.append(heading,modes,error);layer.append(card);board.append(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -425,11 +429,13 @@ try {
   slowSpeed.dataset.fa = 'آهسته';
   const chooser = boardPage.querySelector('#daily-level');
   const headline = chooser.querySelector('#daily-level-title');
-  headline.textContent = 'Ready when you are.';
-  headline.dataset.fa = 'هر وقت آماده‌ای، حریف آماده‌ست.';
-  const opponent = chooser.querySelector('#daily-opponent');
-  opponent.textContent = 'Play vs Nardino AI';
-  opponent.dataset.fa = 'بازی با هوش مصنوعی ناردینو';
+  headline.textContent = 'Game setup';
+  headline.dataset.fa = 'تنظیمات بازی';
+  headline.classList.add('lab-setup-sr-title');
+  chooser.querySelector('#daily-opponent').remove();
+  const styleLabel = chooser.querySelector('label[for="daily-style"]');
+  styleLabel.textContent = 'Game Style';
+  styleLabel.dataset.fa = 'سبک بازی';
 
   const speedSelect = chooser.querySelector('#daily-speed');
   const speedSetting = speedLabel.closest('.daily-setting');

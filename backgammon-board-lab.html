@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="122">
+<meta name="board-preview-version" content="123">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -622,8 +622,11 @@ html[data-lab-animations="off"] .board-lab #board .lab-entry-mode-icon *{animati
 #daily-level .lab-setup-choice button{min-height:40px;padding:5px 8px;font:600 clamp(12px,2vw,15px) system-ui}
 #daily-level .lab-setup-choice button[aria-pressed="true"]{color:#2f1723;background:#f0cc7e;border-color:#ffe3aa}
 #daily-level #lab-setup-start{width:100%;min-height:44px;margin-top:12px;color:#2c1821;background:linear-gradient(#ffe4a3,#e2ad5a);border-color:#f7d78f;font-weight:750}
-#daily-level #daily-level-title{padding-inline:25px;margin-bottom:4px}
-#daily-level #daily-opponent{color:#fff0c8}
+.board-lab #board .lab-entry-heading{text-align:center}
+.board-lab #board .lab-entry-slogan{margin:.35em 0 0;color:#e9dbc2;font:500 clamp(11px,2.75cqh,17px) system-ui}
+#daily-level:not([hidden]){padding-bottom:clamp(16px,4.2vh,28px)}
+#daily-level section{padding-top:max(30px,3vw)}
+#daily-level .lab-setup-sr-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:0;padding:0}
 </style>
 </head>
 <body class="board-lab backgammon-landscape-only">
@@ -639,6 +642,6 @@ html[data-lab-animations="off"] .board-lab #board .lab-entry-mode-icon *{animati
  <span class="lab-rotate-fa" lang="fa">برای نمایش بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=122"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=123"></script>
 </body>
 </html>
