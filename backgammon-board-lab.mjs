@@ -190,7 +190,7 @@ function boardMiniFace(id,look,side){
  const seats=iranian?checkerRail(origin,7.1,span,2.7,c[9])+checkerRail(origin,94.2,span,2.7,c[9])+Array.from({length:6},(_,i)=>{
   const x=origin+(i+.5)*lane;
   return checkerSeat(x,12,2.94,false,c[9],c[10],i%2?c[3]:c[5])+checkerSeat(x,92,2.94,true,c[9],c[10],i%2?c[5]:c[3])+
-    (i<5?checkerGuide(x+lane/2,8.1,2.03,7.2,false,c[9],c[10],c[8])+checkerGuide(x+lane/2,95.9,2.03,7.2,true,c[9],c[10],c[8]):'');
+    (i<5?checkerGuide(x+lane/2,8.1,2.12,5.85,false,c[9],c[10],c[8])+checkerGuide(x+lane/2,95.9,2.12,5.85,true,c[9],c[10],c[8]):'');
  }).join(''):modernMiniStorage(side,c);
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
@@ -639,8 +639,8 @@ function drawField() {
         checkerSeat(m,bottom-firstCheckerCenter,checkerVisualDiameter*.54,true,wood,edge,i%2?'var(--lab-board-color-4)':'var(--lab-board-color-6)');
       if(i<5){
         const shade='var(--lab-board-color-8)';
-        seats+=checkerGuide(b,top+5,lane*.165,firstCheckerCenter+checkerVisualDiameter*.43,false,wood,edge,shade)+
-          checkerGuide(b,bottom-5,lane*.165,firstCheckerCenter+checkerVisualDiameter*.43,true,wood,edge,shade);
+        seats+=checkerGuide(b,top+5,lane*.195,lane*.54,false,wood,edge,shade)+
+          checkerGuide(b,bottom-5,lane*.195,lane*.54,true,wood,edge,shade);
       }
     }
     return shapes + '<g class="lab-checker-seats">'+seats+'</g>' + `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" filter="url(#lab-nap)" opacity=".19" style="mix-blend-mode:soft-light"/>`;
