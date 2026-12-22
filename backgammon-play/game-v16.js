@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../audio-settings.mjs?v=tray74';
+import {installGameAudio,gameSound} from '../audio-settings.mjs?v=foley76';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';

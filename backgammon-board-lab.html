@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="75">
+<meta name="board-preview-version" content="76">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <title>NARDINO · Board Preview</title>
@@ -232,10 +232,10 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #dice[data-roll-motion="drop"] > .lab-die-extra {visibility:hidden}
 @media (prefers-reduced-motion:no-preference) {
  .board-lab #board #dice[data-roll-motion="drop"] {
-  --throw-y:-42cqh;--throw-x:-51%;--roll-drift:-.5;
+  --throw-y:-42cqh;--throw-x:-70%;--roll-drift:-.72;
  }
  .board-lab #board #dice[data-roll-motion="drop"][data-rolling-side="w"] {
-  --throw-y:42cqh;--throw-x:51%;--roll-drift:.5;
+  --throw-y:42cqh;--throw-x:70%;--roll-drift:.72;
  }
  .board-lab #board #dice[data-roll-motion="drop"] > .lab-die-fall {
   --tilt:1;--stagger:0%;--split:1;
@@ -250,9 +250,9 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
  0% {opacity:0;transform:perspective(360px) translate3d(calc(var(--throw-x) + var(--stagger)),var(--throw-y),0) rotate(0deg) rotateX(51deg) scale(.75);animation-timing-function:ease-in}
  8% {opacity:1;animation-timing-function:ease-in}
  38% {transform:perspective(360px) translate3d(calc(44% * var(--roll-drift) + 19% * var(--split)),4%,0) rotate(calc(306deg * var(--tilt))) rotateX(-18deg) scale(1.04,.91);animation-timing-function:ease-out}
- 49% {transform:perspective(360px) translate3d(calc(30% * var(--roll-drift) + 17% * var(--split)),-54%,0) rotate(calc(438deg * var(--tilt))) rotateX(32deg) scale(1);animation-timing-function:ease-in}
+ 49% {transform:perspective(360px) translate3d(calc(30% * var(--roll-drift) + 17% * var(--split)),-67%,0) rotate(calc(438deg * var(--tilt))) rotateX(32deg) scale(1);animation-timing-function:ease-in}
  60% {transform:perspective(360px) translate3d(calc(18% * var(--split)),4%,0) rotate(calc(536deg * var(--tilt))) rotateX(-14deg) scale(1.03,.93);animation-timing-function:ease-out}
- 67% {transform:perspective(360px) translate3d(calc(12% * var(--split)),-31%,0) rotate(calc(592deg * var(--tilt))) rotateX(19deg) scale(1);animation-timing-function:ease-in}
+ 67% {transform:perspective(360px) translate3d(calc(12% * var(--split)),-37%,0) rotate(calc(592deg * var(--tilt))) rotateX(19deg) scale(1);animation-timing-function:ease-in}
  76% {transform:perspective(360px) translate3d(calc(8% * var(--split)),2%,0) rotate(calc(654deg * var(--tilt))) rotateX(-10deg) scale(1.018,.965);animation-timing-function:ease-out}
  84% {transform:perspective(360px) translate3d(calc(4% * var(--split)),-13%,0) rotate(calc(692deg * var(--tilt))) rotateX(9deg) scale(1);animation-timing-function:ease-in}
  92% {transform:perspective(360px) translate3d(0,1%,0) rotate(calc(713deg * var(--tilt))) rotateX(-3deg) scale(1.008,.99);animation-timing-function:ease-out}
@@ -522,6 +522,6 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
   <p id="lab-status" role="status">Loading board…</p>
 </main>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=75"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=76"></script>
 </body>
 </html>
