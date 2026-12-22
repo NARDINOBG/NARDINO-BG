@@ -170,6 +170,7 @@ function boardMiniFace(id,look,side){
     '<circle cy="-.1" r="2.83" fill="'+(dark?'#565652':'#f9f6ec')+'"/>'+
     '<circle cy=".10" r="2.15" fill="'+(dark?'#1f201f':'#c4bfb1')+'"/>'+
     '<circle cx="-.1" cy="-.13" r="1.51" fill="'+(dark?'#454642':'#f4f0e4')+'"/>'+
+    '<circle class="lab-iranian-checker-center" r=".32" fill="'+(dark?'#20211f':'#c4bcae')+'" stroke="'+(dark?'#686963':'#fffefa')+'" stroke-width=".15"/>'+
     '<path d="M-1.95 -1.34Q-.27 -2.78 1.74 -1.9M-.93 -.55Q-.18 -1.18 .71 -.74" fill="none" stroke="'+(dark?'#92928a':'#fffdf8')+'" stroke-width=".33" stroke-linecap="round" opacity=".85"/></g>';
   }).join('');
  };
