@@ -1,5 +1,8 @@
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview142';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
+function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
+let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
+document.documentElement.lang=previewLanguage(savedLanguage,new URLSearchParams(location.search).get('lang'));
 // The preview uses the former empty left rail for the two playing fields.
 const W = 1982, H = 852, top = 93, bottom = 803;
 const leafWidth = 32.2;
@@ -904,13 +907,25 @@ try {
   installNardinoAIAvatar(board);
   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
   if(rotate)document.body.prepend(rotate);
+  if(document.documentElement.lang==='fa'){
+   boardPage.querySelectorAll('[data-fa]').forEach(node=>{node.textContent=node.dataset.fa;});
+   boardPage.querySelectorAll('[data-fa-aria-label]').forEach(node=>node.setAttribute('aria-label',node.dataset.faAriaLabel));
+  }
   document.querySelector('main').replaceWith(boardPage);
   const route=new URL(location.href);
-  const entry=route.searchParams.get('entry')==='1',aiStage=route.searchParams.get('stage')==='ai';
-  if(entry&&!aiStage)showEntryMenu(board,()=>{
-   route.searchParams.set('stage','ai');location.assign(route.href);
-  });
-  else await import(root+'backgammon-play/game-v16.js?v=board-preview142');
+  const release=document.querySelector('meta[name="board-preview-version"]').content;
+  const menu=new URL(route.pathname,route.origin);
+  menu.searchParams.set('v',release);menu.searchParams.set('entry','1');
+  for(const key of ['lang','controls','shape'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+  const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
+  board.previewMenuUrl=menu.href;
+  if(route.searchParams.get('stage')==='ai'){
+   history.replaceState(history.state,'',playRoute.href);
+   await import(root+'backgammon-play/game-v16.js?v=board-preview145');
+  }else{
+   history.replaceState(history.state,'',menu.href);
+   showEntryMenu(board,()=>location.assign(playRoute.href));
+  }
   installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';

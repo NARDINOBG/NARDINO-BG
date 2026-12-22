@@ -1851,16 +1851,11 @@ if(daily){
     if(game.phase==='opening'&&(game.openingWhite==null||game.openingWhite===game.openingBlack))scheduleOpening();
    }
   };
-  const fromEntry=params.get('entry')==='1'&&params.get('stage')==='ai';
   const backToEntry=()=>{
-   if(!fromEntry){location.assign('/NARDINO-BG/backgammon.html#boardPreview');return;}
    saveComputer();
-   const here=new URL(location.href),target=new URL(here);target.searchParams.delete('stage');
-   let referred=null;try{referred=new URL(document.referrer);}catch{}
-   // Browser back naturally returns to the glass menu. A shared direct game link
-   // has no menu history entry, so open the menu instead of leaving Nardino.
-   if(referred?.origin===here.origin&&referred.pathname===here.pathname&&referred.searchParams.get('entry')==='1'&&!referred.searchParams.has('stage'))history.back();
-   else location.replace(target.href);
+   const target=board.previewMenuUrl;
+   if(document.referrer===target)history.back();
+   else location.replace(target);
   };
   function canEndPreviewMatch(){
    return previewMatchStarted&&!previewLeaving&&!!game&&game.phase!=='finished'&&!dailySettingsOpen();
@@ -1877,15 +1872,11 @@ if(daily){
    for(const timer of [computerTimer,openingTimer,forcedTimer,rollFinishTimer])clearTimeout(timer);
    clearInterval(rollFrameTimer);rolling=null;
    clearComputerHint();cancelCheckerDrag();
-   if(fromEntry)backToEntry();
-   else{
-    const menu=new URL(location.href);menu.searchParams.set('entry','1');menu.searchParams.delete('stage');
-    location.replace(menu.href);
-   }
+   backToEntry();
   }
   window.addEventListener('pageshow',event=>{if(event.persisted&&previewLeaving)location.reload();});
   el('daily-close-settings').onclick=backToEntry;
-  if(fromEntry)document.addEventListener('nardino:back',event=>{
+  document.addEventListener('nardino:back',event=>{
    if(event.defaultPrevented)return;event.preventDefault();backToEntry();
   });
   const restored=restoreComputer();
