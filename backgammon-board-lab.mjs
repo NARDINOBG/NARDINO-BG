@@ -56,7 +56,8 @@ function drawField() {
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
   const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
   const boardShape = `<path d="${boardOutline}"/>`;
-  const sideRects = frameRect(rightMenuLeft,145,sideWidth,662.5,sideCorner);
+  const sideRects = new URLSearchParams(location.search).get('controls') === 'framed'
+    ? frameRect(rightMenuLeft,145,sideWidth,662.5,sideCorner) : '';
   const base = boardShape + sideRects;
   // Continue the perimeter’s bevel and gold across the bottom of the score header.
   const headerRule = `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
