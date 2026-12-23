@@ -102,8 +102,8 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
   retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
   other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.textContent='';other.avatar.classList.add('searching');
-  rule=board.querySelector('#daily-style')?.value==='traditional'?'traditional':'modern';
-  rules.textContent=rule==='traditional'?msg('Traditional · One game','ایرانی · تک‌دست'):msg('International · One game','بین‌المللی · تک‌دست');
+  rule='modern';
+  rules.textContent=msg('International · One game','بین‌المللی · تک‌دست');
   title.focus();
   try{
    api=await friendlySession();if(epoch!==requestEpoch)return;

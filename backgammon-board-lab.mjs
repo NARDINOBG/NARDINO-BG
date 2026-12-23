@@ -1,4 +1,4 @@
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=195';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=196';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1297,6 +1297,8 @@ try {
   styleLabel.textContent = 'Game Style';
   styleLabel.dataset.fa = 'سبک بازی';
   const styleSelect = chooser.querySelector('#daily-style');
+  for(const option of [...styleSelect.options])if(option.value!=='modern')option.remove();
+  styleSelect.value='modern';
   const styleSetting = styleLabel.closest('.daily-setting');
   const styleGroup = document.createElement('fieldset');
   styleGroup.className = 'lab-setup-choice lab-setup-style';
@@ -1373,7 +1375,7 @@ try {
   const board = boardPage.querySelector('#board');
   board.previewBoardForStyle=applyBoardForStyle;
   board.previewPaintRollingDie=paintRollingDie;
-  board.previewSelectedIranian=boardLooks[entryBoardLook].family==='iranian';
+  board.previewInternationalOnly=true;
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
@@ -1550,13 +1552,13 @@ try {
   const release=document.querySelector('meta[name="board-preview-version"]').content;
   const menu=new URL(route.pathname,route.origin);
   menu.searchParams.set('v',release);menu.searchParams.set('entry','1');
-  for(const key of ['lang','controls','shape'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+  for(const key of ['lang','controls','shape','quick'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=menu.href;
   if(route.searchParams.get('stage')==='ai'){
    installEndMatchDialog(board);
    history.replaceState(history.state,'',playRoute.href);
-   await import(root+'backgammon-play/game-v16.js?v=board-preview146');
+   await import(root+'backgammon-play/game-v16.js?v=board-preview196');
   }else{
    history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,()=>location.assign(playRoute.href));

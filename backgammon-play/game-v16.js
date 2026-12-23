@@ -43,7 +43,8 @@ let rolling=null,rollFrameTimer=null,rollFinishTimer=null;
 let dailyEngine='classic';
 const dailyHistory=[];
 let account, progress, practiceSync=false;
-let traditional=params.get('style')==='traditional'||!!(preview&&params.get('entry')==='1'&&el('board')?.previewSelectedIranian),lockedSource=null;
+const previewInternationalOnly=!!(preview&&el('board')?.previewInternationalOnly);
+let traditional=!previewInternationalOnly&&(params.get('style')==='traditional'||!!(preview&&params.get('entry')==='1'&&el('board')?.previewSelectedIranian)),lockedSource=null;
 const cubeEnabled=!computer&&params.get('doubling')!=='0';
 let target=Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
 let scores={w:0,b:0},computerTimer,openingTimer,crawfordPlayed=false,crawford=false;
@@ -51,9 +52,20 @@ let computerMatch=params.get('computerMatch');
 const persistentComputer=!!computer&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
 let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
-const computerKey=()=>preview?'nardino-board-preview-match:v1':persistentComputer?'nardino-computer-match:'+computerMatch:
+const computerKey=()=>preview?(previewInternationalOnly?'nardino-board-preview-match:intl-v1':'nardino-board-preview-match:v1'):persistentComputer?'nardino-computer-match:'+computerMatch:
  daily?'nardino-daily-match:'+account?.user.id:'nardino-board:'+location.search;
 const matchStorage=()=>preview||persistentComputer||daily?localStorage:sessionStorage;
+if(previewInternationalOnly){
+ try{
+  const flag='nardino-board-preview-match:intl-migrated-v1',to=computerKey();
+  if(!localStorage.getItem(flag)){
+   const old=localStorage.getItem('nardino-board-preview-match:v1');
+   const saved=JSON.parse(old||'null');
+   if(saved&&saved.traditional===false&&!localStorage.getItem(to))localStorage.setItem(to,old);
+   localStorage.setItem(flag,'1');
+  }
+ }catch{}
+}
 function readMatchSnapshot(){
  const key=computerKey();
  let stored=null;
@@ -117,6 +129,7 @@ function restoreComputer(){
  if(!Array.isArray(saved?.game?.points)||saved.game.points.length!==24||!saved.game.surfaces||
     !['w','b'].includes(saved.game.turn)||!['opening','roll','move','finished'].includes(saved.game.phase)||!saved.banks||!saved.scores)return false;
  // A completed preview match has already shown its result. Entry opens setup, not that result again.
+ if(previewInternationalOnly&&saved.traditional)return false;
  if(preview&&saved.game.phase==='finished'&&Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1))return false;
  if(daily){
   if(!['club','expert','master'].includes(saved.dailyLevel))return false;
@@ -1934,7 +1947,7 @@ if(daily){
   autoRoll=draftAutoRoll;
   dailyLevel=button.dataset.dailyLevel;
   dailyEngine=el('daily-engine').value==='ai'?'ai':'classic';
-  traditional=style.value==='traditional';
+  traditional=!previewInternationalOnly&&style.value==='traditional';
   setComputerSpeed(el('daily-speed').value);
   target=Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;

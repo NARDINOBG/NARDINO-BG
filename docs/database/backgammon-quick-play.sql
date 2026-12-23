@@ -26,6 +26,7 @@ begin
  if p_action is null or p_action not in ('start','poll','cancel') or p_rule is null or p_rule not in ('modern','traditional') then
   raise exception 'Invalid Quick Play request' using errcode='22023';
  end if;
+ if p_action='start' and p_rule<>'modern' then raise exception 'Quick Play uses International rules only' using errcode='22023'; end if;
  my_name:=nardino_internal.friendly_profile(me);
  if my_name is null then raise insufficient_privilege; end if;
  perform pg_catalog.pg_advisory_xact_lock(490821,1);
@@ -39,6 +40,8 @@ begin
   return jsonb_build_object('state','cancelled');
  elsif active is not null then
   return jsonb_build_object('state','already_playing');
+ elsif p_rule<>'modern' then
+  return jsonb_build_object('state','expired');
  elsif p_action='start' then
   if self.user_id is null or self.cancelled_at is not null or self.matched_at is not null or self.heartbeat_at<=stamp-interval '20 seconds' then
    insert into nardino_internal.backgammon_quick_queue(user_id,ticket,rule_style,queued_at,heartbeat_at)
