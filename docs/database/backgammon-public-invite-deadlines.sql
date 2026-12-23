@@ -648,5 +648,43 @@ begin
  return jsonb_build_object('admission','ok','state',public.nardino_backgammon_spectator_state(p_room_id));
 end
 $function$;
+CREATE OR REPLACE FUNCTION public.nardino_backgammon_room_profiles_v1(p_room_ids uuid[])
+ RETURNS TABLE(room_id uuid, avatar_url text, country_code text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+ select r.id,p.avatar_url,p.country_code
+ from public.nardino_lobby_rooms r
+ join public.nardino_card_player_profiles p on p.user_id=r.host_id
+ where nardino_internal.confirmed_card_email()
+   and r.id=any(p_room_ids)
+   and cardinality(p_room_ids)<=150
+   and (auth.uid() in (r.host_id,r.guest_id,r.pending_guest_id)
+        or (r.friend_reserved_for=auth.uid() and r.friend_reserved_until>now())
+        or (r.friend_reserved_for is null and not r.friendly_private and not r.app_friendly and r.tournament_match_id is null
+            and r.waiting_paused_at is null
+            and r.status in ('waiting','requested')
+            and (r.expires_at>now() or
+                 (r.status='requested' and r.requested_at+interval '30 seconds'>now()))));
+$function$;
+-- Private lobby rows expose only a finite aggregate, never a room ID or player identity.
+create or replace function public.nardino_backgammon_private_lobby_counts()
+returns jsonb language sql stable security definer set search_path='' as $
+ select case when auth.uid() is null or not nardino_internal.confirmed_card_email() then null else
+ jsonb_build_object(
+  'waiting',least(100,count(*) filter (where r.friend_reserved_for is not null and r.status='waiting'
+   and r.friend_reserved_until+interval '1 minute'>statement_timestamp())),
+  'playing',least(100,count(*) filter (where r.status='active' and r.guest_id is not null
+   and r.last_result is null and r.expires_at>statement_timestamp()
+   and coalesce(m.state->>'matchFinished','false')<>'true'))
+ ) end
+ from public.nardino_lobby_rooms r
+ left join public.nardino_live_matches m on m.room_id=r.id
+ where (r.friendly_private or r.friend_reserved_for is not null)
+  and r.host_id is distinct from auth.uid() and r.guest_id is distinct from auth.uid();
+$;
+revoke all on function public.nardino_backgammon_private_lobby_counts() from public,anon,authenticated;
+grant execute on function public.nardino_backgammon_private_lobby_counts() to authenticated;
 notify pgrst,'reload schema';
 commit;
