@@ -39,14 +39,14 @@ begin
  where n.public_invite_room_id=p_room and n.recipient_id=me and n.public_invite_until>clock_timestamp()
  order by n.created_at desc limit 1;
  if owner_id is null then return null; end if;
- if p_accept then perform nardino_internal.friendly_lock_players(owner_id,me); end if;
+ if p_accept is true then perform nardino_internal.friendly_lock_players(owner_id,me); end if;
  select * into r from public.nardino_lobby_rooms where id=p_room and host_id=owner_id;
  if not found or r.friendly_private or r.app_friendly or r.friendly_amount<>0 or r.tournament_match_id is not null then return null; end if;
  if r.status='active' and r.guest_id=me then return r.id; end if;
  if not exists(select 1 from public.nardino_friend_requests f where f.status='accepted'
    and ((f.sender_id=owner_id and f.recipient_id=me) or (f.sender_id=me and f.recipient_id=owner_id))) then return null; end if;
  if r.status not in ('waiting','requested') or r.expires_at<=clock_timestamp() or r.waiting_paused_at is not null then return null; end if;
- if not p_accept then return r.id; end if;
+ if p_accept is not true then return r.id; end if;
  -- Use the same verified-profile, public seat, outgoing-request and cooldown checks.
  requested:=public.nardino_web_request_join(r.id,nardino_internal.friendly_profile(me));
  if requested is null then return null; end if;
