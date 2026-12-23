@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="205">
+<meta name="board-preview-version" content="206">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -776,6 +776,17 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title{color:#fff;text-shadow:0 1px 2px #111,0 -1px 2px #111}
 .board-lab-page .lab-entry-first .lab-entry-mode-icon,.board-lab-page .lab-entry-first .lab-entry-ai-avatar{filter:grayscale(1) drop-shadow(0 1px 1px #111)}
 .board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-avatar{background-color:transparent;border-color:rgb(255 255 255 / .75)}
+/* Use the full safe viewport for the start-only diagonal. */
+.board-lab-page .lab-entry:has(> .lab-entry-first:not([hidden])){-webkit-backdrop-filter:brightness(.64) saturate(.66) blur(1.5px);backdrop-filter:brightness(.64) saturate(.66) blur(1.5px)}
+.board-lab-page .lab-entry > .lab-entry-layout.lab-entry-first{width:100%;max-width:none;min-height:100%;margin:0;align-self:stretch;grid-template-columns:minmax(0,1fr)}
+.board-lab-page .lab-entry-first > .lab-entry-card{height:100%;margin:0;padding:0;align-content:stretch;align-items:stretch;grid-template-rows:minmax(0,1fr) auto;gap:0;border:0}
+.board-lab-page .lab-entry-first .lab-entry-modes{--card-width:clamp(220px,33vw,380px);--card-width:max(0px,min(100%,clamp(220px,33vw,380px)));--travel:calc(100% - var(--card-width));--mode-height:clamp(55px,18dvh,86px);height:100%;min-height:calc(4 * var(--mode-height) + 24px);grid-auto-rows:var(--mode-height);align-content:space-between;gap:8px}
+.board-lab-page .lab-entry-first .lab-entry-modes > :is(.lab-entry-ai,.lab-entry-mode){width:var(--card-width)}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(2){--stair-offset:calc(var(--travel) * .333333)}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(3){--stair-offset:calc(var(--travel) * .666667)}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(4){--stair-offset:var(--travel)}
+@media(max-width:520px){.board-lab-page .lab-entry-first .lab-entry-modes{--card-width:min(74%,248px)}}
+
 
 .board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends,.lab-entry-mode-tournaments) .lab-entry-mode-icon{width:clamp(35px,10dvh,46px);height:clamp(35px,10dvh,46px)}
 
