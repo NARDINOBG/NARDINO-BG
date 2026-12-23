@@ -706,7 +706,8 @@ function renderPrivateLobby(){
 function makePrivateLobbyCard(playing){
  const card=document.createElement('div');card.className='room private-lobby-card';
  const label=document.createElement('span');label.textContent=playing?le('In progress','در حال بازی'):le('Waiting','در انتظار');
- card.append(roomLamp('private',le('Private','خصوصی')),label);return card;
+ if(playing){label.textContent=le('Private','خصوصی');card.append(roomLamp('busy',le('Busy','مشغول')),label);}
+ else card.append(roomLamp('private',le('Private','خصوصی')));return card;
 }
 function renderLiveRooms(){
  const list=document.getElementById('liveRooms');
@@ -745,7 +746,8 @@ function renderLiveRooms(){
   detail.append(names,meta,roomLamp('active',currentLang()==='fa'?'در حال انجام':'In progress'));
   const limit=Number(room.viewer_limit),used=Math.max(0,Number(room.viewer_count)||0);
   const counted=room.public_web===true&&limit>0,full=counted&&used>=limit;
-  detail.append(roomLamp(full?'busy':'public',full?le('Busy','پر'):le('Public','عمومی')));
+  const visibility=document.createElement('small');visibility.className='room-visibility';visibility.textContent=le('Public','عمومی');
+  detail.append(roomLamp('busy',le('Busy','مشغول')),visibility);
   const view=document.createElement(full?'button':'a');view.className='secondary nardino-enter-match';
   if(full){view.type='button';view.disabled=true;view.classList.add('spectator-full');}
   else {
