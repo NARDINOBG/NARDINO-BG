@@ -1,3 +1,4 @@
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=210';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=197';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
@@ -1224,9 +1225,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==friendFrame.contentWindow||setup.hidden||selectedMode!=='friend')return;
   const data=event.data;
-  if(data?.type==='nardino-friend-created'&&validKey(data.booking)){
-   friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking:data.booking});
-  }else if(data?.type==='nardino-friend-sign-in'){
+  if(data?.type==='nardino-friend-sign-in'){
    const back=new URL(location.href);back.searchParams.set('friend','start');back.searchParams.set('entry','1');
    const account=new URL('./account.html',location.href);
    account.searchParams.set('return',back.pathname+back.search);location.assign(account.href);
@@ -1242,7 +1241,16 @@ function showEntryMenu(board,openAI){
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
  const back=document.createElement('button');back.className='lab-entry-mode lab-setup-return';back.type='button';back.textContent=fa?'بازگشت':'Back';
- setupActions.append(setupTitle,start,back);setupCard.append(setupActions,friendFrame);
+ const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
+  const returnTo=new URL(location.href);returnTo.searchParams.set('friend','start');returnTo.searchParams.set('entry','1');
+  const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
+ },onCreated:booking=>{
+  invite.form.hidden=true;setupActions.hidden=false;setupActions.append(back);
+  friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking});friendFrame.hidden=false;
+  setup.classList.add('lab-invite-confirm');
+ }});
+ invite.form.hidden=true;
+ setupActions.append(setupTitle,start,back);setupCard.append(setupActions,invite.form,friendFrame);
  setup.append(setupCard);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1263,11 +1271,13 @@ function showEntryMenu(board,openAI){
   if(!choiceDice){choiceDice=makeAppearanceChoices('dice',fa);setup.append(choiceDice);}
   start.textContent=mode==='ai'?(fa?'ادامه به بازی با AI':'Continue to AI'):
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
-  layout.hidden=true;setup.hidden=false;setupActions.hidden=false;credit.hidden=false;refresh.hidden=false;
-  const friendMode=mode==='friend';friendFrame.hidden=!friendMode;start.hidden=friendMode;
+  layout.hidden=true;setup.hidden=false;credit.hidden=true;refresh.hidden=false;
+  const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode;
+  setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
+  (friendMode?invite.actions:setupActions).append(back);
   setupTitle.hidden=friendMode;setup.classList.toggle('lab-invite-setup',friendMode);
   back.textContent=fa?'بازگشت':friendMode?'Return':'Back';
-  if(friendMode){if(!friendFrame.hasAttribute('src'))friendFrame.src=friendFrameUrl('friendly-room.html');back.focus();}
+  if(friendMode){invite.open();back.focus();}
   if(!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(!friendMode)start.focus();stopBlink();
