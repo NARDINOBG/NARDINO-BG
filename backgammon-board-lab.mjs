@@ -38,8 +38,8 @@ document.documentElement.style.setProperty('--lab-iranian-checker-scale', String
 // CSS individual scale also scales the base translate(-50%,-50%). Cancel only that positional shift.
 document.documentElement.style.setProperty('--lab-iranian-checker-center-shift', ((iranianCheckerScale - 1) * 50).toFixed(3) + '%');
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
-function pointY(lower, rank) {
-  if(boardLooks[appearance.board]?.family==='iranian'){
+function pointY(lower, rank, look=appearance.board) {
+  if(boardLooks[look]?.family==='iranian'){
     const offset=iranianSeatDepth+rank*iranianStackStep;
     return 100*(lower?bottom-offset:top+offset)/H+'%';
   }
@@ -80,16 +80,20 @@ function setAppearance(kind,id,save=false){
  if(kind==='dice')id=({wood:'green',steel:'purple',cream:'purple'})[id]??id;
  if(!Object.hasOwn(collection,id))id=Object.keys(collection)[0];
  appearance[kind]=id;
- const root=document.documentElement;
- root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
- if(kind==='board')root.dataset.labBoardFamily=collection[id].family;
- collection[id].colors.forEach((color,index)=>root.style.setProperty('--lab-'+kind+'-color-'+index,color));
+ paintAppearance(kind,id);
  if(save&&kind==='board')explicitBoardLook=true;
  if(save)try{
   localStorage.setItem('nardino-preview-look:'+kind,id);
   if(kind==='board')localStorage.setItem('nardino-preview-board:'+collection[id].family,id);
  }catch{}
  return id;
+}
+function paintAppearance(kind,id){
+ const look=(kind==='board'?boardLooks:diceLooks)[id];
+ const root=document.documentElement;
+ root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
+ if(kind==='board')root.dataset.labBoardFamily=look.family;
+ look.colors.forEach((color,index)=>root.style.setProperty('--lab-'+kind+'-color-'+index,color));
 }
 function readAppearance(kind){
  let saved;try{saved=localStorage.getItem('nardino-preview-look:'+kind);}catch{}
@@ -1084,7 +1088,7 @@ function installNardinoAIAvatar(board){
  rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
  profile.append(rain);
 }
-function drawEntryCheckers(board){
+function drawEntryCheckers(board,look=appearance.board){
  const points=[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2];
  const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
  const pieces=board.querySelector('#pieces');pieces.replaceChildren();
@@ -1092,7 +1096,7 @@ function drawEntryCheckers(board){
   const n=points[point-1],x=board.previewGeometry.centers[index];
   for(let rank=0;rank<Math.abs(n);rank++){
    const checker=document.createElement('span');checker.className='checker '+(n<0?'b':'w');
-   checker.style.left=100*x/W+'%';checker.style.top=pointY(half,rank);
+   checker.style.left=100*x/W+'%';checker.style.top=pointY(half,rank,look);
    checker.style.width=100*diameter*checkerVisualScale/W+'%';pieces.append(checker);
   }
  }));
@@ -1157,7 +1161,8 @@ function makeEntryMode(board,kind){
  link.append(label,svg);return link;
 }
 function showEntryMenu(board,openAI){
- drawEntryCheckers(board);
+ function showOriginalBoard(){paintAppearance('board','original');drawEntryCheckers(board,'original');}
+ showOriginalBoard();
  const root=document.documentElement,fa=root.lang==='fa';
  try{root.dataset.labAnimations=localStorage.getItem('nardino-preview-setting:animations')==='off'?'off':'on';}catch{}
  const old=[...board.children].filter(node=>!node.inert);
@@ -1264,6 +1269,7 @@ function showEntryMenu(board,openAI){
  }
  function showAppearance(mode,family='modern'){
   selectedMode=mode;if(family)chooseFamily(family);
+  paintAppearance('board',appearance.board);drawEntryCheckers(board);
   if(setupFamily!==family||!choiceBoards){
    choiceBoards?.remove();
    choiceBoards=makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family);
@@ -1286,6 +1292,7 @@ function showEntryMenu(board,openAI){
   if(!friendMode)start.focus();stopBlink();
  }
  function leaveAppearance(){
+  showOriginalBoard();
   setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;refresh.hidden=true;
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus();
@@ -1370,7 +1377,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
-  if(isAISetup())showAppearance('ai');else {stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
+  if(isAISetup())showAppearance('ai');else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
  });
  play.addEventListener('click',()=>{
   const url=new URL(location.href);url.searchParams.set('panel','ai');
