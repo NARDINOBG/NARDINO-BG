@@ -326,6 +326,8 @@ body[data-friend-play] #createRoomColumn .lobby-column-body{padding:clamp(.75rem
 #roomsPanel .view-live-match{background:#f3a55d;color:#24130a;border-color:#ffbf7f}
 #roomsPanel .view-live-match:focus-visible{outline:2px solid #ffdfad;outline-offset:2px}
 #roomsPanel .room-private-label{justify-self:end;text-align:end;color:#f0d4a6;font-size:.86em;white-space:nowrap}
+#roomsPanel .profile-room-lamp{display:inline-block;vertical-align:middle;margin-inline-start:.45em;width:.65em;height:.65em;padding:0}
+#roomsPanel .profile-room-lamp::before{margin-inline-end:0}
 .friend-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.75rem;margin:1rem auto}
 .friend-profile{display:grid;justify-items:center;gap:.45rem;overflow-wrap:anywhere}
 .friend-portrait{background:#301924;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid #d9ad68;color:#f7d191;width:3.5rem;height:3.5rem;font-size:1.22rem}
@@ -788,6 +790,10 @@ function roomLamp(kind,message){
  lamp.dataset.state=kind;lamp.textContent=message;
  return lamp;
 }
+function profileRoomLamp(kind,label){
+ const lamp=roomLamp(kind,'');lamp.classList.add('profile-room-lamp');
+ lamp.setAttribute('role','img');lamp.setAttribute('aria-label',label);lamp.title=label;return lamp;
+}
 function roomMeta(room){
  const fa=currentLang()==='fa';
  const on=value=>fa?(value?'روشن':'خاموش'):(value?'On':'Off');
@@ -1035,7 +1041,8 @@ function roomLine(room){
  const mine=room.host_id===uid, joined=room.guest_id===uid, requested=room.pending_guest_id===uid;
  const amount=document.createElement('small');amount.textContent=demoAmountLabel(room);
  if(room.friendly_amount)left.append(amount);
- if(room.status==='waiting'&&validRoom(room)&&!room.friend_reserved_for)left.append(roomLamp('public',le('Waiting','منتظر درخواست')));
+ if(room.friend_reserved_for)name.append(profileRoomLamp('private',le('Private Room','اتاق خصوصی')));
+ else if(room.status==='waiting'&&validRoom(room)&&!room.waiting_paused_at)name.append(profileRoomLamp('public',le('Waiting for requests','منتظر درخواست')));
  if(room.status==='active')left.append(roomLamp('active',currentLang()==='fa'?'در حال انجام':'In progress'));
 
  if(room.waiting_paused_at&&Date.parse(room.expires_at)>Date.now()){
@@ -1291,6 +1298,9 @@ function renderFriendPlay(){
  const title=lobbyEl('friendTitle'),rules=lobbyEl('friendRules'),note=lobbyEl('friendStatus'),actions=lobbyEl('friendActions');
  title.textContent=friendInvite&&!mine?le('Friend Invitation','دعوت دوست'):le('Finding an Opponent','در جست‌وجوی حریف');
  friendPortrait('friendHost',room?.host_name||(mine?profileName:le('Host','میزبان')),room?.host_avatar);
+ const hostLabel=lobbyEl('friendHost').querySelector('strong');
+ if(room?.friend_reserved_for)hostLabel.append(profileRoomLamp('private',le('Private Room','اتاق خصوصی')));
+ else if(search&&!pending&&room?.status==='waiting')hostLabel.append(profileRoomLamp('public',le('Waiting for requests','منتظر درخواست')));
  friendPortrait('friendGuest',pending?room.guest_name||le('Opponent','حریف'):friendInvite&&!mine&&uid?profileName:le('Opponent','حریف'),null,!friendInvite&&search&&!pending);
  rules.textContent=room?boardStyleLabel(room.board_style)+' · '+nardinoMatchPointsLabel(room.match_length):'';
  actions.replaceChildren();
