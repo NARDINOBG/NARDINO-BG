@@ -1,6 +1,6 @@
-import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=212';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=215';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=215';
+import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=218';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=218';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -983,6 +983,22 @@ function installEndMatchDialog(board){
   board.dispatchEvent(new Event('nardino-preview-end-dialog'));
  });
 }
+function openLiveAppearance(board,opener){
+ const fa=document.documentElement.lang==='fa';
+ const dialog=document.createElement('dialog');
+ if(typeof dialog.showModal!=='function')return;
+ dialog.className='lab-cosmetics-picker';
+ const title=document.createElement('h2');title.id='lab-live-cosmetics-title';title.textContent=fa?'تخته و تاس':'Board & Dice';
+ dialog.setAttribute('aria-labelledby',title.id);
+ const grid=document.createElement('div');grid.className='lab-cosmetics-grid';
+ grid.append(makeAppearanceChoices('board',fa,id=>{
+  const url=new URL(location.href);url.searchParams.set('aiBoard',id);history.replaceState(history.state,'',url);
+ },'modern'),makeAppearanceChoices('dice',fa,id=>{paintAppearance('dice',id);flushMenuDiceSelection();}));
+ const back=document.createElement('button');back.type='button';back.textContent=fa?'بازگشت':'Return';back.onclick=()=>dialog.close();
+ dialog.append(title,grid,back);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{flushMenuDiceSelection();dialog.remove();document.dispatchEvent(new Event('visibilitychange'));opener.focus();},{once:true});
+ dialog.showModal();
+}
 function installPreviewSettings(board){
   const root=document.documentElement;
   const read=k=>{try{return localStorage.getItem('nardino-preview-setting:'+k)!=='off';}catch{return true;}};
@@ -1001,6 +1017,8 @@ function installPreviewSettings(board){
   endMatch.textContent=root.lang==='fa'?'پایان مسابقه':'End Match';
   endMatch.onclick=()=>board.previewAutomation?.endMatch();
   panel.append(endMatch);
+  const appearanceButton=document.createElement('button');appearanceButton.type='button';appearanceButton.className='lab-setting';appearanceButton.textContent=root.lang==='fa'?'تخته و تاس':'Board & Dice';
+  appearanceButton.onclick=()=>openLiveAppearance(board,appearanceButton);panel.append(appearanceButton);
   const friends=document.createElement('a');friends.className='lab-setting';
   friends.textContent=root.lang==='fa'?'فهرست دوستان':'Friends List';
   friends.href=new URL('./contacts.html?lang='+(root.lang==='fa'?'fa':'en'),location.href).href;
@@ -1018,12 +1036,12 @@ function installPreviewSettings(board){
       else document.dispatchEvent(new Event('nardino-preview-sound'));
     };
   }
-  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['play','Auto Play','بازی خودکار'],['cube','Double Cube','دابل کیوب']]){
+  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['cube','Double Cube','دابل کیوب']]){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';
     button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
     const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
     const state=document.createElement('span');state.className='lab-setting-state';state.setAttribute('aria-hidden','true');
-    button.append(label,state);panel.append(button);controls.push({key,button,state});
+    button.append(label,state);state.classList.add('lab-gold-switch');panel.append(button);controls.push({key,button,state});
     button.onclick=()=>{
       if(key!=='cube'){board.previewAutomation?.toggle(key);return;}
       if(board.previewAutomation?.state().locked)return;
@@ -1043,7 +1061,9 @@ function installPreviewSettings(board){
         locked=(key==='roll'||key==='cube')&&!!modes?.locked;
       button.setAttribute('aria-checked',String(on));
       button.disabled=locked||(isMode&&!modes);
-      state.textContent=locked?(key==='roll'?(root.lang==='fa'?'اجباری در IRN':'IRN Required'):(root.lang==='fa'?'بدون کیوب در IRN':'Not in IRN')):(root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off'));
+      if(state.classList.contains('lab-gold-switch')&&!locked){
+       if(!state.children.length){state.textContent='';for(const name of ['Off','On']){const label=document.createElement('span');label.textContent=name;state.append(label);}}
+      }else state.textContent=locked?(key==='roll'?(root.lang==='fa'?'اجباری در IRN':'IRN Required'):(root.lang==='fa'?'بدون کیوب در IRN':'Not in IRN')):(root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off'));
       if(locked){
         const required=key==='cube'?(root.lang==='fa'?'دابل کیوب در سبک ایرانی وجود ندارد':'Double Cube unavailable in Traditional Iranian'):(root.lang==='fa'?'تاس خودکار، اجباری در سبک ایرانی':'Auto Roll, required in Traditional Iranian');
         button.setAttribute('aria-label',required);button.title=required;
@@ -1251,10 +1271,10 @@ function showEntryMenu(board,openAI){
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
   setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(fa?'تخته و تاس':'Board & Dice');
   layout.hidden=true;setup.hidden=false;credit.hidden=true;
-  const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode;
+  const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode||mode==='quick';back.hidden=mode==='quick';
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
   (friendMode?invite.actions:setupActions).append(back);
-  setupTitle.hidden=friendMode||mode==='ai';aiSettings.form.hidden=mode!=='ai';start.disabled=false;
+  setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
   back.textContent=fa?'بازگشت':friendMode||mode==='ai'?'Return':'Back';
   if(friendMode){invite.open();back.focus();}
@@ -1273,7 +1293,7 @@ function showEntryMenu(board,openAI){
  const step=()=>currentRoute().searchParams.get('sub');
  let confirmingBooking=null,quickSearchOpen=false;
  function goPanel(mode){
-  const url=currentRoute();url.searchParams.set('panel',mode);url.searchParams.delete('sub');
+  const url=currentRoute();url.searchParams.set('panel',mode);url.searchParams.delete('sub');if(mode==='quick')url.searchParams.set('sub','search');
   if(selectedPanel()!==mode)history.pushState({...history.state,labPanelBack:true,labSubBack:false,labCosmetics:false},'',url);
   showAppearance(mode,mode==='friend'?null:'modern');
  }
@@ -1304,6 +1324,7 @@ function showEntryMenu(board,openAI){
   if(quickSearchOpen&&!(p==='quick'&&sub==='search'))quickFlow.cancel();
   if(!p){if(!setup.hidden)leaveAppearance();return;}
   if(setup.hidden||selectedMode!==p||(p==='friend'&&setup.classList.contains('lab-invite-confirm')&&sub!=='invite'))showAppearance(p,p==='friend'?null:'modern');
+  if(p==='quick'&&!quickSearchOpen)beginDirectSearch();
   if(p==='friend'&&sub==='invite'&&confirmingBooking&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(confirmingBooking,false);
  }
  window.addEventListener('popstate',syncRoute);
@@ -1311,8 +1332,9 @@ function showEntryMenu(board,openAI){
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
   event.preventDefault();goPanel('friend');
  });
- quick.addEventListener('click',()=>goPanel('quick'));
+ quick.addEventListener('click',()=>{goPanel('quick');beginDirectSearch();});
  const goQuick=document.createElement('button');
+ function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
   flushMenuDiceSelection();
   if(selectedMode==='quick'){
@@ -1392,12 +1414,12 @@ function showEntryMenu(board,openAI){
  const quickFlow=attachQuickPlay({modes:setupActions,button:goQuick,board,onStart:()=>{flushMenuDiceSelection();stopBlink();},
   onClose:()=>{
    quickSearchOpen=false;setup.classList.remove('lab-search-active');
-   if(step()==='search'){
-    if(history.state?.labSubBack)history.back();
-    else{const url=currentRoute();url.searchParams.delete('sub');history.replaceState(history.state,'',url);}
+   if(selectedPanel()==='quick'){
+    if(history.state?.labPanelBack)history.back();
+    else{const url=currentRoute();url.searchParams.delete('panel');url.searchParams.delete('sub');history.replaceState(history.state,'',url);leaveAppearance();}
    }
-   if(!setup.hidden&&selectedMode==='quick')start.focus();
   }});
+ if(initialPanel==='quick'&&routeParams.get('quick')!=='start')beginDirectSearch();
  if(routeParams.get('friend')==='start'&&!initialPanel)goPanel('friend');
  if(routeParams.get('look')==='choose')showAppearance('look',routeParams.get('all')==='1'?null:routeParams.get('rules')==='traditional'?'iranian':'modern');
  if(history.state?.labCosmetics)openPicker(false);

@@ -1,3 +1,4 @@
+import {setGoldSwitch} from '../backgammon-play/lab-switch.mjs?v=218';
 import {friendlySession} from './friendly-api.mjs';
 import {trackPrivateStart} from '../private-schedule.mjs?v=1';
 const LENGTHS={'1':'1:1','3':'3:5','5':'5:9','9':'9:11','11':'11:11'};
@@ -26,14 +27,14 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  function toggle(label,read,write,absent=false){
   const pair=make(label,''),b=choice('');b.setAttribute('role','switch');b.setAttribute('aria-label',label);
   b.onclick=()=>{if(style==='modern')write(!read());render();};pair.row.append(b);
-  return {...pair,render(){const lock=style==='traditional';b.disabled=busy||lock;b.setAttribute('aria-checked',String(lock?!absent:read()));b.textContent=lock?(absent?loc('Not used','ندارد'):loc('On · Required','روشن · اجباری')):(read()?loc('On','روشن'):loc('Off','خاموش'));}};
+  return {...pair,render(){const lock=style==='traditional';b.disabled=busy||lock;setGoldSwitch(b,lock?!absent:read());b.title=lock?(absent?loc('Not used in Iranian rules','در قوانین ایرانی وجود ندارد'):loc('Required in Iranian rules','در قوانین ایرانی اجباری است')):'';}};
  }
  const doubles=toggle(loc('Double Cube','دابل کیوب'),()=>cube,v=>cube=v,true);
  const rolls=toggle(loc('Auto Roll','تاس خودکار'),()=>autoRoll,v=>autoRoll=v);
  const dateLabel=el('label','lab-friend-date');dateLabel.append(el('span','',loc('Start · Local time','شروع · ساعت محلی')));
  const input=el('input');input.type='datetime-local';input.required=true;dateLabel.append(input);
  const schedule=trackPrivateStart(input),actions=el('div','lab-friend-actions'),submit=el('button','lab-friend-submit');submit.type='submit';actions.append(submit);
- form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),length.group,rules.group,doubles.group,rolls.group,dateLabel,status,actions);
+ form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),length.group,rules.group,rolls.group,doubles.group,dateLabel,status,actions);
  function render(){
   for(const p of [length,rules,doubles,rolls])p.render();input.disabled=busy;
   submit.disabled=busy||state==='checking'||created;

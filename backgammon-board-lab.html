@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="217">
+<meta name="board-preview-version" content="218">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -926,12 +926,12 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-friend-submit{flex:0 1 60%;max-width:none}
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-setup-return{flex:0 1 28%;max-width:none;padding-inline:5px}
 @media (orientation:landscape) and (min-width:580px){
- .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"title title" "length rules" "cube roll" "date actions" "status status"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"title title" "length roll" "rules cube" "date actions" "status status"}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-heading{grid-area:title}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(1){grid-area:length}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(2){grid-area:rules}
- .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(3){grid-area:cube}
- .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(4){grid-area:roll}
+ .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(3){grid-area:roll}
+ .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(4){grid-area:cube}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-date{grid-area:date}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions{grid-area:actions;justify-content:flex-end}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-status{grid-area:status}
@@ -1001,6 +1001,18 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=216"></script>
+<style>
+.board-lab-page :is(.lab-ai-toggle,.lab-friend-options) button.lab-gold-switch,
+.board-lab #board .lab-setting .lab-gold-switch{display:inline-grid;grid-template-columns:repeat(2,minmax(32px,1fr));align-items:center;gap:2px;direction:ltr;background:#261821;color:#ffe6b4;border:1px solid #a58050;border-radius:999px;padding:2px;text-transform:uppercase;flex:none}
+.lab-gold-switch>span{padding:4px 6px;border-radius:999px;line-height:1.15;color:#dac4a0;font-weight:750;text-align:center}
+.lab-gold-switch[aria-checked=true]>span:last-child,.lab-gold-switch[aria-checked=false]>span:first-child,.lab-setting[aria-checked=true] .lab-gold-switch>span:last-child,.lab-setting[aria-checked=false] .lab-gold-switch>span:first-child{background:linear-gradient(#ffebaf,#d1a453);color:#2c1609}
+.board-lab-page .lab-friend-options>button.lab-gold-switch{min-width:86px}
+.board-lab-page .lab-entry-layout.lab-search-active [hidden]{display:none!important}
+@media(max-width:579px){
+ .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:has(.lab-gold-switch){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+}
+
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=218"></script>
 </body>
 </html>

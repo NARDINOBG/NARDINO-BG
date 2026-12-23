@@ -103,7 +103,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
   other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.textContent='';other.avatar.classList.add('searching');
   rule='modern';
-  rules.textContent=msg('International · One game','بین‌المللی · تک‌دست');
+  rules.textContent=msg('Single Point','تک‌امتیازی');
   title.focus();
   try{
    api=await friendlySession();if(epoch!==requestEpoch)return;

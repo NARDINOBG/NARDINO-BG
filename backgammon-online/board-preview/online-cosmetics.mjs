@@ -79,8 +79,11 @@ export function boardSkin(key){
 }
 
 export function applyLocalLook(doc,board,prefs){
+ board.querySelector('[data-online-local-skin]')?.remove();
+ delete board.dataset.onlineBoard;
  if(prefs.board && prefs.board!=='original'){
   const skin=doc.createElementNS(svgNS,'svg');
+  skin.setAttribute('data-online-local-skin','');
   skin.setAttribute('viewBox','0 0 1846 852');
   skin.setAttribute('preserveAspectRatio','none');
   skin.setAttribute('aria-hidden','true');
@@ -95,14 +98,75 @@ export function applyLocalLook(doc,board,prefs){
   const [bright,deep,pip]=look.colors;
   for(const [k,v] of Object.entries({bright,deep,pip,one:look.one||pip})) board.style.setProperty('--online-dice-'+k,v);
   board.dataset.onlineDice=prefs.dice;
-  if(look.material)board.dataset.onlineGlass='true';
+  if(look.material)board.dataset.onlineGlass='true';else delete board.dataset.onlineGlass;
  }
+}
+
+
+function installAppearanceMenu(doc,board,storage,quick,fa){
+ if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+ const l=(en,local)=>fa?local:en;
+ const button=(label,cls)=>{const b=doc.createElement('button');b.type='button';b.className=cls;b.textContent=label;return b;};
+ const css=doc.createElement('style');
+ css.textContent=`
+ #online-look-menu{position:absolute;z-index:12;left:max(4px,env(safe-area-inset-left));top:16%;width:44px;height:44px;font-size:21px}
+ .online-look-panel{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 16px);padding:12px;margin:auto;border:1px solid #ae8753;border-radius:12px;background:#261322;color:#fff0ca;text-align:center}
+ .online-look-panel::backdrop{background:#12091650}
+ .online-look-panel h2{margin:0 0 8px;font:750 18px system-ui}
+ .online-look-panel fieldset{min-width:0;margin:0 0 10px;padding:5px 4px;border:0}
+ .online-look-panel legend{font:700 13px system-ui}
+ .online-look-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .online-look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .online-look-button{min-height:42px;padding:3px 5px;border:1px solid #ae8753;border-radius:8px;background:#552636;color:#fff0ca;font:700 13px system-ui}
+ .online-look-button[aria-pressed=true]{outline:2px solid #ffe6a4;outline-offset:-2px;color:#fff6d3}
+ .online-look-swatch{display:block;margin:0 auto 3px;width:32px;height:16px;border:1px solid currentColor;border-radius:3px}
+ @media(max-width:520px){.online-look-grid{grid-template-columns:1fr}}
+ `;
+ doc.head.append(css);
+ const menu=button('☰','online-look-button');menu.id='online-look-menu';menu.setAttribute('aria-label',l('Game Settings','تنظیمات بازی'));
+ const dialog=doc.createElement('dialog');dialog.className='online-look-panel';
+ const title=doc.createElement('h2');title.id='online-look-title';
+ dialog.setAttribute('aria-labelledby',title.id);
+ let prefs=localLook(storage,quick);
+ const content=doc.createElement('div');
+ const returnButton=button(l('Return','بازگشت'),'online-look-button');
+ function showSettings(){
+  title.textContent=l('Game Settings','تنظیمات بازی');content.className='';
+  const appearance=button(l('Board & Dice','تخته و تاس'),'online-look-button');
+  appearance.onclick=()=>{showAppearance();content.querySelector('button')?.focus();};
+  content.replaceChildren(appearance);returnButton.onclick=()=>dialog.close();
+ }
+ function showAppearance(){
+  title.textContent=l('Board & Dice','تخته و تاس');content.className='online-look-grid';content.replaceChildren();
+  for(const [kind,looks,en,local] of [['board',boardLooks,'Boards','تخته‌ها'],['dice',diceLooks,'Dice','تاس‌ها']]){
+   const group=doc.createElement('fieldset'),legend=doc.createElement('legend'),row=doc.createElement('div');
+   legend.textContent=l(en,local);row.className='online-look-options';
+   for(const [id,look] of Object.entries(looks)){
+    if(kind==='board'&&quick&&look.family!=='modern')continue;
+    const b=button(l(look.en,look.fa),'online-look-button');b.dataset.look=id;
+    const tile=doc.createElement('span');tile.className='online-look-swatch';tile.setAttribute('aria-hidden','true');
+    const colors=look.colors;tile.style.background='linear-gradient(145deg,'+colors[0]+','+colors[kind==='board'?5:1]+')';b.prepend(tile);
+    b.setAttribute('aria-pressed',String((prefs[kind]??'original')===id));
+    b.onclick=()=>{
+     prefs={...prefs,[kind]:id};applyLocalLook(doc,board,prefs);
+     try{storage.setItem('nardino-preview-look:'+kind,id);if(kind==='board')storage.setItem('nardino-preview-board:'+look.family,id);}catch{}
+     for(const option of row.children)option.setAttribute('aria-pressed',String(option.dataset.look===id));
+    };row.append(b);
+   }
+   group.append(legend,row);content.append(group);
+  }
+  returnButton.onclick=()=>{showSettings();content.querySelector('button')?.focus();};
+ }
+ dialog.append(title,content,returnButton);doc.body.append(dialog);board.append(menu);
+ menu.onclick=()=>{showSettings();dialog.showModal();content.querySelector('button')?.focus();};
+ dialog.addEventListener('close',()=>menu.focus());
 }
 
 const query=typeof location==='undefined'?null:new URLSearchParams(location.search);
 if(query?.get('online')==='1' && query.get('appearance')==='1'){
  try{
   const board=document.getElementById('board');
-  if(board)applyLocalLook(document,board,localLook(window.localStorage,query.get('quick')==='1'));
+  if(board){const quick=query.get('quick')==='1';applyLocalLook(document,board,localLook(window.localStorage,quick));
+   installAppearanceMenu(document,board,window.localStorage,quick,query.get('lang')==='fa');}
  }catch{/* The game still loads if client storage or optional art is unavailable. */}
 }

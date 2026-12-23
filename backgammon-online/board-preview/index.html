@@ -252,7 +252,7 @@ const onlineBoardRequested=new URLSearchParams(location.search).get('online')===
 if(onlineBoardRequested && new URLSearchParams(location.search).get('appearance')==='1'){
  const cosmetics=document.createElement('script');
  cosmetics.type='module';
- cosmetics.src='./online-cosmetics.mjs?rev=215';
+ cosmetics.src='./online-cosmetics.mjs?rev=218';
  document.head.append(cosmetics);
 }
 if(new URLSearchParams(location.search).get('watch')==='1')document.documentElement.classList.add('spectator');
