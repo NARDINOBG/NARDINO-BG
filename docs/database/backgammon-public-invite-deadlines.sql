@@ -539,5 +539,114 @@ returns void language sql set search_path='' as $
  update public.nardino_lobby_rooms r set status='cancelled' from expired_decisions d where r.id=d.id;
 $;
 
+CREATE OR REPLACE FUNCTION public.nardino_backgammon_human_games_in_progress()
+ RETURNS TABLE(id uuid, host_name text, guest_name text, board_style text, match_length text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+ select r.id,r.host_name,r.guest_name,r.board_style,r.match_length
+ from public.nardino_lobby_rooms r
+ left join public.nardino_live_matches m on m.room_id=r.id
+ where auth.uid() is not null and r.status='active' and r.guest_id is not null
+   and not r.friendly_private and r.friend_reserved_for is null and r.expires_at>now() and r.last_result is null
+   and coalesce(m.state->>'matchFinished','false')<>'true'
+ order by r.created_at desc limit 100;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.nardino_backgammon_human_spectator_state(p_room_id uuid)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+ select jsonb_build_object(
+  'host',r.host_name,'guest',r.guest_name,'style',r.board_style,'version',m.version,
+  'private',r.friendly_private,'amount',r.friendly_amount,'game',case when m.state is null then null else
+   jsonb_build_object(
+    'points',m.state->'points','barW',m.state->'barW','barB',m.state->'barB',
+    'offW',m.state->'offW','offB',m.state->'offB','turn',m.state->'turn',
+    'phase',m.state->'phase','dice',m.state->'dice','remaining',m.state->'remaining',
+    'openingWhite',m.state->'openingWhite','openingBlack',m.state->'openingBlack',
+    'cubeValue',m.state->'cubeValue','cubeOwner',m.state->'cubeOwner',
+    'scoreWhite',m.state->'scoreWhite','scoreBlack',m.state->'scoreBlack',
+    'gameNumber',m.state->'gameNumber','matchFinished',m.state->'matchFinished'
+   ) end)
+ || case when r.friendly_private is not true and r.app_friendly is not true and r.friendly_amount=0
+         and r.tournament_match_id is null and m.state is not null then
+  jsonb_build_object('server_now',now(),'watch_timing',jsonb_build_object(
+   'turn_started_at',(m.state->>'turnStartedAt')::timestamptz,
+   'paused_at',case when m.state->>'pendingOffer' is not null then (m.state->>'offerPausedAt')::timestamptz end,
+   'bank_w',m.state->'bankW','bank_b',m.state->'bankB',
+   'disconnected_at',(m.state->>'webDisconnectAt')::timestamptz,
+   'disconnect_deadline',(m.state->>'webDisconnectDeadline')::timestamptz,
+   'disconnected_side',case when m.state->>'webDisconnectSide' in ('w','b') then m.state->>'webDisconnectSide' end,
+   'connection_w',case when hp.player_id is null then null when nardino_internal.web_backgammon_disconnect_at(hp.seen_at,hp.departed_at,hp.web_background,now()) is not null then 'disconnected' else 'connected' end,
+   'connection_b',case when gp.player_id is null then null when nardino_internal.web_backgammon_disconnect_at(gp.seen_at,gp.departed_at,gp.web_background,now()) is not null then 'disconnected' else 'connected' end
+  )) else '{}'::jsonb end
+ from public.nardino_lobby_rooms r
+ left join public.nardino_live_matches m on m.room_id=r.id
+ left join nardino_internal.backgammon_match_presence hp on r.friendly_private is not true and r.app_friendly is not true and r.friendly_amount=0
+  and r.tournament_match_id is null and hp.room_id=r.id and hp.player_id=r.host_id
+ left join nardino_internal.backgammon_match_presence gp on r.friendly_private is not true and r.app_friendly is not true and r.friendly_amount=0
+  and r.tournament_match_id is null and gp.room_id=r.id and gp.player_id=r.guest_id
+ where auth.uid() is not null and (r.friendly_amount=0 or nardino_internal.room_adult(auth.uid())) and r.id=p_room_id and r.status='active' and r.friend_reserved_for is null
+   and (not nardino_internal.backgammon_counts_seat(r,auth.uid(),m.state->>'matchFinished'='true')
+     or exists(select 1 from nardino_internal.backgammon_spectator_seats s
+         where s.room_id=r.id and s.viewer_id=auth.uid() and s.expires_at>statement_timestamp()))
+   and (not r.friendly_private or exists (select 1 from nardino_internal.friendly_bookings b
+   where b.room_id=r.id and nardino_internal.friendly_member(b.id,auth.uid())))
+   and r.guest_id is not null and (r.expires_at>now() or m.state->>'matchFinished'='true');
+$function$;
+
+CREATE OR REPLACE FUNCTION public.nardino_backgammon_spectator_poll(p_room_id uuid, p_tab_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+ me uuid:=auth.uid();
+ r public.nardino_lobby_rooms;
+ ended boolean;
+ t timestamptz;
+begin
+ if me is null or p_tab_id is null then return null;end if;
+ perform nardino_internal.assert_adult_room_access(p_room_id,me);
+ select * into r from public.nardino_lobby_rooms where id=p_room_id;
+ if found and r.friend_reserved_for is not null then return null; end if;
+ if found and r.status='active' then
+  select m.state->>'matchFinished'='true' into ended from public.nardino_live_matches m where m.room_id=r.id;
+ end if;
+ if nardino_internal.backgammon_counts_seat(r,me,ended) and r.expires_at>statement_timestamp() then
+  t:=clock_timestamp();
+  if not exists(select 1 from nardino_internal.backgammon_spectator_seats s
+           where s.room_id=r.id and s.viewer_id=me and s.tab_id=p_tab_id and s.expires_at>t+interval '16 seconds') then
+   -- Only one transaction per room can check capacity and allocate at once.
+   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('nardino.watch-seat:'||r.id::text,0));
+   t:=clock_timestamp();
+   if not exists(select 1 from nardino_internal.backgammon_spectator_seats s
+      where s.room_id=r.id and s.viewer_id=me and s.expires_at>t)
+    and (select count(distinct viewer_id) from nardino_internal.backgammon_spectator_seats
+         where room_id=r.id and expires_at>t)>=15 then
+    return jsonb_build_object('admission','full');
+   end if;
+   if not exists(select 1 from nardino_internal.backgammon_spectator_seats s
+      where s.room_id=r.id and s.viewer_id=me and s.tab_id=p_tab_id) then
+    -- No cron dependence; expired rows are already ignored even before cleanup.
+    delete from nardino_internal.backgammon_spectator_seats s
+    where (s.room_id,s.viewer_id,s.tab_id) in (
+      select x.room_id,x.viewer_id,x.tab_id from nardino_internal.backgammon_spectator_seats x
+      where x.expires_at<=t order by x.expires_at limit 60 for update skip locked
+    );
+   end if;
+   insert into nardino_internal.backgammon_spectator_seats(room_id,viewer_id,tab_id,expires_at)
+    values(r.id,me,p_tab_id,t+interval '26 seconds')
+    on conflict(room_id,viewer_id,tab_id) do update set expires_at=excluded.expires_at;
+  end if;
+ end if;
+ return jsonb_build_object('admission','ok','state',public.nardino_backgammon_spectator_state(p_room_id));
+end
+$function$;
 notify pgrst,'reload schema';
 commit;
