@@ -1,5 +1,5 @@
 // Shared offscreen renderer. Matches the approved gold die materials without mounting or editing the logo.
-export function createBoardDieRenderer({rounded=false,square=false}={}) {
+export function createBoardDieRenderer({rounded=false,square=false,corner=.16}={}) {
   const canvas = document.createElement('canvas');
   const size = 160;
   canvas.width = canvas.height = size;
@@ -28,7 +28,7 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
-    uniform bool customMaterial, metallic, woodGrain, glassLike, specialOne;
+    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, specialOne;
     uniform vec3 singlePip;
     uniform vec3 customLight,customDark,customPip;
 
@@ -74,8 +74,13 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
       float grain=.5+.5*sin(101.*mark.y+4.5*sin(18.*mark.x+5.*mark.y)+2.*sin(mark.y*61.));
       if(woodGrain)matte=mix(matte,customDark,.24*grain);
       vec3 glass=mix(matte,vec3(.99,.79,.58),clamp(.62*brightPanel+.68*shine,0.,.9));
+      float rubyRim=pow(1.-clamp(abs(n.z),0.,1.),1.8);
+      float refraction=band(mark.x - mark.y*.38,.26,.145);
+      vec3 gemBody=mix(customDark,customLight,clamp(.34+.34*light+.29*brightPanel+.29*refraction,0.,1.));
+      gemBody=mix(gemBody,vec3(1.,.73,.69),clamp(.45*brightPanel+.72*shine+.29*rubyRim,0.,.90));
       vec3 markColor=(value==1. && specialOne)?singlePip:customPip;
-      gl_FragColor=vec4(customMaterial?mix(glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(.80,1.,ink):1.);
+      float glassAlpha=rubyGlass?mix(.69,.91,clamp(.54*shine+.87*rubyRim+.21*brightPanel,0.,1.)):.80;
+      gl_FragColor=vec4(customMaterial?mix(rubyGlass?gemBody:glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(glassAlpha,1.,ink):1.);
     }
   `;
   const program = gl.createProgram();
@@ -111,10 +116,11 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
         const length = Math.hypot(...gradient);
         if(square){vertices.push(...point,...map(0,0).map(c=>2*c),u,v,number);}
         else if(rounded){
-          const core=point.map(c=>Math.min(.34,Math.max(-.34,c)));
+          const inset=.5-corner;
+          const core=point.map(c=>Math.min(inset,Math.max(-inset,c)));
           const delta=point.map((c,i)=>c-core[i]),mag=Math.hypot(...delta)||1;
           const normals=delta.map(c=>c/mag);
-          vertices.push(...core.map((c,i)=>c+.16*normals[i]),...normals,u,v,number);
+          vertices.push(...core.map((c,i)=>c+corner*normals[i]),...normals,u,v,number);
         }else vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
       }
     }
@@ -142,7 +148,7 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
   const custom=gl.getUniformLocation(program,'customMaterial');
   const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
   const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
-  const glass=gl.getUniformLocation(program,'glassLike'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
+  const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
   return (ctx,matrix,colors,material,onePip) => {
     if(gl.isContextLost()) return false;
     gl.uniformMatrix4fv(rotation,false,matrix);
@@ -150,7 +156,7 @@ export function createBoardDieRenderer({rounded=false,square=false}={}) {
     gl.uniform1i(custom,colors?1:0);
     gl.uniform1i(metal,material==='metal'?1:0);
     gl.uniform1i(grain,material==='wood'?1:0);
-    gl.uniform1i(glass,material==='glass'?1:0);gl.uniform1i(one,onePip?1:0);
+    gl.uniform1i(glass,material==='glass'||material==='ruby'?1:0);gl.uniform1i(ruby,material==='ruby'?1:0);gl.uniform1i(one,onePip?1:0);
     if(onePip)gl.uniform3fv(pip,onePip);
     if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);

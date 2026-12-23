@@ -1,4 +1,4 @@
-import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview162';
+import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview188';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -67,7 +67,7 @@ const diceLooks={
  wood:{en:'Brown Glass',fa:'شیشهٔ قهوه‌ای',material:'glass',colors:['#b86a38','#4d2113','#fff0d1']},
  gold:{en:'Nardino Gold',fa:'طلایی ناردینو',colors:['#ffe094','#a26b28','#24160a']},
  steel:{en:'Stainless Steel',fa:'استیل نقره‌ای',material:'metal',colors:['#e7edf3','#7d8997','#18222c']},
- red:{en:'Ruby Glass',fa:'شیشهٔ یاقوتی',material:'glass',colors:['#ee3b72','#4f071f','#fff8ed'],one:'#161414'},
+ red:{en:'Ruby Glass',fa:'شیشهٔ یاقوتی',material:'ruby',colors:['#cf123b','#390711','#fff8ed'],one:'#161414'},
  onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff'],one:'#ed4350'}
 };
 const appearance={};
@@ -107,10 +107,10 @@ const dieCanvasSize=160;
 const hexRGB=hex=>(hex.length===4?[1,2,3].map(i=>parseInt(hex[i]+hex[i],16)/255):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
 const diceRGB=Object.fromEntries(Object.entries(diceLooks).map(([id,look])=>[id,look.colors.map(hexRGB)]));
 function getPreviewDieRenderer(palette=appearance.dice){
- const kind=palette==='gold'?'gold':palette==='steel'?'square':'round';
+ const kind=palette==='gold'?'gold':palette==='steel'?'square':palette==='red'?'ruby':'round';
  if(!previewDieRenderers.has(kind)){
   let renderer=null;
-  try{renderer=createBoardDieRenderer({rounded:kind==='round',square:kind==='square'});}catch{}
+  try{renderer=createBoardDieRenderer({rounded:kind==='round'||kind==='ruby',square:kind==='square',corner:kind==='ruby'?.194:.16});}catch{}
   previewDieRenderers.set(kind,renderer);
  }
  return previewDieRenderers.get(kind);
@@ -476,14 +476,14 @@ function paintMenuCube(ctx,matrix,key){
  };
  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
  const normals=[[0,0,1],[1,0,0],[0,1,0],[0,-1,0],[-1,0,0],[0,0,-1]];
- const rounded=key==='steel'?.005:key==='classic'?.20:.135;
+ const rounded=key==='steel'?.005:key==='classic'?.20:key==='red'?.194:.135;
  ctx.clearRect(0,0,size,size);
  for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
   const i=face.i,map=menuFaceMaps[i],p=corners.map(([x,y])=>view(map(x,y)));
   const g=ctx.createLinearGradient(p[0][0],p[0][1],p[2][0],p[2][1]);
   if(key==='red'){
-   g.addColorStop(0,'#ffd5e5');g.addColorStop(.12,'#fa6998');g.addColorStop(.36,'#df164e');
-   g.addColorStop(.62,'#a40835');g.addColorStop(.88,'#620521');g.addColorStop(1,'#fa6594');
+   g.addColorStop(0,'#fff0e8');g.addColorStop(.085,'#ff8792');g.addColorStop(.25,'#bd153b');
+   g.addColorStop(.53,'#5a071b');g.addColorStop(.70,'#a2062e');g.addColorStop(.88,'#e6425d');g.addColorStop(1,'#6b071c');
   }else{g.addColorStop(0,look.colors[0]);g.addColorStop(.44,look.colors[0]);g.addColorStop(1,look.colors[1]);}
   const path=()=>{
    ctx.beginPath();
@@ -495,10 +495,16 @@ function paintMenuCube(ctx,matrix,key){
    });
    ctx.closePath();
   };
-  path();ctx.fillStyle=g;ctx.globalAlpha=look.material==='glass'?.82:1;ctx.fill();ctx.globalAlpha=1;
+  path();ctx.fillStyle=g;ctx.globalAlpha=key==='red'?.76:look.material==='glass'?.82:1;ctx.fill();ctx.globalAlpha=1;
   ctx.save();path();ctx.clip();
   ctx.fillStyle='rgba(20,12,6,'+(Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
-  ctx.strokeStyle=key==='red'?'#ffe0f0c9':key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=look.material==='glass'?1.8:1.25;path();ctx.stroke();
+  if(key==='red'){
+   const reflection=ctx.createLinearGradient(p[1][0],p[1][1],p[3][0],p[3][1]);
+   reflection.addColorStop(0,'#fff2df77');reflection.addColorStop(.17,'#ffd9d42a');reflection.addColorStop(.32,'#ffadc000');
+   reflection.addColorStop(.64,'#58091e00');reflection.addColorStop(.88,'#ff6d7f47');reflection.addColorStop(1,'#f43650a0');
+   ctx.fillStyle=reflection;ctx.fillRect(0,0,size,size);
+  }
+  ctx.strokeStyle=key==='red'?'#ffd1cae0':key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=key==='red'?2:look.material==='glass'?1.8:1.25;path();ctx.stroke();
   ctx.fillStyle=i===0?(look.one||(key==='gold'?'#a51f36':look.colors[2])):look.colors[2];
   for(const cell of menuPipCells[i]){
    const px=((cell-1)%3-1)*.42,py=(Math.floor((cell-1)/3)-1)*.42;
