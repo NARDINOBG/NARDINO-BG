@@ -319,8 +319,9 @@ body[data-friend-play] #createRoomColumn .lobby-column-body{padding:clamp(.75rem
 #friendMatch{max-width:38rem;margin:0 auto;padding:clamp(.75rem,4vw,1.5rem);text-align:center}
 #friendMatch h2{margin:.25rem 0 .7rem}#friendStatus{margin:.55rem 0;min-height:1.4em}
 #roomsPanel .room-state[data-state="public"]{color:#85e3a0}
+#roomsPanel .room-state[data-state="private"]{color:#ffa7a2}
 #roomsPanel .room-state[data-state="busy"]{color:#ffbf7f}
-#roomsPanel .room-state:is([data-state="public"],[data-state="busy"])::before{content:"";display:inline-block;width:.55em;height:.55em;margin-inline-end:.45em;border-radius:50%;background:currentColor}
+#roomsPanel .room-state:is([data-state="public"],[data-state="private"],[data-state="busy"])::before{content:"";display:inline-block;width:.55em;height:.55em;margin-inline-end:.45em;border-radius:50%;background:currentColor}
 #roomsPanel .private-lobby-card{opacity:.84}
 #roomsPanel .room-private-label{justify-self:end;text-align:end;color:#f0d4a6;font-size:.86em;white-space:nowrap}
 .friend-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.75rem;margin:1rem auto}
@@ -707,7 +708,7 @@ function makePrivateLobbyCard(playing){
  const card=document.createElement('div');card.className='room private-lobby-card';
  const label=document.createElement('span');label.className='room-private-label';label.textContent=le('Private Room','اتاق خصوصی');
  const detail=document.createElement('div');
- if(playing)detail.append(roomLamp('busy',le('Busy','مشغول')));
+ detail.append(roomLamp('private',le('Private','خصوصی')));
  card.append(detail,label);return card;
 }
 function renderLiveRooms(){
