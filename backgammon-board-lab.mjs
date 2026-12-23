@@ -46,8 +46,8 @@ function pointY(lower, rank) {
 const ns = 'http://www.w3.org/2000/svg';
 const boardLooks={
  original:{en:'Felt',fa:'جیر',family:'modern',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
- leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#52332d','#301c1c','#4b2b25','#cfab79','#aa7b57','#71383b','#421a24','#5e322d','#2c1718','#58301f','#d09461','#754732','#231822']},
- stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#383c46','#252730','#32343d','#c0c7d3','#9fa7b4','#616975','#434954','#333843','#191b25','#272c38','#bdc8d5','#424853','#141821']},
+ leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#614834','#3c2b20','#503a2a','#ead6ac','#c1a47a','#8a6343','#573d29','#6a4b34','#2d2118','#533925','#d3b185','#98704b','#493426']},
+ stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#363b40','#25292d','#303439','#d2d7db','#a5adb4','#ad7e4d','#755535','#565d63','#262b30','#444b50','#c2c9cd','#8a6644','#353a3f']},
  walnut:{en:'Walnut',fa:'گردو',family:'iranian',colors:['#614735','#3f271c','#503728','#dfbb83','#bd8e54','#874c33','#582a1d','#7a4831','#3c2017','#57331f','#c49051','#6a4428','#2c201c']},
  beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
@@ -251,11 +251,11 @@ function boardMiniFace(id,look,side){
     charcoal:['#171210','#6e6253','#161413','#56473a','#3b3530','#756a58'],
     brown:['#412719','#b98450','#472817','#9e6b3e','#794c2e','#bf9565'],
     gold:['#a7875c','#fff1cc','#9e7f52','#f6e3bd','#dfc69c','#fff7de'],
-    bronze:['#171310','#78695d','#151311','#65574c','#4a4039','#817369'],
+    bronze:['#39271b','#a88561','#4a3020','#977252','#63452f','#af8f6c'],
     silver:['#8794a4','#e7f2fc','#6c7a8a','#eef5fd','#c8d4e0','#f1f8fd'],
-    slate:['#12171d','#626f82','#171e28','#4a5361','#343d4a','#657180']
+    metalBronze:['#604227','#dab17e','#715032','#d19b62','#9c6e45','#e5bd8b']
    };
-   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'slate':'silver'))];
+   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'metalBronze':'silver'))];
    const scale=iranian?miniIranianCheckerScale:(2.925*previewCheckerGrowth/3.03);
    return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+scale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
@@ -679,7 +679,7 @@ function drawField() {
     <linearGradient id="lab-red" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-5,#650e17)"/><stop offset="1" style="stop-color:var(--lab-board-color-6,#41040b)"/></linearGradient>
     <linearGradient id="lab-tray-velvet" x2="0%" y2="100%"><stop style="stop-color:var(--lab-board-color-7,#641a20)"/><stop offset=".5" style="stop-color:var(--lab-tray-mid-tone,#661018)"/><stop offset="1" style="stop-color:var(--lab-board-color-8,#460911)"/></linearGradient>
     <linearGradient id="lab-tray-trim" x2="100%" y2="0%"><stop style="stop-color:var(--lab-board-color-9,#603121)"/><stop offset=".5" style="stop-color:var(--lab-board-color-10,#e0ab62)"/><stop offset="1" style="stop-color:var(--lab-board-color-11,#82482b)"/></linearGradient>
-    <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff0b0"/><stop offset=".22" stop-color="#bd7b38"/><stop offset=".52" stop-color="#f4cd7f"/><stop offset=".78" stop-color="#b57639"/><stop offset="1" stop-color="#ffde97"/></linearGradient>
+    <linearGradient id="lab-rim-gold" x1="0%" y1="0%" x2="0%" y2="100%"><stop style="stop-color:var(--lab-rim-1,#fff0b0)"/><stop offset=".22" style="stop-color:var(--lab-rim-2,#bd7b38)"/><stop offset=".52" style="stop-color:var(--lab-rim-3,#f4cd7f)"/><stop offset=".78" style="stop-color:var(--lab-rim-4,#b57639)"/><stop offset="1" style="stop-color:var(--lab-rim-5,#ffde97)"/></linearGradient>
     <linearGradient id="lab-red-seam" x2="100%" y2="0%"><stop style="stop-color:var(--lab-seam-0,#6f2028)"/><stop offset=".49" style="stop-color:var(--lab-seam-1,#2e0a11)"/><stop offset=".58" style="stop-color:var(--lab-seam-1,#350c12)"/><stop offset="1" style="stop-color:var(--lab-seam-2,#9a3c42)"/></linearGradient>
     <clipPath id="lab-main-clip"><path d="${boardOutline}"/></clipPath>
     <filter id="lab-skin-grain"><feTurbulence type="fractalNoise" baseFrequency=".37 .47" numOctaves="3" seed="24" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
@@ -713,7 +713,7 @@ function drawField() {
   // Continue the perimeter’s bevel and gold across the bottom of the score header.
   const headerRule = `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
   const rim = `<g class="lab-rim-strokes" fill="none">
-    <g stroke="#4a2217" stroke-width="8">${base}${headerRule}</g>
+    <g class="lab-rim-under" stroke="#4a2217" stroke-width="8">${base}${headerRule}</g>
     <g class="lab-rim-material" stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}${headerRule}</g>
     <g class="lab-rim-edge" stroke="#ffe3a5" stroke-opacity=".64" stroke-width="1.5">${base}${headerRule}</g>
   </g>`;
