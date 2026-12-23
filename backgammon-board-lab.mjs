@@ -1,3 +1,4 @@
+import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=212';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=210';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=197';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
@@ -1238,6 +1239,7 @@ function showEntryMenu(board,openAI){
  });
 
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
+ const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
  const back=document.createElement('button');back.className='lab-entry-mode lab-setup-return';back.type='button';back.textContent=fa?'بازگشت':'Back';
@@ -1250,7 +1252,7 @@ function showEntryMenu(board,openAI){
   setup.classList.add('lab-invite-confirm');
  }});
  invite.form.hidden=true;
- setupActions.append(setupTitle,start,back);setupCard.append(setupActions,invite.form,friendFrame);
+ setupActions.append(setupTitle,aiSettings.form,start,back);setupCard.append(setupActions,invite.form,friendFrame);
  setup.append(setupCard);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1269,14 +1271,15 @@ function showEntryMenu(board,openAI){
    setupFamily=family;
   }
   if(!choiceDice){choiceDice=makeAppearanceChoices('dice',fa);setup.append(choiceDice);}
-  start.textContent=mode==='ai'?(fa?'ادامه به بازی با AI':'Continue to AI'):
+  start.textContent=mode==='ai'?(fa?'شروع بازی':'Start Game'):
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
   layout.hidden=true;setup.hidden=false;credit.hidden=true;refresh.hidden=false;
   const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode;
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
   (friendMode?invite.actions:setupActions).append(back);
-  setupTitle.hidden=friendMode;setup.classList.toggle('lab-invite-setup',friendMode);
-  back.textContent=fa?'بازگشت':friendMode?'Return':'Back';
+  setupTitle.hidden=friendMode||mode==='ai';aiSettings.form.hidden=mode!=='ai';start.disabled=false;
+  setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
+  back.textContent=fa?'بازگشت':friendMode||mode==='ai'?'Return':'Back';
   if(friendMode){invite.open();back.focus();}
   if(!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
@@ -1287,7 +1290,17 @@ function showEntryMenu(board,openAI){
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus();
  }
- back.onclick=leaveAppearance;
+ const isAISetup=()=>new URL(location.href).searchParams.get('panel')==='ai';
+ back.onclick=()=>{
+  if(!isAISetup()){leaveAppearance();return;}
+  if(history.state?.nardinoAISetupBack){back.disabled=true;history.back();return;}
+  const url=new URL(location.href);url.searchParams.delete('panel');history.replaceState(history.state,'',url);leaveAppearance();
+ };
+ window.addEventListener('popstate',()=>{
+  back.disabled=false;
+  if(isAISetup()){if(setup.hidden||selectedMode!=='ai')showAppearance('ai');}
+  else if(selectedMode==='ai'&&!setup.hidden)leaveAppearance();
+ });
  friends.addEventListener('click',event=>{
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
   event.preventDefault();showAppearance('friend',null);
@@ -1302,7 +1315,7 @@ function showEntryMenu(board,openAI){
   }
   if(selectedMode==='look'){finishAppearance();return;}
   start.disabled=true;
-  try{openAI();}catch{
+  try{openAI(aiSettings.settings());}catch{
    start.disabled=false;error.hidden=false;
    error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';
    leaveAppearance();error.hidden=false;
@@ -1337,6 +1350,7 @@ function showEntryMenu(board,openAI){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  const routeParams=new URLSearchParams(location.search);
+ if(routeParams.get('panel')==='ai')showAppearance('ai');
  if(routeParams.get('quick')==='start'){
   showAppearance('quick');choiceBoards.hidden=true;choiceDice.hidden=true;setup.classList.add('lab-search-active');
  }
@@ -1355,9 +1369,14 @@ function showEntryMenu(board,openAI){
  });
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  stopBlink();play.disabled=false;error.hidden=true;stopBlink=runEntryLights(title,play,chooseColor);play.focus();
+  stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
+  if(isAISetup())showAppearance('ai');else {stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
  });
- play.addEventListener('click',()=>showAppearance('ai'));
+ play.addEventListener('click',()=>{
+  const url=new URL(location.href);url.searchParams.set('panel','ai');
+  if(!isAISetup())history.pushState({...history.state,nardinoAISetupBack:true},'',url);
+  showAppearance('ai');
+ });
 }
 
 const refreshHint = document.querySelector('#lab-refresh-hint');
@@ -1671,15 +1690,26 @@ try {
   const menu=new URL(route.pathname,route.origin);
   menu.searchParams.set('v',release);menu.searchParams.set('entry','1');
   for(const key of ['lang','controls','shape','quick','look','rules','room','setup','booking','friend','all'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+  const aiSetupRoute=new URL(menu);aiSetupRoute.searchParams.set('panel','ai');
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
-  board.previewMenuUrl=menu.href;
+  board.previewMenuUrl=aiSetupRoute.href;
   if(route.searchParams.get('stage')==='ai'){
+   const params=route.searchParams;
+   if(params.get('aiStart')==='1'){
+    const settings=normalizeAI({length:params.get('aiLength'),speed:params.get('aiSpeed'),level:params.get('aiLevel'),roll:params.get('aiRoll')});
+    board.previewInlineAISettings=settings;
+    for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))playRoute.searchParams.set(key,value);
+   }
    installEndMatchDialog(board);
    history.replaceState(history.state,'',playRoute.href);
-   await import(root+'backgammon-play/game-v16.js?v=board-preview196');
+   await import(root+'backgammon-play/game-v16.js?v=board-preview212');
   }else{
-   history.replaceState(history.state,'',menu.href);
-   showEntryMenu(board,()=>location.assign(playRoute.href));
+   history.replaceState(history.state,'',route.searchParams.get('panel')==='ai'?aiSetupRoute.href:menu.href);
+   showEntryMenu(board,settings=>{
+    const target=new URL(playRoute);
+    for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))target.searchParams.set(key,value);
+    location.assign(target.href);
+   });
   }
   installReversePhoneHint();
 } catch (error) {

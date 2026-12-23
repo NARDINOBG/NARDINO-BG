@@ -1,3 +1,4 @@
+let inlinePreviewStart=null;
 import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=preview94';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
@@ -1781,7 +1782,7 @@ function showDailySettings(replaceActive=false){
  }
  el('daily-level').hidden=false;
  el('daily-close-settings').setAttribute('aria-label',replaceActive?(document.documentElement.lang==='fa'?'ادامه بازی':'Resume game'):(document.documentElement.lang==='fa'?'بازگشت به تخته‌نرد':'Back to Backgammon'));
- (preview?el('daily-level').querySelector('[data-daily-style][aria-pressed="true"]')||el('daily-style'):el('daily-style')).focus();
+ (preview?el('daily-level').querySelector('[data-daily-target][aria-pressed="true"]')||el('daily-style'):el('daily-style')).focus();
 }
 function syncPreviewSpeedButtons(){
  if(!preview)return;
@@ -1902,7 +1903,10 @@ if(daily){
   });
   const restored=restoreComputer();
   if(!restored) {dailyLevel='expert';reset();}
-  if(!restored&&params.get('entry')==='1')showDailySettings();
+  if(!restored&&params.get('entry')==='1'){
+   showDailySettings();
+   inlinePreviewStart=board.previewInlineAISettings||null;
+  }
   else if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
   board.dispatchEvent(new Event('nardino-preview-automation'));
  }else{reset();showDailySettings();}
@@ -1960,6 +1964,15 @@ if(daily){
   else{startClock();render();}
   el('go').focus();
  };
+ if(inlinePreviewStart){
+  const options=inlinePreviewStart;
+  if(['1','3','5','9','11'].includes(options.length))el('daily-target').value=options.length;
+  if(['slow','medium','fast'].includes(options.speed))el('daily-speed').value=options.speed;
+  const level=options.level==='master'?'master':'expert';
+  for(const b of chooser.querySelectorAll('[data-daily-level]'))b.setAttribute('aria-pressed',String(b.dataset.dailyLevel===level));
+  draftAutoRoll=options.roll===true;syncDailyAutoRoll();syncPreviewTargetButtons();syncPreviewSpeedButtons();
+  el('lab-setup-start').click();
+ }
 }else if(!restoreComputer())reset();
 if(board.practiceAccount)onPracticeAccount(board.practiceAccount);
 if(persistentComputer){
