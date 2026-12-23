@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="202">
+<meta name="board-preview-version" content="203">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -768,7 +768,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-entry-first #lab-entry-title{font-size:clamp(14px,3.2dvh,20px);line-height:1.08}
 .board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-avatar{width:clamp(30px,9dvh,40px);height:clamp(30px,9dvh,40px)}
 .board-lab-page .lab-entry-first .lab-entry-mode-icon{flex:none;width:clamp(25px,8dvh,38px);height:clamp(25px,8dvh,38px)}
-.board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends) .lab-entry-mode-icon{width:clamp(35px,10dvh,46px);height:clamp(35px,10dvh,46px)}
+.board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends,.lab-entry-mode-tournaments) .lab-entry-mode-icon{width:clamp(35px,10dvh,46px);height:clamp(35px,10dvh,46px)}
 
 .board-lab-page .lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
 .board-lab-page .lab-entry-mode-icon{width:2.02em;height:2.02em;flex:0 0 auto;overflow:visible}
@@ -778,10 +778,14 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 @keyframes lab-friend-left{0%,100%{transform:translateX(-1px)}44%,61%{transform:translateX(2px)}}
 @keyframes lab-friend-right{0%,100%{transform:translateX(1px)}44%,61%{transform:translateX(-2px)}}
 @keyframes lab-friend-link{0%,100%{opacity:.38}48%,72%{opacity:1}}
-.board-lab-page .lab-tourney-cup{animation:lab-tourney-lift 3.6s ease-in-out infinite}
-.board-lab-page .lab-tourney-star{animation:lab-tourney-star 3.6s ease-in-out infinite}
-@keyframes lab-tourney-lift{0%,100%{transform:translateY(1px)}42%,61%{transform:translateY(-2px)}}
-@keyframes lab-tourney-star{0%,100%{opacity:.3}44%,63%{opacity:1}}
+.board-lab-page .lab-tourney-cup{animation:lab-tourney-lift 1.05s ease-out both}
+.board-lab-page .lab-tourney-star{animation:lab-tourney-star 1.05s ease-out both}
+.board-lab-page .lab-tourney-laurel-left{transform-origin:19px 42px;animation:lab-tourney-open-left 1.05s ease-out both}
+.board-lab-page .lab-tourney-laurel-right{transform-origin:33px 42px;animation:lab-tourney-open-right 1.05s ease-out both}
+@keyframes lab-tourney-lift{0%{transform:translateY(5px)}65%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@keyframes lab-tourney-star{0%,38%{opacity:0}70%,100%{opacity:1}}
+@keyframes lab-tourney-open-left{0%,18%{transform:rotate(22deg);opacity:.45}80%,100%{transform:rotate(0);opacity:1}}
+@keyframes lab-tourney-open-right{0%,18%{transform:rotate(-22deg);opacity:.45}80%,100%{transform:rotate(0);opacity:1}}
 
 /* A single impact per menu opening; static artwork remains when motion is off. */
 .board-lab-page .lab-entry-mode-quick .lab-quick-die-left{animation:lab-quick-impact-left .92s ease-out both}
@@ -843,6 +847,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=202"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=203"></script>
 </body>
 </html>
