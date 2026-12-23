@@ -27,7 +27,23 @@ function setOptions(select,rows){
  select.replaceChildren(...rows.map(([value,label])=>new Option(label,value)));
  if(rows.some(([value])=>value===previous))select.value=previous;
 }
+const privateLooks=document.createElement('a');
+privateLooks.className='bg-button';privateLooks.textContent=local('Choose board and dice','انتخاب تخته و تاس');privateLooks.hidden=!inviteEntry;
+if(inviteEntry){
+ const selected=params.get('rules');if(['modern','traditional'].includes(selected))f.style.value=selected;
+ $('visibilityDescription').after(privateLooks);
+}
+function renderPrivacyLooks(){
+ if(!inviteEntry)return;
+ const url=new URL('../backgammon-board-lab.html',location.href);
+ url.search=new URLSearchParams({v:'197',entry:'1',look:'choose',setup:'friend',lang:document.documentElement.lang,
+  rules:f.style.value==='traditional'?'traditional':'modern'});
+ privateLooks.href=url.href;
+}
+f.style.addEventListener('change',renderPrivacyLooks);
+renderPrivacyLooks();
 function showMode(){
+ renderPrivacyLooks();
  $('privateFields').hidden=mode!=='private';
  f.start.required=mode==='private';
  if(mode==='private')startControl.suggest();

@@ -92,6 +92,13 @@ function inviteCard(info,accept,decline){
   profile,meta,controls);
  card.append(from,main);return card;
 }
+function appearancePicker(style,setup,id){
+ const url=new URL('../backgammon-board-lab.html',location.href);
+ const values={v:'197',entry:'1',look:'choose',setup,rules:style==='traditional'?'traditional':'modern',lang:document.documentElement.lang};
+ if(tokenPattern.test(id||''))values.booking=id;
+ url.search=new URLSearchParams(values);
+ return href(local('Choose board and dice','انتخاب تخته و تاس'),url.href);
+}
 function renderClaim(){
  setHeading(local('Opponent invitation','دعوت حریف'));
  if(!tokenPattern.test(claimToken||'')){
@@ -108,7 +115,7 @@ function renderClaim(){
  if(claimInfo.status!=='available'){
   root.replaceChildren(node('p',local('This opponent invitation is closed or has expired.','این دعوت بسته شده یا مهلتش گذشته است.')));return;
  }
- root.replaceChildren(inviteCard(claimInfo,()=>loadClaim(true),()=>declineClaim()));
+ root.replaceChildren(inviteCard(claimInfo,()=>loadClaim(true),()=>declineClaim()),appearancePicker(claimInfo.style,'invite-claim'));
 }
 async function declineClaim(){
  if(!confirm(local('Decline this invitation?', 'این دعوت رد شود؟')))return;
@@ -157,6 +164,7 @@ function render(){
    ?local(item.host+' invited you to watch this private match.',item.host+' شما را به تماشای این بازی خصوصی دعوت کرده است.')
    :local(item.host+' invited you to play a private match.',item.host+' شما را به بازی خصوصی دعوت کرده است.')));
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
+  if(item.id===booking&&item.role!=='viewer'&&!item.expired&&!item.finished&&!item.room)card.append(appearancePicker(item.style,'invite-booking',item.id));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
   if((item.accepted&&item.role!=='viewer'||item.role==='host'&&item.opponent_link_status!=='declined')&&!item.finished&&!item.expired){
