@@ -1203,7 +1203,10 @@ function showEntryMenu(board,openAI){
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
- quick.textContent=fa?'بازی سریع':'Quick Play';
+ const quickLabel=document.createElement('span');quickLabel.textContent=fa?'بازی سریع':'Quick Play';
+ const quickMark=document.createElementNS(ns,'svg');quickMark.setAttribute('viewBox','0 0 52 52');quickMark.setAttribute('aria-hidden','true');quickMark.classList.add('lab-entry-mode-icon');
+ quickMark.innerHTML='<g transform="rotate(-16 16 31)"><rect x="7" y="22" width="18" height="18" rx="5" fill="#15383b" stroke="#a5ead9" stroke-width="1.9"/><circle cx="12.7" cy="28" r="1.65" fill="#c8fff3"/><circle cx="19.3" cy="34" r="1.65" fill="#c8fff3"/></g><g transform="rotate(15 32 28)"><rect x="22" y="18" width="20" height="20" rx="5.4" fill="#e7b875" stroke="#ffe7b5" stroke-width="1.7"/><path d="M25 23q0-2 2-2h9" fill="none" stroke="#fff6d3" stroke-width="1.2" opacity=".65"/><g fill="#56361d"><circle cx="27.5" cy="23.5" r="1.65"/><circle cx="32" cy="28" r="1.65"/><circle cx="36.5" cy="32.5" r="1.65"/></g></g><path d="M43 7l-5 9h4l-1 6 8-10h-5l2-5z" fill="#ffdf98" stroke="#fff1c4" stroke-width=".7" stroke-linejoin="round"/>';
+ quick.append(quickLabel,quickMark);
  modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
 
