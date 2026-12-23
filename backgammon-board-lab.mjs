@@ -1,6 +1,6 @@
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=212';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=210';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=197';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=215';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=215';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1175,37 +1175,9 @@ function showEntryMenu(board,openAI){
  const action=document.createElement('span');action.className='lab-entry-ai-action';
  const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با هوش مصنوعی':'Play With AI';
  const aiCopy=document.createElement('span');aiCopy.className='lab-entry-ai-copy';aiCopy.append(title,label);action.append(aiCopy);play.append(action);play.setAttribute('aria-labelledby',label.id);
- const portrait=board.querySelector('#profile-right img');
- if(portrait){
-  const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
-  const thumbnail=document.createElement('img');thumbnail.alt='';
-  const prefix='data:image/svg+xml,',smallMark='translate(15 15) scale(.70)';
-  thumbnail.src=portrait.src.startsWith(prefix)?prefix+encodeURIComponent(decodeURIComponent(portrait.src.slice(prefix.length))
-   .replace('translate(9 9) scale(.82)',smallMark)
-   .replace('stroke-width=".85"','stroke-width=".65"')):portrait.src;
-  badge.append(thumbnail);
-  const rain=board.querySelector('#profile-right .lab-ai-rain')?.cloneNode(true);
-  if(rain){
-   const mask=rain.querySelector('mask'),drops=rain.querySelector('[mask]');
-   mask?.setAttribute('id','lab-entry-ai-rain-mask');
-   const cutout=mask?.querySelector('path');cutout?.setAttribute('transform',smallMark);cutout?.setAttribute('d',labAiMonogram);
-   if(drops){
-    drops.setAttribute('mask','url(#lab-entry-ai-rain-mask)');
-    const signs='101100NARDINO23456789';
-    const frames=[[-.37,2.72],[-1.72,3.32],[-.86,2.87],[-2.46,3.16],[-1.15,2.52],[-2.02,3.08]];
-    drops.innerHTML=frames.map(([delay,time],column)=>{
-     const x=9+16.25*column,rest=14+(column*23)%92;
-     const glyphs=Array.from({length:4},(_,row)=>{
-      const glyph=signs[(column*9+row*3+row*row)%signs.length],y=(row-3)*17;
-      return '<text x="'+x+'" y="'+y+'" opacity="'+[.46,.64,.84,1][row]+'"'+(row===3?' class="lab-ai-rain-head"':'')+'>'+glyph+'</text>';
-     }).join('');
-     return '<g class="lab-ai-rain-stream" style="--rain-time:'+time+'s;--rain-delay:'+delay+'s;--rain-rest:'+rest+'px">'+glyphs+'</g>';
-    }).join('');
-   }
-   badge.append(rain);
-  }
-  action.append(badge);
- }
+ const badge=document.createElement('span');badge.className='lab-entry-ai-avatar lab-entry-ai-chip';badge.setAttribute('aria-hidden','true');
+ badge.innerHTML='<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><rect x="14" y="14" width="24" height="24" rx="5" stroke-width="2.6"/><rect x="21" y="21" width="10" height="10" rx="2" fill="currentColor" opacity=".8" stroke="none"/><path d="M20 14V8m6 6V5m6 9V8M20 38v6m6-6v9m6-9v6M14 20H8m6 6H5m9 6H8m30-12h6m-6 6h9m-9 6h6" stroke-width="2"/><circle cx="26" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="47" cy="26" r="2" fill="currentColor" stroke="none"/></svg>';
+ action.append(badge);
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
@@ -1251,11 +1223,7 @@ function showEntryMenu(board,openAI){
  const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
   const returnTo=new URL(location.href);returnTo.searchParams.set('friend','start');returnTo.searchParams.set('entry','1');
   const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
- },onCreated:booking=>{
-  invite.form.hidden=true;setupActions.hidden=false;setupActions.append(back);
-  friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking});friendFrame.hidden=false;
-  setup.classList.add('lab-invite-confirm');
- }});
+ },onCreated:booking=>showInviteConfirmation(booking)});
  invite.form.hidden=true;
  setupActions.append(setupTitle,aiSettings.form,start,back);setupCard.append(setupActions,invite.form,friendFrame);
  setup.append(setupCard);
@@ -1270,16 +1238,19 @@ function showEntryMenu(board,openAI){
  function showAppearance(mode,family='modern'){
   selectedMode=mode;if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
-  if(setupFamily!==family||!choiceBoards){
+  if(mode==='look'&&(setupFamily!==family||!choiceBoards)){
    choiceBoards?.remove();
    choiceBoards=makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family);
    setup.prepend(choiceBoards);
    setupFamily=family;
   }
-  if(!choiceDice){choiceDice=makeAppearanceChoices('dice',fa);setup.append(choiceDice);}
+  if(mode==='look'&&!choiceDice){choiceDice=makeAppearanceChoices('dice',fa);setup.append(choiceDice);}
+  if(choiceBoards)choiceBoards.hidden=mode!=='look';if(choiceDice)choiceDice.hidden=mode!=='look';
+  setup.classList.toggle('lab-setup-compact',mode!=='look');
   start.textContent=mode==='ai'?(fa?'شروع بازی':'Start Game'):
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
-  layout.hidden=true;setup.hidden=false;credit.hidden=true;refresh.hidden=false;
+  setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(fa?'تخته و تاس':'Board & Dice');
+  layout.hidden=true;setup.hidden=false;credit.hidden=true;
   const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode;
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
   (friendMode?invite.actions:setupActions).append(back);
@@ -1287,37 +1258,65 @@ function showEntryMenu(board,openAI){
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
   back.textContent=fa?'بازگشت':friendMode||mode==='ai'?'Return':'Back';
   if(friendMode){invite.open();back.focus();}
-  if(!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
+  if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(!friendMode)start.focus();stopBlink();
  }
  function leaveAppearance(){
   showOriginalBoard();
-  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;refresh.hidden=true;
+  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus();
  }
- const isAISetup=()=>new URL(location.href).searchParams.get('panel')==='ai';
+ const currentRoute=()=>new URL(location.href);
+ const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return ['ai','quick','friend'].includes(p)?p:null;};
+ const step=()=>currentRoute().searchParams.get('sub');
+ let confirmingBooking=null,quickSearchOpen=false;
+ function goPanel(mode){
+  const url=currentRoute();url.searchParams.set('panel',mode);url.searchParams.delete('sub');
+  if(selectedPanel()!==mode)history.pushState({...history.state,labPanelBack:true,labSubBack:false,labCosmetics:false},'',url);
+  showAppearance(mode,mode==='friend'?null:'modern');
+ }
+ function addStep(name){
+  if(step()===name)return;
+  const url=currentRoute();url.searchParams.set('sub',name);
+  history.pushState({...history.state,labSubBack:true,labCosmetics:false},'',url);
+ }
+ function showInviteConfirmation(booking,record=true){
+  confirmingBooking=booking;if(record&&selectedPanel()==='friend')addStep('invite');
+  invite.form.hidden=true;setupActions.hidden=false;setupActions.append(back);
+  friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking});friendFrame.hidden=false;
+  setup.classList.add('lab-invite-confirm');
+ }
  back.onclick=()=>{
-  if(!isAISetup()){leaveAppearance();return;}
-  if(history.state?.nardinoAISetupBack){back.disabled=true;history.back();return;}
-  const url=new URL(location.href);url.searchParams.delete('panel');history.replaceState(history.state,'',url);leaveAppearance();
+  const p=selectedPanel();if(!p){leaveAppearance();return;}
+  if(step()==='invite'){
+   if(history.state?.labSubBack){history.back();return;}
+   const url=currentRoute();url.searchParams.delete('sub');history.replaceState(history.state,'',url);showAppearance('friend',null);return;
+  }
+  if(history.state?.labPanelBack||history.state?.nardinoAISetupBack){back.disabled=true;history.back();return;}
+  const url=currentRoute();url.searchParams.delete('panel');url.searchParams.delete('sub');url.searchParams.delete('friend');history.replaceState(history.state,'',url);leaveAppearance();
  };
- window.addEventListener('popstate',()=>{
+ function syncRoute(){
   back.disabled=false;
-  if(isAISetup()){if(setup.hidden||selectedMode!=='ai')showAppearance('ai');}
-  else if(selectedMode==='ai'&&!setup.hidden)leaveAppearance();
- });
+  if(history.state?.labCosmetics){openPicker(false);return;}else if(picker.open){closePicker();return;}
+  const p=selectedPanel(),sub=step();
+  if(quickSearchOpen&&!(p==='quick'&&sub==='search'))quickFlow.cancel();
+  if(!p){if(!setup.hidden)leaveAppearance();return;}
+  if(setup.hidden||selectedMode!==p||(p==='friend'&&setup.classList.contains('lab-invite-confirm')&&sub!=='invite'))showAppearance(p,p==='friend'?null:'modern');
+  if(p==='friend'&&sub==='invite'&&confirmingBooking&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(confirmingBooking,false);
+ }
+ window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',event=>{
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-  event.preventDefault();showAppearance('friend',null);
+  event.preventDefault();goPanel('friend');
  });
- quick.addEventListener('click',()=>showAppearance('quick'));
+ quick.addEventListener('click',()=>goPanel('quick'));
  const goQuick=document.createElement('button');
  start.addEventListener('click',()=>{
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
   if(selectedMode==='quick'){
-   choiceBoards.hidden=true;choiceDice.hidden=true;setup.classList.add('lab-search-active');
+   addStep('search');quickSearchOpen=true;setup.classList.add('lab-search-active');
    goQuick.click();return;
   }
   if(selectedMode==='look'){finishAppearance();return;}
@@ -1345,29 +1344,66 @@ function showEntryMenu(board,openAI){
  const credit=document.createElement('a');credit.className='lab-board-art-credit';
  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
  credit.textContent=fa?'منبع طرح‌ها':'Artwork sources';
- const refresh=document.createElement('button');
- refresh.type='button';refresh.className='lab-entry-refresh';
- refresh.setAttribute('aria-label',fa?'تازه‌سازی صفحه':'Refresh page');
- refresh.title=fa?'تازه‌سازی صفحه':'Refresh page';
- refresh.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
- refresh.addEventListener('click',()=>{refresh.disabled=true;location.reload();});
- credit.hidden=true;refresh.hidden=true;
- layer.append(layout,setup,refresh,credit);document.body.append(layer);
+ credit.hidden=true;
+ const menuTools=document.createElement('div');menuTools.className='lab-entry-tools';
+ const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.className='lab-entry-hamburger';
+ menuToggle.setAttribute('aria-label',fa?'تنظیمات':'Settings');menuToggle.setAttribute('aria-controls','lab-entry-tools-menu');menuToggle.setAttribute('aria-expanded','false');
+ menuToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+ const toolsMenu=document.createElement('div');toolsMenu.id='lab-entry-tools-menu';toolsMenu.hidden=true;
+ const looks=document.createElement('button');looks.type='button';looks.textContent=fa?'تخته و تاس':'Board & Dice';toolsMenu.append(looks);menuTools.append(menuToggle,toolsMenu);
+ const picker=document.createElement('dialog');picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
+ const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';
+ const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
+ const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';picker.append(pickerTitle,pickerGrid,pickerReturn);
+ function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)looks.focus();}
+ function closePicker(){
+  if(!picker.open)return;flushMenuDiceSelection();picker.close();delete layer.dataset.labPicker;
+  if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
+  menuToggle.focus();
+ }
+ function openPicker(record=true){
+  if(picker.open||typeof picker.showModal!=='function')return;
+  const family=layout.hidden&&['ai','quick'].includes(selectedMode)?'modern':null;
+  if(family)chooseFamily(family);
+  paintAppearance('board',appearance.board);drawEntryCheckers(board);
+  pickerGrid.replaceChildren(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family),makeAppearanceChoices('dice',fa));
+  toggleTools(false);layer.dataset.labPicker='open';picker.showModal();
+  if(!picker.dataset.animated){picker.dataset.animated='1';animateBoardLids(picker);animateMenuDice(picker);}
+  else document.dispatchEvent(new Event('visibilitychange'));
+  if(record)history.pushState({...history.state,labCosmetics:true},'',location.href);
+ }
+ function returnFromPicker(){if(history.state?.labCosmetics)history.back();else closePicker();}
+ pickerReturn.onclick=returnFromPicker;
+ picker.addEventListener('cancel',e=>{e.preventDefault();returnFromPicker();});
+ menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
+ looks.onclick=()=>openPicker();
+ layer.append(layout,setup,menuTools,picker,credit);document.body.append(layer);
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
- const routeParams=new URLSearchParams(location.search);
- if(routeParams.get('panel')==='ai')showAppearance('ai');
+ const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
+ if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
  if(routeParams.get('quick')==='start'){
-  showAppearance('quick');choiceBoards.hidden=true;choiceDice.hidden=true;setup.classList.add('lab-search-active');
+  if(initialPanel!=='quick')showAppearance('quick');
+  const resume=currentRoute();resume.searchParams.set('panel','quick');resume.searchParams.set('sub','search');
+  history.replaceState(history.state,'',resume);
+  quickSearchOpen=true;setup.classList.add('lab-search-active');
  }
- attachQuickPlay({modes:setupActions,button:goQuick,board,onStart:()=>{flushMenuDiceSelection();stopBlink();},
-  onClose:()=>{choiceBoards.hidden=false;choiceDice.hidden=false;setup.classList.remove('lab-search-active');start.focus();}});
- if(routeParams.get('friend')==='start')showAppearance('friend',null);
+ const quickFlow=attachQuickPlay({modes:setupActions,button:goQuick,board,onStart:()=>{flushMenuDiceSelection();stopBlink();},
+  onClose:()=>{
+   quickSearchOpen=false;setup.classList.remove('lab-search-active');
+   if(step()==='search'){
+    if(history.state?.labSubBack)history.back();
+    else{const url=currentRoute();url.searchParams.delete('sub');history.replaceState(history.state,'',url);}
+   }
+   if(!setup.hidden&&selectedMode==='quick')start.focus();
+  }});
+ if(routeParams.get('friend')==='start'&&!initialPanel)goPanel('friend');
  if(routeParams.get('look')==='choose')showAppearance('look',routeParams.get('all')==='1'?null:routeParams.get('rules')==='traditional'?'iranian':'modern');
+ if(history.state?.labCosmetics)openPicker(false);
 
  layer.addEventListener('keydown',event=>{
-  if(event.key!=='Tab')return;
+  if(event.key!=='Tab'||picker.open)return;
   const controls=[...layer.querySelectorAll('button:not([disabled]),a[href]')].filter(node=>!node.closest('[hidden]'));
   const at=controls.indexOf(document.activeElement);
   if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
@@ -1377,13 +1413,9 @@ function showEntryMenu(board,openAI){
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
-  if(isAISetup())showAppearance('ai');else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
+  if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
  });
- play.addEventListener('click',()=>{
-  const url=new URL(location.href);url.searchParams.set('panel','ai');
-  if(!isAISetup())history.pushState({...history.state,nardinoAISetupBack:true},'',url);
-  showAppearance('ai');
- });
+ play.addEventListener('click',()=>goPanel('ai'));
 }
 
 const refreshHint = document.querySelector('#lab-refresh-hint');
@@ -1711,7 +1743,9 @@ try {
    history.replaceState(history.state,'',playRoute.href);
    await import(root+'backgammon-play/game-v16.js?v=board-preview212');
   }else{
-   history.replaceState(history.state,'',route.searchParams.get('panel')==='ai'?aiSetupRoute.href:menu.href);
+   const panel=route.searchParams.get('panel');
+   if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
+   history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,settings=>{
     const target=new URL(playRoute);
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))target.searchParams.set(key,value);

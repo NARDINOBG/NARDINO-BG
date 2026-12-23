@@ -137,4 +137,5 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   const url=new URL(location.href);url.searchParams.delete('quick');history.replaceState(history.state,'',url);
   void begin();
  }
+ return {cancel(){if(!panel.hidden)cancel.click();}};
 }

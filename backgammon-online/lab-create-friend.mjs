@@ -13,7 +13,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  const form=el('form','lab-friend-create');form.noValidate=true;
  const status=el('p','lab-friend-status');status.setAttribute('role','status');status.hidden=true;
  const notice=t=>{status.textContent=t;status.hidden=!t;};
- let points='1',style='modern',cube=true,autoRoll=false,api=null,state='idle',busy=false,created=false;
+ let points='1',style='modern',cube=true,autoRoll=false,api=null,state='idle',busy=false,created=false,pendingBooking=null;
  const make=(title,cls)=>{const group=el('fieldset','lab-friend-control '+cls), row=el('div','lab-friend-options');group.append(el('legend','',title),row);return {group,row};};
  const choice=label=>{const b=el('button','lab-friend-choice',label);b.type='button';return b;};
  const radio=(title,cls,list,read,write)=>{
@@ -52,9 +52,9 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   busy=true;notice('');render();try{
    const id=await api.rpc('book_link_v1',body);
    if(typeof id!=='string'||!UUID.test(id))throw new Error('Unexpected booking result');
-   created=true;if(active())onCreated(id);
+   created=true;if(active())onCreated(id);else pendingBooking=id;
   }catch(error){notice(error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
   finally{busy=false;render();}
  };
- return {form,actions,open(){if(created){created=false;schedule.suggest(true);}else schedule.suggest();notice('');render();if(!api)void load();}};
+ return {form,actions,open(){if(pendingBooking){const id=pendingBooking;pendingBooking=null;onCreated(id);return;}if(created){created=false;schedule.suggest(true);}else schedule.suggest();notice('');render();if(!api)void load();}};
 }

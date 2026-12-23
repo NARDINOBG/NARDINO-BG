@@ -43,10 +43,10 @@ export function localLook(storage,quick){
   board=storage.getItem('nardino-preview-look:board');
   if(quick && !modern.has(board)) board=storage.getItem('nardino-preview-board:modern');
   dice=storage.getItem('nardino-preview-look:dice');
- }catch{return {}}
+ }catch{return {dice:'classic'}}
  return {
   board:Object.hasOwn(boardLooks,board) && (!quick || modern.has(board)) ? board : null,
-  dice:Object.hasOwn(aliases,dice) ? aliases[dice] : Object.hasOwn(diceLooks,dice) ? dice : null
+  dice:Object.hasOwn(aliases,dice) ? aliases[dice] : Object.hasOwn(diceLooks,dice) ? dice : 'classic'
  };
 }
 
