@@ -1167,7 +1167,7 @@ function showEntryMenu(board,openAI){
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const action=document.createElement('span');action.className='lab-entry-ai-action';
  const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با هوش مصنوعی':'Play With AI';
- action.append(label);play.append(title,action);play.setAttribute('aria-labelledby',label.id);
+ const aiCopy=document.createElement('span');aiCopy.className='lab-entry-ai-copy';aiCopy.append(title,label);action.append(aiCopy);play.append(action);play.setAttribute('aria-labelledby',label.id);
  const portrait=board.querySelector('#profile-right img');
  if(portrait){
   const badge=document.createElement('span');badge.className='lab-entry-ai-avatar';badge.setAttribute('aria-hidden','true');
