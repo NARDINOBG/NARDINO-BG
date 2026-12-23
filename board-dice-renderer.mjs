@@ -29,7 +29,7 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
-    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, emeraldGlass, specialOne;
+    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, emeraldGlass, amethystGlass, specialOne;
     uniform vec3 singlePip;
     uniform vec3 customLight,customDark,customPip;
 
@@ -78,10 +78,13 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
       float rubyRim=pow(1.-clamp(abs(n.z),0.,1.),1.8);
       float refraction=band(mark.x - mark.y*.38,.26,.145);
       vec3 gemBody=mix(customDark,customLight,clamp(.34+.34*light+.29*brightPanel+.29*refraction,0.,1.));
-      vec3 jewelFlash=emeraldGlass?vec3(.70,1.,.84):vec3(1.,.73,.69);
-      vec3 innerGlow=emeraldGlass?vec3(.045,.91,.65):vec3(.96,.096,.23);
-      gemBody=mix(gemBody,innerGlow,clamp(.33*refraction+.29*fill,0.,.50));
-      gemBody=mix(gemBody,jewelFlash,clamp(.45*brightPanel+.72*shine+.29*rubyRim,0.,.90));
+      vec3 jewelFlash=amethystGlass?vec3(.92,.79,1.):emeraldGlass?vec3(.70,1.,.84):vec3(1.,.73,.69);
+      vec3 innerGlow=amethystGlass?vec3(.71,.28,1.):emeraldGlass?vec3(.045,.91,.65):vec3(.96,.096,.23);
+      vec2 coreUV=mark - vec2(-.12 + .11*n.x,.10 + .10*n.y);
+      float core=exp(-15.*dot(coreUV,coreUV));
+      float caustic=band(mark.x+.64*mark.y,-.05,.064)*band(mark.y,.09,.34);
+      gemBody=mix(gemBody,innerGlow,clamp(.22*refraction+.16*fill+.63*core+.20*caustic,0.,.84));
+      gemBody=mix(gemBody,jewelFlash,clamp(.32*brightPanel+.62*shine+.23*rubyRim+.29*core*core,0.,.88));
       vec3 markColor=(value==1. && specialOne)?singlePip:customPip;
       float glassAlpha=rubyGlass?mix(.69,.91,clamp(.54*shine+.87*rubyRim+.21*brightPanel,0.,1.)):.80;
       gl_FragColor=vec4(customMaterial?mix(rubyGlass?gemBody:glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(glassAlpha,1.,ink):1.);
@@ -152,15 +155,15 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
   const custom=gl.getUniformLocation(program,'customMaterial');
   const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
   const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
-  const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),emerald=gl.getUniformLocation(program,'emeraldGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
+  const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),emerald=gl.getUniformLocation(program,'emeraldGlass'),amethyst=gl.getUniformLocation(program,'amethystGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
   function drawMesh(matrix,colors,material,onePip){
     gl.uniformMatrix4fv(rotation,false,matrix);
     gl.uniform1f(lift,0);
     gl.uniform1i(custom,colors?1:0);
     gl.uniform1i(metal,material==='metal'?1:0);
     gl.uniform1i(grain,material==='wood'?1:0);
-    const jewel=material==='ruby'||material==='emerald';
-    gl.uniform1i(glass,material==='glass'||jewel?1:0);gl.uniform1i(ruby,jewel?1:0);gl.uniform1i(emerald,material==='emerald'?1:0);gl.uniform1i(one,onePip?1:0);
+    const jewel=material==='ruby'||material==='emerald'||material==='amethyst';
+    gl.uniform1i(glass,material==='glass'||jewel?1:0);gl.uniform1i(ruby,jewel?1:0);gl.uniform1i(emerald,material==='emerald'?1:0);gl.uniform1i(amethyst,material==='amethyst'?1:0);gl.uniform1i(one,onePip?1:0);
     if(onePip)gl.uniform3fv(pip,onePip);
     if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
