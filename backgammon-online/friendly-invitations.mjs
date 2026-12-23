@@ -158,8 +158,11 @@ function render(){
  waitingPanels=[];
  const cards=rows.map(item=>{
   if(item.role==='opponent'&&item.named_opponent_declined)return node('p',local('Thanks for responding.','ممنون که پاسخ دادی.'));
-  if(item.role==='opponent'&&!item.accepted&&!item.expired&&!item.finished&&!item.room&&tokenPattern.test(item.named_opponent_token||''))
-   return inviteCard(item,()=>respondToNamed(item,true),()=>respondToNamed(item,false));
+  if(item.role==='opponent'&&!item.accepted&&!item.expired&&!item.finished&&!item.room&&tokenPattern.test(item.named_opponent_token||'')){
+   const card=inviteCard(item,()=>respondToNamed(item,true),()=>respondToNamed(item,false));
+   if(tokenPattern.test(booking||''))card.append(appearancePicker(item.style,'invite-booking',booking));
+   return card;
+  }
   const title=item.host+' · '+(item.opponent||local('Opponent spot open','جایگاه حریف باز است'));
   const card=node('section','','bg-panel');card.append(node('h2',title));
   if(item.role!=='host')card.append(node('p',item.role==='viewer'
