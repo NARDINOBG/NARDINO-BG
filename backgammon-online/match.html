@@ -1119,7 +1119,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    frame.id='approved-online-board';
    frame.title='NARDINO online backgammon';
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
-   frame.src='./board-preview/index.html?online=1&rev=317-pass-dice1';
+   const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
+   const appearanceQuery=appearanceOptIn?'&appearance=1'+(params.get('quick')==='1'?'&quick=1':''):'';
+   frame.src='./board-preview/index.html?online=1&rev=317-pass-dice1'+appearanceQuery;
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
