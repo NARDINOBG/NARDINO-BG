@@ -354,6 +354,7 @@ function bindLookDrag(target,handlers,twoAxis=false){
   if(start?.id!==e.pointerId)return;
   const {x,y,drag,moved}=start;start=null;guards(false);
   if(cancelled||moved||Math.hypot(e.clientX-x,e.clientY-y)>=8)blockClick=true;
+  if(handlers.release?.(e,cancelled,drag))blockClick=true;
   if(drag){
    handlers.end(e.clientX-x,e.clientY-y,cancelled,e);
   }else if(!blockClick&&e.pointerType&&e.pointerType!=='mouse'&&handlers.tap){
@@ -404,6 +405,24 @@ function bindBoardFold(target,art,select){
  });
 }
 const menuDiceState=new WeakMap();
+let pendingMenuDice=null,menuDiceSaveTimer=0;
+function flushMenuDiceSelection(){
+ if(!pendingMenuDice)return;
+ const id=pendingMenuDice;pendingMenuDice=null;
+ clearTimeout(menuDiceSaveTimer);
+ try{localStorage.setItem('nardino-preview-look:dice',id);}catch{}
+}
+function chooseMenuDice(id){
+ if(appearance.dice===id)return id;
+ appearance.dice=id;pendingMenuDice=id;
+ // Don't restyle the document or write storage during the tap frame.
+ clearTimeout(menuDiceSaveTimer);
+ menuDiceSaveTimer=setTimeout(()=>{
+  if(typeof requestIdleCallback==='function')requestIdleCallback(flushMenuDiceSelection,{timeout:1000});
+  else flushMenuDiceSelection();
+ },1000);
+ return id;
+}
 const coastMs=875;
 function releaseVelocity(samples,t){
  const last=samples.at(-1);
@@ -424,6 +443,7 @@ function coastState(elapsed){
 }
 function dicePose(state,t){
  if(state.drag)return state.drag;
+ if(state.held)return state.held;
  const ms=t-state.epoch,seconds=ms/1000;
  const glide=state.glide?coastState(ms):{coast:0,ambient:ms,fade:1};
  const spin=glide.ambient/1000*state.speed*state.dir;
@@ -493,7 +513,9 @@ function paintMenuCube(ctx,matrix,key){
  }
 }
 function paintMenuDie(die,state,t){
- const pose=dicePose(state,t);state.pose=pose;
+ const pose=dicePose(state,t);
+ if(state.held&&state.pose===pose)return;
+ state.pose=pose;
  const surface=state.surface;
  if(surface?.ctx){
   try{
@@ -540,7 +562,6 @@ function animateMenuDice(layer){
  }
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pageshow',sync);
- layer.addEventListener('nardino-die-look-selected',()=>{if(!frame&&canSpin())sync();});
  reduce.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
  sync();
@@ -556,12 +577,40 @@ function bindDiceDrag(button,select){
   state.surface={canvas,ctx:canvas.getContext('2d'),renderer};
   menuDiceState.set(die,state);paintMenuDie(die,state,state.epoch);return state;
  });
- let lastX,lastY,matrices,samples;
+ let lastX,lastY,matrices,samples,holdTimer,held=false,downAt;
+ const holdMs=190;
+ function grabStill(t){
+  if(held)return;
+  held=true;
+  for(const state of states)state.held=dicePose(state,t);
+ }
  bindLookDrag(button,{
   tap:select,
-  start(e){lastX=0;lastY=0;matrices=null;samples=[{x:0,y:0,t:e.timeStamp}];},
+  start(e){
+   // Pointer down must not touch epoch, glide, velocity or the painted pose.
+   lastX=0;lastY=0;matrices=null;samples=[{x:0,y:0,t:e.timeStamp}];
+   held=false;downAt=performance.now();
+   clearTimeout(holdTimer);holdTimer=setTimeout(()=>grabStill(performance.now()),holdMs);
+  },
+  release(_e,cancelled,dragged){
+   clearTimeout(holdTimer);
+   if(dragged)return held;
+   const now=performance.now();
+   if(!cancelled&&!held&&now-downAt>=holdMs)grabStill(now);
+   if(!held)return false;
+   for(const state of states){
+    state.base=state.held;state.held=null;state.epoch=now;state.glide={x:0,y:0};
+   }
+   held=false;
+   return true;
+  },
   move(x,y,e){
-   if(!matrices)matrices=states.map(state=>safeDieMatrix(state.pose||state.base));
+   clearTimeout(holdTimer);
+   if(!matrices){
+    const now=performance.now();
+    matrices=states.map(state=>safeDieMatrix(dicePose(state,now)));
+    for(const state of states)state.held=null;
+   }
    samples.push({x,y,t:e.timeStamp});
    while(samples.length>2&&e.timeStamp-samples[0].t>105)samples.shift();
    const dx=x-lastX,dy=y-lastY;lastX=x;lastY=y;
@@ -630,10 +679,9 @@ function makeAppearanceChoices(kind,fa,onSelect){
    option.querySelector('.lab-choice-halo').hidden=!selected;
   };
   const select=()=>{
-   const selected=setAppearance(kind,id,true);
+   const selected=kind==='dice'?chooseMenuDice(id):setAppearance(kind,id,true);
    for(const option of grid.children)setSelected(option,option.dataset.look===selected);
    onSelect?.(selected);
-   if(kind==='dice')button.dispatchEvent(new CustomEvent('nardino-die-look-selected',{bubbles:true}));
   };
   if(kind==='board'){
    shell.innerHTML=makeMiniBoard(id,look);
@@ -1122,6 +1170,8 @@ function showEntryMenu(board,openAI){
  refresh.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  refresh.addEventListener('click',()=>{refresh.disabled=true;location.reload();});
  layer.append(layout,refresh,credit);document.body.append(layer);animateBoardLids(layer);animateMenuDice(layer);
+ window.addEventListener('pagehide',flushMenuDiceSelection);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -1137,7 +1187,7 @@ function showEntryMenu(board,openAI){
  });
  play.addEventListener('click',()=>{
   if(play.disabled)return;play.disabled=true;error.hidden=true;stopBlink();
-  try{openAI();}
+  try{flushMenuDiceSelection();openAI();}
   catch{play.disabled=false;stopBlink=runEntryLights(title,play,chooseColor);error.hidden=false;error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';}
  });
 }
