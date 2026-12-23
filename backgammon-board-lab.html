@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="203">
+<meta name="board-preview-version" content="204">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -772,32 +772,24 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 
 .board-lab-page .lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
 .board-lab-page .lab-entry-mode-icon{width:2.02em;height:2.02em;flex:0 0 auto;overflow:visible}
-.board-lab-page .lab-friend-left{animation:lab-friend-left 3s ease-in-out infinite}
-.board-lab-page .lab-friend-right{animation:lab-friend-right 3s ease-in-out infinite}
-.board-lab-page .lab-friend-link{animation:lab-friend-link 3s ease-out infinite}
-@keyframes lab-friend-left{0%,100%{transform:translateX(-1px)}44%,61%{transform:translateX(2px)}}
-@keyframes lab-friend-right{0%,100%{transform:translateX(1px)}44%,61%{transform:translateX(-2px)}}
-@keyframes lab-friend-link{0%,100%{opacity:.38}48%,72%{opacity:1}}
-.board-lab-page .lab-tourney-cup{animation:lab-tourney-lift 1.05s ease-out both}
-.board-lab-page .lab-tourney-star{animation:lab-tourney-star 1.05s ease-out both}
-.board-lab-page .lab-tourney-laurel-left{transform-origin:19px 42px;animation:lab-tourney-open-left 1.05s ease-out both}
-.board-lab-page .lab-tourney-laurel-right{transform-origin:33px 42px;animation:lab-tourney-open-right 1.05s ease-out both}
-@keyframes lab-tourney-lift{0%{transform:translateY(5px)}65%{transform:translateY(-2px)}100%{transform:translateY(0)}}
-@keyframes lab-tourney-star{0%,38%{opacity:0}70%,100%{opacity:1}}
-@keyframes lab-tourney-open-left{0%,18%{transform:rotate(22deg);opacity:.45}80%,100%{transform:rotate(0);opacity:1}}
-@keyframes lab-tourney-open-right{0%,18%{transform:rotate(-22deg);opacity:.45}80%,100%{transform:rotate(0);opacity:1}}
-
-/* A single impact per menu opening; static artwork remains when motion is off. */
-.board-lab-page .lab-entry-mode-quick .lab-quick-die-left{animation:lab-quick-impact-left .92s ease-out both}
-.board-lab-page .lab-entry-mode-quick .lab-quick-die-right{animation:lab-quick-impact-right .92s ease-out both}
-.board-lab-page .lab-entry-mode-quick .lab-quick-impact{transform-origin:26px 25px;animation:lab-quick-impact-flash .92s linear both}
-.board-lab-page .lab-entry-mode-quick .lab-quick-die-left{transform-origin:15px 30px}
-@keyframes lab-quick-impact-left{0%{transform:translate(-6px,3px) rotate(-220deg) scale(.74)}30%{transform:translate(-3.5px,2px) rotate(-82deg) scale(.86)}54%{transform:translate(3px,-1px) rotate(0) scale(1)}69%{transform:translate(-2px,1px) rotate(-7deg)}100%{transform:translate(0) rotate(0)}}
-.board-lab-page .lab-entry-mode-quick .lab-quick-die-right{transform-origin:37px 25px}
-@keyframes lab-quick-impact-right{0%{transform:translate(6px,-3px) rotate(220deg) scale(.74)}30%{transform:translate(3.5px,-2px) rotate(82deg) scale(.86)}54%{transform:translate(-3px,1px) rotate(0) scale(1)}69%{transform:translate(2px,-1px) rotate(7deg)}100%{transform:translate(0) rotate(0)}}
-@keyframes lab-quick-impact-flash{0%,49%{opacity:0;transform:scale(.4)}54%{opacity:1;transform:scale(1.22);filter:drop-shadow(0 0 3px #ffb458)}72%,100%{opacity:1;transform:scale(1);filter:none}}
-.board-lab-page .lab-entry-mode-friends .lab-invite-envelope{transform-origin:26px 25px;animation:lab-friend-send .98s ease-out both}
-@keyframes lab-friend-send{0%,16%{transform:translate(-7px,2px) rotate(-10deg);opacity:.78}54%{transform:translate(6px,-3px) rotate(9deg);opacity:1}100%{transform:translate(0) rotate(0);opacity:1}}
+/* Menu-only motion loops. Each icon enters at a different phase. */
+.board-lab-page .lab-entry-first .lab-entry-modes{--lab-icon-loop:4.5s}
+.board-lab-page .lab-entry-first .lab-tourney-cup{animation:lab-tourney-lift var(--lab-icon-loop) ease-in-out 2.35s infinite}
+.board-lab-page .lab-entry-first .lab-tourney-star{animation:lab-tourney-star var(--lab-icon-loop) ease-in-out 2.35s infinite}
+.board-lab-page .lab-entry-first .lab-tourney-laurel-left{transform-origin:19px 42px;animation:lab-tourney-open-left var(--lab-icon-loop) ease-in-out 2.35s infinite}
+.board-lab-page .lab-entry-first .lab-tourney-laurel-right{transform-origin:33px 42px;animation:lab-tourney-open-right var(--lab-icon-loop) ease-in-out 2.35s infinite}
+@keyframes lab-tourney-lift{0%,44%,100%{transform:translateY(0)}10%{transform:translateY(4px)}25%,31%{transform:translateY(-3px)}}
+@keyframes lab-tourney-star{0%,42%,100%{opacity:1}8%,16%{opacity:.2}26%,33%{opacity:1}}
+@keyframes lab-tourney-open-left{0%,44%,100%{transform:rotate(0);opacity:1}13%{transform:rotate(29deg);opacity:.48}28%,35%{transform:rotate(-4deg);opacity:1}}
+@keyframes lab-tourney-open-right{0%,44%,100%{transform:rotate(0);opacity:1}13%{transform:rotate(-29deg);opacity:.48}28%,35%{transform:rotate(4deg);opacity:1}}
+.board-lab-page .lab-entry-first .lab-quick-die-left{transform-origin:15px 30px;animation:lab-quick-impact-left var(--lab-icon-loop) ease-out .38s infinite}
+.board-lab-page .lab-entry-first .lab-quick-die-right{transform-origin:37px 25px;animation:lab-quick-impact-right var(--lab-icon-loop) ease-out .38s infinite}
+.board-lab-page .lab-entry-first .lab-quick-impact{transform-origin:26px 25px;animation:lab-quick-impact-flash var(--lab-icon-loop) linear .38s infinite}
+@keyframes lab-quick-impact-left{0%{transform:translate(0) rotate(0)}40%,100%{transform:translate(0) rotate(360deg)}9%{transform:translate(-7px,3px) rotate(100deg) scale(.8)}21%{transform:translate(3px,-1px) rotate(360deg)}29%{transform:translate(-2px,1px) rotate(352deg)}}
+@keyframes lab-quick-impact-right{0%{transform:translate(0) rotate(0)}40%,100%{transform:translate(0) rotate(-360deg)}9%{transform:translate(7px,-3px) rotate(-100deg) scale(.8)}21%{transform:translate(-3px,1px) rotate(-360deg)}29%{transform:translate(2px,-1px) rotate(-352deg)}}
+@keyframes lab-quick-impact-flash{0%,40%,100%{opacity:1;transform:scale(1);filter:none}6%,19%{opacity:0;transform:scale(.46)}21%,23%{opacity:1;transform:scale(1.27);filter:drop-shadow(0 0 4px #ffb458)}}
+.board-lab-page .lab-entry-first .lab-invite-envelope{transform-origin:26px 25px;animation:lab-friend-send var(--lab-icon-loop) ease-in-out 1.35s infinite}
+@keyframes lab-friend-send{0%,42%,100%{transform:translate(0) rotate(0);opacity:1}10%,13%{transform:translate(-7px,2px) rotate(-11deg);opacity:.78}28%,31%{transform:translate(7px,-4px) rotate(10deg);opacity:1}}
 html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation:none}
 @media(prefers-reduced-motion:reduce){.board-lab-page .lab-entry-mode-icon *{animation:none}}
 /* Preview-only match setup. Keep the original selects/state for engine integration. */
