@@ -338,7 +338,7 @@ function bindLookDrag(target,handlers,twoAxis=false){
  }
  target.addEventListener('pointerdown',e=>{
   if(start||!e.isPrimary||e.button!==0)return;
-  blockClick=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  blockClick=false;start={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,moved:false};
   handlers.start?.(e);guards(true);
   try{target.setPointerCapture?.(e.pointerId);}catch{}
  });
@@ -346,22 +346,25 @@ function bindLookDrag(target,handlers,twoAxis=false){
   if(start?.id!==e.pointerId)return;
   if(twoAxis&&e.pointerType==='mouse'&&e.buttons===0){finish(e,true);return;}
   const x=e.clientX-start.x,y=e.clientY-start.y;
-  if(!start.drag&&(twoAxis?Math.hypot(x,y)>=8:Math.abs(x)>=8&&Math.abs(x)>Math.abs(y)))start.drag=true;
+  if(Math.hypot(x,y)>=8)start.moved=true;
+  if(!start.drag&&(twoAxis?start.moved:Math.abs(x)>=8&&Math.abs(x)>Math.abs(y)))start.drag=true;
   if(start.drag)handlers.move(x,y,e);
  });
  function finish(e,cancelled){
   if(start?.id!==e.pointerId)return;
-  const {x,y,drag}=start;start=null;guards(false);
+  const {x,y,drag,moved}=start;start=null;guards(false);
+  if(cancelled||moved||Math.hypot(e.clientX-x,e.clientY-y)>=8)blockClick=true;
   if(drag){
-   blockClick=true;
    handlers.end(e.clientX-x,e.clientY-y,cancelled,e);
   }
  }
  target.addEventListener('pointerup',e=>finish(e,false));
  target.addEventListener('pointercancel',e=>finish(e,true));
  target.addEventListener('lostpointercapture',e=>finish(e,true));
+ // Suppress a synthesized click after drag; fresh pointer and keyboard activations still work.
+ target.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')blockClick=false;},true);
  target.addEventListener('click',e=>{
-  if(blockClick&&e.detail!==0){blockClick=false;e.preventDefault();e.stopImmediatePropagation();}
+  if(blockClick){blockClick=false;e.preventDefault();e.stopImmediatePropagation();}
  },true);
 }
 function foldAngle(side,closed,x,width){
@@ -394,32 +397,6 @@ function bindBoardFold(target,art){
    draw(closed?(side==='left'?179:-179):0);
   }
  });
-}
-function openBoardDetail(id,look,fa,select){
- if(document.querySelector('.lab-board-detail[open]'))return;
- const dialog=document.createElement('dialog');
- dialog.className='lab-board-detail';
- dialog.setAttribute('aria-label',fa?look.fa:look.en);
- const surface=document.createElement('div');surface.className='lab-board-detail-art';
- surface.innerHTML=makeMiniBoard(id,look);
- bindBoardFold(surface,surface.firstElementChild);
- const actions=document.createElement('div');actions.className='lab-board-detail-actions';
- for(const [label,use] of [[fa?'بستن':'Close',false],[fa?'انتخاب تخته':'Use Board',true]]){
-  const button=document.createElement('button');button.type='button';button.textContent=label;
-  if(!use)button.autofocus=true;
-  button.onclick=()=>{if(use)select();dialog.close();};
-  actions.append(button);
- }
- dialog.append(surface,actions);
- if(id==='beech'||id==='inlay'){
-  const credit=document.createElement('a');credit.className='lab-board-art-credit';
-  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
-  credit.textContent=fa?'منبع طرح':'Artwork source';dialog.append(credit);
- }
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
- dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
- document.body.append(dialog);
- dialog.showModal();
 }
 const menuDiceState=new WeakMap();
 const coastMs=875;
@@ -628,7 +605,7 @@ function animateBoardLids(layer){
  document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);
  reduce.addEventListener?.('change',sync);sync();
 }
-function makeAppearanceChoices(kind,fa){
+function makeAppearanceChoices(kind,fa,onSelect){
  const collection=kind==='board'?boardLooks:diceLooks;
  const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
  group.setAttribute('aria-label',kind==='board'?(fa?'طرح تخته':'Board designs'):(fa?'طرح تاس':'Dice designs'));
@@ -650,8 +627,9 @@ function makeAppearanceChoices(kind,fa){
   const select=()=>{
    const selected=setAppearance(kind,id,true);
    for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
+   onSelect?.(selected);
   };
-  button.addEventListener('click',()=>{if(kind==='board')openBoardDetail(id,look,fa,select);else select();});
+  button.addEventListener('click',select);
  }
  group.append(grid);return group;
 }
@@ -1116,14 +1094,17 @@ function showEntryMenu(board,openAI){
  modes.append(play,friends,tournaments);
  card.append(modes,error);
  const layout=document.createElement('div');layout.className='lab-entry-layout';
- layout.append(makeAppearanceChoices('board',fa),card,makeAppearanceChoices('dice',fa));
+ layout.append(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board)),card,makeAppearanceChoices('dice',fa));
+ const credit=document.createElement('a');credit.className='lab-board-art-credit';
+ credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
+ credit.textContent=fa?'منبع طرح‌ها':'Artwork sources';
  const refresh=document.createElement('button');
  refresh.type='button';refresh.className='lab-entry-refresh';
  refresh.setAttribute('aria-label',fa?'تازه‌سازی صفحه':'Refresh page');
  refresh.title=fa?'تازه‌سازی صفحه':'Refresh page';
  refresh.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  refresh.addEventListener('click',()=>{refresh.disabled=true;location.reload();});
- layer.append(layout,refresh);document.body.append(layer);animateBoardLids(layer);animateMenuDice(layer);
+ layer.append(layout,refresh,credit);document.body.append(layer);animateBoardLids(layer);animateMenuDice(layer);
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
