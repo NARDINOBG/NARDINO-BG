@@ -1,4 +1,4 @@
-import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview190';
+import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -480,9 +480,10 @@ function paintMenuCube(ctx,matrix,key){
  };
  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
  const normals=[[0,0,1],[1,0,0],[0,1,0],[0,-1,0],[-1,0,0],[0,0,-1]];
- const rounded=.18;
+ const rounded=.18,jewel=key==='red'||key==='green'||key==='purple';
  ctx.clearRect(0,0,size,size);
- for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
+ for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>jewel?Math.abs(f.rot[2])>.02:f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
+  const rear=face.rot[2]<0;
   const i=face.i,map=menuFaceMaps[i],p=corners.map(([x,y])=>view(map(x,y)));
   const g=ctx.createLinearGradient(p[0][0],p[0][1],p[2][0],p[2][1]);
   if(key==='red'){
@@ -505,11 +506,10 @@ function paintMenuCube(ctx,matrix,key){
    });
    ctx.closePath();
   };
-  const jewel=key==='red'||key==='green'||key==='purple';
-  path();ctx.fillStyle=g;ctx.globalAlpha=jewel?.68:1;ctx.fill();ctx.globalAlpha=1;
+  path();ctx.fillStyle=g;ctx.globalAlpha=jewel?(rear?.15:.37):1;ctx.fill();ctx.globalAlpha=1;
   ctx.save();path();ctx.clip();
-  ctx.fillStyle='rgba(20,12,6,'+(Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
-  if(jewel){
+  ctx.fillStyle='rgba(20,12,6,'+(jewel?(rear?.015:.04):Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
+  if(jewel&&!rear){
    const luminous={red:['#ffe3decc','#ff4b749e','#f6285442'],green:['#d6fff1d0','#44ffb4b0','#10f49a3e'],purple:['#f7e2ffd0','#c779ffb0','#8b3bff47']}[key];
    const cx=p.reduce((sum,v)=>sum+v[0],0)/4,cy=p.reduce((sum,v)=>sum+v[1],0)/4;
    const width=Math.max(4,Math.min(Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]),Math.hypot(p[1][0]-p[2][0],p[1][1]-p[2][1])));
@@ -522,7 +522,9 @@ function paintMenuCube(ctx,matrix,key){
    reflection.addColorStop(.64,'#ffffff00');reflection.addColorStop(.88,mint?'#59ffbf47':'#ff6d7f47');reflection.addColorStop(1,mint?'#28f898a0':'#f43650a0');
    ctx.fillStyle=reflection;ctx.fillRect(0,0,size,size);
   }
-  ctx.strokeStyle=key==='red'?'#ffd1cae0':key==='green'?'#b6ffe1da':key==='purple'?'#e6c9ffe0':'#fff7e674';ctx.lineWidth=jewel?2:1.25;path();ctx.stroke();
+  ctx.globalAlpha=rear?.32:1;
+  ctx.strokeStyle=key==='red'?'#ffd1cae0':key==='green'?'#b6ffe1da':key==='purple'?'#e6c9ffe0':'#fff7e674';ctx.lineWidth=jewel?(rear?1.2:2):1.25;path();ctx.stroke();
+  ctx.globalAlpha=rear?.32:1;
   ctx.fillStyle=i===0?(look.one||(key==='gold'?'#a51f36':look.colors[2])):look.colors[2];
   for(const cell of menuPipCells[i]){
    const px=((cell-1)%3-1)*.42,py=(Math.floor((cell-1)/3)-1)*.42;
@@ -533,7 +535,7 @@ function paintMenuCube(ctx,matrix,key){
    }
    ctx.closePath();ctx.fill();
   }
-  ctx.restore();
+  ctx.restore();ctx.globalAlpha=1;
  }
 }
 function paintMenuDie(die,state,t){

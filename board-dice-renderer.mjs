@@ -29,7 +29,7 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
-    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, emeraldGlass, amethystGlass, specialOne;
+    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, emeraldGlass, amethystGlass, specialOne, backSurface;
     uniform vec3 singlePip;
     uniform vec3 customLight,customDark,customPip;
 
@@ -42,7 +42,10 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
     }
     void main() {
       vec3 n = normalize(surface);
-      vec3 reflected = reflect(-normalize(vec3(0.,0.,8.64) - position), n);
+      vec3 viewer=normalize(vec3(0.,0.,8.64)-position);
+      float facing=dot(n,viewer);
+      if(rubyGlass&&((backSurface&&facing>=0.)||(!backSurface&&facing<0.)))discard;
+      vec3 reflected = reflect(-viewer,n);
       float light = dot(reflected, normalize(vec3(-.55,-.73,.68)));
       float strip = reflected.x * .75 + reflected.y * .51 + position.y * .74;
       float brightPanel = band(strip, -.36, .29);
@@ -86,8 +89,19 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
       gemBody=mix(gemBody,innerGlow,clamp(.22*refraction+.16*fill+.63*core+.20*caustic,0.,.84));
       gemBody=mix(gemBody,jewelFlash,clamp(.32*brightPanel+.62*shine+.23*rubyRim+.29*core*core,0.,.88));
       vec3 markColor=(value==1. && specialOne)?singlePip:customPip;
-      float glassAlpha=rubyGlass?mix(.69,.91,clamp(.54*shine+.87*rubyRim+.21*brightPanel,0.,1.)):.80;
-      gl_FragColor=vec4(customMaterial?mix(rubyGlass?gemBody:glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(glassAlpha,1.,ink):1.);
+      if(rubyGlass){
+        if(backSurface){
+          float behind=mix(.11,.29,max(.72*rubyRim,ink));
+          vec3 farTint=mix(mix(customDark,customLight,.55),mix(customLight,markColor,.58),max(.58*rubyRim,ink));
+          gl_FragColor=vec4(farTint*behind,behind);
+        }else{
+          float transparentBody=mix(.26,.77,clamp(.66*rubyRim+.51*shine+.24*core,0.,1.));
+          float alpha=mix(transparentBody,1.,ink);
+          gl_FragColor=vec4(mix(gemBody,markColor,ink)*alpha,alpha);
+        }
+      }else{
+        gl_FragColor=vec4(customMaterial?mix(glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(.80,1.,ink):1.);
+      }
     }
   `;
   const program = gl.createProgram();
@@ -156,6 +170,7 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
   const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
   const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
   const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),emerald=gl.getUniformLocation(program,'emeraldGlass'),amethyst=gl.getUniformLocation(program,'amethystGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
+  const rear=gl.getUniformLocation(program,'backSurface');
   function drawMesh(matrix,colors,material,onePip){
     gl.uniformMatrix4fv(rotation,false,matrix);
     gl.uniform1f(lift,0);
@@ -166,7 +181,18 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16,at
     gl.uniform1i(glass,material==='glass'||jewel?1:0);gl.uniform1i(ruby,jewel?1:0);gl.uniform1i(emerald,material==='emerald'?1:0);gl.uniform1i(amethyst,material==='amethyst'?1:0);gl.uniform1i(one,onePip?1:0);
     if(onePip)gl.uniform3fv(pip,onePip);
     if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
-    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    if(jewel){
+      // Two composited surfaces, not just a lower opacity on the front.
+      gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(rear,1);
+      gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+      gl.uniform1i(rear,0);
+      gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+      gl.disable(gl.BLEND);
+    }else{
+      gl.uniform1i(rear,0);
+      gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    }
   }
   function render(ctx,matrix,colors,material,onePip){
     if(gl.isContextLost())return false;
