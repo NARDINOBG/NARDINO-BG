@@ -1,7 +1,7 @@
 import {matchServerOffset} from '../private-schedule.mjs?v=1';
 import {makeMatchWaiting} from '../match-waiting.mjs?v=1';
 import {makeCalendarButton} from '../invite-calendar.mjs?v=1';
-import {createPrivateRoomShare} from './private-room-share.mjs?v=compact1';
+import {createPrivateRoomShare} from './private-room-share.mjs?v=197';
 import {local} from '../backgammon-shell.mjs?v=rtl-fix';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
@@ -17,6 +17,8 @@ function setHeading(label,countdown=false){
  }
 }
 const params=new URLSearchParams(location.search);
+const labInvite=params.get('lab')==='1',embedded=labInvite&&params.get('embed')==='1'&&window.parent!==window;
+if(embedded)document.documentElement.classList.add('lab-embedded-friend');
 const booking=params.get('booking');
 const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const incomingOpponent=new URLSearchParams(location.hash.slice(1)).get('opponent');
@@ -94,7 +96,7 @@ function inviteCard(info,accept,decline){
 }
 function appearancePicker(style,setup,id){
  const url=new URL('../backgammon-board-lab.html',location.href);
- const values={v:'197',entry:'1',look:'choose',setup,rules:style==='traditional'?'traditional':'modern',lang:document.documentElement.lang};
+ const values={v:'197',entry:'1',look:'choose',setup,all:'1',rules:style==='traditional'?'traditional':'modern',lang:document.documentElement.lang};
  if(tokenPattern.test(id||''))values.booking=id;
  url.search=new URLSearchParams(values);
  return href(local('Choose board and dice','انتخاب تخته و تاس'),url.href);
@@ -128,7 +130,7 @@ async function loadClaim(accept=false){
   claimInfo=await api.rpc('opponent_link_v1',{p_token:claimToken,p_accept:accept});
   if(claimInfo.status==='accepted'&&tokenPattern.test(claimInfo.booking||'')){
    try{sessionStorage.removeItem(claimKey);}catch{}
-   location.replace('./friendly-invitations.html?'+new URLSearchParams({booking:claimInfo.booking,lang:document.documentElement.lang}));return;
+   location.replace('./friendly-invitations.html?'+new URLSearchParams({booking:claimInfo.booking,lang:document.documentElement.lang,...(labInvite?{lab:'1'}:{})}));return;
   }
   renderClaim();
  }catch{
@@ -164,7 +166,7 @@ function render(){
    ?local(item.host+' invited you to watch this private match.',item.host+' شما را به تماشای این بازی خصوصی دعوت کرده است.')
    :local(item.host+' invited you to play a private match.',item.host+' شما را به بازی خصوصی دعوت کرده است.')));
   card.append(node('p',date(item.starts_at)+ ' · '+item.length.split(':')[0]+local(' points',' امتیاز')));
-  if(item.id===booking&&item.role!=='viewer'&&!item.expired&&!item.finished&&!item.room)card.append(appearancePicker(item.style,'invite-booking',item.id));
+  if(!embedded&&item.id===booking&&item.role!=='viewer'&&!item.expired&&!item.finished&&!item.room)card.append(appearancePicker(item.style,'invite-booking',item.id));
   card.append(node('p',item.amount?local('Demo amount · USD $','مبلغ آزمایشی · دلار آمریکا ')+item.amount:
    local('Free · $0','رایگان · صفر دلار')));
   if((item.accepted&&item.role!=='viewer'||item.role==='host'&&item.opponent_link_status!=='declined')&&!item.finished&&!item.expired){
@@ -184,8 +186,9 @@ function render(){
    card.append(node('p',local('This match has ended.','این بازی به اتمام رسیده است.')));
   }else if(item.room){
    const view=item.role==='viewer';
-   const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang});
-   card.append(href(view?local('Watch match','تماشای بازی'):local('Join match','ورود به بازی'),
+   const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,...(!view&&labInvite?{appearance:'1'}:{})});
+   if(embedded&&!view)card.append(action(local('Join match','ورود به بازی'),()=>openSelectedMatch(item)));
+   else card.append(href(view?local('Watch match','تماشای بازی'):local('Join match','ورود به بازی'),
     (view?'./watch.html?':'./match.html?')+query));
   }else if(item.expired){
    card.append(node('p',expiredMessage()));
@@ -234,7 +237,8 @@ const selectedPlayer=items=>items.find(item=>item.id===booking&&(item.role==='ho
 function openSelectedMatch(item){
  if(joiningBooking||document.hidden||!tokenPattern.test(item?.room||''))return;
  joiningBooking=true;
- const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang});
+ if(embedded){parent.postMessage({type:'nardino-friend-begin',room:item.room,booking:item.id},location.origin);return;}
+ const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,...(labInvite?{appearance:'1'}:{})});
  location.assign('./match.html?'+query);
 }
 addEventListener('pageshow',event=>{if(event.persisted)joiningBooking=false;});
@@ -264,7 +268,7 @@ async function refresh(force=false){
 document.addEventListener('backgammonlanguage',render);
 try{
  api=await friendlySession();
- if(api)roomShare=createPrivateRoomShare({api,local,currentLang:()=>document.documentElement.lang,onOpponentInvited:()=>refresh(true)});
+ if(api)roomShare=createPrivateRoomShare({api,local,currentLang:()=>document.documentElement.lang,onOpponentInvited:()=>refresh(true),opponentOnly:labInvite});
  if(claimRoute){
   render();
   if(api&&tokenPattern.test(claimToken||''))await loadClaim();

@@ -1,5 +1,5 @@
 import {mountInviteShare} from '../invite-share.mjs?v=compact1';
-export function createPrivateRoomShare({api,local,currentLang,onOpponentInvited}){
+export function createPrivateRoomShare({api,local,currentLang,onOpponentInvited,opponentOnly=false}){
 const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const node=(tag,content,cls)=>Object.assign(document.createElement(tag),{textContent:content,className:cls||''});
 const readyShares=new Map();
@@ -67,7 +67,7 @@ function sharePanel(item,role){
    if(!tokenPattern.test(token||''))throw new Error('LINK_UNAVAILABLE');
    const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',location.href);
    url.searchParams.set('lang',lang);
-   if(role==='opponent')url.hash=new URLSearchParams({opponent:token}).toString();
+   if(role==='opponent'){if(opponentOnly)url.searchParams.set('lab','1');url.hash=new URLSearchParams({opponent:token}).toString();}
    else url.searchParams.set('spectate',token);
    mountInviteShare(box,{url:url.href,role,game:'backgammon',lang,host:item.host,guest:item.opponent,
     startsAt:item.starts_at,length:item.length,inline:true,copyIcon:true,compact:true,targeted:role==='opponent'&&item.named_opponent===true});
@@ -79,12 +79,13 @@ function sharePanel(item,role){
 }
 function roomShare(item){
  const opponent=!item.accepted&&!item.room&&item.opponent_link_status!=='declined'&&Date.parse(item.starts_at)>Date.now();
+ if(opponentOnly&&!opponent)return document.createDocumentFragment();
  const key=item.id+':'+currentLang(),signature=[opponent,item.named_opponent,item.opponent].join('|');
  const previous=readyShares.get(key);
  if(previous?.signature===signature)return previous.panel;
  const panel=node('details','','private-room-share'),first=sharePanel(item,opponent?'opponent':'spectator');
  panel.append(node('summary',local('Share Game','اشتراک بازی'),'bg-button'),first);
- if(opponent)panel.append(sharePanel(item,'spectator'));
+ if(opponent&&!opponentOnly)panel.append(sharePanel(item,'spectator'));
  panel.open=Boolean(previous?.panel.open);
  if(panel.open&&previous?.panel.querySelector('details[data-share-role][open]')){
   const role=previous.panel.querySelector('details[data-share-role][open]').dataset.shareRole;

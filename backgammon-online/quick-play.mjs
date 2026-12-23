@@ -58,7 +58,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   title.textContent=msg('Opponent Found','حریف پیدا شد');status.textContent=title.textContent;time.hidden=true;
   setTimeout(()=>{
    const href=new URL('./match.html',import.meta.url);
-   href.search=new URLSearchParams({room:response.room,lang:fa?'fa':'en'});
+   href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en'});
    location.assign(href.href);
   },INTRO_MS);
  }

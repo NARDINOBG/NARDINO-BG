@@ -7,7 +7,11 @@ const form=$('roomForm'), f=form.elements, status=$('roomStatus'),startControl=t
 let mode='public', api, authState='loading', attempted=false, busy=false, navigating=false;
 const params=new URLSearchParams(location.search);
 const inviteEntry=params.get('invite')==='1'&&!params.has('edit');
-if(inviteEntry){mode='private';document.querySelector('.friendly-choice').style.display='none';}
+const embedded=inviteEntry&&params.get('embed')==='1'&&window.parent!==window;
+if(embedded)document.documentElement.classList.add('lab-embedded-friend');
+function tellHost(type,detail={}){if(embedded)window.parent.postMessage({type,...detail},location.origin);}
+
+if(inviteEntry){mode='private';document.querySelector('.friendly-choice').style.display='none';if(embedded)document.getElementById('myRoomsShortcut').style.display='none';}
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const editing=params.get('edit');
 let alreadyFull=false, inOnlineMatch=false;
@@ -28,7 +32,7 @@ function setOptions(select,rows){
  if(rows.some(([value])=>value===previous))select.value=previous;
 }
 const privateLooks=document.createElement('a');
-privateLooks.className='bg-button';privateLooks.textContent=local('Choose board and dice','انتخاب تخته و تاس');privateLooks.hidden=!inviteEntry;
+privateLooks.className='bg-button';privateLooks.textContent=local('Choose board and dice','انتخاب تخته و تاس');privateLooks.hidden=!inviteEntry||embedded;
 if(inviteEntry){
  const selected=params.get('rules');if(['modern','traditional'].includes(selected))f.style.value=selected;
  $('visibilityDescription').after(privateLooks);
@@ -215,6 +219,7 @@ form.onsubmit=async event=>{
    form.reset();mode='public';modernAutoRoll=false;
    render();syncAutoRoll();
   }
+  if(embedded&&privateRoom){tellHost('nardino-friend-created',{booking:created});return;}
   location.assign(myRoomsURL(privateRoom?created:null));
   return;
  }catch(error){
@@ -272,6 +277,7 @@ try{
  }else{
   authState='sign-in';
   signIn.href=accountURL(location.pathname+location.search);
+  if(embedded)signIn.onclick=event=>{event.preventDefault();tellHost('nardino-friend-sign-in');};
   signIn.hidden=false;
  }
  syncSubmit();
