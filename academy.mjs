@@ -89,6 +89,10 @@ async function backgammonLearning(){
   'One online match per account. This applies across backgammon, card games and tournaments, including on another device. Finish the current match before starting the next one.',
   'هر حساب در هر لحظه فقط یک مسابقهٔ آنلاین دارد. این قاعده در تخته‌نرد، بازی‌های ورق و تورنمنت‌ها، حتی روی دستگاه دیگر هم برقرار است. برای شروع مسابقهٔ بعدی، بازی فعلی را تمام کن.'
  ),'backgammon-online-rule');
+ const lobby=element('p',tt(
+  'Online lobby: a green Waiting light means a public room is open for join requests. An orange Busy light means the match has started. View opens a public match for watching when a spectator seat is available. Private Room replaces View when spectators cannot enter. In Play vs Friends, choose a friend and send the invitation to make the room private.',
+  'لابی آنلاین: چراغ سبز «منتظر درخواست» یعنی اتاق عمومی آمادهٔ دریافت درخواست بازی است. چراغ نارنجی «مشغول» یعنی بازی شروع شده. «تماشا» بازی عمومی را در صورت وجود ظرفیت باز می‌کند. «اتاق خصوصی» به‌جای دکمهٔ تماشا می‌آید و قابل کلیک نیست. در «بازی با دوستان»، برای خصوصی شدن اتاق، دوستت را انتخاب کن و دعوت را بفرست.'
+ ),'backgammon-online-rule');
  if(!format){
   const choices=row('backgammon-rule-choices',
    ...Object.entries(formats).map(([id,title])=>{
@@ -101,7 +105,7 @@ async function backgammonLearning(){
     };
     card.append(element('small',bilingualText(descriptions[id])));return card;
    }));
-  wrap.append(choices,online,picture('backgammon'));
+  wrap.append(choices,online,lobby,picture('backgammon'));
   return;
  }
  const response=await fetch('./backgammon-learning.json');
@@ -112,7 +116,7 @@ async function backgammonLearning(){
   [chrome[4],learningURL()],
   [formats[format==='international'?'traditional':'international'],
    learningURL(format==='international'?'traditional':'international')]
- ]),online,body(tt(
+ ]),online,lobby,body(tt(
   'The starting diagram shows all the checkers. The other diagrams show the checkers that matter to each example.',
   'تصویر چیدمان اولیه همهٔ مهره‌ها را نشان می‌دهد. در تصویرهای دیگر فقط مهره‌های لازم برای فهم همان مثال آمده‌اند.'
  )));
