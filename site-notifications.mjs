@@ -155,7 +155,7 @@ function install(){
    li.classList.toggle('is-unread',unreadItem(item));
    if(item.type==='personal'){
     const publicInvite=uuid.test(item.public_invite_room_id||'');
-    const route=publicInvite?siteURL('backgammon-online/play.html?friends=1&inapp=1&invite='+item.public_invite_room_id+'&v=193'):matchURL(item.match_game,item.match_booking_id);
+    const route=publicInvite?siteURL('backgammon-online/play.html?friends=1&inapp=1&invite='+item.public_invite_room_id+'&until='+Date.parse(item.public_invite_until)+'&v=194'):matchURL(item.match_game,item.match_booking_id);
     const gameName=item.match_game==='chess'?l('Chess','شطرنج'):l('Backgammon','تخته‌نرد');
     const kind=element('span',route?gameName:l('Personal notification','اعلان شخصی'));kind.className='notice-kind';
     const title=route?localizedLine(item.title,item.title.includes(' / ')?' / ':' · '):item.title;

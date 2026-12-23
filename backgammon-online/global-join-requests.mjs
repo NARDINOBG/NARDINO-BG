@@ -10,7 +10,7 @@ const relative=location.pathname.slice(base.pathname.length);
 const ignored=/^(?:backgammon-online\/)?(?:play|match)\.html$/i;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const l=(en,fa)=>/^fa\b/i.test(document.documentElement.lang)?fa:en;
-const limit=15000;
+const limit=30000;
 
 function install(){
  if(!location.pathname.startsWith(base.pathname)||ignored.test(relative)||document.getElementById('nard-global-join'))return;

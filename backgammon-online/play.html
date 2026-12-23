@@ -339,7 +339,7 @@ body[data-friend-play] #createRoomColumn .lobby-column-body{padding:clamp(.75rem
    <span aria-hidden="true">VS</span>
    <div id="friendGuest" class="friend-profile"><span class="friend-portrait"></span><strong></strong></div>
   </div>
-  <p id="friendRules"></p><p id="friendStatus" role="status"></p>
+  <p id="friendRules"></p><p id="friendCountdown" hidden></p><p id="friendStatus" role="status"></p>
   <div id="friendActions"></div>
   <div id="friendInviteOptions" hidden>
    <button type="button" id="friendShareExternal" class="secondary"></button>
@@ -408,11 +408,13 @@ const roomParams=new URLSearchParams(location.search);
 const friendID=v=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v||'')?v:'';
 const friendFlow=roomParams.get('friends')==='1',friendInvite=friendFlow?friendID(roomParams.get('invite')):'';
 const namedFriendInvite=!!friendInvite&&roomParams.get('inapp')==='1';
+const shareToken=friendInvite?friendID(roomParams.get('share')):'';
+let friendInviteEnds=Number(roomParams.get('until'))||0,preparedShare=null;
 let friendPickerRoom='',friendPickerEpoch=0;
 let friendRoomId=friendFlow?friendID(roomParams.get('search')):'',friendLoaded=false,friendLastView='',friendShareNote='';
 if(friendFlow)document.body.dataset.friendPlay='1';
 const lobbyHeader=document.querySelector('[data-game-header]');
-const menuURL=new URL(friendFlow?'../backgammon-board-lab.html?v=193&entry=1':lobbyHeader.dataset.back,location.href);
+const menuURL=new URL(friendFlow?'../backgammon-board-lab.html?v=194&entry=1':lobbyHeader.dataset.back,location.href);
 const lobbyLang=roomParams.get('lang');
 if(lobbyLang&&/^[a-z]{2}$/.test(lobbyLang))menuURL.searchParams.set('lang',lobbyLang);
 lobbyHeader.dataset.back=menuURL.pathname+menuURL.search;
@@ -467,7 +469,7 @@ function waitingState(room){
  return waitingRules?.roomWait(room.created_at);
 }
 const publicWebRoom=r=>!r.app_friendly&&!r.tournament_match_id;
-const joinWindowMs=r=>r.app_friendly?60000:publicWebRoom(r)?15000:12000;
+const joinWindowMs=r=>r.app_friendly?60000:publicWebRoom(r)?30000:12000;
 const joinSeconds=r=>Math.max(0,Math.ceil((Date.parse(r.requested_at)+joinWindowMs(r)-Date.now())/1000)||0);
 const listOpen=r=>!r.waiting_paused_at&&Date.parse(r.expires_at)>Date.now();
 function validRoom(r){
@@ -808,7 +810,7 @@ lobbyEl('lobbyExpiredLink').addEventListener('click',event=>{
  pastPublicRooms.scrollIntoView({block:'start',behavior:'instant'});
 });
 const myPending=()=>allRooms.find(r=>r.pending_guest_id===uid&&r.status==='requested'&&joinSeconds(r)>0) ||
- (pendingJoin?.player===uid&&!pendingJoin.expired&&Date.parse(pendingJoin.at)+15_000>Date.now()?pendingJoin:null);
+ (pendingJoin?.player===uid&&!pendingJoin.expired&&Date.parse(pendingJoin.at)+30_000>Date.now()?pendingJoin:null);
 const waitingTimeLabel=room=>{
  const start=Date.parse(room.created_at),end=Date.parse(room.expires_at);
  const format=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
@@ -1125,7 +1127,7 @@ function updateFriendRoom(id){
  const url=new URL(location.href);
  if(id)url.searchParams.set('search',id);else url.searchParams.delete('search');
  history.replaceState(history.state,'',url);friendRoomId=id||'';
- friendShareNote='';friendLastView='';friendPickerRoom='';friendPickerEpoch++;lobbyEl('friendInviteOptions').hidden=true;if(id)friendLoaded=false;lobbyEl('friendShareLink').hidden=true;
+ friendShareNote='';friendLastView='';preparedShare=null;friendPickerRoom='';friendPickerEpoch++;lobbyEl('friendInviteOptions').hidden=true;if(id)friendLoaded=false;lobbyEl('friendShareLink').hidden=true;
 }
 function friendPortrait(id,name,avatar,loading=false){
  const container=lobbyEl(id),circle=container.firstElementChild,label=container.lastElementChild;
@@ -1138,13 +1140,24 @@ function friendPortrait(id,name,avatar,loading=false){
   photo.onload=()=>circle.replaceChildren(photo);photo.src=url.href;
  }catch{}
 }
-function friendInviteURL(id){
+function friendInviteURL(id,link){
  const url=new URL('./play.html',location.href);
- url.search=new URLSearchParams({friends:'1',invite:id,lang:currentLang()});url.hash='';
+ url.search=new URLSearchParams({friends:'1',invite:id,lang:currentLang(),share:link.token,until:String(link.until),v:'194'});url.hash='';
  return url.href;
 }
 async function shareFriendRoom(room){
- const url=friendInviteURL(room.id),title=le('Play backgammon with me on Nardino','بیا با هم توی ناردینو تخته بازی کنیم');
+ const button=lobbyEl('friendShareExternal');
+ let link=preparedShare;
+ if(!link||link.room!==room.id||link.until<=Date.now()){
+  button.disabled=true;
+  try{
+   const {data,error}=await sb.rpc('nardino_issue_public_friend_url',{p_room:room.id});
+   if(error||!friendID(data?.token)||!(Date.parse(data?.expires_at)>Date.now()))throw new Error('No live invitation');
+   link=preparedShare={room:room.id,token:data.token,until:Date.parse(data.expires_at)};
+  }catch{lobbyEl('friendPickerStatus').textContent=le('Could not create an invitation.','لینک دعوت ساخته نشد.');return;}
+  finally{button.disabled=false;}
+ }
+ const url=friendInviteURL(room.id,link),title=le('Play backgammon with me on Nardino','بیا با هم توی ناردینو تخته بازی کنیم');
  try{
   if(navigator.share&&(!navigator.canShare||navigator.canShare({title,url}))){
    await navigator.share({title,url});return;
@@ -1179,7 +1192,7 @@ async function toggleFriendPicker(room){
   try{
    const {data,error}=await sb.rpc('nardino_invite_public_room_friend',{p_room:room.id,p_friend:to});
    if(error||!data)throw error||new Error('Room unavailable');
-   if(epoch===friendPickerEpoch)note.textContent=le('Invitation sent in Nardino.','دعوت داخل ناردینو فرستاده شد.');
+   if(epoch===friendPickerEpoch)note.textContent=le('Invitation sent. It lasts 3 minutes.','دعوت فرستاده شد؛ تا سه دقیقه اعتبار داره.');
   }catch(error){
    if(epoch===friendPickerEpoch)note.textContent=error?.message==='NARDINO_PUBLIC_INVITE_LIMIT'?
     le('This room has reached its invitation limit.','تعداد دعوت‌های این اتاق به سقف رسیده.'):
@@ -1216,7 +1229,16 @@ function renderFriendPlay(){
  if(uid&&room?.status==='active'&&!completedRoom(room)&&(mine||room.guest_id===uid)&&!openingMatch){
   openAcceptedMatch(room.id);return;
  }
- const signature=JSON.stringify([currentLang(),id,uid,friendLoaded,busy,room,pending,search]);
+ const timedOut=!!friendInviteEnds&&Date.now()>=friendInviteEnds;
+ const ownPending=!!uid&&((room?.pending_guest_id===uid&&pending)||(pendingJoin?.room===id&&!pendingJoin.expired));
+ if(friendInvite&&!mine&&timedOut&&!ownPending&&!busy&&!openingMatch){
+  location.replace('./play.html?'+new URLSearchParams({friends:'1',inviteExpired:'1',lang:currentLang(),v:'194'}));return;
+ }
+ const countdown=lobbyEl('friendCountdown');
+ countdown.hidden=!friendInviteEnds||timedOut||mine;
+ if(!countdown.hidden){const seconds=Math.max(0,Math.ceil((friendInviteEnds-Date.now())/1000));
+  countdown.textContent=le('Invitation expires in ','مهلت دعوت: ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+ const signature=JSON.stringify([currentLang(),id,uid,friendLoaded,busy,room,pending,search,timedOut]);
  if(signature===friendLastView)return;
  friendLastView=signature;
  const title=lobbyEl('friendTitle'),rules=lobbyEl('friendRules'),note=lobbyEl('friendStatus'),actions=lobbyEl('friendActions');
@@ -1258,7 +1280,7 @@ function renderFriendPlay(){
    pending?le('The host is answering another request.','میزبان داره به یه درخواست دیگه جواب می‌ده.'):
    le('Accept to ask your friend to start the match.','برای شروع بازی با دوستت، دعوت رو قبول کن.');
   if(sent)actions.append(newButton(le('Cancel request','لغو درخواست'),'secondary',()=>cancelRequest(room)));
-  else if(!pending)actions.append(newButton(le('Accept Invitation','پذیرش دعوت'),'join-accept',()=>namedFriendInvite?acceptNamedFriend(room):requestJoin(room.id)));
+  else if(!pending)actions.append(newButton(le('Accept Invitation','پذیرش دعوت'),'join-accept',()=>namedFriendInvite?acceptNamedFriend(room):requestJoin(room.id,shareToken)));
  }
 }
 function render(){
@@ -1437,7 +1459,7 @@ async function refresh(silent=true){
   const fields='id,host_id,host_name,guest_id,pending_guest_id,guest_name,match_length,board_style,doubling_enabled,auto_roll,status,created_at,expires_at,requested_at,waiting_paused_at,waiting_paused_ms,last_result,rematch_host_ready,rematch_guest_ready,friendly_reposts,friendly_amount,app_friendly,tournament_match_id';
   const query=()=>sb.from('nardino_lobby_rooms').select(fields).eq('friendly_private',false);
   const waitingRequest=query().in('status',['waiting','requested']).is('waiting_paused_at',null).neq('host_id',uid)
-   .or('expires_at.gt.'+new Date().toISOString()+',and(status.eq.requested,requested_at.gt.'+new Date(Date.now()-15000).toISOString()+')').order('created_at',{ascending:true}).order('id',{ascending:true}).limit(100).abortSignal(abort.signal);
+   .or('expires_at.gt.'+new Date().toISOString()+',and(status.eq.requested,requested_at.gt.'+new Date(Date.now()-30000).toISOString()+')').order('created_at',{ascending:true}).order('id',{ascending:true}).limit(100).abortSignal(abort.signal);
   const ownRequest=query().or('host_id.eq.'+uid+',guest_id.eq.'+uid+',pending_guest_id.eq.'+uid)
    .is('tournament_match_id',null).order('created_at',{ascending:false}).abortSignal(abort.signal);
   const sent=Date.now();
@@ -1647,7 +1669,7 @@ async function respond(roomId,accepted,requestedAt){
    (currentLang()==='fa'?'درخواست رد شد.':'Join request declined.'));
  });
 }
-async function requestJoin(roomId){await withBusy(async()=>{
+async function requestJoin(roomId,friendToken=''){await withBusy(async()=>{
  const target=allRooms.find(room=>room.id===roomId);
  if(blockedJoinRooms.has(roomId))throw new Error(publicJoinLimit());
  if(!target||!listOpen(target)){render();throw new Error(currentLang()==='fa'?'مهلت این اتاق تمام شد.':'This room has expired.');}
@@ -1658,7 +1680,9 @@ async function requestJoin(roomId){await withBusy(async()=>{
  }
  savePendingJoin(null);
  joinNotice='';showRequest('');
- const {data,error}=await sb.rpc('nardino_web_request_join',{p_room_id:roomId,p_guest_name:display});
+ const response=friendToken?await sb.rpc('nardino_use_public_friend_url',{p_room:roomId,p_token:friendToken,p_request:true}):await sb.rpc('nardino_web_request_join',{p_room_id:roomId,p_guest_name:display});
+ const data=friendToken?response.data?.requested_at:response.data,error=response.error;
+ if(friendToken&&!error&&!data){friendInviteEnds=Date.now();return;}
  if(error?.message==='NARDINO_ROOM_ADULT_REQUIRED')throw new Error(currentLang()==='fa'?'برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.':'You must be 18 or older to access this section.');
  if(error?.message==='NARDINO_ROOM_PAUSED')throw new Error(currentLang()==='fa'?'این اتاق تا پایان بازی میزبان معلق است.':'This room is paused until the host finishes their match.');
  if(error?.message==='NARDINO_JOIN_LIMIT'){blockedJoinRooms.add(roomId);render();throw new Error(publicJoinLimit());}
@@ -1737,6 +1761,11 @@ async function init(){
   try{({profileFlag:profileFlagNode}=await import('../profile-flag.mjs?v=lobby-flags1'));}catch{}
   uid=session?.user?.id;if(!uid)throw new Error(t('signed'));
   lobbySession=session;
+  if(shareToken){
+   const {data,error}=await sb.rpc('nardino_use_public_friend_url',{p_room:friendInvite,p_token:shareToken,p_request:false});
+   if(!error)friendInviteEnds=Date.parse(data?.expires_at)||Date.now();
+  }
+  if(roomParams.get('inviteExpired')==='1')showStatus(le('The invitation expired. Ask your friend for a new one.','مهلت دعوت تموم شد. از دوستت بخواه دوباره دعوت بفرسته.'));
   sb.auth.onAuthStateChange((_,next)=>{if(next?.user?.id===uid)lobbySession=next;});
   const joinResult=roomParams.get('joinResult');
   if(['rejected','closed','expired'].includes(joinResult)){
