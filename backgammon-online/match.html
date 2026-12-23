@@ -1007,16 +1007,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('offerOverlay').addEventListener('click',e=>{if(e.target===$('offerOverlay')&&modalMode!=='pending')closeOfferDialog()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalMode&&modalMode!=='pending')closeOfferDialog()});
  // The client only submits one already legal move at a time; the server remains authoritative.
- let forcedCheckerMove;
- import('../backgammon-play/forced-play.mjs?v=313-strict-auto').then(module=>{
-  forcedCheckerMove=module.forcedCheckerMove;scheduleForcedMove();
+ let forcedCheckerMove,forcedWholeRoll,runningForcedTurn=false;
+ const strictForcedTurns=new URLSearchParams(location.search).get('appearance')==='1';
+ import('../backgammon-play/forced-play.mjs?v=219').then(module=>{
+  forcedCheckerMove=module.forcedCheckerMove;forcedWholeRoll=module.forcedWholeRoll;scheduleForcedMove();
  }).catch(()=>{});
  let forcedMoveTimer=null;
  const forcedMovePreference='nardino-backgammon-auto-forced-move';
  const autoForcedMove=$('autoForcedMove');
  autoForcedMove.checked=true;
  try{autoForcedMove.checked=localStorage.getItem(forcedMovePreference)!=='off'}catch{}
- $('forcedMoveSetting').querySelector('span').textContent=fa?'حرکت خودکارِ اجباری':'Auto-play forced move';
+ $('forcedMoveSetting').querySelector('span').textContent=strictForcedTurns?(fa?'فقط نوبت کاملاً اجباری':'Forced turns only'):(fa?'حرکت خودکارِ اجباری':'Auto-play forced move');
+ if(strictForcedTurns)$('forcedMoveSetting').title=fa?'فقط وقتی همهٔ حرکت‌های تاس قطعی‌اند':'Plays the turn only when every move in the roll is forced';
  autoForcedMove.addEventListener('change',()=>{
    try{localStorage.setItem(forcedMovePreference,autoForcedMove.checked?'on':'off')}catch{}
    forcedMoveSuppressed=false;scheduleForcedMove();
@@ -1031,9 +1033,33 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
     Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
  }
+ function sameForcedPosition(actual,expected){
+   return actual.turn===expected.turn&&['phase','barW','barB','offW','offB'].every(k=>actual[k]===expected[k])&&
+    actual.points.join(',')===expected.points.join(',')&&actual.remaining.join(',')===expected.remaining.join(',');
+ }
+ function advanceForcedPosition(state,[from,to,die]){
+   const next=localSimulate(state,state.turn,from,to);
+   next.remaining=state.remaining.slice();next.remaining.splice(next.remaining.indexOf(die),1);
+   return next;
+ }
+ async function playForcedTurn(plan,original,stamp){
+   if(runningForcedTurn||busy||game!==original||version!==stamp||forcedMoveSuppressed)return;
+   runningForcedTurn=true;
+   try{
+    for(const [from,to,die] of plan){
+     if(!autoForcedMove.checked||busy||connectionLost||document.hidden||game.turn!==role||game.pendingOffer||source!==null||
+       !moves().some(m=>m[0]===from&&m[1]===to&&m[2]===die))return;
+     const before=version,expected=advanceForcedPosition(game,[from,to,die]);
+     if(!await action('move',{from,to,die})||version!==before+1||game.matchFinished)return;
+     if(!game.remaining?.length)expected.phase='ready_end';
+     if(!sameForcedPosition(game,expected))return;
+    }
+    if(autoForcedMove.checked&&!busy&&!connectionLost&&!document.hidden&&game.turn===role&&game.phase==='ready_end'&&!game.pendingOffer)await action('end_turn');
+   }finally{runningForcedTurn=false;scheduleForcedMove();}
+ }
  function scheduleForcedMove(){
    if(forcedMoveTimer){clearTimeout(forcedMoveTimer);forcedMoveTimer=null}
-   if(!game||!room||game.webDisconnectAt||busy||connectionLost||document.hidden||game.pendingOffer)return;
+   if(!game||!room||game.webDisconnectAt||busy||runningForcedTurn||connectionLost||document.hidden||game.pendingOffer)return;
    if(openingDisplayActive()){
     forcedMoveTimer=setTimeout(scheduleForcedMove,Math.max(20,parseServerTime(game.openingDisplayUntil)-Date.now()-serverOffsetMs+30));
     return;
@@ -1058,6 +1084,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     return;
    }
    if(!autoForcedMove.checked||game.phase!=='move'||forcedMoveSuppressed)return;
+   if(strictForcedTurns){
+    if(movedThisTurn||game.undoStack?.length||source!==null)return;
+    const plan=forcedWholeRoll?.(game,s=>legalMoves(s,role,isTraditional),advanceForcedPosition);
+    if(plan){const current=game,stamp=version;forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;void playForcedTurn(plan,current,stamp);},500);}
+    return;
+   }
    const choices=moves();
    const forced=choices.length===1?choices[0]:forcedCheckerMove?.(game,choices);
    if(!forced)return;
@@ -1121,7 +1153,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
-   frame.src='./board-preview/index.html?online=1&rev=218'+appearanceQuery;
+   frame.src='./board-preview/index.html?online=1&rev=219'+appearanceQuery;
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
@@ -1305,7 +1337,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        const idx=game.remaining.indexOf(more.die);if(idx>=0)game.remaining.splice(idx,1);movedThisTurn=true;game.undoStack=demoHistory.slice();if(!game.remaining.length)game.phase='ready_end';
      }else if(kind==='undo'){if(!demoHistory.length)return;game=demoHistory.pop();game.undoStack=demoHistory.slice();movedThisTurn=demoHistory.length>0;}
      else if(kind==='end_turn'){game.turn=role==='w'?'b':'w';game.phase='roll';game.dice=[];game.remaining=[];game.undoStack=[];movedThisTurn=false;}
-     render();return;
+     render();return true;
    }
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
@@ -1331,7 +1363,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     game=data.state;version=actionVersion;source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
-    render();
+    render();return true;
    }catch(e){
      if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){
        showMatchConflict();

@@ -21,3 +21,23 @@ export function forcedCheckerMove(position,choices,{equivalentBearOff=false}={})
  // Different legal moves are the player's choice, even if their end positions match.
  return null;
 }
+
+/** Return a plan only if every legal line uses the entire roll and differs at most in move order. */
+export function forcedWholeRoll(position,getMoves,advance){
+ const count=position?.remaining?.length??0;
+ if(count<2||count>4)return null;
+ let first=null,signature=null,budget=220;
+ function walk(state,line){
+  if(--budget<0)return false;
+  const choices=line.length===count?[]:getMoves(state);
+  if(!choices.length){
+   if(line.length!==count)return false;
+   const key=line.map(move=>move.join(':')).sort().join('|');
+   if(!first){first=line;signature=key;}
+   return key===signature;
+  }
+  for(const move of choices)if(!walk(advance(state,move),[...line,move]))return false;
+  return true;
+ }
+ return walk(position,[]) ? first : null;
+}
