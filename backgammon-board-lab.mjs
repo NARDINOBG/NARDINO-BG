@@ -356,6 +356,10 @@ function bindLookDrag(target,handlers,twoAxis=false){
   if(cancelled||moved||Math.hypot(e.clientX-x,e.clientY-y)>=8)blockClick=true;
   if(drag){
    handlers.end(e.clientX-x,e.clientY-y,cancelled,e);
+  }else if(!blockClick&&e.pointerType&&e.pointerType!=='mouse'&&handlers.tap){
+   // Handle a real touch tap even if Safari does not synthesize a click
+   // after releasing pointer capture. The corresponding click is suppressed.
+   blockClick=true;handlers.tap();
   }
  }
  target.addEventListener('pointerup',e=>finish(e,false));
@@ -371,10 +375,11 @@ function foldAngle(side,closed,x,width){
  const sign=side==='left'?1:-1;
  return sign*Math.max(0,Math.min(179,(closed?179:0)+sign*x/Math.max(1,width)*179));
 }
-function bindBoardFold(target,art){
+function bindBoardFold(target,art,select){
  let closed=null,side='left',width=1;
  const draw=angle=>art.querySelector('[data-side="'+side+'"]').style.transform='rotateY('+angle+'deg)';
  bindLookDrag(target,{
+  tap:select,
   start(e){
    const box=art.getBoundingClientRect();
    side=closed||(e.clientX<box.left+box.width/2?'left':'right');
@@ -522,7 +527,10 @@ function animateMenuDice(layer){
   lastPaint=t;
   for(const die of dice){
    const state=menuDiceState.get(die);
-   if(state)paintMenuDie(die,state,t);
+   if(state){
+    try{paintMenuDie(die,state,t);}
+    catch{if(state.surface)state.surface.canvas.hidden=true;state.surface=null;die.classList.remove('lab-menu-die-rendered');}
+   }
   }
  }
  function sync(){
@@ -532,11 +540,12 @@ function animateMenuDice(layer){
  }
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pageshow',sync);
+ layer.addEventListener('nardino-die-look-selected',()=>{if(!frame&&canSpin())sync();});
  reduce.addEventListener?.('change',sync);
  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
  sync();
 }
-function bindDiceDrag(button){
+function bindDiceDrag(button,select){
  const dice=[...button.querySelectorAll('.lab-css-die')];
  const flip=Math.random()<.5?-1:1,states=dice.map((die,i)=>{
   const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
@@ -549,6 +558,7 @@ function bindDiceDrag(button){
  });
  let lastX,lastY,matrices,samples;
  bindLookDrag(button,{
+  tap:select,
   start(e){lastX=0;lastY=0;matrices=null;samples=[{x:0,y:0,t:e.timeStamp}];},
   move(x,y,e){
    if(!matrices)matrices=states.map(state=>safeDieMatrix(state.pose||state.base));
@@ -613,22 +623,29 @@ function makeAppearanceChoices(kind,fa,onSelect){
  for(const [id,look] of Object.entries(collection)){
   const button=document.createElement('button');button.type='button';button.className='lab-look-choice';
   button.dataset.look=id;button.setAttribute('aria-label',fa?look.fa:look.en);
-  button.setAttribute('aria-pressed',String(id===appearance[kind]));
+  const shell=document.createElement('span');shell.className='lab-choice-shell';
+  const halo=document.createElement('span');halo.className='lab-choice-halo';halo.setAttribute('aria-hidden','true');
+  const setSelected=(option,selected)=>{
+   option.setAttribute('aria-pressed',String(selected));
+   option.querySelector('.lab-choice-halo').hidden=!selected;
+  };
+  const select=()=>{
+   const selected=setAppearance(kind,id,true);
+   for(const option of grid.children)setSelected(option,option.dataset.look===selected);
+   onSelect?.(selected);
+   if(kind==='dice')button.dispatchEvent(new CustomEvent('nardino-die-look-selected',{bubbles:true}));
+  };
   if(kind==='board'){
-   button.innerHTML=makeMiniBoard(id,look);
-   bindBoardFold(button,button.firstElementChild);
+   shell.innerHTML=makeMiniBoard(id,look);
+   bindBoardFold(button,shell.firstElementChild,select);
   }else{
    look.colors.forEach((color,i)=>button.style.setProperty('--lab-dice-color-'+i,color));
    if(look.one)button.style.setProperty('--lab-dice-single-pip',look.one);
-   button.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+('<span class="lab-menu-die-slot">'+cssPreviewDie()+'</span>').repeat(2)+'</span>';
-   bindDiceDrag(button);
+   shell.innerHTML='<span class="lab-menu-die-pair" aria-hidden="true">'+('<span class="lab-menu-die-slot">'+cssPreviewDie()+'</span>').repeat(2)+'</span>';
   }
-  grid.append(button);
-  const select=()=>{
-   const selected=setAppearance(kind,id,true);
-   for(const option of grid.children)option.setAttribute('aria-pressed',String(option.dataset.look===selected));
-   onSelect?.(selected);
-  };
+  shell.append(halo);button.append(shell);
+  if(kind==='dice')bindDiceDrag(button,select);
+  grid.append(button);setSelected(button,id===appearance[kind]);
   button.addEventListener('click',select);
  }
  group.append(grid);return group;
