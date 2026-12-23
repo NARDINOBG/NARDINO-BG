@@ -549,7 +549,7 @@ AS $function$
  from public.nardino_lobby_rooms r
  left join public.nardino_live_matches m on m.room_id=r.id
  where auth.uid() is not null and r.status='active' and r.guest_id is not null
-   and not r.friendly_private and r.friend_reserved_for is null and r.expires_at>now() and r.last_result is null
+   and not r.friendly_private and r.friend_reserved_for is null and r.expires_at>now() and r.last_result is null and m.state is not null
    and coalesce(m.state->>'matchFinished','false')<>'true'
  order by r.created_at desc limit 100;
 $function$;
@@ -590,7 +590,7 @@ AS $function$
   and r.tournament_match_id is null and hp.room_id=r.id and hp.player_id=r.host_id
  left join nardino_internal.backgammon_match_presence gp on r.friendly_private is not true and r.app_friendly is not true and r.friendly_amount=0
   and r.tournament_match_id is null and gp.room_id=r.id and gp.player_id=r.guest_id
- where auth.uid() is not null and (r.friendly_amount=0 or nardino_internal.room_adult(auth.uid())) and r.id=p_room_id and r.status='active' and r.friend_reserved_for is null
+ where auth.uid() is not null and (r.friendly_amount=0 or nardino_internal.room_adult(auth.uid())) and r.id=p_room_id and r.status='active' and r.friend_reserved_for is null and (r.friendly_private or m.state is not null)
    and (not nardino_internal.backgammon_counts_seat(r,auth.uid(),m.state->>'matchFinished'='true')
      or exists(select 1 from nardino_internal.backgammon_spectator_seats s
          where s.room_id=r.id and s.viewer_id=auth.uid() and s.expires_at>statement_timestamp()))

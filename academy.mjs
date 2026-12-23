@@ -90,8 +90,8 @@ async function backgammonLearning(){
   'هر حساب در هر لحظه فقط یک مسابقهٔ آنلاین دارد. این قاعده در تخته‌نرد، بازی‌های ورق و تورنمنت‌ها، حتی روی دستگاه دیگر هم برقرار است. برای شروع مسابقهٔ بعدی، بازی فعلی را تمام کن.'
  ),'backgammon-online-rule');
  const lobby=element('p',tt(
-  'Online lobby: a green Waiting light means a public room is open for join requests. An orange Busy light means a public match has started. A private room stays red before and during the match. View opens a public match for watching when a spectator seat is available. Private Room replaces View when spectators cannot enter. In Play vs Friends, choose a friend and send the invitation to make the room private.',
-  'لابی آنلاین: چراغ سبز «منتظر درخواست» یعنی اتاق عمومی آمادهٔ دریافت درخواست بازی است. چراغ نارنجی «مشغول» یعنی بازی عمومی شروع شده. چراغ اتاق خصوصی قبل و بعد از شروع بازی قرمز می‌مونه. «تماشا» بازی عمومی را در صورت وجود ظرفیت باز می‌کند. «اتاق خصوصی» به‌جای دکمهٔ تماشا می‌آید و قابل کلیک نیست. در «بازی با دوستان»، برای خصوصی شدن اتاق، دوستت را انتخاب کن و دعوت را بفرست.'
+  'Online lobby: a green Waiting light means a public room is open for join requests. Orange means a public match is in progress; its View button becomes available after the board opens. A private room stays red before and during the match. View opens a public match for watching when a spectator seat is available. Private Room replaces View when spectators cannot enter. In Play vs Friends, choose a friend and send the invitation to make the room private.',
+  'لابی آنلاین: چراغ سبز «منتظر درخواست» یعنی اتاق عمومی آمادهٔ دریافت درخواست بازی است. نارنجی یعنی بازی عمومی در حال اجراست و دکمهٔ «تماشا» بعد از باز شدن تخته فعال می‌شود. چراغ اتاق خصوصی قبل و بعد از شروع بازی قرمز می‌مونه. «تماشا» بازی عمومی را در صورت وجود ظرفیت باز می‌کند. «اتاق خصوصی» به‌جای دکمهٔ تماشا می‌آید و قابل کلیک نیست. در «بازی با دوستان»، برای خصوصی شدن اتاق، دوستت را انتخاب کن و دعوت را بفرست.'
  ),'backgammon-online-rule');
  if(!format){
   const choices=row('backgammon-rule-choices',

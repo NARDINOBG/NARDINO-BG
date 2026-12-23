@@ -323,6 +323,8 @@ body[data-friend-play] #createRoomColumn .lobby-column-body{padding:clamp(.75rem
 #roomsPanel .room-state[data-state="busy"]{color:#ffbf7f}
 #roomsPanel .room-state:is([data-state="public"],[data-state="private"],[data-state="busy"])::before{content:"";display:inline-block;width:.55em;height:.55em;margin-inline-end:.45em;border-radius:50%;background:currentColor}
 #roomsPanel .private-lobby-card{opacity:.84}
+#roomsPanel .view-live-match{background:#f3a55d;color:#24130a;border-color:#ffbf7f}
+#roomsPanel .view-live-match:focus-visible{outline:2px solid #ffdfad;outline-offset:2px}
 #roomsPanel .room-private-label{justify-self:end;text-align:end;color:#f0d4a6;font-size:.86em;white-space:nowrap}
 .friend-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:.75rem;margin:1rem auto}
 .friend-profile{display:grid;justify-items:center;gap:.45rem;overflow-wrap:anywhere}
@@ -748,12 +750,13 @@ function renderLiveRooms(){
   detail.append(names,meta,roomLamp('active',currentLang()==='fa'?'در حال انجام':'In progress'));
   const limit=Number(room.viewer_limit),used=Math.max(0,Number(room.viewer_count)||0);
   const counted=room.public_web===true&&limit>0,full=counted&&used>=limit;
-  detail.append(roomLamp('busy',le('Busy','مشغول')));
+  const progressLamp=roomLamp('busy','');progressLamp.setAttribute('role','img');
+  progressLamp.setAttribute('aria-label',le('In progress','در حال بازی'));detail.append(progressLamp);
   const view=document.createElement(full?'button':'a');view.className='secondary nardino-enter-match';
   if(full){view.type='button';view.disabled=true;view.classList.add('spectator-full');}
   else {
    view.href='./watch.html?'+new URLSearchParams({room:room.id,lang:currentLang(),v:'spectator-capacity1'});
-   view.target='_blank';view.rel='noopener';
+   view.target='_blank';view.rel='noopener';view.classList.add('view-live-match');
   }
   view.textContent=currentLang()==='fa'?'تماشا':'View';
   if(counted){
