@@ -47,7 +47,7 @@ const ns = 'http://www.w3.org/2000/svg';
 const boardLooks={
  original:{en:'Felt',fa:'جیر',family:'modern',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
  leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#614834','#3c2b20','#503a2a','#ead6ac','#c1a47a','#8a6343','#573d29','#6a4b34','#2d2118','#533925','#d3b185','#98704b','#493426']},
- stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#363b40','#25292d','#303439','#d2d7db','#a5adb4','#ad7e4d','#755535','#565d63','#262b30','#444b50','#c2c9cd','#8a6644','#353a3f']},
+ stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#34373a','#222427','#2d3033','#d3d6d8','#a6aaad','#676b6e','#434649','#505457','#212325','#414447','#c4c7ca','#767b7f','#303336']},
  walnut:{en:'Walnut',fa:'گردو',family:'iranian',colors:['#614735','#3f271c','#503728','#dfbb83','#bd8e54','#874c33','#582a1d','#7a4831','#3c2017','#57331f','#c49051','#6a4428','#2c201c']},
  beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
@@ -253,9 +253,9 @@ function boardMiniFace(id,look,side){
     gold:['#a7875c','#fff1cc','#9e7f52','#f6e3bd','#dfc69c','#fff7de'],
     bronze:['#39271b','#a88561','#4a3020','#977252','#63452f','#af8f6c'],
     silver:['#8794a4','#e7f2fc','#6c7a8a','#eef5fd','#c8d4e0','#f1f8fd'],
-    metalBronze:['#604227','#dab17e','#715032','#d19b62','#9c6e45','#e5bd8b']
+    metalGraphite:['#1c1e20','#777b7e','#282b2d','#66696c','#424548','#8b8e91']
    };
-   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'metalBronze':'silver'))];
+   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'metalGraphite':'silver'))];
    const scale=iranian?miniIranianCheckerScale:(2.925*previewCheckerGrowth/3.03);
    return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+scale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
