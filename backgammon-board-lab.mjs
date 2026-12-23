@@ -1140,7 +1140,7 @@ function makeEntryMode(board,kind){
  link.className='lab-entry-mode lab-entry-mode-'+kind;
  // These are the existing lobby and tournament pages; opening the menu does
  // not sign in, create a room, or send an invite.
- link.href=friend?'/NARDINO-BG/backgammon-online/play.html?lobby=1&view=rooms&v=same-tab-join1':'/NARDINO-BG/backgammon-online/tournaments.html';
+ link.href=friend?'/NARDINO-BG/backgammon-online/play.html?friends=1&v=192':'/NARDINO-BG/backgammon-online/tournaments.html';
  const label=document.createElement('span');label.textContent=friend?(fa?'بازی با دوستان':'Play vs Friends'):(fa?'تورنومنت‌ها':'Tournaments');
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
  svg.innerHTML=friend
