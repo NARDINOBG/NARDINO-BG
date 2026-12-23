@@ -1,8 +1,9 @@
 // Shared offscreen renderer. Matches the approved gold die materials without mounting or editing the logo.
-export function createBoardDieRenderer({rounded=false,square=false,corner=.16}={}) {
+export function createBoardDieRenderer({rounded=false,square=false,corner=.16,atlas=false}={}) {
   const canvas = document.createElement('canvas');
   const size = 160;
-  canvas.width = canvas.height = size;
+  const tile=atlas?128:size,cols=atlas?4:1,rows=atlas?3:1;
+  canvas.width=tile*cols;canvas.height=tile*rows;
   const gl = canvas.getContext('webgl',{alpha:true,antialias:true, premultipliedAlpha:true});
   if (!gl) return null;
   const vertexSource = `
@@ -28,7 +29,7 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16}={
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
-    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, specialOne;
+    uniform bool customMaterial, metallic, woodGrain, glassLike, rubyGlass, emeraldGlass, specialOne;
     uniform vec3 singlePip;
     uniform vec3 customLight,customDark,customPip;
 
@@ -77,7 +78,10 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16}={
       float rubyRim=pow(1.-clamp(abs(n.z),0.,1.),1.8);
       float refraction=band(mark.x - mark.y*.38,.26,.145);
       vec3 gemBody=mix(customDark,customLight,clamp(.34+.34*light+.29*brightPanel+.29*refraction,0.,1.));
-      gemBody=mix(gemBody,vec3(1.,.73,.69),clamp(.45*brightPanel+.72*shine+.29*rubyRim,0.,.90));
+      vec3 jewelFlash=emeraldGlass?vec3(.70,1.,.84):vec3(1.,.73,.69);
+      vec3 innerGlow=emeraldGlass?vec3(.045,.91,.65):vec3(.96,.096,.23);
+      gemBody=mix(gemBody,innerGlow,clamp(.33*refraction+.29*fill,0.,.50));
+      gemBody=mix(gemBody,jewelFlash,clamp(.45*brightPanel+.72*shine+.29*rubyRim,0.,.90));
       vec3 markColor=(value==1. && specialOne)?singlePip:customPip;
       float glassAlpha=rubyGlass?mix(.69,.91,clamp(.54*shine+.87*rubyRim+.21*brightPanel,0.,1.)):.80;
       gl_FragColor=vec4(customMaterial?mix(rubyGlass?gemBody:glassLike?glass:metallic?silver:matte,markColor,ink):mix(gold,pigment,ink),glassLike?mix(glassAlpha,1.,ink):1.);
@@ -143,26 +147,53 @@ export function createBoardDieRenderer({rounded=false,square=false,corner=.16}={
   const rotation = gl.getUniformLocation(program, 'orientation');
   const lift = gl.getUniformLocation(program, 'lift');
   gl.enable(gl.DEPTH_TEST);
-  gl.viewport(0,0,size,size);
+  gl.viewport(0,0,canvas.width,canvas.height);
   gl.clearColor(0,0,0,0);
   const custom=gl.getUniformLocation(program,'customMaterial');
   const colorsAt=['customLight','customDark','customPip'].map(name=>gl.getUniformLocation(program,name));
   const metal=gl.getUniformLocation(program,'metallic'),grain=gl.getUniformLocation(program,'woodGrain');
-  const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
-  return (ctx,matrix,colors,material,onePip) => {
-    if(gl.isContextLost()) return false;
+  const glass=gl.getUniformLocation(program,'glassLike'),ruby=gl.getUniformLocation(program,'rubyGlass'),emerald=gl.getUniformLocation(program,'emeraldGlass'),one=gl.getUniformLocation(program,'specialOne'),pip=gl.getUniformLocation(program,'singlePip');
+  function drawMesh(matrix,colors,material,onePip){
     gl.uniformMatrix4fv(rotation,false,matrix);
     gl.uniform1f(lift,0);
     gl.uniform1i(custom,colors?1:0);
     gl.uniform1i(metal,material==='metal'?1:0);
     gl.uniform1i(grain,material==='wood'?1:0);
-    gl.uniform1i(glass,material==='glass'||material==='ruby'?1:0);gl.uniform1i(ruby,material==='ruby'?1:0);gl.uniform1i(one,onePip?1:0);
+    const jewel=material==='ruby'||material==='emerald';
+    gl.uniform1i(glass,material==='glass'||jewel?1:0);gl.uniform1i(ruby,jewel?1:0);gl.uniform1i(emerald,material==='emerald'?1:0);gl.uniform1i(one,onePip?1:0);
     if(onePip)gl.uniform3fv(pip,onePip);
     if(colors)colors.forEach((color,i)=>gl.uniform3fv(colorsAt[i],color));
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+  }
+  function render(ctx,matrix,colors,material,onePip){
+    if(gl.isContextLost())return false;
+    gl.viewport(0,0,tile,tile);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    drawMesh(matrix,colors,material,onePip);
     ctx.clearRect(0,0,size,size);
-    ctx.drawImage(canvas,0,0);
+    ctx.drawImage(canvas,0,0,tile,tile,0,0,size,size);
     return true;
-  };
+  }
+  if(atlas){
+    // One offscreen surface for all twelve identical meshes; only color differs.
+    const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
+    const flat=copy.getContext('2d');
+    render.batch=jobs=>{
+      if(!flat||gl.isContextLost()||jobs.length>cols*rows)return false;
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      for(let i=0;i<jobs.length;i++){
+        const {matrix,colors,material,onePip}=jobs[i];
+        gl.viewport((i%cols)*tile,(rows-1-Math.floor(i/cols))*tile,tile,tile);
+        drawMesh(matrix,colors,material,onePip);
+      }
+      flat.clearRect(0,0,copy.width,copy.height);flat.drawImage(canvas,0,0);
+      for(let i=0;i<jobs.length;i++){
+        const ctx=jobs[i].ctx;
+        ctx.clearRect(0,0,size,size);
+        ctx.drawImage(copy,(i%cols)*tile,Math.floor(i/cols)*tile,tile,tile,0,0,size,size);
+      }
+      return true;
+    };
+  }
+  return render;
 }

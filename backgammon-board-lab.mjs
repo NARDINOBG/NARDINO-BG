@@ -1,4 +1,4 @@
-import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview188';
+import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview189';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -63,10 +63,10 @@ Object.assign(boardLooks.walnut,{colors:['#a67542','#6c462b','#8a5c37','#f3cd8c'
 Object.assign(boardLooks.beech,{colors:['#885435','#492a1c','#70432a','#ddb07b','#b58050','#74482f','#50301f','#79462a','#44261a','#663b24','#ab7249','#74472f','#613d2a']});
 Object.assign(boardLooks.inlay,{colors:['#524235','#2d231c','#413327','#e7bc78','#b98d50','#70573f','#423226','#594737','#281c15','#4c3629','#916849','#694b37','#3c2e23']});
 const diceLooks={
- classic:{en:'Ivory White',fa:'سفید عاجی',colors:['#fffdf2','#dfcba8','#342b24'],one:'#a81727'},
- wood:{en:'Brown Glass',fa:'شیشهٔ قهوه‌ای',material:'glass',colors:['#b86a38','#4d2113','#fff0d1']},
+ classic:{en:'White',fa:'سفید',colors:['#fdfefe','#a9b2ba','#242320'],one:'#a81727'},
+ green:{en:'Emerald Glass',fa:'شیشهٔ زمردی',material:'emerald',colors:['#10c784','#05291d','#f1fff6']},
  gold:{en:'Nardino Gold',fa:'طلایی ناردینو',colors:['#ffe094','#a26b28','#24160a']},
- steel:{en:'Stainless Steel',fa:'استیل نقره‌ای',material:'metal',colors:['#e7edf3','#7d8997','#18222c']},
+ cream:{en:'Cream',fa:'کرم',colors:['#f5dfaf','#b89766','#3c2a19']},
  red:{en:'Ruby Glass',fa:'شیشهٔ یاقوتی',material:'ruby',colors:['#cf123b','#390711','#fff8ed'],one:'#161414'},
  onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff'],one:'#ed4350'}
 };
@@ -74,6 +74,7 @@ const appearance={};
 let explicitBoardLook=false;
 function setAppearance(kind,id,save=false){
  const collection=kind==='board'?boardLooks:diceLooks;
+ if(kind==='dice')id=({wood:'green',steel:'cream'})[id]??id;
  if(!Object.hasOwn(collection,id))id=Object.keys(collection)[0];
  appearance[kind]=id;
  const root=document.documentElement;
@@ -102,18 +103,21 @@ function applyBoardForStyle(traditional){
  setAppearance('board',boardLooks[preferred]?.family===family?preferred:boardLooks[entryBoardLook].family===family?entryBoardLook:traditional?'walnut':'original');
 }
 
-const previewDieRenderers=new Map();
+let previewDieRenderer,menuAtlasRenderer;
 const dieCanvasSize=160;
 const hexRGB=hex=>(hex.length===4?[1,2,3].map(i=>parseInt(hex[i]+hex[i],16)/255):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
 const diceRGB=Object.fromEntries(Object.entries(diceLooks).map(([id,look])=>[id,look.colors.map(hexRGB)]));
-function getPreviewDieRenderer(palette=appearance.dice){
- const kind=palette==='gold'?'gold':palette==='steel'?'square':palette==='red'?'ruby':'round';
- if(!previewDieRenderers.has(kind)){
-  let renderer=null;
-  try{renderer=createBoardDieRenderer({rounded:kind==='round'||kind==='ruby',square:kind==='square',corner:kind==='ruby'?.194:.16});}catch{}
-  previewDieRenderers.set(kind,renderer);
+function getPreviewDieRenderer(){
+ if(previewDieRenderer===undefined){
+  try{previewDieRenderer=createBoardDieRenderer()||null;}catch{previewDieRenderer=null;}
  }
- return previewDieRenderers.get(kind);
+ return previewDieRenderer;
+}
+function getMenuAtlas(){
+ if(menuAtlasRenderer===undefined){
+  try{menuAtlasRenderer=createBoardDieRenderer({atlas:true})?.batch??null;}catch{menuAtlasRenderer=null;}
+ }
+ return menuAtlasRenderer;
 }
 function drawPreviewDie(canvas,face,seconds,index,progress=null){
  const renderer=getPreviewDieRenderer(),ctx=canvas.getContext('2d');
@@ -476,7 +480,7 @@ function paintMenuCube(ctx,matrix,key){
  };
  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
  const normals=[[0,0,1],[1,0,0],[0,1,0],[0,-1,0],[-1,0,0],[0,0,-1]];
- const rounded=key==='steel'?.005:key==='classic'?.20:key==='red'?.194:.135;
+ const rounded=.18;
  ctx.clearRect(0,0,size,size);
  for(const face of normals.map((normal,i)=>({i,rot:pointThrough(matrix,...normal)})).filter(f=>f.rot[2]>.01).sort((a,b)=>a.rot[2]-b.rot[2])){
   const i=face.i,map=menuFaceMaps[i],p=corners.map(([x,y])=>view(map(x,y)));
@@ -484,6 +488,9 @@ function paintMenuCube(ctx,matrix,key){
   if(key==='red'){
    g.addColorStop(0,'#fff0e8');g.addColorStop(.085,'#ff8792');g.addColorStop(.25,'#bd153b');
    g.addColorStop(.53,'#5a071b');g.addColorStop(.70,'#a2062e');g.addColorStop(.88,'#e6425d');g.addColorStop(1,'#6b071c');
+  }else if(key==='green'){
+   g.addColorStop(0,'#d9fff1');g.addColorStop(.14,'#55fbc1');g.addColorStop(.34,'#0c9c62');
+   g.addColorStop(.60,'#043122');g.addColorStop(.77,'#078355');g.addColorStop(1,'#64ffb6');
   }else{g.addColorStop(0,look.colors[0]);g.addColorStop(.44,look.colors[0]);g.addColorStop(1,look.colors[1]);}
   const path=()=>{
    ctx.beginPath();
@@ -495,16 +502,17 @@ function paintMenuCube(ctx,matrix,key){
    });
    ctx.closePath();
   };
-  path();ctx.fillStyle=g;ctx.globalAlpha=key==='red'?.76:look.material==='glass'?.82:1;ctx.fill();ctx.globalAlpha=1;
+  path();ctx.fillStyle=g;ctx.globalAlpha=(key==='red'||key==='green')?.76:1;ctx.fill();ctx.globalAlpha=1;
   ctx.save();path();ctx.clip();
   ctx.fillStyle='rgba(20,12,6,'+(Math.max(.05,.24+face.rot[1]*.1-face.rot[2]*.17))+')';ctx.fillRect(0,0,size,size);
-  if(key==='red'){
+  if(key==='red'||key==='green'){
    const reflection=ctx.createLinearGradient(p[1][0],p[1][1],p[3][0],p[3][1]);
-   reflection.addColorStop(0,'#fff2df77');reflection.addColorStop(.17,'#ffd9d42a');reflection.addColorStop(.32,'#ffadc000');
-   reflection.addColorStop(.64,'#58091e00');reflection.addColorStop(.88,'#ff6d7f47');reflection.addColorStop(1,'#f43650a0');
+   const mint=key==='green';
+   reflection.addColorStop(0,mint?'#e3fff477':'#fff2df77');reflection.addColorStop(.17,mint?'#b4ffd42a':'#ffd9d42a');reflection.addColorStop(.32,'#ffffff00');
+   reflection.addColorStop(.64,'#ffffff00');reflection.addColorStop(.88,mint?'#59ffbf47':'#ff6d7f47');reflection.addColorStop(1,mint?'#28f898a0':'#f43650a0');
    ctx.fillStyle=reflection;ctx.fillRect(0,0,size,size);
   }
-  ctx.strokeStyle=key==='red'?'#ffd1cae0':key==='wood'?'#ffdfadba':'#fff7e674';ctx.lineWidth=key==='red'?2:look.material==='glass'?1.8:1.25;path();ctx.stroke();
+  ctx.strokeStyle=key==='red'?'#ffd1cae0':key==='green'?'#b6ffe1da':'#fff7e674';ctx.lineWidth=(key==='red'||key==='green')?2:1.25;path();ctx.stroke();
   ctx.fillStyle=i===0?(look.one||(key==='gold'?'#a51f36':look.colors[2])):look.colors[2];
   for(const cell of menuPipCells[i]){
    const px=((cell-1)%3-1)*.42,py=(Math.floor((cell-1)/3)-1)*.42;
@@ -526,15 +534,6 @@ function paintMenuDie(die,state,t){
  if(surface?.ctx){
   try{
    const matrix=safeDieMatrix(pose);
-   if(surface.renderer){
-    const lift=matrix.m42;
-    const orientation=new DOMMatrix(matrix.toString());orientation.m41=orientation.m42=orientation.m43=0;
-    if(surface.renderer(surface.ctx,orientation.toFloat32Array())){
-     surface.canvas.style.transform='translate(-50%,-50%) translateY('+lift+'px)';
-     surface.canvas.hidden=false;die.classList.add('lab-menu-die-rendered');return;
-    }
-    surface.renderer=null;
-   }
    paintMenuCube(surface.ctx,matrix,state.key);
    surface.canvas.style.transform='translate(-50%,-50%)';
    surface.canvas.hidden=false;die.classList.add('lab-menu-die-rendered');return;
@@ -544,6 +543,7 @@ function paintMenuDie(die,state,t){
 }
 function animateMenuDice(layer){
  const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
+ let atlas=getMenuAtlas();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,lastPaint=-Infinity;
  const canSpin=()=>layer.isConnected&&!layer.hidden&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
@@ -553,6 +553,28 @@ function animateMenuDice(layer){
   frame=requestAnimationFrame(draw);
   if(t-lastPaint<24)return;
   lastPaint=t;
+  if(atlas){
+   try{
+    const jobs=dice.map(die=>{
+     const state=menuDiceState.get(die);
+     if(!state?.surface?.ctx)return null;
+     const pose=dicePose(state,t),matrix=safeDieMatrix(pose),lift=matrix.m42,look=diceLooks[state.key];
+     matrix.m41=matrix.m42=matrix.m43=0;
+     return {die,state,pose,lift,ctx:state.surface.ctx,matrix:matrix.toFloat32Array(),colors:state.key==='gold'?null:diceRGB[state.key],material:look.material,onePip:look.one?hexRGB(look.one):null};
+    }).filter(Boolean);
+    if(jobs.length===dice.length&&atlas(jobs)){
+     for(const {die,state,pose,lift} of jobs){
+      state.pose=pose;
+      const canvas=state.surface.canvas;
+      canvas.style.transform='translate(-50%,-50%) translateY('+lift+'px)';
+      if(canvas.hidden)canvas.hidden=false;
+      if(!die.classList.contains('lab-menu-die-rendered'))die.classList.add('lab-menu-die-rendered');
+     }
+     return;
+    }
+   }catch{}
+   atlas=null;
+  }
   for(const die of dice){
    const state=menuDiceState.get(die);
    if(state){
@@ -578,9 +600,9 @@ function bindDiceDrag(button,select){
   const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
    base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
   state.key=button.dataset.look;
-  const canvas=makePreviewDieCanvas(),renderer=state.key==='gold'?getPreviewDieRenderer('gold'):null;
+  const canvas=makePreviewDieCanvas();
   canvas.className='lab-menu-die-canvas';canvas.hidden=true;die.after(canvas);
-  state.surface={canvas,ctx:canvas.getContext('2d'),renderer};
+  state.surface={canvas,ctx:canvas.getContext('2d')};
   menuDiceState.set(die,state);paintMenuDie(die,state,state.epoch);return state;
  });
  let lastX,lastY,matrices,samples,holdTimer,held=false,downAt;
@@ -625,7 +647,7 @@ function bindDiceDrag(button,select){
     const delta=new DOMMatrix().rotate(-dy*3.2*z,dx*3.2*z,dx*.32*z);
     matrices[i]=delta.multiply(matrices[i]);
     states[i].drag=matrices[i].toString();
-    paintMenuDie(dice[i],states[i],performance.now());
+    if(!getMenuAtlas()||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.labAnimations==='off')paintMenuDie(dice[i],states[i],performance.now());
    }
   },
   end(_x,_y,cancelled,e){
@@ -636,7 +658,7 @@ function bindDiceDrag(button,select){
     const state=states[i];
     if(!state.drag)continue;
     state.base=state.drag;state.epoch=now;state.drag=null;state.glide=velocity;
-    paintMenuDie(dice[i],state,now);
+    if(!getMenuAtlas()||noMotion)paintMenuDie(dice[i],state,now);
    }
   }
  },true);
