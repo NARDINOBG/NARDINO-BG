@@ -1217,7 +1217,7 @@ function showEntryMenu(board,openAI){
  friendFrame.title=fa?'تنظیمات بازی خصوصی':'Private game settings';
  function friendFrameUrl(page,params={}){
   const url=new URL('./backgammon-online/'+page,location.href);
-  url.search=new URLSearchParams({invite:'1',embed:'1',lab:'1',lang:fa?'fa':'en',v:'208',...params});
+  url.search=new URLSearchParams({invite:'1',embed:'1',lab:'1',lang:fa?'fa':'en',v:'209',...params});
   return url.href;
  }
  const validKey=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
@@ -1241,7 +1241,7 @@ function showEntryMenu(board,openAI){
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
- const back=document.createElement('button');back.className='lab-entry-mode';back.type='button';back.textContent=fa?'بازگشت':'Back';
+ const back=document.createElement('button');back.className='lab-entry-mode lab-setup-return';back.type='button';back.textContent=fa?'بازگشت':'Back';
  setupActions.append(setupTitle,start,back);setupCard.append(setupActions,friendFrame);
  setup.append(setupCard);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
@@ -1266,6 +1266,7 @@ function showEntryMenu(board,openAI){
   layout.hidden=true;setup.hidden=false;setupActions.hidden=false;credit.hidden=false;refresh.hidden=false;
   const friendMode=mode==='friend';friendFrame.hidden=!friendMode;start.hidden=friendMode;
   setupTitle.hidden=friendMode;setup.classList.toggle('lab-invite-setup',friendMode);
+  back.textContent=fa?'بازگشت':friendMode?'Return':'Back';
   if(friendMode){if(!friendFrame.hasAttribute('src'))friendFrame.src=friendFrameUrl('friendly-room.html');back.focus();}
   if(!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
