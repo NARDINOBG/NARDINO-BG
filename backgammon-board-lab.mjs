@@ -221,6 +221,19 @@ function scrollCarvedFaravahar(c){
 
 const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395*previewCheckerGrowth,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
 const miniOpeningRows=[[5,0,0,0,-3,0,-5,0,0,0,0,2],[-5,0,0,0,3,0,5,0,0,0,0,-2]];
+function brassHingeWing(x,y,side,scale=1){
+ const mirror=side==='right'?-scale:scale;
+ return '<g class="lab-fold-hinge-wing" transform="translate('+x+' '+y+') scale('+mirror+' '+scale+')">'+
+  '<rect x="-23" y="-13" width="22" height="27" rx="2.5" fill="#25170f" opacity=".58" transform="translate(0 1.6)"/>'+
+  '<path d="M-20 -12H0v24h-20q-2 0-2-2v-20q0-2 2-2Z" fill="#97672e" stroke="#513417" stroke-width=".9"/>'+
+  '<path d="M-20 -10H-1M-20 -9v16" fill="none" stroke="#dfb776" stroke-width="1" opacity=".82"/>'+
+  '<path d="M-19 10H-2" stroke="#593a1c" stroke-width="1" opacity=".88"/>'+
+  [-5.4,5.4].map(yy=>'<circle cx="-13.1" cy="'+yy+'" r="2.1" fill="#d3a468" stroke="#5a3b1e" stroke-width=".55"/>'+
+    '<path d="M-14.35 '+(yy+.6)+'l2.5 -1.2" stroke="#644220" stroke-width=".65"/>').join('')+
+  '<path d="M-3 -14H0v28h-3q-1 0-1-1v-26q0-1 1-1" fill="#bc8849" stroke="#593919" stroke-width=".65"/>'+
+  '<path d="M-1.45 -12v24" stroke="#edc98b" stroke-width=".8"/>'+
+  '<path d="M-3.3 -4H0m-3.3 8H0" stroke="#66431e" stroke-width=".65"/></g>';
+}
 function boardMiniFace(id,look,side){
  const c=look.colors,iranian=look.family==='iranian';
  const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
@@ -261,7 +274,8 @@ function boardMiniFace(id,look,side){
  const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
   iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/></svg>';
+ const hinges=iranian?[20,84].map(y=>brassHingeWing(side==='left'?51.9:.1,y,side,.30)).join(''):'';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/>'+hinges+'</svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -684,6 +698,13 @@ function drawField() {
   const bar = velvet(barLeft,barCenter) + velvet(barCenter,barRight)
     + divider(barLeft) + divider(barRight-4)
     + `<rect x="${barCenter-3}" y="${top+1}" width="6" height="${bottom-top-1}" fill="url(#lab-red-seam)"/>`;
+  const foldedSeam=`<g class="lab-iranian-fold-hardware" aria-hidden="true">
+    <rect x="${barLeft+2}" y="${top+2}" width="${leafWidth-4}" height="${bottom-top-4}" rx="2" fill="var(--lab-board-color-9)" stroke="var(--lab-board-color-11)" stroke-width="1.75"/>
+    <rect x="${barCenter+2}" y="${top+2}" width="${leafWidth-4}" height="${bottom-top-4}" rx="2" fill="var(--lab-board-color-9)" stroke="var(--lab-board-color-11)" stroke-width="1.75"/>
+    <path d="M${barCenter-4} ${top+3}V${bottom-3}M${barCenter+4} ${top+3}V${bottom-3}" stroke="var(--lab-board-color-10)" opacity=".46" stroke-width="1.4"/>
+    <path d="M${barCenter} ${top+2}V${bottom-2}" stroke="var(--lab-board-color-8)" stroke-width="3.2"/>
+    ${[top+100,bottom-100].map(y=>brassHingeWing(barCenter,y,'left')+brassHingeWing(barCenter,y,'right')).join('')}
+  </g>`;
   const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
   const boardShape = `<path d="${boardOutline}"/>`;
   const sideRects = new URLSearchParams(location.search).get('controls') === 'framed'
@@ -716,7 +737,7 @@ function drawField() {
     <rect class="lab-material lab-material-stone" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-mineral)"/>
     <rect class="lab-material lab-material-wood" x="${leftFieldEdge}" y="${top}" width="${rightFieldEdge-leftFieldEdge}" height="${bottom-top}" filter="url(#lab-skin-wood)"/>
     <rect class="lab-material lab-material-inlay" x="${barCenter-12}" y="${top+8}" width="24" height="${bottom-top-16}" fill="url(#lab-inlay-trim)"/>
-  </g></g>`;
+  </g>${foldedSeam}</g>`;
   // Use the physical disk that the game actually draws, not its nominal CSS width:
   // cached engines and the mobile viewport can otherwise make the wooden rim disappear.
   if (typeof ResizeObserver === 'function') {
