@@ -258,7 +258,7 @@ const accountBase=new URL('./',location.href);
 function safeDestination(value){
  if(typeof value!=='string'||!value||value.startsWith('//'))return null;
  try{const url=new URL(value,accountBase);
-  const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
+  const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-board-lab|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
   const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
   const chessPage=/^\/chess\/(?:index\.html)?$/;

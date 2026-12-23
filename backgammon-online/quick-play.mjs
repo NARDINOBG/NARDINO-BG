@@ -1,0 +1,140 @@
+import {accountURL} from '../portal-session.mjs';
+import {friendlySession} from './friendly-api.mjs';
+const INTRO_MS=3000;
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const elem=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
+function photo(node,name,avatar){
+ node.textContent=Array.from(name||'?')[0]||'?';
+ try{
+  const src=new URL(avatar);
+  if(src.protocol!=='https:')return;
+  const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+  img.onload=()=>node.replaceChildren(img);img.src=src.href;
+ }catch{}
+}
+export function attachQuickPlay({modes,button,board,onStart,onClose}){
+ const fa=document.documentElement.lang==='fa',msg=(en,persian)=>fa?persian:en;
+ const ticketKey='nard-quick-search-ticket';
+ let requestEpoch=0,busy=false,active=false,finished=false,cancelRequested=false,api=null;
+ let ticker,elapsedTimer,startedAt=0,rule='modern',ticket='';
+ const panel=elem('section','','lab-quick-panel');panel.hidden=true;
+ const title=elem('h2',msg('Finding Opponent','در جست‌وجوی حریف'));title.tabIndex=-1;
+ const pair=elem('div','','lab-quick-pair');
+ const profile=label=>{
+  const column=elem('div','','lab-quick-profile'), avatar=elem('span','?','lab-quick-avatar'), name=elem('strong',label);
+  column.append(avatar,name);return {column,avatar,name};
+ };
+ const me=profile(msg('You','شما')),other=profile(msg('Searching…','در حال جست‌وجو…'));
+ pair.append(me.column,elem('span','VS','lab-quick-vs'),other.column);
+ const rules=elem('p','','lab-quick-rules'),time=elem('p','','lab-quick-time');
+ time.setAttribute('aria-label',msg('Search elapsed time','زمان سپری‌شدهٔ جست‌وجو'));
+ const status=elem('p','','lab-quick-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const navigation=elem('div','','lab-quick-actions');const cancel=elem('button',msg('Cancel','لغو'),'lab-entry-mode');
+ const access=elem('a',msg('Sign in','ورود'),'lab-entry-mode');access.hidden=true;
+ const retry=elem('button',msg('Try again','تلاش دوباره'),'lab-entry-mode');retry.hidden=true;
+ cancel.type=retry.type='button';navigation.append(cancel,retry,access);panel.append(title,pair,rules,time,status,navigation);modes.after(panel);
+ other.avatar.classList.add('searching');
+ function clearTimers(){clearTimeout(ticker);clearInterval(elapsedTimer);}
+ function dismiss(){
+  requestEpoch++;clearTimers();active=false;busy=false;cancelRequested=false;finished=false;
+  panel.hidden=true;modes.hidden=false;onClose?.();button.focus();
+ }
+ function clearTicket(){
+  try{sessionStorage.removeItem(ticketKey);}catch{}
+ }
+ function fail(error){
+  clearTimeout(ticker);cancel.disabled=false;retry.hidden=false;
+  const reason=error?.message||'';
+  status.textContent=reason.includes('Could not find the function')||reason.includes('schema cache')?
+   msg('Quick Play is not enabled on this preview server yet.','بازی سریع هنوز روی سرور آزمایشی فعال نشده.'):
+   msg('The connection was interrupted. Try again.','ارتباط قطع شد. دوباره امتحان کن.');
+ }
+ function showMatch(response){
+  if(finished||!uuid.test(response?.room||''))return;
+  finished=true;active=false;clearTimers();cancel.hidden=true;retry.hidden=true;clearTicket();
+  other.avatar.classList.remove('searching');
+  other.name.textContent=response.opponent_name||msg('Opponent','حریف');
+  photo(other.avatar,other.name.textContent,response.opponent_avatar);
+  title.textContent=msg('Opponent Found','حریف پیدا شد');status.textContent=title.textContent;time.hidden=true;
+  setTimeout(()=>{
+   const href=new URL('./match.html',import.meta.url);
+   href.search=new URLSearchParams({room:response.room,lang:fa?'fa':'en'});
+   location.assign(href.href);
+  },INTRO_MS);
+ }
+ async function rpc(action){
+  return api.request('rpc/nardino_backgammon_quick_play',{p_action:action,p_rule:rule,p_ticket:ticket});
+ }
+ async function check(action){
+  if(!active||busy||finished)return;
+  const epoch=requestEpoch;busy=true;retry.hidden=true;
+  try{
+   const response=await rpc(action);
+   if(epoch!==requestEpoch)return;
+   if(response?.state==='matched'){showMatch(response);return;}
+   if(response?.state==='cancelled'){clearTicket();dismiss();return;}
+   if(cancelRequested&&action!=='cancel')return;
+   if(response?.state!=='waiting'){
+    active=false;clearTimers();clearTicket();cancel.disabled=false;retry.hidden=false;
+    status.textContent=response?.state==='already_playing'?msg('Finish your current online match first.','اول بازی آنلاین فعلی‌ات رو تموم کن.'):
+     response?.state==='already_searching'?msg('A search is already open on another tab.','جست‌وجو توی یه تب دیگه بازه.'):
+     msg('Search ended. Try again.','جست‌وجو تموم شد. دوباره امتحان کن.');
+    return;
+   }
+   status.textContent='';ticker=setTimeout(()=>check('poll'),1400);
+  }catch(error){if(epoch===requestEpoch)fail(error);}
+  finally{if(epoch===requestEpoch){busy=false;if(cancelRequested&&active&&!finished&&action!=='cancel')void check('cancel');}}
+ }
+ cancel.onclick=()=>{
+  if(finished)return;
+  if(!active||!api||!ticket){dismiss();return;}
+  cancelRequested=true;cancel.disabled=true;clearTimeout(ticker);
+  if(!busy)void check('cancel');
+ };
+ retry.onclick=()=>{
+  if(finished)return;
+  if(active&&api&&ticket){void check(cancelRequested?'cancel':'start');return;}
+  void begin();
+ };
+ async function begin(){
+  if(finished)return;
+  clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;
+  modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
+  retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
+  other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.textContent='';other.avatar.classList.add('searching');
+  rule=board.querySelector('#daily-style')?.value==='traditional'?'traditional':'modern';
+  rules.textContent=rule==='traditional'?msg('Traditional · One game','ایرانی · تک‌دست'):msg('International · One game','بین‌المللی · تک‌دست');
+  title.focus();
+  try{
+   api=await friendlySession();if(epoch!==requestEpoch)return;
+   if(!api){
+    const url=new URL(location.href);url.searchParams.set('quick','start');url.searchParams.set('entry','1');
+    access.href=accountURL(url.pathname+url.search);access.hidden=false;
+    title.textContent=msg('Quick Play','بازی سریع');status.textContent=msg('Sign in to find an opponent.','برای پیدا کردن حریف وارد حسابت شو.');return;
+   }
+   let saved;
+   try{saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');}catch{}
+   ticket=saved?.rule===rule&&uuid.test(saved?.ticket||'')?saved.ticket:crypto.randomUUID();
+   try{sessionStorage.setItem(ticketKey,JSON.stringify({ticket,rule}));}catch{}
+   const name=board.querySelector('#profile-left strong,#profile-left [data-player-name]')?.textContent?.trim();
+   if(name)me.name.textContent=name;
+   photo(me.avatar,me.name.textContent,board.querySelector('#profile-left img')?.src);
+   const identity=api.request('nardino_card_player_profiles?'+new URLSearchParams({select:'username,avatar_url',user_id:'eq.'+api.user.id,limit:'1'}));
+   void identity.then(rows=>{
+    if(epoch!==requestEpoch||!rows?.[0]?.username)return;
+    me.name.textContent=rows[0].username;photo(me.avatar,rows[0].username,rows[0].avatar_url);
+   }).catch(()=>{});
+   active=true;startedAt=performance.now();onStart?.();
+   elapsedTimer=setInterval(()=>{
+    const seconds=Math.max(0,Math.floor((performance.now()-startedAt)/1000));
+    time.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+   },250);
+   void check('start');
+  }catch(error){if(epoch===requestEpoch)fail(error);}
+ }
+ button.addEventListener('click',()=>{void begin();});
+ if(new URLSearchParams(location.search).get('quick')==='start'){
+  const url=new URL(location.href);url.searchParams.delete('quick');history.replaceState(history.state,'',url);
+  void begin();
+ }
+}

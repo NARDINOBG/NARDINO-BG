@@ -6,6 +6,8 @@ const $=id=>document.getElementById(id);
 const form=$('roomForm'), f=form.elements, status=$('roomStatus'),startControl=trackPrivateStart(f.start);
 let mode='public', api, authState='loading', attempted=false, busy=false, navigating=false;
 const params=new URLSearchParams(location.search);
+const inviteEntry=params.get('invite')==='1'&&!params.has('edit');
+if(inviteEntry){mode='private';document.querySelector('.friendly-choice').style.display='none';}
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const editing=params.get('edit');
 let alreadyFull=false, inOnlineMatch=false;

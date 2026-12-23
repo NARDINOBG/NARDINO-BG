@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="193">
+<meta name="board-preview-version" content="195">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -730,6 +730,21 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-entry-ai[data-bright="on"]{border-color:#fff0b1;box-shadow:inset 0 0 .7em #ffcb7585,0 0 .64em #ffbd64c4,0 .28em 1.22em #ff893685;background-color:#8c2935;color:#fff2c0;text-shadow:0 0 .36em #ffcd82b0}
 .board-lab-page #lab-entry-title{color:#dfc696}
 .board-lab-page #lab-entry-title[data-bright="on"]{color:#fff1df;text-shadow:0 0 .18em var(--play-now-neon,#ffc977),0 0 .42em var(--play-now-neon,#ffc977),0 0 .82em var(--play-now-halo,#f8a73a)}
+.board-lab-page .lab-entry-card{background:#111423e8;border:1px solid #b68854;border-radius:19px;padding:clamp(8px,2dvh,17px);box-sizing:border-box;box-shadow:0 8px 28px #0607109e}
+.board-lab-page .lab-entry-card [hidden]{display:none!important}
+.board-lab-page .lab-entry-mode-quick{background:#173e43;color:#ffe8b9;width:100%}
+.board-lab-page .lab-quick-panel{width:100%;text-align:center;color:#ffe7bb;display:grid;gap:clamp(4px,1.3dvh,10px)}
+.board-lab-page .lab-quick-panel :is(h2,p){margin:0}
+.board-lab-page .lab-quick-panel h2{font-size:clamp(14px,4dvh,26px)}
+.board-lab-page .lab-quick-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(5px,1vw,14px);margin:3px 0}
+.board-lab-page .lab-quick-profile{display:grid;justify-items:center;gap:4px;min-width:0;overflow-wrap:anywhere}
+.board-lab-page .lab-quick-avatar{display:grid;place-items:center;border:2px solid #d7ae70;border-radius:50%;width:clamp(34px,14dvh,68px);aspect-ratio:1;overflow:hidden;background:#263047}
+.board-lab-page .lab-quick-avatar img{width:100%;height:100%;object-fit:cover}
+.board-lab-page .lab-quick-avatar.searching{border-style:dashed;animation:lab-quick-search 1.7s linear infinite}
+@keyframes lab-quick-search{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.board-lab-page .lab-quick-avatar.searching{animation:none}}
+.board-lab-page .lab-quick-actions{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
+.board-lab-page .lab-quick-time{font-variant-numeric:tabular-nums}
 .board-lab-page .lab-entry-modes{display:grid;gap:1.25dvh;width:100%}
 .board-lab-page .lab-entry-modes .lab-entry-ai{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:.42em;min-width:100%;padding:.72em 1em .64em}
 .board-lab-page .lab-entry-modes .lab-entry-ai .lab-entry-ai-action{display:flex;align-items:center;justify-content:space-between;gap:.65em;width:100%;min-width:0}
@@ -799,6 +814,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
 </div>
 <div id="lab-refresh-hint" role="status" aria-live="polite" hidden></div>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=193"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=195"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=195';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1144,8 +1145,8 @@ function makeEntryMode(board,kind){
  link.className='lab-entry-mode lab-entry-mode-'+kind;
  // These are the existing lobby and tournament pages; opening the menu does
  // not sign in, create a room, or send an invite.
- link.href=friend?'/NARDINO-BG/backgammon-online/play.html?friends=1&v=193':'/NARDINO-BG/backgammon-online/tournaments.html';
- const label=document.createElement('span');label.textContent=friend?(fa?'بازی با دوستان':'Play vs Friends'):(fa?'تورنومنت‌ها':'Tournaments');
+ link.href=friend?'/NARDINO-BG/backgammon-online/friendly-room.html?invite=1&v=195':'/NARDINO-BG/backgammon-online/tournaments.html';
+ const label=document.createElement('span');label.textContent=friend?(fa?'دعوت دوست':'Invite Friend'):(fa?'تورنومنت‌ها':'Tournaments');
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
  svg.innerHTML=friend
   ?'<g class="lab-friend-coin lab-friend-left"><circle cx="13" cy="27" r="8.5" fill="#e2be83" stroke="#fff0c5" stroke-width="1.2"/><circle cx="13" cy="27" r="5.6" fill="none" stroke="#9b612d" stroke-width="1.0"/></g><g class="lab-friend-coin lab-friend-right"><circle cx="39" cy="27" r="8.5" fill="#6f2750" stroke="#f6ce85" stroke-width="1.2"/><circle cx="39" cy="27" r="5.6" fill="none" stroke="#bc7899" stroke-width="1.0"/></g><path class="lab-friend-link" d="M23 26h6m-2-3 3 3-3 3" fill="none" stroke="#c7fff1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -1164,7 +1165,7 @@ function showEntryMenu(board,openAI){
  const title=document.createElement('span');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const action=document.createElement('span');action.className='lab-entry-ai-action';
- const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با هوش مصنوعی ناردینو':'Play vs Nardino AI';
+ const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با هوش مصنوعی':'Play With AI';
  action.append(label);play.append(title,action);play.setAttribute('aria-labelledby',label.id);
  const portrait=board.querySelector('#profile-right img');
  if(portrait){
@@ -1200,7 +1201,9 @@ function showEntryMenu(board,openAI){
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
- modes.append(play,friends,tournaments);
+ const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
+ quick.textContent=fa?'بازی سریع':'Quick Play';
+ modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
  const layout=document.createElement('div');layout.className='lab-entry-layout';
  layout.append(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board)),card,makeAppearanceChoices('dice',fa));
@@ -1217,9 +1220,12 @@ function showEntryMenu(board,openAI){
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
+ attachQuickPlay({modes,button:quick,board,onStart:()=>{flushMenuDiceSelection();stopBlink();},
+  onClose:()=>{stopBlink();stopBlink=runEntryLights(title,play,chooseColor);}});
+
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
-  const controls=[...layer.querySelectorAll('button:not([disabled]),a[href]')];
+  const controls=[...layer.querySelectorAll('button:not([disabled]),a[href]')].filter(node=>!node.closest('[hidden]'));
   const at=controls.indexOf(document.activeElement);
   if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
