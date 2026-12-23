@@ -993,6 +993,10 @@ function installPreviewSettings(board){
   endMatch.textContent=root.lang==='fa'?'پایان مسابقه':'End Match';
   endMatch.onclick=()=>board.previewAutomation?.endMatch();
   panel.append(endMatch);
+  const friends=document.createElement('a');friends.className='lab-setting';
+  friends.textContent=root.lang==='fa'?'فهرست دوستان':'Friends List';
+  friends.href=new URL('./contacts.html?lang='+(root.lang==='fa'?'fa':'en'),location.href).href;
+  panel.append(friends);
   const controls=[];
   for(const [key,en,fa] of [['sound','Game Sound','صدای بازی'],['animations','Animations','انیمیشن‌ها']]){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
@@ -1140,7 +1144,7 @@ function makeEntryMode(board,kind){
  link.className='lab-entry-mode lab-entry-mode-'+kind;
  // These are the existing lobby and tournament pages; opening the menu does
  // not sign in, create a room, or send an invite.
- link.href=friend?'/NARDINO-BG/backgammon-online/play.html?friends=1&v=192':'/NARDINO-BG/backgammon-online/tournaments.html';
+ link.href=friend?'/NARDINO-BG/backgammon-online/play.html?friends=1&v=193':'/NARDINO-BG/backgammon-online/tournaments.html';
  const label=document.createElement('span');label.textContent=friend?(fa?'بازی با دوستان':'Play vs Friends'):(fa?'تورنومنت‌ها':'Tournaments');
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
  svg.innerHTML=friend

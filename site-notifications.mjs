@@ -126,7 +126,7 @@ function install(){
   paint(false);
  }
  function matchLink(item,url,game){
-  const link=element('a',game==='chess'?l('Enter chess match','ورود به بازی شطرنج'):l('Enter backgammon match','ورود به بازی تخته‌نرد'));
+  const link=element('a',game==='public-invite'?l('Open invitation','باز کردن دعوت'):game==='chess'?l('Enter chess match','ورود به بازی شطرنج'):l('Enter backgammon match','ورود به بازی تخته‌نرد'));
   link.className='notice-enter';
   const u=new URL(url);u.searchParams.set('lang',document.documentElement.lang||'en');link.href=u.href;
   link.addEventListener('click',()=>markRead(item));return link;
@@ -154,7 +154,8 @@ function install(){
    const li=element('li');li.dataset.noticeKey=item.type+':'+item.id;
    li.classList.toggle('is-unread',unreadItem(item));
    if(item.type==='personal'){
-    const route=matchURL(item.match_game,item.match_booking_id);
+    const publicInvite=uuid.test(item.public_invite_room_id||'');
+    const route=publicInvite?siteURL('backgammon-online/play.html?friends=1&inapp=1&invite='+item.public_invite_room_id+'&v=193'):matchURL(item.match_game,item.match_booking_id);
     const gameName=item.match_game==='chess'?l('Chess','شطرنج'):l('Backgammon','تخته‌نرد');
     const kind=element('span',route?gameName:l('Personal notification','اعلان شخصی'));kind.className='notice-kind';
     const title=route?localizedLine(item.title,item.title.includes(' / ')?' / ':' · '):item.title;
@@ -163,7 +164,7 @@ function install(){
     details.open=openKeys.has(li.dataset.noticeKey);
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     li.append(kind,details);
-    if(route){li.classList.add('notice-match');li.append(matchLink(item,route,item.match_game));}
+    if(route){li.classList.add('notice-match');li.append(matchLink(item,route,publicInvite?'public-invite':item.match_game));}
    }else if(item.type==='referral'){
     li.append(element('span',l(item.username+' registered from your invite link',item.username+' با لینک دعوتت ثبت‌نام کرد')));
     const add=element('button',item.read_at?l('Send friend request','ارسال درخواست دوستی'):l('Add to Friends','افزودن به دوستان'));
@@ -230,7 +231,7 @@ function install(){
     friendRPC(session,'nardino_registration_referrals'),
     allRows(session,'nardino_news',{select:'id,title_en,title_fa,category,created_at',published:'eq.true',order:'created_at.desc,id.desc'}),
     allRows(session,'nardino_news_reads',{select:'news_id',order:'news_id.asc'}),
-    allRows(session,'nardino_account_notices',{select:'id,title,message,created_at,read_at,match_game,match_booking_id',order:'created_at.desc,id.desc'})
+    allRows(session,'nardino_account_notices',{select:'id,title,message,created_at,read_at,match_game,match_booking_id,public_invite_room_id,public_invite_until',order:'created_at.desc,id.desc'})
    ]);
    const [friends,games,joins,referrals,news,newsReads,personal]=results;
    const incoming=friends.status==='fulfilled'?friends.value.filter(row=>row.status==='pending'&&!row.from_me)
@@ -252,7 +253,8 @@ function install(){
    const individual=(personal.status==='fulfilled'?personal.value.map(row=>{
     if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal'};
    }):items.filter(row=>row.type==='personal'))
-    .filter(row=>row.match_game!=='backgammon'||!row.match_booking_id||availableBackgammon.has(row.match_booking_id));
+    .filter(row=>(!row.public_invite_until||Date.parse(row.public_invite_until)>Date.now())
+     &&(row.match_game!=='backgammon'||!row.match_booking_id||availableBackgammon.has(row.match_booking_id)));
    const registrations=referrals.status==='fulfilled'?referrals.value.map(row=>{
     const friend=friends.status==='fulfilled'&&friends.value.find(f=>f.user_id===row.id&&['pending','accepted'].includes(f.status));
     return {...row,type:'referral',sent:!!friend||items.some(x=>x.type==='referral'&&x.id===row.id&&x.sent)};
