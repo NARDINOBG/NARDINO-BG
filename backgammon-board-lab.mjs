@@ -1231,12 +1231,12 @@ function showEntryMenu(board,openAI){
  function chooseFamily(family){
   if(boardLooks[appearance.board]?.family!==family){
    let saved;try{saved=localStorage.getItem('nardino-preview-board:'+family);}catch{}
-   setAppearance('board',boardLooks[saved]?.family===family?saved:family==='iranian'?'walnut':'original',true);
+   setAppearance('board',boardLooks[saved]?.family===family?saved:family==='iranian'?'walnut':'original');
    drawEntryCheckers(board);
   }
  }
  function showAppearance(mode,family='modern'){
-  selectedMode=mode;if(family)chooseFamily(family);
+  selectedMode=mode;readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   if(mode==='look'&&(setupFamily!==family||!choiceBoards)){
    choiceBoards?.remove();
@@ -1314,7 +1314,7 @@ function showEntryMenu(board,openAI){
  quick.addEventListener('click',()=>goPanel('quick'));
  const goQuick=document.createElement('button');
  start.addEventListener('click',()=>{
-  flushMenuDiceSelection();setAppearance('board',appearance.board,true);
+  flushMenuDiceSelection();
   if(selectedMode==='quick'){
    addStep('search');quickSearchOpen=true;setup.classList.add('lab-search-active');
    goQuick.click();return;
@@ -1351,23 +1351,23 @@ function showEntryMenu(board,openAI){
  menuToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
  const toolsMenu=document.createElement('div');toolsMenu.id='lab-entry-tools-menu';toolsMenu.hidden=true;
  const looks=document.createElement('button');looks.type='button';looks.textContent=fa?'تخته و تاس':'Board & Dice';toolsMenu.append(looks);menuTools.append(menuToggle,toolsMenu);
- const picker=document.createElement('dialog');picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
+ const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
  const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
  const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';picker.append(pickerTitle,pickerGrid,pickerReturn);
  function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)looks.focus();}
  function closePicker(){
-  if(!picker.open)return;flushMenuDiceSelection();picker.close();delete layer.dataset.labPicker;
+  if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('visibilitychange'));
   if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
   menuToggle.focus();
  }
  function openPicker(record=true){
   if(picker.open||typeof picker.showModal!=='function')return;
   const family=layout.hidden&&['ai','quick'].includes(selectedMode)?'modern':null;
-  if(family)chooseFamily(family);
+  readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   pickerGrid.replaceChildren(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family),makeAppearanceChoices('dice',fa));
-  toggleTools(false);layer.dataset.labPicker='open';picker.showModal();
+  toggleTools(false);layer.dataset.labPicker='open';picker.hidden=false;picker.showModal();
   if(!picker.dataset.animated){picker.dataset.animated='1';animateBoardLids(picker);animateMenuDice(picker);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(record)history.pushState({...history.state,labCosmetics:true},'',location.href);
@@ -1737,6 +1737,8 @@ try {
    if(params.get('aiStart')==='1'){
     const settings=normalizeAI({length:params.get('aiLength'),speed:params.get('aiSpeed'),level:params.get('aiLevel'),roll:params.get('aiRoll')});
     board.previewInlineAISettings=settings;
+    const boardChoice=params.get('aiBoard');
+    if(Object.hasOwn(boardLooks,boardChoice)&&boardLooks[boardChoice].family==='modern'){setAppearance('board',boardChoice);playRoute.searchParams.set('aiBoard',boardChoice);}
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))playRoute.searchParams.set(key,value);
    }
    installEndMatchDialog(board);
@@ -1747,7 +1749,7 @@ try {
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
    history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,settings=>{
-    const target=new URL(playRoute);
+    const target=new URL(playRoute);target.searchParams.set('aiBoard',appearance.board);
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))target.searchParams.set(key,value);
     location.assign(target.href);
    });
