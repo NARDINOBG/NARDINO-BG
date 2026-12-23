@@ -757,6 +757,18 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-entry-mode{display:flex;align-items:center;justify-content:space-between;gap:.52em;min-height:42px;padding:.28em 1.1em;border:1px solid #a77d51;border-radius:.65em;color:#fff;font:800 clamp(12px,3.6dvh,23px)/1.14 system-ui;text-decoration:none}
 .board-lab-page .lab-entry-mode-friends{background:linear-gradient(130deg,#1c3443,#1d263c)}
 .board-lab-page .lab-entry-mode-tournaments{background:linear-gradient(130deg,#39233e,#332334)}
+/* Start menu only: a rightward staircase of equally sized cards. */
+.board-lab-page .lab-entry-layout.lab-entry-first{max-width:min(100%,450px)}
+.board-lab-page .lab-entry-first .lab-entry-modes{--stair-step:clamp(8px,2.55vw,18px);--mode-height:clamp(69px,19dvh,88px);gap:clamp(7px,1.5dvh,13px);grid-template-columns:minmax(0,1fr)}
+.board-lab-page .lab-entry-first .lab-entry-modes > :is(.lab-entry-ai,.lab-entry-mode){--stair-offset:0px;box-sizing:border-box;min-width:0;width:calc(100% - 3 * var(--stair-step));height:var(--mode-height);min-height:var(--mode-height);margin:0 0 0 var(--stair-offset);justify-self:left;padding:6px clamp(10px,3.2vw,17px);border-radius:14px;color:#fff;font:800 clamp(15px,4.2vw,22px)/1.12 system-ui}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(2){--stair-offset:var(--stair-step)}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(3){--stair-offset:calc(2 * var(--stair-step))}
+.board-lab-page .lab-entry-first .lab-entry-modes > :nth-child(4){--stair-offset:calc(3 * var(--stair-step))}
+.board-lab-page .lab-entry-first .lab-entry-modes > .lab-entry-ai{align-content:center;gap:3px}
+.board-lab-page .lab-entry-first #lab-entry-title{font-size:clamp(14px,3.2dvh,20px);line-height:1.08}
+.board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-avatar{width:clamp(30px,9dvh,40px);height:clamp(30px,9dvh,40px)}
+.board-lab-page .lab-entry-first .lab-entry-mode-icon{flex:none;width:clamp(25px,8dvh,38px);height:clamp(25px,8dvh,38px)}
+
 .board-lab-page .lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
 .board-lab-page .lab-entry-mode-icon{width:2.02em;height:2.02em;flex:0 0 auto;overflow:visible}
 .board-lab-page .lab-friend-left{animation:lab-friend-left 3s ease-in-out infinite}
