@@ -364,35 +364,6 @@ begin
 end;
 $function$;
 
-CREATE OR REPLACE FUNCTION nardino_internal.invite_public_room_friend(p_room uuid, p_friend uuid)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare me uuid:=auth.uid(); r public.nardino_lobby_rooms; stamp timestamptz:=clock_timestamp();
-begin
- if me is null or p_friend is null or p_friend=me then raise insufficient_privilege; end if;
- select * into r from public.nardino_lobby_rooms where id=p_room and host_id=me for update;
- if not found or r.friendly_private or r.app_friendly or r.friendly_amount<>0 or r.tournament_match_id is not null
-  or r.expires_at<=stamp or r.status not in ('waiting','requested') or r.waiting_paused_at is not null then
-  raise exception 'Room unavailable'; end if;
- if not exists(select 1 from public.nardino_friend_requests f where f.status='accepted'
-   and ((f.sender_id=me and f.recipient_id=p_friend) or (f.recipient_id=me and f.sender_id=p_friend))) then
-  raise insufficient_privilege; end if;
- if exists(select 1 from public.nardino_account_notices where public_invite_room_id=p_room and recipient_id=p_friend
-    and public_invite_until>stamp) then return true; end if;
- if (select count(*) from public.nardino_account_notices where public_invite_room_id=p_room and public_invite_until>stamp)>=8
-  then raise exception 'NARDINO_PUBLIC_INVITE_LIMIT'; end if;
- update public.nardino_lobby_rooms set expires_at=greatest(expires_at,stamp+interval '4 minutes') where id=r.id;
- insert into public.nardino_account_notices(recipient_id,sender_id,title,message,public_invite_room_id,public_invite_until)
- values(p_friend,me,'Backgammon invitation / دعوت تخته‌نرد',
-  format('%s invited you to play backgammon. / %s تو را به بازی تخته‌نرد دعوت کرد.',r.host_name,r.host_name),
-  r.id,stamp+interval '3 minutes');
- insert into public.nardino_notification_signals(user_id,updated_at) values(p_friend,stamp)
- on conflict(user_id) do update set updated_at=greatest(nardino_notification_signals.updated_at,excluded.updated_at);
- return true;
-end $function$;
 create table if not exists nardino_internal.backgammon_public_share_window(
  room_id uuid primary key references public.nardino_lobby_rooms(id) on delete cascade,
  token uuid unique not null default gen_random_uuid(),
@@ -400,6 +371,101 @@ create table if not exists nardino_internal.backgammon_public_share_window(
 );
 alter table nardino_internal.backgammon_public_share_window enable row level security;
 revoke all on nardino_internal.backgammon_public_share_window from public,anon,authenticated;
+-- Named friend reservations are private until the host explicitly reopens the room.
+alter table public.nardino_lobby_rooms
+ add column if not exists friend_reserved_for uuid,
+ add column if not exists friend_reserved_until timestamptz;
+
+create policy nardino_friend_reservation_visibility on public.nardino_lobby_rooms
+as restrictive for select to authenticated
+using (friend_reserved_for is null or host_id=auth.uid() or guest_id=auth.uid()
+ or (friend_reserved_for=auth.uid() and friend_reserved_until>now()));
+
+create or replace function nardino_internal.guard_named_friend_seat()
+returns trigger language plpgsql set search_path='' as $
+begin
+ if old.friend_reserved_for is not null and new.friend_reserved_for is not null and old.created_at is distinct from new.created_at then
+  raise exception 'NARDINO_ROOM_RESERVED_FOR_FRIEND'; end if;
+ if new.friend_reserved_for is not null and (
+  (new.status='requested' and (old.status is distinct from new.status or old.pending_guest_id is distinct from new.pending_guest_id)
+   and (new.pending_guest_id is distinct from new.friend_reserved_for or coalesce(new.friend_reserved_until<=clock_timestamp(),true)))
+  or (new.status='active' and old.status is distinct from new.status
+   and (new.guest_id is distinct from new.friend_reserved_for or coalesce(new.friend_reserved_until<=clock_timestamp(),true)))
+ ) then raise exception 'NARDINO_ROOM_RESERVED_FOR_FRIEND'; end if;
+ return new;
+end $;
+create trigger nardino_friend_reservation_guard before update on public.nardino_lobby_rooms
+for each row execute function nardino_internal.guard_named_friend_seat();
+
+create or replace function nardino_internal.invite_public_room_friend(p_room uuid,p_friend uuid)
+returns boolean language plpgsql security definer set search_path='' as $
+declare me uuid:=auth.uid(); r public.nardino_lobby_rooms; stamp timestamptz; deadline timestamptz; host_label text;
+begin
+ if me is null or p_friend is null or p_friend=me then raise insufficient_privilege; end if;
+ perform nardino_internal.friendly_lock_players(me);
+ select * into r from public.nardino_lobby_rooms where id=p_room and host_id=me for update;
+ stamp:=clock_timestamp(); deadline:=stamp+interval '3 minutes';
+ if not found or r.friendly_private or r.app_friendly or r.friendly_amount<>0 or r.tournament_match_id is not null
+  or r.status not in ('waiting','requested') or r.waiting_paused_at is not null
+  or (r.friend_reserved_for is null and r.expires_at<=stamp)
+  or (r.friend_reserved_for is not null and r.friend_reserved_until+interval '1 minute'<=stamp)
+  or nardino_internal.online_match(me) is not null then raise exception 'Room unavailable'; end if;
+ if r.status='requested' and r.requested_at+interval '30 seconds'>stamp then raise exception 'Another request pending'; end if;
+ if r.friend_reserved_for is not null and r.friend_reserved_for is distinct from p_friend then raise insufficient_privilege; end if;
+ if not exists(select 1 from public.nardino_friend_requests f where f.status='accepted'
+   and ((f.sender_id=me and f.recipient_id=p_friend) or (f.recipient_id=me and f.sender_id=p_friend))) then raise insufficient_privilege; end if;
+ if r.friend_reserved_for=p_friend and r.friend_reserved_until>stamp then return true; end if;
+ if (select count(*) from public.nardino_account_notices where public_invite_room_id=p_room and created_at>stamp-interval '1 hour')>=12
+   then raise exception 'NARDINO_PUBLIC_INVITE_LIMIT'; end if;
+ update public.nardino_lobby_rooms set friend_reserved_for=p_friend,friend_reserved_until=deadline,
+   expires_at=greatest(expires_at,stamp+interval '4 minutes'), status='waiting',
+   pending_guest_id=null,guest_name=null,requested_at=null where id=r.id;
+ update public.nardino_account_notices set public_invite_until=stamp
+  where public_invite_room_id=r.id and sender_id=me and public_invite_until>stamp;
+ update nardino_internal.backgammon_public_share_window set expires_at=stamp where room_id=r.id and expires_at>stamp;
+ host_label:=replace(r.host_name, ' / ', ' ');
+ insert into public.nardino_account_notices(recipient_id,sender_id,title,message,public_invite_room_id,public_invite_until)
+ values(p_friend,me,'Backgammon invitation / دعوت تخته‌نرد',
+  format('%s invited you to play backgammon. / %s تو را به بازی تخته‌نرد دعوت کرد.',host_label,host_label),r.id,deadline);
+ insert into public.nardino_notification_signals(user_id,updated_at) values(p_friend,stamp)
+ on conflict(user_id) do update set updated_at=greatest(nardino_notification_signals.updated_at,excluded.updated_at);
+ return true;
+end $;
+
+create or replace function nardino_internal.resolve_public_room_invite(p_room uuid,p_action text)
+returns boolean language plpgsql security definer set search_path='' as $
+declare me uuid:=auth.uid(); r public.nardino_lobby_rooms; stamp timestamptz;
+begin
+ if me is null then raise insufficient_privilege; end if;
+ if p_action='public' then perform nardino_internal.friendly_lock_players(me); end if;
+ select * into r from public.nardino_lobby_rooms where id=p_room for update;
+ stamp:=clock_timestamp();
+ if not found or r.friend_reserved_for is null or r.status<>'waiting' or r.friendly_private or r.app_friendly
+  or r.tournament_match_id is not null or r.friendly_amount<>0 then return false; end if;
+ if me=r.host_id and p_action in ('public','delete') and r.friend_reserved_until+interval '1 minute'<=stamp then return false; end if;
+ if p_action='delete' and me=r.host_id then
+  update public.nardino_lobby_rooms set status='cancelled' where id=r.id;
+ elsif p_action='public' and me=r.host_id then
+  if nardino_internal.online_match(me) is not null then raise exception 'NARDINO_ONLINE_MATCH_ACTIVE'; end if;
+  perform nardino_internal.friendly_check_distinct_room(me,r.id,r.match_length,r.board_style,r.doubling_enabled,r.friendly_amount,r.auto_roll);
+  update public.nardino_lobby_rooms set friend_reserved_for=null,friend_reserved_until=null,
+   created_at=stamp,expires_at=stamp+interval '5 minutes' where id=r.id;
+ elsif p_action='decline' and me=r.friend_reserved_for and r.friend_reserved_until>stamp then
+  update public.nardino_lobby_rooms set friend_reserved_until=stamp where id=r.id;
+ else raise insufficient_privilege; end if;
+ update public.nardino_account_notices set public_invite_until=stamp
+  where public_invite_room_id=r.id and recipient_id=r.friend_reserved_for and sender_id=r.host_id and public_invite_until>stamp;
+ insert into public.nardino_notification_signals(user_id,updated_at) values(r.host_id,stamp),(r.friend_reserved_for,stamp)
+ on conflict(user_id) do update set updated_at=greatest(nardino_notification_signals.updated_at,excluded.updated_at);
+ return true;
+end $;
+create or replace function public.nardino_resolve_public_room_invite(p_room uuid,p_action text)
+returns boolean language sql security invoker set search_path='' as $
+ select nardino_internal.resolve_public_room_invite(p_room,p_action)
+$;
+revoke all on function nardino_internal.resolve_public_room_invite(uuid,text),public.nardino_resolve_public_room_invite(uuid,text) from public,anon,authenticated;
+grant execute on function nardino_internal.resolve_public_room_invite(uuid,text),public.nardino_resolve_public_room_invite(uuid,text) to authenticated;
+
 create or replace function nardino_internal.issue_public_friend_url(p_room uuid)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid(); r public.nardino_lobby_rooms; w nardino_internal.backgammon_public_share_window; stamp timestamptz;
@@ -408,7 +474,7 @@ begin
  select * into r from public.nardino_lobby_rooms where id=p_room and host_id=me for update;
  stamp:=clock_timestamp();
  if not found or r.friendly_private or r.app_friendly or r.friendly_amount<>0 or r.tournament_match_id is not null
-  or r.status not in ('waiting','requested') or r.expires_at<=stamp or r.waiting_paused_at is not null then return null; end if;
+  or r.status not in ('waiting','requested') or r.expires_at<=stamp or r.waiting_paused_at is not null or r.friend_reserved_for is not null then return null; end if;
  select * into w from nardino_internal.backgammon_public_share_window where room_id=r.id;
  if not found or w.expires_at<=stamp then
   update public.nardino_lobby_rooms set expires_at=greatest(expires_at,stamp+interval '4 minutes') where id=r.id;
@@ -426,7 +492,7 @@ begin
  if not found or until_time<=clock_timestamp() then return null; end if;
  select * into r from public.nardino_lobby_rooms where id=p_room;
  if not found or r.friendly_private or r.app_friendly or r.friendly_amount<>0 or r.tournament_match_id is not null
-  or r.status not in ('waiting','requested') or r.expires_at<=clock_timestamp() or r.waiting_paused_at is not null then return null; end if;
+  or r.status not in ('waiting','requested') or r.expires_at<=clock_timestamp() or r.waiting_paused_at is not null or r.friend_reserved_for is not null then return null; end if;
  if p_request is true then
   if me=r.host_id then return null; end if;
   request_time:=public.nardino_web_request_join(r.id,nardino_internal.friendly_profile(me));
@@ -446,5 +512,32 @@ revoke all on function nardino_internal.issue_public_friend_url(uuid),nardino_in
  public.nardino_issue_public_friend_url(uuid),public.nardino_use_public_friend_url(uuid,uuid,boolean) from public,anon,authenticated;
 grant execute on function nardino_internal.issue_public_friend_url(uuid),nardino_internal.use_public_friend_url(uuid,uuid,boolean),
  public.nardino_issue_public_friend_url(uuid),public.nardino_use_public_friend_url(uuid,uuid,boolean) to authenticated;
+alter policy staging_lobby_host_delete on public.nardino_lobby_rooms using (
+ host_id=auth.uid() and not friendly_private and not (not app_friendly and tournament_match_id is null
+ and status='requested' and requested_at is not null and requested_at+interval '30 seconds'>now()));
+alter policy staging_lobby_read on public.nardino_lobby_rooms using (
+ auth.uid()=host_id or auth.uid()=guest_id or auth.uid()=pending_guest_id
+ or (auth.uid()=friend_reserved_for and friend_reserved_until>now() and status='waiting')
+ or (not friendly_private and (app_friendly or waiting_paused_at is null)
+ and status in ('waiting','requested') and
+ (expires_at>now() or (not app_friendly and tournament_match_id is null and status='requested'
+ and requested_at+interval '30 seconds'>now()))));
+create or replace function nardino_internal.expire_public_join_requests()
+returns void language sql set search_path='' as $
+ with due as (
+  select id from public.nardino_lobby_rooms where status='requested' and not app_friendly and not friendly_private
+   and tournament_match_id is null and requested_at+interval '30 seconds'<=statement_timestamp()
+  for update skip locked
+ )
+ update public.nardino_lobby_rooms r set status='waiting',pending_guest_id=null,guest_name=null,requested_at=null
+ from due where r.id=due.id;
+ with expired_decisions as (
+  select id from public.nardino_lobby_rooms where status='waiting' and friend_reserved_for is not null
+   and friend_reserved_until+interval '1 minute'<=statement_timestamp()
+  for update skip locked
+ )
+ update public.nardino_lobby_rooms r set status='cancelled' from expired_decisions d where r.id=d.id;
+$;
+
 notify pgrst,'reload schema';
 commit;
