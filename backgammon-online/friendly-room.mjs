@@ -109,7 +109,23 @@ function render(){
  document.querySelector('[data-mode=public]').textContent=local('Public','عمومی');
  document.querySelector('[data-mode=private]').textContent=local('Private','خصوصی');
  const choose=local('Select an option…','انتخاب کنید…');
- setOptions(f.namedItem('length'),[['',choose],...['1:1','3:5','5:9','9:11','11:11'].map(value=>[value,local(value.split(':')[0]+'-Point Match',value.split(':')[0]+' امتیاز')])]);
+ const length=f.namedItem('length');
+ const matchLengths=['1:1','3:5','5:9','9:11','11:11'];
+ setOptions(length,[['',choose],...matchLengths.map(value=>[value,local(value.split(':')[0]+'-Point Match',value.split(':')[0]+' امتیاز')])]);
+ if(embedded){
+  const choices=$('lengthChoices');
+  $('lengthButtonsLegend').textContent=local('Match Length','طول مسابقه · امتیاز');
+  $('lengthButtons').hidden=false;
+  $('lengthSelectRow').hidden=true;
+  choices.replaceChildren(...matchLengths.map(value=>{
+   const points=value.split(':')[0],label=document.createElement('label');
+   const input=document.createElement('input');input.type='radio';input.name='match-length-choice';input.value=value;input.checked=length.value===value;
+   input.setAttribute('aria-label',local(points+'-Point Match',points+' امتیاز'));
+   const badge=document.createElement('span');badge.textContent=points;
+   input.addEventListener('change',()=>{if(input.checked)length.value=value;});
+   label.append(input,badge);return label;
+  }));
+ }
  showMode();
  if(attempted)validate();
 }
@@ -165,7 +181,7 @@ function validate(focus=false){
  const date=new Date(f.start.value).getTime(),now=Date.now();
  const privateRoom=mode==='private';
  const checks=[
-  [f.namedItem('length'),!f.namedItem('length').value,local('Select a match length.','طول مسابقه را انتخاب کن.')],
+  [(embedded?$('lengthChoices').querySelector('input'):null)||f.namedItem('length'),!f.namedItem('length').value,local('Select a match length.','طول مسابقه را انتخاب کن.')],
   [f.style[0],!f.style.value,local('Select a board style.','نوع تخته را انتخاب کن.')],
   [f.start,privateRoom&&(!Number.isFinite(date)||date<=now||date>now+90*86400000),
    local('Choose a future date and time within 90 days.','تاریخ و ساعت آینده را در ۹۰ روز پیش رو انتخاب کن.')]

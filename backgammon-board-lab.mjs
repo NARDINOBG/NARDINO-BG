@@ -1217,7 +1217,7 @@ function showEntryMenu(board,openAI){
  friendFrame.title=fa?'تنظیمات بازی خصوصی':'Private game settings';
  function friendFrameUrl(page,params={}){
   const url=new URL('./backgammon-online/'+page,location.href);
-  url.search=new URLSearchParams({invite:'1',embed:'1',lab:'1',lang:fa?'fa':'en',v:'197',...params});
+  url.search=new URLSearchParams({invite:'1',embed:'1',lab:'1',lang:fa?'fa':'en',v:'208',...params});
   return url.href;
  }
  const validKey=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
