@@ -83,7 +83,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   })().finally(()=>{contactsPending=null;});
   return contactsPending;
  }
- for(const [role,label] of [['opponent',loc('Invite Opponent','دعوت حریف')],['spectator',loc('Invite Spectator','دعوت تماشاچی')]]){
+ for(const [role,label] of [['opponent',loc('Invite Opponent','دعوت حریف')]]){
   const wrap=el('div','lab-friend-setup-role'),button=choice(role==='opponent'?loc('Opponent','حریف'):loc('Spectator','تماشاچی')), select=el('select','lab-friend-setup-contact');
   select.id='lab-create-contact-'+role;select.setAttribute('aria-label',label);select.hidden=true;select.disabled=true;
   button.setAttribute('aria-controls',select.id);button.setAttribute('aria-expanded','false');
