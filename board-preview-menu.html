@@ -1,4 +1,6 @@
-<!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head><script>
+<!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head>
+<style>html.board-preview-start.nardino-tap-pending,html.board-preview-start.nardino-tap-pending body{background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}</style>
+<script>
 (() => {
  const nav=performance.getEntriesByType?.('navigation')?.[0];
  const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
@@ -274,6 +276,21 @@ tapGate.hidden=!tapPending;
 if(tapPending){
  const entry=document.createElement('iframe');
  entry.id='nardino-launch-intro';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduce){
+  const mist=document.createElement('div');mist.id='nardino-launch-mist';mist.setAttribute('aria-hidden','true');
+  launchRoot.classList.add('nardino-mist-active');
+  entry.inert=true;enterButton.disabled=true;
+  let revealed=false;
+  const clearMist=()=>{
+   if(revealed)return;revealed=true;
+   launchRoot.classList.remove('nardino-mist-active');
+   entry.inert=false;enterButton.disabled=false;mist.remove();
+  };
+  mist.addEventListener('animationend',clearMist,{once:true});
+  setTimeout(clearMist,2350);
+  document.body.append(mist);
+ }
  entry.title='Nardino introduction';
  entry.allow='autoplay';
  let completed=false,started=false,guard;
@@ -363,7 +380,7 @@ if(tapPending){
  const warmAudio=document.createElement('link');
  warmAudio.rel='preload';warmAudio.as='fetch';warmAudio.crossOrigin='anonymous';
  warmAudio.href='./intro-final/assets/impact.mp3';document.head.append(warmAudio);
- entry.src='./intro-final/index.html?launch=1&v=290';
+ entry.src='./intro-final/index.html?launch=1&v=292';
  document.body.append(entry);
 }
 
@@ -385,7 +402,24 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
 },true);
 </script><script defer src="./board-preview-menu-interactions.js?v=29"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><style>
 .board-preview-start #stage{background:radial-gradient(ellipse at 52% 30%,#2d223c 0%,#141628 52%,#090e1c 100%)!important}
-#nardino-tap-gate{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:#080d19}
+#nardino-tap-gate{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}
+#nardino-launch-mist{
+ position:fixed;inset:-8%;z-index:2147483647;pointer-events:none;
+ background:
+   radial-gradient(ellipse 86% 59% at 16% 43%,#a38773e6 0%,#765761c4 43%,transparent 78%),
+   radial-gradient(ellipse 90% 68% at 86% 48%,#a28973e6 0%,#735057c4 48%,transparent 83%),
+   linear-gradient(160deg,#654c50f5,#6f4f55d9 50%,#4d3743ee);
+ animation:nardinoMistReveal 2.23s cubic-bezier(.38,0,.55,1) both;
+}
+@keyframes nardinoMistReveal{
+ 0%{opacity:1;transform:scale(1)}
+ 23%{opacity:.94}
+ 61%{opacity:.53}
+ 100%{opacity:0;transform:translate(2%,-4%) scale(1.19)}
+}
+html.nardino-mist-active #nardino-launch-intro{pointer-events:none}
+html.nardino-mist-active #nardino-tap-start{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#nardino-launch-mist{display:none}}
 #nardino-tap-gate[hidden],html:not(.nardino-tap-pending) #nardino-tap-gate{display:none!important}
 #nardino-tap-start{appearance:none;position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;border:0;background:none;color:#f5d28b;font:500 12px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
 .nardino-fallback-rings{position:relative;display:block;width:76px;height:76px;pointer-events:none}
