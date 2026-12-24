@@ -25,7 +25,12 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   column.append(avatar,name);return {column,avatar,name};
  };
  const me=profile(msg('You','شما')),other=profile(msg('Searching…','در حال جست‌وجو…'));
- const orbit=elem('span','','lab-quick-orbit');orbit.setAttribute('aria-hidden','true');
+ const svgNS='http://www.w3.org/2000/svg';
+ const orbit=document.createElementNS(svgNS,'svg');
+ orbit.setAttribute('class','lab-quick-orbit');orbit.setAttribute('viewBox','0 0 52 52');orbit.setAttribute('aria-hidden','true');orbit.setAttribute('focusable','false');
+ const ring=document.createElementNS(svgNS,'circle');
+ for(const [name,value] of Object.entries({cx:'26',cy:'26',r:'23',fill:'none',stroke:'#f2cb85','stroke-width':'2','stroke-dasharray':'4 3','stroke-linecap':'round'}))ring.setAttribute(name,value);
+ orbit.append(ring);
  other.avatar.replaceChildren(orbit);
  const versus=elem('span','','lab-quick-vs-stack'),lights=elem('span','','lab-quick-lights');
  lights.setAttribute('aria-hidden','true');

@@ -750,15 +750,11 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-quick-avatar img{width:100%;height:100%;object-fit:cover}
 .board-lab-page .lab-quick-avatar.searching{
  position:relative;overflow:visible;border-color:transparent;
- background:radial-gradient(circle at 40% 32%,#873743,#672334 55%,#481526);
+ background:radial-gradient(circle at 40% 30%,#b8495c 0%,#852d46 47%,#4c172d 100%);
 }
 .board-lab-page .lab-quick-orbit{display:none}
 .board-lab-page .lab-quick-avatar.searching>.lab-quick-orbit{
- display:block;position:absolute;inset:-2px;border:2px dashed #d7ae70;border-radius:50%;pointer-events:none;
-}
-.board-lab-page .lab-quick-orbit::after{
- content:"";position:absolute;left:50%;top:-3px;transform:translateX(-50%);
- width:5px;height:5px;border-radius:50%;background:#ffe3a2;box-shadow:0 0 5px #ffcb76;
+ display:block;position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);overflow:visible;transform-origin:center;pointer-events:none;
 }
 .board-lab-page .lab-quick-vs-stack{position:relative;display:grid;place-items:center}
 .board-lab-page .lab-quick-lights{
@@ -772,13 +768,13 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .lab-quick-lights>i:nth-child(2){--lab-dot-phase:-.96s}
 .lab-quick-lights>i:nth-child(3){--lab-dot-phase:-.48s}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-avatar.searching>.lab-quick-orbit{animation:lab-quick-search 1.7s linear infinite}
- html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-panel:not([hidden]):has(.lab-quick-avatar.searching) .lab-quick-lights>i{animation:lab-quick-lights 1.44s steps(1,end) var(--lab-dot-phase,0s) infinite}
+ html.board-lab-page:not([data-lab-animations="off"]) .lab-quick-panel:not([hidden]) .lab-quick-avatar.searching>.lab-quick-orbit{animation:lab-quick-search 1.7s linear infinite}
+ html.board-lab-page:not([data-lab-animations="off"]) .lab-quick-panel:not([hidden]):has(.lab-quick-avatar.searching) .lab-quick-lights>i{animation:lab-quick-lights 1.44s steps(1,end) var(--lab-dot-phase,0s) infinite}
 }
 @keyframes lab-quick-search{to{transform:rotate(360deg)}}
 @keyframes lab-quick-lights{
  0%{opacity:1;box-shadow:0 0 6px #f4c56b}
- 33.333%{opacity:.22;box-shadow:none}
+ 33.333333%{opacity:.22;box-shadow:none}
  100%{opacity:.22;box-shadow:none}
 }
 .board-lab-page .lab-quick-actions{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
@@ -1424,6 +1420,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .lab-entry-first .lab-entry-modes > button *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .lab-entry-first .lab-entry-modes > button{touch-action:manipulation}
 </style>
-<link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=322"><script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=321"></script>
+<link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=322"><script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=323"></script>
 </body>
 </html>
