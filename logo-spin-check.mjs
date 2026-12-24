@@ -1,5 +1,6 @@
 // Opt-in only. This reads on-device timings; no requests, storage, or automatic reporting.
 const trace=window.__nardinoSpinTrace;
+const split=new URLSearchParams(location.search).get('spincheck')==='2';
 const root=document.documentElement;
 const style=document.createElement('style');
 style.textContent=`
@@ -15,7 +16,7 @@ document.head.append(style);
 const panel=document.createElement('section');
 panel.id='nardino-spin-check';panel.hidden=true;panel.setAttribute('aria-label','تست چرخش تاس');
 const note=document.createElement('p');note.style.margin='0 0 5px';note.textContent='تست چرخش تاس روی این دستگاه';
-const start=document.createElement('button');start.type='button';start.textContent='شروع تست ۳۰ ثانیه‌ای';
+const start=document.createElement('button');start.type='button';start.textContent=split?'شروع تست ۴۸ ثانیه‌ای':'شروع تست ۳۰ ثانیه‌ای';
 const copy=document.createElement('button');copy.type='button';copy.textContent='کپی نتیجه';copy.hidden=true;
 const report=document.createElement('pre');report.hidden=true;
 panel.append(note,start,copy,report);document.body.append(panel);
@@ -44,41 +45,54 @@ function renderer(){
   return n?'fallback':'not found';
  }catch{return 'unknown';}
 }
-let running=false,raf=0,priorUi,priorDie,video,wasPlaying,result=[];
-function restore(){
- root.classList.remove('spincheck-quiet');
- if(wasPlaying&&video){video.muted=true;video.play().catch(()=>{});}
- video=null;wasPlaying=false;
+const phases=split?[
+ ['Menu normal','منوی معمول',true,true],
+ ['Tiles only (storm paused)','فقط آیکن‌ها؛ رعدوبرق متوقف',false,true],
+ ['Logo only','فقط تاس؛ حرکت‌های منو متوقف',false,false],
+ ['Storm only (tiles paused)','فقط رعدوبرق؛ آیکن‌ها ثابت',true,false],
+]:[
+ ['Menu normal','منوی معمول',true,true],
+ ['Logo only','فقط تاس؛ حرکت‌های منو متوقف',false,false],
+];
+const period=split?12000:15000;
+let running=false,raf=0,video,wasPlaying;
+function applyPhase(storm,tiles){
+ root.classList.toggle('spincheck-quiet',!tiles);
+ if(!video)return;
+ if(!storm)video.pause();
+ else if(wasPlaying&&video.paused)video.play().catch(()=>{});
 }
 function stop(message){
- running=false;cancelAnimationFrame(raf);trace.onFrame=null;restore();start.disabled=false;
- note.textContent=message;
+ running=false;cancelAnimationFrame(raf);trace.onFrame=null;applyPhase(true,true);video=null;wasPlaying=false;
+ start.disabled=false;note.textContent=message;
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop('برای اندازه‌گیری، تب رو باز نگه دار و دوباره شروع کن.');});
+const interrupt=()=>{if(running)stop('برای اندازه‌گیری، تب رو باز نگه دار و دوباره شروع کن.');};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
+window.addEventListener('pagehide',interrupt);
 start.onclick=()=>{
- if(running)return;running=true;start.disabled=true;copy.hidden=true;report.hidden=true;result=[];
- let phase=0,from=performance.now(),ui=[],die=[],begun=false;
- priorUi=priorDie=undefined;
- function progress(){note.textContent=phase===0?'مرحلهٔ ۱ از ۲: منو به حالت معمول':'مرحلهٔ ۲ از ۲: فقط چرخش تاس؛ بقیهٔ حرکت‌ها موقتاً خاموش';}
+ if(running)return;running=true;start.disabled=true;copy.hidden=true;report.hidden=true;
+ video=document.querySelector('#menuStorm video');wasPlaying=!!video&&!video.paused;
+ let phase=0,from=performance.now(),ui=[],die=[],priorUi,priorDie,result=[];
+ function progress(){
+  const [,label,storm,tiles]=phases[phase];
+  applyPhase(storm,tiles);note.textContent='مرحلهٔ '+(phase+1).toLocaleString('fa')+' از '+phases.length.toLocaleString('fa')+': '+label;
+ }
  progress();
  trace.onFrame=t=>{
-  if(begun&&priorDie!==undefined&&t>=priorDie)die.push(t-priorDie);
+  if(t-from<1000)return;
+  if(priorDie!==undefined&&t>=priorDie)die.push(t-priorDie);
   priorDie=t;
  };
  function frame(t){
   if(!running)return;
-  if(t-from>=750){if(priorUi!==undefined&&begun)ui.push(t-priorUi);priorUi=t;begun=true;}
-  if(t-from>=15000){
-   result.push({phase,renderer:renderer(),page:stats(ui),dice:stats(die)});
-   if(phase===0){
-    phase=1;from=t;ui=[];die=[];priorUi=priorDie=undefined;begun=false;
-    video=document.querySelector('#menuStorm video');wasPlaying=!!video&&!video.paused;
-    video?.pause();root.classList.add('spincheck-quiet');progress();
+  if(t-from>=1000){if(priorUi!==undefined)ui.push(t-priorUi);priorUi=t;}
+  if(t-from>=period){
+   result.push({label:phases[phase][0],renderer:renderer(),page:stats(ui),dice:stats(die)});
+   if(++phase<phases.length){
+    from=t;ui=[];die=[];priorUi=priorDie=undefined;progress();
    }else{
-    report.textContent=result.map((r,i)=>(i===0?'Menu normal':'Logo only')+' · '+r.renderer+'\nPage: '+describe(r.page)+'\nDie: '+describe(r.dice)).join('\n\n');
-    report.hidden=false;copy.hidden=false;
-    stop('تست کامل شد. از نتیجه عکس بگیر یا متنش رو بفرست.');
-    return;
+    report.textContent=result.map(r=>r.label+' · '+r.renderer+'\nPage: '+describe(r.page)+'\nDie: '+describe(r.dice)).join('\n\n');
+    report.hidden=false;copy.hidden=false;stop('تست کامل شد. از نتیجه عکس بگیر یا متنش رو بفرست.');return;
    }
   }
   raf=requestAnimationFrame(frame);
