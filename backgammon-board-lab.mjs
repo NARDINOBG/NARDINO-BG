@@ -1280,10 +1280,10 @@ function showEntryMenu(board,openAI){
  const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
  const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
  const quickCopy=document.createElement('span');quickCopy.className='lab-quick-copy';quickCopy.append(quickLabel,quickCaption);
- const quickMark=document.createElement('span');
- quickMark.className='lab-entry-mode-icon lab-speed-mark';quickMark.setAttribute('aria-hidden','true');
- quickMark.innerHTML='<svg class="lab-speed-trails" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 22 32 20q3 0 2.6 1.8-.3 1.7-2.9 1.8Z"/><path d="M3 32 31 29.3q3.2-.2 3.1 2.3-.2 1.8-3.1 1.9Z"/><path d="m13 41 20-2.3q2.7-.3 2.7 1.6 0 1.8-2.7 1.9Z"/></svg>'
-  +'<span class="lab-speed-carriage"><span class="dice lab-speed-die"><span class="lab-cpu-rotator"><span class="cube"><img class="lab-speed-die-art" src="/NARDINO-BG/brand-laurel/die-still.png" width="512" height="512" decoding="async" alt=""></span></span></span></span>';
+ const quickMark=document.createElementNS(ns,'svg');
+ quickMark.classList.add('lab-entry-mode-icon','lab-online-globe');
+ quickMark.setAttribute('viewBox','0 0 64 64');quickMark.setAttribute('aria-hidden','true');
+ quickMark.innerHTML="<defs><linearGradient id=\"lab-online-gold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff2bf\"/><stop offset=\"1\" stop-color=\"#d89b50\"/></linearGradient></defs><circle cx=\"29\" cy=\"34\" r=\"22\" fill=\"#371f24\" fill-opacity=\".56\" stroke=\"url(#lab-online-gold)\" stroke-width=\"2.7\"/><g fill=\"none\" stroke=\"#e9bc76\" stroke-width=\"1.65\" opacity=\".89\" stroke-linecap=\"round\"><ellipse cx=\"29\" cy=\"34\" rx=\"10\" ry=\"22\"/><path d=\"M7.5 34h43M12 22q17 9 34 0M12 46q17-9 34 0\"/></g><g fill=\"none\" stroke=\"#ffda86\" stroke-width=\"1.6\"><circle class=\"lab-online-ring\" cx=\"46\" cy=\"18\" r=\"8\"/><circle class=\"lab-online-ring\" cx=\"46\" cy=\"18\" r=\"7\"/></g><circle cx=\"46\" cy=\"18\" r=\"4.5\" fill=\"#ffdc86\" stroke=\"#fff3c8\" stroke-width=\"1.8\"/>";
  quick.append(quickCopy,quickMark);
  modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
@@ -1496,7 +1496,7 @@ function showEntryMenu(board,openAI){
  revealPortraitArt();
  if(portraitViewport.addEventListener)portraitViewport.addEventListener('change',revealPortraitArt);
  else portraitViewport.addListener?.(revealPortraitArt);
- const stagedDice=[[badge,100],[quickMark,235]].map(([node,delay])=>({node,delay,started:false,queued:false}));
+ const stagedDice=[[badge,100]].map(([node,delay])=>({node,delay,started:false,queued:false}));
  const prepareLauncherDice=()=>{
   if(layout.hidden)return;
   for(const die of stagedDice){
