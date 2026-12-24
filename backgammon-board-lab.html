@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="221">
+<meta name="board-preview-version" content="222">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -953,6 +953,18 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-entry[data-lab-picker] :is(.lab-entry-layout,.lab-entry-tools){visibility:hidden}
 .board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-chip{display:grid;place-items:center;overflow:visible;background:transparent;border:0;filter:none;color:#ffe0a2}
 .board-lab-page .lab-entry-ai-chip svg{width:100%;height:100%}
+.board-lab-page .lab-entry-ai-chip .lab-cpu-die{position:absolute;z-index:1;left:50%;top:21%;width:clamp(13px,4.6dvh,22px);height:clamp(13px,4.6dvh,22px);transform:translate(-50%,-50%);perspective:80px}
+.board-lab-page .lab-cpu-die :is(.lab-cpu-rotator,.cube){position:absolute;inset:0;transform-style:preserve-3d}
+.board-lab-page .lab-cpu-die .lab-css-die{--die-size:clamp(13px,4.6dvh,22px);width:100%;height:100%;transform:rotateX(-18deg) rotateY(-23deg);animation:none}
+.board-lab-page .lab-cpu-die .lab-css-die-face{border-color:#e9bc72;border-radius:18%;background:linear-gradient(137deg,#ffe7a3,#be8942 51%,#e7b46a 64%,#815322)}
+.board-lab-page .lab-cpu-die .lab-css-die-face i{background:#62441f}
+.board-lab-page .lab-cpu-die .die-metal{position:absolute;left:-50%;top:-50%;width:200%;height:200%}
+.board-lab-page .lab-cpu-die.metal-rendered .cube{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lab-animations="off"]) .board-lab-page .lab-cpu-die:not(.metal-rendered) .lab-css-die{animation:lab-cpu-die-turn 12.5s linear infinite}
+}
+@keyframes lab-cpu-die-turn{from{transform:rotateX(-18deg) rotateY(-23deg)}to{transform:rotateX(-18deg) rotateY(337deg)}}
+
 .board-lab-page .lab-entry-ai-chip .lab-chip-current{display:none}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .board-lab-page .lab-entry-first:not([hidden]) .lab-entry-ai-chip .lab-chip-current{
@@ -1023,6 +1035,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=221"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=222"></script>
 </body>
 </html>

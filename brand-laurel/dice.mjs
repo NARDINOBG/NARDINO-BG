@@ -319,7 +319,7 @@ function paintRims() {
 requestAnimationFrame(paintRims);
 }
 
-function enableMetalDice(root,ageAt) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -471,10 +471,13 @@ function enableMetalDice(root,ageAt) {
     if(die.querySelector('.face'))enablePhaseFallback(die,ageAt);
     else sparkleFallback(die);
   });
+  let lastDraw=-Infinity;
   function draw(now) {
     if (!die.isConnected) return;
+    if (now-lastDraw<minFrameMs){requestAnimationFrame(draw);return;}
+    lastDraw=now;
     if (!document.hidden && die.clientWidth > 0 && !gl.isContextLost()) {
-      const reduced = reducedMotion.matches;
+      const reduced = reducedMotion.matches||!allowsMotion();
       const age=ageAt(now);
       const matrix = transformOf(shell).multiply(logoPose(Matrix,age,reduced));
       const hover = reduced ? 0 : .025 * Math.sin(age*1000 / 810);
@@ -549,4 +552,11 @@ export function mountCompactLogoDice(root=document){
  const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
  if(reduced.addEventListener)reduced.addEventListener('change',sync);
  else reduced.addListener(sync);
+}
+
+// Reuse the NARDINO logo mesh and gold material without adding another touch target.
+export function mountDecorativeLogoDie(root,allowsMotion){
+ const start=performance.now();
+ try{enableMetalDice(root,now=>Math.max(0,(now-start)/1320),{allowsMotion,minFrameMs:30});}
+ catch{/* Keep the CSS die if the device has no WebGL. */}
 }
