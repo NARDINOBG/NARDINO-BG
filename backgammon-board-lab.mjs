@@ -1259,6 +1259,9 @@ function showEntryMenu(board,openAI){
  quick.append(quickCopy,quickGlobe);
  modes.append(play,quick,friends,tournaments);
  for(const button of [play,quick,friends,tournaments])button.addEventListener('contextmenu',event=>event.preventDefault());
+ const desktopMac=(navigator.userAgentData?.platform==='macOS'||/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform))&&(navigator.maxTouchPoints||0)<2;
+ const launcherDice=desktopMac?document.createElement('span'):null;
+ if(launcherDice){launcherDice.className='nd-section-dice nd-launcher-dice';launcherDice.setAttribute('aria-hidden','true');card.append(launcherDice);}
  card.append(modes,error);
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
@@ -1487,7 +1490,7 @@ function showEntryMenu(board,openAI){
  };
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
- layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);
+ layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;

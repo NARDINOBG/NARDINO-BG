@@ -13,3 +13,22 @@
 @media(orientation:landscape) and (max-height:450px){.board-lab-page .lab-invite-setup:not(.lab-invite-confirm)>.lab-entry-card>.nd-section-dice{top:3px;bottom:auto;--nd-section-dice-width:clamp(42px,11svh,54px)}}
 
 .board-lab-page .lab-invite-setup:not(.lab-invite-confirm)>.lab-entry-card>.nd-section-dice{top:3px;bottom:auto;--nd-section-dice-width:clamp(42px,11svh,62px)}
+
+/* Main four-option launcher: align the pair with the controls, not the logo rail. */
+.board-lab-page .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice){
+ grid-template-rows:auto auto auto;align-content:start;row-gap:clamp(3px,1svh,8px)
+}
+.board-lab-page .lab-entry-first>.lab-entry-card>.nd-launcher-dice{
+ justify-self:center;--nd-section-dice-width:clamp(86px,20svh,176px)
+}
+@media(orientation:landscape){
+ .board-lab-page .lab-entry-first>.lab-entry-card>.nd-launcher-dice{--nd-section-dice-width:clamp(72px,24svh,176px)}
+}
+@media(orientation:portrait) and (max-height:730px){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice){--lab-portrait-logo-top:max(calc(env(safe-area-inset-top,0px) + 10px),calc(12svh - 8px));row-gap:7px}
+ .board-lab-page .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice) .lab-entry-modes{gap:8px}
+}
+
+@media(orientation:portrait){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice){--lab-portrait-logo-width:min(80vw,42svh,420px)}
+}
