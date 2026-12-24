@@ -1182,6 +1182,27 @@ function makeEntryMode(board,kind){
   :'<g class="lab-tourney-laurel-left"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g><g class="lab-tourney-laurel-right"><g transform="translate(52 0) scale(-1 1)"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g></g><g class="lab-tourney-cup" stroke="#ffe3a4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15h-5v5c0 5 3 8 7 8m12-13h5v5c0 5-3 8-7 8" fill="none" stroke-width="1.7"/><path d="M19 11h14v9c0 7-3 11-7 11s-7-4-7-11z" fill="#ce9452" stroke-width="1.4"/><path d="M26 31v6m-6 1h12" fill="none" stroke-width="2.1"/></g><path class="lab-tourney-star" d="M26 6v4m-2-2h4" fill="none" stroke="#fff4c6" stroke-width="1.35" stroke-linecap="round"/>';
  link.append(label,svg);return link;
 }
+function makePortraitBoardBacking(board){
+ const art=document.createElement('div');art.className='lab-portrait-board-art';art.setAttribute('aria-hidden','true');
+ boardLooks.original.colors.forEach((c,i)=>art.style.setProperty('--lab-board-color-'+i,c));
+ art.style.setProperty('--lab-seam-0','#82482b');art.style.setProperty('--lab-seam-1','#460911');art.style.setProperty('--lab-seam-2','#603121');
+ const artwork=drawField();
+ const checkers=[...board.querySelectorAll('#pieces .checker')];
+ for(const side of ['top','bottom']){
+  const strip=document.createElement('div');strip.className='lab-portrait-board-half lab-portrait-board-'+side;
+  const face=document.createElement('div');face.className='lab-portrait-board-face';
+  face.style.setProperty('--checker-size',(diameter/W*100)+'cqw');
+  const svg=artwork.cloneNode(true);
+  svg.innerHTML=svg.innerHTML.replace(/(id="|url\(#|href="#)(lab-)/g,'$1portrait-'+side+'-$2');
+  face.append(svg);
+  for(const piece of checkers){
+   const copy=piece.cloneNode(false);copy.classList.replace('checker','lab-portrait-checker');face.append(copy);
+  }
+  strip.append(face);art.append(strip);
+ }
+ return art;
+}
+
 function showEntryMenu(board,openAI){
  function showOriginalBoard(){paintAppearance('board','original');drawEntryCheckers(board,'original');}
  showOriginalBoard();
@@ -1404,7 +1425,7 @@ function showEntryMenu(board,openAI){
  picker.addEventListener('cancel',e=>{e.preventDefault();returnFromPicker();});
  menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
  looks.onclick=()=>openPicker();
- layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(makePortraitBoardBacking(board),layer);
  mountDecorativeLogoDie(badge,()=>root.dataset.labAnimations!=='off');
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});

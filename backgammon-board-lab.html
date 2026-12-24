@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="239">
+<meta name="board-preview-version" content="240">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1127,7 +1127,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  .board-lab-page .lab-entry:has(>.lab-menu-brand):not([hidden]){
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content max-content;align-content:start;justify-items:center;row-gap:12px;
   --lab-portrait-logo-width:min(94vw,60dvh,730px);
-  --lab-portrait-logo-top:calc(max(clamp(64px,14dvh,156px),env(safe-area-inset-top,0px)) + 12px + 3dvh);
+  --lab-portrait-logo-top:max(calc(env(safe-area-inset-top,0px) + 14px),calc(max(clamp(64px,14dvh,156px),env(safe-area-inset-top,0px)) - 8px + 3dvh));
   padding:var(--lab-portrait-logo-top) max(8px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
   padding-top:var(--lab-portrait-logo-top)!important;
  }
@@ -1140,30 +1140,48 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  .board-lab-page .lab-entry-first>.lab-entry-card{height:auto}
  .board-lab-page .lab-entry-first .lab-entry-modes{
   --card-width:100%;--mode-height:clamp(48px,9dvh,76px);
-  grid-template-rows:repeat(4,var(--mode-height));min-height:0;height:auto;gap:8px;
+  grid-template-rows:repeat(4,var(--mode-height));min-height:0;height:auto;gap:14px;
  }
  .board-lab-page .lab-entry-first .lab-entry-modes>:nth-child(n){--stair-offset:0px;grid-row:auto}
- .board-lab-page .lab-entry-first .lab-entry-modes > :is(.lab-entry-ai,.lab-entry-mode){font-size:clamp(16px,4.6vw,23px)}
+ .board-lab-page .lab-entry-first .lab-entry-modes > :is(.lab-entry-ai,.lab-entry-mode){font-size:clamp(16px,4.6vw,23px);border-color:#e2bb73;box-shadow:inset 0 0 0 1px #ffe0a332,0 3px 10px #0b070766}
  .board-lab-page .lab-cosmetics-brand-header{flex-direction:column;gap:6px}
  .board-lab-page .lab-cosmetics-brand-header>.lab-menu-brand{width:min(100%,94vw,60dvh,730px);aspect-ratio:1.5}
 }
 
-/* In portrait only, use the existing board as full-height frosted menu glass. */
+/* Purple matte glass in both orientations. The full board stays intact in landscape. */
+.lab-portrait-board-art{display:none}
+body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
+ background:radial-gradient(ellipse at 61% 7%,rgba(73,65,98,.31),transparent 62%),
+   linear-gradient(165deg,rgba(30,33,46,.23),rgba(17,15,29,.32));
+ -webkit-backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
+ backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
+}
 @media(orientation:portrait){
- body.board-lab:has(>.lab-entry:not([hidden]))>main{
-  position:fixed;inset:0;width:100%;max-width:none;height:100%;margin:0;
-  overflow:hidden;pointer-events:none;
+ body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
+ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-portrait-board-art{
+  --portrait-art-width:min(155vw,113dvh,1180px);
+  --portrait-art-height:calc(var(--portrait-art-width) * 852 / 1982);
+  display:block;position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;
+  background:linear-gradient(90deg,#080f24 0%,#0a1b39 43%,#151322 47%,#26151e 49%,#26151e 51%,#151322 53%,#0a1b39 57%,#080f24 100%);
  }
- body.board-lab:has(>.lab-entry:not([hidden]))>main #board{
-  position:absolute;inset:-3% 0 auto;width:100%;height:108%;
-  max-width:none;max-height:none;aspect-ratio:auto;
+ .lab-portrait-board-half{position:absolute;inset-inline:0;height:calc(var(--portrait-art-height) * .58);overflow:hidden}
+ .lab-portrait-board-top{top:0;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+ .lab-portrait-board-bottom{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+ .lab-portrait-board-face{
+  position:absolute;left:50%;width:var(--portrait-art-width);height:var(--portrait-art-height);
+  transform:translateX(-50%);container-type:inline-size;
  }
- body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
-  background:radial-gradient(ellipse at 61% 7%,rgba(73,65,98,.31),transparent 62%),
-    linear-gradient(165deg,rgba(30,33,46,.23),rgba(17,15,29,.32));
-  -webkit-backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
-  backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
+ .lab-portrait-board-top .lab-portrait-board-face{top:0}
+ .lab-portrait-board-bottom .lab-portrait-board-face{bottom:0}
+ .lab-portrait-board-face :is(.lab-material-leather,.lab-material-stone,.lab-material-wood,.lab-iranian-fold-hardware,.lab-checker-seats,.lab-walnut-lotus,.lab-inlay-medallion,.lab-beech-faravahar){display:none!important}
+ .lab-portrait-board-face .lab-modern-point{display:inline!important}
+ .lab-portrait-board-face .lab-rim-strokes .lab-rim-under{stroke:var(--lab-board-color-8)}
+ .lab-portrait-board-face .lab-portrait-checker{
+  position:absolute;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 40% 34%,#fff0c8,#d5b67d 67%,#8e6840);
+  box-shadow:0 1px 3px #070610,inset 0 0 0 1px #f6dca578;
  }
+ .lab-portrait-board-face .lab-portrait-checker.b{background:radial-gradient(circle at 38% 33%,#642537,#381425 68%,#17101c);box-shadow:0 1px 3px #070610,inset 0 0 0 1px #af6c5b80}
 }
 
 </style>
@@ -1193,6 +1211,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=234"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=240"></script>
 </body>
 </html>
