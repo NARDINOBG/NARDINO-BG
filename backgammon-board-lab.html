@@ -899,14 +899,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-entry-first .lab-entry-modes{--lab-icon-loop:2s}
 .board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends){--start-icon-size:min(calc(var(--mode-height) - 7px),clamp(52px,14.2svh,72px))}
 .board-lab-page .lab-entry-first .lab-entry-mode-tournaments{--start-icon-size:min(calc(var(--mode-height) - 7px),clamp(48px,13svh,65px))}
-.board-lab-page .lab-entry-first .lab-tourney-cup{animation:lab-tourney-lift var(--lab-icon-loop) ease-in-out 1.15s infinite}
-.board-lab-page .lab-entry-first .lab-tourney-star{animation:lab-tourney-star var(--lab-icon-loop) ease-in-out 1.15s infinite}
-.board-lab-page .lab-entry-first .lab-tourney-laurel-left{transform-origin:19px 42px;animation:lab-tourney-open-left var(--lab-icon-loop) ease-in-out 1.15s infinite}
-.board-lab-page .lab-entry-first .lab-tourney-laurel-right{transform-origin:33px 42px;animation:lab-tourney-open-right var(--lab-icon-loop) ease-in-out 1.15s infinite}
-@keyframes lab-tourney-lift{0%,44%,100%{transform:translateY(0)}10%{transform:translateY(4px)}25%,31%{transform:translateY(-3px)}}
-@keyframes lab-tourney-star{0%,42%,100%{opacity:1}8%,16%{opacity:.2}26%,33%{opacity:1}}
-@keyframes lab-tourney-open-left{0%,44%,100%{transform:rotate(0);opacity:1}13%{transform:rotate(29deg);opacity:.48}28%,35%{transform:rotate(-4deg);opacity:1}}
-@keyframes lab-tourney-open-right{0%,44%,100%{transform:rotate(0);opacity:1}13%{transform:rotate(-29deg);opacity:.48}28%,35%{transform:rotate(4deg);opacity:1}}
 .board-lab-page .lab-entry-first .lab-quick-die-left{transform-origin:15px 30px;animation:lab-quick-impact-left var(--lab-icon-loop) ease-out .15s infinite}
 .board-lab-page .lab-entry-first .lab-quick-die-right{transform-origin:37px 25px;animation:lab-quick-impact-right var(--lab-icon-loop) ease-out .15s infinite}
 .board-lab-page .lab-entry-first .lab-quick-impact{transform-origin:26px 25px;animation:lab-quick-impact-flash var(--lab-icon-loop) linear .15s infinite}
@@ -1452,6 +1444,13 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-cpu-circuit-spin,.board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-poster{opacity:0}
 .board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-spin{opacity:1}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=334"></script>
+<style>
+html .board-lab-page .lab-entry-first .lab-entry-mode.lab-entry-mode-tournaments .lab-entry-mode-icon.lab-tourney-art{display:grid;place-items:center;filter:drop-shadow(0 1px 1px #191107);position:relative;pointer-events:none}
+.lab-tourney-art img{display:block;grid-area:1/1;width:100%;height:100%;object-fit:contain}
+.lab-tourney-art img:last-child{visibility:hidden}
+.lab-tourney-art.is-spinning img:last-child{visibility:visible}
+.lab-tourney-art.is-spinning img:first-child{visibility:hidden}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=335"></script>
 </body>
 </html>

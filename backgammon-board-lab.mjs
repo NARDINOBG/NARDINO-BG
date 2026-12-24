@@ -1179,10 +1179,15 @@ function makeEntryMode(kind){
  button.type='button';
  button.className='lab-entry-mode lab-entry-mode-'+kind;
  const label=document.createElement('span');label.textContent=friend?(fa?'دعوت دوست':'Invite Friend'):(fa?'تورنومنت‌ها':'Tournaments');
+ if(!friend){
+  const art=document.createElement('span');art.className='lab-entry-mode-icon lab-tourney-art';art.setAttribute('aria-hidden','true');
+  const poster=document.createElement('img'),spin=document.createElement('img');
+  for(const img of [poster,spin]){img.alt='';img.draggable=false;img.decoding='async';}
+  poster.src=new URL('./menu-posters/tournament-cup-still.webp?v=335',import.meta.url).href;
+  spin.fetchPriority='low';art.append(poster,spin);button.append(label,art);return button;
+ }
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
- svg.innerHTML=friend
-  ?"<g><circle cx=\"10.5\" cy=\"25.5\" r=\"8.6\" fill=\"#264c59\" stroke=\"#91e7dc\" stroke-width=\"1.6\"/><circle cx=\"10.5\" cy=\"23.3\" r=\"2.5\" fill=\"#c5fbef\"/><path d=\"M5.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#c5fbef\"/></g><g><circle cx=\"41.5\" cy=\"25.5\" r=\"8.6\" fill=\"#583922\" stroke=\"#f5cf93\" stroke-width=\"1.6\"/><circle cx=\"41.5\" cy=\"23.3\" r=\"2.5\" fill=\"#ffe8bd\"/><path d=\"M36.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#ffe8bd\"/></g><path d=\"M19 34q7 5 14 0\" fill=\"none\" stroke=\"#86c8c3\" stroke-width=\"1.1\" stroke-dasharray=\"1.4 2\" stroke-linecap=\"round\"/><g class=\"lab-invite-envelope\"><rect x=\"18.5\" y=\"19.8\" width=\"15\" height=\"10.8\" rx=\"2.4\" fill=\"#f4ca86\" stroke=\"#fff0c8\" stroke-width=\"1.15\"/><path d=\"m20 21.7 6 4.7 6-4.7m-12 7.2 3.9-3m8.1 3-3.9-3\" fill=\"none\" stroke=\"#735030\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
-  :'<g class="lab-tourney-laurel-left"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g><g class="lab-tourney-laurel-right"><g transform="translate(52 0) scale(-1 1)"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g></g><g class="lab-tourney-cup" stroke="#ffe3a4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15h-5v5c0 5 3 8 7 8m12-13h5v5c0 5-3 8-7 8" fill="none" stroke-width="1.7"/><path d="M19 11h14v9c0 7-3 11-7 11s-7-4-7-11z" fill="#ce9452" stroke-width="1.4"/><path d="M26 31v6m-6 1h12" fill="none" stroke-width="2.1"/></g><path class="lab-tourney-star" d="M26 6v4m-2-2h4" fill="none" stroke="#fff4c6" stroke-width="1.35" stroke-linecap="round"/>';
+ svg.innerHTML="<g><circle cx=\"10.5\" cy=\"25.5\" r=\"8.6\" fill=\"#264c59\" stroke=\"#91e7dc\" stroke-width=\"1.6\"/><circle cx=\"10.5\" cy=\"23.3\" r=\"2.5\" fill=\"#c5fbef\"/><path d=\"M5.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#c5fbef\"/></g><g><circle cx=\"41.5\" cy=\"25.5\" r=\"8.6\" fill=\"#583922\" stroke=\"#f5cf93\" stroke-width=\"1.6\"/><circle cx=\"41.5\" cy=\"23.3\" r=\"2.5\" fill=\"#ffe8bd\"/><path d=\"M36.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#ffe8bd\"/></g><path d=\"M19 34q7 5 14 0\" fill=\"none\" stroke=\"#86c8c3\" stroke-width=\"1.1\" stroke-dasharray=\"1.4 2\" stroke-linecap=\"round\"/><g class=\"lab-invite-envelope\"><rect x=\"18.5\" y=\"19.8\" width=\"15\" height=\"10.8\" rx=\"2.4\" fill=\"#f4ca86\" stroke=\"#fff0c8\" stroke-width=\"1.15\"/><path d=\"m20 21.7 6 4.7 6-4.7m-12 7.2 3.9-3m8.1 3-3.9-3\" fill=\"none\" stroke=\"#735030\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>";
  button.append(label,svg);return button;
 }
 function makePortraitBoardBacking(board){
@@ -1575,9 +1580,19 @@ function showEntryMenu(board,openAI){
  });
  // One pre-rendered alpha animation; no separate WebGL loop for the CPU tile.
  const cpuUrl=new URL('./menu-posters/play-now-cpu-loop.webp?v=329',import.meta.url).href;
- let cpuTimer=0,cpuFailed=false,leaving=false;
+ const tourArt=tournaments.querySelector('.lab-tourney-art'),tourSpin=tourArt.lastElementChild;
+ const tourUrl=new URL('./menu-posters/tournament-cup-loop.webp?v=335',import.meta.url).href;
+ let cpuTimer=0,cpuFailed=false,leaving=false,tourTimer=0,tourFailed=false;
+ const refreshTour=()=>{
+  clearTimeout(tourTimer);
+  if(!cpuVisible()){tourArt.classList.remove('is-spinning');tourSpin.removeAttribute('src');return;}
+  if(!tourFailed&&!tourSpin.hasAttribute('src'))tourTimer=setTimeout(()=>{if(cpuVisible())tourSpin.src=tourUrl;},950);
+ };
+ tourSpin.addEventListener('load',()=>{if(cpuVisible()&&tourSpin.naturalWidth)tourArt.classList.add('is-spinning');});
+ tourSpin.addEventListener('error',()=>{if(!tourSpin.hasAttribute('src'))return;tourFailed=true;tourArt.classList.remove('is-spinning');});
  const cpuVisible=()=>wantGlobe()&&!leaving;
  const refreshCpu=()=>{
+  refreshTour();
   clearTimeout(cpuTimer);cpuTimer=0;
   if(!layer.isConnected){
    cpuWatch.disconnect();document.removeEventListener('visibilitychange',refreshCpu);
