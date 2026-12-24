@@ -1,4 +1,11 @@
-<!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO</title><style>
+<!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head><script>
+(() => {
+ const nav=performance.getEntriesByType?.('navigation')?.[0];
+ const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
+ if(isReload&&history.state?.nardinoTapPassed===true)
+  document.documentElement.classList.remove('nardino-tap-pending');
+})();
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26112c}
 #stage{position:fixed;inset:-3%;overflow:hidden;isolation:isolate;will-change:transform;background:radial-gradient(ellipse 57% 56% at 47% 37%,#d85992 0%,#94245d 42%,transparent 79%),radial-gradient(ellipse 54% 68% at 75% 63%,#aa2a4d 0%,#601643 55%,transparent 100%),radial-gradient(ellipse 96% 86% at 50% 47%,#642254 12%,#351339 62%,#180c20 100%)}
 #stage:before{content:"";position:absolute;inset:-18%;background:radial-gradient(ellipse 35% 43% at 48% 48%,#e756a85c,transparent 75%),radial-gradient(ellipse 40% 55% at 80% 55%,#b8255577,transparent 85%);filter:blur(38px);animation:lava 10s ease-in-out infinite alternate;pointer-events:none}
@@ -238,8 +245,11 @@ revealMenu();
 const tapGate=document.getElementById('nardino-tap-gate');
 const enterButton=document.getElementById('nardino-tap-start');
 const gameSelector=document.getElementById('gameChoices');
-gameSelector.inert=true;
+gameSelector.inert=document.documentElement.classList.contains('nardino-tap-pending');
+tapGate.hidden=!gameSelector.inert;
 enterButton.addEventListener('click',()=>{
+ // Only a reload of this history entry can reuse the dismissal; a fresh launch cannot.
+ try{history.replaceState({...history.state,nardinoTapPassed:true},'',location.href);}catch{}
  tapGate.hidden=true;
  document.documentElement.classList.remove('nardino-tap-pending');
  gameSelector.inert=false;
@@ -267,7 +277,7 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  padding:16px 16px max(clamp(58px,15dvh,145px),calc(env(safe-area-inset-bottom,0px) + 26px));
  background:linear-gradient(0deg,rgba(8,11,24,.73),transparent 58%);
 }
-#nardino-tap-gate[hidden]{display:none!important}
+#nardino-tap-gate[hidden],html:not(.nardino-tap-pending) #nardino-tap-gate{display:none!important}
 #nardino-tap-start{
  min-width:min(72vw,250px);min-height:50px;padding:10px 24px;border:1px solid #e2b66a;border-radius:999px;
  background:#39192f;color:#ffe9ac;box-shadow:0 4px 26px #0b0a18a6,inset 0 0 0 1px #f7d58b29;
