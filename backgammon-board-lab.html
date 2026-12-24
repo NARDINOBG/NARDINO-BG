@@ -1630,6 +1630,34 @@ html.board-lab-page .lab-entry:focus{outline:none}
 }
 @keyframes lab-private-connected-vs{0%{scale:.87;opacity:.66}55%{scale:1.27;text-shadow:0 0 12px #f3be64}100%{scale:1;opacity:1}}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=358"></script>
+<style>
+.board-lab-page .lab-entry .lab-inline-ai .lab-entry-card,.board-lab-page .lab-entry .lab-search-active .lab-entry-card,.board-lab-page .lab-entry .lab-invite-confirm .lab-entry-card{
+ background:rgba(16,29,54,.74);border:1px solid #cba55e;color:#fff;padding:clamp(11px,2.8svh,22px);
+}
+.board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+ background:rgba(16,29,54,.74);border:1px solid #cba55e;color:#fff;font-size:clamp(12px,3.4svh,15px);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+ grid-template-areas:"title title" "rules right" "length right" "roll right" "cube right";
+}
+.board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-create>.lab-friend-control:nth-of-type(1){grid-area:rules}
+.board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-create>.lab-friend-control:nth-of-type(2){grid-area:length}
+.board-lab-page .lab-friend-right{grid-area:right;display:grid;align-content:start;gap:8px;min-width:0}
+.board-lab-page .lab-friend-timing{display:grid;gap:6px}
+.board-lab-page .lab-friend-timing-modes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.board-lab-page .lab-friend-timing-modes button,.board-lab-page .lab-friend-setup-role>button,.board-lab-page .lab-friend-setup-contact,.board-lab-page .lab-friend-date input,.board-lab-page .lab-friend-setup-contact option{
+ color:#ffdc86;background:#511f35;border:1px solid #b98751;color-scheme:dark;border-radius:8px;
+}
+.board-lab-page .lab-friend-timing-modes button[aria-pressed=true]{background:#71334b;border-color:#ffcb70}
+.board-lab-page .lab-friend-setup-invites{grid-area:auto;grid-template-columns:minmax(0,1fr)}
+.board-lab-page .lab-friend-right>.lab-friend-actions{grid-area:auto;justify-content:stretch}
+.board-lab-page .lab-friend-right>.lab-friend-actions>.lab-friend-submit:only-child{flex:1;max-width:none}
+.board-lab-page .lab-friend-right .lab-friend-status{grid-area:auto}
+.board-lab-page .lab-friend-local-clock{font-size:.9em;color:#ffe5b8}
+.board-lab-page .lab-ai-static-style{color:#ffe3a2;font-weight:650}
+.board-lab-page .lab-entry .lab-search-active .lab-quick-pair{margin-bottom:clamp(12px,3svh,22px)}
+@media(orientation:portrait){
+ .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right"}
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=359"></script>
 </body>
 </html>

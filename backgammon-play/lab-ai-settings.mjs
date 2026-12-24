@@ -15,6 +15,7 @@ export function makeAISettings(fa){
   for(const [value,name] of options){const b=el('button','',name);b.type='button';b.onclick=()=>{selected[id]=value;save();};draws.push(()=>b.setAttribute('aria-pressed',String(selected[id]===value)));row.append(b);}
   form.append(f);
  }
+ const styleGroup=el('fieldset','lab-ai-group lab-ai-style');styleGroup.append(el('legend','','Game Style'),el('span','lab-ai-static-style',l('International','بین‌المللی')));styleGroup.querySelector('legend').textContent=l('Game Style','نوع بازی');form.append(styleGroup);
  group(l('Match Length','طول مسابقه'),'length',[1,3,5,9,11].map(n=>[String(n),fa?n.toLocaleString('fa-IR'):String(n)]));
  group(l('Game Speed','سرعت بازی'),'speed',[['slow',l('Slow','آهسته')],['medium',l('Medium','متوسط')],['fast',l('Fast','سریع')]]);
  group(l('Game Level','سطح بازی'),'level',[['expert',l('Training','آموزشی')],['master',l('Master','استاد')]]);

@@ -27,13 +27,13 @@ export function createPrivateWait({fa,onConnect}){
  }
  function tick(){
   if(!state)return;
-  const start=Date.parse(state.item?.starts_at||state.config?.p_start||''),left=start-Date.now()-offset;
+  const start=Date.parse(state.item?.accepted?state.item?.starts_at||'':state.item?.accept_until||state.config?.p_start||''),left=start-Date.now()-offset;
   timer.hidden=!Number.isFinite(start)||left<=0||Boolean(state.item?.room||state.item?.expired||state.item?.finished);
   if(!timer.hidden)timer.textContent=(state.item?.accepted?L('Starts in: ','شروع تا: '):L('Time left to accept: ','فرصت پذیرش: '))+formatMatchCountdown(left,lang);
  }
  function render(){
   if(!state)return;const {item,player,config}=state,b=item||{},done=Boolean(b.room),accepted=Boolean(b.accepted||done),closed=Boolean(b.expired||b.finished||b.opponent_link_status==='declined');
-  const start=b.starts_at||config?.p_start;const host=b.host||L('You','شما'),guest=b.opponent||player?.name||'',img=b.opponent_avatar||player?.avatar||'';
+  const start=(b.private_play_now||config?.p_play_now)?b.requested_at||config?.local_requested_at:b.starts_at||config?.p_start;const host=b.host||L('You','شما'),guest=b.opponent||player?.name||'',img=b.opponent_avatar||player?.avatar||'';
   const label=closed?(b.finished?L('Match ended','بازی تمام شد'):b.opponent_link_status==='declined'?L('Invitation declined','دعوت رد شد'):L('Invitation expired','مهلت دعوت تمام شد')):accepted?L('Accepted','پذیرفته شد'):L('Waiting to Connect','در انتظار اتصال');
   if(title.textContent!==label)title.textContent=label;box.classList.toggle('lab-private-connected',done);
   const roster=JSON.stringify([host,b.host_avatar,guest,img,done,closed]);if(roster!==lastRoster){lastRoster=roster;pair.replaceChildren(avatar(host,b.host_avatar),vs,avatar(guest,img,!done&&!closed));}
@@ -45,7 +45,7 @@ export function createPrivateWait({fa,onConnect}){
   if(typeof d==='boolean')labels.push(L('Double Cube','دابل کیوب')+': '+(d?L('On','روشن'):L('Off','خاموش')));
   if(typeof a==='boolean')labels.push(L('Auto Roll','تاس خودکار')+': '+(a?L('On','روشن'):L('Off','خاموش')));
   if(JSON.stringify(labels)!==lastSpec){lastSpec=JSON.stringify(labels);spec.replaceChildren(...labels.map(t=>el('p',t)));}
-  if(Number.isFinite(Date.parse(start)))date.textContent=new Intl.DateTimeFormat(lang,{dateStyle:'full',timeStyle:'short'}).format(new Date(start));else date.textContent='';
+  if(Number.isFinite(Date.parse(start)))date.textContent=((b.private_play_now||config?.p_play_now)?L('Play Now · ','همین الان · '):L('Start · ','شروع · '))+new Intl.DateTimeFormat(lang,{dateStyle:'full',timeStyle:'short'}).format(new Date(start));else date.textContent='';
   joinRow.hidden=!done||!key(b.room);
   if(!closed&&!done&&shareFactory&&item){const panel=shareFactory(item);if(panel!==lastInviteNode){lastInviteNode=panel;shares.replaceChildren(panel);}}else if(shares.childNodes.length){lastInviteNode=null;shares.replaceChildren();}
   tick();
