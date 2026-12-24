@@ -84,9 +84,9 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  }
  for(const [role,label] of [['opponent',loc('Invite Opponent','دعوت حریف')]]){
   const wrap=el('div','lab-friend-setup-role'),button=choice(''),select=el('select','lab-friend-setup-contact');
-  const selected=el('span','lab-friend-selected'),portrait=el('span','lab-friend-selected-portrait'),photo=el('img'),initial=el('span'),personName=el('span','lab-friend-selected-name');
+  const selected=el('span','lab-friend-selected'),portrait=el('span','lab-friend-selected-portrait'),photo=el('img'),initial=el('span'),personName=el('span','lab-friend-selected-name'),playerID=el('small','lab-friend-selected-id'),identity=el('span','lab-friend-selected-identity');
   selected.hidden=true;photo.hidden=true;photo.alt='';portrait.setAttribute('aria-hidden','true');
-  portrait.append(initial,photo);selected.append(portrait,personName);button.append(el('span','',loc('Opponent','حریف')),selected);
+  portrait.append(initial,photo);identity.append(personName,playerID);selected.append(portrait,identity);button.append(el('span','',loc('Opponent','حریف')),selected);
   let painted='',photoURL='';
   const paintPhoto=source=>{
    photoURL='';try{if(source){const url=new URL(source,document.baseURI);if(url.protocol==='https:'&&!url.username&&!url.password)photoURL=url.href;}}catch{}
@@ -94,17 +94,24 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
    if(photoURL)photo.src=photoURL;else photo.removeAttribute('src');
   };
   photo.addEventListener('error',()=>{photo.hidden=true;initial.hidden=false;});
+  function paintPlayerID(contact){
+   const id=String(contact?.public_player_id??'').trim();
+   playerID.hidden=!id;playerID.textContent=id?'ID: '+id:'';
+   selected.title=contact?[contact.username,playerID.textContent].filter(Boolean).join(' · '):'';
+  }
   function paintSelection(){
    const id=select.value;if(painted===id)return;painted=id;
    const contact=contactRows?.find(row=>row.user_id===id);
    selected.hidden=!contact;
    const name=contact?.username||loc('Friend','دوست');personName.textContent=contact?name:'';
-   initial.textContent=Array.from(name.trim())[0]?.toLocaleUpperCase()||'?';paintPhoto(contact?.avatar_url);
-   if(contact&&!photoURL&&api){
-    const query=new URLSearchParams({select:'username,avatar_url',user_id:'eq.'+id,limit:'1'});
+   initial.textContent=Array.from(name.trim())[0]?.toLocaleUpperCase()||'?';paintPhoto(contact?.avatar_url);paintPlayerID(contact);
+   if(contact&&(!photoURL||!contact.public_player_id)&&api){
+    const query=new URLSearchParams({select:'public_player_id,avatar_url',user_id:'eq.'+id,limit:'1'});
     void api.request('nardino_card_player_profiles?'+query).then(rows=>{
-     const avatar=rows?.[0]?.avatar_url;if(!avatar)return;contact.avatar_url=avatar;
-     if(select.value===id)paintPhoto(avatar);
+     const profile=rows?.[0];if(!profile)return;
+     if(profile.public_player_id)contact.public_player_id=profile.public_player_id;
+     if(profile.avatar_url)contact.avatar_url=profile.avatar_url;
+     if(select.value===id){if(!photoURL)paintPhoto(contact.avatar_url);paintPlayerID(contact);}
     }).catch(()=>{});
    }
   }
