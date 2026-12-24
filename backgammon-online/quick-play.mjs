@@ -18,9 +18,45 @@ function photo(node,name,avatar,{keep=false}={}){
  if(!keep||!node.querySelector('img'))node.textContent=Array.from(name||'?')[0]||'?';
  const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
  const job={href};pendingPhotos.set(node,job);
- img.onload=()=>{if(pendingPhotos.get(node)===job){pendingPhotos.delete(node);node.replaceChildren(img);}};
- img.onerror=()=>{if(pendingPhotos.get(node)===job)pendingPhotos.delete(node);};
- img.src=href;
+ return new Promise(resolve=>{
+  let settled=false;
+  const settle=ok=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(pendingPhotos.get(node)===job){pendingPhotos.delete(node);if(ok)node.replaceChildren(img);}
+   resolve(ok);
+  };
+  const timer=setTimeout(()=>settle(false),1100);
+  img.onload=()=>settle(true);img.onerror=()=>settle(false);img.src=href;
+ });
+}
+const toRgb=c=>'rgb('+c.map(x=>Math.round(x)).join(',')+')';
+const blend=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t);
+export function avatarProgressGradient(own,other){
+ const pale=[246,238,247];
+ return 'linear-gradient(90deg, '+toRgb(own)+' 0%, '+toRgb(blend(own,pale,.72))+' 50%, '+toRgb(blend(other,pale,.72))+' 50%, '+toRgb(other)+' 100%)';
+}
+async function avatarColor(source,fallback){
+ if(!source)return fallback;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),700);
+ try{
+  const u=new URL(source);if(u.protocol!=='https:')return fallback;
+  const r=await fetch(u.href,{signal:controller.signal,credentials:'omit',mode:'cors',referrerPolicy:'no-referrer'});
+  if(!r.ok)return fallback;
+  const image=await createImageBitmap(await r.blob(),{resizeWidth:24,resizeHeight:24,resizeQuality:'high'});
+  const c=document.createElement('canvas');c.width=c.height=24;const ctx=c.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0);image.close();
+  const p=ctx.getImageData(0,0,24,24).data,bins=new Map();
+  for(let i=0;i<p.length;i+=4){
+   const x=(i/4)%24-11.5,y=Math.floor(i/96)-11.5;if(x*x+y*y>132||p[i+3]<180)continue;
+   const rgb=[p[i],p[i+1],p[i+2]],max=Math.max(...rgb),min=Math.min(...rgb);
+   if(max<30||min>230||max-min<17)continue;
+   const k=rgb.map(n=>Math.floor(n/48)).join(':'),weight=(.35+(max-min)/175)*(max<69?.6:1);
+   let b=bins.get(k);if(!b){b={weight:0,c:[0,0,0]};bins.set(k,b);}
+   b.weight+=weight;for(let j=0;j<3;j++)b.c[j]+=rgb[j]*weight;
+  }
+  const best=[...bins.values()].sort((a,b)=>b.weight-a.weight)[0];
+  return best?best.c.map(v=>v/best.weight):fallback;
+ }catch{return fallback;}finally{clearTimeout(timer);}
 }
 export function attachQuickPlay({modes,button,board,onStart,onClose}){
  const fa=document.documentElement.lang==='fa',msg=(en,persian)=>fa?persian:en;
@@ -53,12 +89,16 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
  const navigation=elem('div','','lab-quick-actions');const cancel=elem('button',msg('Cancel','لغو'),'lab-entry-mode');
  const access=elem('a',msg('Sign in','ورود'),'lab-entry-mode');access.hidden=true;
  const retry=elem('button',msg('Try again','تلاش دوباره'),'lab-entry-mode');retry.hidden=true;
- cancel.type=retry.type='button';navigation.append(cancel,retry,access);panel.append(title,pair,rules,time,status,navigation);modes.after(panel);
+ const progress=elem('div','','lab-quick-prep');progress.hidden=true;progress.setAttribute('role','progressbar');progress.setAttribute('aria-label',msg('Preparing board','آماده‌سازی تخته'));progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');
+ const track=elem('div','','lab-quick-prep-track'),fill=elem('div','','lab-quick-prep-fill'),count=elem('span','0%','lab-quick-prep-count');
+ count.setAttribute('aria-hidden','true');track.append(fill);progress.append(track,count);
+ const paintProgress=value=>{progress.setAttribute('aria-valuenow',String(value));fill.style.clipPath='inset(0 '+(100-value)+'% 0 0)';count.textContent=value+'%';};
+ cancel.type=retry.type='button';navigation.append(cancel,retry,access);panel.append(title,pair,rules,time,status,progress,navigation);modes.after(panel);
  other.avatar.classList.add('searching');
  function clearTimers(){clearTimeout(ticker);clearInterval(elapsedTimer);}
  function dismiss(){
   requestEpoch++;clearTimers();active=false;busy=false;cancelRequested=false;retrying=false;finished=false;
-  panel.hidden=true;modes.hidden=false;onClose?.();button.focus();
+  panel.hidden=true;progress.hidden=true;modes.hidden=false;onClose?.();button.focus();
  }
  function clearTicket(){
   try{sessionStorage.removeItem(ticketKey);}catch{}
@@ -71,18 +111,31 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
    msg('Quick Play is not enabled on this preview server yet.','بازی سریع هنوز روی سرور آزمایشی فعال نشده.'):
    msg('The connection was interrupted. Try again.','ارتباط قطع شد. دوباره امتحان کن.');
  }
- function showMatch(response){
+ async function showMatch(response){
   if(finished||!uuid.test(response?.room||''))return;
-  finished=true;active=false;clearTimers();cancel.hidden=true;retry.hidden=true;clearTicket();
+  const epoch=requestEpoch;finished=true;active=false;clearTimers();cancel.hidden=true;retry.hidden=true;clearTicket();
   other.avatar.classList.remove('searching');
   other.name.textContent=response.opponent_name||msg('Opponent','حریف');
-  photo(other.avatar,other.name.textContent,response.opponent_avatar);
-  title.textContent=msg('Opponent Found','حریف پیدا شد');status.textContent=title.textContent;time.hidden=true;
-  setTimeout(()=>{
-   const href=new URL('./match.html',import.meta.url);
-   href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en'});
-   location.assign(href.href);
-  },INTRO_MS);
+  title.textContent=msg('Opponent Found','حریف پیدا شد');status.textContent='';time.hidden=true;
+  await photo(other.avatar,other.name.textContent,response.opponent_avatar);
+  const [own,opponent]=await Promise.all([avatarColor(me.avatar.querySelector('img')?.src,[211,161,68]),avatarColor(other.avatar.querySelector('img')?.src,[219,88,150])]);
+  if(epoch!==requestEpoch||!finished)return;
+  fill.style.background=avatarProgressGradient(own,opponent);progress.hidden=false;paintProgress(0);
+  status.textContent=msg('Preparing Board','در حال آماده‌سازی تخته');
+  const start=performance.now();
+  const draw=now=>{
+   if(epoch!==requestEpoch||!finished)return;
+   const value=Math.min(100,Math.floor((now-start)/INTRO_MS*100));
+   paintProgress(value);
+   if(value<100){requestAnimationFrame(draw);return;}
+   requestAnimationFrame(()=>{
+    if(epoch!==requestEpoch||!finished)return;
+    const href=new URL('./match.html',import.meta.url);
+    href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en'});
+    location.assign(href.href);
+   });
+  };
+  requestAnimationFrame(draw);
  }
  async function rpc(action){
   return api.request('rpc/nardino_backgammon_quick_play',{p_action:action,p_rule:rule,p_ticket:ticket});
@@ -151,6 +204,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;retrying=false;
   modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
   retry.textContent=msg('Try again','تلاش دوباره');retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
+  progress.hidden=true;paintProgress(0);
   other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.replaceChildren(orbit);other.avatar.classList.add('searching');
   rule='modern';
   rules.textContent=msg('Single Point','تک‌امتیازی');

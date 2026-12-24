@@ -1658,6 +1658,57 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right"}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=359"></script>
+<style>
+.board-lab-page .lab-entry .lab-search-active .lab-entry-card{
+ padding:clamp(14px,3.8svh,28px) clamp(16px,3vw,32px);
+}
+@media(orientation:landscape){
+ .board-lab-page .lab-entry>.lab-entry-layout.lab-search-active{width:min(100%,530px);max-width:530px}
+}
+.board-lab-page .lab-search-active .lab-quick-pair{direction:ltr;margin-bottom:clamp(17px,4svh,29px)}
+.board-lab-page .lab-search-active .lab-quick-panel{row-gap:clamp(7px,1.65svh,13px)}
+.board-lab-page .lab-quick-prep{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:11px;margin-top:5px}
+.board-lab-page .lab-quick-prep-track{height:11px;background:#0c152ae0;border:1px solid #d1a665b8;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px #070e1e}
+.board-lab-page .lab-quick-prep-fill{width:100%;height:100%;background:linear-gradient(90deg,#d3a144,#ebd19b 50%,#edafcc 50%,#db5896)}
+.board-lab-page .lab-quick-prep-count{font-size:13px;min-width:3.5ch;color:#fff4d4;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+<style>
+.board-lab-page dialog.lab-friend-calendar{box-sizing:border-box;width:min(370px,94vw);max-height:92svh;overflow:auto;padding:12px 14px 14px;border:1px solid #d6ad6d;border-radius:15px;background:#1a2841;color:#ffe5a2;box-shadow:0 14px 40px #040819b0;color-scheme:dark}
+.board-lab-page dialog.lab-friend-calendar:not([open]){display:none!important}
+.board-lab-page .lab-friend-calendar::backdrop{background:#0a101da0;backdrop-filter:blur(2px)}
+.board-lab-page .lab-friend-calendar h3{margin:0 0 12px;text-align:center;font-size:17px}
+.board-lab-page .lab-friend-calendar-nav,.board-lab-page .lab-friend-calendar-actions,.board-lab-page .lab-friend-calendar-time{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.board-lab-page .lab-friend-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;margin:8px 0}
+.board-lab-page .lab-friend-calendar button,.board-lab-page .lab-friend-calendar input{background:#512034;border:1px solid #b58659;color:#ffdc89;border-radius:6px;min-height:30px;padding:3px 5px}
+.board-lab-page .lab-friend-calendar button[aria-pressed=true]{background:#f0c573;color:#2c1020;font-weight:800}
+.board-lab-page .lab-friend-calendar button:disabled{opacity:.35}
+.board-lab-page .lab-friend-calendar-note{margin:5px 0;min-height:1.1em;color:#ffe3a3;font-size:12px}
+.board-lab-page .lab-friend-calendar input[type=datetime-local]{box-sizing:border-box;width:100%;min-height:41px;padding:7px 10px;white-space:nowrap}
+</style>
+<style>
+.board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+ grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right" "rooms rooms";padding-block:clamp(8px,2.2svh,15px);row-gap:7px
+}
+@media(orientation:landscape) and (min-width:740px){
+ .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+   grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(142px,1.06fr);
+   grid-template-areas:"title title title" "rules length right" "roll cube right" "rooms rooms rooms";align-items:start;column-gap:clamp(6px,1.3vw,13px)
+ }
+}
+.board-lab-page .lab-friend-my-room{grid-area:rooms;justify-self:stretch;min-height:36px}
+.board-lab-page .lab-friend-create .lab-friend-options{flex-wrap:wrap;gap:4px}
+.board-lab-page .lab-friend-create .lab-friend-options>.lab-friend-choice{padding-inline:6px;min-width:min(29px,100%)}
+.board-lab-page .lab-entry .lab-my-room-screen .lab-entry-card{background:rgba(16,29,54,.76);border:1px solid #cba55e;color:#fff;padding:12px;grid-template-rows:auto}
+.board-lab-page .lab-my-rooms{display:grid;gap:8px;color:#fff;min-width:0}
+.board-lab-page .lab-my-rooms[hidden]{display:none!important}
+.board-lab-page .lab-my-rooms h3,.board-lab-page .lab-my-rooms p{margin:0}
+.board-lab-page .lab-my-room-entry{border-top:1px solid #9f754f80;padding-block:8px;display:grid;gap:7px}
+.board-lab-page .lab-my-room-person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.board-lab-page .lab-my-room-person small{display:block;color:#f4d4a2}
+.board-lab-page .lab-my-room-avatar{display:grid;place-items:center;width:34px;height:34px;border:1px solid #c7a270;border-radius:50%;overflow:hidden}
+.board-lab-page .lab-my-room-avatar img{width:100%;height:100%;object-fit:cover}
+.board-lab-page .lab-my-room-actions{display:flex;flex-wrap:wrap;gap:4px}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=360"></script>
 </body>
 </html>

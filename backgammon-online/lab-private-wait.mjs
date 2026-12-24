@@ -17,7 +17,7 @@ export function createPrivateWait({fa,onConnect}){
  let state=null,pollId,clockId,joinId,nonce=0,api,shareFactory,busy=false,offset=0,matchReady='',lastRoster='',lastSpec='',lastInviteNode;
  function avatar(label,url,pending=false){
   const col=el('div','','lab-quick-profile'),a=el('span',label?[...label][0].toUpperCase():'','lab-quick-avatar');
-  if(url)try{const src=new URL(url);if(src.protocol==='https:'){const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.src=src.href;img.onerror=()=>img.remove();a.append(img);}}catch{}
+  if(url)try{const src=new URL(url,location.href);if(src.protocol==='https:'){const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.src=src.href;img.onerror=()=>img.remove();a.append(img);}}catch{}
   if(pending){a.classList.add('searching','lab-private-pending-seat');const ns='http://www.w3.org/2000/svg',o=document.createElementNS(ns,'svg'),r=document.createElementNS(ns,'circle');
    for(const [k,v] of Object.entries({class:'lab-quick-orbit',viewBox:'0 0 52 52','aria-hidden':'true',focusable:'false'}))o.setAttribute(k,v);
    for(const [k,v] of Object.entries({cx:26,cy:26,r:23,fill:'none',stroke:'#f2cb85','stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round'}))r.setAttribute(k,v);
@@ -47,7 +47,7 @@ export function createPrivateWait({fa,onConnect}){
   if(JSON.stringify(labels)!==lastSpec){lastSpec=JSON.stringify(labels);spec.replaceChildren(...labels.map(t=>el('p',t)));}
   if(Number.isFinite(Date.parse(start)))date.textContent=((b.private_play_now||config?.p_play_now)?L('Play Now · ','همین الان · '):L('Start · ','شروع · '))+new Intl.DateTimeFormat(lang,{dateStyle:'full',timeStyle:'short'}).format(new Date(start));else date.textContent='';
   joinRow.hidden=!done||!key(b.room);
-  if(!closed&&!done&&shareFactory&&item){const panel=shareFactory(item);if(panel!==lastInviteNode){lastInviteNode=panel;shares.replaceChildren(panel);}}else if(shares.childNodes.length){lastInviteNode=null;shares.replaceChildren();}
+  if(!closed&&!done&&shareFactory&&item&&!config?.p_play_now&&!(config?.invited_roles?.includes('opponent')&&config?.invited_roles?.includes('spectator'))){const panel=shareFactory(item);if(panel!==lastInviteNode){lastInviteNode=panel;shares.replaceChildren(panel);}}else if(shares.childNodes.length){lastInviteNode=null;shares.replaceChildren();}
   tick();
  }
  function connect(){
