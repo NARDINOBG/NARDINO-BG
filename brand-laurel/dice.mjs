@@ -27,19 +27,25 @@ function logoPose(Matrix,age,reduced){
    .rotateAxisAngle(0,0,1,-7+12*Math.sin(phase));
 }
 
-function enablePhaseFallback(die,ageAt){
+function enablePhaseFallback(die,ageAt,monitor=null){
  const view=die.ownerDocument.defaultView;
  const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
  if(!Matrix){die.querySelector('.die-fallback')?.removeAttribute('hidden');return;}
  const cube=die.querySelector('.cube');
  const reduced=view.matchMedia('(prefers-reduced-motion: reduce)');
+ let frame=0;
  function draw(now){
-  if(!die.isConnected||die.classList.contains('metal-rendered'))return;
+  frame=0;
+  if(!die.isConnected||die.classList.contains('metal-rendered')||(monitor&&!monitor.visible()))return;
   if(!die.ownerDocument.hidden && cube.style.animationPlayState!=='paused'){
    cube.style.transform=logoPose(Matrix,ageAt(now),reduced.matches).toString();
   }
-  view.requestAnimationFrame(draw);
+  frame=view.requestAnimationFrame(draw);
  }
+ monitor?.listen(visible=>{
+  if(!visible&&frame){view.cancelAnimationFrame(frame);frame=0;}
+  else if(visible&&!frame)frame=view.requestAnimationFrame(draw);
+ });
  cube.style.animationName='none';
  draw(view.performance.now());
  die.classList.add('legacy-die-drag');
@@ -292,7 +298,7 @@ function enableBrandDice(root,onTap){
 
 
 
-function enableLegacyLighting(root){
+function enableLegacyLighting(root,monitor=null){
   const cube = root.querySelector('.cube');
   if(!cube)return;
 const shell = cube.parentElement;
@@ -302,8 +308,11 @@ const matrixFor = element => new Matrix(getComputedStyle(element).transform === 
   ? undefined : getComputedStyle(element).transform);
 const faces = [...cube.querySelectorAll('.face')].map(element => [element, matrixFor(element)]);
 const light = [-.43,-.68,.59];
+if(!faces.length)return;
+let frame=0;
 function paintRims() {
-  if (!cube.isConnected) return;
+  frame=0;
+  if (!cube.isConnected||(monitor&&!monitor.visible())) return;
   if (!document.hidden && shell.parentElement.classList.contains('legacy-die-drag')) {
     const orientation = matrixFor(shell).multiply(matrixFor(cube));
     for (const [face, local] of faces) {
@@ -314,12 +323,66 @@ function paintRims() {
       face.style.setProperty('--rim-angle',angle.toFixed(2)+'deg');
     }
   }
-  requestAnimationFrame(paintRims);
+  frame=requestAnimationFrame(paintRims);
 }
-requestAnimationFrame(paintRims);
+monitor?.listen(visible=>{
+ if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}
+ else if(visible&&!frame)frame=requestAnimationFrame(paintRims);
+});
+frame=requestAnimationFrame(paintRims);
 }
 
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
+let cachedMenuMesh;
+function menuMesh(){
+ if(cachedMenuMesh)return cachedMenuMesh;
+  // Sample a single smooth rounded cube. The shared curve avoids a shoulder at the corners.
+  const across = Array.from({length:53}, (_,index) => index / 52 - .5);
+  const sides = [
+    [1,(u,v)=>[u,v,.5]], [6,(u,v)=>[-u,v,-.5]],
+    [2,(u,v)=>[.5,v,-u]], [5,(u,v)=>[-.5,v,u]],
+    [3,(u,v)=>[u,-.5,v]], [4,(u,v)=>[u,.5,-v]],
+  ];
+  const vertices = [];
+  const indices = [];
+  const row = across.length;
+  for (const [number, map] of sides) {
+    const start = vertices.length / 9;
+    for (const v of across) {
+      for (const u of across) {
+        const point = map(u,v);
+        const distance = Math.pow(point.reduce((sum,c) => sum + c ** 6, 0), 1 / 6);
+        const surface = point.map(c => c * .5 / distance);
+        const gradient = point.map(c => c ** 5);
+        const length = Math.hypot(...gradient);
+        vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
+      }
+    }
+    for (let y=0; y<row-1; y++) {
+      for (let x=0; x<row-1; x++) {
+        const a=start+y*row+x, b=a+1, c=a+row, d=c+1;
+        indices.push(a,b,c,b,d,c);
+      }
+    }
+  }
+
+ return cachedMenuMesh={vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+}
+function menuVisibility(die){
+ const view=die.ownerDocument.defaultView,doc=die.ownerDocument;
+ const target=die.getRootNode().host??die, callbacks=new Set();
+ let intersects=true,shown=!doc.hidden;
+ function update(){
+  const next=intersects&&!doc.hidden&&target.isConnected;
+  if(next!==shown){shown=next;for(const cb of callbacks)cb(next);}
+ }
+ if(typeof view.IntersectionObserver==='function'){
+  const observer=new view.IntersectionObserver(([entry])=>{intersects=entry.isIntersecting;update();});
+  observer.observe(target);
+ }
+ doc.addEventListener('visibilitychange',update);
+ return {visible:()=>shown,listen:fn=>callbacks.add(fn)};
+}
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -410,39 +473,11 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
   gl.useProgram(program);
 
-  // Sample a single smooth rounded cube. The shared curve avoids a shoulder at the corners.
-  const across = Array.from({length:53}, (_,index) => index / 52 - .5);
-  const sides = [
-    [1,(u,v)=>[u,v,.5]], [6,(u,v)=>[-u,v,-.5]],
-    [2,(u,v)=>[.5,v,-u]], [5,(u,v)=>[-.5,v,u]],
-    [3,(u,v)=>[u,-.5,v]], [4,(u,v)=>[u,.5,-v]],
-  ];
-  const vertices = [];
-  const indices = [];
-  const row = across.length;
-  for (const [number, map] of sides) {
-    const start = vertices.length / 9;
-    for (const v of across) {
-      for (const u of across) {
-        const point = map(u,v);
-        const distance = Math.pow(point.reduce((sum,c) => sum + c ** 6, 0), 1 / 6);
-        const surface = point.map(c => c * .5 / distance);
-        const gradient = point.map(c => c ** 5);
-        const length = Math.hypot(...gradient);
-        vertices.push(...surface, ...gradient.map(c => c / length), u, v, number);
-      }
-    }
-    for (let y=0; y<row-1; y++) {
-      for (let x=0; x<row-1; x++) {
-        const a=start+y*row+x, b=a+1, c=a+row, d=c+1;
-        indices.push(a,b,c,b,d,c);
-      }
-    }
-  }
+  const {vertices,indices}=menuMesh();
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   for (const [name, size, offset] of [['point',3,0],['normal',3,3],['markPosition',2,6],['faceNumber',1,8]]) {
     const location = gl.getAttribLocation(program, name);
     gl.enableVertexAttribArray(location);
@@ -468,13 +503,16 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
     canvas.hidden=true;
     canvas.style.display='none';
     die.classList.remove('metal-rendered');
-    if(die.querySelector('.face'))enablePhaseFallback(die,ageAt);
-    else sparkleFallback(die);
+    if(die.querySelector('.face')){
+      enablePhaseFallback(die,ageAt,monitor);
+      if(monitor)enableLegacyLighting(root,monitor);
+    }else sparkleFallback(die);
   });
-  let lastDraw=-Infinity;
+  let lastDraw=-Infinity,frame=0;
   function draw(now) {
-    if (!die.isConnected) return;
-    if (now-lastDraw<minFrameMs){requestAnimationFrame(draw);return;}
+    frame=0;
+    if (!die.isConnected||gl.isContextLost()||(monitor&&!monitor.visible())) return;
+    if (now-lastDraw<minFrameMs){frame=requestAnimationFrame(draw);return;}
     lastDraw=now;
     if (!document.hidden && die.clientWidth > 0 && !gl.isContextLost()) {
       const reduced = reducedMotion.matches||!allowsMotion();
@@ -512,13 +550,17 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
         die.classList.add('metal-rendered');
       }
     }
-    requestAnimationFrame(draw);
+    frame=requestAnimationFrame(draw);
   }
+  monitor?.listen(visible=>{
+    if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}
+    else if(visible&&!frame){lastDraw=-Infinity;frame=requestAnimationFrame(draw);}
+  });
   draw(performance.now());
   return true;
 }
  
-export function mountLaurelDice(root,onTap){
+export function mountLaurelDice(root,onTap,{menu=false}={}){
   const die=root.querySelector('.dice');
   if(!die || die.querySelector('.nd-directional-shell'))return;
   sparkleRuby(root);
@@ -532,11 +574,13 @@ export function mountLaurelDice(root,onTap){
    if(!isHeader){try{start=view.parent.__nardinoDiceEpoch??epoch;}catch{}}
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
-  if(!enableMetalDice(root,ageAt)){
-   if(isHeader)enablePhaseFallback(die,ageAt);
+  const monitor=menu?menuVisibility(die):null;
+  const live=enableMetalDice(root,ageAt,{monitor});
+  if(!live){
+   if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);
   }
-  enableLegacyLighting(root);
+  if(!live||!menu)enableLegacyLighting(root,monitor);
 }
 
 // Keep the legacy two-die header artwork and its original CSS keyframes.
@@ -560,8 +604,8 @@ export function mountCompactLogoDice(root=document){
 }
 
 // Reuse the NARDINO logo mesh and gold material without adding another touch target.
-export function mountDecorativeLogoDie(root,allowsMotion){
+export function mountDecorativeLogoDie(root,allowsMotion,{menu=false}={}){
  const start=performance.now();
- try{enableMetalDice(root,now=>Math.max(0,(now-start)/1320),{allowsMotion,minFrameMs:30});}
+ try{enableMetalDice(root,now=>Math.max(0,(now-start)/1320),{allowsMotion,minFrameMs:30,monitor:menu?menuVisibility(root.querySelector('.dice')??root):null});}
  catch{/* Keep the CSS die if the device has no WebGL. */}
 }

@@ -1,7 +1,7 @@
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
-import './brand-laurel/component.mjs?v=264-hit-area';
-import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
+import './brand-laurel/component.mjs?v=291-menu';
+import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=291-menu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=273';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=268';
@@ -565,22 +565,31 @@ function paintMenuDie(die,state,t){
  die.style.transform=pose;
 }
 function animateMenuDice(layer){
- const dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
- let atlas=getMenuAtlas();
+ let dice=[],atlas,readyToDraw=false;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,lastPaint=-Infinity;
- const canSpin=()=>layer.isConnected&&!layer.hidden&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
+ const canSpin=()=>layer.isConnected&&!layer.hidden&&(layer.tagName!=='DIALOG'||layer.open)&&!document.hidden&&!reduce.matches&&document.documentElement.dataset.labAnimations!=='off';
+ function attachSurface(die,state){
+  if(state.surface)return;
+  const canvas=makePreviewDieCanvas();canvas.className='lab-menu-die-canvas';canvas.hidden=true;
+  die.after(canvas);state.surface={canvas,ctx:canvas.getContext('2d')};
+ }
+ const afterPaint=()=>requestAnimationFrame(()=>setTimeout(()=>{readyToDraw=true;sync();},0));
  function draw(t){
   frame=0;
-  if(!canSpin())return;
+  if(!canSpin()||!readyToDraw)return;
   frame=requestAnimationFrame(draw);
-  if(t-lastPaint<24)return;
+  const dragging=dice.some(die=>menuDiceState.get(die)?.drag);
+  if(!dragging&&t-lastPaint<25)return;
   lastPaint=t;
+  if(atlas===undefined)atlas=getMenuAtlas();
   if(atlas){
    try{
     const jobs=dice.map(die=>{
      const state=menuDiceState.get(die);
-     if(!state?.surface?.ctx)return null;
+     if(!state)return null;
+     attachSurface(die,state);
+     if(!state.surface?.ctx)return null;
      const pose=dicePose(state,t),matrix=safeDieMatrix(pose),lift=matrix.m42,look=diceLooks[state.key];
      matrix.m41=matrix.m42=matrix.m43=0;
      return {die,state,pose,lift,ctx:state.surface.ctx,matrix:matrix.toFloat32Array(),colors:state.key==='gold'?null:diceRGB[state.key],material:look.material,onePip:look.one?hexRGB(look.one):null};
@@ -601,7 +610,7 @@ function animateMenuDice(layer){
   for(const die of dice){
    const state=menuDiceState.get(die);
    if(state){
-    try{paintMenuDie(die,state,t);}
+    try{attachSurface(die,state);paintMenuDie(die,state,t);}
     catch{if(state.surface)state.surface.canvas.hidden=true;state.surface=null;die.classList.remove('lab-menu-die-rendered');}
    }
   }
@@ -609,13 +618,18 @@ function animateMenuDice(layer){
  function sync(){
   if(frame)cancelAnimationFrame(frame);
   frame=0;
-  if(canSpin())frame=requestAnimationFrame(draw);
+  dice=[...layer.querySelectorAll('.lab-menu-die-pair .lab-css-die')];
+  if(readyToDraw&&dice.length&&canSpin())frame=requestAnimationFrame(draw);
  }
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pageshow',sync);
  reduce.addEventListener?.('change',sync);
- new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
- sync();
+ const observer=new MutationObserver(sync);
+ observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
+ observer.observe(layer,{attributes:true,attributeFilter:['hidden','open']});
+ const grid=layer.querySelector('.lab-cosmetics-grid');
+ if(grid)observer.observe(grid,{childList:true});
+ afterPaint();
 }
 function bindDiceDrag(button,select){
  const dice=[...button.querySelectorAll('.lab-css-die')];
@@ -623,10 +637,7 @@ function bindDiceDrag(button,select){
   const state={dir:i?-flip:flip,speed:39+Math.random()*20,axis:.65+Math.random()*.65,phase:Math.random()*7,epoch:performance.now(),
    base:'rotateX('+(-38+Math.random()*80)+'deg) rotateY('+(Math.random()*360)+'deg)',drag:null};
   state.key=button.dataset.look;
-  const canvas=makePreviewDieCanvas();
-  canvas.className='lab-menu-die-canvas';canvas.hidden=true;die.after(canvas);
-  state.surface={canvas,ctx:canvas.getContext('2d')};
-  menuDiceState.set(die,state);paintMenuDie(die,state,state.epoch);return state;
+  menuDiceState.set(die,state);die.style.transform=dicePose(state,state.epoch);return state;
  });
  let lastX,lastY,matrices,samples,holdTimer,held=false,downAt;
  const holdMs=190;
@@ -670,7 +681,7 @@ function bindDiceDrag(button,select){
     const delta=new DOMMatrix().rotate(-dy*3.2*z,dx*3.2*z,dx*.32*z);
     matrices[i]=delta.multiply(matrices[i]);
     states[i].drag=matrices[i].toString();
-    if(!getMenuAtlas()||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.labAnimations==='off')paintMenuDie(dice[i],states[i],performance.now());
+    if(!menuAtlasRenderer||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.labAnimations==='off')paintMenuDie(dice[i],states[i],performance.now());
    }
   },
   end(_x,_y,cancelled,e){
@@ -681,7 +692,7 @@ function bindDiceDrag(button,select){
     const state=states[i];
     if(!state.drag)continue;
     state.base=state.drag;state.epoch=now;state.drag=null;state.glide=velocity;
-    if(!getMenuAtlas()||noMotion)paintMenuDie(dice[i],state,now);
+    if(!menuAtlasRenderer||noMotion)paintMenuDie(dice[i],state,now);
    }
   }
  },true);
@@ -1469,7 +1480,7 @@ function showEntryMenu(board,openAI){
     die.queued=false;
     if(!layer.isConnected||layout.hidden||die.started)return;
     die.started=true;
-    mountDecorativeLogoDie(die.node,()=>!layout.hidden&&root.dataset.labAnimations!=='off');
+    mountDecorativeLogoDie(die.node,()=>!layout.hidden&&root.dataset.labAnimations!=='off',{menu:true});
    },die.delay);
   }
  };

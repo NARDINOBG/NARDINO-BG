@@ -1,4 +1,4 @@
-import {mountLaurelDice} from './dice.mjs?v=313-logo-continuity';
+import {mountLaurelDice} from './dice.mjs?v=291-menu';
 
 const sourceURL='/NARDINO-BG/brand-logo.html?v=313-logo-continuity';
 let templatePromise;
@@ -74,7 +74,9 @@ export class NardinoLogo extends HTMLElement{
     const hit=document.createElement('span');hit.className='logo-home-target';hit.setAttribute('aria-hidden','true');
     root.querySelector('.brand')?.append(hit);
    }
-   mountLaurelDice(root);
+   const path=location.pathname;
+   const menu=Boolean(this.closest('.lab-entry')||/\/(?:index|board-preview-menu|card-games|friendly-invitations|friendly-room|tournaments|in-person-tournaments|backgammon-history)\.html$/.test(path)||/\/chess\/$/.test(path));
+   mountLaurelDice(root,undefined,{menu});
   }catch{
    const fallback=document.createElement('img');
    fallback.src='/NARDINO-BG/nardino-logo.png';fallback.alt='NARDINO';
