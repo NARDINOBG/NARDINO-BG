@@ -1,7 +1,7 @@
 import './brand-laurel/component.mjs?v=264-hit-area';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=218';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=273';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=268';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
@@ -1264,7 +1264,7 @@ function showEntryMenu(board,openAI){
    const account=new URL('./account.html',location.href);
    account.searchParams.set('return',back.pathname+back.search);location.assign(account.href);
   }else if(data?.type==='nardino-friend-begin'&&validKey(data.room)&&validKey(data.booking)){
-   const match=new URL('./backgammon-online/match.html',location.href);
+   const match=new URL('./backgammon-online/match.html?v=273',location.href);
    flushMenuDiceSelection();setAppearance('board',appearance.board,true);
    match.search=new URLSearchParams({room:data.room,booking:data.booking,appearance:'1',lang:fa?'fa':'en'});
    location.assign(match.href);

@@ -1028,7 +1028,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.head.append(forcedMoveStyle);
  let forcedMoveSuppressed=false;
  const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
- const autoRollEnabled=()=>room?.board_style==='traditional'||room?.auto_roll===true;
+ const autoRollEnabled=()=>room?.auto_roll===true||
+   (room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true);
  function needsBarPass(){
    return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
     Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
@@ -1592,7 +1593,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
     let r;
     for(let attempt=0;attempt<4;attempt++){
-     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private').eq('id',roomId).maybeSingle();
+     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private,iranian_auto_roll_optional').eq('id',roomId).maybeSingle();
      if(r.error)throw r.error;
      if(r.data?.status==='active'&&[r.data.host_id,r.data.guest_id].includes(uid))break;
      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,650));

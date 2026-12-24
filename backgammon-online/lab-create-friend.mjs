@@ -6,7 +6,7 @@ const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function bookingOptions({points,style,cube,autoRoll,start},now=Date.now()){
  const length=LENGTHS[points],date=start?.getTime(),intl=style==='modern';
  if(!length||!['modern','traditional'].includes(style)||!Number.isFinite(date)||date<=now||date>now+90*86400000)return null;
- return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:intl&&autoRoll};
+ return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:Boolean(autoRoll)};
 }
 export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlySession}){
  const loc=(en,local)=>fa?local:en;
@@ -24,10 +24,11 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  };
  const length=radio(loc('Match Length','طول مسابقه'),'lab-friend-wide',Object.keys(LENGTHS).map(p=>[p,fa?Number(p).toLocaleString('fa-IR'):p,loc(p+' points',p+' امتیاز')]),()=>points,v=>points=v);
  const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide',[['modern',loc('International','بین‌المللی')],['traditional',loc('Iranian','ایرانی')]],()=>style,v=>style=v);
- function toggle(label,read,write,absent=false){
+ function toggle(label,read,write,lockInTraditional=false){
   const pair=make(label,''),b=choice('');b.setAttribute('role','switch');b.setAttribute('aria-label',label);
-  b.onclick=()=>{if(style==='modern')write(!read());render();};pair.row.append(b);
-  return {...pair,render(){const lock=style==='traditional';b.disabled=busy||lock;setGoldSwitch(b,lock?!absent:read());b.title=lock?(absent?loc('Not used in Iranian rules','در قوانین ایرانی وجود ندارد'):loc('Required in Iranian rules','در قوانین ایرانی اجباری است')):'';}};
+  const locked=()=>lockInTraditional&&style==='traditional';
+  b.onclick=()=>{if(!locked())write(!read());render();};pair.row.append(b);
+  return {...pair,render(){const lock=locked();b.disabled=busy||lock;setGoldSwitch(b,!lock&&read());b.title=lock?loc('Not used in Iranian rules','در قوانین ایرانی وجود ندارد'):'';}};
  }
  const doubles=toggle(loc('Double Cube','دابل کیوب'),()=>cube,v=>cube=v,true);
  const rolls=toggle(loc('Auto Roll','تاس خودکار'),()=>autoRoll,v=>autoRoll=v);
@@ -51,7 +52,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   const body=bookingOptions({points,style,cube,autoRoll,start:schedule.submitted()});
   if(!body){notice(loc('Choose a future time within 90 days.','زمانی در ۹۰ روز آینده انتخاب کن.'));input.focus();return;}
   busy=true;notice('');render();try{
-   const id=await api.rpc('book_link_v1',body);
+   const id=await api.rpc(style==='traditional'?'book_link_v2':'book_link_v1',body);
    if(typeof id!=='string'||!UUID.test(id))throw new Error('Unexpected booking result');
    created=true;if(active())onCreated(id);else pendingBooking=id;
   }catch(error){notice(error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
