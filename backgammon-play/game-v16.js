@@ -1869,6 +1869,7 @@ if(daily){
   const backToEntry=()=>{
    saveComputer();
    const target=board.previewMenuUrl;
+   if(board.previewReturnToSetup){board.previewReturnToSetup();return;}
    if(document.referrer===target)history.back();
    else location.replace(target);
   };

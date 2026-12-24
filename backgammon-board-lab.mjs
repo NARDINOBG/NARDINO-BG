@@ -1232,6 +1232,27 @@ function makePortraitBoardBacking(board){
  return art;
 }
 
+function syncAIEntryHistory(history,launcher,setup,game=null,referrer=''){
+ const state=history.state??{};
+ if(!game){
+  if(state.labPanelBack){history.replaceState(state,'',setup.href);return;}
+  history.replaceState({...state,labPanelBack:false,labSubBack:false,labCosmetics:false},'',launcher.href);
+  history.pushState({...state,labPanelBack:true,labSubBack:false},'',setup.href);
+  return;
+ }
+ let cameFromSetup=false;
+ try{
+  const ref=new URL(referrer);
+  cameFromSetup=ref.origin===setup.origin&&ref.pathname===setup.pathname&&ref.searchParams.get('panel')==='ai';
+ }catch{}
+ const insertParents=!state.labAISetupParent&&!cameFromSetup;
+ if(insertParents){
+  history.replaceState({...state,labPanelBack:false,labSubBack:false,labCosmetics:false},'',launcher.href);
+  history.pushState({labPanelBack:true},'',setup.href);
+ }
+ history[insertParents?'pushState':'replaceState']({...state,labAISetupParent:true},'',game.href);
+}
+
 function showEntryMenu(board,openAI){
  function showOriginalBoard(){paintAppearance('board','original');drawEntryCheckers(board,'original');}
  showOriginalBoard();
@@ -1807,7 +1828,9 @@ try {
   const menu=new URL(route.pathname,route.origin);
   menu.searchParams.set('v',release);menu.searchParams.set('entry','1');
   for(const key of ['lang','controls','shape','quick','look','rules','room','setup','booking','friend','all'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
-  const aiSetupRoute=new URL(menu);aiSetupRoute.searchParams.set('panel','ai');
+  const aiLauncherRoute=new URL(menu);
+  for(const key of ['panel','sub','friend','quick','look'])aiLauncherRoute.searchParams.delete(key);
+  const aiSetupRoute=new URL(aiLauncherRoute);aiSetupRoute.searchParams.set('panel','ai');
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=aiSetupRoute.href;
   if(route.searchParams.get('stage')==='ai'){
@@ -1825,12 +1848,18 @@ try {
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))playRoute.searchParams.set(key,value);
    }
    installEndMatchDialog(board);
-   history.replaceState(history.state,'',playRoute.href);
-   await import(root+'backgammon-play/game-v16.js?v=board-preview212');
+   syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute,playRoute,document.referrer);
+   board.previewReturnToSetup=()=>history.back();
+   // A direct game link can have same-document menu parents. Reload only when leaving the game route.
+   window.addEventListener('popstate',()=>{
+    if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
+   });
+   await import(root+'backgammon-play/game-v16.js?v=board-preview253');
   }else{
    const panel=route.searchParams.get('panel');
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
-   history.replaceState(history.state,'',menu.href);
+   if(panel==='ai')syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute);
+   else history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,settings=>{
     const target=new URL(playRoute);target.searchParams.set('aiBoard',appearance.board);
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))target.searchParams.set(key,value);
