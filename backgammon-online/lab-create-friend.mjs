@@ -36,26 +36,25 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  const timing=el('div','lab-friend-timing');
  const timingLabel=loc('Set Start Local Time','تنظیم ساعت محلیِ شروع');
  const timingHeading=el('h3','lab-friend-timing-heading',timingLabel);
- const playNow=choice(loc('Play Now','همین الان')),dateButton=choice(''),modes=el('div','lab-friend-timing-modes');
+ const dateButton=choice(''),modes=el('div','lab-friend-timing-modes');
  dateButton.classList.add('lab-friend-date-picker');
  dateButton.setAttribute('aria-label',timingLabel);
  dateButton.setAttribute('aria-haspopup','dialog');
- const modeButtons=[['now',playNow],['schedule',dateButton]];
- playNow.onclick=()=>{mode='now';notice('');render();void checkPresence();};
  dateButton.onclick=openCalendar;
- modes.append(dateButton,playNow);
+ modes.append(dateButton);
  const input={value:''};let initialDraft='';
  const calendar=el('dialog','lab-friend-calendar');calendar.setAttribute('aria-labelledby','lab-start-local-time');
  const calendarTitle=el('h3','',timingLabel);calendarTitle.id='lab-start-local-time';
  const draft=el('input');draft.type='datetime-local';draft.required=true;draft.setAttribute('aria-label',calendarTitle.textContent);
  const note=el('p','lab-friend-calendar-note');note.setAttribute('role','status');
- const close=choice(loc('Cancel','لغو')),save=choice(loc('Set Time','تنظیم زمان')),calActions=el('div','lab-friend-calendar-actions');calActions.append(close,save);
+ const close=choice(loc('Cancel','لغو')),save=choice(loc('Set Time','تنظیم زمان')),useCurrent=choice(loc('Use Current Time','استفاده از زمان فعلی')),calActions=el('div','lab-friend-calendar-actions');calActions.append(useCurrent,close,save);
+ useCurrent.onclick=()=>{mode='now';input.value='';notice('');calendar.close();render();void checkPresence();};
  calendar.append(calendarTitle,draft,note,calActions);
  function openCalendar(){
   const now=Date.now();
   draft.min=localStartInput(new Date(now+6*60000));draft.max=localStartInput(new Date(now+90*86400000));
   initialDraft=mode==='schedule'&&input.value?input.value:localStartInput(new Date(now));
-  draft.value=initialDraft;note.textContent='';
+  draft.value=initialDraft;note.textContent='';useCurrent.hidden=mode!=='schedule';
   if(!calendar.open)calendar.showModal();
   draft.focus();
   try{draft.showPicker?.();}catch{}
@@ -103,7 +102,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   inviteRoles.push({role,select,button,available:()=>ready&&select.options.length>1});wrap.append(button,select);setupInvites.append(wrap);
  }
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
- const right=el('div','lab-friend-right');right.append(setupInvites,timing,status,actions);
+ const right=el('div','lab-friend-right');right.append(timing,setupInvites,status,actions);
  form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right);
  const displayTime=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'short',timeStyle:'medium'});
  function clock(){dateButton.textContent=displayTime.format(mode==='schedule'&&input.value?new Date(input.value):new Date());}
@@ -123,7 +122,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  function render(){
   for(const p of [length,rules,doubles,rolls])p.render();
   for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();}
-  for(const [value,b] of modeButtons){b.setAttribute('aria-pressed',String(mode===value));b.disabled=busy;}
+  dateButton.setAttribute('aria-pressed',String(mode==='schedule'));dateButton.disabled=busy;
   clock();
   submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&(presence!=='online'||presenceFor!==opponentChoice()||!UUID.test(opponentChoice())))||(state==='ready'&&mode==='schedule'&&!input.value);
   submit.textContent=busy?loc('Creating…','در حال ساخت…'):state==='signin'?loc('Sign in to create','ورود برای ساخت اتاق'):state==='failed'?loc('Try again','تلاش دوباره'):state==='checking'?loc('Checking account…','بررسی حساب…'):mode==='now'?loc('Invite Now','دعوت فوری'):loc('Send Invite','ارسال دعوت');
