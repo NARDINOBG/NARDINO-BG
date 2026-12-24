@@ -255,15 +255,27 @@ function refreshProviderButtons(){
  status.textContent=inactive.length?inactive.join(' / ')+l(' sign-in is not active on this site yet.',' هنوز روی این سایت فعال نشده است.'):'';
 }
 const accountBase=new URL('./',location.href);
+function menuReturn(source){
+ const target=new URL('board-preview-menu.html',accountBase);
+ if(source){target.search=source.search;target.hash=source.hash;}
+ target.searchParams.set('return','account');return target.href;
+}
 function safeDestination(value){
  if(typeof value!=='string'||!value||value.startsWith('//'))return null;
  try{const url=new URL(value,accountBase);
-  const mainPage=/^\/(?:index|card-games|backgammon|backgammon-board|backgammon-board-lab|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
+  const mainPage=/^\/(?:index|board-preview-menu|card-games|backgammon|backgammon-board|backgammon-board-lab|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
   const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
   const chessPage=/^\/chess\/(?:index\.html)?$/;
   if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)||chessPage.test(path)))return null;
-  const target=new URL(path.slice(1)||'index.html',accountBase);target.search=url.search;target.hash=url.hash;if(target.pathname===new URL('index.html',accountBase).pathname)target.searchParams.set('menu','1');return target.href;
+  const target=new URL(path.slice(1)||'index.html',accountBase);target.search=url.search;target.hash=url.hash;if(target.pathname===new URL('board-preview-menu.html',accountBase).pathname)return menuReturn(target);
+  if(target.pathname===new URL('index.html',accountBase).pathname){
+   const callback=/^(?:access_token|refresh_token|token|token_hash|code|error|state|session)$/i;
+   const keys=[...target.searchParams.keys(),...new URLSearchParams(target.hash.slice(1)).keys()];
+   if(target.searchParams.get('rain')!=='1'&&!keys.some(k=>callback.test(k)))return menuReturn(target);
+   target.searchParams.set('menu','1');
+  }
+  return target.href;
  }catch{return null;}
 }
 const dailySignInFrame=window.parent!==window&&new URLSearchParams(location.search).get('dailyAuth')==='1';
@@ -281,7 +293,7 @@ function continueToDestination(){
  if(dailySignInFrame){
   window.parent.postMessage({type:'nardino-daily-auth-complete'},location.origin);return;
  }
- const next=destination||referrerDestination||new URL('index.html?menu=1',accountBase).href;
+ const next=destination||referrerDestination||menuReturn();
  localStorage.removeItem(sessionKey+'-return');location.replace(next);
 }
 async function startProvider(provider){
@@ -586,7 +598,7 @@ function renderAuth(box){
  if(screen==='confirm-link'){box.append(element('p',successConfirmationText()[5],'account-intro'));const f=formWith();authSubmit(f,confirmationText()[3],async()=>{const result=await request('/auth/v1/verify',{method:'POST',data:{type:'email',token_hash:signupHash}});signupHash=null;await finishEmailVerification(result.access_token,result.user);});box.append(f);return;}
  if(screen==='welcome'){
   const text=successConfirmationText();const check=element('div','✓','account-confirmed-icon');check.setAttribute('aria-hidden','true');
-  const home=element('a',text[3],'account-confirmed-home');home.href='./index.html?menu=1';
+  const home=element('a',text[3],'account-confirmed-home');home.href=menuReturn();
   box.append(check,element('p',text[1],'account-confirmed-copy'),actionWithClass(text[2],()=>setScreen('signin'),'primary'),home);return;
  }
  if(screen==='recovery-link'){newPasswordForm(box);return;}
@@ -677,7 +689,7 @@ function closeSignedProfile(){
  }
  const destination=safeDestination(new URL(location.href).searchParams.get('return'));
  localStorage.removeItem(sessionKey+'-return');
- location.replace(destination||referrerDestination||new URL('./index.html?menu=1',accountBase).href);
+ location.replace(destination||referrerDestination||menuReturn());
 }
 document.addEventListener('click',event=>{
  if(screen!=='signed'||!(event.target instanceof Element)||document.querySelector('dialog[open]'))return;
