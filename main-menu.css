@@ -208,3 +208,13 @@ body.games-visible:not(.signature-entry){
   --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
  }
 }
+
+@media (orientation:portrait){
+ body.games-visible #gameChoices{
+  direction:ltr;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+ #backgammonChoice{grid-column:1}
+ #cardsChoice{grid-column:2}
+ #chessChoice{grid-column:3}
+}
