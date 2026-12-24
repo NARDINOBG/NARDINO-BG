@@ -315,7 +315,7 @@ if(tapPending){
  function showFallback(){
   if(started||completed)return;
   entry.remove();
-  import('./water-launch.mjs?v=284').then(({mountLaunchWater})=>{if(!completed)mountLaunchWater(enterButton.querySelector('canvas'));}).catch(()=>{});
+  import('./water-launch.mjs?v=286').then(({mountLaunchWater})=>{if(!completed)mountLaunchWater(enterButton.querySelector('canvas'));}).catch(()=>{});
   enterButton.focus({preventScroll:true});
  }
  entry.addEventListener('load',()=>{
@@ -328,7 +328,7 @@ if(tapPending){
   catch{showFallback();}
  },12000);
  enterButton.addEventListener('click',finish,{once:true});
- entry.src='./intro-final/index.html?launch=1&v=284';
+ entry.src='./intro-final/index.html?launch=1&v=286';
  document.body.append(entry);
 }
 
@@ -353,7 +353,7 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
 #nardino-tap-gate{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:#080d19}
 #nardino-tap-gate[hidden],html:not(.nardino-tap-pending) #nardino-tap-gate{display:none!important}
 #nardino-tap-start{appearance:none;position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff0bf;font:550 16px system-ui,sans-serif;letter-spacing:.10em;cursor:pointer;touch-action:manipulation}
-.nardino-fallback-water{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nardino-fallback-water{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:luminosity}
 #nardino-tap-start span{position:absolute;left:0;right:0;top:calc(47% + clamp(44px,10vmin,74px));text-shadow:0 2px 5px #080d19}
 #nardino-tap-start:focus-visible{outline:2px solid #c0e8f7;outline-offset:-7px}
 #nardino-launch-intro{position:fixed;inset:0;z-index:2147483646;width:100%;height:100%;border:0;background:none}

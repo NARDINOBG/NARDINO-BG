@@ -38,11 +38,14 @@
 html[data-plain-launch] #awaken{background:rgba(3,8,18,.27)}
 html[data-plain-launch] #awaken:focus-visible{outline:2px solid #c0e8f7;outline-offset:-7px}
 html:not([data-plain-launch]) .awaken-label{text-transform:uppercase}
-html[data-plain-launch] .launch-water{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+html[data-plain-launch] .launch-water{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:luminosity}
 html[data-plain-launch] .awaken-ring{display:none}
 html[data-plain-launch] .awaken-label{position:absolute;top:calc(47% + clamp(44px,10vmin,74px));color:#fff0bf;font:550 16px system-ui,sans-serif;letter-spacing:.10em;animation:none;text-transform:none;text-shadow:0 2px 5px #080d19}
 html[data-plain-launch] #awaken.awakening{animation:awakenExit .18s ease-out forwards}
 </style><script src="intro.js?v=282"></script><script type="module">
-import {mountLaunchWater} from '../water-launch.mjs?v=284';
-if(document.documentElement.hasAttribute('data-plain-launch'))mountLaunchWater(document.querySelector('.launch-water'));
+import {mountLaunchWater} from '../water-launch.mjs?v=286';
+if(document.documentElement.hasAttribute('data-plain-launch')){
+ document.querySelector('#awaken .awaken-ring')?.remove();
+ mountLaunchWater(document.querySelector('.launch-water'));
+}
 </script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=276";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></body></html>
