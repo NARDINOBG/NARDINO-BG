@@ -1,6 +1,6 @@
 import './pull-to-refresh.mjs';
 import {isPlayingBackgammonBoard,placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=317-no-board-toolbar';
-import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=313-logo-continuity';
+import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=264-hit-area';
 
 function makeLogoFocusable(image){
  image.setAttribute('role','link');
@@ -133,6 +133,7 @@ function ensureInteriorBrand(){
   const main=document.querySelector('main');
   if(!header&&!main)return;
   logo=document.createElement('nardino-logo');
+  if(path==='/backgammon-online/tournaments.html')logo.setAttribute('data-no-home-navigation','');
   if(header)header.prepend(logo);
   else{const strip=document.createElement('div');strip.className='nardino-interior-brand-strip';strip.append(logo);main.prepend(strip);}
  }

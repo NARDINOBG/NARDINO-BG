@@ -1,4 +1,4 @@
-import './brand-laurel/component.mjs?v=313-logo-continuity';
+import './brand-laurel/component.mjs?v=264-hit-area';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=218';
@@ -1448,7 +1448,7 @@ function showEntryMenu(board,openAI){
  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
  credit.textContent=fa?'منبع طرح‌ها':'Artwork sources';
  credit.hidden=true;
- const makeMenuBrand=()=>{const logo=document.createElement('nardino-logo');logo.className='lab-menu-brand';return logo;};
+ const makeMenuBrand=()=>{const logo=document.createElement('nardino-logo');logo.className='lab-menu-brand';logo.setAttribute('data-no-home-navigation','');return logo;};
  const menuBrand=makeMenuBrand();
  const menuTools=document.createElement('div');menuTools.className='lab-entry-tools';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.className='lab-entry-hamburger';

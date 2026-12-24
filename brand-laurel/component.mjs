@@ -16,7 +16,9 @@ function getTemplate(){
   template.append(frame);
   const fit=document.createElement('style');
   fit.textContent=`
-   :host{display:block;container-type:size;background:none!important;box-sizing:border-box}
+   :host{display:block;container-type:size;background:none!important;box-sizing:border-box;pointer-events:none}
+   .brand .logo-home-target{position:absolute;z-index:4;left:18%;right:18%;top:64%;height:17%;pointer-events:auto;cursor:pointer}
+   :host([data-no-home-navigation]) .logo-home-target{display:none}
    .logo-frame{display:grid;place-items:center;width:100%;height:100%;background:none}
    .brand{--emblem-size:min(96cqw,106cqh,760px);box-sizing:border-box}
    .brand *{box-sizing:border-box}
@@ -41,12 +43,14 @@ export function goHome(){
 }
 export class NardinoLogo extends HTMLElement{
  async connectedCallback(){
-  this.setAttribute('role','link');
-  this.setAttribute('tabindex','0');
-  this.setAttribute('aria-label','NARDINO home');
-  this.title='NARDINO home';
-  this.style.cursor='pointer';
-  this.style.touchAction='manipulation';
+  const homeEnabled=!this.hasAttribute('data-no-home-navigation');
+  if(homeEnabled){
+   this.setAttribute('role','link');this.setAttribute('tabindex','0');
+   this.setAttribute('aria-label','NARDINO home');this.title='NARDINO home';
+  }else{
+   this.removeAttribute('role');this.removeAttribute('tabindex');
+   this.removeAttribute('aria-label');this.removeAttribute('title');
+  }
   const returnToMenu=()=>{
    const drawer=this.closest('#mainDrawer');
    if(drawer)drawer.open=false;
@@ -55,17 +59,22 @@ export class NardinoLogo extends HTMLElement{
   if(!this.hasAttribute('data-home-navigation')){
    this.setAttribute('data-home-navigation','');
    this.addEventListener('click',event=>{
-    if(!event.defaultPrevented&&!event.composedPath().some(node=>node.classList?.contains('dice')))returnToMenu();
+    if(!this.hasAttribute('data-no-home-navigation')&&!event.defaultPrevented
+      &&event.composedPath().some(node=>node.classList?.contains('logo-home-target')))returnToMenu();
    });
    this.addEventListener('keydown',event=>{
-    if(event.composedPath()[0]===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();returnToMenu();}
+    if(!this.hasAttribute('data-no-home-navigation')&&event.composedPath()[0]===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();returnToMenu();}
    });
   }
   if(this.shadowRoot)return;
   const root=this.attachShadow({mode:'open'});
   try{
    root.append((await getTemplate()).cloneNode(true));
-   mountLaurelDice(root,returnToMenu);
+   if(homeEnabled){
+    const hit=document.createElement('span');hit.className='logo-home-target';hit.setAttribute('aria-hidden','true');
+    root.querySelector('.brand')?.append(hit);
+   }
+   mountLaurelDice(root);
   }catch{
    const fallback=document.createElement('img');
    fallback.src='/NARDINO-BG/nardino-logo.png';fallback.alt='NARDINO';
