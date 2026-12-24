@@ -9,7 +9,22 @@
 }
 .ruby-light.glinting .ruby-sheen { animation:nd-ruby-flash 1.12s ease-in-out both; }
 @keyframes nd-ruby-flash {0%,100%{opacity:0}18%{opacity:.22}36%{opacity:.78}52%{opacity:.48}74%{opacity:.16}}
-@media(prefers-reduced-motion:reduce){.crown-ruby.glinting .crown-ray,.ruby-light.glinting .ruby-sheen{animation:none;opacity:0}}</style><body class="waiting"><script>if(new URLSearchParams(location.search).get('launch')==='1'){document.documentElement.dataset.plainLaunch='';}</script><video autoplay muted loop playsinline poster="assets/main-storm-poster.webp" src="../main-storm-loop.mp4?v=rain-ambience"></video><main id="emblem" aria-label="NARDINO"><img class="piece word" src="assets/word.png" alt="NARDINO"><span class="line"></span><img class="piece right" src="assets/right.png" alt=""><img class="piece left" src="assets/left.png" alt=""><span class="piece gem"><img src="assets/gem.png" draggable="false" alt=""><span class="ruby-light" aria-hidden="true"><b class="ruby-sheen"></b></span></span><div class="dice"><img src="assets/die-still.png" alt="Rotating golden dice"></div><span class="crown" aria-hidden="true"><img src="assets/crown.png" width="640" height="525" draggable="false" alt=""><svg class="crown-ruby" viewBox="0 0 640 525" aria-hidden="true">
+@media(prefers-reduced-motion:reduce){.crown-ruby.glinting .crown-ray,.ruby-light.glinting .ruby-sheen{animation:none;opacity:0}}</style><body class="waiting"><script>
+const introParams=new URLSearchParams(location.search);
+if(introParams.get('launch')==='1'){
+ document.documentElement.dataset.plainLaunch='';
+ if(introParams.get('sharedStorm')==='1'){
+  try{if(parent!==window&&parent.document.querySelector('#menuStorm video'))document.documentElement.dataset.sharedStorm='';}catch{}
+ }
+}
+</script><video autoplay muted loop playsinline poster="assets/main-storm-poster.webp" data-src="../main-storm-loop.mp4?v=rain-ambience"></video><script>
+if(!document.documentElement.hasAttribute('data-shared-storm')){
+ const storm=document.querySelector('video[data-src]');storm.src=storm.dataset.src;
+}
+</script><style>
+html[data-shared-storm],html[data-shared-storm] body{background:transparent!important}
+html[data-shared-storm] video[data-src]{display:none!important}
+</style><main id="emblem" aria-label="NARDINO"><img class="piece word" src="assets/word.png" alt="NARDINO"><span class="line"></span><img class="piece right" src="assets/right.png" alt=""><img class="piece left" src="assets/left.png" alt=""><span class="piece gem"><img src="assets/gem.png" draggable="false" alt=""><span class="ruby-light" aria-hidden="true"><b class="ruby-sheen"></b></span></span><div class="dice"><img src="assets/die-still.png" alt="Rotating golden dice"></div><span class="crown" aria-hidden="true"><img src="assets/crown.png" width="640" height="525" draggable="false" alt=""><svg class="crown-ruby" viewBox="0 0 640 525" aria-hidden="true">
  <defs><linearGradient id="nd-ruby-core" x1="0" y1="0" x2=".88" y2="1" gradientUnits="objectBoundingBox">
   <stop stop-color="#ff8386"/><stop offset=".26" stop-color="#bf1639"/><stop offset=".64" stop-color="#660517"/><stop offset="1" stop-color="#24040e"/>
  </linearGradient></defs>
