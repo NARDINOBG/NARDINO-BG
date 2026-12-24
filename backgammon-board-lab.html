@@ -1420,6 +1420,18 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .lab-entry-first .lab-entry-modes > button *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .lab-entry-first .lab-entry-modes > button{touch-action:manipulation}
 </style>
-<link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=322"><script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=326"></script>
+<link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=322">
+<style>
+/* Play Now CPU circuit: transparent art, never a rectangular tile or separate button. */
+.board-lab-page .lab-entry-first .lab-entry-ai .lab-cpu-circuit-art{
+ position:relative;display:block;flex:0 1 clamp(72px,30cqw,122px);
+ width:clamp(72px,24vw,122px);max-width:49%;height:clamp(30px,calc(var(--mode-height) - 8px),64px);
+ background:none;border:0;pointer-events:none;overflow:visible
+}
+.board-lab-page .lab-cpu-circuit-art>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.board-lab-page .lab-cpu-circuit-spin,.board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-poster{opacity:0}
+.board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-spin{opacity:1}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=327"></script>
 </body>
 </html>
