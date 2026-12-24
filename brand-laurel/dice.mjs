@@ -1,5 +1,6 @@
 const inRange=(min,max)=>min+Math.random()*(max-min);
 const clockKey='nardino-laurel-dice-epoch';
+const liveShellPoses=new WeakMap();
 const clockNow=view=>view.performance.timeOrigin+view.performance.now();
 
 // The same tab owns both the menu iframe and the headers on later pages.
@@ -113,6 +114,7 @@ function enableBrandDice(root,onTap){
   const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
   if(!Matrix)return;
   let pose=new Matrix();
+  liveShellPoses.set(shell,pose);
   let pointer=null,lastX=0,lastY=0,grabbedAt=0,touchGesture=false,dragged=false;
   let gripSize=1, samples=[], carry=null;
   let frame=0,previousFrame=0,spin=null;
@@ -128,6 +130,7 @@ function enableBrandDice(root,onTap){
    if(!degrees)return;
    // Pre-multiply so finger motion always rotates around the screen axes.
    pose=new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(pose);
+   liveShellPoses.set(shell,pose);
    shell.style.transform=pose.toString();
   }
   function stopFrame(){
@@ -496,8 +499,17 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
     const value = getComputedStyle(element).transform;
     return value === 'none' ? new Matrix() : new Matrix(value);
   };
-  let pixelSize = 0;
-  let lastTransform = '';
+  let pixelSize=0,lastPose=null,lastReduced=false;
+  let width=die.clientWidth,zoom=window.visualViewport?.scale||1;
+  const samples=new Float32Array(16);
+  const fit=()=>{width=die.clientWidth;zoom=window.visualViewport?.scale||1;};
+  const sizing=typeof ResizeObserver==='function';
+  if(sizing){
+   const sizeWatch=new ResizeObserver(([box])=>{width=box.contentRect.width;});
+   sizeWatch.observe(die);
+   window.visualViewport?.addEventListener('resize',fit,{passive:true});
+   window.addEventListener('resize',fit,{passive:true});
+  }
   let nextGlint = performance.now()+inRange(5300,10100), glintAt=-Infinity, glintMs=500;
   canvas.addEventListener('webglcontextlost', () => {
     canvas.hidden=true;
@@ -514,20 +526,21 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
     if (!die.isConnected||gl.isContextLost()||(monitor&&!monitor.visible())) return;
     if (now-lastDraw<minFrameMs){frame=requestAnimationFrame(draw);return;}
     lastDraw=now;
-    if (!document.hidden && die.clientWidth > 0 && !gl.isContextLost()) {
+    if(!sizing)fit();
+    if (!document.hidden && width > 0 && !gl.isContextLost()) {
       const reduced = reducedMotion.matches||!allowsMotion();
       const age=ageAt(now);
-      const matrix = transformOf(shell).multiply(logoPose(Matrix,age,reduced));
+      // The touch handler already knows the pose; do not force computed style on every frame.
+      const manual=liveShellPoses.get(shell)??transformOf(shell);
+      const matrix = manual.multiply(logoPose(Matrix,age,reduced));
       const hover = reduced ? 0 : .025 * Math.sin(age*1000 / 810);
       if(!reduced&&now>=nextGlint&&matrix.m33>.68&&!die.classList.contains('nd-dragging')){
         glintAt=now;glintMs=inRange(380,605);nextGlint=now+inRange(8400,19300);
       }
       const glintPhase=(now-glintAt)/glintMs;
       const glint=!reduced&&glintPhase<1?Math.sin(Math.PI*glintPhase)**2:0;
-      const transform = matrix.toString() + hover.toFixed(5) + ':' + glint.toFixed(3);
-      const zoom = window.visualViewport?.scale || 1;
-      const density = Math.max(2.5, Math.min((window.devicePixelRatio || 1) * 1.5, 3.2));
-      const target = Math.min(1536, die.clientWidth * 2 * density * zoom);
+      const density=Math.max(1.6,Math.min((window.devicePixelRatio||1)*1.22,2.65));
+      const target=Math.min(1152,width*2*density*zoom);
       const requestedSize = Math.max(64, Math.ceil(target / 64) * 64);
       const cls=die.ownerDocument.documentElement.classList;
       // Keep the warmed framebuffer when the continuing intro is reduced into its dock.
@@ -535,14 +548,15 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       const size=(cls.contains('entry-docking')||cls.contains('entry-docked'))
         ? Math.max(pixelSize,requestedSize) : requestedSize;
       const resized = size !== pixelSize;
-      if (size && (resized || transform !== lastTransform)) {
+      if (size && (resized || !reduced || reduced!==lastReduced || manual!==lastPose)) {
         if (resized) {
           pixelSize = size;
           canvas.width = canvas.height = size;
           gl.viewport(0,0,size,size);
         }
-        lastTransform = transform;
-        gl.uniformMatrix4fv(rotation,false,new Float32Array(fields.map(key => matrix[key])));
+        lastPose=manual;lastReduced=reduced;
+        for(let i=0;i<fields.length;i++)samples[i]=matrix[fields[i]];
+        gl.uniformMatrix4fv(rotation,false,samples);
         gl.uniform1f(lift,hover);
         gl.uniform1f(gemSparkUniform,glint);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
