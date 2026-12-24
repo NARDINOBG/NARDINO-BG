@@ -1268,7 +1268,7 @@ function showEntryMenu(board,openAI){
  const old=[...board.children].filter(node=>!node.inert);
  for(const node of old)node.inert=true;
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
- layer.setAttribute('aria-labelledby','lab-entry-title');
+ layer.setAttribute('aria-labelledby','lab-entry-title');layer.tabIndex=-1;
  const card=document.createElement('section');card.className='lab-entry-card';
  const title=document.createElement('span');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
@@ -1392,7 +1392,7 @@ function showEntryMenu(board,openAI){
   showOriginalBoard();
   setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
-  (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus({preventScroll:true});
+  (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
  const currentRoute=()=>new URL(location.href);
  let pendingLauncher=null;
@@ -1615,7 +1615,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('pagehide',stopCpu);window.addEventListener('pageshow',resumeCpu);refreshCpu();
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
- let stopBlink=runEntryLights(title,play,chooseColor);play.focus({preventScroll:true});
+ let stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});
  const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
  if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
  if(routeParams.get('quick')==='start'){
@@ -1661,7 +1661,7 @@ function showEntryMenu(board,openAI){
    }).catch(()=>{});
   }
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
-  if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus({preventScroll:true});}
+  if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});}
  });
  play.addEventListener('click',()=>launchWithRing(play,()=>goPanel('ai')));
 }
