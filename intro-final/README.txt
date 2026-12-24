@@ -1,1 +1,0 @@
-Extract all files, open index.html and tap to enter. Original intro and interference unchanged. Gentle rain fades in at 4.32-7.32 seconds; no added thunder or flash. Offline preview only.

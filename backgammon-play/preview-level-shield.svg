@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 60" preserveAspectRatio="none">
- <defs>
-  <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#fff0ad"/><stop offset=".42" stop-color="#c78c45"/><stop offset=".72" stop-color="#ffe09a"/><stop offset="1" stop-color="#96602d"/></linearGradient>
-  <linearGradient id="face" x2="0" y2="1"><stop stop-color="#38251a"/><stop offset=".56" stop-color="#1c1117"/><stop offset="1" stop-color="#49271f"/></linearGradient>
- </defs>
- <path d="M32 4C39 8 48 10 56 11Q60 12 60 17V30Q60 47 34 56Q32 57 30 56Q4 47 4 30V17Q4 12 8 11C16 10 25 8 32 4Z" fill="url(#face)" stroke="url(#metal)" stroke-width="3"/>
-</svg>
