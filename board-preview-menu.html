@@ -1,4 +1,6 @@
 <!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head>
+<meta name="theme-color" content="#422b37">
+<meta name="color-scheme" content="dark">
 <style>html.board-preview-start.nardino-tap-pending,html.board-preview-start.nardino-tap-pending body{background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}</style>
 <script>
 (() => {
@@ -276,6 +278,8 @@ tapGate.hidden=!tapPending;
 if(tapPending){
  const entry=document.createElement('iframe');
  entry.id='nardino-launch-intro';
+ entry.classList.add('nardino-intro-waiting');
+ launchRoot.classList.add('nardino-intro-waiting');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!reduce){
   const mist=document.createElement('div');mist.id='nardino-launch-mist';mist.setAttribute('aria-hidden','true');
@@ -288,7 +292,7 @@ if(tapPending){
    entry.inert=false;enterButton.disabled=false;mist.remove();
   };
   mist.addEventListener('animationend',clearMist,{once:true});
-  setTimeout(clearMist,2350);
+  setTimeout(clearMist,2900);
   document.body.append(mist);
  }
  entry.title='Nardino introduction';
@@ -355,9 +359,14 @@ if(tapPending){
   },
   complete:source=>{if(source===entry.contentWindow)finish(true);}
  };
+ function revealIntroSurface(){
+  entry.classList.remove('nardino-intro-waiting');
+  launchRoot.classList.remove('nardino-intro-waiting');
+ }
  function receiveIntro(event){
   if(event.origin!==location.origin||event.source!==entry.contentWindow)return;
-  if(event.data==='nardino-intro-gate-pressed'){
+  if(event.data==='nardino-intro-cover-ready')revealIntroSurface();
+  else if(event.data==='nardino-intro-gate-pressed'){
    pressed(event.source);
   }else if(event.data==='nardino-intro-finished')finish();
  }
@@ -365,11 +374,14 @@ if(tapPending){
  function showFallback(){
   if(started||completed)return;
   entry.remove();
+  launchRoot.classList.remove('nardino-intro-waiting');
   enterButton.focus({preventScroll:true});
  }
  entry.addEventListener('load',()=>{
-  try{if(!entry.contentDocument?.querySelector('#awaken')&&!started)showFallback();}
-  catch{showFallback();}
+  try{
+   if(entry.contentDocument?.querySelector('#awaken'))revealIntroSurface();
+   else if(!started)showFallback();
+  }catch{showFallback();}
  },{once:true});
  entry.addEventListener('error',showFallback,{once:true});
  guard=setTimeout(()=>{
@@ -380,7 +392,7 @@ if(tapPending){
  const warmAudio=document.createElement('link');
  warmAudio.rel='preload';warmAudio.as='fetch';warmAudio.crossOrigin='anonymous';
  warmAudio.href='./intro-final/assets/impact.mp3';document.head.append(warmAudio);
- entry.src='./intro-final/index.html?launch=1&v=292';
+ entry.src='./intro-final/index.html?launch=1&v=294';
  document.body.append(entry);
 }
 
@@ -409,16 +421,14 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
    radial-gradient(ellipse 86% 59% at 16% 43%,#a38773e6 0%,#765761c4 43%,transparent 78%),
    radial-gradient(ellipse 90% 68% at 86% 48%,#a28973e6 0%,#735057c4 48%,transparent 83%),
    linear-gradient(160deg,#654c50f5,#6f4f55d9 50%,#4d3743ee);
- animation:nardinoMistReveal 2.23s cubic-bezier(.38,0,.55,1) both;
+ animation:nardinoMistReveal 2.8s linear both;
 }
 @keyframes nardinoMistReveal{
- 0%{opacity:1;transform:scale(1)}
- 23%{opacity:.94}
- 61%{opacity:.53}
- 100%{opacity:0;transform:translate(2%,-4%) scale(1.19)}
+ from{opacity:1;transform:scale(1)}
+ to{opacity:0;transform:translate(2%,-4%) scale(1.19)}
 }
 html.nardino-mist-active #nardino-launch-intro{pointer-events:none}
-html.nardino-mist-active #nardino-tap-start{visibility:hidden}
+html.nardino-mist-active #nardino-tap-start,html.nardino-intro-waiting #nardino-tap-start,#nardino-launch-intro.nardino-intro-waiting{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#nardino-launch-mist{display:none}}
 #nardino-tap-gate[hidden],html:not(.nardino-tap-pending) #nardino-tap-gate{display:none!important}
 #nardino-tap-start{appearance:none;position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;border:0;background:none;color:#f5d28b;font:500 12px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;touch-action:manipulation}
