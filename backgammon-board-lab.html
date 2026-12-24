@@ -1568,6 +1568,21 @@ html.board-lab-page .lab-entry:focus{outline:none}
  }
 }
 </style>
+<style>
+/* Enlarge the foreground launcher brand without changing the rail, button layout, or center. */
+@media (orientation:landscape){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{
+  transform:translateY(-50%) scale(var(--lab-menu-logo-enlarge,1.50));
+  transform-origin:center;
+ }
+}
+@media (orientation:landscape) and (max-width:720px){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{--lab-menu-logo-enlarge:1.26}
+}
+@media (orientation:landscape) and (max-width:620px){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{--lab-menu-logo-enlarge:1.13}
+}
+</style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=352"></script>
 </body>
 </html>
