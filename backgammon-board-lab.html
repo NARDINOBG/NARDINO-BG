@@ -1198,15 +1198,12 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  width:auto;max-width:none;overscroll-behavior:contain;overflow-anchor:none;
 }
 
-/* Purple matte glass in both orientations. The full board stays intact in landscape. */
+/* Warm sea matte on the board behind the launcher and settings. */
 .lab-portrait-board-art{display:none}
 body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
- background:radial-gradient(ellipse at 61% 7%,rgba(78,46,83,.39),transparent 67%),linear-gradient(165deg,rgba(71,39,78,.24),rgba(47,24,57,.37));
- -webkit-backdrop-filter:brightness(.72) saturate(.80) blur(2.45px);
- backdrop-filter:brightness(.72) saturate(.80) blur(2.45px);
-}
-html[data-lab-matte="sea"] body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
- background:radial-gradient(ellipse at 61% 7%,rgba(81,22,50,.39),transparent 67%),linear-gradient(165deg,rgba(81,22,50,.24),rgba(57,14,38,.37));
+ background:radial-gradient(ellipse at 69% 83%,rgba(121,29,67,.37),transparent 68%),linear-gradient(160deg,rgba(68,21,48,.16),rgba(66,11,39,.26));
+ -webkit-backdrop-filter:brightness(.87) saturate(.96) blur(2.2px);
+ backdrop-filter:brightness(.87) saturate(.96) blur(2.2px);
 }
 @media(orientation:portrait){
  body.board-lab:has(>.lab-entry:not([hidden])):has(>.lab-portrait-board-art)>main{visibility:hidden}
