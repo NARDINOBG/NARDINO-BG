@@ -1278,8 +1278,10 @@ function showEntryMenu(board,openAI){
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
  const quickLabel=document.createElement('span');quickLabel.textContent=fa?'بازی سریع':'Quick Play';
- const quickMark=document.createElementNS(ns,'svg');quickMark.setAttribute('viewBox','0 0 52 52');quickMark.setAttribute('aria-hidden','true');quickMark.classList.add('lab-entry-mode-icon');
- quickMark.innerHTML="<g class=\"lab-quick-die-left\"><g transform=\"rotate(-13 15 30)\"><rect x=\"5.5\" y=\"20\" width=\"19\" height=\"19\" rx=\"5\" fill=\"#15383b\" stroke=\"#a5ead9\" stroke-width=\"2\"/><circle cx=\"11\" cy=\"25.5\" r=\"1.65\" fill=\"#c8fff3\"/><circle cx=\"19\" cy=\"33.5\" r=\"1.65\" fill=\"#c8fff3\"/></g></g><g class=\"lab-quick-die-right\"><g transform=\"rotate(13 37 25)\"><rect x=\"27.5\" y=\"15.5\" width=\"19\" height=\"19\" rx=\"5\" fill=\"#e7b875\" stroke=\"#ffe7b5\" stroke-width=\"1.9\"/><path d=\"M31 21q0-2 2-2h8\" fill=\"none\" stroke=\"#fff6d3\" stroke-width=\"1.2\" opacity=\".7\"/><g fill=\"#56361d\"><circle cx=\"32.5\" cy=\"21\" r=\"1.65\"/><circle cx=\"37\" cy=\"25\" r=\"1.65\"/><circle cx=\"41.5\" cy=\"29.5\" r=\"1.65\"/></g></g></g><g class=\"lab-quick-impact\"><path d=\"M27 11l-8 15 6 .1-2 12 10-17-6-.1 3-10z\" fill=\"#fff4be\" stroke=\"#d17322\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><path d=\"M20 14l-3-3m16 20 4 3m-5-22 3-2m-14 25-3 4\" fill=\"none\" stroke=\"#ffe9a6\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g>";
+ const quickMark=document.createElement('span');
+ quickMark.className='lab-entry-mode-icon lab-speed-mark';quickMark.setAttribute('aria-hidden','true');
+ quickMark.innerHTML='<svg class="lab-speed-trails" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 23H31"/><path d="M4 32H28"/><path d="M13 41H31"/></svg>'
+  +'<span class="lab-speed-carriage"><span class="dice lab-speed-die"><span class="lab-cpu-rotator"><span class="cube">'+cssPreviewDie()+'</span></span></span></span>';
  quick.append(quickLabel,quickMark);
  modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
@@ -1479,6 +1481,7 @@ function showEntryMenu(board,openAI){
  looks.onclick=()=>openPicker();
  layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(makePortraitBoardBacking(board),layer);
  mountDecorativeLogoDie(badge,()=>root.dataset.labAnimations!=='off');
+ mountDecorativeLogoDie(quickMark,()=>!layout.hidden&&root.dataset.labAnimations!=='off');
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
