@@ -1178,7 +1178,13 @@ function makeEntryMode(kind){
  const friend=kind==='friends',button=document.createElement('button');
  button.type='button';
  button.className='lab-entry-mode lab-entry-mode-'+kind;
- const label=document.createElement('span');label.textContent=friend?(fa?'دعوت دوست':'Invite Friend'):(fa?'تورنومنت‌ها':'Tournaments');
+ const label=document.createElement('span');
+ if(friend){
+  label.className='lab-quick-copy';
+  const title=document.createElement('span');title.className='lab-quick-title';title.textContent=fa?'بازی خصوصی':'Private Match';
+  const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=fa?'دعوت دوست':'Invite Friend';
+  label.append(title,subtitle);
+ }else label.textContent=fa?'تورنومنت‌ها':'Tournaments';
  if(!friend){
   const art=document.createElement('span');art.className='lab-entry-mode-icon lab-tourney-art';art.setAttribute('aria-hidden','true');
   const poster=document.createElement('img'),spin=document.createElement('img');
@@ -1301,6 +1307,7 @@ function showEntryMenu(board,openAI){
  const desktopMac=(navigator.userAgentData?.platform==='macOS'||/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform))&&(navigator.maxTouchPoints||0)<2;
  const iphone=/iPhone/.test(navigator.userAgent+' '+navigator.platform);
  if(iphone)document.documentElement.dataset.nardinoIphone='';
+ if(desktopMac)document.documentElement.dataset.nardinoDesktopMac='';
  const launcherDice=(desktopMac||iphone)?document.createElement('span'):null;
  if(launcherDice){
   launcherDice.className=desktopMac?'nd-section-dice nd-launcher-dice':'nd-section-dice nd-launcher-dice-iphone';
@@ -1340,13 +1347,15 @@ function showEntryMenu(board,openAI){
  const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
- const back=document.createElement('button');back.className='lab-entry-mode lab-setup-return';back.type='button';back.textContent=fa?'بازگشت':'Back';
+ const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.hidden=true;
+ back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6m-6-6h12"/></svg>';
+ back.append(document.createTextNode(fa?'بازگشت':'Back'));
  const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
   const returnTo=new URL(location.href);returnTo.searchParams.set('friend','start');returnTo.searchParams.set('entry','1');
   const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
  },onCreated:booking=>showInviteConfirmation(booking)});
  invite.form.hidden=true;
- setupActions.append(setupTitle,aiSettings.form,start,back);setupCard.append(setupActions,invite.form,friendFrame);
+ setupActions.append(setupTitle,aiSettings.form,start);setupCard.append(setupActions,invite.form,friendFrame);
  const sectionDice=document.createElement('span');sectionDice.className='nd-section-dice'+(desktopMac?' nd-mac-section-dice':iphone?' nd-iphone-section-dice':'');sectionDice.hidden=true;
  sectionDice.setAttribute('aria-hidden','true');
  if(desktopMac)setup.append(sectionDice);else if(!iphone)setupCard.prepend(sectionDice);
@@ -1377,20 +1386,19 @@ function showEntryMenu(board,openAI){
   setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(fa?'تخته و تاس':'Board & Dice');
   sectionDice.hidden=!['ai','quick','friend'].includes(mode);
   layout.hidden=true;setup.hidden=false;credit.hidden=true;
-  const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode||mode==='quick';back.hidden=mode==='quick';
+  const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode||mode==='quick';back.hidden=false;back.disabled=false;
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
-  (friendMode?invite.actions:setupActions).append(back);
-  setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
+   setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
-  back.textContent=fa?'بازگشت':friendMode||mode==='ai'?'Return':'Back';
-  if(friendMode){invite.open();back.focus({preventScroll:true});}
+  if(friendMode){invite.open();layer.focus({preventScroll:true});}
+  requestAnimationFrame(syncSetupAxis);
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(!friendMode)start.focus({preventScroll:true});stopBlink();
  }
  function leaveAppearance(){
   showOriginalBoard();
-  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;
+  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;back.hidden=true;
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
@@ -1421,12 +1429,14 @@ function showEntryMenu(board,openAI){
  }
  function showInviteConfirmation(booking,record=true){
   confirmingBooking=booking;if(record&&selectedPanel()==='friend')addStep('invite');
-  invite.form.hidden=true;setupActions.hidden=false;setupActions.append(back);
+  invite.form.hidden=true;setupActions.hidden=false;
   friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking});friendFrame.hidden=false;
   setup.classList.add('lab-invite-confirm');sectionDice.hidden=true;
  }
  back.onclick=()=>{
+  toggleTools(false);
   const p=selectedPanel();if(!p){leaveAppearance();return;}
+  if(p==='quick'&&quickSearchOpen){quickFlow.cancel();return;}
   if(step()==='invite'){
    if(history.state?.labSubBack){history.back();return;}
    const url=currentRoute();url.searchParams.delete('sub');history.replaceState(history.state,'',url);showAppearance('friend',null);return;
@@ -1504,7 +1514,8 @@ function showEntryMenu(board,openAI){
  learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
  learningTool.addEventListener('click',()=>toggleTools(false));
  toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
- menuTools.append(menuToggle,toolsMenu);
+ const toolRow=document.createElement('div');toolRow.className='lab-entry-tool-row';toolRow.append(back,menuToggle);
+ menuTools.append(toolRow,toolsMenu);
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
  const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';pickerTitle.tabIndex=-1;pickerTitle.autofocus=true;
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
@@ -1545,6 +1556,18 @@ function showEntryMenu(board,openAI){
  };
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
+ function syncSetupAxis(){
+  if(!desktopMac||setup.hidden||!layer.isConnected)return;
+  const field=board.getBoundingClientRect(),height=layer.clientHeight,overlay=layer.getBoundingClientRect();
+  if(!field.height||!height)return;
+  const fieldTop=Math.max(0,field.top-overlay.top+field.height*top/H);
+  const fieldBottom=Math.min(height,field.top-overlay.top+field.height*bottom/H);
+  if(fieldBottom<=fieldTop)return;
+  // Use the actual visible board field, excluding its upper controls and the dice decoration.
+  const center=Math.max(height*.42,Math.min(height*.58,(fieldTop+fieldBottom)/2));
+  layer.style.setProperty('--lab-setup-axis',center.toFixed(1)+'px');
+ }
+ if(desktopMac)window.addEventListener('resize',()=>requestAnimationFrame(syncSetupAxis),{passive:true});
  layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1572,7 +1595,14 @@ function showEntryMenu(board,openAI){
  const afterMenuPaint=(work,delay=0)=>requestAnimationFrame(()=>setTimeout(work,delay));
  // Prepare both compositions after first paint, not during a rotation.
  afterMenuPaint(()=>{
-  if(layer.isConnected)layer.before(makePortraitBoardBacking(board));
+  if(!layer.isConnected)return;
+  const portrait=makePortraitBoardBacking(board);
+  const boardDice=portrait.querySelector('.lab-portrait-board-dice').cloneNode(true);
+  boardDice.classList.replace('lab-portrait-board-dice','lab-landscape-board-dice');
+  boardDice.querySelector('linearGradient').id='lab-landscape-ivory';
+  for(const face of boardDice.querySelectorAll('[fill="url(#lab-portrait-ivory)"]'))face.setAttribute('fill','url(#lab-landscape-ivory)');
+  board.querySelector('.lab-landscape-board-dice')?.remove();
+  board.append(boardDice);layer.before(portrait);
  });
  bindMenuRotation(()=>layer.isConnected&&!layer.hidden,()=>{
   if(layer.scrollTop)layer.scrollTop=0;
