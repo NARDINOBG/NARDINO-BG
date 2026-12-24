@@ -23,6 +23,9 @@
  4%,29%,54%,79%{transform:translateY(-4px) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz))}
  8%,33%,58%,83%{transform:translateY(1px) rotateX(-9deg) rotateY(-9deg)}
 }
+@media(orientation:landscape){
+ header[data-game-header]>nardino-logo{width:clamp(142px,28.5vw,231px)!important;max-width:52%;flex:none}
+}
 @media(orientation:portrait){
  header[data-game-header]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
  header[data-game-header]>nardino-logo[data-interior-brand]{width:min(100%,94vw,60dvh,730px)!important;aspect-ratio:1.5!important;align-self:center;margin:clamp(32px,11dvh,132px) auto 8px;flex:none;transform:translateY(calc(-1 * clamp(8px,1.7dvh,16px)))}
@@ -33,6 +36,6 @@
 <button type="button" class="bg-choice event-choice" data-tour-group="completed" data-state="loading" aria-disabled="true"><span class="tour-card-copy"><span data-word="9">Completed Tournaments</span><small class="tournament-count">Checking tournaments…</small></span><span class="event-icon" aria-hidden="true"><span class="event-medal"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path class="event-medal-star" d="m24 11 3.8 8.2 9.2 1.2-6.7 6.4 1.7 9.1-8-4.4-8 4.4 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg></span></span></button>
 </nav><div id="events"></div><p id="status" role="status"></p></main><script>
 if(new URLSearchParams(location.search).get('from')==='board-lab'){
- document.querySelector('[data-game-header]').dataset.back='/NARDINO-BG/backgammon-board-lab.html?v=276&entry=1';
+ document.querySelector('[data-game-header]').dataset.back='/NARDINO-BG/backgammon-board-lab.html?v=357&entry=1';
 }
 </script><script type="module" src="/NARDINO-BG/backgammon-shell.mjs?v=288"></script><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="/NARDINO-BG/vendor/qrcode-1.0.0.min.js"></script><script type="module" src="./tournaments.mjs?v=bg-tour-cards1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=275-logo"></script></body></html>

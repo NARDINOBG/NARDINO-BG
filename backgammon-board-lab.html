@@ -1583,6 +1583,29 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{--lab-menu-logo-enlarge:1.13}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=352"></script>
+<style>
+/* Match the launcher branding across Backgammon setup panels without enlarging the floating dice. */
+@media(orientation:landscape){
+ .board-lab-page .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{
+  --lab-submenu-logo-scale:1.50;
+  scale:var(--lab-submenu-logo-scale);
+  transform-origin:center top;
+ }
+}
+@media(orientation:landscape) and (min-width:721px) and (max-width:1180px){
+ .board-lab-page:not([data-nardino-iphone]) .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{--lab-submenu-logo-scale:1.18}
+}
+@media(orientation:landscape) and (max-width:720px){
+ .board-lab-page .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{--lab-submenu-logo-scale:1.24}
+}
+@media(orientation:landscape) and (max-width:620px){
+ .board-lab-page .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{--lab-submenu-logo-scale:1.12}
+}
+@media(orientation:landscape){
+ .board-lab-page .lab-entry:has(>.lab-appearance-step:not(.lab-setup-compact):not([hidden])){--lab-brand-width:clamp(112px,53svh,249px)}
+ .board-lab-page .lab-cosmetics-brand-header>.lab-menu-brand{width:min(46%,clamp(105px,43.35svh,208px))}
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=357"></script>
 </body>
 </html>

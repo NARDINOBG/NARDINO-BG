@@ -1458,7 +1458,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=316')));
+ tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=357')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
