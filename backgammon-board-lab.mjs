@@ -1,4 +1,4 @@
-import './button-haptics.mjs?v=274';
+import './button-haptics.mjs?v=277';
 import './brand-laurel/component.mjs?v=264-hit-area';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';

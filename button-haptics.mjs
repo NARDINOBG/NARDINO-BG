@@ -6,7 +6,7 @@ if(!document.documentElement.hasAttribute('data-nardino-button-haptics')){
  const style=document.createElement('style');
  style.textContent='[data-nardino-button-pressed]{filter:brightness(1.16);scale:.985}';
  document.head.append(style);
- let pressed=null,lastPulse=-Infinity;
+ let pressed=null,lastPulse=-Infinity,lastTouch=null;
  const isReal=event=>event.isTrusted&&!document.hidden;
  const usable=node=>node&&!node.matches(':disabled,[aria-disabled="true"]')&&!node.closest('[inert],[aria-hidden="true"],[hidden]');
  const get=(event,selector)=>event.composedPath().find(node=>node.matches?.(selector));
@@ -19,7 +19,7 @@ if(!document.documentElement.hasAttribute('data-nardino-button-haptics')){
   if(!pressed)return;
   const old=pressed;pressed=null;
   const remove=()=>{if(pressed?.visual!==old.visual)old.visual?.removeAttribute('data-nardino-button-pressed');};
-  if(keepVisible)setTimeout(remove,Math.max(0,90-(performance.now()-old.started)));
+  if(keepVisible)setTimeout(remove,Math.max(0,125-(performance.now()-old.started)));
   else remove();
  }
  window.addEventListener('pointerdown',event=>{
@@ -28,18 +28,31 @@ if(!document.documentElement.hasAttribute('data-nardino-button-haptics')){
   const target=get(event,visual),piece=get(event,play);
   const display=usable(target)?target:null;
   if(!display&&!usable(piece))return;
-  pressed={pointer:event.pointerId,visual:display,gameControl:usable(piece),started:performance.now()};
+  pressed={pointer:event.pointerId,visual:display,gameControl:usable(piece),x:event.clientX,y:event.clientY,moved:false,started:performance.now()};
   display?.setAttribute('data-nardino-button-pressed','');
  },true);
+ function movedFromStart(event){
+  return Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)>12;
+ }
+ window.addEventListener('pointermove',event=>{
+  if(pressed?.pointer===event.pointerId&&movedFromStart(event))pressed.moved=true;
+ },{capture:true,passive:true});
  window.addEventListener('pointerup',event=>{
   if(pressed?.pointer!==event.pointerId)return;
-  if(pressed.gameControl) pulse(event);
+  const button=pressed.visual;
+  const tap=usable(button)&&!pressed.moved&&!movedFromStart(event)&&get(event,visual)===button;
+  if(button&&event.pointerType!=='mouse')lastTouch={button,at:performance.now()};
+  // A direct tap pulses at release, before the later click or menu transition.
+  if(pressed.gameControl||tap)pulse(event);
   clear(true);
  },true);
  window.addEventListener('pointercancel',()=>clear(),true);
  window.addEventListener('pagehide',()=>clear());
  document.addEventListener('click',event=>{
   if(!isReal(event)||event.detail===0)return;
-  if(usable(get(event,visual+','+play)))pulse(event);
+  const target=get(event,visual+','+play);
+  if(!usable(target))return;
+  if(lastTouch?.button===target&&performance.now()-lastTouch.at<550)return;
+  pulse(event);
  },true);
 }
