@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="265">
+<meta name="board-preview-version" content="266">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1310,6 +1310,29 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 }
 @media(orientation:portrait){
  .board-lab-page .lab-entry-first .lab-quick-copy .lab-quick-title{font-size:clamp(23px,6.2vw,31px)}
+}
+
+/* Landscape launcher matches the other setup screens: controls left, brand right. */
+@media(orientation:landscape){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])){
+  --lab-brand-rail:max(clamp(174px,30vw,390px),calc(var(--lab-brand-width) + 22px));
+  --lab-right-safe:max(16px,env(safe-area-inset-right,0px));
+  padding-right:calc(var(--lab-right-safe) + var(--lab-brand-rail));
+ }
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{
+  top:53%;left:auto;
+  right:calc(var(--lab-right-safe) + (var(--lab-brand-rail) - var(--lab-brand-width)) / 2);
+  transform:translateY(-50%);
+ }
+ .board-lab-page .lab-entry>.lab-entry-layout.lab-entry-first{
+  width:min(100%,460px);max-width:460px;min-height:0;margin:auto;align-self:center;
+ }
+ .board-lab-page .lab-entry-first>.lab-entry-card{height:auto}
+ .board-lab-page .lab-entry-first .lab-entry-modes{
+  --card-width:100%;--mode-height:clamp(48px,17dvh,86px);
+  height:auto;min-height:0;gap:clamp(6px,2dvh,12px);
+ }
+ .board-lab-page .lab-entry-first .lab-entry-modes>:nth-child(n){--stair-offset:0px}
 }
 
 </style>
