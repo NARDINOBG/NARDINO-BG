@@ -1,0 +1,52 @@
+.board-rotate-guide{display:none}
+@media (orientation:portrait) and (max-width:900px) and (any-pointer:coarse){
+ body.backgammon-landscape-only>main,
+ body.backgammon-landscape-only>section,
+ body.backgammon-landscape-only>dialog,
+ body.backgammon-landscape-only>.nardino-toolbar-button{display:none!important}
+ body.backgammon-landscape-only>.board-rotate-guide{
+  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;
+  padding:24px;text-align:center;background:#081321;color:#e8c477;
+  font:700 16px/1.5 system-ui,sans-serif;z-index:100002
+ }
+ .board-rotate-guide svg{width:100px;height:84px;display:block}
+ .board-rotate-guide p{margin:0}
+ .board-rotate-guide .rotate-fa,[lang=fa] .board-rotate-guide .rotate-en{display:none}
+ [lang=fa] .board-rotate-guide .rotate-fa{display:block}
+}
+
+/* V317: Playing boards use the full left edge. Back and Share are not
+   board controls; keep the underlying navigation handlers for existing links. */
+body.backgammon-landscape-only .board-island-actions,
+body.backgammon-landscape-only > button.nardino-toolbar-button.site-back-button,
+body.backgammon-landscape-only > button.nardino-toolbar-button[data-nardino-page-share],
+body.backgammon-landscape-only > [data-nardino-share-dialog],
+body.backgammon-landscape-only .board-back-to-rooms,
+body.backgammon-landscape-only.online-match .desktop-top #back,
+html.nardino-embedded-match body > .nardino-toolbar-button{
+ display:none!important;
+}
+
+@media (orientation:landscape){
+ body.backgammon-landscape-only{
+  --edge-gutter-left:0px;
+  --edge-safe-right:env(safe-area-inset-right,0px);
+  --edge-gutter-right:0px;
+ }
+ html.local-backgammon-board body.backgammon-landscape-only > main{
+  width:calc(100vw - var(--edge-gutter-right))!important;
+  margin-left:0!important;
+  margin-right:var(--edge-gutter-right)!important;
+ }
+ html.approved-online body.backgammon-landscape-only #board{
+  left:0!important;right:var(--edge-gutter-right)!important;
+  width:auto!important;
+ }
+}
+
+/* Preserve the existing right-side Dynamic Island clearance on phones. */
+@media (orientation:landscape) and (max-height:600px) and (any-pointer:coarse){
+ body.backgammon-landscape-only{
+  --edge-gutter-right:max(0px,calc(var(--edge-safe-right) - 3.8vw));
+ }
+}

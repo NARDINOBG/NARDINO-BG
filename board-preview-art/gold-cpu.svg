@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="Gold CPU processor">
+<defs>
+ <linearGradient id="nc-base" x2=".3" y2="1"><stop stop-color="#c9a45c"/><stop offset=".54" stop-color="#b28a43"/><stop offset="1" stop-color="#8d672e"/></linearGradient>
+ <linearGradient id="nc-top" x2=".7" y2="1"><stop stop-color="#d4b573"/><stop offset=".58" stop-color="#bb9752"/><stop offset="1" stop-color="#a27b39"/></linearGradient>
+ <linearGradient id="nc-glint" x2=".2" y2="1"><stop stop-color="#fff2b6"/><stop offset=".44" stop-color="#f5cd7b"/><stop offset="1" stop-color="#c99143"/></linearGradient>
+ <linearGradient id="nc-plate" x1="0%" y1="0%" x2="68%" y2="100%"><stop stop-color="#d9bc7c"/><stop offset="1" stop-color="#b58e48"/></linearGradient>
+ <linearGradient id="nc-letter" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="46"><stop stop-color="#fffbea"/><stop offset=".4" stop-color="#fff0a5"/><stop offset=".58" stop-color="#f8d368"/><stop offset=".81" stop-color="#e1a931"/><stop offset="1" stop-color="#ffdf77"/></linearGradient>
+ <linearGradient id="nc-trace" gradientUnits="userSpaceOnUse" x1="12" y1="26" x2="61" y2="57"><stop stop-color="#fff4c9"/><stop offset=".32" stop-color="#f9d771"/><stop offset=".53" stop-color="#fff6ce"/><stop offset=".78" stop-color="#e5ae40"/><stop offset="1" stop-color="#fff1a0"/></linearGradient>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="38" cy="64" rx="30" ry="3.7" fill="#996e34" opacity=".29"/>
+ <path d="M13 34l-7-1m8 7-8-1m8 7-8-1m9 7-8-1m52-21 7-2m-6 8 7-2m-6 8 7-2m-6 8 7-2M21 57l-1 7m8-8-1 8m8-9-1 8m8-9-1 8m8-9-1 8m8-9-1 8" stroke="url(#nc-glint)" stroke-width="2.55" fill="none"/>
+ <path d="M9 31L60 24l5 7v21q0 4-4 5l-45 8q-5 1-6-3z" fill="url(#nc-base)" stroke="#d3a55c" stroke-width=".9"/>
+ <path d="M10 31q0-3 3-4l44-7q4-1 5 3l3 27q.2 3-3 4l-46 8q-4 1-5-3z" fill="url(#nc-top)" stroke="url(#nc-glint)" stroke-width="1.65"/>
+ <g transform="rotate(-7 37 41)">
+  <g fill="none">
+   <path d="M13.3 34.2H15.4L17.6 36.4H20.4 M13.4 39H16.2L18.2 40.8H20.4 M13.7 44.1H16.1L18 42.3H20.4 M14.5 49.7H15.9L18.1 47.5H20.2 M16.7 55.7V53.2L19.9 50.1H23.9 M23.1 26.8H26.6L29.9 30.1V31.1 M31.7 26.4H33.6L35.8 28.6V30.5 M42 25.5V27L40 29V30.8 M53.6 25.9H49.3L46.5 28.5V30.4 M59.6 30.6H57.3L54 33.6 M60.2 35.8H58.1L55.8 38H53.9 M61.1 40.9H59.3L57 42.8H54 M60.8 46.1H59.1L56.7 44.6H53.9 M59.8 51.6H57.4L54.1 48.9H50.6 M24.5 56.6V55L27.8 51.7V48.8 M32.9 56.6V55L35.5 52.4V48.9 M41 55.7V54L39.1 51.9V48.8 M50.2 55.1H48.6L45.7 52.2V48.8" stroke="#896025" stroke-width="1.32"/>
+   <path d="M13.3 34.2H15.4L17.6 36.4H20.4 M13.4 39H16.2L18.2 40.8H20.4 M13.7 44.1H16.1L18 42.3H20.4 M14.5 49.7H15.9L18.1 47.5H20.2 M16.7 55.7V53.2L19.9 50.1H23.9 M23.1 26.8H26.6L29.9 30.1V31.1 M31.7 26.4H33.6L35.8 28.6V30.5 M42 25.5V27L40 29V30.8 M53.6 25.9H49.3L46.5 28.5V30.4 M59.6 30.6H57.3L54 33.6 M60.2 35.8H58.1L55.8 38H53.9 M61.1 40.9H59.3L57 42.8H54 M60.8 46.1H59.1L56.7 44.6H53.9 M59.8 51.6H57.4L54.1 48.9H50.6 M24.5 56.6V55L27.8 51.7V48.8 M32.9 56.6V55L35.5 52.4V48.9 M41 55.7V54L39.1 51.9V48.8 M50.2 55.1H48.6L45.7 52.2V48.8" stroke="url(#nc-trace)" stroke-width=".75"/>
+   <path d="M13.3 34.2H15.4L17.6 36.4H20.4" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+   <path d="M16.7 55.7V53.2L19.9 50.1H23.9" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+   <path d="M42 25.5V27L40 29V30.8" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+   <path d="M61.1 40.9H59.3L57 42.8H54" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+   <path d="M24.5 56.6V55L27.8 51.7V48.8" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+   <path d="M50.2 55.1H48.6L45.7 52.2V48.8" class="lab-chip-current" pathLength="100" stroke="none" stroke-width="1.35"/>
+  </g>
+  <g fill="url(#nc-trace)" stroke="#8d6329" stroke-width=".27"><rect x="12.37" y="33.55" width="1.86" height="1.3" rx=".3"/><circle cx="13.4" cy="39" r=".84"/><circle cx="13.7" cy="44.1" r=".84"/><rect x="13.57" y="49.05" width="1.86" height="1.3" rx=".3"/><circle cx="16.7" cy="55.7" r=".84"/><circle cx="23.1" cy="26.8" r=".84"/><rect x="30.77" y="25.75" width="1.86" height="1.3" rx=".3"/><circle cx="42" cy="25.5" r=".84"/><circle cx="53.6" cy="25.9" r=".84"/><rect x="58.67" y="29.95" width="1.86" height="1.3" rx=".3"/><circle cx="60.2" cy="35.8" r=".84"/><circle cx="61.1" cy="40.9" r=".84"/><rect x="59.87" y="45.45" width="1.86" height="1.3" rx=".3"/><circle cx="59.8" cy="51.6" r=".84"/><circle cx="24.5" cy="56.6" r=".84"/><rect x="31.97" y="55.95" width="1.86" height="1.3" rx=".3"/><circle cx="41" cy="55.7" r=".84"/><circle cx="50.2" cy="55.1" r=".84"/></g>
+  <path d="M18.7 33.5 20.6 30.3H52l3.6 2.8v15.8c0 1.8-1.6 3.4-3.5 3.4H21.7c-2 0-3-1.2-3-3.2z" fill="#aa803a" stroke="#91662a" stroke-width=".8"/>
+  <rect x="19.4" y="29.7" width="35.7" height="19.3" rx="2.5" fill="url(#nc-plate)" stroke="#ffe9ae" stroke-width="1.1"/>
+  <path d="M21.4 49h30.7q2 0 2.9-1.8" fill="none" stroke="#8d6428" stroke-width=".9"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif" font-size="13.4" font-weight="900" letter-spacing=".45">
+   <text x="37.7" y="45.7" fill="#88501b" stroke="#88501b" stroke-width="1.1">CPU</text>
+   <text x="37.2" y="44.55" fill="url(#nc-letter)" stroke="#915e24" stroke-width=".72" paint-order="stroke fill">CPU</text>
+  </g>
+ </g>
+</g></svg>

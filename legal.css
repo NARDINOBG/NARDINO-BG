@@ -1,0 +1,14 @@
+.legal-panel,.legal-dialog{background:#142039;color:#f5e6c9;border:1px solid #b99156;border-radius:14px;padding:clamp(14px,4vw,24px)}
+.legal-panel h2,.legal-dialog :is(h2,h3),.legal-draft{color:#f3ce83}
+.legal-registration{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.legal-registration>button,.legal-actions button{padding:10px 14px;border:1px solid #b99156;border-radius:8px;background:#26354f;color:#ffe2a7;font:inherit;text-align:start;cursor:pointer}
+.legal-text section+section{margin-block-start:24px;padding-block-start:16px;border-block-start:1px solid #b9915666}
+.legal-text :is(h2,h3,h4){color:#f3ce83}
+.legal-text p{line-height:1.65}
+.legal-acceptance{display:flex;align-items:center;gap:8px;margin-block-start:10px}
+.legal-acceptance input[type=checkbox]{width:auto;accent-color:#d6ad65}
+.legal-actions button:disabled{opacity:.5;cursor:default}
+.legal-dialog{width:min(680px,calc(100% - 28px));box-sizing:border-box;margin:auto}
+.legal-dialog::backdrop{background:#060a13c7}
+.legal-scroll{max-height:min(50dvh,460px);overflow:auto;overscroll-behavior:contain;padding-inline:4px}
+.legal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}

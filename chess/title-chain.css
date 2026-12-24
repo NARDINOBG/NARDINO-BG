@@ -1,0 +1,41 @@
+/* Fixed heading layout; the three independent transform layers never reflow it. */
+.chess-chain-heading,.chess-page .bg-title.chess-chain-heading {
+  --chain-gap:clamp(7px,1.6vw,17px);
+  --chain-icon-height:clamp(24px,4.5vw,40px);
+  display:flex; flex-flow:row nowrap; align-items:center; justify-content:center;
+  gap:var(--chain-gap); direction:ltr;
+}
+.chess-chain-heading > .chess-chain-title {
+  display:block; flex:none; white-space:nowrap; line-height:inherit;
+}
+.chess-chain-heading > .chess-chain-piece {
+  display:block; flex:none; width:calc(var(--chain-icon-height) * .77);
+  height:var(--chain-icon-height); pointer-events:none; user-select:none;
+  transform-origin:50% 68%;
+}
+.chess-chain-piece > svg {display:block; width:100%; height:100%; overflow:visible}
+.chess-chain-heading[data-chain-active] > :is(.chess-chain-piece,.chess-chain-title){will-change:transform}
+.chess-page.chess-playing .bg-title.chess-chain-heading {
+  --chain-gap:clamp(5px,1.4vw,12px); --chain-icon-height:clamp(20px,3.6vw,31px);
+  gap:var(--chain-gap)
+}
+@media(max-width:550px) {
+  .chess-chain-heading:not(.chess-page.chess-playing .bg-title){
+    font-size:clamp(1.1rem,5.2vw,1.65rem); --chain-gap:clamp(6px,2vw,11px);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .chess-chain-heading[data-chain-active] > :is(.chess-chain-piece,.chess-chain-title){will-change:auto}
+}
+
+.chess-chain-heading:lang(fa),.chess-page .bg-title.chess-chain-heading:lang(fa){direction:rtl}
+.chess-chain-heading:lang(fa) .chess-chain-knight > svg{transform:scaleX(-1)}
+
+/* The countdown puts both familiar pieces after the invitation title. */
+.chess-page #chess-page-title[data-invitation-countdown]{
+  font-size:clamp(1.24rem,5.2vw,3rem);
+  --chain-gap:clamp(6px,1.6vw,14px);
+}
+#chess-page-title[data-invitation-countdown] > .chess-chain-title{order:1}
+#chess-page-title[data-invitation-countdown] > .chess-chain-rook{order:2}
+#chess-page-title[data-invitation-countdown] > .chess-chain-knight{order:3}

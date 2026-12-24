@@ -1,0 +1,120 @@
+/* Decorative only: one small pre-rendered pair, no live 3D canvases. */
+.nd-section-dice{position:relative;display:inline-block;flex:none;width:var(--nd-section-dice-width,clamp(58px,13svh,88px));aspect-ratio:2;vertical-align:middle;pointer-events:none;user-select:none;direction:ltr;background:url('./menu-posters/section-dice-still.webp?v=316') center/contain no-repeat}
+.nd-section-dice[hidden]{display:none!important}
+.nd-section-dice.nd-section-dice-playing{background-image:none}
+.nd-section-dice img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+.nd-section-dice.nd-section-dice-playing img{opacity:1}
+@media(prefers-reduced-motion:reduce){.nd-section-dice.nd-section-dice-playing{background-image:url('./menu-posters/section-dice-still.webp?v=316')}.nd-section-dice img{display:none}}
+.board-lab-page .lab-appearance-step>.lab-entry-card:has(>.nd-section-dice:not([hidden])){position:relative}
+.board-lab-page .lab-appearance-step>.lab-entry-card>.nd-section-dice{position:absolute;z-index:2;inset-inline-end:clamp(6px,2.1vw,17px);bottom:calc(100% + 2px)}
+@media(orientation:landscape) and (max-height:450px){.board-lab-page .nd-section-dice{--nd-section-dice-width:clamp(44px,14svh,64px)}.board-lab-page .lab-appearance-step>.lab-entry-card>.nd-section-dice{bottom:calc(100% - 1px)}}
+.bg-title>.nd-section-dice{margin-inline-start:clamp(6px,2.4vw,18px)}
+
+@media(orientation:landscape) and (max-height:450px){.board-lab-page .lab-invite-setup:not(.lab-invite-confirm)>.lab-entry-card>.nd-section-dice{top:3px;bottom:auto;--nd-section-dice-width:clamp(42px,11svh,54px)}}
+
+.board-lab-page .lab-invite-setup:not(.lab-invite-confirm)>.lab-entry-card>.nd-section-dice{top:3px;bottom:auto;--nd-section-dice-width:clamp(42px,11svh,62px)}
+
+/* Main four-option launcher: align the pair with the controls, not the logo rail. */
+.board-lab-page .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice){
+ grid-template-rows:auto auto auto;align-content:start;row-gap:clamp(3px,1svh,8px)
+}
+.board-lab-page .lab-entry-first>.lab-entry-card>.nd-launcher-dice{
+ justify-self:center;--nd-section-dice-width:clamp(86px,20svh,176px)
+}
+@media(orientation:landscape){
+ .board-lab-page .lab-entry-first>.lab-entry-card>.nd-launcher-dice{--nd-section-dice-width:clamp(72px,24svh,176px)}
+}
+@media(orientation:portrait) and (max-height:730px){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice){--lab-portrait-logo-top:max(calc(env(safe-area-inset-top,0px) + 10px),calc(12svh - 8px));row-gap:7px}
+ .board-lab-page .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice) .lab-entry-modes{gap:8px}
+}
+
+@media(orientation:portrait){
+ .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice){--lab-portrait-logo-width:min(80vw,42svh,420px)}
+}
+
+@media(orientation:portrait){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone){grid-template-rows:auto auto auto;row-gap:4px}
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone{display:block;justify-self:center;--nd-section-dice-width:clamp(52px,9.8svh,76px)}
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.lab-entry-card>.nd-section-dice{
+  position:static;order:10;justify-self:center;--nd-section-dice-width:clamp(52px,9.8svh,76px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry .lab-appearance-step.lab-setup-compact>.lab-entry-card:has(>.nd-section-dice:not([hidden])){
+  grid-template-rows:auto auto;row-gap:3px
+ }
+}
+.nd-launcher-dice-iphone{display:none}
+
+/* Mac detail views: the same pair centered in a row above, not inside the card. */
+.board-lab-page .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-mac-section-dice:not([hidden])){
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+ justify-items:center;align-items:start;align-content:center;row-gap:clamp(4px,1.05svh,9px);
+}
+.board-lab-page .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-mac-section-dice:not([hidden]))>.lab-entry-card{
+ grid-column:1;grid-row:2;align-self:start;margin-block:0
+}
+.board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{
+ grid-column:1;grid-row:1;justify-self:center;--nd-section-dice-width:clamp(78px,24svh,158px)
+}
+@media(orientation:landscape) and (max-height:450px){
+ .board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{--nd-section-dice-width:clamp(70px,20svh,92px)}
+}
+
+.board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{margin-bottom:5px}
+
+/* iPhone: large below in portrait, small above in landscape. */
+.board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden])){
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-items:start;row-gap:4px;
+}
+.board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{
+ grid-column:1;align-self:start;margin-block:0;
+}
+@media(orientation:portrait){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone,
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  grid-column:1;justify-self:center;--nd-section-dice-width:min(27svh,58vw,228px);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{grid-row:1}
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{grid-row:2}
+}
+@media(orientation:portrait) and (max-height:740px){
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-iphone){
+  --lab-portrait-logo-top:max(calc(env(safe-area-inset-top,0px) + 10px),8svh);
+  --lab-portrait-logo-width:min(92vw,50svh,420px);
+  row-gap:8px;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone) .lab-entry-modes{gap:7px}
+}
+@media(orientation:landscape){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone){grid-template-rows:auto auto auto;row-gap:3px}
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone,
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  display:block;grid-row:1;grid-column:1;justify-self:center;--nd-section-dice-width:clamp(40px,13svh,55px);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.lab-entry-modes,
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{grid-row:2}
+}
+
+.nd-section-dice.nd-section-dice-large:not(.nd-section-dice-playing){background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}
+@media(prefers-reduced-motion:reduce){.nd-section-dice.nd-section-dice-large{background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}}
+
+/* iPhone landscape: clearer pair above the controls, without enlarging the cards. */
+@media(orientation:landscape){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone{
+  --nd-section-dice-width:clamp(98px,36svh,155px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first .lab-entry-modes{
+  --mode-height:clamp(44px,calc((100svh - 126px) / 4),72px);
+  gap:clamp(5px,1.7svh,9px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  --nd-section-dice-width:clamp(92px,33svh,148px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup>.nd-iphone-section-dice{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:355px){
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup>.nd-iphone-section-dice{--nd-section-dice-width:clamp(78px,29svh,108px)}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+  gap:4px 9px;padding-block:6px 7px;
+ }
+}

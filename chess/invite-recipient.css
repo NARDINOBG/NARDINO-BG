@@ -1,0 +1,28 @@
+.chess-page.chess-recipient-view :is([data-game-header],.chess-chain-heading){display:none!important}
+.chess-page.chess-recipient-view .chess-invitation{width:min(100%,36rem);background:none;border:0;box-shadow:none;padding:clamp(12px,4vw,32px);margin:clamp(1rem,6vh,4rem) auto}
+.chess-recipient-card{
+ background:radial-gradient(ellipse at top,#273044 0%,#162439 58%,#101b2b);
+ border:1px solid #9d7f46;border-radius:22px;box-shadow:0 16px 45px #0007;
+ padding:clamp(18px,5vw,38px);color:#f6e7c8;
+}
+.chess-recipient-card:lang(fa){direction:rtl;}
+.chess-recipient-brand{display:flex;align-items:center;gap:.7rem;color:#f5d58c;font-weight:700;letter-spacing:.11em}
+.chess-recipient-brand img,.chess-recipient-portrait{border-radius:50%;border:1px solid #bb9a5b;object-fit:cover}
+.chess-recipient-logo{display:block;margin:.2rem auto .4rem;object-fit:contain}
+.chess-recipient-title{display:flex;align-items:center;justify-content:center;gap:.8rem;padding-bottom:1rem;border-bottom:1px solid #84683777}
+.chess-recipient-title h2{margin:0;font-size:clamp(1.28rem,5vw,2rem);font-weight:750;text-align:center}
+.chess-recipient-piece{display:block;width:24px;height:29px;flex:none}
+.chess-recipient-piece svg{display:block;width:100%;height:100%}
+.chess-recipient-host{display:flex;gap:.85rem;align-items:center;padding:1rem 0;}
+.chess-recipient-host strong,.chess-recipient-invited{display:block;overflow-wrap:anywhere}
+.chess-recipient-portrait{display:grid;place-items:center;position:relative;width:52px;height:52px;background:#574829;color:#ffe1a0;flex:none;overflow:hidden}
+.chess-recipient-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chess-recipient-invited,#chess-recipient-zone{font-size:.9rem;color:#d0dae5}
+.chess-recipient-schedule{display:grid;gap:.28em;padding:.85rem 1rem;background:#0d1728;border:1px solid #7e684741;border-radius:12px}
+.chess-recipient-schedule time{font-weight:750;color:#f3d38c}
+.chess-recipient-actions{display:grid;grid-template-columns:1.8fr 1fr;gap:.65rem;margin-top:1.2rem}
+.chess-recipient-actions .bg-button{min-height:46px;font-weight:750;border-radius:10px}
+.chess-recipient-actions .chess-recipient-primary{background:#efd28f;color:#182231;border-color:#e9c774}
+.chess-recipient-actions .chess-recipient-secondary{background:#1f3046;color:#f4e5c8;border-color:#907243}
+.chess-recipient-actions :focus-visible{outline:2px solid #ffe3a0;outline-offset:3px}
+@media(max-width:345px){.chess-recipient-actions{grid-template-columns:1fr}}

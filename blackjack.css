@@ -1,0 +1,46 @@
+.blackjack-workspace{grid-template-columns:minmax(0,1fr) minmax(155px,205px)}
+.blackjack-room .blackjack-table{
+ min-width:0;
+ display:grid;
+ justify-items:center;
+ align-content:start;
+ gap:8px;
+ padding:clamp(18px,4vw,42px) clamp(10px,4vw,36px) clamp(22px,5vw,52px);
+ border:1px solid #ad7450;
+ background:#063d28 url('./blackjack-table.webp') center / 100% 100% no-repeat;
+ box-shadow:0 10px 26px #0009;
+}
+.blackjack-table p{margin:0}
+.blackjack-table .bj-dealer{width:min(100%,340px)}
+.bj-profile{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff1cd}
+.blackjack-table .bj-card{width:clamp(34px,7vw,60px)}
+.blackjack-table .bj-cards{align-items:center;min-height:clamp(52px,11vw,91px)}
+.blackjack-table .bj-player,.blackjack-table .bj-seat{max-width:100%;box-sizing:border-box}
+.blackjack-table .bj-rule{max-width:100%;padding:4px 10px;border-block:1px solid #cdab6666;color:#f1d99d}
+.bj-betting-spot{
+ display:grid;place-items:center;gap:5px;
+ min-width:95px;max-width:100%;padding:6px 9px;
+ border:1px solid #d5b875;border-radius:18px;color:#ffe7a8;background:#083620b0;
+}
+.bj-chip-picker,.bj-visible-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.blackjack-table .bj-chip-picker-button{padding:0;border:0;background:none;box-shadow:none;border-radius:50%}
+.bj-chip-face{
+ --chip-color:#923c42;
+ display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;
+ border:3px dashed #fff2d0;border-radius:50%;
+ background:var(--chip-color);color:#fffaf0;font:800 14px/1 system-ui;
+ box-shadow:inset 0 0 0 2px #19142370,0 2px 3px #000a;
+}
+.bj-chip-face[data-amount="10"]{--chip-color:#215a84}
+.bj-chip-face[data-amount="25"]{--chip-color:#216b45}
+.bj-chip-face[data-amount="50"]{--chip-color:#552d70}
+.bj-chip-stack{display:flex;align-items:center;gap:3px}
+.bj-visible-chips .bj-chip-face{width:30px;height:30px;font-size:11px}
+.blackjack-table .bj-controls{justify-content:center;margin:0;max-width:100%}
+.blackjack-table .bj-controls:empty,.bj-chip-picker:empty{display:none}
+.blackjack-table .bj-controls button{padding-inline:9px}
+@media(max-width:740px){
+ .blackjack-workspace{grid-template-columns:minmax(0,1fr)}
+ .blackjack-workspace .table-options{order:1}
+ .blackjack-table .bj-controls button{min-height:40px}
+}

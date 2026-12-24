@@ -1,0 +1,43 @@
+.metallic-confetti{--fall-height:calc(100dvh + 52px);position:absolute;inset:0;overflow:hidden;pointer-events:none;perspective:420px}
+.metallic-confetti>span{position:absolute;top:-52px;left:var(--left);width:var(--width);height:var(--length);animation:metal-fall var(--duration) var(--delay) linear infinite}
+.metallic-confetti>span>span{display:block;width:100%;height:100%;border-radius:30% 12%;background:linear-gradient(110deg,var(--shade),var(--metal) 47%,var(--flash) 54%,var(--metal) 57%,var(--shade));animation:metal-spin var(--duration) var(--delay) linear infinite}
+#board .metallic-confetti{--fall-height:calc(100cqh + 52px)}
+@keyframes metal-fall{
+ from{transform:translate(0,0)}
+ 28%{transform:translate(calc(var(--drift)*.65 + 21px),calc(var(--fall-height)*.28))}
+ 53%{transform:translate(calc(var(--drift)*.5 - 24px),calc(var(--fall-height)*.53))}
+ 74%{transform:translate(calc(var(--drift)*.85 + 17px),calc(var(--fall-height)*.74))}
+ to{transform:translate(var(--drift),var(--fall-height))}
+}
+@keyframes metal-spin{
+ 0%{transform:rotateY(0) rotateX(24deg) rotateZ(25deg);filter:brightness(.65)}
+ 22%{filter:brightness(1.5)}
+ 50%{transform:rotateY(calc(var(--spin)*.5)) rotateX(-145deg) rotateZ(-31deg);filter:brightness(.75)}
+ 72%{filter:brightness(1.9)}
+ 100%{transform:rotateY(var(--spin)) rotateX(384deg) rotateZ(25deg);filter:brightness(.65)}
+}
+@media(prefers-reduced-motion:reduce){.metallic-confetti{display:none}}
+
+.victory-mark{position:relative;z-index:1;display:grid;justify-items:center;isolation:isolate;
+ width:min(66vw,460px,74dvh);animation:victory-arrival .95s cubic-bezier(.17,.8,.3,1) both}
+.victory-mark[hidden]{display:none!important}
+.victory-mark nardino-logo{display:block;width:100%;aspect-ratio:3/2;filter:drop-shadow(0 8px 12px #03020390)}
+.victory-flag{position:relative;z-index:1;display:block;width:59%;margin-top:-6%;padding:.16em 0 .17em;
+ text-align:center;color:#ffdc75;text-shadow:0 1px 2px #5c1a14,0 0 10px #ffbd4e59;
+ font:900 clamp(20px,6dvh,60px)/1.13 Georgia,serif;letter-spacing:.15em;
+ background:linear-gradient(105deg,#5d0716,#b32832 19%,#e2474a 35%,#8b0d21 53%,#cc333d 66%,#690b1d 82%,#a4222c);
+ background-size:180% 100%;border-block:1px solid #deac4f;
+ clip-path:polygon(0 4%,19% 0,43% 5%,67% 0,100% 7%,96% 49%,100% 92%,78% 99%,51% 94%,23% 100%,0 94%,4% 48%);
+ animation:victory-flag-wave 1.85s ease-in-out infinite alternate}
+#board .victory-mark{width:min(63cqw,59cqh,435px)}
+#board .victory-flag{font-size:clamp(16px,6cqh,48px)}
+@keyframes victory-arrival{0%{transform:translateY(-110dvh)}74%{transform:translateY(1.4dvh)}89%{transform:translateY(-1.2dvh)}100%{transform:none}}
+@keyframes victory-flag-wave{
+ from{transform:perspective(240px) rotateY(-7deg) skewY(-2deg);background-position:0 0}
+ to{transform:perspective(240px) rotateY(6deg) skewY(2deg);background-position:100% 0;
+ clip-path:polygon(0 0,19% 6%,43% 0,67% 5%,100% 0,96% 50%,100% 95%,78% 91%,51% 100%,23% 94%,0 99%,4% 49%)}
+}
+.metallic-confetti .confetti-floor{position:absolute;inset:auto 0 0;height:22px}
+.confetti-floor>span{position:absolute;left:var(--landing);bottom:var(--layer);width:var(--length);height:3px;border-radius:40%;
+ background:linear-gradient(90deg,var(--metal),var(--flash),var(--metal));transform:rotate(var(--tilt));box-shadow:0 .5px 1px #090309}
+@media(prefers-reduced-motion:reduce){.victory-mark,.victory-flag{animation:none!important}}

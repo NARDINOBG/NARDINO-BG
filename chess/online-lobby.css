@@ -1,0 +1,74 @@
+/* Chess uses the Backgammon lobby shell, not its game options or limits. */
+body.chess-page.chess-joined-view .bg-wrap{max-width:1400px;padding-top:0}
+body.chess-page.chess-joined-view .bg-title.chess-chain-heading{margin:clamp(.45rem,2vw,1.5rem) 0 1rem}
+#chess-rooms{
+ --chess-lobby-gold:#ffe0a1;--chess-lobby-red:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);--chess-lobby-rim:#be9750;
+ --chess-lobby-text:#f5e9d1;--chess-lobby-muted:#c0aeb0;--chess-lobby-line:#8e634a;
+ --chess-lobby-panel:#1f1825;--chess-lobby-card:#30202a;--chess-lobby-empty:#241d28;
+ color:var(--chess-lobby-text)
+}
+#chess-rooms .chess-lobby-columns{display:grid;grid-template-columns:minmax(190px,.83fr) minmax(248px,1.08fr) minmax(265px,1.2fr);gap:clamp(.55rem,1.25vw,1rem);align-items:start}
+#chess-rooms .chess-lobby-column{display:block;min-width:0;border:1px solid var(--chess-lobby-line);border-radius:16px;background:var(--chess-lobby-panel);overflow:hidden}
+#chess-rooms .chess-lobby-head{position:relative;display:block;list-style:none;cursor:pointer;min-height:79px;background:var(--chess-lobby-red);box-shadow:inset 0 0 0 1px var(--chess-lobby-rim);padding:.82rem 2.15rem .76rem 1rem}
+#chess-rooms .chess-lobby-head::-webkit-details-marker{display:none}
+#chess-rooms .chess-lobby-head::after{content:"";position:absolute;inset-inline-end:1rem;inset-block-start:1.35rem;width:.55rem;height:.55rem;border:solid #f5d486;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#chess-rooms .chess-lobby-column[open]>.chess-lobby-head{border-block-end:1px solid var(--chess-lobby-line)}
+#chess-rooms .chess-lobby-column[open]>.chess-lobby-head::after{transform:translateY(.15rem) rotate(225deg)}
+#chess-rooms .chess-lobby-head h2{margin:0;color:var(--chess-lobby-gold);font-size:1.23rem}
+#chess-rooms .chess-lobby-head p{margin:.2rem 0 0;color:var(--chess-lobby-muted);font-size:.84rem}
+#chess-rooms .chess-lobby-body{padding:.85rem;min-width:0}
+#chess-rooms .chess-lobby-subheading{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+#chess-rooms .chess-lobby-body h3{margin:0 0 .4rem;color:#e6d7cb;font-size:1rem}
+#chess-room-slots{font-size:.84rem;color:#f0d39c}
+#chess-private-section{min-height:6rem;margin-block-start:.7rem;padding-block-start:.65rem;border-block-start:1px solid #835644}
+#chess-expired-rooms{margin-block:.65rem 0}
+#chess-expired-rooms>summary{cursor:pointer;color:#e6d7cb;padding:.35rem 0}
+#chess-rooms #chess-expired-rooms :is(#chess-expired-list,#chess-private-expired-list):not(:empty){margin-block:.4rem}
+#chess-rooms :is(#my-rooms,#public-rooms,#chess-invite-list):not(:empty):not(:has(.room,.chess-room-item)),#chess-rooms .chess-lobby-empty{padding:.54rem .63rem;border:1px dashed #69444a;border-radius:10px;background:var(--chess-lobby-empty);color:var(--chess-lobby-muted);font-size:.84rem;margin:0}
+#chess-rooms .chess-lobby-scroll{max-height:min(35rem,67dvh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#aa7961 #30242d}
+#chess-rooms :is(.room,.chess-room-item){min-width:0;flex-wrap:wrap;background:var(--chess-lobby-card);border-color:#69444a;overflow-wrap:anywhere}
+#chess-rooms .room{padding:.65rem;min-height:0}
+#chess-rooms .room>div:first-child{min-width:0}
+#chess-rooms .room :is(small,time){white-space:normal;color:#e1c7c2}
+#chess-rooms .room-actions{max-width:100%;flex-wrap:wrap}
+#chess-rooms .room-actions button,#chess-rooms :is(.bg-button,.secondary){font-size:.85rem;min-height:38px;border-radius:9px}
+#chess-rooms button.secondary{background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:var(--chess-lobby-text);border-color:#9e7158}
+#chess-rooms button.danger{background:#53252f;color:#ffc2c0;border-color:#9e7158}
+#chess-rooms :is(button,select,input,summary):focus-visible{outline:2px solid #f5d486;outline-offset:2px}
+#chess-rooms .chess-room-form{gap:.65rem}
+#chess-rooms .chess-room-form label{display:block;font-size:.88rem}
+#chess-rooms .chess-room-form fieldset{border:0;padding:0;margin:0;min-width:0}
+#chess-rooms .chess-room-form fieldset legend{padding:0;margin-bottom:.3rem;color:#e6d7cb;font-size:.88rem}
+#chess-rooms .chess-room-form :is(select,input:not([type=radio])){width:100%;margin:.25rem 0 0;min-height:40px;border:1px solid #91664d;background:#392530;color:var(--chess-lobby-text);border-radius:9px;padding:.44rem .55rem}
+#chess-visibility .friendly-choice{display:flex;gap:.35rem;flex-wrap:wrap}
+#chess-rooms #chess-visibility label{position:relative;display:block;width:auto}
+#chess-visibility label input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#chess-visibility label span{display:block;border:1px solid #91664d;border-radius:9px;padding:.48rem .68rem}
+#chess-rooms #host-room,#chess-visibility label:has(:checked) span{background:linear-gradient(135deg,#f5d487,#d2a252);color:#20141c;border:1px solid #f3d596}
+#chess-visibility label:has(:focus-visible) span{outline:2px solid #f5d486;outline-offset:2px}
+#chess-rooms #host-room{justify-self:start;font-weight:750}
+#chess-rooms .chess-room-hint{margin:0;color:var(--chess-lobby-muted)}
+#chess-rooms :is(.chess-lobby-status,#create-notice){font-size:.88rem;min-height:0;color:#ffcf87;margin:.15rem 0 .55rem}
+#chess-rooms :is(.chess-lobby-status,#create-notice):empty{display:none}
+#chess-rooms .chess-private-incoming{margin-block-start:1rem}
+#chess-rooms .chess-private-incoming .chess-lobby-head{min-height:0}
+#chess-rooms .chess-lobby-retry{margin:.65rem 0 0}
+@media(max-width:900px){#chess-rooms .chess-lobby-columns{grid-template-columns:repeat(2,minmax(0,1fr))}#chess-wait-column{grid-column:1/-1}}
+@media(max-width:600px){#chess-rooms .chess-lobby-columns{grid-template-columns:minmax(0,1fr)}#chess-wait-column{grid-column:auto}
+ #chess-rooms .chess-lobby-head{min-height:82px}#chess-rooms :is(button,.bg-button){min-height:44px}
+ #chess-rooms .chess-room-form :is(select,input:not([type=radio])){font-size:16px}}
+
+
+.chess-private-opponent:not(:empty){display:flex;align-items:center;gap:.55rem;margin:.35rem 0}
+.chess-private-opponent[data-pending="true"]{opacity:.62;filter:grayscale(1)}
+.chess-private-opponent-avatar{position:relative;display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;overflow:hidden;background:#432e39;color:#ffe3a9}
+.chess-private-opponent-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.chess-private-cancel button{margin:.25rem .3rem .1rem 0}
+#chess-private-notice:empty{display:none}
+#chess-invite-list:not([hidden]){margin-top:.75rem}
+
+#chess-private-expired-list .room:has(.chess-expired-editor){flex-wrap:wrap}
+.chess-expired-editor{flex:0 0 100%;width:100%;min-width:0;margin-top:.5rem}
+.chess-expired-editor input,.chess-expired-editor select{box-sizing:border-box;width:100%;min-width:0}
+.chess-expired-editor .room-actions{justify-content:flex-start}
+.chess-expired-editor p:empty{display:none}

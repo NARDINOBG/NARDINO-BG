@@ -1,0 +1,144 @@
+'use strict';
+const emblem=document.querySelector('#emblem');
+// Independent distant origins, distributed around the visible galaxy.
+const parts=[
+ ['.word',.50,.73,0,.16,.22,.19],['.line',.50,.81,.12,.84,.77,-.16],['.right',.73,.37,.24,.87,.18,.16],['.left',.27,.37,.36,.09,.68,-.18],['.gem',.50,.60,.48,.44,.09,.22],['.dice',.50,.325,.60,.76,.48,-.21],['.crown',.50,.04,.72,.24,.85,.19]
+].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
+const dieImage=emblem.querySelector('.dice img'),liveLaunch=document.documentElement.hasAttribute('data-plain-launch');
+let spinPreload,spinReady=false,dieSpinning=false,rollStarted=false,allowSpin=false;
+function useFallbackSpin(){
+ if(!spinReady||!rollStarted||!allowSpin||dieSpinning)return;
+ if(liveLaunch&&dieImage.closest('.dice').classList.contains('metal-rendered'))return;
+ dieSpinning=true;dieImage.src=spinPreload.src;
+}
+function warmFallbackSpin(){
+ if(spinPreload)return;
+ spinPreload=new Image();
+ spinPreload.onload=()=>{spinReady=true;useFallbackSpin();};
+ spinPreload.src='assets/die.webp';
+}
+if(!liveLaunch)warmFallbackSpin();
+else{
+ document.addEventListener('nardino-intro-die-ready',event=>{if(!event.detail.live)warmFallbackSpin();});
+ dieImage.closest('.dice').addEventListener('webglcontextlost',warmFallbackSpin,true);
+}
+let raf=0;const clamp=v=>Math.max(0,Math.min(1,v));
+const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
+
+// Decode the stationary logo pieces during the existing entrance, before the landing frame.
+for(const img of emblem.querySelectorAll('img'))img.decode?.().catch(()=>{});
+const MUSIC_GAIN=.20;
+function introGain(){
+ try{const saved=localStorage.getItem('nardino-sound-v1:intro');
+  if(saved!==null&&saved.trim()!==''&&Number.isFinite(+saved))return Math.max(0,Math.min(100,+saved))/100;
+ }catch{}
+ return MUSIC_GAIN;
+}
+function dockBridge(){try{return parent.__nardinoLogoDock;}catch{return null;}}
+function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const epoch=performance.timeOrigin+start;
+ parent.__nardinoDiceEpoch=epoch;
+ // The intro renderer offsets the first .6s while pieces arrive. Preserve that
+ // exact age as the clock for in-tab pages once this first emblem is docked.
+ if(dockBridge()){parent.__nardinoDiceSessionEpoch=epoch+.6*1000;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(epoch+600));}catch{}}
+ let settled=false,previousInterference=-1,docking=false,goal=null;
+ const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
+ refreshGoal();
+ addEventListener('resize',refreshGoal,{passive:true});
+ for(const p of parts)p.el.style.transformOrigin=p.el.classList.contains('piece')?`${p.x*100}% ${p.y*100}%`:'50% 50%';
+ function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
+ if(t>=0.60&&!reduced){
+  rollStarted=true;allowSpin=true;
+  if(!liveLaunch&&!dieSpinning){dieSpinning=true;dieImage.src=spinPreload.src;}
+  if(liveLaunch&&!document.documentElement.dataset.introDieRenderer&&t>1.8)warmFallbackSpin();
+  if(liveLaunch)useFallbackSpin();
+ }
+ if(!settled)for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
+ if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
+ const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;
+ const arc=Math.sin(Math.PI*u)*p.curve;
+ dx=ox*(1-depth)-oy*arc;dy=oy*(1-depth)+ox*arc;opacity=age<0?0:clamp(age/.24);
+ }else{const q=age-3;const durations=[.36,.44,.52,.60,.68];const amplitudes=[.40,.25,.145,.075,.028];let elapsed=0,bounce=0;
+ for(let i=0;i<5;i++){if(q<elapsed+durations[i]){const phase=clamp((q-elapsed)/durations[i]);bounce=amplitudes[i]*Math.sin(Math.PI*phase);break;}elapsed+=durations[i];}
+ scale=1-bounce;dx=0;dy=0;opacity=1;}
+ p.el.style.transform=p.base+`translate(${dx}px,${dy}px) scale(${scale})`;p.el.style.opacity=opacity;
+ }
+ if(!settled&&t>=6.33){settled=true;for(const p of parts)p.el.style.willChange='auto';}
+ // Last crown settles at 0.72 + 3 + 2.60 = 6.32s.
+ const hit=t-4.32; const bursts=[[0,.94],[1.02,.94]];
+ let power=0,mode=0;
+ for(let i=0;i<bursts.length;i++){const [a,d]=bursts[i];if(hit>=a&&hit<a+d){const phase=(hit-a)/d;power=[1,.84,.58][i]*Math.sin(Math.PI*phase)*(.72+.28*Math.sin(hit*39)**2);mode=i+1;}}
+ if(reduced){power=0;mode=0;}
+ if(mode||previousInterference!==0){
+ glitch.dataset.mode=String(mode);glitch.style.opacity=String(power*.78);
+ document.body.style.setProperty('--jitter',`${Math.sin(hit*75)*[0,12,8,4][mode]*power}px`);
+ document.body.style.setProperty('--chroma',`${power*[0,2,5,1][mode]}px`);
+ document.body.style.setProperty("--signal-opacity",String(1-power*.25));
+ glitch.style.backgroundPosition=`0 ${Math.floor(hit*71)%91}px, ${Math.floor(hit*137)%83}px ${Math.floor(hit*53)%61}px, 0 ${Math.floor(hit*31)%47}px`;
+ }
+ previousInterference=mode;
+
+ if(goal&&t>=7.05){
+   if(!docking){
+     docking=true;
+     document.documentElement.classList.add('entry-docking');
+     dockBridge()?.begin(window);
+   }
+   const f=reduced?1:clamp((t-7.05)/1.28),ease=f*f*(3-2*f);
+   const dx=(goal.x-vw*.5)*ease,dy=(goal.y-vh*.5)*ease;
+   const scale=1+(goal.size/w-1)*ease;
+   emblem.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${scale})`;
+   if(f===1){
+     // Resize the surrounding iframe to the same on-screen center and size in this paint.
+     removeEventListener('resize',refreshGoal);
+     document.documentElement.classList.add('entry-docked');
+     document.documentElement.classList.remove('entry-docking');
+     emblem.style.removeProperty('transform');
+     document.documentElement.dataset.introPhase='finished';
+     dockBridge()?.complete(window);
+     document.querySelector('video')?.pause();
+     parent.postMessage('nardino-intro-finished',location.origin);
+     return;
+   }
+ }else if(!goal){
+   const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);
+   emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
+ }
+ if(t<9)raf=requestAnimationFrame(frame);
+ else {
+   removeEventListener('resize',refreshGoal);
+   document.documentElement.dataset.introPhase='finished';
+   parent.postMessage('nardino-intro-finished',location.origin);
+ }
+ }
+ raf=requestAnimationFrame(frame);
+}
+
+const gate=document.getElementById('awaken');
+const plainLaunch=document.documentElement.hasAttribute('data-plain-launch');
+let ctx,ready,started=false;
+try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
+gate.addEventListener('click',async()=>{
+ if(started)return;started=true;
+ document.documentElement.dataset.introPhase='pressed';
+ dockBridge()?.pressed?.(window);
+ parent.postMessage('nardino-intro-gate-pressed',location.origin);
+ const waveStart=performance.now();
+ gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
+ gate.classList.add('awakening');gate.disabled=true;
+ // Unlock only Web Audio, never play the native audio element in parallel.
+ audio.pause();audio.muted=true;
+ let source,gain;
+ try{
+ if(ctx&&ready){
+  await ctx.resume();
+  const b=plainLaunch?await Promise.race([ready,new Promise(resolve=>setTimeout(()=>resolve(null),1250))]):await ready;
+  if(b&&ctx.state==='running'){source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
+ }
+ }catch{}
+ if(!plainLaunch)await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
+ document.body.classList.remove('waiting');gate.remove();
+ if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}
+ replay();
+ document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
+},{once:true});

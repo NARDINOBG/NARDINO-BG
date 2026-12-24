@@ -1,0 +1,234 @@
+#gameChoices .game-choice { align-self: start; }
+#gameChoices .choice-art { position: relative; display: grid; width: 100%; aspect-ratio: 1.25; place-items: center; outline-offset: 4px; touch-action: none; }
+#gameChoices .choice-art img { width: 100%; height: 100%; object-fit: contain; }
+#gameChoices .choice-art canvas, #gameChoices iframe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border: 0; }
+#gameChoices #chessChoice .game-label { margin-top: 5px; }
+.choice-open, .choice-hint { color: #ffdd88; font: 600 clamp(10px, 1vw, 14px) system-ui; }
+.choice-open { position: absolute; top: 4px; right: 2px; background: #160e0de6; border: 1px solid #b77b43; border-radius: 20px; padding: 4px 10px; text-decoration: none; z-index: 1; }
+.choice-hint { position: absolute; bottom: -1.6em; inset-inline: 0; text-align: center; opacity: 0; pointer-events: none; }
+@media (hover:hover) {
+ .choice-open { opacity: 0; }
+ .game-choice:hover .choice-open, .game-choice:focus-within .choice-open, .game-choice:hover .choice-hint { opacity: 1; }
+}
+@media (max-width:650px) and (orientation:portrait) {
+ #gameChoices .game-label { font-size: clamp(12px,3.6vw,23px); }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+ #gameChoices .choice-art { max-height: 40vh; }
+}
+
+/* Keep the action above the artwork and titles within the landscape viewport. */
+#gameChoices .choice-open {
+  top: auto;
+  bottom: calc(100% + 6px);
+  right: 50%;
+  transform: translateX(50%);
+}
+@media (hover:hover) {
+  #gameChoices .choice-open:not(:focus-visible) { visibility: hidden; }
+  #gameChoices .game-choice:hover .choice-open,
+  #gameChoices .game-choice:focus-within .choice-open { visibility: visible; }
+}
+@media (hover:none) {
+  #gameChoices .choice-open { visibility: hidden; }
+  #gameChoices .game-choice.is-touched .choice-open,
+  #gameChoices .game-choice:focus-within .choice-open:focus-visible { visibility: visible; }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  #gameChoices { top: 51% !important; }
+}
+
+#mainDrawer .menu-language-row {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: .65rem;
+}
+#mainDrawer .menu-language-row select.language {
+  position: static !important;
+  inset: auto !important;
+  grid-area: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  min-width: 0;
+  max-width: 9rem;
+  font-size: 16px;
+}
+#mainDrawer .menu-language-row { position: relative; display: block; }
+#mainDrawer .menu-language-row > span {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+#mainDrawer .menu-language-row select.language {
+  display: block;
+  max-width: none;
+  padding-inline-start: 6rem;
+}
+
+#gameChoices #backgammonChoice .game-label { margin-top: 5px; }
+#gameChoices #backgammonChoice .choice-art canvas {
+  -webkit-mask: url("./backgammon-icon/silhouette.png") center / 100% 100% no-repeat;
+  mask: url("./backgammon-icon/silhouette.png") center / 100% 100% no-repeat;
+}
+
+#gameChoices .choice-art {
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover:hover) and (pointer:fine) and (min-width:651px) {
+  body.games-visible #logoFrame {
+    --menu-logo-width: min(60vw, 61dvh, 740px);
+    top: clamp(4px, 1.4dvh, 18px);
+  }
+}
+
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse) {
+  body.games-visible #landscapeMenuLogo.brand-ready,
+  body.games-visible #logoFrame {
+    top: calc(var(--menu-logo-top) + 4px);
+  }
+  body.games-visible #gameChoices {
+    top: 57% !important;
+  }
+}
+
+#gameChoices #cardsChoice .game-label { margin-top: 5px; }
+/* The emblem animates inside a fixed square; pressing it must not move the tile. */
+#gameChoices #cardsChoice:hover,
+#gameChoices #cardsChoice:active {
+  transform: none !important;
+}
+#gameChoices #cardsChoice iframe {
+  display: block;
+}
+
+/* One metal rim and one viewing aperture for the three animated menu tiles. */
+#gameChoices .game-choice .choice-art {
+  width: 71%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 15%;
+  background: transparent;
+  box-shadow: 0 5px 12px #0d080773;
+}
+#gameChoices .game-choice .choice-art::before,
+#gameChoices .game-choice .choice-art::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+#gameChoices .game-choice .choice-art::before {
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  background: url('./main-game-attached-card-frame.webp') center / 100% 100% no-repeat;
+}
+#gameChoices .game-choice .choice-art iframe {
+  z-index: 2;
+}
+#gameChoices .game-choice .choice-art::after {
+  inset: 5.4%;
+  border-radius: 12%;
+  z-index: 1;
+  box-shadow: inset 0 2px 3px #4b220bd9, 0 1px 1px #fff1b7, 0 -1px 2px #b36b20;
+}
+#gameChoices .game-choice .game-label { margin-top: 5px; }
+@media (max-width:650px) and (orientation:portrait) {
+  #gameChoices .game-choice .choice-art { width: 96%; }
+}
+@media (pointer:coarse) and (orientation:landscape) {
+  #gameChoices .game-choice .choice-art { width: min(96%,39vh); }
+}
+
+/* Preview the existing iframe, so all of its pointer interactions stay live. */
+body.games-visible #gameChoices .game-choice:hover,
+body.games-visible #gameChoices .game-choice:active {
+  transform: none !important;
+  filter: none;
+}
+#gameChoices .game-choice .choice-art {
+  transform-origin: top left;
+  transition: none;
+}
+#gameChoices.has-preview .game-choice { animation:none!important; opacity:1!important; transform:none!important; }
+#gameChoices.has-preview .game-choice:not(.is-previewing) { opacity:.78!important; }
+#gameChoices .is-previewing { z-index:25; }
+#gameChoices.has-preview .game-choice .choice-art {
+  transform: translate(var(--preview-x),var(--preview-y)) scale(var(--preview-scale));
+}
+#gameChoices.has-preview .game-choice .game-label {
+  transform: translate(var(--label-x),var(--label-y));
+  pointer-events:none;
+  line-height:1.12;
+  white-space:nowrap;
+}
+#gameChoices.has-preview .game-choice:not(.is-previewing) .choice-open {
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+#gameChoices.has-preview .choice-hint { visibility:hidden; }
+@media (hover:hover) and (pointer:fine) and (min-width:651px) {
+  body.games-visible #logoFrame {
+    transition: width .22s ease,height .22s ease,top .22s ease;
+  }
+
+}
+#gameChoices .game-choice.is-previewing .choice-open {
+  top: var(--open-y);
+  left: var(--open-x);
+  right: auto;
+  bottom: auto;
+  z-index: 30;
+  transform: translateX(-50%);
+  opacity: 1;
+  visibility: visible;
+}
+#gameChoices .is-previewing .choice-hint { opacity: 0; }
+@media (prefers-reduced-motion:reduce) {
+  #gameChoices .game-choice .choice-art { transition: none; }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  #gameChoices .is-previewing .choice-art::before {
+    animation: gold-focus .18s ease-out both;
+  }
+}
+@keyframes gold-focus {
+  from { opacity:.77; }
+  to { opacity:1; }
+}
+
+@media (orientation:portrait) and (pointer:coarse) {
+  body.games-visible #logoFrame {
+    --menu-logo-width:min(67vw,77dvh,850px);
+    top:max(2px,calc(var(--menu-logo-top) - 8px));
+  }
+}
+@media (hover:hover) and (pointer:fine) and (min-width:651px), (orientation:landscape) and (pointer:coarse) {
+  body.games-visible:has(#gameChoices.has-preview) :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
+    --menu-logo-width:min(22vw,24dvh,188px);
+    --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
+    left:auto;
+    right:calc(max(14px,env(safe-area-inset-right)) + 76px);
+    top:calc(max(5px,env(safe-area-inset-top)) + 11px);
+    transform:none;
+  }
+}
+
+@media (orientation:landscape) and (pointer:coarse) {
+  body.games-visible:has(#gameChoices.has-preview) :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
+    --menu-logo-width:min(23vw,26dvh,121px);
+    top:calc(max(3px,env(safe-area-inset-top)) + 8px);
+    right:calc(max(12px,env(safe-area-inset-right)) + 80px);
+  }
+}

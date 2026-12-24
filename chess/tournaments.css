@@ -1,0 +1,18 @@
+/* Backgammon-style single-column event cards, scoped to the chess lobby. */
+#tour-categories[hidden],#tour-events[hidden]{display:none!important}
+#tour-categories{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#tour-categories .event-choice{
+ box-sizing:border-box;width:100%;min-width:0;min-height:100px;padding:14px clamp(9px,3vw,30px);
+ display:grid;grid-template-columns:minmax(34px,1fr) minmax(0,5fr) minmax(34px,1fr);
+ gap:clamp(4px,1vw,14px);place-items:center;text-align:center;
+ color:#ffe0a1;font:750 clamp(1rem,4vw,1.35rem)/1.25 system-ui,sans-serif;cursor:pointer
+}
+#tour-categories .event-choice .tour-card-copy{grid-column:2;min-width:0;display:grid;gap:7px;overflow-wrap:anywhere}
+#tour-categories .event-icon{grid-column:3;width:100%;max-width:70px;height:56px}
+#tour-categories .event-icon svg{max-width:100%;height:auto}
+#tour-categories .chess-pair{font-size:clamp(20px,4vw,38px);gap:2px}
+#tour-categories .tour-count{color:#f9e7c3;font-size:clamp(.8rem,2.8vw,.98rem);font-weight:650}
+#tour-categories .event-choice[data-state=empty],#tour-categories .event-choice[data-state=loading]{cursor:default}
+#tour-categories .event-choice[data-state=empty] .tour-count,#tour-categories .event-choice[data-state=error] .tour-count{color:#eccabf}
+#tour-categories .event-choice:focus-visible{outline:2px solid #ffd380;outline-offset:2px}
+#tour-status:not(:empty){margin-block:14px;color:#f9e7c3}

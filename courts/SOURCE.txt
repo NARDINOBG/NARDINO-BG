@@ -1,0 +1,4 @@
+Classic court illustrations adapted from Adrian Kennard's public-domain SVG deck.
+https://www.me.uk/cards/
+Source package: @letele/playing-cards 0.1.0, CC0 1.0 Universal.
+Only the illustrations are used. The frame, indices and layout are rendered by NARDINO.

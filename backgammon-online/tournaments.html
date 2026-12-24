@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Tournaments</title><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><link rel="stylesheet" href="/NARDINO-BG/backgammon-shell.css?v=288&amp;theme=ochre1"><link rel="stylesheet" href="/NARDINO-BG/backgammon-dice.css"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=303-motion"></script><link rel="stylesheet" href="/NARDINO-BG/decorative-board-dice.css?v=313-pair"><link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=316"><script type="module" src="/NARDINO-BG/section-dice.mjs?v=316"></script><style>
+#categories[hidden]{display:none!important}
+#categories{width:100%;grid-template-columns:minmax(0,1fr)}
+#categories .event-choice{box-sizing:border-box;width:100%;min-width:0;min-height:100px;padding:14px clamp(9px,3vw,30px);display:grid;grid-template-columns:minmax(34px,1fr) minmax(0,5fr) minmax(34px,1fr);gap:clamp(4px,1vw,14px);place-items:center;text-align:center;font:750 clamp(1rem,4vw,1.35rem)/1.25 system-ui,sans-serif;cursor:pointer}
+#categories .tour-card-copy{grid-column:2;min-width:0;display:grid;gap:7px;overflow-wrap:anywhere}
+#categories .event-icon{grid-column:3;width:100%;max-width:70px;height:56px}
+#categories .event-roll{max-width:100%}
+#categories .tournament-count{color:#f9e7c3;font-size:clamp(.8rem,2.8vw,.98rem);font-weight:650}
+#categories .event-choice:is([data-state=empty],[data-state=loading]){cursor:default}
+#categories .event-choice:is([data-state=empty],[data-state=error]) .tournament-count{color:#eccabf}
+#categories .event-choice:focus-visible{outline:2px solid #ffd380;outline-offset:2px}
+#status:not(:empty){margin-block:14px;color:#f9e7c3}
+
+/* Only Active Tournaments: the original flat transparent outline, with a short perspective tilt. */
+@media (prefers-reduced-motion:no-preference){
+ .event-roll-outline > .event-die{animation-name:event-outline-tilt;transform-origin:center;--rx:42deg;--ry:20deg;--rz:14deg}
+ .event-roll-outline > .event-die:nth-child(2){--rx:-18deg;--ry:-41deg;--rz:-19deg}
+ .event-roll-outline > .event-die:nth-child(2),
+ .event-roll-outline > .event-die:nth-child(2) .event-die-face{animation-delay:-.26s}
+}
+@keyframes event-outline-tilt{
+ 0%,12%,25%,37%,50%,62%,75%,87%,100%{transform:none}
+ 4%,29%,54%,79%{transform:translateY(-4px) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz))}
+ 8%,33%,58%,83%{transform:translateY(1px) rotateX(-9deg) rotateY(-9deg)}
+}
+@media(orientation:portrait){
+ header[data-game-header]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+ header[data-game-header]>nardino-logo[data-interior-brand]{width:min(100%,94vw,60dvh,730px)!important;aspect-ratio:1.5!important;align-self:center;margin:clamp(32px,11dvh,132px) auto 8px;flex:none;transform:translateY(calc(-1 * clamp(8px,1.7dvh,16px)))}
+}
+</style><body class="bg-page" data-nardino-refresh-menu><main class="bg-wrap"><header data-game-header data-back="/NARDINO-BG/backgammon.html" ></header><h1 class="bg-title"><span data-word="6">Tournaments</span><span class="nd-section-dice" data-section-dice aria-hidden="true"></span></h1><nav id="categories" class="event-categories">
+<button type="button" class="bg-choice event-choice" data-tour-group="active" data-state="loading" aria-disabled="true"><span class="tour-card-copy"><span data-word="7">Active Tournaments</span><small class="tournament-count">Checking tournaments…</small></span><span class="event-icon" aria-hidden="true"><span class="event-roll event-roll-outline"><svg class="event-die" viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="4"/><g class="event-die-face face-1"><circle cx="7" cy="7" r="1.55"/><circle cx="13" cy="13" r="1.55"/><circle cx="19" cy="19" r="1.55"/></g><g class="event-die-face face-2"><circle cx="7" cy="6" r="1.55"/><circle cx="19" cy="6" r="1.55"/><circle cx="7" cy="13" r="1.55"/><circle cx="19" cy="13" r="1.55"/><circle cx="7" cy="20" r="1.55"/><circle cx="19" cy="20" r="1.55"/></g><g class="event-die-face face-3"><circle cx="13" cy="13" r="1.55"/></g><g class="event-die-face face-4"><circle cx="7" cy="7" r="1.55"/><circle cx="19" cy="7" r="1.55"/><circle cx="7" cy="19" r="1.55"/><circle cx="19" cy="19" r="1.55"/></g></svg><svg class="event-die" viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="4"/><g class="event-die-face face-1"><circle cx="7" cy="7" r="1.55"/><circle cx="19" cy="7" r="1.55"/><circle cx="13" cy="13" r="1.55"/><circle cx="7" cy="19" r="1.55"/><circle cx="19" cy="19" r="1.55"/></g><g class="event-die-face face-2"><circle cx="7" cy="7" r="1.55"/><circle cx="19" cy="19" r="1.55"/></g><g class="event-die-face face-3"><circle cx="7" cy="7" r="1.55"/><circle cx="19" cy="7" r="1.55"/><circle cx="7" cy="19" r="1.55"/><circle cx="19" cy="19" r="1.55"/></g><g class="event-die-face face-4"><circle cx="7" cy="6" r="1.55"/><circle cx="19" cy="6" r="1.55"/><circle cx="7" cy="13" r="1.55"/><circle cx="19" cy="13" r="1.55"/><circle cx="7" cy="20" r="1.55"/><circle cx="19" cy="20" r="1.55"/></g></svg></span></span></button>
+<button type="button" class="bg-choice event-choice" data-tour-group="upcoming" data-state="loading" aria-disabled="true"><span class="tour-card-copy"><span data-word="8">Upcoming Tournaments</span><small class="tournament-count">Checking tournaments…</small></span><span class="event-icon" aria-hidden="true"><svg class="event-clock" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M24 6v3m0 30v3M6 24h3m30 0h3"/><path class="event-clock-minute" d="M24 24H36"/><path class="event-clock-second" d="M24 25V11"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg></span></button>
+<button type="button" class="bg-choice event-choice" data-tour-group="completed" data-state="loading" aria-disabled="true"><span class="tour-card-copy"><span data-word="9">Completed Tournaments</span><small class="tournament-count">Checking tournaments…</small></span><span class="event-icon" aria-hidden="true"><span class="event-medal"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path class="event-medal-star" d="m24 11 3.8 8.2 9.2 1.2-6.7 6.4 1.7 9.1-8-4.4-8 4.4 1.7-9.1-6.7-6.4 9.2-1.2z"/></svg></span></span></button>
+</nav><div id="events"></div><p id="status" role="status"></p></main><script>
+if(new URLSearchParams(location.search).get('from')==='board-lab'){
+ document.querySelector('[data-game-header]').dataset.back='/NARDINO-BG/backgammon-board-lab.html?v=276&entry=1';
+}
+</script><script type="module" src="/NARDINO-BG/backgammon-shell.mjs?v=288"></script><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="/NARDINO-BG/vendor/qrcode-1.0.0.min.js"></script><script type="module" src="./tournaments.mjs?v=bg-tour-cards1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=275-logo"></script></body></html>

@@ -1,0 +1,9 @@
+.nardino-invite-share{margin-block:12px;padding:12px;border-radius:12px;border:1px solid #a98251;background:#182333;color:#f9dfaa}
+.nardino-invite-share--spectator{border-color:#587894}
+.nardino-invite-share-title{cursor:pointer;font-weight:800}
+.nardino-invite-share p{margin-block:8px}
+.nardino-invite-share-url,.nardino-invite-share textarea{box-sizing:border-box;width:100%;border:1px solid #58708a;border-radius:6px;background:#101b2d;color:#f6e4c2;padding:8px}
+.nardino-invite-share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.nardino-invite-share-actions :is(a,button){padding:6px 10px;min-height:36px;text-decoration:none;cursor:pointer}
+.nardino-invite-share-status:empty{display:none}
+.nardino-invite-share [hidden]{display:none!important}
