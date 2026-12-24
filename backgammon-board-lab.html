@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="233">
+<meta name="board-preview-version" content="234">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1020,8 +1020,10 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .board-lab-page .lab-entry-first:not([hidden]) .lab-entry-ai-chip .lab-chip-current{
   display:inline;stroke:#fff5cc;stroke-dasharray:14 110;stroke-dashoffset:16;opacity:0;
-  filter:drop-shadow(0 0 2px #ffbc4e);animation:lab-chip-current 2.15s linear .25s infinite;
+  filter:drop-shadow(0 0 1.35px #ffbc4e);animation:lab-chip-current 2.15s linear .25s infinite;
  }
+ .board-lab-page .lab-entry-ai-chip .lab-chip-current:nth-of-type(2n){animation-delay:.59s}
+ .board-lab-page .lab-entry-ai-chip .lab-chip-current:nth-of-type(3n){animation-delay:.98s}
 }
 @keyframes lab-chip-current{
  0%{stroke-dashoffset:16;opacity:0} 8%{opacity:1} 50%{opacity:1} 60%,100%{stroke-dashoffset:-102;opacity:0}
@@ -1170,6 +1172,6 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=232"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=234"></script>
 </body>
 </html>
