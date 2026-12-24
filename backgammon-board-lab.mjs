@@ -1313,16 +1313,16 @@ function showEntryMenu(board,openAI){
   setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
   back.textContent=fa?'بازگشت':friendMode||mode==='ai'?'Return':'Back';
-  if(friendMode){invite.open();back.focus();}
+  if(friendMode){invite.open();back.focus({preventScroll:true});}
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
-  if(!friendMode)start.focus();stopBlink();
+  if(!friendMode)start.focus({preventScroll:true});stopBlink();
  }
  function leaveAppearance(){
   showOriginalBoard();
   setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
-  (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus();
+  (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus({preventScroll:true});
  }
  const currentRoute=()=>new URL(location.href);
  let pendingLauncher=null;
@@ -1425,11 +1425,11 @@ function showEntryMenu(board,openAI){
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
  const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
  picker.append(pickerHeader,pickerGrid,pickerReturn);
- function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)looks.focus();}
+ function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)looks.focus({preventScroll:true});}
  function closePicker(){
   if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('visibilitychange'));
   if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
-  layer.append(menuBrand);menuToggle.focus();
+  layer.append(menuBrand);menuToggle.focus({preventScroll:true});
  }
  function openPicker(record=true){
   if(picker.open||typeof picker.showModal!=='function')return;
@@ -1450,18 +1450,16 @@ function showEntryMenu(board,openAI){
  layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
  // Let the menu paint and accept taps before non-essential art and WebGL work.
  const afterMenuPaint=(work,delay=0)=>requestAnimationFrame(()=>setTimeout(work,delay));
+ // Prepare both compositions after first paint, not during a rotation.
+ afterMenuPaint(()=>{
+  if(layer.isConnected)layer.before(makePortraitBoardBacking(board));
+ });
  const portraitViewport=matchMedia('(orientation:portrait)');
- let portraitBacking;
- const revealPortraitArt=()=>{
-  if(!portraitViewport.matches||portraitBacking)return;
-  afterMenuPaint(()=>{
-   if(!layer.isConnected||!portraitViewport.matches||portraitBacking)return;
-   portraitBacking=makePortraitBoardBacking(board);layer.before(portraitBacking);
-  });
- };
- revealPortraitArt();
- if(portraitViewport.addEventListener)portraitViewport.addEventListener('change',revealPortraitArt);
- else portraitViewport.addListener?.(revealPortraitArt);
+ function resetMenuOffset(){
+  if(layer.isConnected){layer.scrollTop=0;layer.scrollLeft=0;}
+ }
+ if(portraitViewport.addEventListener)portraitViewport.addEventListener('change',resetMenuOffset);
+ else portraitViewport.addListener?.(resetMenuOffset);
  const stagedDice=[[badge,100]].map(([node,delay])=>({node,delay,started:false,queued:false}));
  const prepareLauncherDice=()=>{
   if(layout.hidden)return;
@@ -1480,7 +1478,7 @@ function showEntryMenu(board,openAI){
  prepareLauncherDice();
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
- let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
+ let stopBlink=runEntryLights(title,play,chooseColor);play.focus({preventScroll:true});
  const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
  if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
  if(routeParams.get('quick')==='start'){
@@ -1507,7 +1505,7 @@ function showEntryMenu(board,openAI){
   const controls=[...layer.querySelectorAll('button:not([disabled]),a[href],nardino-logo[tabindex]')].filter(node=>!node.closest('[hidden]'));
   const at=controls.indexOf(document.activeElement);
   if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
-   event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
+   event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus({preventScroll:true});
   }
  });
  window.addEventListener('pageshow',event=>{
@@ -1526,7 +1524,7 @@ function showEntryMenu(board,openAI){
    }).catch(()=>{});
   }
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
-  if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
+  if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus({preventScroll:true});}
  });
  play.addEventListener('click',()=>launchWithRing(play,()=>goPanel('ai')));
 }
