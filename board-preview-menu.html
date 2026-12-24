@@ -128,7 +128,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 const menuOnly=true;
 function rememberMenu(){}
 if(menuOnly)document.documentElement.classList.add('menu-only');
-</script><link rel="stylesheet" href="./main-menu.css?v=233-portrait"><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-budget1" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=305-no-main-back"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=342-start" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=groups1"><script type="module" src="./sound-menu.mjs?v=same-tab-join1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></head><body data-nardino-refresh-menu data-nardino-reload-in-place><div id="homeMenuControls"><details id="mainDrawer">
+</script><link rel="stylesheet" href="./main-menu.css?v=233-portrait"><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-budget1" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=305-no-main-back"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=343-start" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=groups1"><script type="module" src="./sound-menu.mjs?v=same-tab-join1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></head><body data-nardino-refresh-menu data-nardino-reload-in-place><div id="homeMenuControls"><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
 <nav aria-label="Site menu">
 <nardino-logo class="drawer-brand"></nardino-logo>
@@ -144,7 +144,15 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
 <details id="match-notification-settings"><summary data-fa="اعلان‌های بازی">Match notifications</summary><div id="match-notification-controls"></div></details><details id="soundSettings"><summary>Sounds</summary><div class="sound-body"></div></details>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details></div><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no" allowtransparency="true"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
+</nav></details></div><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><script>
+(() => {
+ const storm=document.querySelector('#menuStorm video');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ // Start decoding before the mist and the intro iframe are mounted.
+ storm.preload='auto';storm.autoplay=true;storm.defaultMuted=true;storm.muted=true;
+ storm.play().catch(()=>{});
+})();
+</script><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no" allowtransparency="true"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
 
 <section id="nardino-tap-gate" role="dialog" aria-modal="true" aria-label="NARDINO">
  <button id="nardino-tap-start" type="button"><span class="nardino-fallback-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span>Tap to Go</span></button>
@@ -456,7 +464,7 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
 },true);
 </script><script defer src="./board-preview-menu-interactions.js?v=29"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><style>
 .board-preview-start #stage{background:radial-gradient(ellipse at 52% 30%,#2d223c 0%,#141628 52%,#090e1c 100%)!important}
-#nardino-tap-gate{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}
+#nardino-tap-gate{position:fixed;inset:0;z-index:2147483645;display:grid;place-items:center;background:transparent}
 #nardino-launch-mist{
  position:fixed;inset:-8%;z-index:2147483647;pointer-events:none;
  background:
@@ -466,7 +474,7 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  animation:nardinoMistReveal 2.8s linear both;
 }
 @keyframes nardinoMistReveal{
- from{opacity:1;transform:scale(1)}
+ from{opacity:.88;transform:scale(1)}
  to{opacity:0;transform:translate(2%,-4%) scale(1.19)}
 }
 html.nardino-mist-active #nardino-launch-intro{pointer-events:none}
