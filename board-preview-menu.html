@@ -127,7 +127,7 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
   <span class="nardino-awaken-label">Tap to Go</span>
  </button>
 </section>
-<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=280&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon-board-lab.html?v=280&amp;entry=1" aria-label="Open Backgammon">Open</a></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
+<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=281&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon-board-lab.html?v=281&amp;entry=1" aria-label="Open Backgammon">Open</a></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <aside id="match-notification-welcome" class="match-notification-welcome" aria-label="Match notifications" hidden></aside>
 <style>
 .match-notification-welcome{position:fixed;z-index:80;inset-inline-end:1rem;bottom:max(1rem,env(safe-area-inset-bottom));width:min(22rem,calc(100% - 2rem));box-sizing:border-box;padding:1rem;border:1px solid #bd9d57;border-radius:1rem;background:#142034;color:#fff6e0;box-shadow:0 .4rem 2rem #0008}
@@ -337,44 +337,43 @@ html.nardino-tap-pending body.games-visible #gameChoices,html.nardino-tap-pendin
 html.nardino-tap-pending :is(#logoFrame,#landscapeMenuLogo){pointer-events:none!important}
 
 .board-preview-start #menuStorm{display:none!important}
-/* This layout belongs only to the Board Preview menu. Portrait uses the main menu's styles. */
-@media (orientation:landscape) {
-  body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
-    --menu-logo-width:min(66vw,76dvh,745px);
-    --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
-    left:50%;
-    right:auto;
-    top:calc(env(safe-area-inset-top,0px) + 16px);
-    transform:translateX(-50%);
-  }
-  body.games-visible:has(#gameChoices.has-preview) :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
-    /* Override the normal menu's focused corner docking and keep the original size. */
-    --menu-logo-width:min(66vw,76dvh,745px);
-    --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
-    left:50%;
-    right:auto;
-    top:calc(env(safe-area-inset-top,0px) + 16px);
-    transform:translateX(-50%);
-  }
-  body.games-visible #gameChoices {
-    top:59dvh!important;
-    bottom:auto!important;
-    width:min(84vw,104dvh,960px)!important;
-    gap:clamp(6px,1.9dvh,18px)!important;
-    transform:translateX(-50%)!important;
-    direction:ltr;
-  }
-  body.games-visible #gameChoices .game-choice .choice-art {
-    width:min(100%,32dvh);
-  }
-  body.games-visible #gameChoices .game-label {
-    font-size:clamp(13px,3.75dvh,34px);
-  }
+/* Use one stable centered box per orientation, not translated horizontal coordinates. */
+html.board-preview-start,html.board-preview-start body{overflow-anchor:none;overscroll-behavior:none}
+.board-preview-start #stage{inset:0;will-change:auto}
+.board-preview-start body.games-visible #gameChoices{
+ left:0!important;right:0!important;margin-inline:auto!important;
+ direction:ltr;transition:opacity .25s ease!important;
 }
-@media (orientation:landscape) and (prefers-reduced-motion:no-preference) {
-  body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
-    transition:width .24s ease,height .24s ease,top .24s ease;
-  }
+.board-preview-start body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready){
+ left:0;right:0;margin-inline:auto;transform:none;transition:none!important;
+}
+@media (orientation:portrait){
+ .board-preview-start body.games-visible #gameChoices{
+  top:70svh!important;transform:translateY(-35%)!important;
+ }
+ .board-preview-start body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready){
+  --menu-logo-width:min(94vw,60svh,730px);
+  top:calc(max(clamp(64px,14svh,156px),env(safe-area-inset-top,0px)) + 12px + 3svh);
+ }
+ .board-preview-start body.games-visible:has(> #nardino-resume-match:not([hidden])) #logoFrame{
+  top:max(calc(max(clamp(64px,14svh,156px),env(safe-area-inset-top,0px)) + 12px + 3svh),calc(max(12px,env(safe-area-inset-top)) + 67px + 3svh));
+ }
+}
+@media (orientation:landscape){
+ .board-preview-start body.games-visible #gameChoices{
+  top:59svh!important;bottom:auto!important;width:min(84vw,104svh,960px)!important;
+  gap:clamp(6px,1.9svh,18px)!important;transform:none!important;
+ }
+ .board-preview-start body.games-visible #gameChoices .game-choice .choice-art{width:min(100%,32svh)}
+ .board-preview-start body.games-visible #gameChoices .game-label{font-size:clamp(13px,3.75svh,34px)}
+ .board-preview-start body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready){
+  --menu-logo-width:min(66vw,76svh,745px);
+  --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
+  top:calc(env(safe-area-inset-top,0px) + 16px);
+ }
 }
 </style>
-<script type="module" src="./board-preview-notifications.mjs?v=193"></script></body></html>
+<script type="module">
+import {bindMenuRotation} from './menu-rotation.mjs?v=281';
+bindMenuRotation(()=>document.body.classList.contains('games-visible')&&!document.documentElement.classList.contains('nardino-tap-pending'));
+</script><script type="module" src="./board-preview-notifications.mjs?v=193"></script></body></html>

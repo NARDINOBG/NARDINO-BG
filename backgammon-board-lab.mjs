@@ -1,4 +1,5 @@
 import './button-haptics.mjs?v=277';
+import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=264-hit-area';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
@@ -1454,12 +1455,10 @@ function showEntryMenu(board,openAI){
  afterMenuPaint(()=>{
   if(layer.isConnected)layer.before(makePortraitBoardBacking(board));
  });
- const portraitViewport=matchMedia('(orientation:portrait)');
- function resetMenuOffset(){
-  if(layer.isConnected){layer.scrollTop=0;layer.scrollLeft=0;}
- }
- if(portraitViewport.addEventListener)portraitViewport.addEventListener('change',resetMenuOffset);
- else portraitViewport.addListener?.(resetMenuOffset);
+ bindMenuRotation(()=>layer.isConnected&&!layer.hidden,()=>{
+  if(layer.scrollTop)layer.scrollTop=0;
+  if(layer.scrollLeft)layer.scrollLeft=0;
+ });
  const stagedDice=[[badge,100]].map(([node,delay])=>({node,delay,started:false,queued:false}));
  const prepareLauncherDice=()=>{
   if(layout.hidden)return;
