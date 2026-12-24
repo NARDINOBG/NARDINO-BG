@@ -1456,7 +1456,15 @@ function showEntryMenu(board,openAI){
  const mainMenu=makeToolsButton(fa?'منوی اصلی':'Main Menu');
  const boardTool=makeToolsButton(fa?'تخته':'Board');
  const diceTool=makeToolsButton(fa?'تاس':'Dice');
- toolsMenu.append(mainMenu,boardTool,diceTool);
+ const learningTool=document.createElement('a');
+ const learningURL=new URL('/NARDINO-BG/library.html',location.href);
+ learningURL.searchParams.set('section','learning');
+ learningURL.searchParams.set('group','backgammon');
+ if(fa)learningURL.searchParams.set('lang','fa');
+ learningTool.href=learningURL.href;
+ learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
+ learningTool.addEventListener('click',()=>toggleTools(false));
+ toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
  menuTools.append(menuToggle,toolsMenu);
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
  const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';

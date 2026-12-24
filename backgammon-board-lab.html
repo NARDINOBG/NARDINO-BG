@@ -1014,9 +1014,11 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-entry-hamburger svg{width:100%;height:100%;pointer-events:none}
 .board-lab-page #lab-entry-tools-menu{border:1px solid #a58050;border-radius:9px;background:#271323;padding:6px}
 .board-lab-page #lab-entry-tools-menu:not([hidden]){display:grid;gap:5px}
-.board-lab-page #lab-entry-tools-menu>button{width:100%;min-height:44px;text-align:start}
+.board-lab-page #lab-entry-tools-menu>:is(button,a){box-sizing:border-box;width:100%;min-height:44px;text-align:start}
+.board-lab-page #lab-entry-tools-menu>a{display:flex;align-items:center;text-decoration:none}
+.board-lab-page #lab-entry-tools-menu>a:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
 .board-lab-page .lab-cosmetics-grid:is([data-section="board"],[data-section="dice"]){grid-template-columns:minmax(0,1fr);width:min(100%,570px)}
-.board-lab-page :is(#lab-entry-tools-menu,.lab-cosmetics-picker)>button{font:750 14px/1.2 system-ui;min-height:42px;padding:6px 14px;border:1px solid #b89758;border-radius:7px;background:#582738;color:#fff0c8}
+.board-lab-page :is(#lab-entry-tools-menu,.lab-cosmetics-picker)>button,.board-lab-page #lab-entry-tools-menu>a{font:750 14px/1.2 system-ui;min-height:42px;padding:6px 14px;border:1px solid #b89758;border-radius:7px;background:#582738;color:#fff0c8}
 .board-lab-page .lab-cosmetics-picker{width:min(calc(100vw - 30px),820px);max-width:none;max-height:calc(100svh - 22px);box-sizing:border-box;overflow:auto;padding:clamp(8px,2svh,16px);margin:auto;border:1px solid #a58050;border-radius:14px;background:#271323b5;color:#fff0c8;text-align:center}
 .board-lab-page .lab-cosmetics-picker::backdrop{background:#10061136}
 .board-lab-page .lab-cosmetics-picker h2{margin:0 0 6px;font:750 clamp(16px,5svh,23px)/1.2 system-ui}
@@ -1440,6 +1442,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-cpu-circuit-spin,.board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-poster{opacity:0}
 .board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-spin{opacity:1}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=329"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=333"></script>
 </body>
 </html>
