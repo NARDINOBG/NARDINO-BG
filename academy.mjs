@@ -69,7 +69,7 @@ function learningURL(ruleFormat){
 function figure([name,en,fa]){
  const item=element('figure','','backgammon-rule-figure');
  const image=element('img');
- image.src='./backgammon-play/rules/'+name+'.webp';
+ image.src='./backgammon-play/rules/'+name+(name.endsWith('.svg')?'':'.webp');
  image.alt=tt(en,fa);
  image.loading='lazy';
  image.width=840;
@@ -93,10 +93,6 @@ async function backgammonLearning(){
  const wrap=element('div','','backgammon-learning');
  wrap.lang=lang;wrap.dir=lang==='fa'?'rtl':'ltr';
  root.append(wrap);
- const online=element('p',tt(
-  'One online match per account. This applies across backgammon, card games and tournaments, including on another device. Finish the current match before starting the next one.',
-  'هر حساب در هر لحظه فقط یک مسابقهٔ آنلاین دارد. این قاعده در تخته‌نرد، بازی‌های ورق و تورنمنت‌ها، حتی روی دستگاه دیگر هم برقرار است. برای شروع مسابقهٔ بعدی، بازی فعلی را تمام کن.'
- ),'backgammon-online-rule');
  if(!format){
   const choices=row('backgammon-rule-choices',
    ...Object.entries(formats).map(([id,title])=>{
@@ -109,10 +105,10 @@ async function backgammonLearning(){
     };
     card.append(element('small',bilingualText(descriptions[id])));return card;
    }));
-  wrap.append(choices,online,picture('backgammon'));
+  wrap.append(choices,picture('backgammon'));
   return;
  }
- const response=await fetch('./backgammon-learning.json');
+ const response=await fetch('./backgammon-learning.json?v=347');
  if(!response.ok)throw new Error('Could not load the rules');
  const data=await response.json();
  const chapters=[data.common[0],data[format][0],...data.common.slice(1),...data[format].slice(1)];
@@ -120,7 +116,7 @@ async function backgammonLearning(){
   [chrome[4],learningURL()],
   [formats[format==='international'?'traditional':'international'],
    learningURL(format==='international'?'traditional':'international')]
- ]),online,body(tt(
+  ]),body(tt(
   'The starting diagram shows all the checkers. The other diagrams show the checkers that matter to each example.',
   'تصویر چیدمان اولیه همهٔ مهره‌ها را نشان می‌دهد. در تصویرهای دیگر فقط مهره‌های لازم برای فهم همان مثال آمده‌اند.'
  )));
@@ -229,6 +225,6 @@ async function render(){
   root.append(article(ui[4],[sourceList(data.sources.map(([en,fa,url])=>[tt(en,fa),url]))]));
  }
  if(view&&(game!=='backgammon'||format))root.append(practice(game));
- note();
+ if(!(view&&game==='backgammon'))note();
 }
 try{await render();}catch{root.append(body(tt('The lesson could not load. Reload to try again.','درس بارگذاری نشد. صفحه را دوباره باز کن.')));}
