@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="262">
+<meta name="board-preview-version" content="263">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1190,11 +1190,11 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
   --portrait-art-width:calc(100dvh * var(--portrait-cover-width));
   --portrait-art-height:calc(100dvh * var(--portrait-cover-height));
   display:block;position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;
-  background:linear-gradient(90deg,#080f24 0%,#0a1b39 43%,#151322 47%,#26151e 49%,#26151e 51%,#151322 53%,#0a1b39 57%,#080f24 100%);
+  background:#0a1b39;
  }
  .lab-portrait-board-face{
   position:absolute;
-  left:calc(50% - var(--portrait-art-width) * var(--portrait-cover-focus));
+  left:max(calc(50% - var(--portrait-art-width) * var(--portrait-cover-focus)),calc(100% - var(--portrait-art-width) * var(--portrait-cover-right)));
   top:calc(-100dvh * var(--portrait-cover-inset));
   width:var(--portrait-art-width);height:var(--portrait-art-height);container-type:inline-size;
  }
@@ -1355,6 +1355,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=false])>span:last-child{color:#fff0c8}
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=262"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=263"></script>
 </body>
 </html>

@@ -1195,7 +1195,9 @@ function makePortraitBoardBacking(board){
  art.style.setProperty('--portrait-cover-width',String(W/cropHeight));
  art.style.setProperty('--portrait-cover-height',String(H/cropHeight));
  art.style.setProperty('--portrait-cover-inset',String(cropTop/cropHeight));
- art.style.setProperty('--portrait-cover-focus',String(barCenter/W));
+ // Use the left field only. Keep the center bar out even on wider portrait screens.
+ art.style.setProperty('--portrait-cover-focus',String((leftFieldEdge+(barLeft-leftFieldEdge)*.75)/W));
+ art.style.setProperty('--portrait-cover-right',String((barLeft-8)/W));
  const canvas=document.createElement('div');canvas.className='lab-portrait-board-face';
  canvas.style.setProperty('--checker-size',(diameter/W*100)+'cqw');
  const svg=drawField({playSurfaceOnly:true});
