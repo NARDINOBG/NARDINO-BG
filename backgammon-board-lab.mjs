@@ -1479,9 +1479,37 @@ function showEntryMenu(board,openAI){
  picker.addEventListener('cancel',e=>{e.preventDefault();returnFromPicker();});
  menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
  looks.onclick=()=>openPicker();
- layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(makePortraitBoardBacking(board),layer);
- mountDecorativeLogoDie(badge,()=>root.dataset.labAnimations!=='off');
- mountDecorativeLogoDie(quickMark,()=>!layout.hidden&&root.dataset.labAnimations!=='off');
+ layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ // Let the menu paint and accept taps before non-essential art and WebGL work.
+ const afterMenuPaint=(work,delay=0)=>requestAnimationFrame(()=>setTimeout(work,delay));
+ const portraitViewport=matchMedia('(orientation:portrait)');
+ let portraitBacking;
+ const revealPortraitArt=()=>{
+  if(!portraitViewport.matches||portraitBacking)return;
+  afterMenuPaint(()=>{
+   if(!layer.isConnected||!portraitViewport.matches||portraitBacking)return;
+   portraitBacking=makePortraitBoardBacking(board);layer.before(portraitBacking);
+  });
+ };
+ revealPortraitArt();
+ if(portraitViewport.addEventListener)portraitViewport.addEventListener('change',revealPortraitArt);
+ else portraitViewport.addListener?.(revealPortraitArt);
+ const stagedDice=[[badge,100],[quickMark,235]].map(([node,delay])=>({node,delay,started:false,queued:false}));
+ const prepareLauncherDice=()=>{
+  if(layout.hidden)return;
+  for(const die of stagedDice){
+   if(die.started||die.queued)continue;
+   die.queued=true;
+   afterMenuPaint(()=>{
+    die.queued=false;
+    if(!layer.isConnected||layout.hidden||die.started)return;
+    die.started=true;
+    mountDecorativeLogoDie(die.node,()=>!layout.hidden&&root.dataset.labAnimations!=='off');
+   },die.delay);
+  }
+ };
+ new MutationObserver(prepareLauncherDice).observe(layout,{attributes:true,attributeFilter:['hidden']});
+ prepareLauncherDice();
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);play.focus();
@@ -1528,11 +1556,16 @@ if (refreshHint) installPullRefresh(refreshHint);
 const status = document.querySelector('#lab-status');
 try {
   const root = '/NARDINO-BG/';
-  const response = await fetch(root+'backgammon-board.html', {credentials:'omit'});
-  if (!response.ok) throw new Error('Board source unavailable');
+  let sourceText=await window.nardinoLabMenuSource;
+  delete window.nardinoLabMenuSource;
+  if(!sourceText){
+   const response=await fetch(root+'backgammon-board.html',{credentials:'omit'});
+   if(!response.ok)throw new Error('Board source unavailable');
+   sourceText=await response.text();
+  }
   // Import the real board's layout and styles without executing its portal/auth scripts.
-  const source = document.createElement('template');
-  source.innerHTML = await response.text();
+  const source=document.createElement('template');
+  source.innerHTML=sourceText;
   const templateBoard = source.content.querySelector('#board');
   const main = templateBoard?.closest('main');
   if (!main?.querySelector('#daily-level')) throw new Error('Board layout unavailable');
@@ -1721,7 +1754,7 @@ try {
   const emojiURL = cp => localEmoji.has(cp) ? root+'backgammon-play/animated-emoji/'+cp+'.webp' :
     'https://fonts.gstatic.com/s/e/notoemoji/latest/'+cp+'/512.webp';
   const emojiCache = [];
-  if(motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off') for(const cp of localEmoji){
+  if(new URLSearchParams(location.search).get('stage')==='ai'&&motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off') for(const cp of localEmoji){
     const img = new Image(); img.src=emojiURL(cp); emojiCache.push(img);
   }
   const credit=document.createElement('a');

@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="254">
+<meta name="board-preview-version" content="255">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title>
+<script>
+ if(new URLSearchParams(location.search).get('stage')!=='ai'){
+  window.nardinoLabMenuSource=fetch('/NARDINO-BG/backgammon-board.html',{credentials:'omit'})
+    .then(response=>response.ok?response.text():null).catch(()=>null);
+ }
+</script>
 <style id="lab-layout">
 
 .board-lab #board .lab-resign-overlay {display:none}
@@ -1156,7 +1162,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
 }
 @media(orientation:portrait){
- body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
+ body.board-lab:has(>.lab-entry:not([hidden])):has(>.lab-portrait-board-art)>main{visibility:hidden}
  body.board-lab:has(>.lab-entry:not([hidden]))>.lab-portrait-board-art{
   --portrait-art-width:calc(100dvh * var(--portrait-cover-width));
   --portrait-art-height:calc(100dvh * var(--portrait-cover-height));
@@ -1307,6 +1313,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=false])>span:last-child{color:#fff0c8}
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=254"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=255"></script>
 </body>
 </html>
