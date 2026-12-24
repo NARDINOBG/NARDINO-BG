@@ -1,3 +1,4 @@
+import './button-haptics.mjs?v=274';
 import './brand-laurel/component.mjs?v=264-hit-area';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
@@ -1325,6 +1326,17 @@ function showEntryMenu(board,openAI){
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:play).focus();
  }
  const currentRoute=()=>new URL(location.href);
+ let pendingLauncher=null;
+ function launchWithRing(tile,open){
+  if(pendingLauncher||layout.hidden)return;
+  const from=location.href;
+  pendingLauncher=tile;tile.classList.add('lab-launcher-selected');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{
+   try{if(layer.isConnected&&!layout.hidden&&location.href===from)open();}
+   finally{pendingLauncher=null;tile.classList.remove('lab-launcher-selected');}
+  },reduced?76:185);
+ }
  const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return ['ai','quick','friend'].includes(p)?p:null;};
  const step=()=>currentRoute().searchParams.get('sub');
  let confirmingBooking=null,quickSearchOpen=false;
@@ -1366,9 +1378,13 @@ function showEntryMenu(board,openAI){
  window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',event=>{
   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-  event.preventDefault();goPanel('friend');
+  event.preventDefault();launchWithRing(friends,()=>goPanel('friend'));
  });
- quick.addEventListener('click',()=>{goPanel('quick');beginDirectSearch();});
+ quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
+ tournaments.addEventListener('click',event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+  event.preventDefault();launchWithRing(tournaments,()=>location.assign(tournaments.href));
+ });
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1519,7 +1535,7 @@ function showEntryMenu(board,openAI){
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
   if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
  });
- play.addEventListener('click',()=>goPanel('ai'));
+ play.addEventListener('click',()=>launchWithRing(play,()=>goPanel('ai')));
 }
 
 const status = document.querySelector('#lab-status');
