@@ -1260,9 +1260,16 @@ function showEntryMenu(board,openAI){
  modes.append(play,quick,friends,tournaments);
  for(const button of [play,quick,friends,tournaments])button.addEventListener('contextmenu',event=>event.preventDefault());
  const desktopMac=(navigator.userAgentData?.platform==='macOS'||/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform))&&(navigator.maxTouchPoints||0)<2;
- const launcherDice=desktopMac?document.createElement('span'):null;
- if(launcherDice){launcherDice.className='nd-section-dice nd-launcher-dice';launcherDice.setAttribute('aria-hidden','true');card.append(launcherDice);}
+ const iphone=/iPhone/.test(navigator.userAgent+' '+navigator.platform);
+ if(iphone)document.documentElement.dataset.nardinoIphone='';
+ const launcherDice=(desktopMac||iphone)?document.createElement('span'):null;
+ if(launcherDice){
+  launcherDice.className=desktopMac?'nd-section-dice nd-launcher-dice':'nd-section-dice nd-launcher-dice-iphone';
+  launcherDice.setAttribute('aria-hidden','true');
+ }
+ if(desktopMac)card.append(launcherDice);
  card.append(modes,error);
+ if(iphone)card.append(launcherDice);
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
  const setup=document.createElement('div');setup.className='lab-entry-layout lab-appearance-step';setup.hidden=true;

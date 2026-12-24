@@ -32,3 +32,15 @@
 @media(orientation:portrait){
  .board-lab-page .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice){--lab-portrait-logo-width:min(80vw,42svh,420px)}
 }
+
+@media(orientation:portrait){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone){grid-template-rows:auto auto auto;row-gap:4px}
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone{display:block;justify-self:center;--nd-section-dice-width:clamp(52px,9.8svh,76px)}
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.lab-entry-card>.nd-section-dice{
+  position:static;order:10;justify-self:center;--nd-section-dice-width:clamp(52px,9.8svh,76px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry .lab-appearance-step.lab-setup-compact>.lab-entry-card:has(>.nd-section-dice:not([hidden])){
+  grid-template-rows:auto auto;row-gap:3px
+ }
+}
+.nd-launcher-dice-iphone{display:none}
