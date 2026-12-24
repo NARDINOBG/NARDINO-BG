@@ -7,8 +7,8 @@
  if(here.searchParams.get('rain')==='1'||callbackParams.some(k=>callbackKeys.test(k)))return;
  const start=new URL('./board-preview-menu.html',here);
  start.search=here.search;
- start.searchParams.set('menu','1');
- start.searchParams.set('v','305');
+ // Use the normal start screen; preserve an explicit opt-in to the menu.
+ start.searchParams.set('v','339');
  location.replace(start.href);
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NARDINO</title><style>
