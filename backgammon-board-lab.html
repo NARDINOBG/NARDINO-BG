@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="223">
+<meta name="board-preview-version" content="224">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1017,7 +1017,31 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 @keyframes lab-end-appear{from{opacity:0;transform:translateY(9px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes lab-end-mark{from{opacity:.2;transform:translateY(3px) scale(.92)}to{opacity:1;transform:none}}
 </style>
-<script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head>
+<script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script>
+<style id="lab-v224-room-layout">
+/* Keep the staircase; give each pictogram more of its existing button height. */
+.board-lab-page .lab-entry-first .lab-entry-modes{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(53px,15.3dvh,73px))}
+.board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends){--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(56px,16.5dvh,81px))}
+.board-lab-page .lab-entry-first .lab-entry-mode-tournaments{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(54px,15.5dvh,75px))}
+.board-lab-page .lab-entry-first .lab-cpu-die{width:clamp(15px,5dvh,23px);height:clamp(15px,5dvh,23px)}
+.board-lab-page .lab-entry-first .lab-cpu-die .lab-css-die{--die-size:clamp(15px,5dvh,23px)}
+/* The blue Create Room form has its own clear action row and leaves the logo's space free. */
+.board-lab-page .lab-entry:has(>.lab-invite-setup:not([hidden]):not(.lab-invite-confirm)){padding-top:max(44px,calc(env(safe-area-inset-top,0px) + 43px))}
+.board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm){width:min(100%,650px);margin:0 auto auto;align-self:flex-start}
+.board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{padding:clamp(8px,2.5dvh,14px) clamp(10px,3.1vw,22px) 10px;gap:clamp(6px,1.8dvh,13px) clamp(10px,2.6vw,22px)}
+.board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions{justify-content:center;align-self:end;padding:2px 0 0}
+.board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-friend-submit{flex:0 1 clamp(116px,44%,210px)}
+.board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-setup-return{flex:0 1 clamp(70px,23%,105px)}
+@media(min-width:580px){
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "date date" "status status" "actions actions"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-date{width:min(100%,310px)}
+}
+@media(min-width:580px) and (max-height:340px){
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "status status" "date actions"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions{justify-content:flex-end}
+}
+</style>
+</head>
 <body class="board-lab backgammon-landscape-only">
 <main aria-label="Nardino backgammon board preview">
   <p id="lab-status" role="status">Loading board…</p>
