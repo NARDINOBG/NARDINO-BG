@@ -24,7 +24,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
   return {...pair,render(){for(const [b,v] of controls){b.setAttribute('aria-pressed',String(v===read()));b.disabled=busy;}}};
  };
  const length=radio(loc('Match Length','طول مسابقه'),'lab-friend-wide',Object.keys(LENGTHS).map(p=>[p,fa?Number(p).toLocaleString('fa-IR'):p,loc(p+' points',p+' امتیاز')]),()=>points,v=>points=v);
- const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide',[['modern',loc('International','بین‌المللی')],['traditional',loc('Iranian','ایرانی')]],()=>style,v=>style=v);
+ const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide lab-friend-rules',[['modern',loc('International (INT)','بین‌المللی (INT)')],['traditional',loc('Iranian (IRN)','ایرانی (IRN)')]],()=>style,v=>style=v);
  function toggle(label,read,write,lockInTraditional=false){
   const pair=make(label,''),b=choice('');b.setAttribute('role','switch');b.setAttribute('aria-label',label);
   const locked=()=>lockInTraditional&&style==='traditional';

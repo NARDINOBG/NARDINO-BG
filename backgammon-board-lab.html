@@ -1692,9 +1692,11 @@ html.board-lab-page .lab-entry:focus{outline:none}
 @media(orientation:landscape) and (min-width:740px){
  .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
    grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(142px,1.06fr);
-   grid-template-areas:"title title title" "rules length right" "roll cube right" "rooms rooms rooms";align-items:start;column-gap:clamp(6px,1.3vw,13px)
+   grid-template-areas:"title title title" "rules rules right" "length length right" "roll cube right" "rooms rooms rooms";align-items:start;column-gap:clamp(6px,1.3vw,13px)
  }
 }
+.board-lab-page .lab-friend-create .lab-friend-rules .lab-friend-options{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
+.board-lab-page .lab-friend-create .lab-friend-rules .lab-friend-options>.lab-friend-choice{min-width:0;padding-inline:4px;font-size:clamp(12px,2.9svh,15px);text-wrap:balance}
 .board-lab-page .lab-friend-my-room{grid-area:rooms;justify-self:stretch;min-height:36px}
 .board-lab-page .lab-friend-create .lab-friend-options{flex-wrap:wrap;gap:4px}
 .board-lab-page .lab-friend-create .lab-friend-options>.lab-friend-choice{padding-inline:6px;min-width:min(29px,100%)}
@@ -1709,6 +1711,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
 .board-lab-page .lab-my-room-avatar img{width:100%;height:100%;object-fit:cover}
 .board-lab-page .lab-my-room-actions{display:flex;flex-wrap:wrap;gap:4px}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=360"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=362"></script>
 </body>
 </html>
