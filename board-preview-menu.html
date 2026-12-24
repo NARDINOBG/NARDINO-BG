@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO · Board Preview Menu</title><style>
+<!doctype html><html lang="en" class="board-preview-start"><head><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO · Board Preview Menu</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26112c}
 #stage{position:fixed;inset:-3%;overflow:hidden;isolation:isolate;will-change:transform;background:radial-gradient(ellipse 57% 56% at 47% 37%,#d85992 0%,#94245d 42%,transparent 79%),radial-gradient(ellipse 54% 68% at 75% 63%,#aa2a4d 0%,#601643 55%,transparent 100%),radial-gradient(ellipse 96% 86% at 50% 47%,#642254 12%,#351339 62%,#180c20 100%)}
 #stage:before{content:"";position:absolute;inset:-18%;background:radial-gradient(ellipse 35% 43% at 48% 48%,#e756a85c,transparent 75%),radial-gradient(ellipse 40% 55% at 80% 55%,#b8255577,transparent 85%);filter:blur(38px);animation:lava 10s ease-in-out infinite alternate;pointer-events:none}
@@ -100,9 +100,9 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
 <details id="match-notification-settings"><summary data-fa="اعلان‌های بازی">Match notifications</summary><div id="match-notification-controls"></div></details><details id="soundSettings"><summary>Sounds</summary><div class="sound-body"></div></details>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details></div><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
+</nav></details></div><div id="stage"><div id="glow"></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
 
-<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=256&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon-board-lab.html?v=256&amp;entry=1" aria-label="Open Backgammon">Open</a></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
+<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=270&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span><a class="choice-open" href="./backgammon-board-lab.html?v=270&amp;entry=1" aria-label="Open Backgammon">Open</a></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span><a class="choice-open" href="./card-games.html" aria-label="Open Card Games">Open</a></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span><a class="choice-open" href="./chess/" aria-label="Open Chess">Open</a></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <aside id="match-notification-welcome" class="match-notification-welcome" aria-label="Match notifications" hidden></aside>
 <style>
 .match-notification-welcome{position:fixed;z-index:80;inset-inline-end:1rem;bottom:max(1rem,env(safe-area-inset-bottom));width:min(22rem,calc(100% - 2rem));box-sizing:border-box;padding:1rem;border:1px solid #bd9d57;border-radius:1rem;background:#142034;color:#fff6e0;box-shadow:0 .4rem 2rem #0008}
@@ -142,7 +142,6 @@ body.games-visible #gameChoices .game-choice:is(:hover,:active){transform:none!i
 document.documentElement.classList.add('menu-only');
 document.body.classList.add('games-visible');
 const logo=document.getElementById('logoFrame');
-const storm=document.querySelector('#menuStorm video');
 const frameSpecs=[
  ['#cardsChoice iframe','.emblem'],
  ['#chessChoice iframe','.board'],
@@ -218,7 +217,6 @@ function startMenuMedia(){
  menuMediaStarted=true;
  // Posters already occupy their final spots; defer heavier previews until after the logo moves.
  setTimeout(()=>{
-   if(storm&&!motionReduced.matches){storm.muted=true;storm.play().catch(()=>{});}
    paintFramesInOrder();
  },120);
 }
@@ -232,102 +230,7 @@ function revealMenu(retainedLogo=false){
    startMenuMedia();
  }
 }
-if(menuOnly)revealMenu();
-else{
- document.body.classList.add('intro-handoff');
- const entry=document.createElement('iframe');
- entry.id='signatureIntro';
- entry.title='NARDINO';
- entry.allow='autoplay';
- let phase='',guard,deadline=0,docked=false,begun=false;
- function target(){
-   const logoRect=logo.getBoundingClientRect();
-   const compact=matchMedia('(orientation:landscape) and (max-height:540px)').matches;
-   const tileTop=document.querySelector('#backgammonChoice .choice-art').getBoundingClientRect().top;
-   const maxCompactSize=Math.max(65,(tileTop-20)/.87);
-   const logoSize=Math.min(logoRect.width,logoRect.height*1.23,compact?maxCompactSize:Infinity);
-   const centerY=Math.max(logoRect.top+logoRect.height*.52,logoSize*.55+8);
-   return {x:logoRect.left+logoRect.width/2,y:centerY,size:logoSize,frameSize:logoSize*1.16};
- }
- function positionDock(){
-   const {x,y,size,frameSize}=target();
-   Object.assign(entry.style,{inset:'auto',left:(x-frameSize/2)+'px',top:(y-frameSize/2)+'px',width:frameSize+'px',height:frameSize+'px'});
-   entry.contentDocument?.documentElement.style.setProperty('--docked-logo-size',size+'px');
- }
- function forgetGuards(){
-   clearTimeout(guard);
-   window.removeEventListener('message',onIntro);
-   window.removeEventListener('pageshow',recover);
-   document.removeEventListener('visibilitychange',recover);
- }
- function startDock(source){
-   if(source!==entry.contentWindow||docked||begun)return;
-   begun=true;
-   entry.classList.add('docking');
-   revealMenu(true);
- }
- function completeDock(source){
-   if(source!==entry.contentWindow||docked||!begun)return;
-   docked=true;
-   forgetGuards();
-   positionDock();
-   entry.classList.add('docked');
-   entry.classList.remove('docking');
-   window.addEventListener('resize',positionDock,{passive:true});
-   startMenuMedia();
- }
- // One live intro document owns the emblem, dice renderer, and uninterrupted audio.
- window.__nardinoLogoDock={
-   target:source=>source===entry.contentWindow?target():null,
-   begin:startDock,
-   complete:completeDock
- };
- function fallback(){
-   if(docked)return;
-   forgetGuards();
-   window.__nardinoLogoDock=null;
-   entry.remove();
-   if(menuRevealed){logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';startMenuMedia();}
-   else revealMenu();
- }
- function arm(next,ms){
-   if(phase===next)return;
-   phase=next;
-   clearTimeout(guard);
-   deadline=Date.now()+ms;
-   guard=setTimeout(fallback,ms);
- }
- function recover(){
-   if(docked)return;
-   let childPhase='';
-   try{childPhase=entry.contentDocument?.documentElement.dataset.introPhase||'';}catch{}
-   if(childPhase==='finished'){begun?completeDock(entry.contentWindow):fallback();return;}
-   if(deadline&&Date.now()>=deadline){fallback();return;}
-   if(childPhase==='playing'&&phase!=='playing')arm('playing',12000);
-   else if(childPhase==='pressed'&&!phase)arm('pressed',17000);
- }
- function onIntro(event){
-   if(event.origin!==location.origin||event.source!==entry.contentWindow)return;
-   if(event.data==='nardino-intro-gate-pressed'&&!phase)arm('pressed',17000);
-   if(event.data==='nardino-intro-started')arm('playing',12000);
-   if(event.data==='nardino-intro-finished'&&!docked){
-     if(begun)completeDock(entry.contentWindow);else fallback();
-   }
- }
- window.addEventListener('message',onIntro);
- window.addEventListener('pageshow',recover);
- document.addEventListener('visibilitychange',recover);
- const loading=setTimeout(()=>{if(!entry.contentDocument?.querySelector('#emblem'))fallback();},14000);
- entry.addEventListener('load',()=>{
-   clearTimeout(loading);
-   try{
-     if(!entry.contentDocument?.querySelector('#emblem')){fallback();return;}
-     recover();
-   }catch{fallback();}
- },{once:true});
- entry.src='./intro-final/index.html?v=volume20';
- document.body.append(entry);
-}
+revealMenu();
 const drawer=document.getElementById('mainDrawer');
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&drawer.open){drawer.open=false;drawer.querySelector('summary').focus();}
@@ -345,6 +248,8 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  link.href=target.href;
 },true);
 </script><script defer src="./board-preview-menu-interactions.js?v=29"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><style>
+.board-preview-start #stage{background:radial-gradient(ellipse at 52% 30%,#2d223c 0%,#141628 52%,#090e1c 100%)!important}
+.board-preview-start #menuStorm{display:none!important}
 /* This layout belongs only to the Board Preview menu. Portrait uses the main menu's styles. */
 @media (orientation:landscape) {
   body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready) {
