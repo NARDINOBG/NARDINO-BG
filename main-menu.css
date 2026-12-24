@@ -9,7 +9,7 @@ body.games-visible #homeMenuControls{display:flex}
 #mainDrawer nav{position:absolute;left:0;top:100%;display:grid;min-width:195px;margin-top:7px;max-height:calc(100dvh - 74px);overflow:auto;border:1px solid #b89258;border-radius:10px;background:#101d33;box-shadow:0 10px 28px #0008}
 html[dir=rtl] #mainDrawer nav{direction:rtl}
 body #mainDrawer select.language{position:static;inset:auto;inline-size:auto;max-inline-size:100%;transform:none}
-#mainDrawer .drawer-brand{width:86px;height:82px;justify-self:center;margin:6px 0 2px}
+#mainDrawer .drawer-brand{width:min(146px,75vw);height:auto;aspect-ratio:1.54;justify-self:center;margin:18px 0 6px}
 #mainDrawer a,#mainDrawer label{padding:10px 13px;color:inherit;text-decoration:none}
 #mainDrawer a:hover,#mainDrawer a:focus-visible{background:#243952}
 #mainDrawer label{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #765f39}
@@ -187,5 +187,24 @@ body > #nardino-resume-match{
   top:calc(max(12px,env(safe-area-inset-top)) + 54px)!important;
   left:max(14px,env(safe-area-inset-left))!important;
   max-width:min(240px,calc(50vw - var(--menu-logo-width) / 2 - max(14px,env(safe-area-inset-left)) - 8px))!important;
+ }
+}
+
+/* Lift the top-edge touch target into the menu, not into the system gesture area. */
+body.games-visible:not(.signature-entry){
+ --menu-logo-top:calc(max(clamp(18px,3dvh,36px),env(safe-area-inset-top,0px)) + 12px);
+ --menu-logo-width:min(92vw,87dvh,1100px);
+}
+@media(orientation:portrait){
+ body.games-visible:not(.signature-entry){
+  --menu-logo-top:calc(max(clamp(64px,14dvh,156px),env(safe-area-inset-top,0px)) + 12px);
+  --menu-logo-width:min(94vw,60dvh,730px);
+ }
+}
+@media(orientation:landscape) and (max-height:540px){
+ body.games-visible:not(.signature-entry){
+  --menu-logo-top:calc(env(safe-area-inset-top,0px) + 18px);
+  --menu-logo-width:min(68vw,80dvh,640px);
+  --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
  }
 }

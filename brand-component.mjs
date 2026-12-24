@@ -119,8 +119,10 @@ function ensureInteriorBrand(){
  }
  const style=document.createElement('style');
  style.textContent=`
-  [data-interior-brand]{display:block!important;box-sizing:border-box;width:clamp(86px,17vw,146px)!important;height:auto!important;aspect-ratio:1.48!important;visibility:visible!important;flex:0 0 auto}
+  [data-interior-brand]{display:block!important;box-sizing:border-box;width:min(48vw,clamp(146px,28.9vw,248px),53dvh)!important;max-width:100%;height:auto!important;aspect-ratio:1.48!important;visibility:visible!important;flex:0 0 auto;margin-block-start:max(13px,env(safe-area-inset-top,0px))}
   .nardino-interior-brand-strip{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto .35rem}
+  @media(max-width:680px){:is(header[data-game-header],.portal-top,.game-nav):has(>[data-interior-brand]){flex-wrap:wrap}}
+  @media(orientation:landscape) and (max-height:450px){[data-interior-brand]{margin-block-start:calc(env(safe-area-inset-top,0px) + 13px)}}
   html:has(#chess-play:not([hidden])) .chess-page [data-interior-brand],
   .trick-table-page:has(#table[data-idle="false"]) [data-interior-brand]{display:none!important}
  `;
