@@ -1618,9 +1618,9 @@ function showEntryMenu(board,openAI){
   if(layer.scrollLeft)layer.scrollLeft=0;
  });
  // One pre-rendered alpha animation; no separate WebGL loop for the CPU tile.
- const cpuUrl=new URL('./menu-posters/play-now-cpu-loop.webp?v=329',import.meta.url).href;
+ const cpuUrl=new URL('./menu-posters/play-now-cpu-loop-v352.webp',import.meta.url).href;
  const tourArt=tournaments.querySelector('.lab-tourney-art'),tourSpin=tourArt.lastElementChild;
- const tourUrl=new URL('./menu-posters/tournament-cup-loop.webp?v=335',import.meta.url).href;
+ const tourUrl=new URL('./menu-posters/tournament-cup-loop-v352.webp',import.meta.url).href;
  let cpuTimer=0,cpuFailed=false,leaving=false,tourTimer=0,tourFailed=false;
  const refreshTour=()=>{
   clearTimeout(tourTimer);
