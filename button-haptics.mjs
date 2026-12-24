@@ -1,13 +1,45 @@
-// Small physical feedback for intentional button presses, when the platform exposes it.
-if(typeof navigator.vibrate==='function'&&!document.documentElement.hasAttribute('data-nardino-button-haptics')){
+// A short visible press on any platform; hardware feedback only when the browser exposes it.
+if(!document.documentElement.hasAttribute('data-nardino-button-haptics')){
  document.documentElement.setAttribute('data-nardino-button-haptics','');
- const selector='button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"],a.bg-choice,a.lab-entry-mode,a.choice-open';
- let last=-Infinity;
+ const visual='button,input[type="button"],input[type="submit"],input[type="checkbox"],input[type="radio"],[role="button"],a.bg-choice,a.lab-entry-mode,a.choice-open,a.choice-art';
+ const play='.checker:not(.checker-ghost),.spot,[data-point],#dice button,[data-die],.dice-demo';
+ const style=document.createElement('style');
+ style.textContent='[data-nardino-button-pressed]{filter:brightness(1.16);scale:.985}';
+ document.head.append(style);
+ let pressed=null,lastPulse=-Infinity;
+ const isReal=event=>event.isTrusted&&!document.hidden;
+ const usable=node=>node&&!node.matches(':disabled,[aria-disabled="true"]')&&!node.closest('[inert],[aria-hidden="true"],[hidden]');
+ const get=(event,selector)=>event.composedPath().find(node=>node.matches?.(selector));
+ const pulse=event=>{
+  if(!isReal(event)||event.pointerType==='mouse'||typeof navigator.vibrate!=='function')return;
+  const now=performance.now();if(now-lastPulse<70)return;
+  lastPulse=now;try{navigator.vibrate(10);}catch{}
+ };
+ function clear(keepVisible=false){
+  if(!pressed)return;
+  const old=pressed;pressed=null;
+  const remove=()=>{if(pressed?.visual!==old.visual)old.visual?.removeAttribute('data-nardino-button-pressed');};
+  if(keepVisible)setTimeout(remove,Math.max(0,90-(performance.now()-old.started)));
+  else remove();
+ }
+ window.addEventListener('pointerdown',event=>{
+  if(!isReal(event)||event.isPrimary===false||event.button!==0)return;
+  clear();
+  const target=get(event,visual),piece=get(event,play);
+  const display=usable(target)?target:null;
+  if(!display&&!usable(piece))return;
+  pressed={pointer:event.pointerId,visual:display,gameControl:usable(piece),started:performance.now()};
+  display?.setAttribute('data-nardino-button-pressed','');
+ },true);
+ window.addEventListener('pointerup',event=>{
+  if(pressed?.pointer!==event.pointerId)return;
+  if(pressed.gameControl) pulse(event);
+  clear(true);
+ },true);
+ window.addEventListener('pointercancel',()=>clear(),true);
+ window.addEventListener('pagehide',()=>clear());
  document.addEventListener('click',event=>{
-  if(!event.isTrusted||event.detail===0||event.pointerType==='mouse'||document.hidden)return;
-  const action=event.composedPath().find(node=>node.matches?.(selector));
-  if(!action||action.matches(':disabled,[aria-disabled="true"]')||action.closest('[inert]'))return;
-  const now=performance.now();if(now-last<70)return;
-  last=now;try{navigator.vibrate(10);}catch{}
+  if(!isReal(event)||event.detail===0)return;
+  if(usable(get(event,visual+','+play)))pulse(event);
  },true);
 }
