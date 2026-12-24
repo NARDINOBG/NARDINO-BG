@@ -1346,6 +1346,14 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  outline:2px solid #ffe184;outline-offset:2px;border-color:#fff0ad;
  box-shadow:0 0 0 2px #ffc45c6e,0 0 17px 3px #ffbf5ca8,inset 0 0 0 1px #ffeaba9c;
 }
+/* The mouse previews the same ring as a click; touch still uses click feedback. */
+@media (hover:hover) and (pointer:fine){
+ .board-lab-page .lab-entry-first .lab-entry-modes>button:is(.lab-entry-mode,.lab-entry-ai):not(:disabled):hover{
+ outline:2px solid #ffe184;outline-offset:2px;border-color:#fff0ad;
+ box-shadow:0 0 0 2px #ffc45c6e,0 0 17px 3px #ffbf5ca8,inset 0 0 0 1px #ffeaba9c;
+}
+}
+
 
 </style>
 </head>
