@@ -41,7 +41,7 @@
     if(badge){badge.hidden=true;badge.style.display='none';}
   }
   function start(event) {
-    if(reloading) return;
+    if(reloading||root.hasAttribute('data-plain-launch')||root.classList.contains('nardino-tap-pending')||root.classList.contains('nardino-intro-docking')) return;
     if(event.touches.length!==1){clear();return;}
     const path=event.composedPath();
     // A gesture here belongs to the draggable logo die, including downwards spins.
@@ -81,7 +81,7 @@
     if(refresh){
      reloading=true;show(2);
      requestAnimationFrame(()=>setTimeout(()=>{
-      if(!menu){location.reload();return;}
+      if(!menu||document.body?.hasAttribute('data-nardino-reload-in-place')){location.reload();return;}
       const url=new URL(location.href);
       url.searchParams.set('_refresh',Date.now().toString(36));
       location.replace(url.href);

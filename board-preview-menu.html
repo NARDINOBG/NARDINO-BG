@@ -11,9 +11,10 @@
   internalReturn=!isReload&&source.origin===here.origin&&source.pathname.startsWith(appPath)
    &&page!==''&&page!=='index.html'&&source.pathname!==here.pathname;
  }catch{}
- if(internalReturn||(isReload&&history.state?.nardinoTapPassed===true)){
+ const completed=history.state?.nardinoTapPhase==='menu'||(history.state?.nardinoTapPhase==null&&history.state?.nardinoTapPassed===true);
+ if(internalReturn||(isReload&&completed)){
   document.documentElement.classList.remove('nardino-tap-pending');
-  if(internalReturn)try{history.replaceState({...history.state,nardinoTapPassed:true},'',location.href);}catch{}
+  if(internalReturn)try{history.replaceState({...history.state,nardinoTapPassed:true,nardinoTapPhase:'menu'},'',location.href);}catch{}
  }
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO</title><style>
@@ -103,7 +104,7 @@ body.games-visible #cardsChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,
 const menuOnly=true;
 function rememberMenu(){}
 if(menuOnly)document.documentElement.classList.add('menu-only');
-</script><link rel="stylesheet" href="./main-menu.css?v=233-portrait"><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-budget1" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=274-haptics"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=271-start" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=groups1"><script type="module" src="./sound-menu.mjs?v=same-tab-join1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head><body><div id="homeMenuControls"><details id="mainDrawer">
+</script><link rel="stylesheet" href="./main-menu.css?v=233-portrait"><script src="/NARDINO-BG/backgammon-online/resume.js?v=reconnect-budget1" data-restore-match></script><script type="module" src="/NARDINO-BG/brand-component.mjs?v=274-haptics"></script><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=271-start" crossorigin="use-credentials"><link rel="icon" href="./favicon.ico?v=313-favorites" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="./icons/nardino-48.png?v=313-favorites" type="image/png" sizes="48x48"><link rel="icon" href="./apple-touch-icon.png?v=313-favorites" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="./apple-touch-icon.png?v=313-favorites" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><style>#gameChoices{grid-template-columns:repeat(3,minmax(0,1fr))!important}body.games-visible #chessChoice{animation:choiceFromRight 1.4s cubic-bezier(.18,1.1,.25,1) .4s both}#chessChoice img{width:82%;margin-inline:auto}@media(max-width:650px){#chessChoice img{width:96%}}</style><link rel="stylesheet" href="./game-card-interactions.css?v=attached-card-frame"><link rel="stylesheet" href="./sound-menu.css?v=groups1"><script type="module" src="./sound-menu.mjs?v=same-tab-join1"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></head><body data-nardino-refresh-menu data-nardino-reload-in-place><div id="homeMenuControls"><details id="mainDrawer">
 <summary aria-label="Open main menu" data-fa-aria-label="باز کردن منوی اصلی"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></summary>
 <nav aria-label="Site menu">
 <nardino-logo class="drawer-brand"></nardino-logo>
@@ -274,11 +275,11 @@ if(tapPending){
  entry.title='Nardino introduction';
  entry.allow='autoplay';
  let completed=false,started=false,guard;
- function rememberLaunch(){
-  try{history.replaceState({...history.state,nardinoTapPassed:true},'',location.href);}catch{}
+ function rememberLaunch(phase){
+  try{history.replaceState({...history.state,nardinoTapPassed:phase==='menu',nardinoTapPhase:phase},'',location.href);}catch{}
  }
  function showSelector(){
-  rememberLaunch();tapGate.hidden=true;launchRoot.classList.remove('nardino-tap-pending');
+  tapGate.hidden=true;launchRoot.classList.remove('nardino-tap-pending');
   gameSelector.inert=selectorControls.inert=false;playMenuStorm();
  }
  function finish(){
@@ -286,7 +287,7 @@ if(tapPending){
   clearTimeout(guard);
   window.removeEventListener('message',receiveIntro);
   window.__nardinoLogoDock=null;
-  showSelector();
+  rememberLaunch('menu');showSelector();
   launchRoot.classList.remove('nardino-intro-docking');
   // Keep the existing audio alive through the transition, without an invisible touch layer.
   entry.classList.add('nardino-intro-complete');
@@ -297,7 +298,12 @@ if(tapPending){
   return {x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,
    size:Math.min(bounds.width,bounds.height*1.23)};
  }
+ function pressed(source){
+  if(source!==entry.contentWindow||started||completed)return;
+  started=true;rememberLaunch('intro');clearTimeout(guard);guard=setTimeout(finish,15000);
+ }
  window.__nardinoLogoDock={
+  pressed,
   target:source=>source===entry.contentWindow?target():null,
   begin:source=>{
    if(source!==entry.contentWindow||completed)return;
@@ -308,7 +314,7 @@ if(tapPending){
  function receiveIntro(event){
   if(event.origin!==location.origin||event.source!==entry.contentWindow)return;
   if(event.data==='nardino-intro-gate-pressed'){
-   started=true;rememberLaunch();clearTimeout(guard);guard=setTimeout(finish,15000);
+   pressed(event.source);
   }else if(event.data==='nardino-intro-finished')finish();
  }
  window.addEventListener('message',receiveIntro);
@@ -327,7 +333,7 @@ if(tapPending){
   catch{showFallback();}
  },12000);
  enterButton.addEventListener('click',finish,{once:true});
- entry.src='./intro-final/index.html?launch=1&v=287';
+ entry.src='./intro-final/index.html?launch=1&v=288';
  document.body.append(entry);
 }
 

@@ -98,7 +98,9 @@ let ctx,ready,started=false;
 try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
- document.documentElement.dataset.introPhase='pressed';parent.postMessage('nardino-intro-gate-pressed',location.origin);
+ document.documentElement.dataset.introPhase='pressed';
+ dockBridge()?.pressed?.(window);
+ parent.postMessage('nardino-intro-gate-pressed',location.origin);
  const waveStart=performance.now();
  gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
