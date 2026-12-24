@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="246">
+<meta name="board-preview-version" content="247">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1187,6 +1187,21 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
   width:clamp(67px,19vw,114px);height:auto;display:block;opacity:.66;filter:blur(.45px);
  }
 
+}
+
+/* Landscape menu art retains its original arrangement, with only the playing surface exposed. */
+@media (orientation:landscape){
+ body.board-lab:has(>.lab-entry:not([hidden]))>main #board{
+  -webkit-clip-path:inset(10% 8.3% 0 0);
+  clip-path:inset(10% 8.3% 0 0);
+  transform-origin:46.5% 53%;
+  transform:translateY(-3.6dvh) scale(1.11);
+  pointer-events:none;
+ }
+ body.board-lab:has(>.lab-entry:not([hidden]))>main #board>
+ :not(.lab-field,.lab-rim,#pieces,#dice,.tray-well,.tray-stack,.lab-cube-rail,.lab-cube-sample,#cube){
+  visibility:hidden!important;
+ }
 }
 
 </style>
