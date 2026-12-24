@@ -3,20 +3,30 @@ import {friendlySession} from './friendly-api.mjs';
 const INTRO_MS=3000;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const elem=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
-function photo(node,name,avatar){
- node.textContent=Array.from(name||'?')[0]||'?';
- try{
-  const src=new URL(avatar);
-  if(src.protocol!=='https:')return;
-  const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
-  img.onload=()=>node.replaceChildren(img);img.src=src.href;
- }catch{}
+const pendingPhotos=new WeakMap();
+function resetPhoto(node,name){
+ pendingPhotos.delete(node);node.textContent=Array.from(name||'?')[0]||'?';
+}
+function photo(node,name,avatar,{keep=false}={}){
+ let href;
+ try{const src=new URL(avatar);if(src.protocol==='https:')href=src.href;}catch{}
+ if(!href){
+  if(!keep||(!node.querySelector('img')&&!pendingPhotos.has(node)))resetPhoto(node,name);
+  return;
+ }
+ if(keep&&(node.querySelector('img')?.src===href||pendingPhotos.get(node)?.href===href))return;
+ if(!keep||!node.querySelector('img'))node.textContent=Array.from(name||'?')[0]||'?';
+ const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+ const job={href};pendingPhotos.set(node,job);
+ img.onload=()=>{if(pendingPhotos.get(node)===job){pendingPhotos.delete(node);node.replaceChildren(img);}};
+ img.onerror=()=>{if(pendingPhotos.get(node)===job)pendingPhotos.delete(node);};
+ img.src=href;
 }
 export function attachQuickPlay({modes,button,board,onStart,onClose}){
  const fa=document.documentElement.lang==='fa',msg=(en,persian)=>fa?persian:en;
  const ticketKey='nard-quick-search-ticket';
  let requestEpoch=0,busy=false,active=false,finished=false,cancelRequested=false,api=null;
- let ticker,elapsedTimer,startedAt=0,rule='modern',ticket='';
+ let ticker,elapsedTimer,startedAt=0,rule='modern',ticket='',profileId=null;
  const panel=elem('section','','lab-quick-panel');panel.hidden=true;
  const title=elem('h2',msg('Finding Opponent','در جست‌وجوی حریف'));title.tabIndex=-1;
  const pair=elem('div','','lab-quick-pair');
@@ -55,6 +65,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
  }
  function fail(error){
   clearTimeout(ticker);cancel.disabled=false;retry.hidden=false;other.avatar.classList.remove('searching');
+  retry.textContent=cancelRequested?msg('Retry cancel','تلاش دوباره برای لغو'):msg('Try again','تلاش دوباره');
   const reason=error?.message||'';
   status.textContent=reason.includes('Could not find the function')||reason.includes('schema cache')?
    msg('Quick Play is not enabled on this preview server yet.','بازی سریع هنوز روی سرور آزمایشی فعال نشده.'):
@@ -83,7 +94,13 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
    const response=await rpc(action);
    if(epoch!==requestEpoch)return;
    if(response?.state==='matched'){showMatch(response);return;}
-   if(response?.state==='cancelled'){clearTicket();dismiss();return;}
+   if(response?.state==='cancelled'){
+    clearTicket();
+    if(cancelRequested||action==='cancel'){dismiss();return;}
+    active=false;ticket='';clearTimers();cancel.disabled=false;retry.hidden=false;other.avatar.classList.remove('searching');
+    status.textContent=msg('Search ended. Try again.','جست‌وجو تموم شد. دوباره امتحان کن.');
+    return;
+   }
    if(cancelRequested&&action!=='cancel')return;
    if(response?.state!=='waiting'){
     active=false;clearTimers();clearTicket();cancel.disabled=false;retry.hidden=false;other.avatar.classList.remove('searching');
@@ -111,7 +128,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   if(finished)return;
   clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;
   modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
-  retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
+  retry.textContent=msg('Try again','تلاش دوباره');retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
   other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.replaceChildren(orbit);other.avatar.classList.add('searching');
   rule='modern';
   rules.textContent=msg('Single Point','تک‌امتیازی');
@@ -119,21 +136,23 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   try{
    api=await friendlySession();if(epoch!==requestEpoch)return;
    if(!api){
+    if(profileId!==null){profileId=null;me.name.textContent=msg('You','شما');resetPhoto(me.avatar,me.name.textContent);}
     const url=new URL(location.href);url.searchParams.set('quick','start');url.searchParams.set('entry','1');
     access.href=accountURL(url.pathname+url.search);access.hidden=false;other.avatar.classList.remove('searching');
     title.textContent=msg('Quick Play','بازی سریع');status.textContent=msg('Sign in to find an opponent.','برای پیدا کردن حریف وارد حسابت شو.');return;
    }
+   if(profileId!==api.user.id){if(profileId!==null){me.name.textContent=msg('You','شما');resetPhoto(me.avatar,me.name.textContent);}profileId=api.user.id;}
    let saved;
    try{saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');}catch{}
    ticket=saved?.rule===rule&&uuid.test(saved?.ticket||'')?saved.ticket:crypto.randomUUID();
    try{sessionStorage.setItem(ticketKey,JSON.stringify({ticket,rule}));}catch{}
    const name=board.querySelector('#profile-left strong,#profile-left [data-player-name]')?.textContent?.trim();
    if(name)me.name.textContent=name;
-   photo(me.avatar,me.name.textContent,board.querySelector('#profile-left img')?.src);
+   if(!me.avatar.querySelector('img'))photo(me.avatar,me.name.textContent,board.querySelector('#profile-left img')?.src,{keep:true});
    const identity=api.request('nardino_card_player_profiles?'+new URLSearchParams({select:'username,avatar_url',user_id:'eq.'+api.user.id,limit:'1'}));
    void identity.then(rows=>{
     if(epoch!==requestEpoch||!rows?.[0]?.username)return;
-    me.name.textContent=rows[0].username;photo(me.avatar,rows[0].username,rows[0].avatar_url);
+    me.name.textContent=rows[0].username;photo(me.avatar,rows[0].username,rows[0].avatar_url,{keep:true});
    }).catch(()=>{});
    active=true;startedAt=performance.now();onStart?.();
    elapsedTimer=setInterval(()=>{
