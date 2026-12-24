@@ -547,6 +547,8 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   });
   let lastDraw=-Infinity,frame=0,frameOwner=window;
   const steadyAge=desktopMac?steadyMacClock():null;
+  let trace=null;
+  try{trace=window.parent.__nardinoSpinTrace??window.__nardinoSpinTrace??null;}catch{}
   function queueFrame(){
     frameOwner=window;
     if(desktopMac&&window.parent!==window){
@@ -594,6 +596,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
         gl.uniform1f(gemSparkUniform,glint);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+        trace?.onFrame?.(performance.timeOrigin+now);
         die.classList.add('metal-rendered');
       }
     }

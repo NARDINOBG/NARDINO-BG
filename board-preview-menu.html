@@ -6,6 +6,7 @@
 (() => {
  if(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints<2)
   document.documentElement.dataset.nardinoDesktopMac='';
+ if(new URLSearchParams(location.search).get('spincheck')==='1')window.__nardinoSpinTrace={onFrame:null};
  const nav=performance.getEntriesByType?.('navigation')?.[0];
  const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
  let internalReturn=false;
@@ -261,7 +262,7 @@ function startMenuMedia(){
  },120);
 }
 function ensureMenuLogo(){
- if(!logo.getAttribute('src'))logo.src='./brand-logo.html?v=303-motion&menuHandoff=1';
+ if(!logo.getAttribute('src'))logo.src='./brand-logo.html?v=304-spincheck&menuHandoff=1';
 }
 function revealMenu(){
  if(menuRevealed)return;
@@ -410,7 +411,7 @@ if(tapPending){
  const warmAudio=document.createElement('link');
  warmAudio.rel='preload';warmAudio.as='fetch';warmAudio.crossOrigin='anonymous';
  warmAudio.href='./intro-final/assets/impact.mp3';document.head.append(warmAudio);
- entry.src='./intro-final/index.html?launch=1&v=303';
+ entry.src='./intro-final/index.html?launch=1&v=304';
  document.body.append(entry);
 }
 
@@ -530,4 +531,5 @@ html.board-preview-start,html.board-preview-start body{overflow-anchor:none;over
 <script type="module">
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 bindMenuRotation(()=>document.body.classList.contains('games-visible')&&!document.documentElement.classList.contains('nardino-tap-pending'));
-</script><script type="module" src="./board-preview-notifications.mjs?v=193"></script></body></html>
+</script><script type="module" src="./board-preview-notifications.mjs?v=193"></script>
+<script type="module">if(window.__nardinoSpinTrace)import('./logo-spin-check.mjs?v=304');</script></body></html>
