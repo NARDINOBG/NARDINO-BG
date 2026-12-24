@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="291">
+<meta name="board-preview-version" content="296">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1017,6 +1017,9 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-entry-hamburger{display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7}
 .board-lab-page .lab-entry-hamburger svg{width:100%;height:100%;pointer-events:none}
 .board-lab-page #lab-entry-tools-menu{border:1px solid #a58050;border-radius:9px;background:#271323;padding:6px}
+.board-lab-page #lab-entry-tools-menu:not([hidden]){display:grid;gap:5px}
+.board-lab-page #lab-entry-tools-menu>button{width:100%;min-height:44px;text-align:start}
+.board-lab-page .lab-cosmetics-grid:is([data-section="board"],[data-section="dice"]){grid-template-columns:minmax(0,1fr);width:min(100%,570px)}
 .board-lab-page :is(#lab-entry-tools-menu,.lab-cosmetics-picker)>button{font:750 14px/1.2 system-ui;min-height:42px;padding:6px 14px;border:1px solid #b89758;border-radius:7px;background:#582738;color:#fff0c8}
 .board-lab-page .lab-cosmetics-picker{width:min(calc(100vw - 30px),820px);max-width:none;max-height:calc(100svh - 22px);box-sizing:border-box;overflow:auto;padding:clamp(8px,2svh,16px);margin:auto;border:1px solid #a58050;border-radius:14px;background:#271323b5;color:#fff0c8;text-align:center}
 .board-lab-page .lab-cosmetics-picker::backdrop{background:#10061136}
@@ -1433,6 +1436,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .lab-entry-first .lab-entry-modes > button *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .lab-entry-first .lab-entry-modes > button{touch-action:manipulation}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=291"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=296"></script>
 </body>
 </html>
