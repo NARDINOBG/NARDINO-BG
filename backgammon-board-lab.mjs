@@ -1127,19 +1127,17 @@ function runEntryLights(title,button,chooseColor){
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);sync();
  return ()=>{document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);for(const light of lights)clearTimeout(light.timer);};
 }
-function makeEntryMode(board,kind){
+function makeEntryMode(kind){
  const fa=document.documentElement.lang==='fa';
- const friend=kind==='friends',link=document.createElement('a');
- link.className='lab-entry-mode lab-entry-mode-'+kind;
- // These are the existing lobby and tournament pages; opening the menu does
- // not sign in, create a room, or send an invite.
- link.href=friend?'/NARDINO-BG/backgammon-online/friendly-room.html?invite=1&v=195':'/NARDINO-BG/backgammon-online/tournaments.html';
+ const friend=kind==='friends',button=document.createElement('button');
+ button.type='button';
+ button.className='lab-entry-mode lab-entry-mode-'+kind;
  const label=document.createElement('span');label.textContent=friend?(fa?'دعوت دوست':'Invite Friend'):(fa?'تورنومنت‌ها':'Tournaments');
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
  svg.innerHTML=friend
   ?"<g><circle cx=\"10.5\" cy=\"25.5\" r=\"8.6\" fill=\"#264c59\" stroke=\"#91e7dc\" stroke-width=\"1.6\"/><circle cx=\"10.5\" cy=\"23.3\" r=\"2.5\" fill=\"#c5fbef\"/><path d=\"M5.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#c5fbef\"/></g><g><circle cx=\"41.5\" cy=\"25.5\" r=\"8.6\" fill=\"#583922\" stroke=\"#f5cf93\" stroke-width=\"1.6\"/><circle cx=\"41.5\" cy=\"23.3\" r=\"2.5\" fill=\"#ffe8bd\"/><path d=\"M36.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#ffe8bd\"/></g><path d=\"M19 34q7 5 14 0\" fill=\"none\" stroke=\"#86c8c3\" stroke-width=\"1.1\" stroke-dasharray=\"1.4 2\" stroke-linecap=\"round\"/><g class=\"lab-invite-envelope\"><rect x=\"18.5\" y=\"19.8\" width=\"15\" height=\"10.8\" rx=\"2.4\" fill=\"#f4ca86\" stroke=\"#fff0c8\" stroke-width=\"1.15\"/><path d=\"m20 21.7 6 4.7 6-4.7m-12 7.2 3.9-3m8.1 3-3.9-3\" fill=\"none\" stroke=\"#735030\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
   :'<g class="lab-tourney-laurel-left"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g><g class="lab-tourney-laurel-right"><g transform="translate(52 0) scale(-1 1)"><path d="M19 42C12 41 6.5 35.5 6 27" fill="none" stroke="#c08a55" stroke-width="1.55" stroke-linecap="round"/><path d="M7.1 31c-4-1.7-4.7-5.2-3.5-8.1 3 1 4.6 3.8 3.5 8.1zm3.9 5.2c-3.9.2-6.6-1.8-7.5-4.9 3.6-.6 6.7 1.4 7.5 4.9zm3.7 2.6c-2.7-2.4-2.9-5.1-1.5-7.6 2.6 1.6 3.5 4.6 1.5 7.6zm2.6 2.8c-3 1.9-6.2 1.1-8.1-1.5 2.6-1.9 6.3-1.6 8.1 1.5z" fill="#d8ad6b"/></g></g><g class="lab-tourney-cup" stroke="#ffe3a4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 15h-5v5c0 5 3 8 7 8m12-13h5v5c0 5-3 8-7 8" fill="none" stroke-width="1.7"/><path d="M19 11h14v9c0 7-3 11-7 11s-7-4-7-11z" fill="#ce9452" stroke-width="1.4"/><path d="M26 31v6m-6 1h12" fill="none" stroke-width="2.1"/></g><path class="lab-tourney-star" d="M26 6v4m-2-2h4" fill="none" stroke="#fff4c6" stroke-width="1.35" stroke-linecap="round"/>';
- link.append(label,svg);return link;
+ button.append(label,svg);return button;
 }
 function makePortraitBoardBacking(board){
  const art=document.createElement('div');art.className='lab-portrait-board-art';art.setAttribute('aria-hidden','true');
@@ -1233,7 +1231,7 @@ function showEntryMenu(board,openAI){
  action.append(badge);
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
- const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
+ const friends=makeEntryMode('friends'),tournaments=makeEntryMode('tournaments');
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
  const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
  const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
@@ -1244,6 +1242,7 @@ function showEntryMenu(board,openAI){
  quickMark.innerHTML="<defs><linearGradient id=\"lab-online-gold\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff2bf\"/><stop offset=\"1\" stop-color=\"#d89b50\"/></linearGradient></defs><circle cx=\"29\" cy=\"34\" r=\"22\" fill=\"#371f24\" fill-opacity=\".56\" stroke=\"url(#lab-online-gold)\" stroke-width=\"2.7\"/><g fill=\"none\" stroke=\"#e9bc76\" stroke-width=\"1.65\" opacity=\".89\" stroke-linecap=\"round\"><ellipse cx=\"29\" cy=\"34\" rx=\"10\" ry=\"22\"/><path d=\"M7.5 34h43M12 22q17 9 34 0M12 46q17-9 34 0\"/></g><g fill=\"none\" stroke=\"#ffda86\" stroke-width=\"1.6\"><circle class=\"lab-online-ring\" cx=\"46\" cy=\"18\" r=\"8\"/><circle class=\"lab-online-ring\" cx=\"46\" cy=\"18\" r=\"7\"/></g><circle cx=\"46\" cy=\"18\" r=\"4.5\" fill=\"#ffdc86\" stroke=\"#fff3c8\" stroke-width=\"1.8\"/>";
  quick.append(quickCopy,quickMark);
  modes.append(play,quick,friends,tournaments);
+ for(const button of [play,quick,friends,tournaments])button.addEventListener('contextmenu',event=>event.preventDefault());
  card.append(modes,error);
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
@@ -1376,15 +1375,9 @@ function showEntryMenu(board,openAI){
   if(p==='friend'&&sub==='invite'&&confirmingBooking&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(confirmingBooking,false);
  }
  window.addEventListener('popstate',syncRoute);
- friends.addEventListener('click',event=>{
-  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-  event.preventDefault();launchWithRing(friends,()=>goPanel('friend'));
- });
+ friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments.addEventListener('click',event=>{
-  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
-  event.preventDefault();launchWithRing(tournaments,()=>location.assign(tournaments.href));
- });
+ tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=276')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
