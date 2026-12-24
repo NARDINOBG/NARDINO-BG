@@ -1486,7 +1486,7 @@ function showEntryMenu(board,openAI){
  layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
- const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=314',import.meta.url).href;
+ const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
  let globeTimer=0,globeFailed=false;
  const wantGlobe=()=>layer.isConnected&&!layout.hidden&&!layer.hidden&&!document.hidden&&!globeMotion.matches&&document.documentElement.dataset.labAnimations!=='off';
  const refreshGlobe=()=>{
