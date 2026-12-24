@@ -1399,7 +1399,7 @@ function showEntryMenu(board,openAI){
  }
  function leaveAppearance(){
   showOriginalBoard();
-  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;back.hidden=true;
+  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
@@ -1558,7 +1558,7 @@ function showEntryMenu(board,openAI){
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
  function syncSetupAxis(){
-  if(!desktopMac||setup.hidden||!layer.isConnected)return;
+  if((!desktopMac&&!iphone)||!layer.isConnected)return;
   const field=board.getBoundingClientRect(),height=layer.clientHeight,overlay=layer.getBoundingClientRect();
   if(!field.height||!height)return;
   const fieldTop=Math.max(0,field.top-overlay.top+field.height*top/H);
@@ -1567,8 +1567,16 @@ function showEntryMenu(board,openAI){
   // Use the actual visible board field, excluding its upper controls and the dice decoration.
   const center=Math.max(height*.42,Math.min(height*.58,(fieldTop+fieldBottom)/2));
   layer.style.setProperty('--lab-setup-axis',center.toFixed(1)+'px');
+  if(iphone){
+   const panelHeight=setup.hidden?modes.offsetHeight:setupCard.offsetHeight;
+   const room=Math.max(28,2*(center-panelHeight/2-13));
+   layer.style.setProperty('--lab-landscape-dice-room',room.toFixed(1)+'px');
+  }
  }
- if(desktopMac)window.addEventListener('resize',()=>requestAnimationFrame(syncSetupAxis),{passive:true});
+ if(desktopMac||iphone)window.addEventListener('resize',()=>requestAnimationFrame(syncSetupAxis),{passive:true});
+ if(typeof ResizeObserver==='function'&&(desktopMac||iphone)){
+  const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
+ }
  layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1603,7 +1611,7 @@ function showEntryMenu(board,openAI){
   boardDice.querySelector('linearGradient').id='lab-landscape-ivory';
   for(const face of boardDice.querySelectorAll('[fill="url(#lab-portrait-ivory)"]'))face.setAttribute('fill','url(#lab-landscape-ivory)');
   board.querySelector('.lab-landscape-board-dice')?.remove();
-  board.append(boardDice);layer.before(portrait);
+  board.append(boardDice);layer.before(portrait);syncSetupAxis();
  });
  bindMenuRotation(()=>layer.isConnected&&!layer.hidden,()=>{
   if(layer.scrollTop)layer.scrollTop=0;

@@ -1507,6 +1507,70 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-entry-first .lab-entry-modes{row-gap:clamp(9px,2.2svh,11px)}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=350"></script>
+<style>
+/* iPhone landscape: use the panel alone for the center line; the decoration floats above. */
+@media(orientation:landscape) and (min-width:560px){
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden])){
+  --lab-brand-width:clamp(86px,32svh,140px);
+  --lab-brand-rail:clamp(120px,24vw,192px);
+  --lab-right-safe:max(12px,env(safe-area-inset-right,0px));
+  --lab-phone-axis-shift:calc(var(--lab-setup-axis,50svh) - 50svh);
+  --lab-phone-vertical-safe:max(8px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
+  padding-right:calc(var(--lab-right-safe) + var(--lab-brand-rail));
+  padding-block-start:calc(var(--lab-phone-vertical-safe) + max(0px,var(--lab-phone-axis-shift)*2));
+  padding-block-end:calc(var(--lab-phone-vertical-safe) + max(0px,var(--lab-phone-axis-shift)*-2));
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{
+  top:var(--lab-setup-axis,50svh);left:auto;
+  right:calc(var(--lab-right-safe) + (var(--lab-brand-rail) - var(--lab-brand-width)) / 2);
+  transform:translateY(-50%);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:not([hidden]){
+  position:relative;align-self:center;align-content:center;align-items:center;
+  min-height:0;height:auto;margin:auto;grid-template-rows:auto;row-gap:0;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:not([hidden])>.lab-entry-card{
+  grid-column:1;grid-row:1;align-self:center;margin-block:0;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step>.nd-iphone-section-dice:not([hidden]){
+  position:absolute;inset:auto auto calc(100% + 5px) 50%;transform:translateX(-50%);margin:0;
+  --nd-section-dice-width:min(clamp(78px,32svh,148px),var(--lab-landscape-dice-room,90px));z-index:2;
+ }
+}
+</style>
+<style>
+/* The four launcher buttons, not the floating dice, define the visual center. */
+@media(orientation:landscape) and (min-width:560px) and (min-height:320px){
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry:has(>.lab-entry-first:not([hidden])){
+  --lab-launch-axis-shift:calc(var(--lab-setup-axis,50svh) - 50svh);
+  --lab-launch-safe:max(8px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
+  padding-block-start:calc(var(--lab-launch-safe) + max(0px,var(--lab-launch-axis-shift)*2));
+  padding-block-end:calc(var(--lab-launch-safe) + max(0px,var(--lab-launch-axis-shift)*-2));
+ }
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry:has(>.lab-entry-first:not([hidden]))>.lab-menu-brand{
+  top:var(--lab-setup-axis,50svh);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-entry-first:not([hidden])){
+  --lab-brand-width:clamp(92px,33svh,146px);
+  --lab-brand-rail:clamp(120px,24vw,192px);
+ }
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry>.lab-entry-first:not([hidden]){
+  align-self:center;min-height:0;height:auto;margin:auto;align-items:center;
+ }
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card{
+  position:relative;height:auto;grid-template-rows:auto auto;align-content:center;row-gap:0;overflow:visible;
+ }
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes{
+  grid-row:1;
+ }
+ .board-lab-page:is([data-nardino-desktop-mac],[data-nardino-iphone]) .lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>:is(.nd-launcher-dice,.nd-launcher-dice-iphone){
+  position:absolute;inset:auto auto calc(100% + 6px) 50%;transform:translateX(-50%);margin:0;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-iphone{
+  --nd-section-dice-width:min(clamp(78px,33svh,148px),var(--lab-landscape-dice-room,90px));
+ }
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=351"></script>
 </body>
 </html>
