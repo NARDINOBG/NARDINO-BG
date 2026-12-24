@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="267">
+<meta name="board-preview-version" content="268">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -752,8 +752,13 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
  position:relative;overflow:visible;border-color:transparent;
  background:radial-gradient(circle at 40% 32%,#873743,#672334 55%,#481526);
 }
-.board-lab-page .lab-quick-avatar.searching::after{
- content:"";position:absolute;inset:-2px;border:2px dashed #d7ae70;border-radius:50%;pointer-events:none;
+.board-lab-page .lab-quick-orbit{display:none}
+.board-lab-page .lab-quick-avatar.searching>.lab-quick-orbit{
+ display:block;position:absolute;inset:-2px;border:2px dashed #d7ae70;border-radius:50%;pointer-events:none;
+}
+.board-lab-page .lab-quick-orbit::after{
+ content:"";position:absolute;left:50%;top:-3px;transform:translateX(-50%);
+ width:5px;height:5px;border-radius:50%;background:#ffe3a2;box-shadow:0 0 5px #ffcb76;
 }
 .board-lab-page .lab-quick-vs-stack{position:relative;display:grid;place-items:center}
 .board-lab-page .lab-quick-lights{
@@ -764,14 +769,18 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 .board-lab-page .lab-quick-lights>i{
  width:5px;height:5px;border-radius:50%;background:#f4cf81;opacity:.42;
 }
+.lab-quick-lights>i:nth-child(2){--lab-dot-phase:-.96s}
+.lab-quick-lights>i:nth-child(3){--lab-dot-phase:-.48s}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-avatar.searching::after{animation:lab-quick-search 1.7s linear infinite}
- html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-panel:not([hidden]):has(.lab-quick-avatar.searching) .lab-quick-lights>i{animation:lab-quick-lights 1.44s ease-in-out infinite}
- .lab-quick-lights>i:nth-child(2){animation-delay:.18s!important}
- .lab-quick-lights>i:nth-child(3){animation-delay:.36s!important}
+ html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-avatar.searching>.lab-quick-orbit{animation:lab-quick-search 1.7s linear infinite}
+ html:not([data-lab-animations="off"]) .board-lab-page .lab-quick-panel:not([hidden]):has(.lab-quick-avatar.searching) .lab-quick-lights>i{animation:lab-quick-lights 1.44s steps(1,end) var(--lab-dot-phase,0s) infinite}
 }
 @keyframes lab-quick-search{to{transform:rotate(360deg)}}
-@keyframes lab-quick-lights{0%,45%,100%{opacity:.35;box-shadow:none}18%{opacity:1;box-shadow:0 0 6px #f4c56b}}
+@keyframes lab-quick-lights{
+ 0%{opacity:1;box-shadow:0 0 6px #f4c56b}
+ 33.333%{opacity:.22;box-shadow:none}
+ 100%{opacity:.22;box-shadow:none}
+}
 .board-lab-page .lab-quick-actions{display:flex;justify-content:center;gap:.4rem;flex-wrap:wrap}
 .board-lab-page .lab-quick-time{font-variant-numeric:tabular-nums}
 .board-lab-page .lab-entry [hidden]{display:none!important}
@@ -1403,6 +1412,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=267"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=268"></script>
 </body>
 </html>

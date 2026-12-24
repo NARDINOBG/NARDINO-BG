@@ -25,6 +25,8 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   column.append(avatar,name);return {column,avatar,name};
  };
  const me=profile(msg('You','شما')),other=profile(msg('Searching…','در حال جست‌وجو…'));
+ const orbit=elem('span','','lab-quick-orbit');orbit.setAttribute('aria-hidden','true');
+ other.avatar.replaceChildren(orbit);
  const versus=elem('span','','lab-quick-vs-stack'),lights=elem('span','','lab-quick-lights');
  lights.setAttribute('aria-hidden','true');
  for(let i=0;i<3;i++)lights.append(elem('i'));
@@ -105,7 +107,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;
   modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
   retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
-  other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.textContent='';other.avatar.classList.add('searching');
+  other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.replaceChildren(orbit);other.avatar.classList.add('searching');
   rule='modern';
   rules.textContent=msg('Single Point','تک‌امتیازی');
   title.focus();
