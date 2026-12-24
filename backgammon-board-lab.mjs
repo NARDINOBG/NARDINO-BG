@@ -4,7 +4,7 @@ import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=370';
-import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=360';
+import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=372';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
@@ -1323,7 +1323,7 @@ function showEntryMenu(board,openAI){
  const setup=document.createElement('div');setup.className='lab-entry-layout lab-appearance-step';setup.hidden=true;
  const setupCard=document.createElement('section');setupCard.className='lab-entry-card';
  const validKey=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
- const privateWait=createPrivateWait({fa,onConnect:(room,booking)=>{
+ const privateWait=createPrivateWait({fa,onCancel:leavePrivateWaiting,onConnect:(room,booking)=>{
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
@@ -1415,6 +1415,14 @@ function showEntryMenu(board,openAI){
   if(step()===name)return;
   const url=currentRoute();url.searchParams.set('sub',name);
   history.pushState({...history.state,labSubBack:true,labCosmetics:false},'',url);
+ }
+ function leavePrivateWaiting(){
+  if(selectedPanel()!=='friend')return;
+  const url=currentRoute(),state={...history.state},goBack=step()==='invite'&&state.labSubBack;
+  url.searchParams.delete('sub');delete state.labPrivateBooking;delete state.labPrivateWait;state.labSubBack=false;confirmingBooking=null;
+  history.replaceState(state,'',url);
+  showAppearance('friend',null);
+  if(goBack)history.back();
  }
  function showInviteConfirmation(booking,record=true,data={}){
   if(!validKey(booking))return;
