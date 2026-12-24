@@ -1276,25 +1276,21 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
 .board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode[disabled]{opacity:.56}
 
-/* A network pulse on a gold globe, for automatic online opponents. */
+/* Three alternating locations, with no expanding signal rings. */
 .board-lab-page .lab-entry-first .lab-entry-mode-quick .lab-online-globe{
  filter:drop-shadow(0 1px 1px #21110b);
 }
-.lab-online-globe .lab-online-ring{
- transform-box:fill-box;transform-origin:center;opacity:.58;
-}
+.lab-online-globe .lab-online-dot{opacity:.76}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-online-ring{
-  animation:lab-online-globe-pulse 2.3s ease-out infinite;
- }
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-online-ring:nth-of-type(2){
-  animation-delay:.31s;
+ html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-online-dot{
+  animation:lab-online-location 2.7s steps(1,end) infinite;
+  animation-delay:calc(var(--lab-online-slot) * -.9s);
  }
 }
-@keyframes lab-online-globe-pulse{
- 0%,12%{transform:scale(.58);opacity:0}
- 26%{opacity:.82}
- 70%,100%{transform:scale(1.62);opacity:0}
+@keyframes lab-online-location{
+ 0%{opacity:1}
+ 33.333333%{opacity:0}
+ 100%{opacity:0}
 }
 
 @media(orientation:portrait){
@@ -1436,6 +1432,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .lab-entry-first .lab-entry-modes > button *{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .lab-entry-first .lab-entry-modes > button{touch-action:manipulation}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=303"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=309"></script>
 </body>
 </html>
