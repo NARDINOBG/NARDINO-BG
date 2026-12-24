@@ -251,8 +251,9 @@ function revealMenu(){
  menuRevealed=true;
  rememberMenu();
  document.body.classList.remove('intro-handoff');
- if(!document.documentElement.classList.contains('nardino-tap-pending'))ensureMenuLogo();
- startMenuMedia();
+ if(!document.documentElement.classList.contains('nardino-tap-pending')){
+  ensureMenuLogo();startMenuMedia();
+ }
 }
 revealMenu();
 const tapGate=document.getElementById('nardino-tap-gate');
@@ -317,6 +318,7 @@ if(tapPending){
    entry.inert=true;entry.tabIndex=-1;entry.setAttribute('aria-hidden','true');
   }
   launchRoot.classList.remove('nardino-intro-docking');
+  startMenuMedia();
  }
  function target(){
   const bounds=logo.getBoundingClientRect();
@@ -358,7 +360,10 @@ if(tapPending){
   catch{showFallback();}
  },12000);
  enterButton.addEventListener('click',finish,{once:true});
- entry.src='./intro-final/index.html?launch=1&v=289';
+ const warmAudio=document.createElement('link');
+ warmAudio.rel='preload';warmAudio.as='fetch';warmAudio.crossOrigin='anonymous';
+ warmAudio.href='./intro-final/assets/impact.mp3';document.head.append(warmAudio);
+ entry.src='./intro-final/index.html?launch=1&v=290';
  document.body.append(entry);
 }
 

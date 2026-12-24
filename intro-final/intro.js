@@ -4,7 +4,24 @@ const emblem=document.querySelector('#emblem');
 const parts=[
  ['.word',.50,.73,0,.16,.22,.19],['.line',.50,.81,.12,.84,.77,-.16],['.right',.73,.37,.24,.87,.18,.16],['.left',.27,.37,.36,.09,.68,-.18],['.gem',.50,.60,.48,.44,.09,.22],['.dice',.50,.325,.60,.76,.48,-.21],['.crown',.50,.04,.72,.24,.85,.19]
 ].map(([selector,x,y,delay,sx,sy,curve])=>({el:emblem.querySelector(selector),x,y,delay,sx,sy,curve,base:selector==='.dice'?'translate(-50%,-50%) ':selector==='.crown'?'translateX(-50%) ':''}));
-const dieImage=emblem.querySelector('.dice img');const spinPreload=new Image();spinPreload.src='assets/die.webp';let dieSpinning=false;
+const dieImage=emblem.querySelector('.dice img'),liveLaunch=document.documentElement.hasAttribute('data-plain-launch');
+let spinPreload,spinReady=false,dieSpinning=false,rollStarted=false,allowSpin=false;
+function useFallbackSpin(){
+ if(!spinReady||!rollStarted||!allowSpin||dieSpinning)return;
+ if(liveLaunch&&dieImage.closest('.dice').classList.contains('metal-rendered'))return;
+ dieSpinning=true;dieImage.src=spinPreload.src;
+}
+function warmFallbackSpin(){
+ if(spinPreload)return;
+ spinPreload=new Image();
+ spinPreload.onload=()=>{spinReady=true;useFallbackSpin();};
+ spinPreload.src='assets/die.webp';
+}
+if(!liveLaunch)warmFallbackSpin();
+else{
+ document.addEventListener('nardino-intro-die-ready',event=>{if(!event.detail.live)warmFallbackSpin();});
+ dieImage.closest('.dice').addEventListener('webglcontextlost',warmFallbackSpin,true);
+}
 let raf=0;const clamp=v=>Math.max(0,Math.min(1,v));
 const audio=document.querySelector("#impact"),glitch=document.querySelector("#glitch");
 
@@ -30,7 +47,12 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  addEventListener('resize',refreshGoal,{passive:true});
  for(const p of parts)p.el.style.transformOrigin=p.el.classList.contains('piece')?`${p.x*100}% ${p.y*100}%`:'50% 50%';
  function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
- if(t>=0.60&&!dieSpinning&&!reduced){dieSpinning=true;dieImage.src='assets/die.webp';}
+ if(t>=0.60&&!reduced){
+  rollStarted=true;allowSpin=true;
+  if(!liveLaunch&&!dieSpinning){dieSpinning=true;dieImage.src=spinPreload.src;}
+  if(liveLaunch&&!document.documentElement.dataset.introDieRenderer&&t>1.8)warmFallbackSpin();
+  if(liveLaunch)useFallbackSpin();
+ }
  if(!settled)for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
  if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
  const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;

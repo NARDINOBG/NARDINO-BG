@@ -490,7 +490,12 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0}={}) {
       const zoom = window.visualViewport?.scale || 1;
       const density = Math.max(2.5, Math.min((window.devicePixelRatio || 1) * 1.5, 3.2));
       const target = Math.min(1536, die.clientWidth * 2 * density * zoom);
-      const size = Math.max(64, Math.ceil(target / 64) * 64);
+      const requestedSize = Math.max(64, Math.ceil(target / 64) * 64);
+      const cls=die.ownerDocument.documentElement.classList;
+      // Keep the warmed framebuffer when the continuing intro is reduced into its dock.
+      // It can still grow with a larger viewport or a deliberate zoom.
+      const size=(cls.contains('entry-docking')||cls.contains('entry-docked'))
+        ? Math.max(pixelSize,requestedSize) : requestedSize;
       const resized = size !== pixelSize;
       if (size && (resized || transform !== lastTransform)) {
         if (resized) {
