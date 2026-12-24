@@ -1266,7 +1266,7 @@ function showEntryMenu(board,openAI){
   }else if(data?.type==='nardino-friend-begin'&&validKey(data.room)&&validKey(data.booking)){
    const match=new URL('./backgammon-online/match.html?v=273',location.href);
    flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-   match.search=new URLSearchParams({room:data.room,booking:data.booking,appearance:'1',lang:fa?'fa':'en'});
+   match.search=new URLSearchParams({room:data.room,booking:data.booking,appearance:'1',lang:fa?'fa':'en',v:'273'});
    location.assign(match.href);
   }
  });
