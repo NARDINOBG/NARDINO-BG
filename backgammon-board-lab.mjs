@@ -1238,7 +1238,7 @@ function showEntryMenu(board,openAI){
  const aiCopy=document.createElement('span');aiCopy.className='lab-entry-ai-copy';aiCopy.append(title,label);action.append(aiCopy);play.append(action);play.setAttribute('aria-labelledby',title.id+' '+label.id);
  const badge=document.createElement('span');badge.className='lab-cpu-circuit-art';badge.setAttribute('aria-hidden','true');
  const cpuPoster=document.createElement('img');cpuPoster.className='lab-cpu-circuit-poster';cpuPoster.alt='';cpuPoster.decoding='async';cpuPoster.draggable=false;
- cpuPoster.src=new URL('./menu-posters/play-now-cpu-still.webp?v=328',import.meta.url).href;
+ cpuPoster.src=new URL('./menu-posters/play-now-cpu-still.webp?v=329',import.meta.url).href;
  const cpuSpin=document.createElement('img');cpuSpin.className='lab-cpu-circuit-spin';cpuSpin.alt='';cpuSpin.decoding='async';cpuSpin.draggable=false;cpuSpin.fetchPriority='low';
  badge.append(cpuPoster,cpuSpin);
  action.append(badge);
@@ -1533,7 +1533,7 @@ function showEntryMenu(board,openAI){
   if(layer.scrollLeft)layer.scrollLeft=0;
  });
  // One pre-rendered alpha animation; no separate WebGL loop for the CPU tile.
- const cpuUrl=new URL('./menu-posters/play-now-cpu-loop.webp?v=328',import.meta.url).href;
+ const cpuUrl=new URL('./menu-posters/play-now-cpu-loop.webp?v=329',import.meta.url).href;
  let cpuTimer=0,cpuFailed=false,leaving=false;
  const cpuVisible=()=>wantGlobe()&&!leaving;
  const refreshCpu=()=>{
