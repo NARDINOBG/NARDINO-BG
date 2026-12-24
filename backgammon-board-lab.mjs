@@ -1745,8 +1745,6 @@ try {
   avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=5';
   board.querySelector('#profile-left').append(avatar);
   installNardinoAIAvatar(board);
-  const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
-  if(rotate)document.body.prepend(rotate);
   if(document.documentElement.lang==='fa'){
    boardPage.querySelectorAll('[data-fa]').forEach(node=>{node.textContent=node.dataset.fa;});
    boardPage.querySelectorAll('[data-fa-aria-label]').forEach(node=>node.setAttribute('aria-label',node.dataset.faAriaLabel));
@@ -1761,6 +1759,11 @@ try {
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=aiSetupRoute.href;
   if(route.searchParams.get('stage')==='ai'){
+   // Menus work in portrait; the orientation guides belong to actual gameplay.
+   document.body.classList.add('backgammon-landscape-only');
+   const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
+   if(rotate)document.body.prepend(rotate);
+   installReversePhoneHint();
    const params=route.searchParams;
    if(params.get('aiStart')==='1'){
     const settings=normalizeAI({length:params.get('aiLength'),speed:params.get('aiSpeed'),level:params.get('aiLevel'),roll:params.get('aiRoll')});
@@ -1782,7 +1785,6 @@ try {
     location.assign(target.href);
    });
   }
-  installReversePhoneHint();
 } catch (error) {
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);
