@@ -1110,8 +1110,9 @@ function installNardinoAIAvatar(board){
  rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
  profile.append(rain);
 }
+const entryCheckerPoints=Object.freeze([-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2]);
 function drawEntryCheckers(board,look=appearance.board){
- const points=[-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2];
+ const points=entryCheckerPoints;
  const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
  const pieces=board.querySelector('#pieces');pieces.replaceChildren();
  rows.forEach((row,half)=>row.forEach((point,index)=>{
@@ -1200,12 +1201,19 @@ function makePortraitBoardBacking(board){
    const copy=piece.cloneNode(false);copy.classList.replace('checker','lab-portrait-checker');face.append(copy);
   }
   // Decorative starting arrangement only; never change the position used by the game.
-  if(side==='top')for(const [lane,color] of [[5,'w'],[7,'b']]){
-   for(let rank=0;rank<2;rank++){
+  if(side==='top'){
+   const occupied=entryCheckerPoints.slice(12,24).map(count=>count!==0);
+   // Prefer a red point away from the tall dark stack. Never overlap an occupied point.
+   for(const [preferred,color] of [[[3,1,2],'w'],[[7,8,9],'b']]){
+    const lane=preferred.find(index=>!occupied[index]);
+    if(lane===undefined)continue;
+    occupied[lane]=true;
+    for(let rank=0;rank<2;rank++){
     const piece=document.createElement('span');piece.className='lab-portrait-checker '+color;
     piece.style.left=100*board.previewGeometry.centers[lane]/W+'%';
     piece.style.top=pointY(false,rank,'original');
-    piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
+     piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
+    }
    }
   }
   strip.append(face);art.append(strip);
