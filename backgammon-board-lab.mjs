@@ -1,3 +1,4 @@
+import './brand-laurel/component.mjs?v=313-logo-continuity';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=222-cpu';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=218';
@@ -1368,6 +1369,8 @@ function showEntryMenu(board,openAI){
  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
  credit.textContent=fa?'منبع طرح‌ها':'Artwork sources';
  credit.hidden=true;
+ const makeMenuBrand=()=>{const logo=document.createElement('nardino-logo');logo.className='lab-menu-brand';return logo;};
+ const menuBrand=makeMenuBrand();
  const menuTools=document.createElement('div');menuTools.className='lab-entry-tools';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.className='lab-entry-hamburger';
  menuToggle.setAttribute('aria-label',fa?'تنظیمات':'Settings');menuToggle.setAttribute('aria-controls','lab-entry-tools-menu');menuToggle.setAttribute('aria-expanded','false');
@@ -1377,12 +1380,13 @@ function showEntryMenu(board,openAI){
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
  const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
- const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';picker.append(pickerTitle,pickerGrid,pickerReturn);
+ const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
+ picker.append(pickerHeader,pickerGrid,pickerReturn);
  function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)looks.focus();}
  function closePicker(){
   if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('visibilitychange'));
   if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
-  menuToggle.focus();
+  layer.append(menuBrand);menuToggle.focus();
  }
  function openPicker(record=true){
   if(picker.open||typeof picker.showModal!=='function')return;
@@ -1390,7 +1394,7 @@ function showEntryMenu(board,openAI){
   readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   pickerGrid.replaceChildren(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family),makeAppearanceChoices('dice',fa));
-  toggleTools(false);layer.dataset.labPicker='open';picker.hidden=false;picker.showModal();
+  toggleTools(false);layer.dataset.labPicker='open';pickerHeader.prepend(menuBrand);picker.hidden=false;picker.showModal();
   if(!picker.dataset.animated){picker.dataset.animated='1';animateBoardLids(picker);animateMenuDice(picker);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(record)history.pushState({...history.state,labCosmetics:true},'',location.href);
@@ -1400,7 +1404,7 @@ function showEntryMenu(board,openAI){
  picker.addEventListener('cancel',e=>{e.preventDefault();returnFromPicker();});
  menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
  looks.onclick=()=>openPicker();
- layer.append(layout,setup,menuTools,picker,credit);document.body.append(layer);
+ layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
  mountDecorativeLogoDie(badge,()=>root.dataset.labAnimations!=='off');
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
@@ -1428,7 +1432,7 @@ function showEntryMenu(board,openAI){
 
  layer.addEventListener('keydown',event=>{
   if(event.key!=='Tab'||picker.open)return;
-  const controls=[...layer.querySelectorAll('button:not([disabled]),a[href]')].filter(node=>!node.closest('[hidden]'));
+  const controls=[...layer.querySelectorAll('button:not([disabled]),a[href],nardino-logo[tabindex]')].filter(node=>!node.closest('[hidden]'));
   const at=controls.indexOf(document.activeElement);
   if(at<0||(!event.shiftKey&&at===controls.length-1)||(event.shiftKey&&at===0)){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();

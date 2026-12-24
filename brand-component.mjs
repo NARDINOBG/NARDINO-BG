@@ -106,14 +106,35 @@ void import("/NARDINO-BG/site-presence.mjs");
 // V279: keep language controls exclusively in main menu settings.
 const languageControlStyle=document.createElement('style');languageControlStyle.textContent='label.language-label:not(.menu-language-row),label:has(>select.language):not(.menu-language-row),select.language:not(.menu-language-row select){display:none!important}';document.head.append(languageControlStyle);
 
-// Shared interior header uses the same logo component as In-Person Tournaments.
+// Public interior pages share the animated home logo. Keep it out of play surfaces.
 function ensureInteriorBrand(){
- const path=location.pathname;
- if(/(?:\/index\.html|\/brand-logo\.html|\/backgammon-board\.html|\/match\.html|\/watch\.html|\/account\.html)$/.test(path)||document.querySelector('#mainDrawer')||/\/(?:intro-final|backgammon-icon|card-games-icon|chess-preview|board-preview)\//.test(path))return;
- const header=document.querySelector('[data-game-header],.portal-top,.game-nav');
- if(!header)return;
- let logo=header.querySelector('nardino-logo');if(!logo){logo=document.createElement('nardino-logo');header.prepend(logo);}
- logo.classList.add('nardino-brand');logo.style.setProperty('width','clamp(100px,19vw,154px)','important');logo.style.setProperty('height','auto','important');logo.style.setProperty('aspect-ratio','1.48','important');logo.style.setProperty('visibility','visible','important');
+ const path=location.pathname.replace(/^\/NARDINO-BG(?=\/)/i,'');
+ if(isPlayingBackgammonBoard()||/^\/(?:|index\.html|brand-logo\.html|admin\.html|match\.html|offline\.html|backgammon-board-lab\.html)$/.test(path)||
+    /\/(?:intro-final|backgammon-icon|card-games-icon|chess-preview|chess-studio|board-preview)\//.test(path)||
+    /\/(?:match|watch|tournament-admin|tournament-program-admin)\.html$/.test(path)||
+    new URLSearchParams(location.search).get('embed')==='1'||document.documentElement.classList.contains('nardino-embedded-match'))return;
+ if(/^\/(?:poker-table|blackjack)\.html$/.test(path)){
+  for(const logo of document.querySelectorAll('[data-game-header] nardino-logo'))logo.style.setProperty('display','none','important');
+  return;
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+  [data-interior-brand]{display:block!important;box-sizing:border-box;width:clamp(86px,17vw,146px)!important;height:auto!important;aspect-ratio:1.48!important;visibility:visible!important;flex:0 0 auto}
+  .nardino-interior-brand-strip{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 auto .35rem}
+  html:has(#chess-play:not([hidden])) .chess-page [data-interior-brand],
+  .trick-table-page:has(#table[data-idle="false"]) [data-interior-brand]{display:none!important}
+ `;
+ document.head.append(style);
+ const header=document.querySelector('header[data-game-header],.portal-top,.game-nav');
+ let logo=header?.querySelector('nardino-logo')??document.querySelector('main nardino-logo:not(.drawer-brand)');
+ if(!logo){
+  const main=document.querySelector('main');
+  if(!header&&!main)return;
+  logo=document.createElement('nardino-logo');
+  if(header)header.prepend(logo);
+  else{const strip=document.createElement('div');strip.className='nardino-interior-brand-strip';strip.append(logo);main.prepend(strip);}
+ }
+ logo.classList.add('nardino-brand');logo.dataset.interiorBrand='';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInteriorBrand,{once:true});else ensureInteriorBrand();
 
