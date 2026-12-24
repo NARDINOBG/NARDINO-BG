@@ -1277,8 +1277,8 @@ function showEntryMenu(board,openAI){
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
- const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی سریع':'Quick Play';
- const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'بازی آنلاین':'Play Online';
+ const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
+ const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
  const quickCopy=document.createElement('span');quickCopy.className='lab-quick-copy';quickCopy.append(quickLabel,quickCaption);
  const quickMark=document.createElement('span');
  quickMark.className='lab-entry-mode-icon lab-speed-mark';quickMark.setAttribute('aria-hidden','true');
