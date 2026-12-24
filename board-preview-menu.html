@@ -4,6 +4,8 @@
 <style>html.board-preview-start.nardino-tap-pending,html.board-preview-start.nardino-tap-pending body{background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}</style>
 <script>
 (() => {
+ if(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints<2)
+  document.documentElement.dataset.nardinoDesktopMac='';
  const nav=performance.getEntriesByType?.('navigation')?.[0];
  const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
  let internalReturn=false;
@@ -343,8 +345,12 @@ if(tapPending){
  }
  function target(){
   const bounds=logo.getBoundingClientRect();
-  return {x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,
-   size:Math.min(bounds.width,bounds.height*1.23)};
+  const x=bounds.left+bounds.width/2,y=bounds.top+bounds.height/2;
+  let size=Math.min(bounds.width,bounds.height*1.23);
+  // The crown rises above the square artwork; leave extra clearance on desktop Mac.
+  if(launchRoot.hasAttribute('data-nardino-desktop-mac')&&matchMedia('(orientation: landscape)').matches)
+   size=Math.min(size,Math.max(24,(y-12)/.57));
+  return {x,y,size};
  }
  function pressed(source){
   if(source!==entry.contentWindow||started||completed)return;
@@ -501,6 +507,10 @@ html.board-preview-start,html.board-preview-start body{overflow-anchor:none;over
   --menu-logo-width:min(66vw,76svh,745px);
   --menu-logo-height:calc(var(--menu-logo-width) / 1.5);
   top:calc(env(safe-area-inset-top,0px) + 16px);
+ }
+ html[data-nardino-desktop-mac].board-preview-start body.games-visible :is(#logoFrame,#landscapeMenuLogo.brand-ready){
+  --menu-logo-width:min(62vw,67svh,680px);
+  top:calc(env(safe-area-inset-top,0px) + clamp(33px,6.2svh,62px));
  }
 }
 </style>
