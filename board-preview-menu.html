@@ -160,7 +160,7 @@ body.intro-handoff #homeMenuControls{visibility:hidden}
 #backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp?v=board-polish-313")}
 #cardsChoice .menu-tile-poster{background-image:url("./menu-posters/cards.webp")}
 #chessChoice .menu-tile-poster{background-image:url("./menu-posters/chess.webp?v=king-polish-313")}
-#gameChoices .choice-art iframe{opacity:0}
+#gameChoices .choice-art iframe{opacity:0;background:transparent!important;color-scheme:normal}
 #gameChoices .choice-art.menu-frame-ready iframe{opacity:1}
 #gameChoices .choice-art.menu-frame-ready .menu-tile-poster{display:none}
 body.games-visible #gameChoices .game-choice:is(:hover,:active){transform:none!important;filter:none}
@@ -222,8 +222,18 @@ function paintFramesInOrder(i=0){
  const guard=setTimeout(advance,2500);
  frame.addEventListener('load',async()=>{
    try{
-     const img=frame.contentDocument?.querySelector(art);
+     const preview=frame.contentDocument;
+     const img=preview?.querySelector(art);
      if(!img)return;
+     // A dark parent composited a white canvas behind the light-scheme previews.
+     // Match the iframe and its root and reveal it only after its canvas is clear.
+     let clear=preview.getElementById('nardino-clear-menu-preview');
+     if(!clear){
+      clear=preview.createElement('style');
+      clear.id='nardino-clear-menu-preview';
+      clear.textContent=':root{color-scheme:normal!important}html,body{background:transparent!important}';
+      preview.head.append(clear);
+     }
      if(typeof img.decode==='function')await img.decode();
      if(img.naturalWidth>0){
        if(selector==='#chessChoice iframe')await retouchChessIcon(frame.contentDocument,img);
