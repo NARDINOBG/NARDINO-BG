@@ -1111,8 +1111,10 @@ function installNardinoAIAvatar(board){
  profile.append(rain);
 }
 const entryCheckerPoints=Object.freeze([-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2]);
+// Two complete, legal turns per player; this scene is only used behind the menus.
+const landscapeMenuCheckerPoints=Object.freeze([-1,0,0,0,1,4,-1,3,0,1,1,-4,3,-1,0,0,-2,1,-4,0,0,-2,0,1]);
 function drawEntryCheckers(board,look=appearance.board){
- const points=entryCheckerPoints;
+ const points=landscapeMenuCheckerPoints;
  const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
  const pieces=board.querySelector('#pieces');pieces.replaceChildren();
  rows.forEach((row,half)=>row.forEach((point,index)=>{
