@@ -1270,6 +1270,7 @@ function showEntryMenu(board,openAI){
  function showOriginalBoard(){paintAppearance('board','original');drawEntryCheckers(board,'original');}
  showOriginalBoard();
  const root=document.documentElement,fa=root.lang==='fa';
+ if(new URLSearchParams(location.search).get('matte')==='sea')root.dataset.labMatte='sea';
  try{root.dataset.labAnimations=localStorage.getItem('nardino-preview-setting:animations')==='off'?'off':'on';}catch{}
  const old=[...board.children].filter(node=>!node.inert);
  for(const node of old)node.inert=true;

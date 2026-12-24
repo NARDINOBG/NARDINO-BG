@@ -1201,10 +1201,12 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 /* Purple matte glass in both orientations. The full board stays intact in landscape. */
 .lab-portrait-board-art{display:none}
 body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
- background:radial-gradient(ellipse at 61% 7%,rgba(73,65,98,.31),transparent 62%),
-   linear-gradient(165deg,rgba(30,33,46,.23),rgba(17,15,29,.32));
- -webkit-backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
- backdrop-filter:brightness(.56) saturate(.65) blur(2.45px);
+ background:radial-gradient(ellipse at 61% 7%,rgba(78,46,83,.39),transparent 67%),linear-gradient(165deg,rgba(71,39,78,.24),rgba(47,24,57,.37));
+ -webkit-backdrop-filter:brightness(.72) saturate(.80) blur(2.45px);
+ backdrop-filter:brightness(.72) saturate(.80) blur(2.45px);
+}
+html[data-lab-matte="sea"] body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
+ background:radial-gradient(ellipse at 61% 7%,rgba(81,22,50,.39),transparent 67%),linear-gradient(165deg,rgba(81,22,50,.24),rgba(57,14,38,.37));
 }
 @media(orientation:portrait){
  body.board-lab:has(>.lab-entry:not([hidden])):has(>.lab-portrait-board-art)>main{visibility:hidden}
@@ -1505,6 +1507,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-entry-first .lab-entry-modes{row-gap:clamp(9px,2.2svh,11px)}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=349"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=350"></script>
 </body>
 </html>
