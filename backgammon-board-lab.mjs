@@ -756,14 +756,14 @@ function fullSizeCheckerSeats(left,right,yRatio=1,checkerRadius=iranianCheckerRa
     sharedCheckerRail(left,bottom,right-left,iranianSeatDepth,checkerRadius,true,wood,edge,shade,yRatio,pointLength,colors);
 }
 
-function drawField() {
+function drawField({playSurfaceOnly=false}={}) {
   const svg = document.createElementNS(ns, 'svg');
   svg.classList.add('lab-field');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
   // Keep the original top corners; match both lower corners to the side panels.
-  const x0 = leftTrayRailEdge, x1 = trayRailEdge, y0 = 17.5, y1 = 807.5, t = 54, b = sideCorner;
+  const x0=playSurfaceOnly?leftFieldEdge:leftTrayRailEdge, x1=playSurfaceOnly?rightFieldEdge:trayRailEdge, y0=playSurfaceOnly?top-12:17.5, y1=807.5, t=54, b=sideCorner;
   const boardOutline = `M${x0+t} ${y0}H${x1-t}A${t} ${t} 0 0 1 ${x1} ${y0+t}V${y1-b}A${b} ${b} 0 0 1 ${x1-b} ${y1}H${x0+b}A${b} ${b} 0 0 1 ${x0} ${y1-b}V${y0+t}A${t} ${t} 0 0 1 ${x0+t} ${y0}Z`;
   // Palette sampled from Nardino's own felt and points; texture has no stitched edges.
   const defs = `<defs>
@@ -800,11 +800,11 @@ function drawField() {
   </g>`;
   const frameRect = (x,y,w,h,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
   const boardShape = `<path d="${boardOutline}"/>`;
-  const sideRects = new URLSearchParams(location.search).get('controls') === 'framed'
+  const sideRects = !playSurfaceOnly && new URLSearchParams(location.search).get('controls') === 'framed'
     ? frameRect(rightMenuLeft,145,sideWidth,662.5,sideCorner) : '';
   const base = boardShape + sideRects;
   // Continue the perimeter’s bevel and gold across the bottom of the score header.
-  const headerRule = `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
+  const headerRule = playSurfaceOnly ? '' : `<path class="lab-header-rule" d="M${x0} ${top-3}H${x1}"/>`;
   const rim = `<g class="lab-rim-strokes" fill="none">
     <g class="lab-rim-under" stroke="#4a2217" stroke-width="8">${base}${headerRule}</g>
     <g class="lab-rim-material" stroke="url(#lab-rim-gold)" stroke-width="5.3">${base}${headerRule}</g>
@@ -812,8 +812,8 @@ function drawField() {
   </g>`;
   svg.innerHTML = defs + `<defs><clipPath id="lab-velvet-clip">${base}</clipPath></defs>` + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
     <g clip-path="url(#lab-velvet-clip)"><g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g></g>
-    <path style="fill:var(--lab-board-color-12,#101b31)" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>
-    <g clip-path="url(#lab-main-clip)">` + rail + bar + fields.map(([left,right]) => {
+    ${playSurfaceOnly?'':`<path style="fill:var(--lab-board-color-12,#101b31)" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>`}
+    <g clip-path="url(#lab-main-clip)">` + (playSurfaceOnly?'':rail) + bar + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
     const seats=fullSizeCheckerSeats(left,right);
@@ -833,7 +833,7 @@ function drawField() {
   </g>${foldedSeam}</g>`;
   // Use the physical disk that the game actually draws, not its nominal CSS width:
   // cached engines and the mobile viewport can otherwise make the wooden rim disappear.
-  if (typeof ResizeObserver === 'function') {
+  if (!playSurfaceOnly && typeof ResizeObserver === 'function') {
     let last='',pieces, mutation;
     const fit=()=>{
       const {width,height}=svg.getBoundingClientRect();
@@ -1186,7 +1186,8 @@ function makePortraitBoardBacking(board){
  const art=document.createElement('div');art.className='lab-portrait-board-art';art.setAttribute('aria-hidden','true');
  boardLooks.original.colors.forEach((c,i)=>art.style.setProperty('--lab-board-color-'+i,c));
  art.style.setProperty('--lab-seam-0','#82482b');art.style.setProperty('--lab-seam-1','#460911');art.style.setProperty('--lab-seam-2','#603121');
- const artwork=drawField();
+ art.style.setProperty('--portrait-art-crop',String((top-12)/H));
+ const artwork=drawField({playSurfaceOnly:true});
  const checkers=[...board.querySelectorAll('#pieces .checker')];
  for(const side of ['top','bottom']){
   const strip=document.createElement('div');strip.className='lab-portrait-board-half lab-portrait-board-'+side;
