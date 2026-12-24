@@ -1916,6 +1916,7 @@ try {
    });
   }
 } catch (error) {
+  status.dataset.labLoadError='';
   status.textContent = 'The board could not load. Reload this page to try again.';
   if(!status.isConnected)document.querySelector('main')?.replaceChildren(status);
   console.error(error);
