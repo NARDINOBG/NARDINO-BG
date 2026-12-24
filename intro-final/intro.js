@@ -93,6 +93,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
 }
 
 const gate=document.getElementById('awaken');
+const plainLaunch=document.documentElement.hasAttribute('data-plain-launch');
 let ctx,ready,started=false;
 try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
 gate.addEventListener('click',async()=>{
@@ -105,9 +106,13 @@ gate.addEventListener('click',async()=>{
  audio.pause();audio.muted=true;
  let source,gain;
  try{
- if(ctx&&ready){await ctx.resume();const b=await ready;if(ctx.state==='running'){source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}}
+ if(ctx&&ready){
+  await ctx.resume();
+  const b=plainLaunch?await Promise.race([ready,new Promise(resolve=>setTimeout(()=>resolve(null),1250))]):await ready;
+  if(b&&ctx.state==='running'){source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
+ }
  }catch{}
- await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
+ if(!plainLaunch)await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
  document.body.classList.remove('waiting');gate.remove();
  if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}
  replay();
