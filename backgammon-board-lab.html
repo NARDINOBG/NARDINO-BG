@@ -1238,9 +1238,9 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  position:relative;isolation:isolate;filter:drop-shadow(0 1px 1px #191107);pointer-events:none;
 }
 .lab-speed-trails{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.lab-speed-trails path{fill:none;stroke:#f2bb60;stroke-width:3.4;stroke-linecap:round;opacity:.6}
-.lab-speed-trails path:nth-child(2){--lab-speed-delay:.11s}
-.lab-speed-trails path:nth-child(3){--lab-speed-delay:.22s}
+.lab-speed-trails path{fill:#f2bb60;stroke:none;opacity:.64;transform-box:fill-box;transform-origin:right center}
+.lab-speed-trails path:nth-child(2){--lab-speed-delay:.07s;fill:#ffdda0}
+.lab-speed-trails path:nth-child(3){--lab-speed-delay:.14s}
 .lab-speed-carriage{
  position:absolute;z-index:1;left:60%;top:50%;width:44%;aspect-ratio:1;
  transform:translate(-50%,-50%);
@@ -1254,21 +1254,26 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .lab-speed-die .die-metal{position:absolute;left:-50%;top:-50%;width:200%;height:200%}
 .lab-speed-die.metal-rendered .cube{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-carriage{animation:lab-speed-forward 2s linear infinite}
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-trails path{animation:lab-speed-light 2s linear var(--lab-speed-delay,0s) infinite}
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-die:not(.metal-rendered) .lab-speed-die-art{animation:lab-speed-logo-fallback 2s ease-in-out infinite}
+ html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-carriage{animation:lab-speed-forward 1.8s linear infinite}
+ html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-trails path{animation:lab-speed-light 1.8s linear var(--lab-speed-delay,0s) infinite}
+ html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-die:not(.metal-rendered) .lab-speed-die-art{animation:lab-speed-logo-fallback 1.8s ease-in-out infinite}
 }
 @keyframes lab-speed-forward{
- 0%,18%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:1}
- 55%{transform:translate(-50%,-50%) translateX(22%) rotate(10deg);opacity:1}
- 78%{transform:translate(-50%,-50%) translateX(31%) rotate(14deg);opacity:0}
- 79%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:0}
- 100%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:1}
+ 0%,14%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:1}
+ 27%{transform:translate(-50%,-50%) translateX(4%) rotate(2deg);opacity:1}
+ 50%{transform:translate(-50%,-50%) translateX(27%) rotate(11deg);opacity:1}
+ 66%{transform:translate(-50%,-50%) translateX(38%) rotate(15deg);opacity:.38}
+ 74%{transform:translate(-50%,-50%) translateX(43%) rotate(16deg);opacity:0}
+ 75%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:0}
+ 95%,100%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:1}
 }
 @keyframes lab-speed-light{
- 0%,72%,100%{opacity:.38;filter:none}
- 24%,45%{opacity:1;filter:drop-shadow(0 0 2.3px #ffd887)}
- 62%{opacity:.58}
+ 0%,15%{transform:translateX(0) scaleX(.55);opacity:.36;filter:none}
+ 30%{transform:translateX(1px) scaleX(.74);opacity:.74}
+ 50%{transform:translateX(5px) scaleX(1.24);opacity:1;filter:drop-shadow(0 0 1.8px #ffd887)}
+ 66%{transform:translateX(9px) scaleX(1.32);opacity:.25;filter:none}
+ 74%{transform:translateX(11px) scaleX(1.25);opacity:0}
+ 75%,100%{transform:translateX(0) scaleX(.55);opacity:0}
 }
 @keyframes lab-speed-logo-fallback{
  0%,17%{transform:rotate(-5deg) rotateY(0)}
