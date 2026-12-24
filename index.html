@@ -358,7 +358,7 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  const link=event.target.closest('a[href]');
  if(!link)return;
  const target=new URL(link.href);
- if(!target.pathname.endsWith('/backgammon-board-lab.html'))return;
+ if(!/\/(?:backgammon-board-lab|board-preview-menu)\.html$/.test(target.pathname))return;
  target.searchParams.set('menuOpen',Date.now().toString(36));
  link.href=target.href;
 },true);
