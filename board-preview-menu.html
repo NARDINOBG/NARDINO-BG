@@ -1,7 +1,7 @@
 <!doctype html><html lang="en" class="board-preview-start nardino-tap-pending"><head>
 <meta name="theme-color" content="#422b37">
-<meta name="color-scheme" content="dark">
-<style>html.board-preview-start.nardino-tap-pending,html.board-preview-start.nardino-tap-pending body{background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}</style>
+<meta name="color-scheme" content="light">
+<style>html.board-preview-start{color-scheme:only light}html.board-preview-start.nardino-tap-pending,html.board-preview-start.nardino-tap-pending body{background:#422b37 url('./intro-final/assets/main-storm-poster.webp') center/cover no-repeat}</style>
 <script>
 (() => {
  if(/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints<2)
@@ -126,7 +126,7 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <a href="./share.html" data-fa="اشتراک‌گذاری" data-menu-label="6">Share</a>
 <details id="match-notification-settings"><summary data-fa="اعلان‌های بازی">Match notifications</summary><div id="match-notification-controls"></div></details><details id="soundSettings"><summary>Sounds</summary><div class="sound-body"></div></details>
 <label class="menu-language-row"><span data-fa="زبان" data-menu-label="7">Language</span><select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label>
-</nav></details></div><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
+</nav></details></div><div id="stage"><div id="glow"></div><div id="menuStorm" aria-hidden="true"><video class="storm-loop" poster="./main-storm-poster.webp?v=storm-rain" src="./main-storm-loop.mp4?v=rain-ambience" preload="none" muted loop playsinline disablepictureinpicture tabindex="-1"></video></div><iframe id="logoFrame" title="NARDINO final official logo" scrolling="no" allowtransparency="true"></iframe><canvas id="fx"></canvas><div id="flash"></div></div>
 
 <section id="nardino-tap-gate" role="dialog" aria-modal="true" aria-label="NARDINO">
  <button id="nardino-tap-start" type="button"><span class="nardino-fallback-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span>Tap to Go</span></button>
@@ -160,7 +160,7 @@ body.intro-handoff #homeMenuControls{visibility:hidden}
 #backgammonChoice .menu-tile-poster{background-image:url("./menu-posters/backgammon.webp?v=board-polish-313")}
 #cardsChoice .menu-tile-poster{background-image:url("./menu-posters/cards.webp")}
 #chessChoice .menu-tile-poster{background-image:url("./menu-posters/chess.webp?v=king-polish-313")}
-#gameChoices .choice-art iframe{opacity:0;background:transparent!important;color-scheme:normal}
+#gameChoices .choice-art iframe{opacity:0;background:transparent!important;color-scheme:only light}
 #gameChoices .choice-art.menu-frame-ready iframe{opacity:1}
 #gameChoices .choice-art.menu-frame-ready .menu-tile-poster{display:none}
 body.games-visible #gameChoices .game-choice:is(:hover,:active){transform:none!important;filter:none}
@@ -225,13 +225,13 @@ function paintFramesInOrder(i=0){
      const preview=frame.contentDocument;
      const img=preview?.querySelector(art);
      if(!img)return;
-     // A dark parent composited a white canvas behind the light-scheme previews.
-     // Match the iframe and its root and reveal it only after its canvas is clear.
+     // Match the parent, embedding element and iframe's used scheme, including Safari.
+     // Expose the preview only after its document canvas is explicitly clear.
      let clear=preview.getElementById('nardino-clear-menu-preview');
      if(!clear){
       clear=preview.createElement('style');
       clear.id='nardino-clear-menu-preview';
-      clear.textContent=':root{color-scheme:normal!important}html,body{background:transparent!important}';
+      clear.textContent=':root{color-scheme:only light!important}html,body{background:transparent!important}';
       preview.head.append(clear);
      }
      if(typeof img.decode==='function')await img.decode();
@@ -241,6 +241,7 @@ function paintFramesInOrder(i=0){
      }
    }catch{}finally{advance();}
  });
+ frame.setAttribute('allowtransparency','true');
  frame.src=frame.dataset.src;
 }
 function markLogo(event){
@@ -260,7 +261,7 @@ function startMenuMedia(){
  },120);
 }
 function ensureMenuLogo(){
- if(!logo.getAttribute('src'))logo.src='./brand-logo.html?v=299-motion&menuHandoff=1';
+ if(!logo.getAttribute('src'))logo.src='./brand-logo.html?v=300-clear&menuHandoff=1';
 }
 function revealMenu(){
  if(menuRevealed)return;
@@ -290,6 +291,7 @@ tapGate.hidden=!tapPending;
 if(tapPending){
  const entry=document.createElement('iframe');
  entry.id='nardino-launch-intro';
+ entry.setAttribute('allowtransparency','true');
  entry.classList.add('nardino-intro-waiting');
  launchRoot.classList.add('nardino-intro-waiting');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -408,7 +410,7 @@ if(tapPending){
  const warmAudio=document.createElement('link');
  warmAudio.rel='preload';warmAudio.as='fetch';warmAudio.crossOrigin='anonymous';
  warmAudio.href='./intro-final/assets/impact.mp3';document.head.append(warmAudio);
- entry.src='./intro-final/index.html?launch=1&v=299';
+ entry.src='./intro-final/index.html?launch=1&v=300';
  document.body.append(entry);
 }
 
@@ -479,7 +481,8 @@ html.nardino-mist-active #nardino-tap-start,html.nardino-intro-waiting #nardino-
 }
 #nardino-launch-intro{position:fixed;inset:0;z-index:2147483646;width:100%;height:100%;border:0;background:none}
 #nardino-launch-intro.nardino-intro-complete{visibility:hidden;pointer-events:none}
-#nardino-launch-intro.nardino-intro-docked{z-index:11;background:transparent!important;color-scheme:dark}
+#logoFrame,#nardino-launch-intro{color-scheme:only light}
+#nardino-launch-intro.nardino-intro-docked{z-index:11;background:transparent!important}
 html.nardino-tap-pending body.games-visible #gameChoices,html.nardino-tap-pending #homeMenuControls{visibility:hidden;pointer-events:none}
 html.nardino-tap-pending :is(#logoFrame,#landscapeMenuLogo){pointer-events:none!important}
 html.nardino-intro-docking #logoFrame,html.nardino-intro-docked #logoFrame{visibility:hidden}
