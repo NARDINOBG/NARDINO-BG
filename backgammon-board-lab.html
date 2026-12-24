@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="257">
+<meta name="board-preview-version" content="258">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1247,16 +1247,16 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 }
 .lab-speed-die{position:absolute;inset:0;perspective:100px}
 .lab-speed-die :is(.lab-cpu-rotator,.cube){position:absolute;inset:0;transform-style:preserve-3d}
-.lab-speed-die .lab-css-die{--die-size:calc(var(--start-icon-size) * .44);width:100%;height:100%;transform:rotateX(-18deg) rotateY(-23deg);animation:none}
-.lab-speed-die .lab-css-die-face{border-color:#e9bc72;border-radius:18%;background:linear-gradient(137deg,#ffe7a3,#be8942 51%,#e7b46a 64%,#815322)}
-.lab-speed-die .lab-css-die-face i{background:#62441f}
-.lab-speed-die .lab-css-face-1 i{background:#901f31}
+.lab-speed-die .lab-speed-die-art{
+ display:block;position:absolute;left:-29%;top:-29%;width:158%;height:158%;max-width:none;
+ object-fit:contain;transform-origin:center;transform:rotate(-5deg);
+}
 .lab-speed-die .die-metal{position:absolute;left:-50%;top:-50%;width:200%;height:200%}
 .lab-speed-die.metal-rendered .cube{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-carriage{animation:lab-speed-forward 2s linear infinite}
  html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-trails path{animation:lab-speed-light 2s linear var(--lab-speed-delay,0s) infinite}
- html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-die:not(.metal-rendered) .lab-css-die{animation:lab-speed-roll-right 11.2s linear infinite}
+ html:not([data-lab-animations="off"]) .lab-entry-first:not([hidden]) .lab-speed-die:not(.metal-rendered) .lab-speed-die-art{animation:lab-speed-logo-fallback 2s ease-in-out infinite}
 }
 @keyframes lab-speed-forward{
  0%,18%{transform:translate(-50%,-50%) translateX(0) rotate(0);opacity:1}
@@ -1270,7 +1270,12 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  24%,45%{opacity:1;filter:drop-shadow(0 0 2.3px #ffd887)}
  62%{opacity:.58}
 }
-@keyframes lab-speed-roll-right{from{transform:rotateX(-18deg) rotateY(-23deg)}to{transform:rotateX(-18deg) rotateY(337deg)}}
+@keyframes lab-speed-logo-fallback{
+ 0%,17%{transform:rotate(-5deg) rotateY(0)}
+ 53%{transform:rotate(9deg) rotateY(17deg)}
+ 78%{transform:rotate(14deg) rotateY(23deg)}
+ 79%,100%{transform:rotate(-5deg) rotateY(0)}
+}
 
 @media(orientation:portrait){
  html.board-lab-page:not([data-lab-gameplay-loading]) #lab-status:not([data-lab-load-error]){display:none}
@@ -1318,6 +1323,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=false])>span:last-child{color:#fff0c8}
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=257"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=258"></script>
 </body>
 </html>

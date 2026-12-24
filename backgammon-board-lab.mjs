@@ -1281,7 +1281,7 @@ function showEntryMenu(board,openAI){
  const quickMark=document.createElement('span');
  quickMark.className='lab-entry-mode-icon lab-speed-mark';quickMark.setAttribute('aria-hidden','true');
  quickMark.innerHTML='<svg class="lab-speed-trails" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 23H31"/><path d="M4 32H28"/><path d="M13 41H31"/></svg>'
-  +'<span class="lab-speed-carriage"><span class="dice lab-speed-die"><span class="lab-cpu-rotator"><span class="cube">'+cssPreviewDie()+'</span></span></span></span>';
+  +'<span class="lab-speed-carriage"><span class="dice lab-speed-die"><span class="lab-cpu-rotator"><span class="cube"><img class="lab-speed-die-art" src="/NARDINO-BG/brand-laurel/die-still.png" width="512" height="512" decoding="async" alt=""></span></span></span></span>';
  quick.append(quickLabel,quickMark);
  modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
