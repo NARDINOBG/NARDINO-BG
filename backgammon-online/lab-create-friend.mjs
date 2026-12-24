@@ -34,11 +34,13 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
  const doubles=toggle(loc('Double Cube','دابل کیوب'),()=>cube,v=>cube=v,true);
  const rolls=toggle(loc('Auto Roll','تاس خودکار'),()=>autoRoll,v=>autoRoll=v);
  const timing=el('div','lab-friend-timing'),current=el('span','lab-friend-local-clock');
+ const timingLabel=loc('Set Start Local Time','تنظیم ساعت محلیِ شروع');
+ const timingHeading=el('h3','lab-friend-timing-heading',timingLabel);
  const modeButtons=[['now',choice(loc('Play Now','همین الان'))],['schedule',choice(loc('Schedule','زمان‌دار'))]],modes=el('div','lab-friend-timing-modes');
  for(const [value,b] of modeButtons){b.onclick=()=>{mode=value;notice('');render();if(mode==='schedule')openCalendar();else void checkPresence();};modes.append(b);}
  const input={value:''};
  const calendar=el('dialog','lab-friend-calendar');calendar.setAttribute('aria-labelledby','lab-start-local-time');
- const calendarTitle=el('h3','',loc('Set Start Local Time','تنظیم ساعت محلیِ شروع'));calendarTitle.id='lab-start-local-time';
+ const calendarTitle=el('h3','',timingLabel);calendarTitle.id='lab-start-local-time';
  const draft=el('input');draft.type='datetime-local';draft.required=true;draft.setAttribute('aria-label',calendarTitle.textContent);
  const note=el('p','lab-friend-calendar-note');note.setAttribute('role','status');
  const close=choice(loc('Cancel','لغو')),save=choice(loc('Set Time','تنظیم زمان')),calActions=el('div','lab-friend-calendar-actions');calActions.append(close,save);
@@ -62,7 +64,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
   if(schedule){schedule.title=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'medium',timeStyle:'short'}).format(selected);schedule.setAttribute('aria-label',loc('Schedule','زمان‌دار')+' · '+schedule.title);}
   calendar.close();render();
  };
- timing.append(modes,current,calendar);
+ timing.append(timingHeading,modes,current,calendar);
  const actions=el('div','lab-friend-actions'),submit=el('button','lab-friend-submit');submit.type='submit';actions.append(submit);
  const setupInvites=el('div','lab-friend-setup-invites'),inviteRoles=[];
  const chooseFriend=loc('Choose a friend (optional)','انتخاب دوست (اختیاری)');
@@ -95,7 +97,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
   inviteRoles.push({role,select,button,available:()=>ready&&select.options.length>1});wrap.append(button,select);setupInvites.append(wrap);
  }
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
- const right=el('div','lab-friend-right');right.append(timing,setupInvites,status,actions);
+ const right=el('div','lab-friend-right');right.append(setupInvites,timing,status,actions);
  const rooms=choice(loc('My Room','اتاق من'));rooms.classList.add('lab-friend-my-room');rooms.onclick=()=>{if(!busy)onRooms?.();};
  form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right,rooms);
  function clock(){current.textContent=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'medium',timeStyle:'medium'}).format(new Date());}
