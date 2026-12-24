@@ -61,3 +61,36 @@
 }
 
 .board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{margin-bottom:5px}
+
+/* iPhone: large below in portrait, small above in landscape. */
+.board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden])){
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:center;align-items:start;row-gap:4px;
+}
+.board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{
+ grid-column:1;align-self:start;margin-block:0;
+}
+@media(orientation:portrait){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone,
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  grid-column:1;justify-self:center;--nd-section-dice-width:min(27svh,58vw,228px);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{grid-row:1}
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{grid-row:2}
+}
+@media(orientation:portrait) and (max-height:740px){
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-iphone){
+  --lab-portrait-logo-top:max(calc(env(safe-area-inset-top,0px) + 10px),8svh);
+  --lab-portrait-logo-width:min(92vw,50svh,420px);
+  row-gap:8px;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone) .lab-entry-modes{gap:7px}
+}
+@media(orientation:landscape){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card:has(>.nd-launcher-dice-iphone){grid-template-rows:auto auto auto;row-gap:3px}
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone,
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  display:block;grid-row:1;grid-column:1;justify-self:center;--nd-section-dice-width:clamp(40px,13svh,55px);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.lab-entry-modes,
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{grid-row:2}
+}
