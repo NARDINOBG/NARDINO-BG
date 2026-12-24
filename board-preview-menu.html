@@ -9,6 +9,8 @@
  if(/^[12]$/.test(new URLSearchParams(location.search).get('spincheck')||''))window.__nardinoSpinTrace={onFrame:null};
  const nav=performance.getEntriesByType?.('navigation')?.[0];
  const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
+ const isHistoryReturn=nav?nav.type==='back_forward':performance.navigation?.type===2;
+ const menuOnly=new URLSearchParams(location.search).get('menu')==='1';
  let internalReturn=false;
  try{
   const source=new URL(document.referrer);
@@ -19,9 +21,12 @@
    &&page!==''&&page!=='index.html'&&source.pathname!==here.pathname;
  }catch{}
  const completed=history.state?.nardinoTapPhase==='menu'||(history.state?.nardinoTapPhase==null&&history.state?.nardinoTapPassed===true);
- if(internalReturn||(isReload&&completed)){
+ if(menuOnly||internalReturn||((isReload||isHistoryReturn)&&completed)){
   document.documentElement.classList.remove('nardino-tap-pending');
-  if(internalReturn)try{history.replaceState({...history.state,nardinoTapPassed:true,nardinoTapPhase:'menu'},'',location.href);}catch{}
+  try{
+   const menu=new URL(location.href);menu.searchParams.set('menu','1');
+   history.replaceState({...history.state,nardinoTapPassed:true,nardinoTapPhase:'menu'},'',menu.href);
+  }catch{}
  }
 })();
 </script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><title>NARDINO</title><style>
@@ -132,7 +137,7 @@ if(menuOnly)document.documentElement.classList.add('menu-only');
 <section id="nardino-tap-gate" role="dialog" aria-modal="true" aria-label="NARDINO">
  <button id="nardino-tap-start" type="button"><span class="nardino-fallback-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span>Tap to Go</span></button>
 </section>
-<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=303&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
+<nav id="gameChoices" aria-label="Choose a game"><div class="game-choice" id="backgammonChoice"><a class="choice-art" href="./backgammon-board-lab.html?v=330&amp;entry=1" aria-label="Open Backgammon"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Animated Backgammon dice" data-src="./backgammon-icon/?embed=1&amp;v=brand-dice-free-spin" tabindex="-1" aria-hidden="true"></iframe></a><span class="game-label" data-menu-label="8">Backgammon</span></div><div class="game-choice" id="cardsChoice"><a class="choice-art" href="./card-games.html" aria-label="Open Card Games"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Interactive Card Games" data-src="./card-games-icon/?embed=1&v=frame-relief" tabindex="-1" data-card-drag></iframe></a><span class="game-label" data-menu-label="9">Card Games</span></div><div class="game-choice" id="chessChoice"><a class="choice-art" href="./chess/" aria-label="Open Chess"><span class="menu-tile-poster" aria-hidden="true"></span><iframe title="Chess preview" data-src="./chess-preview/?embed=1&v=frame-relief" tabindex="-1"></iframe></a><span class="game-label" id="chessLabel" data-fa="شطرنج">Chess</span></div></nav><div id="selectionOverlay" role="dialog" aria-modal="true" aria-label="Selected game" hidden><div class="selection-panel"><button id="closeSelection" type="button" aria-label="Close">×</button><div id="selectionTitle"></div><p>PREVIEW — GAME SECTION COMING SOON</p><button id="backToMenu" type="button">BACK TO MENU</button></div></div>
 <aside id="match-notification-welcome" class="match-notification-welcome" aria-label="Match notifications" hidden></aside>
 <style>
 .match-notification-welcome{position:fixed;z-index:80;inset-inline-end:1rem;bottom:max(1rem,env(safe-area-inset-bottom));width:min(22rem,calc(100% - 2rem));box-sizing:border-box;padding:1rem;border:1px solid #bd9d57;border-radius:1rem;background:#142034;color:#fff6e0;box-shadow:0 .4rem 2rem #0008}
@@ -314,7 +319,11 @@ if(tapPending){
  entry.allow='autoplay';
  let completed=false,started=false,guard;
  function rememberLaunch(phase){
-  try{history.replaceState({...history.state,nardinoTapPassed:phase==='menu',nardinoTapPhase:phase},'',location.href);}catch{}
+  try{
+   const url=new URL(location.href);
+   if(phase==='menu')url.searchParams.set('menu','1');
+   history.replaceState({...history.state,nardinoTapPassed:phase==='menu',nardinoTapPhase:phase},'',url.href);
+  }catch{}
  }
  function showSelector(){
   tapGate.hidden=true;launchRoot.classList.remove('nardino-tap-pending');
