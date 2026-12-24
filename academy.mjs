@@ -73,7 +73,7 @@ function figure([name,en,fa]){
  image.alt=tt(en,fa);
  image.loading='lazy';
  image.width=840;
- image.height=450;
+ image.height=name==='iran-six-five-steps.svg'?1070:450;
  item.append(image,element('figcaption',tt(en,fa)));
  return item;
 }
@@ -108,7 +108,7 @@ async function backgammonLearning(){
   wrap.append(choices,picture('backgammon'));
   return;
  }
- const response=await fetch('./backgammon-learning.json?v=347');
+ const response=await fetch('./backgammon-learning.json?v=348');
  if(!response.ok)throw new Error('Could not load the rules');
  const data=await response.json();
  const chapters=[data.common[0],data[format][0],...data.common.slice(1),...data[format].slice(1)];

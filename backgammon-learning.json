@@ -391,10 +391,6 @@
         [
           "With 1–1 and opposing blots on 5, 4, 3 and 2, one White checker can go 6 → 5 → 4 → 3 → 2 and hit four times. Every destination in that sequence contains a single opposing checker when reached.",
           "با جفت ۱ و تک‌مهره‌های حریف روی ۵، ۴، ۳ و ۲، یک مهرهٔ سفید می‌تواند ۶ به ۵، ۵ به ۴، ۴ به ۳ و ۳ به ۲ برود و چهار بار بزند. در لحظهٔ هر حرکت، خانهٔ مقصد فقط یک مهرهٔ حریف دارد."
-        ],
-        [
-          "Example, 6–5: White’s last outside checker is on 11. Black has a blot on 5, and White has two checkers on 6 and at least one on 1. Play 11 → 5 with the 6 and hit. Do not bear off the hitter with the 5. Instead, play a different checker 6 → 1; the hitter remains a blot on 5.",
-          "مثال ۶ و ۵: آخرین مهرهٔ بیرونِ سفید روی ۱۱ است. سیاه روی ۵ تک‌مهره دارد و سفید روی ۶ دو مهره و روی ۱ دست‌کم یک مهره دارد. با ۶ از ۱۱ به ۵ بزن. با تاس ۵ مهرهٔ زننده را خارج نکن؛ یک مهرهٔ دیگر را از ۶ به ۱ ببر تا مهرهٔ زننده روی ۵ تک بماند."
         ]
       ],
       "figures": [
@@ -407,11 +403,6 @@
           "iran-four-hits",
           "Four legal hits with 1–1, starting at 6 and ending at 2.",
           "چهار ضربهٔ مجاز با جفت ۱، از ۶ تا ۲."
-        ],
-        [
-          "iran-safe-endgame.svg",
-          "With 6–5, hit from 11 to 5, then play a different checker from 6 to 1. Bearing off the hitter on the same turn is forbidden in this format.",
-          "با ۶ و ۵، اول از ۱۱ به ۵ بزن؛ بعد مهره‌ای دیگر را از ۶ به ۱ ببر. بیرون‌بردن مهرهٔ زننده در همان نوبت در این شیوه مجاز نیست."
         ]
       ]
     },
@@ -433,6 +424,10 @@
         [
           "If only one die can be played, use the larger playable number when both are individually possible. With no legal play, pass the turn. A legal die cannot be discarded to avoid being hit.",
           "اگر فقط یک تاس قابل بازی است و هر دو تاس جداگانه امکان حرکت دارند، عدد بزرگ‌تر را بازی کن. در نبود حرکت مجاز نوبت می‌گذرد. برای کم کردن خطر زده شدن نمی‌توانی تاس قابل بازی را کنار بگذاری."
+        ],
+        [
+          "The full 6–5 board below shows this rule working together with the rule for the checker that made the hit.",
+          "در نمونهٔ تصویری ۶ و ۵ پایین، اولویتِ تاس بزرگ‌تر را کنار قانونِ مهرهٔ زننده می‌بینی."
         ]
       ],
       "figures": [
@@ -440,6 +435,42 @@
           "iran-home",
           "White plays 10 → 5 with 5, then 6 → 2 with 4. Point 1 is blocked.",
           "سفید با ۵ از ۱۰ به ۵ و سپس با ۴ از ۶ به ۲ می‌رود. خانهٔ ۱ بسته است."
+        ]
+      ]
+    },
+    {
+      "id": "iran-six-five",
+      "title": [
+        "6–5: bring in the last checker, then play the five",
+        "۶ و ۵: ورود آخرین مهره با تاس بزرگ‌تر"
+      ],
+      "paragraphs": [
+        [
+          "Start: White’s last checker outside the home board is on point 11. White has two checkers on 6 and three on each of points 1–4. Black has one blot on White’s 5 and has closed every point in Black’s own home board. White rolls 6–5.",
+          "چیدمان شروع: آخرین مهرهٔ بیرونِ سفید روی ۱۱ است. سفید روی ۶ دو مهره و روی هرکدام از خانه‌های ۱ تا ۴ سه مهره دارد. سیاه یک تک‌مهره روی ۵ سفید دارد و هر شش خانهٔ داخلیِ خودش را بسته. تاس سفید ۶ و ۵ است."
+        ],
+        [
+          "1. Play the 6 first: 11 → 5. It legally brings the last outside checker in, so the higher die has priority. White hits the Black blot and sends it to the bar. Do not start 11 → 6 with the 5 in this Iranian example.",
+          "۱. اول ۶ را بازی کن: ۱۱ به ۵. چون تاس بزرگ‌تر می‌تواند آخرین مهره را وارد خانه کند، اولویت دارد. سفید تک‌مهرهٔ سیاه را می‌زند و روی بار می‌فرستد. در این مثالِ ایرانی، ۱۱ به ۶ با تاس ۵ حرکت آغازین نیست."
+        ],
+        [
+          "2. Use the 5 on a different checker: 6 → 1. The hitter stays on 5: it cannot be borne off or moved onto a friendly checker in the same turn. White now has one blot on 5 and another on 6.",
+          "۲. پنج را با یک مهرهٔ دیگر بازی کن: ۶ به ۱. مهرهٔ زننده روی ۵ می‌ماند؛ در همان نوبت نه می‌تواند بیرون برود، نه روی مهرهٔ خودی بنشیند. در پایان روی ۵ و ۶ سفید هرکدام یک تک‌مهره می‌ماند."
+        ],
+        [
+          "Why the turn stays open: Black can re-enter and hit on either 5 or 6 on the next roll. In this exact diagram that is 20 of 36 equally likely rolls, about 56%—the chance of hitting back, not of winning. As all of Black’s home points are closed, a White checker hit back cannot enter until one opens.",
+          "چرا ورق می‌تواند برگردد؟ سیاه در تاس بعدی با ۵ یا ۶ وارد می‌شود و می‌زند. دقیقاً در همین چیدمان، این اتفاق با ۲۰ پرتاب از ۳۶ حالت هم‌احتمال، یعنی حدود ۵۶٪، ممکن است. این شانسِ زدنِ برگشتی است، نه شانس برد. اگر سفید بخورد، تا یکی از خانه‌های بستهٔ سیاه باز نشود نمی‌تواند از بار وارد شود."
+        ],
+        [
+          "Compare International: White may hit with the 6 and bear off that same checker with the 5. That leaves point 5 empty and point 6 closed. White can also bring the checker to 6 with the 5 first and then bear off with the 6, without hitting at all.",
+          "مقایسه با بین‌المللی: سفید می‌تواند با ۶ بزند و همان مهره را با ۵ بیرون ببرد؛ این‌طوری ۵ خالی و ۶ بسته می‌ماند. می‌تواند اول با ۵ از ۱۱ به ۶ هم بیاید و بعد با ۶ مهره بیرون ببرد، بدون اینکه سیاه را بزند."
+        ]
+      ],
+      "figures": [
+        [
+          "iran-six-five-steps.svg",
+          "Three diagrams: initial board and hit 11 to 5 with the six; play the five 6 to 1 with another checker; finish with White blots on 5 and 6.",
+          "سه تصویر: چیدمان آغاز و زدن از ۱۱ به ۵ با شش؛ حرکتِ مهرهٔ دیگر از ۶ به ۱ با پنج؛ و وضعیت پایان با دو تک‌مهرهٔ سفید روی ۵ و ۶."
         ]
       ]
     },
