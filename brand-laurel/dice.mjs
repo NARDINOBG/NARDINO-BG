@@ -335,11 +335,11 @@ monitor?.listen(visible=>{
 frame=requestAnimationFrame(paintRims);
 }
 
-let cachedMenuMesh;
-function menuMesh(){
- if(cachedMenuMesh)return cachedMenuMesh;
-  // Sample a single smooth rounded cube. The shared curve avoids a shoulder at the corners.
-  const across = Array.from({length:53}, (_,index) => index / 52 - .5);
+const cachedMenuMeshes=new Map();
+function menuMesh(samples=53){
+ if(cachedMenuMeshes.has(samples))return cachedMenuMeshes.get(samples);
+  // Identical rounded geometry, with fewer subdivisions for small desktop Mac logos.
+  const across = Array.from({length:samples}, (_,index) => index / (samples-1) - .5);
   const sides = [
     [1,(u,v)=>[u,v,.5]], [6,(u,v)=>[-u,v,-.5]],
     [2,(u,v)=>[.5,v,-u]], [5,(u,v)=>[-.5,v,u]],
@@ -368,7 +368,9 @@ function menuMesh(){
     }
   }
 
- return cachedMenuMesh={vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+ const mesh={vertices:new Float32Array(vertices),indices:new Uint16Array(indices)};
+ cachedMenuMeshes.set(samples,mesh);
+ return mesh;
 }
 function menuVisibility(die){
  const view=die.ownerDocument.defaultView,doc=die.ownerDocument;
@@ -391,6 +393,20 @@ function logoBufferSize(width,dpr,zoom,desktopMac){
  const limit=desktopMac?448:1152;
  return Math.max(64,Math.ceil(Math.min(limit,width*2*density*zoom)/64)*64);
 }
+function steadyMacClock(){
+ let prev,phase,pace;
+ return age=>{
+  if(prev===undefined||age<prev-.001||age-prev>.30){prev=phase=age;pace=undefined;return phase;}
+  const elapsed=age-prev;
+  if(elapsed<.003)return phase;
+  prev=age;
+  const observed=Math.max(.007,Math.min(.043,elapsed));
+  pace=pace===undefined?observed:pace+(observed-pace)*(elapsed>pace*1.52?.095:.24);
+  const correction=(age-phase-pace)*.08;
+  phase+=Math.max(pace*.76,Math.min(pace*1.23,pace+correction));
+  return phase;
+ };
+}
 function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
@@ -401,7 +417,8 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   const canvas = document.createElement('canvas');
   canvas.className = 'die-metal';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl', {antialias:true, alpha:true});
+  // The logo is already oversampled on Mac; avoid a second multisample resolve each frame.
+  const gl = canvas.getContext('webgl', {antialias:!desktopMac, alpha:true});
   const Matrix = window.DOMMatrixReadOnly || window.WebKitCSSMatrix;
   if (!gl || !Matrix) return;
 
@@ -484,7 +501,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
   gl.useProgram(program);
 
-  const {vertices,indices}=menuMesh();
+  const {vertices,indices}=menuMesh(desktopMac?29:53);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -528,16 +545,26 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       if(monitor)enableLegacyLighting(root,monitor);
     }else sparkleFallback(die);
   });
-  let lastDraw=-Infinity,frame=0;
+  let lastDraw=-Infinity,frame=0,frameOwner=window;
+  const steadyAge=desktopMac?steadyMacClock():null;
+  function queueFrame(){
+    frameOwner=window;
+    if(desktopMac&&window.parent!==window){
+      try{if(window.parent.location.origin===window.location.origin)frameOwner=window.parent;}catch{}
+    }
+    const offset=frameOwner.performance.timeOrigin-window.performance.timeOrigin;
+    frame=frameOwner.requestAnimationFrame(t=>draw(t+offset));
+  }
   function draw(now) {
     frame=0;
     if (!die.isConnected||gl.isContextLost()||(monitor&&!monitor.visible())) return;
-    if (now-lastDraw<minFrameMs){frame=requestAnimationFrame(draw);return;}
+    if (now-lastDraw<minFrameMs){queueFrame();return;}
     lastDraw=now;
     if(!sizing)fit();
     if (!document.hidden && width > 0 && !gl.isContextLost()) {
       const reduced = reducedMotion.matches||!allowsMotion();
-      const age=ageAt(now);
+      const realAge=ageAt(now);
+      const age=steadyAge?steadyAge(realAge):realAge;
       // The touch handler already knows the pose; do not force computed style on every frame.
       const manual=liveShellPoses.get(shell)??transformOf(shell);
       const matrix = manual.multiply(logoPose(Matrix,age,reduced));
@@ -570,11 +597,11 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
         die.classList.add('metal-rendered');
       }
     }
-    frame=requestAnimationFrame(draw);
+    queueFrame();
   }
   monitor?.listen(visible=>{
-    if(!visible&&frame){cancelAnimationFrame(frame);frame=0;}
-    else if(visible&&!frame){lastDraw=-Infinity;frame=requestAnimationFrame(draw);}
+    if(!visible&&frame){frameOwner.cancelAnimationFrame(frame);frame=0;}
+    else if(visible&&!frame){lastDraw=-Infinity;queueFrame();}
   });
   draw(performance.now());
   return true;
