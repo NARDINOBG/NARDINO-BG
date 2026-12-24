@@ -1021,6 +1021,16 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page :is(#lab-entry-tools-menu,.lab-cosmetics-picker)>button,.board-lab-page #lab-entry-tools-menu>a{font:750 14px/1.2 system-ui;min-height:42px;padding:6px 14px;border:1px solid #b89758;border-radius:7px;background:#582738;color:#fff0c8}
 .board-lab-page .lab-cosmetics-picker{width:min(calc(100vw - 30px),820px);max-width:none;max-height:calc(100svh - 22px);box-sizing:border-box;overflow:auto;padding:clamp(8px,2svh,16px);margin:auto;border:1px solid #a58050;border-radius:14px;background:#271323b5;color:#fff0c8;text-align:center}
 .board-lab-page .lab-cosmetics-picker::backdrop{background:#10061136}
+.board-lab-page .lab-cosmetics-picker h2{padding-inline:46px;outline:none}
+.board-lab-page .lab-cosmetics-picker>.lab-cosmetics-close{position:absolute;inset-block-start:7px;inset-inline-end:7px;z-index:8;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #e1b774;background:#492138;color:#ffe5a7;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.board-lab-page .lab-cosmetics-close svg{width:22px;height:22px}
+.board-lab-page .lab-cosmetics-picker>.lab-cosmetics-close:focus-visible{outline:2px solid #ffe184;outline-offset:2px}
+.board-lab-page .lab-cosmetics-picker .lab-look-choice{outline:none;-webkit-tap-highlight-color:transparent}
+.board-lab-page .lab-cosmetics-picker .lab-look-choice:focus-visible .lab-choice-halo[hidden]{display:block!important}
+@media (hover:hover) and (pointer:fine){
+ .board-lab-page .lab-cosmetics-picker .lab-look-choice:hover .lab-choice-halo[hidden]{display:block!important}
+}
+
 .board-lab-page .lab-cosmetics-picker h2{margin:0 0 6px;font:750 clamp(16px,5svh,23px)/1.2 system-ui}
 .board-lab-page .lab-cosmetics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,4vw,38px);margin:0 auto 7px}
 .board-lab-page .lab-cosmetics-grid .lab-look-group{width:100%;max-width:none}
@@ -1442,6 +1452,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-cpu-circuit-spin,.board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-poster{opacity:0}
 .board-lab-page .lab-cpu-circuit-ready .lab-cpu-circuit-spin{opacity:1}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=333"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=334"></script>
 </body>
 </html>

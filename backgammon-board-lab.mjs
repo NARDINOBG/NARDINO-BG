@@ -375,7 +375,7 @@ function bindLookDrag(target,handlers,twoAxis=false){
   }else if(!blockClick&&e.pointerType&&e.pointerType!=='mouse'&&handlers.tap){
    // Handle a real touch tap even if Safari does not synthesize a click
    // after releasing pointer capture. The corresponding click is suppressed.
-   blockClick=true;handlers.tap();
+   blockClick=true;handlers.tap(e);
   }
  }
  target.addEventListener('pointerup',e=>finish(e,false));
@@ -726,7 +726,7 @@ function animateBoardLids(layer){
  document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);
  reduce.addEventListener?.('change',sync);sync();
 }
-function makeAppearanceChoices(kind,fa,onSelect,family=null){
+function makeAppearanceChoices(kind,fa,onSelect,family=null,onActivate=null){
  const collection=kind==='board'?boardLooks:diceLooks;
  const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
  group.setAttribute('aria-label',kind==='board'?(fa?'طرح تخته':'Board designs'):(fa?'طرح تاس':'Dice designs'));
@@ -741,10 +741,11 @@ function makeAppearanceChoices(kind,fa,onSelect,family=null){
    option.setAttribute('aria-pressed',String(selected));
    option.querySelector('.lab-choice-halo').hidden=!selected;
   };
-  const select=()=>{
+  const select=event=>{
    const selected=kind==='dice'?chooseMenuDice(id):setAppearance(kind,id,true);
    for(const option of grid.children)setSelected(option,option.dataset.look===selected);
    onSelect?.(selected);
+   onActivate?.(button,event);
   };
   if(kind==='board'){
    shell.innerHTML=makeMiniBoard(id,look);
@@ -953,21 +954,54 @@ function installEndMatchDialog(board){
   board.dispatchEvent(new Event('nardino-preview-end-dialog'));
  });
 }
+function makeAppearanceClose(fa){
+ const button=document.createElement('button');
+ button.type='button';button.className='lab-cosmetics-close';
+ const label=fa?'بستن':'Close';
+ button.setAttribute('aria-label',label);button.title=label;
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+ return button;
+}
+function bindAppearanceDismiss(dialog,button,close){
+ let prior=null,outsideDown=false,closing=false;
+ const request=()=>{if(!dialog.open||closing)return;closing=true;close();};
+ const outside=event=>{
+  if(event.target!==dialog)return false;
+  const r=dialog.getBoundingClientRect();
+  return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom;
+ };
+ button.addEventListener('click',request);
+ dialog.addEventListener('cancel',event=>{event.preventDefault();request();});
+ dialog.addEventListener('pointerdown',event=>{outsideDown=event.isPrimary&&event.button===0&&outside(event);});
+ dialog.addEventListener('pointercancel',()=>{outsideDown=false;});
+ dialog.addEventListener('click',event=>{
+  const dismiss=outsideDown&&outside(event);
+  outsideDown=false;
+  if(dismiss)request();
+ });
+ dialog.addEventListener('close',()=>{prior=null;outsideDown=false;closing=false;});
+ return (item,event)=>{
+  if(!event||(event.type!=='pointerup'&&!(event.detail>0))){prior=null;return;}
+  const now=performance.now(),isDouble=prior?.item===item&&now-prior.at<=420;
+  prior=isDouble?null:{item,at:now};
+  if(isDouble)request();
+ };
+}
 function openLiveAppearance(board,opener){
  const fa=document.documentElement.lang==='fa';
  const dialog=document.createElement('dialog');
  if(typeof dialog.showModal!=='function')return;
  dialog.className='lab-cosmetics-picker';
- const title=document.createElement('h2');title.id='lab-live-cosmetics-title';title.textContent=fa?'تخته و تاس':'Board & Dice';
+ const title=document.createElement('h2');title.id='lab-live-cosmetics-title';title.textContent=fa?'تخته و تاس':'Board & Dice';title.tabIndex=-1;title.autofocus=true;
  dialog.setAttribute('aria-labelledby',title.id);
  const grid=document.createElement('div');grid.className='lab-cosmetics-grid';
+ const close=makeAppearanceClose(fa),activate=bindAppearanceDismiss(dialog,close,()=>dialog.close());
  grid.append(makeAppearanceChoices('board',fa,id=>{
   const url=new URL(location.href);url.searchParams.set('aiBoard',id);history.replaceState(history.state,'',url);
- },'modern'),makeAppearanceChoices('dice',fa,id=>{paintAppearance('dice',id);flushMenuDiceSelection();}));
- const back=document.createElement('button');back.type='button';back.textContent=fa?'بازگشت':'Return';back.onclick=()=>dialog.close();
- dialog.append(title,grid,back);document.body.append(dialog);
+ },'modern',activate),makeAppearanceChoices('dice',fa,id=>{paintAppearance('dice',id);flushMenuDiceSelection();},null,activate));
+ dialog.append(title,close,grid);document.body.append(dialog);
  dialog.addEventListener('close',()=>{flushMenuDiceSelection();dialog.remove();document.dispatchEvent(new Event('visibilitychange'));opener.focus();},{once:true});
- dialog.showModal();
+ dialog.showModal();title.focus({preventScroll:true});
 }
 function installPreviewSettings(board){
   const root=document.documentElement;
@@ -1467,10 +1501,11 @@ function showEntryMenu(board,openAI){
  toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
  menuTools.append(menuToggle,toolsMenu);
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
- const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';
+ const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';pickerTitle.tabIndex=-1;pickerTitle.autofocus=true;
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
- const pickerReturn=document.createElement('button');pickerReturn.type='button';pickerReturn.textContent=fa?'بازگشت':'Return';const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
- picker.append(pickerHeader,pickerGrid,pickerReturn);
+ const pickerClose=makeAppearanceClose(fa);const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
+ const activatePicker=bindAppearanceDismiss(picker,pickerClose,returnFromPicker);
+ picker.append(pickerHeader,pickerClose,pickerGrid);
  function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)mainMenu.focus({preventScroll:true});}
  function closePicker(){
   if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('visibilitychange'));
@@ -1486,17 +1521,15 @@ function showEntryMenu(board,openAI){
   pickerGrid.dataset.section=kind;
   pickerTitle.textContent=kind==='board'?(fa?'تخته':'Board'):kind==='dice'?(fa?'تاس':'Dice'):(fa?'تخته و تاس':'Board & Dice');
   const choices=[];
-  if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family));
-  if(kind!=='board')choices.push(makeAppearanceChoices('dice',fa));
+  if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,activatePicker));
+  if(kind!=='board')choices.push(makeAppearanceChoices('dice',fa,null,null,activatePicker));
   pickerGrid.replaceChildren(...choices);
-  toggleTools(false);layer.dataset.labPicker='open';pickerHeader.prepend(menuBrand);picker.hidden=false;picker.showModal();
+  toggleTools(false);layer.dataset.labPicker='open';pickerHeader.prepend(menuBrand);picker.hidden=false;picker.showModal();pickerTitle.focus({preventScroll:true});
   if(!picker.dataset.animated){picker.dataset.animated='1';animateBoardLids(picker);animateMenuDice(picker);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(record)history.pushState({...history.state,labCosmetics:true,labCosmeticsSection:kind},'',location.href);
  }
  function returnFromPicker(){if(history.state?.labCosmetics)history.back();else closePicker();}
- pickerReturn.onclick=returnFromPicker;
- picker.addEventListener('cancel',e=>{e.preventDefault();returnFromPicker();});
  menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
  mainMenu.onclick=()=>{
   flushMenuDiceSelection();
