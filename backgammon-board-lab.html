@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="241">
+<meta name="board-preview-version" content="242">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1002,11 +1002,11 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  .board-lab-page .lab-entry-first .lab-entry-modes>:nth-child(3){grid-row:4}
  .board-lab-page .lab-entry-first .lab-entry-modes>:nth-child(4){grid-row:5}
 }
-.board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-chip{display:grid;place-items:center;overflow:visible;background:transparent;border:0;filter:none;color:#ffe0a2}
+.board-lab-page .lab-entry-first .lab-entry-ai .lab-entry-ai-chip{position:relative;display:grid;place-items:center;overflow:visible;background:transparent;border:0;filter:none;color:#ffe0a2}
 .board-lab-page .lab-entry-ai-chip svg{width:100%;height:100%}
-.board-lab-page .lab-entry-ai-chip .lab-cpu-die{position:absolute;z-index:1;left:50%;top:21%;width:clamp(13px,4.6dvh,22px);height:clamp(13px,4.6dvh,22px);transform:translate(-50%,-50%);perspective:80px}
+.board-lab-page .lab-entry-ai-chip .lab-cpu-die{position:absolute;z-index:1;left:50%;top:14%;width:var(--lab-cpu-die-size);height:var(--lab-cpu-die-size);transform:translate(-50%,-50%);perspective:80px;pointer-events:none;--lab-cpu-die-size:clamp(13px,4.3dvh,19px)}
 .board-lab-page .lab-cpu-die :is(.lab-cpu-rotator,.cube){position:absolute;inset:0;transform-style:preserve-3d}
-.board-lab-page .lab-cpu-die .lab-css-die{--die-size:clamp(13px,4.6dvh,22px);width:100%;height:100%;transform:rotateX(-18deg) rotateY(-23deg);animation:none}
+.board-lab-page .lab-cpu-die .lab-css-die{--die-size:var(--lab-cpu-die-size);width:100%;height:100%;transform:rotateX(-18deg) rotateY(-23deg);animation:none}
 .board-lab-page .lab-cpu-die .lab-css-die-face{border-color:#e9bc72;border-radius:18%;background:linear-gradient(137deg,#ffe7a3,#be8942 51%,#e7b46a 64%,#815322)}
 .board-lab-page .lab-cpu-die .lab-css-die-face i{background:#62441f}
 .board-lab-page .lab-cpu-die .die-metal{position:absolute;left:-50%;top:-50%;width:200%;height:200%}
@@ -1068,8 +1068,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-entry-first .lab-entry-modes{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(53px,15.3dvh,73px))}
 .board-lab-page .lab-entry-first :is(.lab-entry-mode-quick,.lab-entry-mode-friends){--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(56px,16.5dvh,81px))}
 .board-lab-page .lab-entry-first .lab-entry-mode-tournaments{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(54px,15.5dvh,75px))}
-.board-lab-page .lab-entry-first .lab-cpu-die{width:clamp(15px,5dvh,23px);height:clamp(15px,5dvh,23px)}
-.board-lab-page .lab-entry-first .lab-cpu-die .lab-css-die{--die-size:clamp(15px,5dvh,23px)}
+
 @media(orientation:landscape) and (max-width:650px){
  .board-lab-page .lab-entry-first .lab-entry-modes > :is(.lab-entry-ai,.lab-entry-mode){--start-icon-size:clamp(32px,11dvh,48px)}
 }
@@ -1211,6 +1210,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=241"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=242"></script>
 </body>
 </html>
