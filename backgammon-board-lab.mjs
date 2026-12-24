@@ -1,7 +1,7 @@
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
-import './brand-laurel/component.mjs?v=299-motion';
-import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=299-motion';
+import './brand-laurel/component.mjs?v=302-motion';
+import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=302-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=273';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=268';

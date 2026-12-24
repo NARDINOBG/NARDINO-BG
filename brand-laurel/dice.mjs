@@ -385,11 +385,19 @@ function menuVisibility(die){
  doc.addEventListener('visibilitychange',update);
  return {visible:()=>shown,listen:fn=>callbacks.add(fn)};
 }
+function logoBufferSize(width,dpr,zoom,desktopMac){
+ const density=Math.max(1.6,Math.min((dpr||1)*1.22,2.65));
+ // Match the phone's small draw area on desktop Macs without altering CSS size.
+ const limit=desktopMac?448:1152;
+ return Math.max(64,Math.ceil(Math.min(limit,width*2*density*zoom)/64)*64);
+}
 function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
   const shell = cube.parentElement;
+  const device=die.ownerDocument.defaultView.navigator;
+  const desktopMac=/Macintosh|MacIntel/.test(device.userAgent+' '+device.platform)&&device.maxTouchPoints<2;
   const canvas = document.createElement('canvas');
   canvas.className = 'die-metal';
   canvas.setAttribute('aria-hidden', 'true');
@@ -539,9 +547,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       }
       const glintPhase=(now-glintAt)/glintMs;
       const glint=!reduced&&glintPhase<1?Math.sin(Math.PI*glintPhase)**2:0;
-      const density=Math.max(1.6,Math.min((window.devicePixelRatio||1)*1.22,2.65));
-      const target=Math.min(1152,width*2*density*zoom);
-      const requestedSize = Math.max(64, Math.ceil(target / 64) * 64);
+      const requestedSize=logoBufferSize(width,window.devicePixelRatio,zoom,desktopMac);
       const cls=die.ownerDocument.documentElement.classList;
       // Keep the warmed framebuffer when the continuing intro is reduced into its dock.
       // It can still grow with a larger viewport or a deliberate zoom.
