@@ -44,3 +44,20 @@
  }
 }
 .nd-launcher-dice-iphone{display:none}
+
+/* Mac detail views: the same pair centered in a row above, not inside the card. */
+.board-lab-page .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-mac-section-dice:not([hidden])){
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
+ justify-items:center;align-items:start;align-content:center;row-gap:clamp(4px,1.05svh,9px);
+}
+.board-lab-page .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-mac-section-dice:not([hidden]))>.lab-entry-card{
+ grid-column:1;grid-row:2;align-self:start;margin-block:0
+}
+.board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{
+ grid-column:1;grid-row:1;justify-self:center;--nd-section-dice-width:clamp(78px,24svh,158px)
+}
+@media(orientation:landscape) and (max-height:450px){
+ .board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{--nd-section-dice-width:clamp(70px,20svh,92px)}
+}
+
+.board-lab-page .lab-entry>.lab-appearance-step>.nd-mac-section-dice{margin-bottom:5px}

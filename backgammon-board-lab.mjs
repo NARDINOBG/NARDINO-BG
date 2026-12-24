@@ -1308,8 +1308,9 @@ function showEntryMenu(board,openAI){
  },onCreated:booking=>showInviteConfirmation(booking)});
  invite.form.hidden=true;
  setupActions.append(setupTitle,aiSettings.form,start,back);setupCard.append(setupActions,invite.form,friendFrame);
- const sectionDice=document.createElement('span');sectionDice.className='nd-section-dice';sectionDice.hidden=true;
- sectionDice.setAttribute('aria-hidden','true');setupCard.prepend(sectionDice);
+ const sectionDice=document.createElement('span');sectionDice.className=desktopMac?'nd-section-dice nd-mac-section-dice':'nd-section-dice';sectionDice.hidden=true;
+ sectionDice.setAttribute('aria-hidden','true');
+ if(desktopMac)setup.append(sectionDice);else setupCard.prepend(sectionDice);
  setup.append(setupCard);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
