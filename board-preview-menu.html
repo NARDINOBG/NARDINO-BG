@@ -12,6 +12,7 @@
  const isReload=nav?nav.type==='reload':performance.navigation?.type===1;
  const isHistoryReturn=nav?nav.type==='back_forward':performance.navigation?.type===2;
  const menuOnly=new URLSearchParams(location.search).get('menu')==='1';
+ const libraryReturn=!isReload&&!isHistoryReturn&&new URLSearchParams(location.search).get('return')==='library';
  let internalReturn=false;
  try{
   const source=new URL(document.referrer);
@@ -26,18 +27,20 @@
   &&(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  // A real reload keeps a completed entry; a fresh navigation does not.
  const resumedEntry=(isReload||isHistoryReturn)&&completed;
- if((iosStandalone||(desktopMac&&!spinDiagnostic))&&!resumedEntry&&!isHistoryReturn&&!internalReturn){
+ if((iosStandalone||(desktopMac&&!spinDiagnostic))&&!resumedEntry&&!isHistoryReturn&&!internalReturn&&!libraryReturn){
   try{
    const launch=new URL(location.href);launch.searchParams.delete('menu');
    history.replaceState({...history.state,nardinoTapPassed:false,nardinoTapPhase:'intro'},'',launch.href);
   }catch{}
   return;
  }
- if(menuOnly||internalReturn||resumedEntry){
+ if(menuOnly||internalReturn||resumedEntry||libraryReturn){
   document.documentElement.classList.remove('nardino-tap-pending');
   try{
    // Keep the canonical launch URL clean; History preserves the accepted entry.
-   history.replaceState({...history.state,nardinoTapPassed:true,nardinoTapPhase:'menu'},'',location.href);
+   const destination=new URL(location.href);
+   if(libraryReturn)destination.searchParams.delete('return');
+   history.replaceState({...history.state,nardinoTapPassed:true,nardinoTapPhase:'menu'},'',destination.href);
   }catch{}
  }
 })();

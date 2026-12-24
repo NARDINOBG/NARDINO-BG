@@ -26,7 +26,15 @@ const tt=(en,fa)=>lang==='fa'?fa:en;
 const names={backgammon:ui[2],hokm:tt('Hokm','حکم'),shelem:tt('Shelem','شلم'),blackjack:tt('Blackjack','بلک‌جک'),poker:tt('Poker','پوکر')};
 const legacy=['training','rules'].includes(params.get('section'));
 const section=legacy?'learning':params.get('section');
-const group=params.get('group'),game=group==='backgammon'?'backgammon':group==='cards'?params.get('game'):null;
+const requestedGroup=params.get('group');
+const backgammonLibrary=root.dataset.page==='library'&&['articles','learning'].includes(section)&&(!requestedGroup||requestedGroup==='backgammon');
+const group=backgammonLibrary?'backgammon':requestedGroup;
+const game=group==='backgammon'?'backgammon':group==='cards'?params.get('game'):null;
+if(root.dataset.page==='library'&&group==='cards'){
+ const home=document.querySelector('.portal-home');
+ home.href='./card-games.html';home.textContent=ui[3];
+ if(locale==='fa')home.setAttribute('data-fa',ui[3]);
+}
 const view=section==='articles'?0:1;
 const formats={international:chrome[2],traditional:chrome[3]};
 const requestedFormat=params.get('format')??({'#modern':'international','#traditional':'traditional'})[location.hash];
@@ -180,14 +188,15 @@ async function render(){
  root.replaceChildren();
  if(root.dataset.page!=='library')root.append(row('portal-actions',link(chrome[0],url())));
  if(!['articles','learning'].includes(section)){
-  root.append(options([[ui[0],url('articles')],[ui[1],url('learning')]]));return;
+  const collection=group==='cards'?'cards':undefined;
+  root.append(options([[ui[0],url('articles',collection)],[ui[1],url('learning',collection)]]));return;
  }
- root.append(heading(ui[view]));
+ if(!backgammonLibrary)root.append(heading(ui[view]));
  if(!group){root.append(options([[ui[2],url(section,'backgammon')],[ui[3],url(section,'cards')]]));return;}
  if(!Object.hasOwn(names,game)){
   root.append(options(Object.entries(names).filter(([id])=>id!=='backgammon').map(([id,name])=>[name,url(section,'cards',id)])));return;
  }
- root.append(row('portal-actions',link(group==='cards'?ui[3]:ui[view],url(section,group==='cards'?'cards':undefined)),link(ui[1-view],url(view?'articles':'learning',group,game))));
+ if(!backgammonLibrary)root.append(row('portal-actions',link(group==='cards'?ui[3]:ui[view],url(section,group==='cards'?'cards':undefined)),link(ui[1-view],url(view?'articles':'learning',group,game))));
  root.append(heading(names[game]));
  if(locale!=='en'&&locale!=='fa'){
   const fallback=body('Full lessons are currently available in English and فارسی.');
