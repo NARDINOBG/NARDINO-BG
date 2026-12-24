@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="228">
+<meta name="board-preview-version" content="229">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1095,6 +1095,27 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
  .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "status status" "date actions"}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions{justify-content:flex-end}
 }
+/* Keep the setup controls on the left and the interactive logo in the free right-hand area. */
+@media (orientation:landscape) and (min-width:620px){
+ .board-lab-page .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden])){
+  --lab-brand-rail:clamp(174px,30vw,390px);
+  --lab-right-safe:max(16px,env(safe-area-inset-right,0px));
+  --lab-brand-width:min(calc(var(--lab-brand-rail) - 22px),clamp(145px,48.62dvh,230px));
+  padding-top:max(10px,env(safe-area-inset-top,0px));
+  padding-right:calc(var(--lab-right-safe) + var(--lab-brand-rail));
+ }
+ .board-lab-page .lab-entry:has(>.lab-appearance-step.lab-setup-compact:not([hidden]))>.lab-menu-brand{
+  top:53%;
+  left:auto;
+  right:calc(var(--lab-right-safe) + (var(--lab-brand-rail) - var(--lab-brand-width)) / 2);
+  transform:translateY(-50%);
+ }
+ .board-lab-page .lab-entry>.lab-appearance-step.lab-setup-compact:is(.lab-invite-setup,.lab-search-active){
+  align-self:center;
+  margin-block:auto;
+ }
+}
+
 </style>
 </head>
 <body class="board-lab backgammon-landscape-only">
