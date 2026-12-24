@@ -1,5 +1,5 @@
 import {mountInviteShare} from '../invite-share.mjs?v=compact1';
-export function createPrivateRoomShare({api,local,currentLang,onOpponentInvited,opponentOnly=false}){
+export function createPrivateRoomShare({api,local,currentLang,onOpponentInvited,opponentOnly=false,directRoles=false}){
 const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const node=(tag,content,cls)=>Object.assign(document.createElement(tag),{textContent:content,className:cls||''});
 const readyShares=new Map();
@@ -65,7 +65,7 @@ function sharePanel(item,role){
     ?await api.rpc('make_opponent_link_v1',{p_booking:item.id})
     :await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
    if(!tokenPattern.test(token||''))throw new Error('LINK_UNAVAILABLE');
-   const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',location.href);
+   const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',import.meta.url);
    url.searchParams.set('lang',lang);
    if(role==='opponent'){if(opponentOnly)url.searchParams.set('lab','1');url.hash=new URLSearchParams({opponent:token}).toString();}
    else url.searchParams.set('spectate',token);
@@ -79,19 +79,21 @@ function sharePanel(item,role){
 }
 function roomShare(item){
  const opponent=!item.accepted&&!item.room&&item.opponent_link_status!=='declined'&&Date.parse(item.starts_at)>Date.now();
- if(opponentOnly&&!opponent)return document.createDocumentFragment();
+ if(opponentOnly&&!directRoles&&!opponent)return document.createDocumentFragment();
  const key=item.id+':'+currentLang(),signature=[opponent,item.named_opponent,item.opponent].join('|');
  const previous=readyShares.get(key);
  if(previous?.signature===signature)return previous.panel;
- const panel=node('details','','private-room-share'),first=sharePanel(item,opponent?'opponent':'spectator');
- panel.append(node('summary',local('Share Game','اشتراک بازی'),'bg-button'),first);
- if(opponent&&!opponentOnly)panel.append(sharePanel(item,'spectator'));
- panel.open=Boolean(previous?.panel.open);
- if(panel.open&&previous?.panel.querySelector('details[data-share-role][open]')){
-  const role=previous.panel.querySelector('details[data-share-role][open]').dataset.shareRole;
-  const rolePanel=Array.from(panel.querySelectorAll('[data-share-role]')).find(el=>el.dataset.shareRole===role);
-  if(rolePanel)rolePanel.open=true;
+ const panel=node(directRoles?'div':'details','','private-room-share'+(directRoles?' lab-private-invite-actions':''));
+ if(directRoles){
+  if(opponent)panel.append(sharePanel(item,'opponent'));
+  panel.append(sharePanel(item,'spectator'));
+ }else{
+  panel.append(node('summary',local('Share Game','اشتراک بازی'),'bg-button'),sharePanel(item,opponent?'opponent':'spectator'));
+  if(opponent&&!opponentOnly)panel.append(sharePanel(item,'spectator'));
+  panel.open=Boolean(previous?.panel.open);
  }
+ const opened=previous?.panel.querySelector('details[data-share-role][open]')?.dataset.shareRole;
+ if(opened){const rolePanel=Array.from(panel.querySelectorAll('details[data-share-role]')).find(el=>el.dataset.shareRole===opened);if(rolePanel)rolePanel.open=true;}
  readyShares.set(key,{signature,panel});return panel;
 }
 return roomShare;

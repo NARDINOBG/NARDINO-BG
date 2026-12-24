@@ -1,0 +1,96 @@
+import {friendlySession} from './friendly-api.mjs';
+import {createPrivateRoomShare} from './private-room-share.mjs?v=358';
+import {formatMatchCountdown} from '../match-waiting.mjs?v=1';
+import {matchServerOffset} from '../private-schedule.mjs?v=1';
+const key=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
+const el=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
+export function createPrivateWait({fa,onConnect}){
+ const L=(en,per)=>fa?per:en, lang=fa?'fa':'en';
+ const box=el('section','','lab-quick-panel lab-private-wait');box.hidden=true;
+ const title=el('h2');title.tabIndex=-1;title.setAttribute('aria-live','polite');
+ const pair=el('div','','lab-quick-pair'), vs=el('span','','lab-quick-vs-stack'), lights=el('span','','lab-quick-lights');
+ const spec=el('div','','lab-private-wait-specs'),date=el('p'),timer=el('p','','lab-quick-time'),status=el('p','','lab-quick-status'),shares=el('div');
+ const join=el('button',L('Join Match','ورود به بازی'),'lab-entry-mode'),joinRow=el('div','','lab-quick-actions');join.type='button';joinRow.hidden=true;joinRow.append(join);
+ timer.setAttribute('role','timer');timer.setAttribute('aria-live','off');status.setAttribute('role','status');
+ lights.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)lights.append(el('i'));vs.append(el('span','VS','lab-quick-vs'),lights);
+ box.append(title,pair,spec,date,timer,status,shares,joinRow);
+ let state=null,pollId,clockId,joinId,nonce=0,api,shareFactory,busy=false,offset=0,matchReady='',lastRoster='',lastSpec='',lastInviteNode;
+ function avatar(label,url,pending=false){
+  const col=el('div','','lab-quick-profile'),a=el('span',label?[...label][0].toUpperCase():'','lab-quick-avatar');
+  if(url)try{const src=new URL(url);if(src.protocol==='https:'){const img=el('img');img.alt='';img.referrerPolicy='no-referrer';img.src=src.href;img.onerror=()=>img.remove();a.append(img);}}catch{}
+  if(pending){a.classList.add('searching','lab-private-pending-seat');const ns='http://www.w3.org/2000/svg',o=document.createElementNS(ns,'svg'),r=document.createElementNS(ns,'circle');
+   for(const [k,v] of Object.entries({class:'lab-quick-orbit',viewBox:'0 0 52 52','aria-hidden':'true',focusable:'false'}))o.setAttribute(k,v);
+   for(const [k,v] of Object.entries({cx:26,cy:26,r:23,fill:'none',stroke:'#f2cb85','stroke-width':2,'stroke-dasharray':'4 3','stroke-linecap':'round'}))r.setAttribute(k,v);
+   o.append(r);a.append(o);
+  }
+  col.append(a,el('strong',label));return col;
+ }
+ function tick(){
+  if(!state)return;
+  const start=Date.parse(state.item?.starts_at||state.config?.p_start||''),left=start-Date.now()-offset;
+  timer.hidden=!Number.isFinite(start)||left<=0||Boolean(state.item?.room||state.item?.expired||state.item?.finished);
+  if(!timer.hidden)timer.textContent=(state.item?.accepted?L('Starts in: ','شروع تا: '):L('Time left to accept: ','فرصت پذیرش: '))+formatMatchCountdown(left,lang);
+ }
+ function render(){
+  if(!state)return;const {item,player,config}=state,b=item||{},done=Boolean(b.room),accepted=Boolean(b.accepted||done),closed=Boolean(b.expired||b.finished||b.opponent_link_status==='declined');
+  const start=b.starts_at||config?.p_start;const host=b.host||L('You','شما'),guest=b.opponent||player?.name||'',img=b.opponent_avatar||player?.avatar||'';
+  const label=closed?(b.finished?L('Match ended','بازی تمام شد'):b.opponent_link_status==='declined'?L('Invitation declined','دعوت رد شد'):L('Invitation expired','مهلت دعوت تمام شد')):accepted?L('Accepted','پذیرفته شد'):L('Waiting to Connect','در انتظار اتصال');
+  if(title.textContent!==label)title.textContent=label;box.classList.toggle('lab-private-connected',done);
+  const roster=JSON.stringify([host,b.host_avatar,guest,img,done,closed]);if(roster!==lastRoster){lastRoster=roster;pair.replaceChildren(avatar(host,b.host_avatar),vs,avatar(guest,img,!done&&!closed));}
+  const point=parseInt(String(b.length||config?.p_length||'').split(':')[0],10),style=b.style||config?.p_style;
+  const a=b.auto_roll??config?.p_auto_roll, d=b.doubling??config?.p_doubling;
+  const labels=[];
+  if(Number.isFinite(point)){const n=new Intl.NumberFormat(lang).format(point);labels.push(fa?n+' امتیاز':n+(point===1?' point':' points'));}
+  if(style)labels.push(style==='traditional'?L('Iranian rules','قوانین ایرانی'):L('International rules','قوانین بین‌المللی'));
+  if(typeof d==='boolean')labels.push(L('Double Cube','دابل کیوب')+': '+(d?L('On','روشن'):L('Off','خاموش')));
+  if(typeof a==='boolean')labels.push(L('Auto Roll','تاس خودکار')+': '+(a?L('On','روشن'):L('Off','خاموش')));
+  if(JSON.stringify(labels)!==lastSpec){lastSpec=JSON.stringify(labels);spec.replaceChildren(...labels.map(t=>el('p',t)));}
+  if(Number.isFinite(Date.parse(start)))date.textContent=new Intl.DateTimeFormat(lang,{dateStyle:'full',timeStyle:'short'}).format(new Date(start));else date.textContent='';
+  joinRow.hidden=!done||!key(b.room);
+  if(!closed&&!done&&shareFactory&&item){const panel=shareFactory(item);if(panel!==lastInviteNode){lastInviteNode=panel;shares.replaceChildren(panel);}}else if(shares.childNodes.length){lastInviteNode=null;shares.replaceChildren();}
+  tick();
+ }
+ function connect(){
+  if(!state||!key(state.item?.room)||document.hidden)return;
+  const out=state.item;stop();onConnect(out.room,out.id);
+ }
+ join.onclick=connect;
+ function schedule(){clearTimeout(pollId);if(state&&!document.hidden)pollId=setTimeout(refresh,2200);}
+ async function refresh(){
+  if(!state||busy||document.hidden)return;
+  const run=nonce;busy=true;
+  try{
+   if(!api){api=await friendlySession();if(run!==nonce)return;if(!api)throw Error('SIGN_IN');}
+   if(!shareFactory)shareFactory=createPrivateRoomShare({api,local:L,currentLang:()=>lang,onOpponentInvited:()=>refresh(),opponentOnly:true,directRoles:true});
+   const id=state.booking;let t0=Date.now();let rows=await api.rpc('invitations',{p_booking:id});if(run!==nonce)return;
+   offset=matchServerOffset(rows?.[0]?.server_time,t0,Date.now(),offset);
+   let item=(rows||[]).find(x=>x.id===id&&x.role==='host');if(!item){status.textContent=L('Waiting for room details…','در انتظار جزئیات اتاق…');return;}
+   if(item.accepted&&!item.finished&&!item.expired&&!item.room&&item.reminder&&!item.checked_in){
+    try{await api.rpc('check_in',{p_booking:id});}catch{}
+    if(run!==nonce)return;
+    rows=await api.rpc('invitations',{p_booking:id});if(run!==nonce)return;item=(rows||[]).find(x=>x.id===id&&x.role==='host')||item;
+   }
+   if(item.accepted&&!item.finished&&!item.expired&&!item.room&&Date.parse(item.starts_at)<=Date.now()+offset){
+    try{await api.rpc('open',{p_booking:id});}catch{}
+    if(run!==nonce)return;
+    rows=await api.rpc('invitations',{p_booking:id});if(run!==nonce)return;item=(rows||[]).find(x=>x.id===id&&x.role==='host')||item;
+   }
+   state.item=item;status.textContent=state.failed?.length?L('Some invitations could not be sent. Use the invite buttons to retry.','بعضی دعوت‌ها نرسید. از دکمه‌های دعوت دوباره امتحان کن.'):'';
+   render();
+   if(key(item.room)&&(!joinId||matchReady!==item.room)){
+    clearTimeout(joinId);matchReady=item.room;joinId=setTimeout(()=>{joinId=0;connect();},3000);
+   }
+  }catch(error){if(run===nonce)status.textContent=error.message==='SIGN_IN'?L('Sign in again to reconnect to this room.','برای اتصال به اتاق دوباره وارد حساب شو.'):L('Connection interrupted. Retrying…','ارتباط قطع شد؛ دوباره تلاش می‌کنیم…');}
+  finally{if(run===nonce){busy=false;schedule();}}
+ }
+ function stop(){
+  nonce++;state=null;busy=false;clearTimeout(pollId);clearTimeout(joinId);clearInterval(clockId);joinId=0;matchReady='';box.hidden=true;
+ }
+ function show({booking,player,config,failed=[]}){
+  if(!key(booking))return;
+  stop();state={booking,player,config,failed};lastRoster='';lastSpec='';lastInviteNode=null;shares.replaceChildren();shareFactory=null;offset=0;status.textContent='';box.hidden=false;render();clockId=setInterval(tick,250);
+  title.focus({preventScroll:true});void refresh();
+ }
+ document.addEventListener('visibilitychange',()=>{if(state){if(document.hidden){clearTimeout(pollId);clearTimeout(joinId);joinId=0;}else void refresh();}});
+ return {box,show,stop};
+}

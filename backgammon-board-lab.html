@@ -952,7 +952,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-friend-submit{flex:0 1 60%;max-width:none}
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-setup-return{flex:0 1 28%;max-width:none;padding-inline:5px}
 @media (orientation:landscape) and (min-width:580px){
- .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"title title" "length roll" "rules cube" "date actions" "status status"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"title title" "length roll" "rules cube" "invites invites" "date actions" "status status"}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-heading{grid-area:title}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(1){grid-area:length}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:nth-of-type(2){grid-area:rules}
@@ -1131,11 +1131,11 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-friend-submit{flex:0 1 clamp(116px,44%,210px)}
 .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions>.lab-setup-return{flex:0 1 clamp(70px,23%,105px)}
 @media(min-width:580px){
- .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "date date" "status status" "actions actions"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "date date" "invites invites" "status status" "actions actions"}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-date{width:min(100%,310px)}
 }
 @media(min-width:580px) and (max-height:340px){
- .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "status status" "date actions"}
+ .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{grid-template-areas:"title title" "length roll" "rules cube" "status status" "invites invites" "date actions"}
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-actions{justify-content:flex-end}
 }
 /* Keep the setup controls on the left and the interactive logo in the free right-hand area. */
@@ -1410,7 +1410,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  }
  .board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
   grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;
-  grid-template-areas:"title title" "length length" "rules rules" "roll cube" "date date" "status status" "actions actions";
+  grid-template-areas:"title title" "length length" "rules rules" "roll cube" "date date" "invites invites" "status status" "actions actions";
   padding:7px 9px 8px;gap:5px 9px;
  }
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-create>.lab-friend-heading{grid-area:title;margin:0;font-size:clamp(19px,5vw,23px)}
@@ -1606,6 +1606,30 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page .lab-cosmetics-brand-header>.lab-menu-brand{width:min(46%,clamp(105px,43.35svh,208px))}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=357"></script>
+<style>
+.board-lab-page .lab-friend-setup-invites{grid-area:invites;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.board-lab-page .lab-friend-setup-role{display:grid;align-content:start;gap:5px;min-width:0}
+.board-lab-page .lab-friend-setup-role>button{min-height:37px;white-space:normal}
+.board-lab-page .lab-friend-setup-contact{min-width:0;width:100%;padding:.4rem;color:#fff2d1;background:#182440;border:1px solid #bd9458;border-radius:8px}
+.board-lab-page .lab-friend-setup-contact[hidden],.board-lab-page .lab-private-invite-notice[hidden]{display:none!important}
+.board-lab-page .lab-private-invite-notice{margin:4px 10px 12px;color:#ffd78b;font-size:.86rem}
+.board-lab-page .lab-entry .lab-appearance-step.lab-invite-confirm{width:min(100%,520px);max-width:520px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:center}
+.board-lab-page .lab-entry .lab-invite-confirm .lab-entry-card{background:#101d36f2;border:1px solid #cba55e;color:#fff;box-shadow:0 8px 24px #060b19a3;grid-template-rows:auto;overflow:hidden}
+.board-lab-page .lab-invite-confirm .lab-private-wait{color:#fff;min-width:0}
+.board-lab-page .lab-private-wait .lab-quick-pair{margin-bottom:11px}
+.board-lab-page .lab-private-wait .lab-quick-avatar.searching{background:#263047;border-color:#d7ae7070;isolation:isolate}
+.board-lab-page .lab-private-pending-seat img{position:absolute;inset:0;border-radius:50%;opacity:.56;filter:saturate(.68)}
+.board-lab-page .lab-private-wait-specs{display:grid;gap:3px;font-size:clamp(12px,3.2svh,15px);color:#fff0ce}
+.board-lab-page .lab-private-wait .lab-private-invite-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.board-lab-page .lab-private-invite-actions>.private-share-role{min-width:0;margin:0}
+.board-lab-page .lab-private-invite-actions>.private-share-role>summary{width:100%;box-sizing:border-box;text-align:center;min-height:42px;display:grid;place-items:center;padding:5px;border:1px solid #d6ae65;border-radius:9px;background:#152744;color:#fff;cursor:pointer}
+.board-lab-page .lab-private-invite-actions:has(>.private-share-role:only-child),.board-lab-page .lab-private-invite-actions:has(>.private-share-role[open]){grid-template-columns:minmax(0,1fr)}
+.board-lab-page .lab-private-invite-actions select{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .board-lab-page .lab-private-connected .lab-quick-vs-stack{animation:lab-private-connected-vs .72s ease-out both}
+}
+@keyframes lab-private-connected-vs{0%{scale:.87;opacity:.66}55%{scale:1.27;text-shadow:0 0 12px #f3be64}100%{scale:1;opacity:1}}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=358"></script>
 </body>
 </html>
