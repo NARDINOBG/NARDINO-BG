@@ -1544,6 +1544,19 @@ function showEntryMenu(board,openAI){
  });
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
+  if(!selectedPanel()&&!picker.open){
+   const originalUrl=location.href,localVersion=document.querySelector('meta[name="board-preview-version"]')?.content;
+   const probe=new URL(location.pathname,location.origin);
+   probe.searchParams.set('menuVersionCheck',Date.now().toString(36));
+   fetch(probe.href,{cache:'no-store',credentials:'omit'}).then(reply=>reply.ok?reply.text():'').then(html=>{
+    const freshVersion=html.match(/<meta name="board-preview-version" content="(\d+)">/)?.[1];
+    if(!freshVersion||!(Number(freshVersion)>Number(localVersion))||location.href!==originalUrl||selectedPanel()||picker.open)return;
+    const target=currentRoute();
+    target.searchParams.set('v',freshVersion);
+    target.searchParams.set('menuOpen',Date.now().toString(36));
+    location.replace(target.href);
+   }).catch(()=>{});
+  }
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
   if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);play.focus();}
  });

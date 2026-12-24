@@ -358,11 +358,20 @@ document.addEventListener('click',event=>{
  const portrait = matchMedia('(orientation:portrait)');
  const links = document.querySelectorAll('#backgammonChoice > a[href="./backgammon.html"]');
  const sync = () => links.forEach(link => {
-  link.setAttribute('href', portrait.matches ? './backgammon-board-lab.html?v=233&entry=1' : './backgammon.html');
+  link.setAttribute('href', portrait.matches ? './backgammon-board-lab.html?v=256&entry=1' : './backgammon.html');
  });
  sync();
  if(portrait.addEventListener) portrait.addEventListener('change', sync);
  else portrait.addListener?.(sync);
  addEventListener('pageshow', sync);
 })();
+</script><script>
+document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
+ const link=event.target.closest('a[href]');
+ if(!link)return;
+ const target=new URL(link.href);
+ if(!target.pathname.endsWith('/backgammon-board-lab.html'))return;
+ target.searchParams.set('menuOpen',Date.now().toString(36));
+ link.href=target.href;
+},true);
 </script><script defer src="./game-card-interactions.js?v=board-dice-readable-landing"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script></body></html>
