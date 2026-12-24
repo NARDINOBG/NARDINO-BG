@@ -1199,8 +1199,29 @@ function makePortraitBoardBacking(board){
   for(const piece of checkers){
    const copy=piece.cloneNode(false);copy.classList.replace('checker','lab-portrait-checker');face.append(copy);
   }
+  // Decorative starting arrangement only; never change the position used by the game.
+  if(side==='top')for(const [lane,color] of [[5,'w'],[7,'b']]){
+   for(let rank=0;rank<2;rank++){
+    const piece=document.createElement('span');piece.className='lab-portrait-checker '+color;
+    piece.style.left=100*board.previewGeometry.centers[lane]/W+'%';
+    piece.style.top=pointY(false,rank,'original');
+    piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
+   }
+  }
   strip.append(face);art.append(strip);
  }
+ const pair=document.createElementNS(ns,'svg');
+ pair.classList.add('lab-portrait-board-dice');pair.setAttribute('viewBox','0 0 96 64');pair.setAttribute('aria-hidden','true');
+ const [ivory,edge,ink]=diceLooks.classic.colors;
+ const face=(x,y,angle,dots)=>'<g transform="translate('+x+' '+y+') rotate('+angle+' 17 17)">'
+  +'<rect x="2" y="4" width="33" height="33" rx="7" fill="'+edge+'" opacity=".86"/>'
+  +'<rect x="0.75" y="0.75" width="32.5" height="32.5" rx="6.5" fill="url(#lab-portrait-ivory)" stroke="'+edge+'" stroke-width="1"/>'
+  +'<path d="M7 2.4h19" stroke="#fff9e7" stroke-width="1.2" opacity=".54" stroke-linecap="round"/>'
+  +dots.map(([px,py])=>'<circle cx="'+px+'" cy="'+py+'" r="2.6" fill="'+ink+'"/>').join('')+'</g>';
+ pair.innerHTML='<defs><linearGradient id="lab-portrait-ivory" x1="0" x2="0.84" y1="0" y2="1"><stop stop-color="'+ivory+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient></defs>'
+  +face(12,17,-13,[[9,9],[25,9],[17,17],[9,25],[25,25]])
+  +face(53,8,17,[[9,9],[17,17],[25,25]]);
+ art.append(pair);
  return art;
 }
 
