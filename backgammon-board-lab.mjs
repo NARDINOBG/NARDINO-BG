@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {mountDecorativeLogoDie} from './brand-laurel/dice.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=218';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=273';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=325';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=326';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}

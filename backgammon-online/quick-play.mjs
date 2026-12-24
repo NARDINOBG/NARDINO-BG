@@ -25,7 +25,7 @@ function photo(node,name,avatar,{keep=false}={}){
 export function attachQuickPlay({modes,button,board,onStart,onClose}){
  const fa=document.documentElement.lang==='fa',msg=(en,persian)=>fa?persian:en;
  const ticketKey='nard-quick-search-ticket';
- let requestEpoch=0,busy=false,active=false,finished=false,cancelRequested=false,api=null;
+ let requestEpoch=0,busy=false,active=false,finished=false,cancelRequested=false,retrying=false,api=null;
  let ticker,elapsedTimer,startedAt=0,rule='modern',ticket='',profileId=null;
  const panel=elem('section','','lab-quick-panel');panel.hidden=true;
  const title=elem('h2',msg('Finding Opponent','در جست‌وجوی حریف'));title.tabIndex=-1;
@@ -57,7 +57,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
  other.avatar.classList.add('searching');
  function clearTimers(){clearTimeout(ticker);clearInterval(elapsedTimer);}
  function dismiss(){
-  requestEpoch++;clearTimers();active=false;busy=false;cancelRequested=false;finished=false;
+  requestEpoch++;clearTimers();active=false;busy=false;cancelRequested=false;retrying=false;finished=false;
   panel.hidden=true;modes.hidden=false;onClose?.();button.focus();
  }
  function clearTicket(){
@@ -105,7 +105,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
    if(response?.state!=='waiting'){
     active=false;clearTimers();clearTicket();cancel.disabled=false;retry.hidden=false;other.avatar.classList.remove('searching');
     status.textContent=response?.state==='already_playing'?msg('Finish your current online match first.','اول بازی آنلاین فعلی‌ات رو تموم کن.'):
-     response?.state==='already_searching'?msg('A search is already open on another tab.','جست‌وجو توی یه تب دیگه بازه.'):
+     response?.state==='already_searching'?msg('This account is already searching on another tab or device. Cancel that search, then try again here.','این حساب روی دستگاه یا تب دیگه در حال جست‌وجوست. اول اون جست‌وجو رو لغو کن، بعد اینجا دوباره امتحان کن.'):
      msg('Search ended. Try again.','جست‌وجو تموم شد. دوباره امتحان کن.');
     return;
    }
@@ -117,16 +117,38 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   if(finished)return;
   if(!active||!api||!ticket){dismiss();return;}
   cancelRequested=true;cancel.disabled=true;clearTimeout(ticker);
-  if(!busy)void check('cancel');
+  if(!busy&&!retrying)void check('cancel');
  };
- retry.onclick=()=>{
-  if(finished)return;
-  if(active&&api&&ticket){if(!cancelRequested)other.avatar.classList.add('searching');void check(cancelRequested?'cancel':'start');return;}
-  void begin();
+ function requireSignIn(){
+  active=false;clearTimers();api=null;retry.hidden=true;cancel.disabled=false;
+  if(profileId!==null){profileId=null;me.name.textContent=msg('You','شما');resetPhoto(me.avatar,me.name.textContent);}
+  const url=new URL(location.href);url.searchParams.set('quick','start');url.searchParams.set('entry','1');
+  access.href=accountURL(url.pathname+url.search);access.hidden=false;other.avatar.classList.remove('searching');
+  title.textContent=msg('Quick Play','بازی سریع');status.textContent=msg('Sign in to find an opponent.','برای پیدا کردن حریف وارد حسابت شو.');
+ }
+ retry.onclick=async()=>{
+  if(finished||busy||retrying)return;
+  if(!active||!api||!ticket){void begin();return;}
+  const epoch=requestEpoch;retrying=true;retry.hidden=true;
+  status.textContent=msg('Reconnecting…','در حال اتصال دوباره…');
+  try{
+   // Verify and renew the existing account session before reusing this ticket.
+   const fresh=await friendlySession();if(epoch!==requestEpoch||finished)return;
+   if(!fresh){requireSignIn();return;}
+   if(fresh.user.id!==profileId){
+    active=false;clearTicket();ticket='';
+    if(cancelRequested){dismiss();return;}
+    void begin();return;
+   }
+   api=fresh;
+   if(!cancelRequested)other.avatar.classList.add('searching');
+   void check(cancelRequested?'cancel':'start');
+  }catch(error){if(epoch===requestEpoch)fail(error);}
+  finally{if(epoch===requestEpoch)retrying=false;}
  };
  async function begin(){
   if(finished)return;
-  clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;
+  clearTimers();requestEpoch++;const epoch=requestEpoch;cancelRequested=false;retrying=false;
   modes.hidden=true;panel.hidden=false;time.hidden=false;time.textContent='0:00';cancel.hidden=false;cancel.disabled=false;
   retry.textContent=msg('Try again','تلاش دوباره');retry.hidden=true;access.hidden=true;status.textContent='';title.textContent=msg('Finding Opponent','در جست‌وجوی حریف');
   other.name.textContent=msg('Searching…','در حال جست‌وجو…');other.avatar.replaceChildren(orbit);other.avatar.classList.add('searching');
@@ -135,12 +157,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   title.focus();
   try{
    api=await friendlySession();if(epoch!==requestEpoch)return;
-   if(!api){
-    if(profileId!==null){profileId=null;me.name.textContent=msg('You','شما');resetPhoto(me.avatar,me.name.textContent);}
-    const url=new URL(location.href);url.searchParams.set('quick','start');url.searchParams.set('entry','1');
-    access.href=accountURL(url.pathname+url.search);access.hidden=false;other.avatar.classList.remove('searching');
-    title.textContent=msg('Quick Play','بازی سریع');status.textContent=msg('Sign in to find an opponent.','برای پیدا کردن حریف وارد حسابت شو.');return;
-   }
+   if(!api){requireSignIn();return;}
    if(profileId!==api.user.id){if(profileId!==null){me.name.textContent=msg('You','شما');resetPhoto(me.avatar,me.name.textContent);}profileId=api.user.id;}
    let saved;
    try{saved=JSON.parse(sessionStorage.getItem(ticketKey)||'null');}catch{}
