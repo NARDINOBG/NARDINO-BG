@@ -1,6 +1,6 @@
 import './button-haptics.mjs?v=274';
 import './pull-to-refresh.mjs';
-import {isPlayingBackgammonBoard,placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=317-no-board-toolbar';
+import {isPlayingBackgammonBoard,placeBoardControl,toolbarIcon} from './site-toolbar.mjs?v=305-no-main-back';
 import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=303-motion';
 
 function makeLogoFocusable(image){

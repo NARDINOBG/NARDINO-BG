@@ -182,7 +182,7 @@ function installLobbyBack(){
 }
 function installToolbarBack(){
  const path=localPath(location.pathname);
- if(path==='/'||path==='/index.html'||path==='/brand-logo.html'||document.querySelector('.site-back-button'))return;
+ if(path==='/'||path==='/index.html'||path==='/board-preview-menu.html'||path==='/brand-logo.html'||document.querySelector('.site-back-button'))return;
  const params=new URLSearchParams(location.search);
  if(path==='/backgammon-online/play.html')installLobbyBack();
  const legacySelector='.poker-back,[data-game-header] a.bg-back,a.portal-home,a.bg-back';
