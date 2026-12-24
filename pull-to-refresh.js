@@ -36,7 +36,7 @@
     if(status.textContent!==label) status.textContent=label;
   }
   function clear() {
-    state=null;window.removeEventListener('touchmove',move,true);
+    state=null;
     if(badge){badge.hidden=true;badge.style.display='none';}
   }
   function start(event) {
@@ -47,8 +47,9 @@
     if(path.some(el=>el instanceof Element && el.matches(menu?fields:gameIgnore)) ||
       document.querySelector('dialog[open]') || !atTop(path)) return;
     const t=event.touches[0];
-    state={id:t.identifier,x:t.clientX,y:t.clientY,path,menu,tracking:false,armed:false};
-    window.addEventListener('touchmove',move,active);
+    const below=(window.visualViewport?.height||window.innerHeight)-t.clientY;
+    const threshold=menu?Math.min(66,Math.max(28,below*.72)):76;
+    state={id:t.identifier,x:t.clientX,y:t.clientY,path,menu,threshold,tracking:false,armed:false};
   }
   function move(event) {
     if(!state)return;
@@ -59,12 +60,12 @@
     if(!state.tracking){
       if(dy < -7 || (dx>9 && dx>=dy)){clear();return;}
       if(dy<(state.menu?4:10) || dy<dx*1.35)return;
-      if(!event.cancelable){clear();return;}
+      if(!event.cancelable&&!state.menu){clear();return;}
       state.tracking=true;
     }
     if(event.cancelable)event.preventDefault();
     if(dx>Math.max(45,dy)){clear();return;}
-    state.armed=dy>=76;
+    state.armed=dy>=state.threshold;
     if(dy>=10)show(state.armed?1:0);
     else if(badge){badge.hidden=true;badge.style.display='none';}
   }
@@ -88,6 +89,7 @@
    if(Date.now()>=suppressClickUntil)return;
    event.preventDefault();event.stopImmediatePropagation();
   },true);
+  window.addEventListener('touchmove',move,active);
   window.addEventListener('touchstart',start,passive);
   window.addEventListener('touchend',end,passive);
   window.addEventListener('touchcancel',clear,passive);
