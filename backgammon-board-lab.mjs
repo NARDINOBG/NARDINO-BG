@@ -1,3 +1,4 @@
+import {mountSectionDice} from './section-dice.mjs?v=316';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
@@ -1297,6 +1298,8 @@ function showEntryMenu(board,openAI){
  },onCreated:booking=>showInviteConfirmation(booking)});
  invite.form.hidden=true;
  setupActions.append(setupTitle,aiSettings.form,start,back);setupCard.append(setupActions,invite.form,friendFrame);
+ const sectionDice=document.createElement('span');sectionDice.className='nd-section-dice';sectionDice.hidden=true;
+ sectionDice.setAttribute('aria-hidden','true');setupCard.prepend(sectionDice);
  setup.append(setupCard);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1321,6 +1324,7 @@ function showEntryMenu(board,openAI){
   start.textContent=mode==='ai'?(fa?'شروع بازی':'Start Game'):
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
   setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(fa?'تخته و تاس':'Board & Dice');
+  sectionDice.hidden=!['ai','quick','friend'].includes(mode);
   layout.hidden=true;setup.hidden=false;credit.hidden=true;
   const friendMode=mode==='friend';friendFrame.hidden=true;start.hidden=friendMode||mode==='quick';back.hidden=mode==='quick';
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
@@ -1368,7 +1372,7 @@ function showEntryMenu(board,openAI){
   confirmingBooking=booking;if(record&&selectedPanel()==='friend')addStep('invite');
   invite.form.hidden=true;setupActions.hidden=false;setupActions.append(back);
   friendFrame.src=friendFrameUrl('friendly-invitations.html',{booking});friendFrame.hidden=false;
-  setup.classList.add('lab-invite-confirm');
+  setup.classList.add('lab-invite-confirm');sectionDice.hidden=true;
  }
  back.onclick=()=>{
   const p=selectedPanel();if(!p){leaveAppearance();return;}
@@ -1392,7 +1396,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=276')));
+ tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=316')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1483,7 +1487,7 @@ function showEntryMenu(board,openAI){
  };
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
- layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
