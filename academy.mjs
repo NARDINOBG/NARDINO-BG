@@ -178,7 +178,7 @@ async function note(){
 }
 async function render(){
  root.replaceChildren();
- root.append(row('portal-actions',link(chrome[0],url())));
+ if(root.dataset.page!=='library')root.append(row('portal-actions',link(chrome[0],url())));
  if(!['articles','learning'].includes(section)){
   root.append(options([[ui[0],url('articles')],[ui[1],url('learning')]]));return;
  }
