@@ -243,15 +243,16 @@ function startMenuMedia(){
    paintFramesInOrder();
  },120);
 }
-function revealMenu(retainedLogo=false){
+function ensureMenuLogo(){
+ if(!logo.getAttribute('src'))logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
+}
+function revealMenu(){
  if(menuRevealed)return;
  menuRevealed=true;
  rememberMenu();
  document.body.classList.remove('intro-handoff');
- if(!retainedLogo){
-   logo.src='./brand-logo.html?v=313-logo-continuity&menuHandoff=1';
-   startMenuMedia();
- }
+ if(!document.documentElement.classList.contains('nardino-tap-pending'))ensureMenuLogo();
+ startMenuMedia();
 }
 revealMenu();
 const tapGate=document.getElementById('nardino-tap-gate');
@@ -282,16 +283,40 @@ if(tapPending){
   tapGate.hidden=true;launchRoot.classList.remove('nardino-tap-pending');
   gameSelector.inert=selectorControls.inert=false;playMenuStorm();
  }
- function finish(){
+ let dockFrame=0;
+ function positionDock(){
+  const inner=entry.contentDocument?.documentElement;
+  if(!inner)return false;
+  const {x,y,size}=target();
+  if(!(size>0))return false;
+  const frameSize=size*1.13;
+  Object.assign(entry.style,{inset:'auto',left:(x-frameSize/2)+'px',top:(y-frameSize/2)+'px',width:frameSize+'px',height:frameSize+'px'});
+  inner.style.setProperty('--docked-logo-size',size+'px');
+  return true;
+ }
+ function queueDock(){
+  if(dockFrame)return;
+  dockFrame=requestAnimationFrame(()=>{dockFrame=0;positionDock();});
+ }
+ function finish(keepLive=false){
   if(completed)return;completed=true;
   clearTimeout(guard);
   window.removeEventListener('message',receiveIntro);
   window.__nardinoLogoDock=null;
   rememberLaunch('menu');showSelector();
+  if(keepLive===true&&positionDock()){
+   // Preserve the same live document, die render loop and accumulated rotation.
+   launchRoot.classList.add('nardino-intro-docked');
+   entry.classList.add('nardino-intro-docked');
+   entry.title='Nardino logo — spin the die';
+   window.addEventListener('resize',queueDock,{passive:true});
+   window.visualViewport?.addEventListener('resize',queueDock,{passive:true});
+  }else{
+   ensureMenuLogo();
+   entry.classList.add('nardino-intro-complete');
+   entry.inert=true;entry.tabIndex=-1;entry.setAttribute('aria-hidden','true');
+  }
   launchRoot.classList.remove('nardino-intro-docking');
-  // Keep the existing audio alive through the transition, without an invisible touch layer.
-  entry.classList.add('nardino-intro-complete');
-  entry.inert=true;entry.tabIndex=-1;entry.setAttribute('aria-hidden','true');
  }
  function target(){
   const bounds=logo.getBoundingClientRect();
@@ -309,7 +334,7 @@ if(tapPending){
    if(source!==entry.contentWindow||completed)return;
    launchRoot.classList.add('nardino-intro-docking');showSelector();
   },
-  complete:source=>{if(source===entry.contentWindow)finish();}
+  complete:source=>{if(source===entry.contentWindow)finish(true);}
  };
  function receiveIntro(event){
   if(event.origin!==location.origin||event.source!==entry.contentWindow)return;
@@ -333,7 +358,7 @@ if(tapPending){
   catch{showFallback();}
  },12000);
  enterButton.addEventListener('click',finish,{once:true});
- entry.src='./intro-final/index.html?launch=1&v=288';
+ entry.src='./intro-final/index.html?launch=1&v=289';
  document.body.append(entry);
 }
 
@@ -389,9 +414,10 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
 }
 #nardino-launch-intro{position:fixed;inset:0;z-index:2147483646;width:100%;height:100%;border:0;background:none}
 #nardino-launch-intro.nardino-intro-complete{visibility:hidden;pointer-events:none}
+#nardino-launch-intro.nardino-intro-docked{z-index:11}
 html.nardino-tap-pending body.games-visible #gameChoices,html.nardino-tap-pending #homeMenuControls{visibility:hidden;pointer-events:none}
 html.nardino-tap-pending :is(#logoFrame,#landscapeMenuLogo){pointer-events:none!important}
-html.nardino-intro-docking #logoFrame{visibility:hidden}
+html.nardino-intro-docking #logoFrame,html.nardino-intro-docked #logoFrame{visibility:hidden}
 .board-preview-start #menuStorm{display:block}
 /* Use one stable centered box per orientation, not translated horizontal coordinates. */
 html.board-preview-start,html.board-preview-start body{overflow-anchor:none;overscroll-behavior:none}
