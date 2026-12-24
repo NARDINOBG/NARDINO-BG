@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="251">
+<meta name="board-preview-version" content="252">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1250,6 +1250,22 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 @media(max-width:579px){
  .board-lab-page .lab-invite-setup.lab-setup-compact .lab-friend-control:has(.lab-gold-switch){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
 }
+
+/* Invite Friend mirrors the AI settings palette without changing selected gold states. */
+.board-lab-page .lab-invite-setup .lab-friend-create{
+ border:1px solid #a58050;background:#271323;
+}
+.board-lab-page .lab-invite-setup .lab-friend-options>button[aria-pressed=false],
+.board-lab-page .lab-invite-setup .lab-friend-actions>.lab-setup-return,
+.board-lab-page .lab-invite-setup .lab-friend-date input{
+ background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);
+ border-color:#b89758;color:#fff0c8;
+}
+.board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch{
+ background:#60202d;border-color:#b89758;
+}
+.board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=true])>span:first-child,
+.board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=false])>span:last-child{color:#fff0c8}
 
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=248"></script>
