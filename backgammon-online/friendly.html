@@ -3,16 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NARDINO · Online Game</title>
-<link rel="canonical" href="./play.html?lobby=1&amp;view=rooms">
+<title>NARDINO · Invite Friend</title>
+<link rel="canonical" href="../backgammon-board-lab.html?v=280&amp;entry=1&amp;panel=friend">
 <script>
-const next=new URL('./play.html',location.href);
-next.search=location.search;
-next.searchParams.set('lobby','1');
-if(!next.searchParams.has('view'))next.searchParams.set('view','rooms');
-next.hash=location.hash;
-location.replace(next.href);
+(()=>{
+ const source=new URL(location.href);
+ const view=source.searchParams.get('view');
+ const deep=Boolean(source.hash)||[...source.searchParams.keys()].some(key=>!['lobby','view','v','lang'].includes(key))||(view&&view!=='rooms');
+ if(deep){
+  const next=new URL('./play.html',source);
+  next.search=source.search;next.hash=source.hash;next.searchParams.set('lobby','1');
+  if(!next.searchParams.has('view'))next.searchParams.set('view','rooms');
+  location.replace(next.href);return;
+ }
+ const next=new URL('../backgammon-board-lab.html',source);
+ next.searchParams.set('entry','1');next.searchParams.set('v','280');next.searchParams.set('panel','friend');
+ const lang=source.searchParams.get('lang');if(lang&&/^[a-z]{2}$/.test(lang))next.searchParams.set('lang',lang);
+ location.replace(next.href);
+})();
 </script>
 <script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head>
-<body><main><a href="./play.html?lobby=1&amp;view=rooms">Open Online Game</a></main></body>
+<body><main><a href="../backgammon-board-lab.html?v=280&amp;entry=1&amp;panel=friend">Invite Friend</a></main></body>
 </html>
