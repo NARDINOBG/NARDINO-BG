@@ -33,12 +33,18 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
  }
  const doubles=toggle(loc('Double Cube','دابل کیوب'),()=>cube,v=>cube=v,true);
  const rolls=toggle(loc('Auto Roll','تاس خودکار'),()=>autoRoll,v=>autoRoll=v);
- const timing=el('div','lab-friend-timing'),current=el('span','lab-friend-local-clock');
+ const timing=el('div','lab-friend-timing');
  const timingLabel=loc('Set Start Local Time','تنظیم ساعت محلیِ شروع');
  const timingHeading=el('h3','lab-friend-timing-heading',timingLabel);
- const modeButtons=[['now',choice(loc('Play Now','همین الان'))],['schedule',choice(loc('Schedule','زمان‌دار'))]],modes=el('div','lab-friend-timing-modes');
- for(const [value,b] of modeButtons){b.onclick=()=>{mode=value;notice('');render();if(mode==='schedule')openCalendar();else void checkPresence();};modes.append(b);}
- const input={value:''};
+ const playNow=choice(loc('Play Now','همین الان')),dateButton=choice(''),modes=el('div','lab-friend-timing-modes');
+ dateButton.classList.add('lab-friend-date-picker');
+ dateButton.setAttribute('aria-label',timingLabel);
+ dateButton.setAttribute('aria-haspopup','dialog');
+ const modeButtons=[['now',playNow],['schedule',dateButton]];
+ playNow.onclick=()=>{mode='now';notice('');render();void checkPresence();};
+ dateButton.onclick=openCalendar;
+ modes.append(dateButton,playNow);
+ const input={value:''};let initialDraft='';
  const calendar=el('dialog','lab-friend-calendar');calendar.setAttribute('aria-labelledby','lab-start-local-time');
  const calendarTitle=el('h3','',timingLabel);calendarTitle.id='lab-start-local-time';
  const draft=el('input');draft.type='datetime-local';draft.required=true;draft.setAttribute('aria-label',calendarTitle.textContent);
@@ -48,23 +54,23 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
  function openCalendar(){
   const now=Date.now();
   draft.min=localStartInput(new Date(now+6*60000));draft.max=localStartInput(new Date(now+90*86400000));
-  draft.value=input.value||localStartInput(new Date(now+15*60000));note.textContent='';
+  initialDraft=mode==='schedule'&&input.value?input.value:localStartInput(new Date(now));
+  draft.value=initialDraft;note.textContent='';
   if(!calendar.open)calendar.showModal();
   draft.focus();
   try{draft.showPicker?.();}catch{}
  }
- close.onclick=()=>{if(!input.value){mode='now';render();}calendar.close();};
- calendar.addEventListener('cancel',()=>{if(!input.value){mode='now';render();}});
+ close.onclick=()=>calendar.close();
  save.onclick=()=>{
+  if(mode==='now'&&draft.value===initialDraft){calendar.close();return;}
   const selected=new Date(draft.value);
   if(!Number.isFinite(+selected)||+selected<=Date.now()+5*60000||+selected>Date.now()+90*86400000){
    note.textContent=loc('Choose a start more than 5 minutes away, within 90 days.','شروع باید بیش از پنج دقیقه و حداکثر ۹۰ روز بعد باشد.');return;
   }
-  input.value=draft.value;const schedule=modeButtons.find(x=>x[0]==='schedule')?.[1];
-  if(schedule){schedule.title=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'medium',timeStyle:'short'}).format(selected);schedule.setAttribute('aria-label',loc('Schedule','زمان‌دار')+' · '+schedule.title);}
+  input.value=draft.value;mode='schedule';notice('');
   calendar.close();render();
  };
- timing.append(timingHeading,modes,current,calendar);
+ timing.append(timingHeading,modes,calendar);
  const actions=el('div','lab-friend-actions'),submit=el('button','lab-friend-submit');submit.type='submit';actions.append(submit);
  const setupInvites=el('div','lab-friend-setup-invites'),inviteRoles=[];
  const chooseFriend=loc('Choose a friend (optional)','انتخاب دوست (اختیاری)');
@@ -100,7 +106,8 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
  const right=el('div','lab-friend-right');right.append(setupInvites,timing,status,actions);
  const rooms=choice(loc('My Room','اتاق من'));rooms.classList.add('lab-friend-my-room');rooms.onclick=()=>{if(!busy)onRooms?.();};
  form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right,rooms);
- function clock(){current.textContent=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'medium',timeStyle:'medium'}).format(new Date());}
+ const displayTime=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'short',timeStyle:'medium'});
+ function clock(){dateButton.textContent=displayTime.format(mode==='schedule'&&input.value?new Date(input.value):new Date());}
  async function checkPresence(){
   const user=opponentChoice();
   if(!api||mode!=='now'||!UUID.test(user)||presenceBusy||form.hidden||!active()||document.hidden)return;
@@ -118,7 +125,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
   for(const p of [length,rules,doubles,rolls])p.render();
   for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();}
   for(const [value,b] of modeButtons){b.setAttribute('aria-pressed',String(mode===value));b.disabled=busy;}
-  current.hidden=mode!=='now';if(mode==='now')clock();
+  clock();
   submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&(presence!=='online'||presenceFor!==opponentChoice()||!UUID.test(opponentChoice())))||(state==='ready'&&mode==='schedule'&&!input.value);
   submit.textContent=busy?loc('Creating…','در حال ساخت…'):state==='signin'?loc('Sign in to create','ورود برای ساخت اتاق'):state==='failed'?loc('Try again','تلاش دوباره'):state==='checking'?loc('Checking account…','بررسی حساب…'):mode==='now'?loc('Invite Now','دعوت فوری'):loc('Send Invite','ارسال دعوت');
  }

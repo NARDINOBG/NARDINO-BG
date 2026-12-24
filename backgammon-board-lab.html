@@ -1690,12 +1690,11 @@ html.board-lab-page .lab-entry:focus{outline:none}
 .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
  grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right" "rooms rooms";padding-block:clamp(8px,2.2svh,15px);row-gap:7px
 }
-@media(orientation:landscape) and (min-width:740px){
- .board-lab-page .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
-   grid-template-columns:minmax(0,.85fr) minmax(0,1.1fr) minmax(142px,1.06fr);
-   grid-template-areas:"title title title" "rules rules right" "length length right" "roll cube right" "rooms rooms rooms";align-items:start;column-gap:clamp(6px,1.3vw,13px)
- }
-}
+.board-lab-page .lab-friend-create .lab-friend-right{gap:8px}
+.board-lab-page .lab-friend-create .lab-friend-timing-modes{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+.board-lab-page .lab-friend-create .lab-friend-timing-modes>.lab-friend-choice,
+.board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice{min-width:0;min-height:40px;font:700 clamp(13px,3.3svh,16px)/1.15 system-ui;padding:4px 7px}
+.board-lab-page .lab-friend-create .lab-friend-date-picker{font-variant-numeric:tabular-nums}
 .board-lab-page .lab-friend-create .lab-friend-rules .lab-friend-options{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr)}
 .board-lab-page .lab-friend-create .lab-friend-rules .lab-friend-options>.lab-friend-choice{min-width:0;padding-inline:4px;font-size:clamp(12px,2.9svh,15px);text-wrap:balance}
 .board-lab-page .lab-friend-my-room{grid-area:rooms;justify-self:stretch;min-height:36px}
@@ -1712,6 +1711,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
 .board-lab-page .lab-my-room-avatar img{width:100%;height:100%;object-fit:cover}
 .board-lab-page .lab-my-room-actions{display:flex;flex-wrap:wrap;gap:4px}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=363"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=364"></script>
 </body>
 </html>
