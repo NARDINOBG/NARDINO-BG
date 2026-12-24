@@ -83,12 +83,36 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   return contactsPending;
  }
  for(const [role,label] of [['opponent',loc('Invite Opponent','دعوت حریف')]]){
-  const wrap=el('div','lab-friend-setup-role'),button=choice(role==='opponent'?loc('Opponent','حریف'):loc('Spectator','تماشاچی')), select=el('select','lab-friend-setup-contact');
+  const wrap=el('div','lab-friend-setup-role'),button=choice(''),select=el('select','lab-friend-setup-contact');
+  const selected=el('span','lab-friend-selected'),portrait=el('span','lab-friend-selected-portrait'),photo=el('img'),initial=el('span'),personName=el('span','lab-friend-selected-name');
+  selected.hidden=true;photo.hidden=true;photo.alt='';portrait.setAttribute('aria-hidden','true');
+  portrait.append(initial,photo);selected.append(portrait,personName);button.append(el('span','',loc('Opponent','حریف')),selected);
+  let painted='',photoURL='';
+  const paintPhoto=source=>{
+   photoURL='';try{if(source){const url=new URL(source,document.baseURI);if(url.protocol==='https:'&&!url.username&&!url.password)photoURL=url.href;}}catch{}
+   photo.hidden=!photoURL;initial.hidden=!!photoURL;
+   if(photoURL)photo.src=photoURL;else photo.removeAttribute('src');
+  };
+  photo.addEventListener('error',()=>{photo.hidden=true;initial.hidden=false;});
+  function paintSelection(){
+   const id=select.value;if(painted===id)return;painted=id;
+   const contact=contactRows?.find(row=>row.user_id===id);
+   selected.hidden=!contact;
+   const name=contact?.username||loc('Friend','دوست');personName.textContent=contact?name:'';
+   initial.textContent=Array.from(name.trim())[0]?.toLocaleUpperCase()||'?';paintPhoto(contact?.avatar_url);
+   if(contact&&!photoURL&&api){
+    const query=new URLSearchParams({select:'username,avatar_url',user_id:'eq.'+id,limit:'1'});
+    void api.request('nardino_card_player_profiles?'+query).then(rows=>{
+     const avatar=rows?.[0]?.avatar_url;if(!avatar)return;contact.avatar_url=avatar;
+     if(select.value===id)paintPhoto(avatar);
+    }).catch(()=>{});
+   }
+  }
   select.id='lab-create-contact-'+role;select.setAttribute('aria-label',label);select.hidden=true;select.disabled=true;
   button.setAttribute('aria-controls',select.id);button.setAttribute('aria-expanded','false');
   const empty=el('option','',chooseFriend);empty.value='';select.append(empty);
   let ready=false;
-  select.onchange=()=>{notice('');if(role==='opponent'){presence='';presenceFor=select.value;void checkPresence();}render();};
+  select.onchange=()=>{notice('');select.hidden=true;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});if(role==='opponent'){presence='';presenceFor=select.value;void checkPresence();}render();};
   button.onclick=async()=>{
    if(!api||busy)return;
    select.hidden=!select.hidden;button.setAttribute('aria-expanded',String(!select.hidden));
@@ -99,7 +123,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
     if(!contacts.length)notice(loc('No accepted friends yet. You can use invite links after creating the room.','هنوز دوست تأییدشده‌ای نیست. بعد از ساخت اتاق می‌توانی لینک دعوت بگیری.'));
    }catch{notice(loc('Could not load your friends. Close and reopen the list to retry.','فهرست دوستان باز نشد. فهرست را ببند و دوباره باز کن.'));}
   };
-  inviteRoles.push({role,select,button,available:()=>ready&&select.options.length>1});wrap.append(button,select);setupInvites.append(wrap);
+  inviteRoles.push({role,select,button,paintSelection,available:()=>ready&&select.options.length>1});wrap.append(button,select);setupInvites.append(wrap);
  }
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
  const right=el('div','lab-friend-right');right.append(timing,setupInvites,status,actions);
@@ -121,7 +145,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  setInterval(()=>{if(!form.hidden&&mode==='now'&&active())void checkPresence();},8000);
  function render(){
   for(const p of [length,rules,doubles,rolls])p.render();
-  for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();}
+  for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();role.paintSelection();}
   dateButton.setAttribute('aria-pressed',String(mode==='schedule'));dateButton.disabled=busy;
   clock();
   submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&(presence!=='online'||presenceFor!==opponentChoice()||!UUID.test(opponentChoice())))||(state==='ready'&&mode==='schedule'&&!input.value);
