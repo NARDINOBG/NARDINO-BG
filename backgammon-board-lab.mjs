@@ -1,4 +1,4 @@
-import {mountSectionDice} from './section-dice.mjs?v=316';
+import {mountSectionDice} from './section-dice.mjs?v=321';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';

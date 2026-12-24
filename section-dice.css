@@ -94,3 +94,6 @@
  .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.lab-entry-modes,
  .board-lab-page[data-nardino-iphone] .lab-entry>.lab-appearance-step.lab-setup-compact:has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{grid-row:2}
 }
+
+.nd-section-dice.nd-section-dice-large:not(.nd-section-dice-playing){background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}
+@media(prefers-reduced-motion:reduce){.nd-section-dice.nd-section-dice-large{background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}}
