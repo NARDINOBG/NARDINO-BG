@@ -1200,21 +1200,13 @@ function makePortraitBoardBacking(board){
   for(const piece of checkers){
    const copy=piece.cloneNode(false);copy.classList.replace('checker','lab-portrait-checker');face.append(copy);
   }
-  // Decorative starting arrangement only; never change the position used by the game.
-  if(side==='top'){
-   const occupied=entryCheckerPoints.slice(12,24).map(count=>count!==0);
-   // Prefer a red point away from the tall dark stack. Never overlap an occupied point.
-   for(const [preferred,color] of [[[3,1,2],'w'],[[7,8,9],'b']]){
-    const lane=preferred.find(index=>!occupied[index]);
-    if(lane===undefined)continue;
-    occupied[lane]=true;
-    for(let rank=0;rank<2;rank++){
-    const piece=document.createElement('span');piece.className='lab-portrait-checker '+color;
-    piece.style.left=100*board.previewGeometry.centers[lane]/W+'%';
-    piece.style.top=pointY(false,rank,'original');
-     piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
-    }
-   }
+  // Put one decorative ivory checker on the empty point beside the dark stack.
+  const accentLane=7;
+  if(side==='top'&&entryCheckerPoints[12+accentLane]===0){
+   const piece=document.createElement('span');piece.className='lab-portrait-checker w';
+   piece.style.left=100*board.previewGeometry.centers[accentLane]/W+'%';
+   piece.style.top=pointY(false,0,'original');
+   piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
   }
   strip.append(face);art.append(strip);
  }
