@@ -8,7 +8,7 @@ export function bookingOptions({points,style,cube,autoRoll,start},now=Date.now()
  if(!length||!['modern','traditional'].includes(style)||!Number.isFinite(date)||date<=now||date>now+90*86400000)return null;
  return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:Boolean(autoRoll)};
 }
-export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=friendlySession}){
+export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlySession}){
  const loc=(en,local)=>fa?local:en;
  const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x;};
  const form=el('form','lab-friend-create');form.noValidate=true;
@@ -104,8 +104,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,onRooms,active,session=f
  }
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
  const right=el('div','lab-friend-right');right.append(setupInvites,timing,status,actions);
- const rooms=choice(loc('My Room','اتاق من'));rooms.classList.add('lab-friend-my-room');rooms.onclick=()=>{if(!busy)onRooms?.();};
- form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right,rooms);
+ form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right);
  const displayTime=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'short',timeStyle:'medium'});
  function clock(){dateButton.textContent=displayTime.format(mode==='schedule'&&input.value?new Date(input.value):new Date());}
  async function checkPresence(){

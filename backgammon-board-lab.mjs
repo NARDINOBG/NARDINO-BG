@@ -3,8 +3,8 @@ import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=364';
-import {makeMyRooms} from './backgammon-online/lab-my-rooms.mjs?v=360';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=365';
+import {makeMyRooms} from './backgammon-online/lab-my-rooms.mjs?v=365';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=360';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
@@ -1339,7 +1339,7 @@ function showEntryMenu(board,openAI){
  const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.hidden=true;
  back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6m-6-6h12"/></svg>';
  back.append(document.createTextNode(fa?'بازگشت':'Back'));
- const invite=makeFriendCreate({fa,onRooms:()=>showMyRooms(),active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
+ const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
   const returnTo=new URL(location.href);returnTo.searchParams.set('friend','start');returnTo.searchParams.set('entry','1');
   const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
  },onCreated:(booking,failed,player,config)=>showInviteConfirmation(booking,true,{failed,player,config})});
@@ -1380,7 +1380,7 @@ function showEntryMenu(board,openAI){
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
    setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
-  if(friendMode){invite.open();layer.focus({preventScroll:true});}
+  if(friendMode){invite.open();void myRooms.open();layer.focus({preventScroll:true});}
   requestAnimationFrame(syncSetupAxis);
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
@@ -1418,13 +1418,6 @@ function showEntryMenu(board,openAI){
   const url=currentRoute();url.searchParams.set('sub',name);
   history.pushState({...history.state,labSubBack:true,labCosmetics:false},'',url);
  }
- function showMyRooms(record=true){
-  if(selectedPanel()!=='friend'||setup.hidden)return;
-  if(record)addStep('rooms');
-  privateWait.stop();invite.form.hidden=true;setupActions.hidden=true;sectionDice.hidden=true;
-  setup.classList.remove('lab-invite-confirm');setup.classList.add('lab-my-room-screen');back.hidden=false;
-  myRooms.open();requestAnimationFrame(syncSetupAxis);
- }
  function showInviteConfirmation(booking,record=true,data={}){
   if(!validKey(booking))return;
   confirmingBooking=booking;const metadata=record?data:history.state?.labPrivateWait||{};
@@ -1453,9 +1446,8 @@ function showEntryMenu(board,openAI){
   const p=selectedPanel(),sub=step();
   if(quickSearchOpen&&!(p==='quick'&&sub==='search'))quickFlow.cancel();
   if(!p){if(!setup.hidden)leaveAppearance();return;}
-  if(setup.hidden||selectedMode!==p||(p==='friend'&&((setup.classList.contains('lab-invite-confirm')&&sub!=='invite')||(setup.classList.contains('lab-my-room-screen')&&sub!=='rooms'))))showAppearance(p,p==='friend'?null:'modern');
+  if(setup.hidden||selectedMode!==p||(p==='friend'&&((setup.classList.contains('lab-invite-confirm')&&sub!=='invite'))))showAppearance(p,p==='friend'?null:'modern');
   if(p==='quick'&&!quickSearchOpen)beginDirectSearch();
-  if(p==='friend'&&sub==='rooms'&&!setup.classList.contains('lab-my-room-screen'))showMyRooms(false);
   if(p==='friend'&&sub==='invite'&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(history.state?.labPrivateBooking||confirmingBooking,false);
  }
  window.addEventListener('popstate',syncRoute);
@@ -1660,7 +1652,6 @@ function showEntryMenu(board,openAI){
  let stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});
  const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
  if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
- if(initialPanel==='friend'&&step()==='rooms')showMyRooms(false);
  if(initialPanel==='friend'&&step()==='invite'&&validKey(history.state?.labPrivateBooking))showInviteConfirmation(history.state.labPrivateBooking,false);
  if(routeParams.get('quick')==='start'){
   if(initialPanel!=='quick')showAppearance('quick');

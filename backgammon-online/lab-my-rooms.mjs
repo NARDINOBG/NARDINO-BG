@@ -3,7 +3,7 @@ import {friendlySession} from './friendly-api.mjs';
 export function makeMyRooms({fa=false,session=friendlySession}={}){
  const l=(en,local)=>fa?local:en;
  const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
- const panel=el('section','lab-my-rooms'),heading=el('h2','','My Room'),notice=el('p','lab-my-rooms-status'),list=el('div','lab-my-rooms-list');
+ const panel=el('section','lab-my-rooms'),heading=el('h2','',l('My Rooms','اتاق‌های من')),notice=el('p','lab-my-rooms-status'),list=el('div','lab-my-rooms-list');
  heading.tabIndex=-1;
  const refresh=el('button','lab-friend-choice',l('Refresh','به‌روزرسانی'));refresh.type='button';
  notice.setAttribute('role','status');panel.append(heading,refresh,notice,list);panel.hidden=true;
@@ -72,5 +72,5 @@ export function makeMyRooms({fa=false,session=friendlySession}={}){
   }
  }
  refresh.onclick=()=>{if(!busy)void load();};
- return {panel,open(){panel.hidden=false;heading.focus();return load();},close(){sequence++;api=null;rooms=[];confirmation='';panel.hidden=true;list.replaceChildren();}};
+ return {panel,open(){panel.hidden=false;return load();},close(){sequence++;api=null;rooms=[];confirmation='';panel.hidden=true;list.replaceChildren();}};
 }
