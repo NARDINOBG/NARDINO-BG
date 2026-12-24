@@ -3,8 +3,7 @@ import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=365';
-import {makeMyRooms} from './backgammon-online/lab-my-rooms.mjs?v=365';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=366';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=360';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
@@ -1331,7 +1330,6 @@ function showEntryMenu(board,openAI){
   match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'273'});
   location.assign(match.href);
  }});
- const myRooms=makeMyRooms({fa});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
  const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
@@ -1344,7 +1342,7 @@ function showEntryMenu(board,openAI){
   const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
  },onCreated:(booking,failed,player,config)=>showInviteConfirmation(booking,true,{failed,player,config})});
  invite.form.hidden=true;
- setupActions.append(setupTitle,aiSettings.form,start);setupCard.append(setupActions,invite.form,privateWait.box,myRooms.panel);
+ setupActions.append(setupTitle,aiSettings.form,start);setupCard.append(setupActions,invite.form,privateWait.box);
  const sectionDice=document.createElement('span');sectionDice.className='nd-section-dice'+(desktopMac?' nd-mac-section-dice':iphone?' nd-iphone-section-dice':'');sectionDice.hidden=true;
  sectionDice.setAttribute('aria-hidden','true');
  if(desktopMac)setup.append(sectionDice);else if(!iphone)setupCard.prepend(sectionDice);
@@ -1359,7 +1357,7 @@ function showEntryMenu(board,openAI){
   }
  }
  function showAppearance(mode,family='modern'){
-  privateWait.stop();myRooms.close();setup.classList.remove('lab-my-room-screen');
+  privateWait.stop();
   selectedMode=mode;readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   if(mode==='look'&&(setupFamily!==family||!choiceBoards)){
@@ -1380,14 +1378,14 @@ function showEntryMenu(board,openAI){
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
    setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
-  if(friendMode){invite.open();void myRooms.open();layer.focus({preventScroll:true});}
+  if(friendMode){invite.open();layer.focus({preventScroll:true});}
   requestAnimationFrame(syncSetupAxis);
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
   if(!friendMode)start.focus({preventScroll:true});stopBlink();
  }
  function leaveAppearance(){
-  privateWait.stop();myRooms.close();setup.classList.remove('lab-my-room-screen');
+  privateWait.stop();
   showOriginalBoard();
   setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
@@ -1425,7 +1423,7 @@ function showEntryMenu(board,openAI){
    addStep('invite');
    history.replaceState({...history.state,labPrivateBooking:booking,labPrivateWait:metadata},'',location.href);
   }
-  myRooms.close();setup.classList.remove('lab-my-room-screen');invite.form.hidden=true;setupActions.hidden=true;back.hidden=true;
+  invite.form.hidden=true;setupActions.hidden=true;back.hidden=true;
   setup.classList.add('lab-invite-confirm');sectionDice.hidden=true;
   privateWait.show({booking,...metadata});requestAnimationFrame(syncSetupAxis);
  }
