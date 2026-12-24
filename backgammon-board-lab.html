@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="250">
+<meta name="board-preview-version" content="251">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1207,6 +1207,23 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
   visibility:hidden!important;
  }
 }
+
+/* Style the existing Quick Play search, not the shared launcher or matchmaking logic. */
+.board-lab-page .lab-entry .lab-search-active .lab-entry-card{
+ background:#101d36f2;border:1px solid #cba55e;color:#fff;
+ box-shadow:0 8px 24px #060b19a3;
+}
+.board-lab-page .lab-entry .lab-search-active .lab-quick-panel{color:#fff}
+.board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode{
+ appearance:none;-webkit-appearance:none;box-sizing:border-box;min-height:44px;min-width:90px;
+ justify-content:center;background:#152744;color:#fff;border:1px solid #d6ae65;border-radius:9px;
+ box-shadow:none;text-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode:not([disabled]):active{
+ background:#efc774;border-color:#ffe2a1;color:#080b11;
+}
+.board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode:focus-visible{outline:2px solid #ffe2a1;outline-offset:3px}
+.board-lab-page .lab-entry .lab-quick-actions>.lab-entry-mode[disabled]{opacity:.56}
 
 </style>
 </head>
