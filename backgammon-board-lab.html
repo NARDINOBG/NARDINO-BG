@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="259">
+<meta name="board-preview-version" content="260">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1295,13 +1295,28 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  color:#fff0ae;text-shadow:0 0 .16em #ffe39a,0 0 .42em #e9a649;
 }
 .board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-ai-label{
- color:#ffe7b4;font:650 clamp(10px,3dvh,14px)/1.15 system-ui;letter-spacing:0;
+ color:#fff;font:650 clamp(10px,3dvh,14px)/1.15 system-ui;letter-spacing:0;
 }
 @media(orientation:landscape) and (max-width:650px){
  .board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title{font-size:clamp(15px,5.2dvh,21px)}
 }
 @media(orientation:portrait){
  .board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title{font-size:clamp(23px,6.2vw,31px)}
+}
+
+.board-lab-page .lab-entry-first .lab-quick-copy{display:grid;gap:2px;min-width:0;text-align:start}
+.board-lab-page .lab-entry-first .lab-quick-copy .lab-quick-title{
+ color:#f6d48a;font:850 clamp(18px,5.9dvh,30px)/1.04 system-ui;
+ letter-spacing:0;text-shadow:0 1px 2px #32150d;
+}
+.board-lab-page .lab-entry-first .lab-quick-copy .lab-quick-caption{
+ color:#fff;font:650 clamp(10px,3dvh,14px)/1.15 system-ui;letter-spacing:0;
+}
+@media(orientation:landscape) and (max-width:650px){
+ .board-lab-page .lab-entry-first .lab-quick-copy .lab-quick-title{font-size:clamp(15px,5.2dvh,21px)}
+}
+@media(orientation:portrait){
+ .board-lab-page .lab-entry-first .lab-quick-copy .lab-quick-title{font-size:clamp(23px,6.2vw,31px)}
 }
 
 </style>
@@ -1347,6 +1362,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 .board-lab-page .lab-invite-setup .lab-friend-options>.lab-gold-switch:is([aria-checked=false])>span:last-child{color:#fff0c8}
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=259"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=260"></script>
 </body>
 </html>

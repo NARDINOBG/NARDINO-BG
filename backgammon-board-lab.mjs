@@ -1277,12 +1277,14 @@ function showEntryMenu(board,openAI){
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  const friends=makeEntryMode(board,'friends'),tournaments=makeEntryMode(board,'tournaments');
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
- const quickLabel=document.createElement('span');quickLabel.textContent=fa?'بازی سریع':'Quick Play';
+ const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی سریع':'Quick Play';
+ const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'بازی آنلاین':'Play Online';
+ const quickCopy=document.createElement('span');quickCopy.className='lab-quick-copy';quickCopy.append(quickLabel,quickCaption);
  const quickMark=document.createElement('span');
  quickMark.className='lab-entry-mode-icon lab-speed-mark';quickMark.setAttribute('aria-hidden','true');
  quickMark.innerHTML='<svg class="lab-speed-trails" viewBox="0 0 64 64" aria-hidden="true"><path d="M9 22 32 20q3 0 2.6 1.8-.3 1.7-2.9 1.8Z"/><path d="M3 32 31 29.3q3.2-.2 3.1 2.3-.2 1.8-3.1 1.9Z"/><path d="m13 41 20-2.3q2.7-.3 2.7 1.6 0 1.8-2.7 1.9Z"/></svg>'
   +'<span class="lab-speed-carriage"><span class="dice lab-speed-die"><span class="lab-cpu-rotator"><span class="cube"><img class="lab-speed-die-art" src="/NARDINO-BG/brand-laurel/die-still.png" width="512" height="512" decoding="async" alt=""></span></span></span></span>';
- quick.append(quickLabel,quickMark);
+ quick.append(quickCopy,quickMark);
  modes.append(play,quick,friends,tournaments);
  card.append(modes,error);
 
