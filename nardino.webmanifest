@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NARDINO",
   "short_name": "NARDINO",
-  "start_url": "./",
+  "start_url": "./board-preview-menu.html?menu=1&v=271",
   "scope": "./",
   "display": "standalone",
   "background_color": "#26112c",
