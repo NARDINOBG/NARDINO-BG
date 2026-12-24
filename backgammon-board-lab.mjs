@@ -861,51 +861,6 @@ function drawField({playSurfaceOnly=false}={}) {
 }
 
 
-// Reload from an empty area of the board. Handle only downward pulls at the top,
-// never a touch that starts on a checker, game control, or modal.
-function installPullRefresh(hint) {
-const threshold = 72;
-let pull = null;
-function cancelPull() {
-  pull = null;
-  hint.hidden = true;
-}
-document.addEventListener('touchstart', event => {
-  if (event.touches.length !== 1 || window.scrollY > 1 ||
-      event.target.closest?.('button,a,input,select,textarea,[role="dialog"],#checker-drops')) {
-    cancelPull();return;
-  }
-  const finger = event.touches[0];
-  pull = {id:finger.identifier,x:finger.clientX,y:finger.clientY,distance:0};
-}, {passive:true});
-document.addEventListener('touchmove', event => {
-  if (!pull) return;
-  if (event.touches.length !== 1) return cancelPull();
-  const finger = event.touches[0];
-  if (finger.identifier !== pull.id || window.scrollY > 1) return cancelPull();
-  const dy = finger.clientY - pull.y;
-  const dx = Math.abs(finger.clientX - pull.x);
-  if (dy < -8 || (dx > 16 && dx >= dy)) return cancelPull();
-  pull.distance = dy;
-  if (dy < 12) {hint.hidden = true;return;}
-  if (event.cancelable) event.preventDefault();
-  hint.hidden = false;
-  const fa = document.documentElement.lang === 'fa';
-  const label = dy >= threshold ? (fa?'رها کن تا تازه شود':'Release to refresh') : (fa?'برای تازه‌کردن بکش':'Pull to refresh');
-  if (hint.textContent !== label) hint.textContent = label;
-}, {passive:false});
-document.addEventListener('touchcancel', cancelPull, {passive:true});
-document.addEventListener('touchend', event => {
-  const refresh = pull?.distance >= threshold && event.touches.length === 0 && window.scrollY <= 1;
-  cancelPull();
-  if (!refresh) return;
-  // Replace the URL rather than adding history; sessionStorage keeps this match.
-  const url = new URL(location.href);
-  url.searchParams.set('_refresh', Date.now());
-  location.replace(url.href);
-}, {passive:true});
-
-}
 // Safari's visible height changes with its controls, independently of screen size.
 const landscape = matchMedia('(orientation: landscape)');
 const viewport = window.visualViewport;
@@ -1566,9 +1521,6 @@ function showEntryMenu(board,openAI){
  });
  play.addEventListener('click',()=>goPanel('ai'));
 }
-
-const refreshHint = document.querySelector('#lab-refresh-hint');
-if (refreshHint) installPullRefresh(refreshHint);
 
 const status = document.querySelector('#lab-status');
 try {

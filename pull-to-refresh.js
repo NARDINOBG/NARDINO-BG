@@ -4,10 +4,13 @@
   if (root.dataset.nardinoPullRefresh) return;
   root.dataset.nardinoPullRefresh = 'on';
   root.style.setProperty('overscroll-behavior-y','none');
-  const ignore = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),button,a,[role="button"],dialog[open],[data-look],canvas,#dice,.checker';
+  const fields='input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open]';
+  const gameIgnore=fields+',button,a,[role="button"],[data-look],canvas,#dice,.checker,#checker-drops,.spot';
+  const menuGesture=path=>Boolean(document.body?.hasAttribute('data-nardino-refresh-menu')||
+    path.some(el=>el instanceof Element&&el.matches('.lab-entry:not([hidden])')));
   const passive = {passive:true,capture:true};
   const active = {passive:false,capture:true};
-  let state, badge, status, arrow, reloading=false;
+  let state, badge, status, arrow, reloading=false, suppressClickUntil=0;
   function atTop(path) {
     if ((document.scrollingElement?.scrollTop || window.scrollY || 0) > 1) return false;
     return !path.some(el => el instanceof Element && el.scrollTop > 1 &&
@@ -21,11 +24,11 @@
   }
   function show(stage) {
     if (!badge) {
-      badge=document.createElement('div');
+      badge=document.getElementById('lab-refresh-hint')||document.createElement('div');
       badge.setAttribute('role','status');
-      badge.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 12px);left:50%;transform:translateX(-50%);z-index:2147483000;pointer-events:none;display:flex;align-items:center;gap:8px;color:#fff0d4;background:#111b2e;border:1px solid #cda463;border-radius:30px;padding:8px 13px;box-shadow:0 4px 18px #0008;font:600 13px system-ui,sans-serif;white-space:nowrap';
+      if(!badge.isConnected)badge.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 12px);left:50%;transform:translateX(-50%);z-index:2147483000;pointer-events:none;display:flex;align-items:center;gap:8px;color:#fff0d4;background:#111b2e;border:1px solid #cda463;border-radius:30px;padding:8px 13px;box-shadow:0 4px 18px #0008;font:600 13px system-ui,sans-serif;white-space:nowrap';
       arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');
-      status=document.createElement('span');badge.append(arrow,status);document.body.append(badge);
+      status=document.createElement('span');badge.append(arrow,status);if(!badge.isConnected)document.body.append(badge);
     }
     badge.hidden=false;badge.style.display='flex';
     arrow.textContent=stage===0?'↓':stage===1?'↑':'↻';
@@ -40,10 +43,11 @@
     if(reloading) return;
     if(event.touches.length!==1){clear();return;}
     const path=event.composedPath();
-    if(path.some(el=>el instanceof Element && el.matches(ignore)) ||
+    const menu=menuGesture(path);
+    if(path.some(el=>el instanceof Element && el.matches(menu?fields:gameIgnore)) ||
       document.querySelector('dialog[open]') || !atTop(path)) return;
     const t=event.touches[0];
-    state={id:t.identifier,x:t.clientX,y:t.clientY,path,tracking:false,armed:false};
+    state={id:t.identifier,x:t.clientX,y:t.clientY,path,menu,tracking:false,armed:false};
     window.addEventListener('touchmove',move,active);
   }
   function move(event) {
@@ -54,7 +58,7 @@
     const dy=t.clientY-state.y,dx=Math.abs(t.clientX-state.x);
     if(!state.tracking){
       if(dy < -7 || (dx>9 && dx>=dy)){clear();return;}
-      if(dy<10 || dy<dx*1.35)return;
+      if(dy<(state.menu?4:10) || dy<dx*1.35)return;
       if(!event.cancelable){clear();return;}
       state.tracking=true;
     }
@@ -67,9 +71,23 @@
   function end(e) {
     if(!state||![...e.changedTouches].some(t=>t.identifier===state.id))return;
     const refresh=state.tracking&&state.armed&&e.touches.length===0&&atTop(state.path);
+    const menu=state.menu;
+    if(menu&&state.tracking)suppressClickUntil=Date.now()+350;
     clear();
-    if(refresh){reloading=true;show(2);requestAnimationFrame(()=>setTimeout(()=>location.reload(),80));}
+    if(refresh){
+     reloading=true;show(2);
+     requestAnimationFrame(()=>setTimeout(()=>{
+      if(!menu){location.reload();return;}
+      const url=new URL(location.href);
+      url.searchParams.set('_refresh',Date.now().toString(36));
+      location.replace(url.href);
+     },80));
+    }
   }
+  window.addEventListener('click',event=>{
+   if(Date.now()>=suppressClickUntil)return;
+   event.preventDefault();event.stopImmediatePropagation();
+  },true);
   window.addEventListener('touchstart',start,passive);
   window.addEventListener('touchend',end,passive);
   window.addEventListener('touchcancel',clear,passive);
