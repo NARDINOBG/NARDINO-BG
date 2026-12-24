@@ -97,3 +97,24 @@
 
 .nd-section-dice.nd-section-dice-large:not(.nd-section-dice-playing){background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}
 @media(prefers-reduced-motion:reduce){.nd-section-dice.nd-section-dice-large{background-image:url('./menu-posters/section-dice-poster-sharp.webp?v=321')}}
+
+/* iPhone landscape: clearer pair above the controls, without enlarging the cards. */
+@media(orientation:landscape){
+ .board-lab-page[data-nardino-iphone] .lab-entry-first>.lab-entry-card>.nd-launcher-dice-iphone{
+  --nd-section-dice-width:clamp(98px,36svh,155px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry-first .lab-entry-modes{
+  --mode-height:clamp(44px,calc((100svh - 126px) / 4),72px);
+  gap:clamp(5px,1.7svh,9px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-appearance-step>.nd-iphone-section-dice{
+  --nd-section-dice-width:clamp(92px,33svh,148px)
+ }
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup>.nd-iphone-section-dice{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:355px){
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup>.nd-iphone-section-dice{--nd-section-dice-width:clamp(78px,29svh,108px)}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+  gap:4px 9px;padding-block:6px 7px;
+ }
+}
