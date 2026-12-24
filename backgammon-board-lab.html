@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="245">
+<meta name="board-preview-version" content="246">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1158,20 +1158,17 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 @media(orientation:portrait){
  body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
  body.board-lab:has(>.lab-entry:not([hidden]))>.lab-portrait-board-art{
-  --portrait-art-width:min(155vw,113dvh,1180px);
-  --portrait-art-height:calc(var(--portrait-art-width) * 852 / 1982);
+  --portrait-art-width:calc(100dvh * var(--portrait-cover-width));
+  --portrait-art-height:calc(100dvh * var(--portrait-cover-height));
   display:block;position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;
   background:linear-gradient(90deg,#080f24 0%,#0a1b39 43%,#151322 47%,#26151e 49%,#26151e 51%,#151322 53%,#0a1b39 57%,#080f24 100%);
  }
- .lab-portrait-board-half{position:absolute;inset-inline:0;height:calc(var(--portrait-art-height) * .58);overflow:hidden}
- .lab-portrait-board-top{top:0;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
- .lab-portrait-board-bottom{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
  .lab-portrait-board-face{
-  position:absolute;left:50%;width:var(--portrait-art-width);height:var(--portrait-art-height);
-  transform:translateX(-50%);container-type:inline-size;
+  position:absolute;
+  left:calc(50% - var(--portrait-art-width) * var(--portrait-cover-focus));
+  top:calc(-100dvh * var(--portrait-cover-inset));
+  width:var(--portrait-art-width);height:var(--portrait-art-height);container-type:inline-size;
  }
- .lab-portrait-board-top .lab-portrait-board-face{top:calc(0px - var(--portrait-art-height) * var(--portrait-art-crop,0))}
- .lab-portrait-board-bottom .lab-portrait-board-face{bottom:0}
  .lab-portrait-board-face :is(.lab-material-leather,.lab-material-stone,.lab-material-wood,.lab-iranian-fold-hardware,.lab-checker-seats,.lab-walnut-lotus,.lab-inlay-medallion,.lab-beech-faravahar){display:none!important}
  .lab-portrait-board-face .lab-modern-point{display:inline!important}
  .lab-portrait-board-face .lab-rim-strokes .lab-rim-under{stroke:var(--lab-board-color-8)}
@@ -1181,7 +1178,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
   box-shadow:0 1px 3px #070610,inset 0 0 0 1px #f6dca578;
  }
  .lab-portrait-board-face .lab-portrait-checker.b{background:radial-gradient(circle at 38% 33%,#642537,#381425 68%,#17101c);box-shadow:0 1px 3px #070610,inset 0 0 0 1px #af6c5b80}
- .lab-portrait-board-top .lab-portrait-checker.b{
+ .lab-portrait-board-art .lab-portrait-checker.b{
   background:radial-gradient(circle at 38% 31%,#843d51,#552231 63%,#28141f);
   box-shadow:0 1px 3px #070610,inset 0 0 0 1px #df9c748f;
  }
@@ -1219,6 +1216,6 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 }
 
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=245"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=246"></script>
 </body>
 </html>

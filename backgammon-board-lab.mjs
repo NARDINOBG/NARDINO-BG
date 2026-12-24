@@ -1187,29 +1187,34 @@ function makePortraitBoardBacking(board){
  const art=document.createElement('div');art.className='lab-portrait-board-art';art.setAttribute('aria-hidden','true');
  boardLooks.original.colors.forEach((c,i)=>art.style.setProperty('--lab-board-color-'+i,c));
  art.style.setProperty('--lab-seam-0','#82482b');art.style.setProperty('--lab-seam-1','#460911');art.style.setProperty('--lab-seam-2','#603121');
- art.style.setProperty('--portrait-art-crop',String((top-12)/H));
- const artwork=drawField({playSurfaceOnly:true});
- const checkers=[...board.querySelectorAll('#pieces .checker')];
- for(const side of ['top','bottom']){
-  const strip=document.createElement('div');strip.className='lab-portrait-board-half lab-portrait-board-'+side;
-  const face=document.createElement('div');face.className='lab-portrait-board-face';
-  face.style.setProperty('--checker-size',(diameter/W*100)+'cqw');
-  const svg=artwork.cloneNode(true);
-  svg.innerHTML=svg.innerHTML.replace(/(id="|url\(#|href="#)(lab-)/g,'$1portrait-'+side+'-$2');
-  face.append(svg);
-  for(const piece of checkers){
-   const copy=piece.cloneNode(false);copy.classList.replace('checker','lab-portrait-checker');face.append(copy);
+ // Zoom both axes equally. The opening crops the sidelines, not the checkers.
+ const rimGap=(diameter-checkerVisualDiameter)/2-4;
+ const cropTop=top+rimGap,cropHeight=bottom-top-2*rimGap;
+ art.style.setProperty('--portrait-cover-width',String(W/cropHeight));
+ art.style.setProperty('--portrait-cover-height',String(H/cropHeight));
+ art.style.setProperty('--portrait-cover-inset',String(cropTop/cropHeight));
+ art.style.setProperty('--portrait-cover-focus',String(barCenter/W));
+ const canvas=document.createElement('div');canvas.className='lab-portrait-board-face';
+ canvas.style.setProperty('--checker-size',(diameter/W*100)+'cqw');
+ const svg=drawField({playSurfaceOnly:true});
+ svg.innerHTML=svg.innerHTML.replace(/(id="|url\(#|href="#)(lab-)/g,'$1portrait-game-$2');
+ canvas.append(svg);
+ // A legal position reached after five turns per side from the normal start.
+ const points=[-1,0,0,1,3,3,-1,2,0,2,0,-1,2,-1,-1,-2,-2,1,-3,1,0,-3,0,0];
+ const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
+ for(const [half,row] of rows.entries()){
+  for(const [lane,point] of row.entries()){
+   const count=points[point-1],color=count>0?'w':'b';
+   for(let rank=0;rank<Math.abs(count);rank++){
+    const piece=document.createElement('span');piece.className='lab-portrait-checker '+color;
+    piece.style.left=100*board.previewGeometry.centers[lane]/W+'%';
+    piece.style.top=pointY(Boolean(half),rank,'original');
+    piece.style.width=100*checkerVisualDiameter/W+'%';
+    canvas.append(piece);
+   }
   }
-  // Put one decorative ivory checker on the empty point beside the dark stack.
-  const accentLane=7;
-  if(side==='top'&&entryCheckerPoints[12+accentLane]===0){
-   const piece=document.createElement('span');piece.className='lab-portrait-checker w';
-   piece.style.left=100*board.previewGeometry.centers[accentLane]/W+'%';
-   piece.style.top=pointY(false,0,'original');
-   piece.style.width=100*diameter*checkerVisualScale/W+'%';face.append(piece);
-  }
-  strip.append(face);art.append(strip);
  }
+ art.append(canvas);
  const pair=document.createElementNS(ns,'svg');
  pair.classList.add('lab-portrait-board-dice');pair.setAttribute('viewBox','0 0 96 64');pair.setAttribute('aria-hidden','true');
  const [ivory,edge,ink]=diceLooks.classic.colors;
