@@ -1691,15 +1691,20 @@ html.board-lab-page .lab-entry:focus{outline:none}
  grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right";padding-block:clamp(8px,2.2svh,15px);row-gap:7px
 }
 .board-lab-page .lab-friend-create .lab-friend-right{gap:8px}
+.board-lab-page .lab-friend-create .lab-friend-right>.lab-friend-setup-invites{margin-block-start:4px}
+.board-lab-page .lab-friend-create .lab-friend-right>.lab-friend-actions{justify-content:center}
+.board-lab-page .lab-friend-create .lab-friend-right>.lab-friend-actions>.lab-friend-submit:only-child{flex:0 0 min(68%,270px)}
 .board-lab-page .lab-friend-create .lab-friend-timing-modes{grid-template-columns:minmax(0,1fr)}
 .board-lab-page .lab-friend-calendar-actions{flex-wrap:wrap}
 .board-lab-page .lab-friend-calendar-actions>button[hidden]{display:none!important}
 .board-lab-page .lab-friend-create .lab-friend-timing-modes>.lab-friend-choice,
 .board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice{min-width:0;min-height:40px;font:700 clamp(13px,3.3svh,16px)/1.15 system-ui;padding:4px 7px}
 .board-lab-page .lab-friend-create .lab-friend-date-picker{font-variant-numeric:tabular-nums}
-.board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice{display:flex;align-items:center;justify-content:center;gap:8px;inline-size:100%}
-.board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice:has(.lab-friend-selected:not([hidden])){justify-content:space-between}
-.board-lab-page .lab-friend-selected{display:flex;align-items:center;gap:6px;min-width:0}
+.board-lab-page .lab-friend-create :is(.lab-friend-date-picker,.lab-friend-setup-role>.lab-friend-choice){background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);border-color:#b89758;color:#fff0c8}
+.board-lab-page .lab-friend-create .lab-friend-date-picker[aria-pressed=true]{border-color:#ffcb70}
+.board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;inline-size:100%}
+.board-lab-page .lab-friend-create .lab-friend-setup-role>.lab-friend-choice>span:first-child{grid-column:2;grid-row:1;justify-self:center}
+.board-lab-page .lab-friend-selected{grid-column:3;grid-row:1;justify-self:end;max-inline-size:100%;display:flex;align-items:center;gap:5px;min-width:0}
 .board-lab-page .lab-friend-selected[hidden],.board-lab-page .lab-friend-selected-portrait [hidden]{display:none}
 .board-lab-page .lab-friend-selected-portrait{width:27px;height:27px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid #be965f;border-radius:50%;background:#232d4c;color:#ffe3a2}
 .board-lab-page .lab-friend-selected-portrait img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1719,6 +1724,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
 .board-lab-page .lab-my-room-avatar img{width:100%;height:100%;object-fit:cover}
 .board-lab-page .lab-my-room-actions{display:flex;flex-wrap:wrap;gap:4px}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=369"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=370"></script>
 </body>
 </html>

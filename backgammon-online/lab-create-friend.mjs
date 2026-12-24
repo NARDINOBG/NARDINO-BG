@@ -15,7 +15,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  const status=el('p','lab-friend-status');status.setAttribute('role','status');status.hidden=true;
  const notice=t=>{status.textContent=t;status.hidden=!t;};
  let points='1',style='modern',cube=true,autoRoll=false,api=null,state='idle',busy=false,created=false,pendingBooking=null;
- let contactRows=null,contactsPending=null,mode='now',presence='',presenceFor='',presenceBusy=false,ownName='';
+ let contactRows=null,contactsPending=null,mode='now',ownName='';
  const make=(title,cls)=>{const group=el('fieldset','lab-friend-control '+cls), row=el('div','lab-friend-options');group.append(el('legend','',title),row);return {group,row};};
  const choice=label=>{const b=el('button','lab-friend-choice',label);b.type='button';return b;};
  const radio=(title,cls,list,read,write)=>{
@@ -48,7 +48,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  const draft=el('input');draft.type='datetime-local';draft.required=true;draft.setAttribute('aria-label',calendarTitle.textContent);
  const note=el('p','lab-friend-calendar-note');note.setAttribute('role','status');
  const close=choice(loc('Cancel','لغو')),save=choice(loc('Set Time','تنظیم زمان')),useCurrent=choice(loc('Use Current Time','استفاده از زمان فعلی')),calActions=el('div','lab-friend-calendar-actions');calActions.append(useCurrent,close,save);
- useCurrent.onclick=()=>{mode='now';input.value='';notice('');calendar.close();render();void checkPresence();};
+ useCurrent.onclick=()=>{mode='now';input.value='';notice('');calendar.close();render();};
  calendar.append(calendarTitle,draft,note,calActions);
  function openCalendar(){
   const now=Date.now();
@@ -112,7 +112,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   button.setAttribute('aria-controls',select.id);button.setAttribute('aria-expanded','false');
   const empty=el('option','',chooseFriend);empty.value='';select.append(empty);
   let ready=false;
-  select.onchange=()=>{notice('');select.hidden=true;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});if(role==='opponent'){presence='';presenceFor=select.value;void checkPresence();}render();};
+  select.onchange=()=>{notice('');select.hidden=true;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});render();};
   button.onclick=async()=>{
    if(!api||busy)return;
    select.hidden=!select.hidden;button.setAttribute('aria-expanded',String(!select.hidden));
@@ -130,25 +130,13 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right);
  const displayTime=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'short',timeStyle:'medium'});
  function clock(){dateButton.textContent=displayTime.format(mode==='schedule'&&input.value?new Date(input.value):new Date());}
- async function checkPresence(){
-  const user=opponentChoice();
-  if(!api||mode!=='now'||!UUID.test(user)||presenceBusy||form.hidden||!active()||document.hidden)return;
-  presenceBusy=true;
-  try{const rows=await api.request('rpc/nardino_friend_presence',{});
-   if(user!==opponentChoice()||mode!=='now')return;
-   presenceFor=user;presence=(rows||[]).find(x=>x.user_id===user)?.presence||'offline';
-   notice(presence==='online'?'':presence==='playing'?loc('Your friend is already playing. Schedule instead.','دوستت الان در بازی است. بازی را زمان‌دار کن.'):loc('Your friend is offline. Schedule instead.','دوستت آفلاین است. بازی را زمان‌دار کن.'));
-  }catch{if(user===opponentChoice()&&mode==='now'){presenceFor=user;presence='';notice(loc('Could not check online status.','بررسی وضعیت آنلاین ممکن نشد.'));}}
-  finally{presenceBusy=false;render();if(user!==opponentChoice())void checkPresence();}
- }
  setInterval(()=>{if(!form.hidden&&mode==='now'&&active())clock();},1000);
- setInterval(()=>{if(!form.hidden&&mode==='now'&&active())void checkPresence();},8000);
  function render(){
   for(const p of [length,rules,doubles,rolls])p.render();
   for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();role.paintSelection();}
   dateButton.setAttribute('aria-pressed',String(mode==='schedule'));dateButton.disabled=busy;
   clock();
-  submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&(presence!=='online'||presenceFor!==opponentChoice()||!UUID.test(opponentChoice())))||(state==='ready'&&mode==='schedule'&&!input.value);
+  submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&!UUID.test(opponentChoice()))||(state==='ready'&&mode==='schedule'&&!input.value);
   submit.textContent=busy?loc('Creating…','در حال ساخت…'):state==='signin'?loc('Sign in to create','ورود برای ساخت اتاق'):state==='failed'?loc('Try again','تلاش دوباره'):state==='checking'?loc('Checking account…','بررسی حساب…'):mode==='now'?loc('Invite Now','دعوت فوری'):loc('Send Invite','ارسال دعوت');
  }
  async function load(){
@@ -160,6 +148,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   e.preventDefault();if(busy||created||state==='checking')return;
   if(state==='signin'){onSignIn();return;}if(state!=='ready'){await load();return;}
   const now=mode==='now',start=now?null:new Date(input.value);
+  if(now&&!UUID.test(opponentChoice()))return;
   if(!now&&(!bookingOptions({points,style,cube,autoRoll,start})||+start<=Date.now()+5*60000)){notice(loc('Choose a start more than 5 minutes away, within 90 days.','شروع باید بیش از پنج دقیقه و حداکثر ۹۰ روز بعد باشد.'));openCalendar();return;}
   const body={p_start:now?null:start.toISOString(),p_length:LENGTHS[points],p_style:style,p_doubling:style==='modern'&&cube,p_auto_roll:Boolean(autoRoll),p_play_now:now};
   const picked=inviteRoles.filter(r=>UUID.test(r.select.value)&&r.select.value!==api.user.id).map(r=>({role:r.role,user:r.select.value}));
@@ -181,8 +170,8 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
     }catch{}
    }
    const config={...body,invited_roles:picked.map(r=>r.role),local_requested_at:new Date().toISOString()};if(active())onCreated(id,failed,player,config);else pendingBooking={id,failed,player,config};
-  }catch(error){if(error.message==='NARDINO_PRIVATE_OPPONENT_OFFLINE'){presence='offline';notice(loc('Your friend is no longer online. Schedule instead.','دوستت دیگر آنلاین نیست. بازی را زمان‌دار کن.'));}else notice(error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
+  }catch(error){notice(error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
   finally{busy=false;render();}
  };
- return {form,actions,open(){if(pendingBooking){const {id,failed,player,config}=pendingBooking;pendingBooking=null;onCreated(id,failed,player,config);return;}if(created){created=false;for(const {select,button} of inviteRoles){select.value='';select.hidden=true;button.setAttribute('aria-expanded','false');}mode='now';input.value='';presence='';presenceFor='';}notice('');render();if(!api)void load();else void checkPresence();}};
+ return {form,actions,open(){if(pendingBooking){const {id,failed,player,config}=pendingBooking;pendingBooking=null;onCreated(id,failed,player,config);return;}if(created){created=false;for(const {select,button} of inviteRoles){select.value='';select.hidden=true;button.setAttribute('aria-expanded','false');}mode='now';input.value='';}notice('');render();if(!api)void load();}};
 }
