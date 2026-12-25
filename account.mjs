@@ -462,6 +462,8 @@ function detailsForm(box,social){
 }
 function verificationRedirect(path,recovery=false){
  const destination=new URL(recovery?'./account.html?recover=1':'./account.html',location.href);
+ if(recovery&&destination.origin==='https://nardinobg.github.io'&&destination.pathname==='/NARDINO-BG/account.html')
+  destination.searchParams.set('lang',registrationLanguage());
  return path+'?redirect_to='+encodeURIComponent(destination.href);
 }
 function recoveryLinkField(){
