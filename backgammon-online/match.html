@@ -276,8 +276,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #resultConfetti{pointer-events:none}
 #resultClose{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.13em .54em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:700 clamp(19px,4dvh,29px) system-ui;cursor:pointer}
 .match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
-html.iphone-online-match.approved-online,html.iphone-online-match.approved-online body.online-match{background:#211522!important}
-html.iphone-online-match #approved-online-board{background:transparent!important}
+html.iphone-online-match.approved-online,html.iphone-online-match.approved-online body.online-match,html.iphone-online-match #approved-online-board{background-color:#111c2d!important;color-scheme:dark}
 #resultMenuDock{position:fixed;z-index:81;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100vw - 24px);padding:4px;border-radius:9px;background:#101b30}
 #resultMenuDock[hidden]{display:none}
 #resultMenuDock :is(a,button),#reviewExit{display:grid;place-items:center;min-height:38px;padding:.35em .8em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:600 13px system-ui;text-decoration:none;white-space:nowrap}
@@ -1235,12 +1234,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    };
    const frame=document.createElement('iframe');
    frame.id='approved-online-board';
+   frame.style.colorScheme='dark';
    frame.title='NARDINO online backgammon';
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'417',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'418',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;

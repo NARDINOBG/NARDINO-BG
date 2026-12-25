@@ -17,7 +17,7 @@ html.lab-online-board #board:is([data-online-pending="roll"],[data-online-pendin
 
 html.lab-online-board #board #bank{left:var(--lab-score-center,50%);top:var(--lab-bank-center-y,50%);transform:translate(-50%,-50%)}
 
-@media(orientation:landscape) and (any-pointer:coarse){html.lab-online-board,html.lab-online-board body{background:transparent!important}}
+html.lab-online-board,html.lab-online-board body.board-lab{background-color:#111c2d!important;color-scheme:dark}
 
 @media(orientation:landscape) and (any-pointer:coarse){
  html.lab-online-board body.board-lab{

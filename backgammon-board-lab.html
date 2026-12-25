@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="417">
+<meta name="board-preview-version" content="418">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title>
 <script>
- if(['ai','online'].includes(new URLSearchParams(location.search).get('stage'))){
+ const stage=new URLSearchParams(location.search).get('stage');
+ if(stage==='online')document.documentElement.dataset.labLiveSurface='';
+ if(['ai','online'].includes(stage)){
   document.documentElement.dataset.labGameplayLoading='';
  }else{
   window.nardinoLabMenuSource=fetch('/NARDINO-BG/backgammon-board.html',{credentials:'omit'})
     .then(response=>response.ok?response.text():null).catch(()=>null);
  }
 </script>
-<style id="lab-layout">
+<style>html[data-lab-live-surface],html[data-lab-live-surface] body.board-lab{background-color:#111c2d!important;color-scheme:dark}</style><style id="lab-layout">
 
 .board-lab #board .lab-resign-overlay {display:none}
 .board-lab #board:has(#flag-panel:not([hidden])) .lab-resign-overlay {
@@ -1814,6 +1816,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice{min-height:27px}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=417"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=418"></script>
 </body>
 </html>
