@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="433">
+<meta name="board-preview-version" content="434">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -567,9 +567,9 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
 .board-lab .lab-analysis-open #inspect-analysis small{color:#b8c7de}
 .board-lab .lab-analysis-toolbar,.board-lab .lab-analysis-tabs{display:flex;gap:.4em;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .board-lab .lab-analysis-tabs button[aria-pressed=true]{border-color:#f4c86e;color:#ffe9b7}
-.board-lab #match-inspect>.inspect-panel{width:min(96%,640px);--inspect-board-width:min(100%,505px,max(280px,calc(216dvh - 178px)))}
-.board-lab #match-inspect>.lab-analysis-open{--inspect-board-width:min(100%,575px,max(280px,calc(216dvh - 178px)))}
-.board-lab #match-inspect #inspect-board{width:var(--inspect-board-width)}
+.board-lab #match-inspect>.inspect-panel{width:min(96%,640px);--inspect-board-width:min(100%,505px,max(220px,calc(150dvh - 123px)))}
+.board-lab #match-inspect>.lab-analysis-open{--inspect-board-width:min(100%,575px,max(220px,calc(150dvh - 123px)))}
+.board-lab #match-inspect #inspect-board{width:var(--inspect-board-width);aspect-ratio:3 / 2}
 /* Magnify completed-game checkers about their existing centers.
    Unchanged stack spacing leaves the upper edges and the count visible. */
 .board-lab #inspect-board #inspect-pieces .checker,
@@ -1841,6 +1841,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
 html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 @media(prefers-reduced-motion:reduce){.lab-result-choice-dock button{animation:none!important}}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=433"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=434"></script>
 </body>
 </html>
