@@ -30,4 +30,4 @@ language.value=code==='fa'?'fa':'en';
 function update(){const fa=language.value==='fa';document.documentElement.lang=fa?'fa':'en';document.documentElement.dir=fa?'rtl':'ltr';document.dispatchEvent(new Event('languagechange'));for(const [node,en] of entries)node.textContent=fa?node.dataset.fa:en;}
 language.addEventListener('change',()=>{try{localStorage.setItem('nardino-language',language.value)}catch{}update();});
 update();
-</script><script type="module" src="/NARDINO-BG/page-invite-toast.mjs?v=397"></script></body></html>
+</script><script type="module" src="/NARDINO-BG/page-invite-toast.mjs?v=398"></script></body></html>
