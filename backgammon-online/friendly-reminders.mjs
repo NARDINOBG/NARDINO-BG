@@ -1,5 +1,6 @@
 import {friendlySession,invitationURL} from './friendly-api.mjs';
 import {sessionKey} from '../portal-session.mjs';
+const appBase=new URL('../',import.meta.url);
 let api,running=false;
 async function check(){
  if(document.hidden||running)return;
@@ -13,7 +14,7 @@ async function check(){
   for(const item of items){
    if(item.expired||item.finished||item.room)continue;
    const type=item.reminder?'reminder':item.role!=='host'?'invitation':null;
-   if(!type)continue;
+   if(!type||(type==='invitation'&&document.body.dataset.friendlyInvitations==='bell'))continue;
    const key='friendly-'+type+':'+api.user.id+':'+item.id;
    if(localStorage.getItem(key))continue;
    if(type==='reminder')localStorage.setItem('friendly-invitation:'+api.user.id+':'+item.id,'1');
@@ -24,7 +25,7 @@ async function check(){
   const fa=document.documentElement.lang==='fa';
   for(const {item,type,key} of updates.slice(0,5)){
    localStorage.setItem(key,'1');
-   const link=document.createElement('a');link.href=invitationURL(item.id);
+   const link=document.createElement('a');link.href=new URL(invitationURL(item.id).replace(/^\/+/,''),appBase).href;
    const intro=type==='reminder'?(fa?'تا سه دقیقه دیگر · ':'Starts in up to 3 minutes · '):(fa?'دعوت‌نامهٔ جدید · ':'New invitation · ');
    link.textContent=intro+item.host+' / '+item.opponent;
    alert.append(link);
