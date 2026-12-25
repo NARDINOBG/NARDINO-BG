@@ -242,13 +242,19 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 </style><style>
 #match-intro[hidden]{display:none}
 #match-intro{position:fixed;inset:0;z-index:100;display:grid;align-content:center;gap:6vh;text-align:center;color:#efd090;background:radial-gradient(ellipse at center,#172944,#07111f 74%);border:2px solid #b68743;padding:5vh 8vw;font-family:Georgia,serif}
-.match-intro-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4vw}
+.match-intro-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10vw;direction:ltr}
 .match-intro-player{min-width:0;display:grid;justify-items:center;gap:1.5vh;font-size:clamp(18px,4vw,48px);overflow-wrap:anywhere}
 .match-intro-avatar{display:grid;place-items:center;width:min(18vw,28vh);aspect-ratio:1;border:2px solid #d4ae64;border-radius:50%;background:#244567;font-size:clamp(24px,7vw,70px)}
 .match-intro-avatar{overflow:hidden}.match-intro-avatar img{width:100%;height:100%;object-fit:cover}
-.match-intro-player:last-child .match-intro-avatar{background:#653b62}
-.match-intro-vs{font-size:clamp(36px,10vw,130px)}
-#match-intro-progress{direction:ltr;width:min(66vw,750px);height:8px;accent-color:#e9b759;justify-self:center}
+#match-intro{--intro-host:#dba94b;--intro-guest:#db5896}
+.match-intro-player:first-child .match-intro-avatar{border-color:var(--intro-host);box-shadow:0 0 20px color-mix(in srgb,var(--intro-host),transparent 50%)}
+.match-intro-player:last-child .match-intro-avatar{background:#653b62;border-color:var(--intro-guest);box-shadow:0 0 20px color-mix(in srgb,var(--intro-guest),transparent 50%)}
+#match-intro-progress{--intro-value:0%;direction:ltr;position:relative;isolation:isolate;width:min(74vw,790px);height:clamp(12px,3dvh,23px);margin:0 auto;border:1px solid #bd9865;border-radius:100px;background:#0b1422;box-shadow:inset 0 0 0 1px #070b14}
+.match-intro-fill{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.match-intro-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--intro-host) 0%,color-mix(in srgb,var(--intro-host) 36%,#fff 64%) 41%,#fff 50%,color-mix(in srgb,var(--intro-guest) 36%,#fff 64%) 59%,var(--intro-guest) 100%);clip-path:inset(0 calc(100% - var(--intro-value)) 0 0)}
+.match-intro-vs{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-52%);font:italic 900 clamp(28px,8dvh,67px)/.9 Georgia,serif;letter-spacing:-.09em;color:#cfd4e4;text-shadow:0 2px 4px #061122,0 0 5px #061122;transition:color .2s,text-shadow .2s;pointer-events:none}
+#match-intro-progress[data-vs-lit] .match-intro-vs{color:#fff;text-shadow:0 0 3px #fff,0 0 8px #fff,0 0 18px #dceaff,0 2px 5px #596d8e}
+#match-intro-percent{margin-top:clamp(9px,4dvh,25px);font:700 clamp(14px,3dvh,23px)/1 system-ui;font-variant-numeric:tabular-nums;direction:ltr}
 </style><style>
 html.approved-online main{padding:0;width:100%;height:100dvh;max-height:100dvh}
 html.approved-online .stage{position:static;width:100%;height:100%;max-height:none;gap:0}
@@ -336,8 +342,8 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
 </svg>
 <p class="rotate-en">Turn your phone sideways to play.</p><p class="rotate-fa">برای بازی، گوشی را افقی بگیر.</p>
 </div><section id="match-intro" hidden aria-label="Matchup">
-<div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><strong class="match-intro-vs">VS</strong><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
-<div><progress dir="ltr" id="match-intro-progress" aria-label="Match loading" max="100" value="0"></progress><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
+<div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
+<div><div id="match-intro-progress" dir="ltr" role="progressbar" aria-label="Match loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="match-intro-fill" aria-hidden="true"></span><strong class="match-intro-vs" aria-hidden="true">VS</strong></div><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
 <main id="app"><p id="disconnectClock" role="status" hidden></p><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
 <button id="reopenResult" type="button" hidden>Result</button><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
@@ -1541,16 +1547,25 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    })();
    return presenceHeartbeatBusy;
  }
+ const matchupColors=import('./match-intro-colors.mjs?v=406');
+ function refreshMatchupColors(){
+   const panel=$('match-intro'),currentPhotos=profilePhotos;
+   void matchupColors.then(async({avatarColor,setMatchIntroColors,MATCH_INTRO_COLORS})=>{
+    const [host,guest]=await Promise.all(['white','black'].map(side=>avatarColor(currentPhotos[side],MATCH_INTRO_COLORS[side])));
+    if(profilePhotos===currentPhotos)setMatchIntroColors(panel,host,guest);
+   }).catch(()=>{});
+ }
  async function enterMatchWithIntro(){
-   const own=role==='w'?room.host_name:room.guest_name;
-   const other=role==='w'?room.guest_name:room.host_name;
+   const own=room.host_name;
+   const other=room.guest_name;
    for(const [slot,value] of [['own',own||I.you],['other',other||(fa?'حریف':'Opponent')]]){
     set('match-intro-'+slot,value);
-    const side=(slot==='own')===(role==='w')?'white':'black';
+    const side=slot==='own'?'white':'black';
     setPortrait($('match-intro-'+slot+'-initial'),value,profilePhotos[side],'•');
    }
    const panel=$('match-intro'),progress=$('match-intro-progress');
-   const draw=value=>{progress.value=value;set('match-intro-percent',value+'%')};
+   const draw=value=>{progress.style.setProperty('--intro-value',value+'%');progress.setAttribute('aria-valuenow',String(value));progress.toggleAttribute('data-vs-lit',value>=50);set('match-intro-percent',value+'%')};
+   draw(0);refreshMatchupColors();
    panel.hidden=false;
    const minimumIntroMs=4000,completeHoldMs=120;
    const start=performance.now();
@@ -1645,10 +1660,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     void sb.rpc('nardino_backgammon_match_avatars',{p_room_id:roomId}).then(({data:photos,error})=>{
      if(error||!photos)return;
      profilePhotos=photos;
-     setAvatars();
+     setAvatars();if(!$('match-intro').hidden)refreshMatchupColors();
      for(const slot of ['own','other']){
       const name=$('match-intro-'+slot).textContent;
-      const side=(slot==='own')===(role==='w')?'white':'black';
+      const side=slot==='own'?'white':'black';
       if(name)setPortrait($('match-intro-'+slot+'-initial'),name,photos[side],'•');
      }
     }).catch(()=>{});
