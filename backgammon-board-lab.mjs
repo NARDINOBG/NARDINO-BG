@@ -1587,7 +1587,7 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('v','296');
+  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','378');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
  }
