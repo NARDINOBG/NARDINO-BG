@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="436">
+<meta name="board-preview-version" content="437">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -560,6 +560,7 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
 .board-lab #inspect-board .lab-review-dice{position:absolute;z-index:2;top:50%;left:var(--review-dice-center);transform:translate(-50%,-50%);display:flex;gap:1cqw;pointer-events:none;direction:ltr}
 .board-lab #inspect-board .lab-review-dice[hidden]{display:none}
 .board-lab #inspect-board .lab-review-die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;width:5.3cqw;aspect-ratio:1;box-sizing:border-box;padding:.6cqw;border-radius:20%;background:linear-gradient(145deg,#fffdf8,#e2dace);box-shadow:0 .35cqw .7cqw #0009}
+.board-lab-page.lab-fixed-replay :is(#inspect-board .lab-review-die,#board #dice button){--lab-dice-single-pip:#a81727}
 .board-lab #inspect-board .lab-review-die i{width:57%;aspect-ratio:1;border-radius:50%;background:#211e28}
 .board-lab .lab-analysis-open .inspect-controls{display:none}
 .board-lab .lab-analysis-open #inspect-analysis{width:min(100%,440px);display:grid;gap:.25em}
@@ -1847,6 +1848,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
 html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 @media(prefers-reduced-motion:reduce){.lab-result-choice-dock button{animation:none!important}}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=436"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=437"></script>
 </body>
 </html>

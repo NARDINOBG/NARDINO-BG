@@ -48,7 +48,11 @@ function time(data){
 }
 function render(data){
  const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
- if(geometry)surface.previewBoardForStyle?.(data.traditional);
+ if(geometry){
+  const reviewing=Boolean(data.readOnly||api()?.analysis);
+  surface.previewSetReplayAppearance?.(reviewing);
+  if(!reviewing)surface.previewBoardForStyle?.(data.traditional);
+ }
  if(lockVersion!==data.version){lockedSource=null;lockVersion=data.version;}
  const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.filter(m=>!data.traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]):[]);
  // A blocked roll can pass the turn in the same server update as the actual roll.

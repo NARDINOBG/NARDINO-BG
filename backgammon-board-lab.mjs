@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=436-direct-loading';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=437-direct-loading';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -53,7 +53,7 @@ document.documentElement.style.setProperty('--lab-iranian-checker-scale', String
 // CSS individual scale also scales the base translate(-50%,-50%). Cancel only that positional shift.
 document.documentElement.style.setProperty('--lab-iranian-checker-center-shift', ((iranianCheckerScale - 1) * 50).toFixed(3) + '%');
 // Anchor the circle's edge, not a fixed center offset, after vertical resizing.
-function pointY(lower, rank, look=appearance.board) {
+function pointY(lower, rank, look=displayLook('board')) {
   if(boardLooks[look]?.family==='iranian'){
     const offset=iranianSeatDepth+rank*iranianStackStep;
     return 100*(lower?bottom-offset:top+offset)/H+'%';
@@ -89,6 +89,16 @@ const diceLooks={
  onyx:{en:'Black',fa:'مشکی',colors:['#454858','#14151a','#fff'],one:'#ed4350'}
 };
 const appearance={};
+const replayLooks=Object.freeze({board:'original',dice:'classic'});
+let fixedReplayAppearance=false;
+const displayLook=kind=>fixedReplayAppearance?replayLooks[kind]:appearance[kind];
+function setReplayAppearance(enabled){
+ if(fixedReplayAppearance===!!enabled)return;
+ fixedReplayAppearance=!!enabled;
+ document.documentElement.classList.toggle('lab-fixed-replay',fixedReplayAppearance);
+ paintAppearance('board',appearance.board);
+ paintAppearance('dice',appearance.dice);
+}
 let explicitBoardLook=false;
 function setAppearance(kind,id,save=false){
  const collection=kind==='board'?boardLooks:diceLooks;
@@ -104,6 +114,7 @@ function setAppearance(kind,id,save=false){
  return id;
 }
 function paintAppearance(kind,id){
+ if(fixedReplayAppearance)id=replayLooks[kind];
  const look=(kind==='board'?boardLooks:diceLooks)[id];
  const root=document.documentElement;
  root.dataset[kind==='board'?'labBoardLook':'labDiceLook']=id;
@@ -144,7 +155,7 @@ function getMenuAtlas(){
 function drawPreviewDie(canvas,face,seconds,index,progress=null){
  const renderer=getPreviewDieRenderer(),ctx=canvas.getContext('2d');
  if(!renderer||!ctx)return false;
- const palette=appearance.dice;
+ const palette=displayLook('dice');
  return renderer(ctx,previewDieSpinMatrix(face,seconds,index,progress),palette==='gold'?null:diceRGB[palette],diceLooks[palette].material,diceLooks[palette].one?hexRGB(diceLooks[palette].one):null);
 }
 function makePreviewDieCanvas(){
@@ -1379,7 +1390,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'436'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'437'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1578,7 +1589,7 @@ function showEntryMenu(board,openAI){
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'436'});
+ historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'437'});
  historyTool.href=historyURL.href;
  historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
  historyTool.addEventListener('click',()=>toggleTools(false));
@@ -1942,6 +1953,7 @@ try {
   chooser.querySelector('section').append(start);
   const board = boardPage.querySelector('#board');
   board.previewBoardForStyle=applyBoardForStyle;
+  board.previewSetReplayAppearance=setReplayAppearance;
   board.previewPaintRollingDie=paintRollingDie;
   board.previewInternationalOnly=!onlineStage;
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
@@ -2131,7 +2143,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=436-point-labels');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=437-fixed-replay');
   }else if(route.searchParams.get('stage')==='ai'){
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');
@@ -2154,7 +2166,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=436-point-labels');
+   await import(root+'backgammon-play/game-v16.js?v=437-fixed-replay');
   }else{
    const panel=route.searchParams.get('panel');
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);

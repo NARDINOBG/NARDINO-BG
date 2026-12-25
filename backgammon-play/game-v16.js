@@ -1662,6 +1662,7 @@ function openInspect(mode){
  if(!computer||!reviewFrames.length)return;
  closeLiveReview(false);
  stopPreviewAnalysis();inspectMode=mode;
+ el('board').previewSetReplayAppearance?.(true);
  rememberPreviewAnalysis(mode);
  const panel=el('match-inspect').querySelector('.inspect-panel');
  panel.classList.remove('lab-analysis-open');
@@ -1688,6 +1689,7 @@ function returnToResult(){
  forgetPreviewAnalysis();
  stopPreviewAnalysis();playback.stop();
  el('match-inspect').hidden=true;
+ el('board').previewSetReplayAppearance?.(false);
  showResult(false);
 }
 el('result-again').onclick=advanceAfterResult;
