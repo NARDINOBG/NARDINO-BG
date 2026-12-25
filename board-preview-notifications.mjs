@@ -64,9 +64,15 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  @keyframes nardino-invite-slide-out{to{transform:translateX(calc(100% + env(safe-area-inset-right,0px)));opacity:0}}
  .site-game-invite-toast[data-closing]{animation:nardino-invite-slide-out .2s ease-in both;pointer-events:none}
  @media(prefers-reduced-motion:reduce){.site-game-invite-toast,.site-game-invite-toast[data-closing]{animation:none}}
- .site-game-invite-toast>button{min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer}
- .site-game-invite-toast>.notice-toast-open{flex:1;text-align:start;padding:5px 4px;font:inherit;overflow-wrap:anywhere}
- .site-game-invite-toast>.notice-toast-open:hover{text-decoration:underline}
+ .site-game-invite-toast button{min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer}
+ .site-game-invite-toast>.notice-toast-body{flex:1;min-width:0;display:grid;gap:4px}
+ .site-game-invite-toast .notice-toast-open{width:100%;text-align:start;padding:5px 4px;font:inherit;overflow-wrap:anywhere}
+ .site-game-invite-toast .notice-toast-open:hover{text-decoration:underline}
+ .site-game-invite-toast .notice-toast-actions{display:flex;gap:6px;flex-wrap:wrap;padding:0 4px 4px}
+ .site-game-invite-toast .notice-toast-actions button{min-height:42px;padding:5px 12px;color:#fff0c8;background:#263e58;border:1px solid #9b8455;border-radius:7px;font:inherit;cursor:pointer}
+ .site-game-invite-toast .notice-toast-actions button:first-child{color:#182235;background:#e4c378}
+ .site-game-invite-toast .notice-toast-actions button:disabled{opacity:.55;cursor:wait}
+ .site-game-invite-toast .notice-toast-error{margin:0 4px 6px;color:#ffd2c9;font-size:12px}
  .site-game-invite-toast>.notice-toast-dismiss{flex:0 0 44px;border-inline-start:1px solid #b4935588;font:650 24px/1 system-ui}
  .site-game-invite-toast button:focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
  .site-notification-panel::backdrop{background:#020710a6}
@@ -87,19 +93,20 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify([...history.values()].slice(0,20)));}catch{}};
  let panelFromDrawer=false;
  const openBell=(key)=>{closeInviteToast();panelFromDrawer=Boolean(key);paint(true,key,true);if(!panel.open)panel.showModal();void refresh();};
- async function respond(item,accept){
+ async function respond(item,accept,fromDrawer=false){
   const session=currentSession;
-  if(!session||session.user.id!==accountId||busy.has(item.id)||item.status!=='pending')return;
+  if(!session||session.user.id!==accountId||busy.has(item.id)||item.status!=='pending')return false;
   busy.add(item.id);errors.delete(item.id);paint();
   try{
    const value=item.token
     ?await friendRPC(session,accept?'nardino_friendly_opponent_link_v1':'nardino_friendly_decline_opponent_link_v1',accept?{p_token:item.token,p_accept:true}:{p_token:item.token})
     :accept?await friendRPC(session,'nardino_friendly_open',{p_booking:item.id,p_accept:true}):null;
-   if(session.user.id!==accountId)return;
+   if(session.user.id!==accountId)return false;
    if(!value||item.token&&value.status!==(accept?'accepted':'declined'))throw Error('Invitation unavailable');
-   markRead(item);item.status=accept?'accepted':'declined';
-   history.set(itemKey(item),{...item,token:undefined,url:undefined});save();
-  }catch{if(session.user.id===accountId)errors.add(item.id);}
+   if(!fromDrawer)markRead(item);item.status=accept?'accepted':'declined';
+   const visible=items.find(row=>itemKey(row)===itemKey(item));if(visible)visible.status=item.status;
+   history.set(itemKey(item),{...item,token:undefined,url:undefined});save();return true;
+  }catch{if(session.user.id===accountId)errors.add(item.id);return false;}
   finally{busy.delete(item.id);paint();void refresh();}
  }
  const popupHost=document.body;
@@ -109,7 +116,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   const bar=(mount!==document.body&&mount)||document.querySelector('#homeMenuControls,[data-game-header],.portal-top,.game-nav');
   const help=bar?.querySelector('.lab-entry-help,[aria-label="Help"]');
   const rect=(help||bar)?.getBoundingClientRect();
-  if(rect?.height&&rect.bottom>0)popup.style.setProperty('--invite-top',Math.min(Math.max(52,rect.bottom+7),Math.max(52,innerHeight-105))+'px');
+  if(rect?.height&&rect.bottom>0)popup.style.setProperty('--invite-top',Math.min(Math.max(52,rect.bottom+7),Math.max(52,innerHeight-145))+'px');
  }
  const canToast=()=>!document.hidden&&isActive()&&(Boolean(mount)||document.body.classList.contains('games-visible'));
  const displayed=new Set();
@@ -136,10 +143,30 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   const invite=element('button',l('Game invitation from ','دعوت بازی از ')+item.name);
   invite.type='button';invite.className='notice-toast-open';invite.onclick=()=>openBell(itemKey(item));
   const dismiss=element('button','›');dismiss.type='button';dismiss.className='notice-toast-dismiss';dismiss.dir='ltr';dismiss.setAttribute('aria-label',l('Slide invitation away','جمع کردن اعلان دعوت'));dismiss.onclick=()=>closeInviteToast(true);
-  popup.append(invite,dismiss);placeInvite(popup);popupHost.append(popup);inviteToast=popup;
+  const body=element('div');body.className='notice-toast-body';body.append(invite);
+  const actions=element('div');actions.className='notice-toast-actions';
+  const error=element('p');error.className='notice-toast-error';error.setAttribute('role','alert');error.hidden=true;
+  const actionButtons=[];
+  for(const accept of item.token?[true,false]:[true]){
+   const button=element('button',accept?l('Accept','پذیرفتن'):l('Decline','رد کردن'));button.type='button';
+   actionButtons.push(button);actions.append(button);
+   button.onclick=async()=>{
+    clearTimeout(inviteToastTimer);error.hidden=true;
+    for(const action of actionButtons)action.disabled=true;
+    const ok=await respond(item,accept,true);
+    if(ok){
+     if(accept&&inviteToast===popup)openBell(itemKey(item));
+     else if(inviteToast===popup)closeInviteToast(true);
+    }else if(inviteToast===popup){
+     error.textContent=l('Could not respond. Please try again.','پاسخ ثبت نشد. دوباره تلاش کن.');error.hidden=false;
+     for(const action of actionButtons)action.disabled=false;
+    }
+   };
+  }
+  body.append(actions,error);popup.append(body,dismiss);placeInvite(popup);popupHost.append(popup);inviteToast=popup;
   document.addEventListener('pointerdown',outsideInvite,true);
   document.addEventListener('keydown',escapeInvite);
-  inviteToastTimer=setTimeout(()=>closeInviteToast(true),8500);
+
  }
  async function connect(session){
   if(subscribedUser===session.user.id&&accessToken===session.token&&channel)return;
