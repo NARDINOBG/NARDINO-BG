@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="427">
+<meta name="board-preview-version" content="428">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1823,6 +1823,17 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice{min-height:27px}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=427"></script>
+<style>
+.board-lab-page .lab-result-choice-dock{position:absolute;z-index:10;top:clamp(5px,2.7cqh,14px);left:50%;transform:translateX(-50%);display:flex;gap:8px;max-width:96%;width:max-content}
+.board-lab-page .lab-result-choice-dock[hidden],.board-lab-page .lab-result-choice-dock button[hidden]{display:none!important}
+.board-lab-page .lab-result-choice-dock button{--choice-glow:#ffca666b;min-height:clamp(34px,9dvh,44px);display:grid;place-items:center;padding:.28em .85em;border:1px solid #ebc173;border-radius:8px;background:linear-gradient(155deg,#5d361b,#301923);color:#ffedbc;font:750 clamp(12px,3.3dvh,17px)/1.15 system-ui;text-decoration:none;white-space:nowrap;cursor:pointer;animation:result-choice-glow 2.9s ease-in-out infinite}
+.board-lab-page .lab-result-choice-dock #result-reopen{position:static}
+.board-lab-page .lab-result-choice-dock #preview-result-new{--choice-glow:#6fe0da66;border-color:#76c9bc;background:linear-gradient(155deg,#1b534f,#112b42);color:#e0fff6;animation-delay:.7s}
+.board-lab-page .lab-result-choice-dock button:focus-visible{outline:2px solid white;outline-offset:2px}
+@keyframes result-choice-glow{0%,100%{box-shadow:0 1px 5px #04111a99,0 0 4px var(--choice-glow)}55%{box-shadow:0 1px 7px #04111abb,0 0 13px var(--choice-glow)}}
+html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
+@media(prefers-reduced-motion:reduce){.lab-result-choice-dock button{animation:none!important}}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=428"></script>
 </body>
 </html>

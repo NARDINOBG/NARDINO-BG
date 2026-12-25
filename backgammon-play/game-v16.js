@@ -595,10 +595,19 @@ function finish(winner,multiplier=1,forfeit=false){
  render();
  showResult();
 }
+let previewResultDock=null;
+function syncPreviewResultDock(){
+ if(!previewResultDock)return;
+ const show=game?.phase==='finished'&&el('result').hidden&&el('match-inspect').hidden&&el('daily-level').hidden;
+ previewResultDock.hidden=!show;
+ el('result-reopen').hidden=false;
+ el('preview-result-new').hidden=!show||!isFinal();
+}
 function closeResult(){
  el('result').hidden=true;
  el('confetti').replaceChildren();
  el('result-reopen').hidden=!computer||game?.phase!=='finished';
+ syncPreviewResultDock();
 }
 function advanceAfterResult(){
  if(previewAnalysisFromArchive&&!isFinal()){
@@ -954,6 +963,7 @@ function render(){
   if(matchInfo&&matchInfo.textContent!==label)matchInfo.textContent=label;
  }
  el('result-reopen').hidden=!computer||game.phase!=='finished'||!el('result').hidden;
+ syncPreviewResultDock();
  if(!previewAbandoned)captureReview(null,blocked&&!undoStack.length);
  syncLiveReview();
  updateClock();
@@ -1376,6 +1386,7 @@ function showResult(withSound=true){
  const fa=document.documentElement.lang==='fa',result=el('result');
  result.hidden=false;result.classList.toggle('is-win',won);
  el('result-reopen').hidden=true;
+ syncPreviewResultDock();
  el('winner-mark').hidden=!won;
  el('result-title').hidden=won;
  el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):won?(fa?'برد':'WIN'):
@@ -1655,6 +1666,7 @@ function openInspect(mode){
  closeResult();
  el('result-reopen').hidden=true;
  el('match-inspect').hidden=false;
+ syncPreviewResultDock();
  playback.stop();
  el('inspect-title').textContent=mode==='analysis'?(fa?'تحلیل بازی':'Analysis'):(fa?'مرور بازی':'Review');
  el('inspect-analysis').hidden=mode!=='analysis';
@@ -1678,6 +1690,20 @@ el('result-review').onclick=()=>openInspect('review');
 el('result-analysis').onclick=()=>openInspect('analysis');
 el('result-close').onclick=()=>{closeResult();el('go').focus();};
 el('result-reopen').onclick=()=>showResult(false);
+if(preview){
+ previewResultDock=document.createElement('nav');
+ previewResultDock.className='lab-result-choice-dock';previewResultDock.hidden=true;
+ const again=document.createElement('button');again.id='preview-result-new';again.type='button';
+ again.onclick=advanceAfterResult;
+ const localizeDock=()=>{
+  const fa=document.documentElement.lang==='fa';
+  previewResultDock.setAttribute('aria-label',fa?'گزینه‌های پایان بازی':'Match result actions');
+  el('result-reopen').textContent=fa?'نتیجه':'Result';
+  again.textContent=fa?'بازی جدید':'New Game';
+ };
+ localizeDock();document.addEventListener('languagechange',localizeDock);
+ previewResultDock.append(el('result-reopen'),again);board.append(previewResultDock);
+}
 let liveReviewIndex=null,liveReviewSteps=[],reviewSource=null,reviewLength=-1;
 const liveReviewInert=new Set();
 function getLiveReviewSteps(){
@@ -1822,6 +1848,7 @@ function showDailySettings(replaceActive=false){
   button.setAttribute('aria-pressed',String(button.dataset.dailyLevel===(dailyLevel||(preview?'expert':null))));
  }
  el('daily-level').hidden=false;
+ syncPreviewResultDock();
  el('daily-close-settings').setAttribute('aria-label',replaceActive?(document.documentElement.lang==='fa'?'ادامه بازی':'Resume game'):(document.documentElement.lang==='fa'?'بازگشت به تخته‌نرد':'Back to Backgammon'));
  (preview?el('daily-level').querySelector('[data-daily-target][aria-pressed="true"]')||el('daily-style'):el('daily-style')).focus();
 }
