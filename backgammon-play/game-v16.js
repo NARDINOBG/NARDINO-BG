@@ -53,6 +53,31 @@ let computerMatch=params.get('computerMatch');
 const persistentComputer=!!computer&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
 let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
+const previewAnalysisSnapshotKey='nardino-cpu-analysis-reload-v1';
+let previewAnalysisFromArchive=false;
+function rememberPreviewAnalysis(){
+ if(!preview||game?.phase!=='finished'||!reviewFrames.length)return;
+ try{
+  sessionStorage.setItem(previewAnalysisSnapshotKey,JSON.stringify({...makeMatchSnapshot(),undoStack:[],previewAbandoned}));
+  history.replaceState({...history.state,nardinoCpuAnalysis:practiceMatch},'',location.href);
+ }catch{}
+}
+function forgetPreviewAnalysis(){
+ if(!preview||!history.state?.nardinoCpuAnalysis)return;
+ try{
+  const {nardinoCpuAnalysis,...state}=history.state;
+  history.replaceState(state,'',location.href);
+  sessionStorage.removeItem(previewAnalysisSnapshotKey);
+ }catch{}
+}
+function readPreviewAnalysis(){
+ const wanted=preview&&history.state?.nardinoCpuAnalysis;
+ if(!wanted)return null;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(previewAnalysisSnapshotKey)||'null');
+  return saved?.practiceMatch===wanted&&saved.game?.phase==='finished'&&Array.isArray(saved.reviewFrames)&&saved.reviewFrames.length?saved:null;
+ }catch{return null;}
+}
 const computerKey=()=>preview?(previewInternationalOnly?'nardino-board-preview-match:intl-v1':'nardino-board-preview-match:v1'):persistentComputer?'nardino-computer-match:'+computerMatch:
  daily?'nardino-daily-match:'+account?.user.id:'nardino-board:'+location.search;
 const matchStorage=()=>preview||persistentComputer||daily?localStorage:sessionStorage;
@@ -119,19 +144,20 @@ function touchComputerTab(){
  if(!persistentComputer||Math.max(scores.w,scores.b)>=target)return;
  try{localStorage.setItem('nardino_match_tab:'+computerMatch,String(Date.now()));}catch{}
 }
+function makeMatchSnapshot(){
+ return {game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
+}
 function saveComputer(){
- if(!game||!banks||(daily&&!dailyLevel)||(preview&&(!previewMatchStarted||previewLeaving||previewAbandoned)))return;
- const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
- writeMatchSnapshot(data);
+ if(!game||!banks||(daily&&!dailyLevel)||previewAnalysisFromArchive||(preview&&(!previewMatchStarted||previewLeaving||previewAbandoned)))return;
+ writeMatchSnapshot(makeMatchSnapshot());
  if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
 }
-function restoreComputer(){
- const saved=readMatchSnapshot();
+function restoreComputer(saved=readMatchSnapshot(),archivedAnalysis=false){
  if(!Array.isArray(saved?.game?.points)||saved.game.points.length!==24||!saved.game.surfaces||
     !['w','b'].includes(saved.game.turn)||!['opening','roll','move','finished'].includes(saved.game.phase)||!saved.banks||!saved.scores)return false;
  // A completed preview match has already shown its result. Entry opens setup, not that result again.
  if(previewInternationalOnly&&saved.traditional)return false;
- if(preview&&saved.game.phase==='finished'&&Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1))return false;
+ if(preview&&!archivedAnalysis&&saved.game.phase==='finished'&&Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1))return false;
  if(daily){
   if(!['club','expert','master'].includes(saved.dailyLevel))return false;
   dailyLevel=saved.dailyLevel;
@@ -140,6 +166,7 @@ function restoreComputer(){
   target=[1,2,3,5,9,11].includes(saved.target)?saved.target:1;
   dailyHistory.push(...(saved.dailyHistory||[]));
  }
+ if(archivedAnalysis){previewAnalysisFromArchive=true;previewAbandoned=saved.previewAbandoned===true;}
  practiceMatch=saved.practiceMatch||practiceMatch;
  handNumber=saved.handNumber||1;
  reviewFrames=Array.isArray(saved.reviewFrames)?saved.reviewFrames:[];
@@ -154,7 +181,7 @@ function restoreComputer(){
  deadline=performance.now()+Math.max(0,saved.clock||0);
  if(!saved.clock)banks[game.turn]=Math.max(0,saved.bank||0);
  render();
- if(game.phase==='finished'&&isFinal()&&!previewAbandoned)queuePractice();
+ if(game.phase==='finished'&&isFinal()&&!previewAbandoned&&!archivedAnalysis)queuePractice();
  return true;
 }
 window.addEventListener('pagehide',saveComputer);
@@ -574,13 +601,18 @@ function closeResult(){
  el('result-reopen').hidden=!computer||game?.phase!=='finished';
 }
 function advanceAfterResult(){
+ if(previewAnalysisFromArchive&&!isFinal()){
+  const resumable=readMatchSnapshot();
+  if(resumable?.practiceMatch!==practiceMatch){showDailySettings();return;}
+  previewAnalysisFromArchive=false;
+ }
  if(daily&&isFinal())showDailySettings();
  else reset();
 }
 function reset(newMatch=game&&isFinal(),discardActive=false){
  if(game&&game.phase!=='finished'&&handNumber&&!discardActive)return;
  if(newMatch){
-  previewAbandoned=false;
+  forgetPreviewAnalysis();previewAnalysisFromArchive=false;previewAbandoned=false;
   scores={w:0,b:0};crawfordPlayed=false;
   practiceMatch=crypto.randomUUID();
   handNumber=0;
@@ -1614,6 +1646,7 @@ function openInspect(mode){
  if(!computer||!reviewFrames.length)return;
  closeLiveReview(false);
  stopPreviewAnalysis();inspectMode=mode;
+ if(mode==='analysis')rememberPreviewAnalysis();
  const panel=el('match-inspect').querySelector('.inspect-panel');
  panel.classList.remove('lab-analysis-open');
  panel.querySelector('.lab-analysis-views')?.remove();
@@ -1635,6 +1668,7 @@ function openInspect(mode){
  el('inspect-close').focus();
 }
 function returnToResult(){
+ forgetPreviewAnalysis();
  stopPreviewAnalysis();playback.stop();
  el('match-inspect').hidden=true;
  showResult(false);
@@ -1757,6 +1791,7 @@ function onPracticeAccount(api){
  account=api;
  void account.request('rpc/nardino_backgammon_progress',{}).then(data=>{if(!progress)setProgress(data);}).catch(()=>{});
  void syncPractice();
+ if(preview&&(previewAnalysisFromArchive||history.state?.nardinoCpuAnalysis))return;
  if(!daily){
   if(game?.phase==='finished'&&isFinal())queuePractice();
   return;
@@ -1921,11 +1956,16 @@ if(daily){
   document.addEventListener('nardino:back',event=>{
    if(event.defaultPrevented)return;event.preventDefault();backToEntry();
   });
-  const restored=restoreComputer();
-  if(!restored) {dailyLevel='expert';reset();}
-  if(!restored&&params.get('entry')==='1'){
+  const analysisRequested=!!history.state?.nardinoCpuAnalysis;
+  const analysisSnapshot=readPreviewAnalysis();
+  const analysisRestored=!!analysisSnapshot&&restoreComputer(analysisSnapshot,true);
+  const restored=analysisRestored||restoreComputer();
+  if(!restored){dailyLevel='expert';reset();}
+  if(analysisRestored)openInspect('analysis');
+  else if(analysisRequested||(!restored&&params.get('entry')==='1')){
+   if(analysisRequested)forgetPreviewAnalysis();
    showDailySettings();
-   inlinePreviewStart=board.previewInlineAISettings||null;
+   if(!analysisRequested)inlinePreviewStart=board.previewInlineAISettings||null;
   }
   else if(game.phase==='finished')showResult(false);else render();
   board.dispatchEvent(new Event('nardino-preview-automation'));
