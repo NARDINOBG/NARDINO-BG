@@ -1533,11 +1533,10 @@ function drawAnalysisArrows(board,moves=[],suggested=false){
   const node=document.createElementNS(ns,kind);for(const [k,v] of Object.entries(attributes))node.setAttribute(k,v);parent.append(node);return node;};
  const ink=suggested?'#6df7ab':'#ffad55';
  const isActive=new Set(moves.flatMap(([a,b])=>[a,b]));
- const group=item('g',{'font-family':'system-ui, sans-serif','font-weight':750,'font-size':38,'text-anchor':'middle','dominant-baseline':'central'});
+ const group=item('g',{'font-family':'system-ui, sans-serif','font-weight':800,'font-size':41,'text-anchor':'middle','dominant-baseline':'central'});
  rows.forEach((row,half)=>row.forEach((point,i)=>{
-  const x=xs[i],y=yMap(half?827:68),active=isActive.has(point);
-  item('rect',{x:x-27,y:y-23,width:54,height:46,rx:11,fill:'#0a1324',stroke:active?ink:'#4e5368','stroke-width':active?4:2},group);
-  item('text',{x,y,fill:active?ink:'#e7dfce'},group).textContent=point;
+  const x=xs[i],y=yMap(half?837:-8),active=isActive.has(point);
+  item('text',{x,y,fill:active?ink:'#fff1cf',stroke:'#0b1526','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'},group).textContent=point;
  }));
  const defs=item('defs',{}),marker=item('marker',{id:'lab-analysis-move-tip',viewBox:'0 0 12 12',refX:10,refY:6,markerWidth:2.6,markerHeight:2.6,orient:'auto'},defs);
  item('path',{d:'M0 0 L12 6 L0 12 L2 6 Z',fill:ink,stroke:'#08111c','stroke-width':1},marker);
