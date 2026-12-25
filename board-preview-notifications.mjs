@@ -59,33 +59,16 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  .lab-entry-tool-row > button.nardino-toolbar-button.site-notification-bell{position:relative;inset:auto;translate:none;transform:none;display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7;z-index:auto}
  @media(max-width:430px){.lab-entry-tool-row:has(>.site-notification-bell){gap:5px}.lab-entry-tool-row>button.nardino-toolbar-button.site-notification-bell{width:40px}}
  .site-notification-bell.has-unread{box-shadow:0 0 10px #ffce644f}
- .site-game-invite-toast{position:fixed;top:max(58px,calc(env(safe-area-inset-top,0px) + 53px));left:50%;transform:translateX(-50%);z-index:45;box-sizing:border-box;width:max-content;max-width:min(520px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:5px 7px 5px 12px;background:#172942f5;color:#fff0c8;border:1px solid #b49355;border-radius:10px;box-shadow:0 5px 18px #090a18a0;font:650 13px/1.25 system-ui}
- .site-game-invite-toast>.notice-toast-open{font:inherit;flex:1;text-align:start;min-height:36px;min-width:0;color:inherit;text-decoration:none;padding:7px 0;overflow-wrap:anywhere}
+ .site-game-invite-toast{position:fixed;top:max(var(--invite-top,60px),calc(env(safe-area-inset-top,0px) + 52px));right:max(0px,env(safe-area-inset-right,0px));z-index:10003;box-sizing:border-box;width:min(390px,calc(100vw - 20px));display:flex;align-items:stretch;gap:6px;padding:6px 10px;background:#172942fa;color:#fff0c8;border:1px solid #b49355;border-radius:12px 0 0 12px;box-shadow:0 5px 20px #090a18a0;font:650 14px/1.3 system-ui;animation:nardino-invite-slide-in .25s ease-out both}
+ @keyframes nardino-invite-slide-in{from{transform:translateX(calc(100% + env(safe-area-inset-right,0px)));opacity:.45}to{transform:translateX(0);opacity:1}}
+ @keyframes nardino-invite-slide-out{to{transform:translateX(calc(100% + env(safe-area-inset-right,0px)));opacity:0}}
+ .site-game-invite-toast[data-closing]{animation:nardino-invite-slide-out .2s ease-in both;pointer-events:none}
+ @media(prefers-reduced-motion:reduce){.site-game-invite-toast,.site-game-invite-toast[data-closing]{animation:none}}
+ .site-game-invite-toast>button{min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer}
+ .site-game-invite-toast>.notice-toast-open{flex:1;text-align:start;padding:5px 4px;font:inherit;overflow-wrap:anywhere}
  .site-game-invite-toast>.notice-toast-open:hover{text-decoration:underline}
- .site-game-invite-toast>button{flex:none;min-width:36px;min-height:36px;border:0;border-radius:6px;background:transparent;color:inherit;font:600 18px system-ui;cursor:pointer}
- .site-game-invite-toast :is(a,button):focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
- .site-notification-bell>.site-notification-count{position:absolute;inset:auto;top:-5px;right:-5px;min-width:15px;box-sizing:border-box;padding:1px 4px;border-radius:12px;background:#a52741;color:white;font:700 11px/1.2 system-ui;pointer-events:none}
- .site-notification-bell>.site-notification-count[hidden]{display:none}
- .site-notification-panel{width:min(380px,calc(100vw - 24px));max-height:75dvh;background:#101d33;color:#ffe8b9;border:1px solid #bb9257;border-radius:12px;padding:14px}
- .site-notification-panel{box-sizing:border-box;width:min(420px,calc(100vw - 24px));padding:0 14px 14px}
- .site-notification-header{display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:1;padding:13px 0 10px;background:#101d33;border-bottom:1px solid #bb925755}
- .site-notification-panel h2{font-size:1.05rem;margin:0}
- .site-notification-header button{margin:0!important;color:#ffe8b9;border:1px solid #94774e;border-radius:7px;background:#20314b;padding:.4rem .7rem;font:inherit;cursor:pointer}
- .site-notification-panel li.notice-match{margin:.6rem 0;border:1px solid #9d7e505f;border-radius:10px;padding:.65rem .75rem;background:#16263c}
- .site-notification-panel li.notice-match.is-unread{border-inline-start:3px solid #f6d587}
- .site-notification-panel .notice-match .notice-kind{font-size:.86rem;font-weight:800;color:#ffe7af;margin-bottom:.35rem}
- .site-notification-panel .notice-match details p{margin:.6rem 0;color:#e5d8c0}
- .site-notification-panel li a.notice-enter{display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;margin:.55rem 0 .15rem;border:1px solid #d6b476;border-radius:9px;background:#263e58;padding:.35rem .7rem;color:#ffecbd}
- .site-notification-panel ul{list-style:none;padding:0}
- .site-notification-panel li{border-bottom:1px solid #bb925755;padding:.55rem 0}
- .site-notification-panel a{color:inherit}
- .site-notification-panel li.is-unread{border-left:3px solid #f6d587;padding-inline-start:8px}
- .site-notification-panel .notice-kind{display:block;font-size:.72rem;color:#d8bd87;margin-bottom:4px;text-transform:none}
- .site-notification-panel .notice-date{display:block;font-size:.72rem;color:#b8b6b6;margin-top:4px}
- .site-notification-panel summary{cursor:pointer;font-weight:700}
- .site-notification-panel details p{white-space:pre-wrap;overflow-wrap:anywhere}
- .site-notification-panel li a{display:block;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
- .site-notification-panel button{margin-top:8px}
+ .site-game-invite-toast>.notice-toast-dismiss{flex:0 0 44px;border-inline-start:1px solid #b4935588;font:650 24px/1 system-ui}
+ .site-game-invite-toast button:focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
  .site-notification-panel::backdrop{background:#020710a6}
  `;
  panel.append(header,list);document.head.append(style);
@@ -118,11 +101,26 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   }catch{if(session.user.id===accountId)errors.add(item.id);}
   finally{busy.delete(item.id);paint();void refresh();}
  }
- const popupHost=mount?.closest('.lab-entry')||document.body;
+ const popupHost=document.body;
+ const outsideInvite=event=>{if(inviteToast&&!event.composedPath().includes(inviteToast))closeInviteToast(true);};
+ const escapeInvite=event=>{if(event.key==='Escape'&&inviteToast)closeInviteToast(true);};
+ function placeInvite(popup){
+  const bar=(mount!==document.body&&mount)||document.querySelector('#homeMenuControls,[data-game-header],.portal-top,.game-nav');
+  const help=bar?.querySelector('.lab-entry-help,[aria-label="Help"]');
+  const rect=(help||bar)?.getBoundingClientRect();
+  if(rect?.height&&rect.bottom>0)popup.style.setProperty('--invite-top',Math.min(Math.max(52,rect.bottom+7),Math.max(52,innerHeight-105))+'px');
+ }
  const canToast=()=>!document.hidden&&isActive()&&(Boolean(mount)||document.body.classList.contains('games-visible'));
  const displayed=new Set();
- function closeInviteToast(){
-  clearTimeout(inviteToastTimer);inviteToast?.remove();inviteToast=null;
+ function closeInviteToast(animate=false){
+  clearTimeout(inviteToastTimer);
+  const popup=inviteToast;if(!popup)return;
+  inviteToast=null;
+  document.removeEventListener('pointerdown',outsideInvite,true);
+  document.removeEventListener('keydown',escapeInvite);
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){popup.remove();return;}
+  popup.dataset.closing='';popup.setAttribute('aria-hidden','true');popup.inert=true;
+  popup.addEventListener('animationend',()=>popup.remove(),{once:true});setTimeout(()=>popup.remove(),260);
  }
  function showNewGameInvite(){
   if(!canToast()){closeInviteToast();return;}
@@ -136,9 +134,11 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   const popup=element('aside');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;popup.setAttribute('role','status');
   const invite=element('button',l('Game invitation from ','دعوت بازی از ')+item.name);
   invite.type='button';invite.className='notice-toast-open';invite.onclick=()=>{markRead(item);openBell(itemKey(item));};
-  const dismiss=element('button','×');dismiss.type='button';dismiss.setAttribute('aria-label',l('Dismiss invitation notice','بستن نوار دعوت'));dismiss.onclick=closeInviteToast;
-  popup.append(invite,dismiss);popupHost.append(popup);inviteToast=popup;
-  inviteToastTimer=setTimeout(closeInviteToast,8500);
+  const dismiss=element('button','›');dismiss.type='button';dismiss.className='notice-toast-dismiss';dismiss.dir='ltr';dismiss.setAttribute('aria-label',l('Slide invitation away','جمع کردن اعلان دعوت'));dismiss.onclick=()=>closeInviteToast(true);
+  popup.append(invite,dismiss);placeInvite(popup);popupHost.append(popup);inviteToast=popup;
+  document.addEventListener('pointerdown',outsideInvite,true);
+  document.addEventListener('keydown',escapeInvite);
+  inviteToastTimer=setTimeout(()=>closeInviteToast(true),8500);
  }
  async function connect(session){
   if(subscribedUser===session.user.id&&accessToken===session.token&&channel)return;
