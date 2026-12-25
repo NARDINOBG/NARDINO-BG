@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="441">
+<meta name="board-preview-version" content="442">
 <meta name="nardino-release-note" content="Exit, Result and New Game controls">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
@@ -594,10 +594,11 @@ html.nardino-embedded-match.spectator #board #pieces .checker{width:var(--lab-re
 .board-lab #inspect-analysis .lab-analysis-legend{display:flex;flex-wrap:wrap;gap:.4em 1em}
 .board-lab #inspect-analysis .lab-analysis-legend span::before{content:"";display:inline-block;width:1.2em;margin-inline-end:.35em;vertical-align:.24em;border-top:2px solid currentColor}
 .board-lab #inspect-analysis .lab-analysis-legend .lab-analysis-suggested::before{border-top-style:dashed}
-.board-lab #board #profile-right .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;overflow:hidden;z-index:1;color:#65ff42;font:750 6.2px ui-monospace,monospace;text-anchor:middle;opacity:1;transition:opacity .18s linear}
+.board-lab #board #profile-right .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;overflow:hidden;z-index:1;color:#65ff42;font:800 13px ui-monospace,monospace;text-anchor:middle;opacity:1;transition:opacity .18s linear}
 .board-lab #board #profile-right .lab-ai-rain text{fill:currentColor;paint-order:stroke}
 .board-lab #board #profile-right .lab-ai-rain .lab-ai-rain-head{fill:#d6ffb3;filter:drop-shadow(0 0 1.2px #76ff28)}
-.board-lab #board #profile-right .lab-ai-rain-stream{animation:lab-ai-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
+.board-lab #board #profile-right .lab-ai-rain-stream{animation:lab-ai-profile-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
+@keyframes lab-ai-profile-rain-fall{from{transform:translateY(-14px)}to{transform:translateY(198px)}}
 @keyframes lab-ai-rain-fall{from{transform:translateY(-8px)}to{transform:translateY(162px)}}
 .board-lab #board[data-turn-cue="local"] #profile-right .lab-ai-rain{opacity:.43}
 html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
@@ -1851,6 +1852,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 @media(prefers-reduced-motion:reduce){.lab-result-choice-dock button{animation:none!important}}
 </style>
 <link rel="stylesheet" href="/NARDINO-BG/backgammon-play/result-action-icons.css?v=441">
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=441"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=442"></script>
 </body>
 </html>

@@ -1143,16 +1143,16 @@ function installNardinoAIAvatar(board){
  portrait.src='data:image/svg+xml,'+encodeURIComponent(avatar);
  const rain=document.createElementNS('http://www.w3.org/2000/svg','svg');
  rain.setAttribute('viewBox','0 0 100 100');rain.setAttribute('aria-hidden','true');rain.classList.add('lab-ai-rain');
- const alphabet='NARDINO0123456789',spacing=[.64,1.51,2.31,1.08,.12,2.2,1.7,.35,1.93,.79,2.72,1.15,1.57];
+ const spacing=[.64,1.51,2.31,1.08,.12,2.2,1.7,.35];
+ const binaryPatterns=['01011','1010','00101','100110','10101','010110','11000','00101'];
  const lines=spacing.map((delay,column)=>{
-  const x=3+7.8*column+(column%3-1)*.7,len=5+((column*7)%6),duration=1.78+(column*3%8)*.19;
+  const x=6.2+12.5*column+(column%3-1)*.6,pattern=binaryPatterns[column],len=pattern.length,duration=2.85+(column*3%8)*.19;
   const glyphs=Array.from({length:len},(_,row)=>{
-   const y=-(len-1-row)*(5.1+(column%4)*.29),i=(column*7+row*5+row*row)%alphabet.length;
-   const opacity=(.12+.88*(row/(len-1))**1.55).toFixed(2),head=row===len-1;
-   return '<text x="'+x+'" y="'+y+'" opacity="'+opacity+'"'+(head?' class="lab-ai-rain-head"':'')+'>'+alphabet[i]+'</text>';
+   const y=-(len-1-row)*(12.4+(column%3)*.46);
+   const opacity=(.28+.72*(row/(len-1))**1.35).toFixed(2),head=row===len-1;
+   return '<text x="'+x+'" y="'+y+'" opacity="'+opacity+'"'+(head?' class="lab-ai-rain-head"':'')+'>'+pattern[row]+'</text>';
   }).join('');
-  const streak='<path d="M'+x+' -25V-1" stroke="currentColor" stroke-width=".48" opacity=".27"/>';
-  return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+delay+'s;--rain-rest:'+(16+(column*17)%91)+'px">'+streak+glyphs+'</g>';
+  return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+delay+'s;--rain-rest:'+(22+(column*17)%86)+'px">'+glyphs+'</g>';
  }).join('');
  rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
  profile.append(rain);
