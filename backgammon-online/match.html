@@ -288,18 +288,12 @@ html.iphone-online-match.approved-online,html.iphone-online-match.approved-onlin
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
 #reopenResult[hidden]{display:none}
 </style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>
-.reconnect-clock{--reconnect-fill:0%;box-sizing:border-box;position:relative;isolation:isolate;display:grid;place-content:center;gap:5px;width:clamp(104px,43dvh,220px);aspect-ratio:1;border-radius:50%;text-align:center;color:#e7f6ff;font:700 clamp(10px,3dvh,17px)/1.2 system-ui;background:conic-gradient(#64cbff var(--reconnect-fill),#194070 var(--reconnect-fill));box-shadow:0 0 25px #2d9fff85,0 6px 24px #041225cc}
-.reconnect-clock::before{content:'';position:absolute;inset:clamp(4px,1.6dvh,8px);border-radius:inherit;background:radial-gradient(circle at 50% 40%,#1c64b3,#101f4d 63%,#08152f);z-index:-1}
+.reconnect-clock{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:.65em;white-space:nowrap;text-align:center;color:#79d0ff;font:800 clamp(15px,min(3.7vw,5.4dvh),30px)/1.15 system-ui;text-shadow:0 1px 3px #061326,0 0 12px #2986da;font-variant-numeric:tabular-nums}
 .reconnect-clock[hidden]{display:none!important}
-.reconnect-clock span{display:block;padding:0 .7em}
-.reconnect-clock strong{display:block;font:800 clamp(22px,9dvh,55px)/1 system-ui;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#f1fbff;text-shadow:0 0 11px #62caff}
-@keyframes checkPeerConnection{50%{box-shadow:0 0 32px #58c0ffb0,0 6px 24px #041225cc}} 
-#disconnectClock[data-checking]{animation:checkPeerConnection 1.1s ease-in-out infinite}
-#disconnectClock[data-checking] strong:empty{display:none}
-@media(prefers-reduced-motion:reduce){#disconnectClock[data-checking]{animation:none}}
-#disconnectClock{position:fixed;z-index:24;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;pointer-events:none}
-#connectionBudget{width:clamp(82px,33dvh,172px);margin:10px auto}
-#connectionBudget strong{font-size:clamp(20px,7dvh,44px)}
+.reconnect-clock strong:empty{display:none}
+#disconnectClock{position:fixed;z-index:24;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:.4em .65em;border-radius:.55em;background:#09182ae8;pointer-events:none}
+#connectionBudget{margin:10px auto}
+#connectionPanel:has(#connectionBudget:not([hidden])) #connectionTitle{display:none}
 @media(max-height:385px){.connection-panel:has(#connectionBudget:not([hidden])){padding:9px 14px}.connection-panel:has(#connectionBudget:not([hidden])) p{margin:7px 0}}
 </style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=274-haptics"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=317-full-left-no-toolbar">
 <style>
@@ -1493,19 +1487,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const hasClock=Number.isFinite(remainingMs)&&!game?.matchFinished;
   const checking=!local&&!hasClock&&opponentConnectionCheck&&!game?.matchFinished;
   clock.hidden=(!hasClock&&!checking)||connectionLost;
-  clock.toggleAttribute('data-checking',checking);
   const budget=$('connectionBudget');budget.hidden=!connectionLost||!!game?.matchFinished;
-  function paintRing(element,label,output,title){
+  function paintText(label,output,title){
    const text=hasClock?fmtTime(Math.max(0,remainingMs/1000)):'';
    if(label.textContent!==title)label.textContent=title;
    if(output.textContent!==text)output.textContent=text;
-   element.style.setProperty('--reconnect-fill',(hasClock?Math.max(0,Math.min(100,remainingMs/1800)):0)+'%');
   }
-  if(!budget.hidden)paintRing(budget,$('connectionBudgetLabel'),$('connectionBudgetTime'),
-   hasClock?(serverForThisSide?(fa?'اتصال مجدد':'Reconnecting'):(fa?'مهلت تقریبی برگشت':'Approx. reconnect time'))
-    :(fa?'در حال بررسی مهلت اتصال':'Checking reconnect time'));
-  if(!clock.hidden)paintRing(clock,$('disconnectClockLabel'),$('disconnectClockTime'),
-   checking?(fa?'در حال بررسی اتصال حریف…':'Checking opponent’s connection…'):local?(fa?'اتصال مجدد':'Reconnecting'):(fa?'اتصال مجدد حریف':'Opponent reconnecting'));
+  if(!budget.hidden)paintText($('connectionBudgetLabel'),$('connectionBudgetTime'),fa?'در حال اتصال مجدد':'Reconnecting');
+  if(!clock.hidden)paintText($('disconnectClockLabel'),$('disconnectClockTime'),
+   checking?(fa?'در حال بررسی اتصال حریف…':'Checking opponent’s connection…'):local?(fa?'در حال اتصال مجدد':'Reconnecting'):(fa?'حریف در حال اتصال مجدد است':'Opponent reconnecting'));
+
  }
  setInterval(renderDisconnectClock,250);
  let lastServerSuccessAt=Date.now();
