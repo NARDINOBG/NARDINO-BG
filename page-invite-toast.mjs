@@ -1,2 +1,2 @@
-import {mountPageInviteToast} from './board-preview-notifications.mjs?v=410-clean-tap';
+import {mountPageInviteToast} from './board-preview-notifications.mjs?v=411-reconnect';
 mountPageInviteToast();

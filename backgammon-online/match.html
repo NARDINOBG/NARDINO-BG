@@ -367,7 +367,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
  <div class="match-review-actions"><button type="button" id="reviewOpen">Review</button><button type="button" id="analysisOpen">Analysis</button><a id="reviewBack" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></div>
  <div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
 </div>
-<div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
+<div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><p id="connectionBudget" role="timer" aria-live="off" hidden></p><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
 <div class="game-controls" id="gameControls" hidden><div id="turnInfo"></div><div id="diceRow"></div><button id="rollButton" hidden>Roll</button><button id="resetSelection" hidden>Clear selection</button><div id="moveHint"></div></div>
 </main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script>
@@ -1204,7 +1204,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'410',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'411',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1432,7 +1432,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    action('move',{from:move[0],to:move[1],die:move[2]});
  }
 
- let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=0, opponentDeadline=0;
+ let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=null, opponentDeadline=0, localOfflineAt=0;
+ let visibilityPresenceTimer=null,matchPageDeparting=false,presenceAbort=null;
  // Keep this lease in sync with web_backgammon_disconnect_at.
  // A local network error does not start a new reconnect budget.
  function reconnectDeadline(requestStart,responseEnd,remainingMs,background){
@@ -1443,14 +1444,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const local=connectionLost||game?.webDisconnectSide===role;
   const serverDeadline=parseServerTime(game?.webDisconnectDeadline);
   const serverForThisSide=Number.isFinite(serverDeadline)&&(!local||game?.webDisconnectSide===role);
+  const saved=window.nardinoMatchResume?.current?.();
+  const knownBudget=ownReconnectMs??(saved?.room===roomId&&Number.isFinite(saved.reconnectMs)?saved.reconnectMs:null);
+  const cap=knownBudget===null?NaN:Math.min(180000,Math.max(0,knownBudget));
+  const estimate=Number.isFinite(cap)&&localOfflineAt?cap-(Date.now()-localOfflineAt):NaN;
   const remainingMs=serverForThisSide?serverDeadline-serverOffsetMs-Date.now()
-   :local?(ownPresenceDeadline?Math.min(ownReconnectMs,ownPresenceDeadline-Date.now()):NaN)
+   :local?(Number.isFinite(estimate)?estimate:ownPresenceDeadline?Math.min(cap,ownPresenceDeadline-Date.now()):NaN)
    :(opponentDeadline?opponentDeadline-Date.now():NaN);
-  clock.hidden=!Number.isFinite(remainingMs)||!!game?.matchFinished;
+  const hasClock=Number.isFinite(remainingMs)&&!game?.matchFinished;
+  clock.hidden=!hasClock||connectionLost;
+  const budget=$('connectionBudget');budget.hidden=!connectionLost||!!game?.matchFinished;
+  if(!budget.hidden){
+   const value=hasClock?((serverForThisSide?(fa?'فرصت برگشت':'Time to reconnect'):(fa?'فرصت تقریبی برگشت':'Approx. time to reconnect'))+' · '+fmtTime(Math.max(0,remainingMs/1000)))
+    :(fa?'در حال بررسی مهلت باقی‌ماندهٔ اتصال…':'Checking remaining reconnect time…');
+   if(budget.textContent!==value)budget.textContent=value;
+  }
   if(clock.hidden)return;
-  const remaining=Math.max(0,Math.ceil(remainingMs/1000));
-  const text=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(remaining);
-  if(clock.textContent!==text)clock.textContent=text;
+  const value=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(Math.max(0,remainingMs/1000));
+  if(clock.textContent!==value)clock.textContent=value;
  }
  setInterval(renderDisconnectClock,250);
  let lastServerSuccessAt=Date.now();
@@ -1464,7 +1475,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    $('connectionPanel').classList.remove('hidden');
  }
  function showConnectionLost(message){
-   if(!room)return;
+   if(!room||game?.matchFinished)return;
+   if(!connectionLost)localOfflineAt=Date.now();
    connectionLost=true;renderDisconnectClock();
    $('connectionTitle').textContent=fa?'ارتباط با مسابقه قطع شده':'Match connection lost';
    $('connectionMessage').textContent=message||(fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.');
@@ -1473,20 +1485,21 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function connectionRestored(){
    const recovering=connectionLost;
-   connectionLost=false;renderDisconnectClock();
+   connectionLost=false;localOfflineAt=0;renderDisconnectClock();
    $('connectionPanel').classList.add('hidden');
    $('serverState').classList.remove('error');
    set('serverState',I.server);
    if(recovering)toast(fa?'ارتباط با مسابقه دوباره برقرار شد.':'Match connection restored.');
  }
- window.addEventListener('offline',()=>showConnectionLost());
+ window.addEventListener('offline',()=>{clearTimeout(visibilityPresenceTimer);showConnectionLost();});
  function reconnectToBoard(){
    if(room)void sendPresenceHeartbeat().then(()=>{refreshGame();pollQuickChat()});
  }
- window.addEventListener('pageshow',e=>{if(e.persisted)reconnectToBoard()});
+ window.addEventListener('pageshow',e=>{matchPageDeparting=false;if(e.persisted)reconnectToBoard()});
  window.addEventListener('online',reconnectToBoard);
  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden)void sendPresenceHeartbeat();
+   clearTimeout(visibilityPresenceTimer);
+   if(document.hidden)visibilityPresenceTimer=setTimeout(()=>{if(document.hidden&&!matchPageDeparting)void sendPresenceHeartbeat();},400);
    else reconnectToBoard();
  });
  let consecutivePollFailures=0;
@@ -1530,13 +1543,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let sentBackground=null;
  let heartbeatFailureCount=0;
  function sendPresenceHeartbeat(){
-   if(!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
+   if(matchPageDeparting||!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
    if(presenceHeartbeatBusy)return presenceHeartbeatBusy;
    const background=document.hidden;
    presenceHeartbeatBusy=(async()=>{
     try{
      const requestStart=Date.now();
-     const {data,error}=await sb.rpc('nardino_web_match_presence_v2',{p_room_id:roomId,p_background:background});
+     const request=sb.rpc('nardino_web_match_presence_v2',{p_room_id:roomId,p_background:background});
+     presenceAbort=typeof AbortController==='function'?new AbortController():null;
+     const {data,error}=await (presenceAbort&&typeof request.abortSignal==='function'?request.abortSignal(presenceAbort.signal):request);
+     if(matchPageDeparting)return;
      const responseEnd=Date.now();
      if(error)throw error;
      if(Number.isFinite(data?.ownRemainingMs)){
@@ -1553,8 +1569,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
      heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
     }finally{
-     presenceHeartbeatBusy=null;
-     if(background!==document.hidden&&presenceHeartbeatSupported)void sendPresenceHeartbeat();
+     presenceHeartbeatBusy=null;presenceAbort=null;
+     if(!matchPageDeparting&&background!==document.hidden&&presenceHeartbeatSupported){
+      if(document.hidden){clearTimeout(visibilityPresenceTimer);visibilityPresenceTimer=setTimeout(()=>{if(document.hidden&&!matchPageDeparting)void sendPresenceHeartbeat();},400);}
+      else void sendPresenceHeartbeat();
+     }
     }
    })();
    return presenceHeartbeatBusy;
@@ -1690,6 +1709,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     let presenceToken=data.session?.access_token;
     sb.auth.onAuthStateChange((_,session)=>{presenceToken=session?.access_token;});
     window.addEventListener('pagehide',()=>{
+     matchPageDeparting=true;clearTimeout(visibilityPresenceTimer);presenceAbort?.abort();
      try{localStorage.removeItem('nardino_match_tab:'+roomId)}catch{}
      if(!game?.matchFinished){
       const token=presenceToken;
