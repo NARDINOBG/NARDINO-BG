@@ -7,10 +7,12 @@ import {invitationURL} from './backgammon-online/friendly-api.mjs';
 const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const matchURL=(game,id)=>{
+const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'389'})):'';
+const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
- if(game==='backgammon')return siteURL(invitationURL(id));
+ if(game==='backgammon')return readyBackgammonURL(id,room)||siteURL(invitationURL(id));
  return '';
 };
 const localPath=location.pathname.startsWith(base.pathname)?'/'+location.pathname.slice(base.pathname.length):location.pathname;
@@ -155,7 +157,7 @@ function install(){
    li.classList.toggle('is-unread',unreadItem(item));
    if(item.type==='personal'){
     const publicInvite=uuid.test(item.public_invite_room_id||'');
-    const route=publicInvite?siteURL('backgammon-online/play.html?friends=1&inapp=1&invite='+item.public_invite_room_id+'&v=193'):matchURL(item.match_game,item.match_booking_id);
+    const route=publicInvite?siteURL('backgammon-online/play.html?friends=1&inapp=1&invite='+item.public_invite_room_id+'&v=193'):matchURL(item.match_game,item.match_booking_id,item.readyRoom);
     const gameName=item.match_game==='chess'?l('Chess','شطرنج'):l('Backgammon','تخته‌نرد');
     const kind=element('span',route?gameName:l('Personal notification','اعلان شخصی'));kind.className='notice-kind';
     const title=route?localizedLine(item.title,item.title.includes(' / ')?' / ':' · '):item.title;
@@ -164,7 +166,7 @@ function install(){
     details.open=openKeys.has(li.dataset.noticeKey);
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     li.append(kind,details);
-    if(route){li.classList.add('notice-match');li.append(matchLink(item,route,publicInvite?'public-invite':item.match_game));}
+    if(route){li.classList.add('notice-match');li.append(matchLink(item,route,publicInvite||item.match_game==='backgammon'&&!item.readyRoom?'public-invite':item.match_game));}
    }else if(item.type==='referral'){
     li.append(element('span',l(item.username+' registered from your invite link',item.username+' با لینک دعوتت ثبت‌نام کرد')));
     const add=element('button',item.read_at?l('Send friend request','ارسال درخواست دوستی'):l('Add to Friends','افزودن به دوستان'));
@@ -197,10 +199,10 @@ function install(){
     if(kind){const subtitle=element('span',kind);subtitle.className='notice-kind';li.append(subtitle);}
     const link=element('a',label);link.href=item.url;
     if(item.type==='news'||item.type==='game')link.addEventListener('click',()=>markRead(item));
-    if(item.type==='game'&&!item.spectator&&!item.live){
+    if(item.type==='game'&&!item.spectator){
      li.classList.add('notice-match');
      const game=element('span',l('Backgammon','تخته‌نرد'));game.className='notice-kind';
-     li.append(game,element('strong',label),matchLink(item,item.url,'backgammon'));
+     li.append(game,element('strong',label),matchLink(item,item.url,item.live?'backgammon':'public-invite'));
     }else li.append(link);
    }
    if(item.created_at){const date=element('time',dateLabel(item));date.className='notice-date';date.dateTime=item.created_at;li.append(date);}
@@ -237,9 +239,10 @@ function install(){
    const incoming=friends.status==='fulfilled'?friends.value.filter(row=>row.status==='pending'&&!row.from_me)
     .map(row=>({type:'friend',id:row.id,name:row.username,url:siteURL('contacts.html#requests')})):items.filter(row=>row.type==='friend');
    const linkedMatches=new Set(personal.status==='fulfilled'?personal.value.filter(row=>row.match_game==='backgammon').map(row=>row.match_booking_id):items.filter(row=>row.match_game==='backgammon').map(row=>row.match_booking_id));
-   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&(!row.room||row.spectator_ready)&&row.role!=='host'&&!linkedMatches.has(row.id))
-    .map(row=>({type:'game',id:row.id,name:row.host,opponent:row.opponent,spectator:row.spectator_ready===true,live:!!row.room,
-     url:siteURL(row.spectator_ready===true?'backgammon-online/watch.html?booking='+encodeURIComponent(row.id):invitationURL(row.id))})):items.filter(row=>row.type==='game');
+   const readyRooms=new Map(games.status==='fulfilled'?games.value.filter(row=>row.role==='opponent'&&row.accepted&&!row.expired&&!row.finished&&uuid.test(row.room||'')).map(row=>[row.id,row.room]):[]);
+   const invited=games.status==='fulfilled'?games.value.filter(row=>!row.expired&&!row.finished&&(!row.room||row.spectator_ready||readyRooms.has(row.id))&&row.role!=='host'&&!linkedMatches.has(row.id))
+    .map(row=>({type:'game',id:row.id,name:row.host,opponent:row.opponent,spectator:row.spectator_ready===true,live:readyRooms.has(row.id),
+     url:row.spectator_ready===true?siteURL('backgammon-online/watch.html?booking='+encodeURIComponent(row.id)):matchURL('backgammon',row.id,readyRooms.get(row.id))})):items.filter(row=>row.type==='game');
    const joinRequests=joins.status==='fulfilled'?joins.value.map(row=>({
     type:'join',id:row.id,name:row.guest_name,url:siteURL('backgammon-online/play.html#room-'+encodeURIComponent(row.id))
    })):items.filter(row=>row.type==='join');
@@ -251,7 +254,7 @@ function install(){
    const availableBackgammon=new Set(games.status==='fulfilled'
     ?games.value.filter(row=>!row.expired&&!row.finished).map(row=>row.id):[]);
    const individual=(personal.status==='fulfilled'?personal.value.map(row=>{
-    if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal'};
+    if(row.read_at)readPersonal.add(row.id);return {...row,type:'personal',readyRoom:readyRooms.get(row.match_booking_id)};
    }):items.filter(row=>row.type==='personal'))
     .filter(row=>(!row.public_invite_until||Date.parse(row.public_invite_until)>Date.now())
      &&(row.match_game!=='backgammon'||!row.match_booking_id||availableBackgammon.has(row.match_booking_id)));

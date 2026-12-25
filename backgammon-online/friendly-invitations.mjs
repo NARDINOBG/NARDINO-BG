@@ -20,6 +20,7 @@ const params=new URLSearchParams(location.search);
 const labInvite=params.get('lab')==='1',embedded=labInvite&&params.get('embed')==='1'&&window.parent!==window;
 if(embedded)document.documentElement.classList.add('lab-embedded-friend');
 const booking=params.get('booking');
+const finishRouting=()=>document.documentElement.classList.remove('invitation-routing');
 const tokenPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const incomingOpponent=new URLSearchParams(location.hash.slice(1)).get('opponent');
 const claimKey='nardino-bg-opponent-invitation';
@@ -56,7 +57,7 @@ function action(text,run){
    notice.textContent=error.message==='NARDINO_CHECK_IN_EXPIRED'?expiredMessage():
     error.message==='NARDINO_CHECK_IN_EARLY'?local('Check-in opens three minutes before the match.','ثبت حضور سه دقیقه قبل از بازی باز می‌شود.'):error.message;
   }
-  finally{button.disabled=false;busy=false;}
+  finally{button.disabled=false;busy=false;if(!joiningBooking)finishRouting();}
  };
  return button;
 }
@@ -144,6 +145,7 @@ async function respondToNamed(item,accept){
  const response=accept?await api.rpc('opponent_link_v1',{p_token:token,p_accept:true})
   :await api.rpc('decline_opponent_link_v1',{p_token:token});
  if(response?.status!==(accept?'accepted':'declined'))throw new Error(local('This invitation is no longer open.','این دعوت دیگر باز نیست.'));
+ if(accept&&item.private_play_now&&booking===item.id&&!embedded)document.documentElement.classList.add('invitation-routing');
  await refresh(true);
 }
 function render(){
@@ -238,11 +240,13 @@ function render(){
 const withoutClock=(key,value)=>key==='server_time'?undefined:value;
 const selectedPlayer=items=>items.find(item=>item.id===booking&&(item.role==='host'||item.role==='opponent')&&item.accepted&&!item.finished&&!item.expired&&!item.amount);
 function openSelectedMatch(item){
- if(joiningBooking||document.hidden||!tokenPattern.test(item?.room||''))return;
+ if(joiningBooking)return true;
+ if(document.hidden||!tokenPattern.test(item?.room||''))return false;
  joiningBooking=true;
- if(embedded){parent.postMessage({type:'nardino-friend-begin',room:item.room,booking:item.id},location.origin);return;}
+ if(embedded){parent.postMessage({type:'nardino-friend-begin',room:item.room,booking:item.id},location.origin);return true;}
  const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,v:'388',...(labInvite?{appearance:'1'}:{})});
- location.assign('./match.html?'+query);
+ location.replace('./match.html?'+query);
+ return true;
 }
 addEventListener('pageshow',event=>{if(event.persisted)joiningBooking=false;});
 async function refresh(force=false){
@@ -264,8 +268,9 @@ async function refresh(force=false){
    next=await api.rpc('invitations',{p_booking:booking});
   }
   selected=selectedPlayer(next);
+  if(selected?.room&&openSelectedMatch(selected))return;
   if(force||JSON.stringify(next,withoutClock)!==JSON.stringify(rows,withoutClock)) {rows=next;render();}
-  if(selected?.room)openSelectedMatch(selected);
+  finishRouting();
  }finally{refreshing=false;}
 }
 document.addEventListener('backgammonlanguage',render);
@@ -275,8 +280,8 @@ try{
  if(claimRoute){
   render();
   if(api&&tokenPattern.test(claimToken||''))await loadClaim();
- }else if(api){await refresh(true);}else render();
-}catch(error){notice.textContent=error.message;}
+ }else if(api){await refresh(true);}else{render();finishRouting();}
+}catch(error){finishRouting();notice.textContent=error.message;}
 setInterval(()=>refresh().catch(()=>{}),4000);
 setInterval(()=>{if(!document.hidden)waitingPanels.forEach(panel=>panel.tick());},250);
 addEventListener('focus',()=>refresh().catch(()=>{}));
