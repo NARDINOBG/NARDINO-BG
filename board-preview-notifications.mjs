@@ -59,7 +59,9 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  .lab-entry-tool-row > button.nardino-toolbar-button.site-notification-bell{position:relative;inset:auto;translate:none;transform:none;display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7;z-index:auto}
  @media(max-width:430px){.lab-entry-tool-row:has(>.site-notification-bell){gap:5px}.lab-entry-tool-row>button.nardino-toolbar-button.site-notification-bell{width:40px}}
  .site-notification-bell.has-unread{box-shadow:0 0 10px #ffce644f}
- .site-game-invite-toast{position:fixed;top:max(var(--invite-top,60px),calc(env(safe-area-inset-top,0px) + 52px));right:max(0px,env(safe-area-inset-right,0px));z-index:10003;box-sizing:border-box;width:min(390px,calc(100vw - 20px));display:flex;align-items:stretch;gap:6px;padding:6px 10px;background:#172942fa;color:#fff0c8;border:1px solid #b49355;border-radius:12px 0 0 12px;box-shadow:0 5px 20px #090a18a0;font:650 14px/1.3 system-ui;animation:nardino-invite-slide-in .25s ease-out both}
+ .site-game-invite-toast{position:fixed;top:max(var(--invite-top,60px),calc(env(safe-area-inset-top,0px) + 52px));right:max(0px,env(safe-area-inset-right,0px));left:auto;bottom:auto;margin:0;z-index:10003;box-sizing:border-box;width:min(390px,calc(100vw - 20px));display:flex;align-items:stretch;gap:6px;padding:6px 10px;background:#172942fa;color:#fff0c8;border:1px solid #b49355;border-radius:12px 0 0 12px;box-shadow:0 5px 20px #090a18a0;font:650 14px/1.3 system-ui;animation:nardino-invite-slide-in .25s ease-out both}
+ .site-game-invite-toast:not([open]){display:none}
+ .site-game-invite-toast::backdrop{background:#020610a6;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
  @keyframes nardino-invite-slide-in{from{transform:translateX(calc(100% + env(safe-area-inset-right,0px)));opacity:.45}to{transform:translateX(0);opacity:1}}
  @keyframes nardino-invite-slide-out{to{transform:translateX(calc(100% + env(safe-area-inset-right,0px)));opacity:0}}
  .site-game-invite-toast[data-closing]{animation:nardino-invite-slide-out .2s ease-in both;pointer-events:none}
@@ -91,7 +93,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify([...history.values()].slice(0,20)));}catch{}};
  let panelFromDrawer=false;
  const openBell=(key)=>{closeInviteToast();panelFromDrawer=Boolean(key);paint(true,key,true);if(!panel.open)panel.showModal();void refresh();};
- async function respond(item,accept,fromDrawer=false){
+ async function respond(item,accept){
   const session=currentSession;
   if(!session||session.user.id!==accountId||busy.has(item.id)||item.status!=='pending')return false;
   busy.add(item.id);errors.delete(item.id);paint();
@@ -101,7 +103,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     :accept?await friendRPC(session,'nardino_friendly_open',{p_booking:item.id,p_accept:true}):null;
    if(session.user.id!==accountId)return false;
    if(!value||item.token&&value.status!==(accept?'accepted':'declined'))throw Error('Invitation unavailable');
-   if(!fromDrawer)markRead(item);item.status=accept?'accepted':'declined';
+   markRead(item,true);item.status=accept?'accepted':'declined';
    const visible=items.find(row=>itemKey(row)===itemKey(item));if(visible)visible.status=item.status;
    history.set(itemKey(item),{...item,token:undefined,url:undefined});save();return true;
   }catch{if(session.user.id===accountId)errors.add(item.id);return false;}
@@ -109,25 +111,28 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  }
  async function joinFromDrawer(item,popup,status){
   const session=currentSession;
-  const current=()=>session&&session.user.id===accountId&&inviteToast===popup&&isActive()&&!document.hidden;
+  const current=()=>session&&session.user.id===accountId&&inviteToast===popup&&isActive();
+  const finish=(en,fa)=>{say(en,fa);setTimeout(()=>{if(inviteToast===popup)closeInviteToast(true);},2500);};
   const rows=()=>friendRPC(session,'nardino_friendly_invitations',{p_booking:item.id});
   const pick=list=>list?.find(row=>row.id===item.id&&row.role==='opponent');
   const say=(en,fa)=>{status.hidden=false;status.textContent=l(en,fa);};
   const openReady=row=>{
    const url=row?.accepted&&!row.expired&&!row.finished&&readyBackgammonURL(item.id,row.room);
-   if(!url||!current())return false;
+   if(!url||!current()||document.hidden)return false;
    const target=new URL(url);target.searchParams.set('lang',document.documentElement.lang||'en');location.assign(target.href);return true;
   };
   say('Accepted · connecting…','پذیرفته شد؛ در حال اتصال…');
   let checked=false,opened=false;
-  for(let n=0;n<16&&current();n++){
+  for(let n=0;n<16&&current();){
+   if(document.hidden){await new Promise(resolve=>setTimeout(resolve,1100));continue;}
+   n++;
    try{
     const row=pick(await rows());if(!current())return;
     if(openReady(row))return;
-    if(!row||row.finished||row.expired||row.named_opponent_declined){say('This match is no longer available.','این بازی دیگر در دسترس نیست.');return;}
+    if(!row||row.finished||row.expired||row.named_opponent_declined){finish('This match is no longer available.','این بازی دیگر در دسترس نیست.');return;}
     const clock=Date.parse(row.server_time)||Date.now(),start=Date.parse(row.starts_at),due=Number.isFinite(start)&&start<=clock;
     if(row.accepted&&!row.private_play_now&&start>clock){
-     say('Accepted · your match is scheduled.','دعوت پذیرفته شد؛ بازی در زمان تعیین‌شده شروع می‌شود.');return;
+     finish('Accepted · your match is scheduled.','دعوت پذیرفته شد؛ بازی در زمان تعیین‌شده شروع می‌شود.');return;
     }
     if(row.accepted&&!row.checked_in&&row.reminder&&!checked){
      await friendRPC(session,'nardino_friendly_check_in',{p_booking:item.id});checked=true;if(!current())return;
@@ -139,11 +144,9 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    }catch{}
    await new Promise(resolve=>setTimeout(resolve,1100));
   }
-  if(current())say('Accepted · use the bell to join when ready.','پذیرفته شد؛ وقتی میز آماده شد، از زنگ وارد شو.');
+  if(current())finish('Accepted · use the bell to join when ready.','پذیرفته شد؛ وقتی میز آماده شد، از زنگ وارد شو.');
  }
  const popupHost=document.body;
- const outsideInvite=event=>{if(inviteToast&&!event.composedPath().includes(inviteToast))closeInviteToast(true);};
- const escapeInvite=event=>{if(event.key==='Escape'&&inviteToast)closeInviteToast(true);};
  function placeInvite(popup){
   const bar=(mount!==document.body&&mount)||document.querySelector('#homeMenuControls,[data-game-header],.portal-top,.game-nav');
   const help=bar?.querySelector('.lab-entry-help,[aria-label="Help"]');
@@ -156,22 +159,21 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   clearTimeout(inviteToastTimer);
   const popup=inviteToast;if(!popup)return;
   inviteToast=null;
-  document.removeEventListener('pointerdown',outsideInvite,true);
-  document.removeEventListener('keydown',escapeInvite);
-  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){popup.remove();return;}
-  popup.dataset.closing='';popup.setAttribute('aria-hidden','true');popup.inert=true;
-  popup.addEventListener('animationend',()=>popup.remove(),{once:true});setTimeout(()=>popup.remove(),260);
+  const remove=()=>{if(popup.open)popup.close();popup.remove();};
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){remove();return;}
+  popup.dataset.closing='';popup.setAttribute('aria-hidden','true');
+  popup.addEventListener('animationend',remove,{once:true});setTimeout(remove,260);
  }
  function showNewGameInvite(){
-  if(!canToast()){closeInviteToast();return;}
+  if(!canToast()){if(!document.hidden||!isActive())closeInviteToast();return;}
   if(inviteToast||panel.open||!accountId)return;
   const key='nardino-game-toast:'+accountId;
   for(const storage of [localStorage,sessionStorage])try{for(const id of JSON.parse(storage.getItem(key)||'[]'))displayed.add(id);}catch{}
-  const item=items.find(row=>row.type==='game'&&row.status==='pending'&&!displayed.has(row.id)&&unreadItem(row));
+  const item=items.find(row=>row.type==='game'&&row.status==='pending'&&row.token&&!displayed.has(row.id)&&unreadItem(row));
   if(!item)return;
   displayed.add(item.id);
   for(const storage of [localStorage,sessionStorage])try{storage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
-  const popup=element('aside');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;popup.setAttribute('role','status');
+  const popup=element('dialog');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;popup.setAttribute('aria-label',l('Game invitation','دعوت بازی'));popup.addEventListener('cancel',event=>event.preventDefault());popup.addEventListener('keydown',event=>event.stopPropagation());
   const invite=element('strong',l('Game invitation from ','دعوت بازی از ')+item.name);invite.className='notice-toast-title';
   const body=element('div');body.className='notice-toast-body';body.append(invite);
   const actions=element('div');actions.className='notice-toast-actions';
@@ -184,7 +186,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     clearTimeout(inviteToastTimer);error.hidden=true;
     for(const action of actionButtons)action.disabled=true;
     if(accept)popup.dataset.connecting='';
-    const ok=await respond(item,accept,true);
+    const ok=await respond(item,accept);
     if(ok){
      if(accept&&inviteToast===popup){actions.remove();void joinFromDrawer(item,popup,error);}
      else if(inviteToast===popup)closeInviteToast(true);
@@ -195,9 +197,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     }
    };
   }
-  body.append(actions,error);popup.append(body);placeInvite(popup);popupHost.append(popup);inviteToast=popup;
-  document.addEventListener('pointerdown',outsideInvite,true);
-  document.addEventListener('keydown',escapeInvite);
+  body.append(actions,error);popup.append(body);placeInvite(popup);popupHost.append(popup);popup.showModal();inviteToast=popup;
 
  }
  async function connect(session){
@@ -221,7 +221,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  }
  const unreadItem=item=>item.archived||item.type==='game'&&['declined','expired','finished','closed'].includes(item.status)?false:item.type==='news'?!readNews.has(item.id):item.type==='personal'?!readPersonal.has(item.id):item.type==='referral'?!item.read_at:item.type!=='game'||!seen.has(item.id);
  const dateLabel=item=>item.created_at?new Date(item.created_at).toLocaleString(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short'}):'';
- function markRead(item){
+ function markRead(item,explicitResponse=false){
   const session=currentSession;
   if(!session||session.user.id!==accountId)return;
   if(item.type==='news'){
@@ -235,7 +235,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    void rest(session,'nardino_account_notices?'+new URLSearchParams({id:'eq.'+item.id}),{method:'PATCH',body:{read_at:new Date().toISOString()},prefer:'return=minimal',keepalive:true})
      .catch(()=>{if(accountId===session.user.id){readPersonal.delete(item.id);paint(false);}});
   }else if(item.type==='game'){
-   if(panelFromDrawer)return;
+   if(panelFromDrawer&&!explicitResponse)return;
    seen.add(item.id);
    try{localStorage.setItem('nardino-seen-invitations:'+accountId,JSON.stringify([...seen].slice(-200)));}catch{}
   }
@@ -346,7 +346,8 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   if(!items.length)list.append(element('li',active?l('No notifications.','اعلانی نداری.'):l('Sign in to view your notifications.','برای مشاهدهٔ اعلان‌ها وارد حساب خود شوید.')));
  }
  async function refresh(){
-  if(document.hidden||!isActive()){closeInviteToast();return;}
+  if(!isActive()){closeInviteToast();return;}
+  if(document.hidden)return;
   if(loading){queued=true;return;}
   loading=true;
   try{
