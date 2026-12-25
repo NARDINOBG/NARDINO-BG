@@ -1244,8 +1244,8 @@ function makeEntryMode(kind){
  </linearGradient>
  <linearGradient id="lab-private-wood" x1="0%" y1="0%" x2="60%" y2="100%"><stop offset="0" stop-color="#5b3333"/><stop offset="1" stop-color="#1f1423"/></linearGradient>
  <g id="lab-private-player">
-  <path d="M4.2 39c.8-3.7 3.2-7.2 7.1-8.2v-3.3c-2.4-2.1-3.8-4.5-3.8-8.3 0-5.3 3.7-9.7 9.2-9.7 4.3 0 7.8 3 7.9 7.1l-.1 1.5 3.1 3.8-2.6 1.3-.3 2.3c-.3 2-1.3 3.1-3.4 3.4l-2 .1v2.5c2.9 1.5 4.7 3.8 5.3 7.5Z" fill="url(#lab-private-gold)" stroke="#422715" stroke-width=".8" stroke-linejoin="round"/>
-  <path d="M20.6 17.8h.9" stroke="#593819" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M4.4 39c.6-3.6 3.3-6.6 7.2-7.9v-3.2c-2.2-2-3.6-4.6-3.6-8 0-5.5 3.8-9.7 9.1-9.7 4.6 0 7.5 3.1 7.5 7.2 0 .9-.1 1.7.3 2.3l.8 1.4c.45.78.04 1.4-.87 1.56l-.85.15-.19 1.69c-.25 2.41-1.56 3.72-3.84 3.92l-1.23.08v2.73c3.12 1.64 4.9 4.02 5.44 7.8Z" fill="url(#lab-private-gold)" stroke="#422715" stroke-width=".8" stroke-linejoin="round"/>
+  <circle cx="21.15" cy="17.9" r=".55" fill="#593819" opacity=".65"/>
  </g>
  </defs>
  <g class="lab-private-player-left"><use href="#lab-private-player"/></g>
