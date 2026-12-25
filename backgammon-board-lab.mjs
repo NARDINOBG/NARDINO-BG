@@ -1334,9 +1334,9 @@ function showEntryMenu(board,openAI){
  const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
- const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.hidden=true;
+ const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.setAttribute('aria-label',fa?'بازگشت':'Back');
  back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6m-6-6h12"/></svg>';
- back.append(document.createTextNode(fa?'بازگشت':'Back'));
+
  const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
   const returnTo=new URL(location.href);returnTo.searchParams.set('friend','start');returnTo.searchParams.set('entry','1');
   const account=new URL('./account.html',location.href);account.searchParams.set('return',returnTo.pathname+returnTo.search);location.assign(account.href);
@@ -1347,6 +1347,7 @@ function showEntryMenu(board,openAI){
  sectionDice.setAttribute('aria-hidden','true');
  if(desktopMac)setup.append(sectionDice);else if(!iphone)setupCard.prepend(sectionDice);
  setup.append(setupCard);
+ const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1358,7 +1359,15 @@ function showEntryMenu(board,openAI){
  }
  function showAppearance(mode,family='modern'){
   privateWait.stop();
-  selectedMode=mode;readAppearance('board');if(family)chooseFamily(family);
+  toggleTools(false);
+  selectedMode=mode;
+  tournamentPage.hidden=mode!=='tournament';
+  layer.toggleAttribute('data-lab-tournament',mode==='tournament');
+  if(mode==='tournament'){
+   layout.hidden=true;setup.hidden=true;credit.hidden=true;back.hidden=false;back.disabled=false;
+   back.focus({preventScroll:true});stopBlink();return;
+  }
+  readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   if(mode==='look'&&(setupFamily!==family||!choiceBoards)){
    choiceBoards?.remove();
@@ -1387,9 +1396,9 @@ function showEntryMenu(board,openAI){
  function leaveAppearance(){
   privateWait.stop();
   showOriginalBoard();
-  setup.hidden=true;layout.hidden=false;error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
+  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=false;requestAnimationFrame(syncSetupAxis);
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
-  (selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
+  (selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
  const currentRoute=()=>new URL(location.href);
  let pendingLauncher=null;
@@ -1403,13 +1412,13 @@ function showEntryMenu(board,openAI){
    finally{pendingLauncher=null;tile.classList.remove('lab-launcher-selected');}
   },reduced?76:185);
  }
- const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return ['ai','quick','friend'].includes(p)?p:null;};
+ const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return ['ai','quick','friend','tournament'].includes(p)?p:null;};
  const step=()=>currentRoute().searchParams.get('sub');
  let confirmingBooking=null,quickSearchOpen=false;
  function goPanel(mode){
   const url=currentRoute();url.searchParams.set('panel',mode);url.searchParams.delete('sub');if(mode==='quick')url.searchParams.set('sub','search');
   if(selectedPanel()!==mode)history.pushState({...history.state,labPanelBack:true,labSubBack:false,labCosmetics:false},'',url);
-  showAppearance(mode,mode==='friend'?null:'modern');
+  showAppearance(mode,mode==='friend'||mode==='tournament'?null:'modern');
  }
  function addStep(name){
   if(step()===name)return;
@@ -1437,7 +1446,7 @@ function showEntryMenu(board,openAI){
  }
  back.onclick=()=>{
   toggleTools(false);
-  const p=selectedPanel();if(!p){leaveAppearance();return;}
+  const p=selectedPanel();if(!p){if(!layout.hidden)openGameSelector();else leaveAppearance();return;}
   if(p==='quick'&&quickSearchOpen){quickFlow.cancel();return;}
   if(step()==='invite'||step()==='rooms'){
    if(history.state?.labSubBack){history.back();return;}
@@ -1451,15 +1460,15 @@ function showEntryMenu(board,openAI){
   if(history.state?.labCosmetics){openPicker(false);return;}else if(picker.open){closePicker();return;}
   const p=selectedPanel(),sub=step();
   if(quickSearchOpen&&!(p==='quick'&&sub==='search'))quickFlow.cancel();
-  if(!p){if(!setup.hidden)leaveAppearance();return;}
-  if(setup.hidden||selectedMode!==p||(p==='friend'&&((setup.classList.contains('lab-invite-confirm')&&sub!=='invite'))))showAppearance(p,p==='friend'?null:'modern');
+  if(!p){if(layout.hidden)leaveAppearance();return;}
+  if((p==='tournament'?tournamentPage.hidden:setup.hidden)||selectedMode!==p||(p==='friend'&&((setup.classList.contains('lab-invite-confirm')&&sub!=='invite'))))showAppearance(p,p==='friend'?null:'modern');
   if(p==='quick'&&!quickSearchOpen)beginDirectSearch();
   if(p==='friend'&&sub==='invite'&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(history.state?.labPrivateBooking||confirmingBooking,false);
  }
  window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>location.assign('/NARDINO-BG/backgammon-online/tournaments.html?from=board-lab&v=357')));
+ tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>goPanel('tournament')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1516,7 +1525,10 @@ function showEntryMenu(board,openAI){
  learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
  learningTool.addEventListener('click',()=>toggleTools(false));
  toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
- const toolRow=document.createElement('div');toolRow.className='lab-entry-tool-row';toolRow.append(back,menuToggle);
+ const help=document.createElement('a');help.className='lab-entry-help';help.href=learningURL.href;
+ help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
+ help.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.9 2.1c-1.1 1-2 1.3-2 2.9m0 2.9h.01"/></svg>';
+ const toolRow=document.createElement('div');toolRow.className='lab-entry-tool-row';toolRow.append(back,menuToggle,help);
  menuTools.append(toolRow,toolsMenu);
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
  const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';pickerTitle.tabIndex=-1;pickerTitle.autofocus=true;
@@ -1524,7 +1536,29 @@ function showEntryMenu(board,openAI){
  const pickerClose=makeAppearanceClose(fa);const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
  const activatePicker=bindAppearanceDismiss(picker,pickerClose,returnFromPicker);
  picker.append(pickerHeader,pickerClose,pickerGrid);
- function toggleTools(open){toolsMenu.hidden=!open;menuToggle.setAttribute('aria-expanded',String(open));if(open)mainMenu.focus({preventScroll:true});}
+ let closeToolsTimer=0;
+ function toggleTools(open){
+  clearTimeout(closeToolsTimer);
+  menuToggle.setAttribute('aria-expanded',String(open));
+  if(open){
+   toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
+   mainMenu.focus({preventScroll:true});return;
+  }
+  toolsMenu.inert=true;
+  if(toolsMenu.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){toolsMenu.hidden=true;delete toolsMenu.dataset.closing;return;}
+  toolsMenu.dataset.closing='true';
+  closeToolsTimer=setTimeout(()=>{toolsMenu.hidden=true;delete toolsMenu.dataset.closing;},150);
+ }
+ const toolsOpen=()=>menuToggle.getAttribute('aria-expanded')==='true';
+ const toolsEvents=new AbortController();
+ const outsideTools=event=>{if(toolsOpen()&&!event.composedPath().includes(menuTools))toggleTools(false);};
+ document.addEventListener('pointerdown',outsideTools,{capture:true,signal:toolsEvents.signal});
+ document.addEventListener('click',outsideTools,{capture:true,signal:toolsEvents.signal});
+ layer.addEventListener('keydown',event=>{if(event.key==='Escape'&&toolsOpen()){event.preventDefault();toggleTools(false);menuToggle.focus({preventScroll:true});}});
+ toolsMenu.addEventListener('click',event=>{if(event.target.closest('button,a'))toggleTools(false);});
+ help.addEventListener('click',()=>toggleTools(false));
+ const watchTools=new MutationObserver(()=>{if(!layer.isConnected){toolsEvents.abort();watchTools.disconnect();clearTimeout(closeToolsTimer);}});
+ watchTools.observe(document.body,{childList:true});
  function closePicker(){
   if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('visibilitychange'));
   if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
@@ -1548,14 +1582,16 @@ function showEntryMenu(board,openAI){
   if(record)history.pushState({...history.state,labCosmetics:true,labCosmeticsSection:kind},'',location.href);
  }
  function returnFromPicker(){if(history.state?.labCosmetics)history.back();else closePicker();}
- menuToggle.onclick=()=>toggleTools(toolsMenu.hidden);
- mainMenu.onclick=()=>{
+ menuToggle.onclick=()=>toggleTools(!toolsOpen());
+ function openGameSelector(){
+  toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
   target.searchParams.set('menu','1');target.searchParams.set('v','296');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
- };
+ }
+ mainMenu.onclick=openGameSelector;
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
  function syncSetupAxis(){
@@ -1578,7 +1614,7 @@ function showEntryMenu(board,openAI){
  if(typeof ResizeObserver==='function'&&(desktopMac||iphone)){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
- layer.append(layout,setup,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;

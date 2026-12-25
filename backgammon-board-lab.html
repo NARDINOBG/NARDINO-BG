@@ -1359,7 +1359,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 
 
 </style>
-<!-- Private Match test release 374 -->
+<!-- Board Lab test release 375 -->
 </head>
 <body class="board-lab">
 <main aria-label="Nardino backgammon board preview">
@@ -1754,7 +1754,22 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page .lab-friend-create .lab-friend-selected{gap:3px}
  .board-lab-page .lab-friend-create .lab-friend-selected-portrait{width:22px;height:22px}
 }
+
+.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help){box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7}
+.board-lab-page .lab-entry-tool-row>.lab-entry-back[hidden]{display:none}
+.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help)>svg{width:24px;height:24px;pointer-events:none}
+.board-lab-page .lab-entry-tool-row>:is(button,a):focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
+.board-lab-page #lab-entry-tools-menu>:is(button,a){background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#fff0c8}
+.board-lab-page #lab-entry-tools-menu>:is(button,a):focus-visible{outline:2px solid #ffe4ad;outline-offset:-2px}
+.board-lab-page #lab-entry-tools-menu:not([hidden]){animation:lab-tools-down 150ms ease-out both;transform-origin:top}
+.board-lab-page #lab-entry-tools-menu[data-closing]{animation:lab-tools-up 150ms ease-in both;pointer-events:none}
+@keyframes lab-tools-down{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lab-tools-up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){.board-lab-page #lab-entry-tools-menu:not([hidden]){animation:none}}
+.board-lab-page .lab-entry[data-lab-tournament]>.lab-menu-brand{display:none}
+.board-lab-page .lab-tournament-placeholder{min-height:1px}
+.board-lab-page .lab-tournament-placeholder[hidden]{display:none}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=374"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=375"></script>
 </body>
 </html>
