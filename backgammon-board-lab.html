@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="451">
-<meta name="nardino-release-note" content="Fit the iPhone Private Match screen without changing logo or dice sizes">
+<meta name="board-preview-version" content="452">
+<meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -1866,12 +1866,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 @media(orientation:portrait) and (max-width:600px){
  .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
   padding-block-start:max(env(safe-area-inset-top,0px),calc(var(--lab-portrait-logo-top) - 12px))!important;
- }
-}
-@media(orientation:landscape){
- .board-lab-page[data-nardino-iphone] .lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm),
- .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm))>.lab-menu-brand{
-  translate:0 -12px;
  }
 }
 </style>
