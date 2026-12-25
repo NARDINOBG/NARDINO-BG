@@ -324,9 +324,24 @@ el('chat').onclick=()=>{
 };
 el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true};
 const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
-let profiles;
+let profiles,portraits,portraitRole;
+function renderPortraits(data,bridge){
+ const photoMap=bridge?.portraits;
+ if(portraits===photoMap&&portraitRole===data.role)return;
+ portraits=photoMap;portraitRole=data.role;
+ for(const [slot,side] of [['left',data.role],['right',opposite(data.role)]]){
+  const button=el('profile-'+slot),name=String(data.names?.[side]||'');
+  const src=photoMap?.[side==='w'?'white':'black'];
+  const initial=document.createElement('span');initial.className='online-player-initial';initial.setAttribute('aria-hidden','true');initial.textContent=Array.from(name.trim())[0]?.toUpperCase()||'•';
+  button.replaceChildren(initial);
+  if(typeof src!=='string'||!src.startsWith('https://'))continue;
+  const img=document.createElement('img');img.className='online-player-photo';img.alt='';img.referrerPolicy='no-referrer';
+  img.onload=()=>{if(button.firstChild===initial)button.replaceChildren(img);};img.src=src;
+ }
+}
 function syncProfiles(data){
- const current=api()?.profiles;
+ const bridge=api();renderPortraits(data,bridge);
+ const current=bridge?.profiles;
  if(!current||profiles===current)return;
  profiles=current;
  void playerProfiles.then(({levelFor,progressSummary})=>{

@@ -1,0 +1,9 @@
+html:has(script[src*="game-online.js"]) [data-nardino-help]{display:none!important}
+#board:has(.online-player-photo,.online-player-initial) .profile-tap{overflow:visible;border-radius:50%}
+#board .profile-tap :is(.online-player-photo,.online-player-initial){position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:1px solid #d9ad65;box-sizing:border-box;pointer-events:none}
+#board .profile-tap .online-player-photo{object-fit:cover}
+#board .profile-tap .online-player-initial{display:grid;place-items:center;background:#192840;color:#f3d28d;font:800 clamp(14px,3cqh,26px)/1 system-ui}
+#board:has(.online-player-photo,.online-player-initial) .profile-left::after{right:54%;left:auto}
+#board:has(.online-player-photo,.online-player-initial) .profile-right::after{left:54%;right:auto}
+#board:has(.online-player-photo,.online-player-initial) .profile-tap::after{z-index:2;top:min(69%,calc(14.8cqh - 43%));width:47%;height:43%;box-sizing:border-box;padding-bottom:4%;background-image:url('/NARDINO-BG/backgammon-play/preview-level-shield.svg');font:900 clamp(8px,min(1.1177cqw,2.45cqh),18px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#board:has(.online-player-photo,.online-player-initial) .profile-tap:is(:not([data-level]),[data-level=""],[data-level="CPU"])::after{content:none}

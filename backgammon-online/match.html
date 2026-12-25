@@ -286,7 +286,7 @@ html.approved-online body.online-match #board{inset:0!important;width:100%!impor
 @media (orientation:landscape){
  html.iphone-online-match,html.iphone-online-match body{width:100%;height:100%;overflow:hidden}
  html.iphone-online-match.approved-online body.online-match #board{
-  inset:0 auto auto 0!important;
+  inset:0 auto auto var(--iphone-match-edge,0px)!important;
   width:var(--iphone-match-width,100vw)!important;
   height:var(--iphone-match-height,100dvh)!important;
   max-width:none!important;max-height:none!important;
@@ -311,7 +311,25 @@ body.backgammon-landscape-only.online-match > button.site-back-button{
 body.backgammon-landscape-only.online-match.match-back-after-profile > button.site-back-button{
  left:max(calc(var(--match-safe-left,env(safe-area-inset-left,0px)) + 4px),calc(11.25vw + 4px))!important;
 }
-</style><script>if(/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone')document.documentElement.classList.add('iphone-online-match');</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head><body class="backgammon-landscape-only online-match" data-no-page-share><div class="board-rotate-guide" role="status">
+
+#match-edge-probe{position:fixed;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);width:0;height:0}
+#match-reverse-phone,.online-match [data-nardino-help]{display:none!important}
+@media(orientation:landscape){
+ html.iphone-online-match #match-reverse-phone:not([hidden]){display:grid!important;justify-items:center;gap:8px;position:fixed;z-index:55;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:max-content;max-width:74vw;box-sizing:border-box;text-align:center;padding:12px 19px;border:1px solid #e8c47f;border-radius:16px;background:rgba(16,13,32,.93);color:#ffebb2;box-shadow:0 5px 24px #05040cbb;font:700 clamp(12px,4dvh,18px)/1.35 system-ui}
+ #match-reverse-phone svg{width:44px;height:44px;color:#ffd670}
+ #match-reverse-phone .lab-rotate-fa,html:lang(fa) #match-reverse-phone .lab-rotate-en{display:none}
+ html:lang(fa) #match-reverse-phone .lab-rotate-fa{display:block;direction:rtl}
+}
+</style><script>if(/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone')document.documentElement.classList.add('iphone-online-match');</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head><body class="backgammon-landscape-only online-match" data-no-page-share>
+<div id="match-edge-probe" aria-hidden="true"></div>
+<div id="match-reverse-phone" role="status" aria-live="polite" hidden>
+ <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <rect x="11" y="17" width="26" height="14" rx="3"/><path d="M15 22v4m17-4v4M9 14a18 18 0 0 1 29-3l2 2m0-7v7h-7M39 34a18 18 0 0 1-29 3l-2-2m0 7v-7h7"/>
+ </svg>
+ <span class="lab-rotate-en">For a better view, rotate your phone 180°.</span>
+ <span class="lab-rotate-fa" lang="fa">برای نتیجهٔ بهتر، گوشی را ۱۸۰ درجه بچرخانید.</span>
+</div>
+<div class="board-rotate-guide" role="status">
 <svg viewBox="0 0 100 84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <rect x="15" y="12" width="25" height="43" rx="5"/><path d="M23 48h9"/>
  <rect x="45" y="49" width="42" height="24" rx="5"/><path d="M80 56v10M51 15a24 24 0 0 1 28 24m-8-7 8 8 7-9"/>
@@ -1106,6 +1124,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    for(let p=start;p<=end;p++)if((side==='w'?-1:1)*Number(game.points[p-1])<2)return false;
    return true;
  }
+ function cameraOnRight({wide,mobile,iphone,left,right,legacyAngle,screenAngle}){
+ if(!wide||!mobile)return false;
+ if(Math.max(left,right)>=16&&Math.abs(left-right)>8)return right>left;
+ // Notched iPhones can expose equal landscape insets at both ends.
+ if(iphone&&Math.max(left,right)>=28)return Number.isFinite(legacyAngle)?legacyAngle===-90:screenAngle===270;
+ return false;
+}
  function renderApprovedOnlineBoard(){
   const host=$('board');
   if(!$('approved-online-board')){
@@ -1137,6 +1162,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     },
     action,
     get profiles(){return matchProgress;},
+    get portraits(){return profilePhotos;},
     get autoForcedMove(){return autoForcedMove.checked;},
     setAutoForcedMove(enabled){
      autoForcedMove.checked=enabled;
@@ -1152,7 +1178,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
-   frame.src='./board-preview/index.html?online=1&rev=219'+appearanceQuery;
+   frame.src='./board-preview/index.html?online=1&rev=403-portrait-fit'+appearanceQuery;
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
@@ -1161,7 +1187,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     let queued=0,rotationSettle=0;
     function fillIPhoneViewport(){
      queued=0;
+     const hint=$('match-reverse-phone'),probe=$('match-edge-probe');
      if(!landscape.matches){
+      if(hint)hint.hidden=true;
+      root.style.removeProperty('--iphone-match-edge');
       root.style.removeProperty('--iphone-match-width');
       root.style.removeProperty('--iphone-match-height');
       frame.contentDocument?.getElementById('iphone-match-fit')?.remove();
@@ -1170,7 +1199,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(!viewport||Math.abs(viewport.scale-1)<0.02){
       const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
       if(width>0&&height>0){
-       root.style.setProperty('--iphone-match-width',width+'px');
+       const insets=probe?getComputedStyle(probe):null;
+       const left=parseFloat(insets?.paddingLeft)||0,right=parseFloat(insets?.paddingRight)||0;
+       const edge=Math.min(width/5,Math.max(left,right));
+       root.style.setProperty('--iphone-match-edge',edge+'px');
+       root.style.setProperty('--iphone-match-width',(width-2*edge)+'px');
+       if(hint)hint.hidden=!cameraOnRight({wide:true,mobile:true,iphone:true,left,right,legacyAngle:window.orientation,screenAngle:screen.orientation?.angle});
        root.style.setProperty('--iphone-match-height',height+'px');
       }
      }
@@ -1187,6 +1221,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     viewport?.addEventListener('resize',scheduleFit);
     addEventListener('resize',scheduleFit);
     addEventListener('pageshow',scheduleFit);
+    screen.orientation?.addEventListener?.('change',scheduleFit);
+    addEventListener('orientationchange',scheduleFit);
     landscape.addEventListener('change',()=>{
      scheduleFit();
      clearTimeout(rotationSettle);
