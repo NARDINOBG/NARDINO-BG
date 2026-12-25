@@ -1,2 +1,2 @@
-import {mountPageInviteToast} from './board-preview-notifications.mjs?v=416-reconnect-event';
+import {mountPageInviteToast} from './board-preview-notifications.mjs?v=417-iphone-fit';
 mountPageInviteToast();

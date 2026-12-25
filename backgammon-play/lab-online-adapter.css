@@ -18,3 +18,15 @@ html.lab-online-board #board:is([data-online-pending="roll"],[data-online-pendin
 html.lab-online-board #board #bank{left:var(--lab-score-center,50%);top:var(--lab-bank-center-y,50%);transform:translate(-50%,-50%)}
 
 @media(orientation:landscape) and (any-pointer:coarse){html.lab-online-board,html.lab-online-board body{background:transparent!important}}
+
+@media(orientation:landscape) and (any-pointer:coarse){
+ html.lab-online-board body.board-lab{
+  --lab-side-gutter:max(10px,var(--match-iphone-left,0px),var(--match-iphone-right,0px));
+  padding-left:var(--lab-side-gutter);
+  padding-right:max(8px,calc(var(--match-iphone-right,0px)*.12));
+ }
+ html.lab-online-board[data-match-camera-right] body.board-lab{
+  padding-left:max(10px,calc(var(--match-iphone-left,0px)*.12));
+  padding-right:var(--lab-side-gutter);
+ }
+}
