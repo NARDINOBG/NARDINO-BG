@@ -29,7 +29,7 @@ const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
-let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false;
+let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false,previewAbandoned=false;
 const previewEndDialogOpen=()=>!!(preview&&el('lab-end-confirm')?.open);
 const dailySettingsOpen=()=>daily&&!el('daily-level').hidden;
 // Normal computer play: the testing shortcut is retired, including old quick=1 links.
@@ -92,7 +92,7 @@ function clearPreviewMatchSnapshot(){
  return true;
 }
 const rollDie=()=>1+Math.floor(Math.random()*6);
-const isFinal=()=>!computer||Math.max(scores.w,scores.b)>=target;
+const isFinal=()=>previewAbandoned||!computer||Math.max(scores.w,scores.b)>=target;
 const matchScore=()=>scores.w+' – '+scores.b;
 const difficulty=()=>dailyLevel||['expert','expert','master'][Number(computerIndex)]||'expert';
 const computerLiveModule=persistentComputer&&window.nardinoComputerClient?
@@ -120,7 +120,7 @@ function touchComputerTab(){
  try{localStorage.setItem('nardino_match_tab:'+computerMatch,String(Date.now()));}catch{}
 }
 function saveComputer(){
- if(!game||!banks||(daily&&!dailyLevel)||(preview&&(!previewMatchStarted||previewLeaving)))return;
+ if(!game||!banks||(daily&&!dailyLevel)||(preview&&(!previewMatchStarted||previewLeaving||previewAbandoned)))return;
  const data={game,diceOrder,undoStack,banks,scores,crawfordPlayed,crawford,dailyLevel,dailyEngine,dailyHistory,traditional,autoRoll,computerSpeed,cubeEnabled,target,practiceMatch,handNumber,reviewFrames,clock:Math.max(0,deadline-performance.now()),bank:bankLeft()};
  writeMatchSnapshot(data);
  if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
@@ -154,7 +154,7 @@ function restoreComputer(){
  deadline=performance.now()+Math.max(0,saved.clock||0);
  if(!saved.clock)banks[game.turn]=Math.max(0,saved.bank||0);
  render();
- if(game.phase==='finished'&&isFinal())queuePractice();
+ if(game.phase==='finished'&&isFinal()&&!previewAbandoned)queuePractice();
  return true;
 }
 window.addEventListener('pagehide',saveComputer);
@@ -564,7 +564,7 @@ function finish(winner,multiplier=1,forfeit=false){
  game.phase='finished'; if(computer)scores[winner]+=game.pointsWon;
  flagStage=null;el('flag-panel').hidden=true;
  if(isFinal()){recordGame();queuePractice();}
- else if(preview){reset(false);return;}
+
  render();
  showResult();
 }
@@ -580,6 +580,7 @@ function advanceAfterResult(){
 function reset(newMatch=game&&isFinal(),discardActive=false){
  if(game&&game.phase!=='finished'&&handNumber&&!discardActive)return;
  if(newMatch){
+  previewAbandoned=false;
   scores={w:0,b:0};crawfordPlayed=false;
   practiceMatch=crypto.randomUUID();
   handNumber=0;
@@ -901,7 +902,7 @@ function render(){
  cube.setAttribute('aria-label',daily?(fa?'کیوب غیرفعال است':'Doubling cube unavailable'):cube.disabled?'Doubling cube '+cube.textContent:'Offer a double to '+nextCube);
  el('cube-offer').hidden=!cubeEnabled||!game.cubeOffer;
  el('cube-message').textContent=game.cubeOffer?(name(game.turn)+' · Double to '+game.cubeOffer):'';
- el('go').disabled=!!rolling||computerTurn()||(opening&&game.openingWhite!=null&&!tie)||moves.length>0||!!game.cubeOffer||!!flagStage;
+ el('go').disabled=previewAbandoned||!!rolling||computerTurn()||(opening&&game.openingWhite!=null&&!tie)||moves.length>0||!!game.cubeOffer||!!flagStage;
  const player=name(game.winner||game.turn);
  const blocked=!rolling&&game.phase==='move'&&game.remaining.length>0&&!moves.length;
  const skipped=game.phase==='move'?game.blockedBarSide:null;
@@ -921,7 +922,7 @@ function render(){
   if(matchInfo&&matchInfo.textContent!==label)matchInfo.textContent=label;
  }
  el('result-reopen').hidden=!computer||game.phase!=='finished'||!el('result').hidden;
- captureReview(null,blocked&&!undoStack.length);
+ if(!previewAbandoned)captureReview(null,blocked&&!undoStack.length);
  syncLiveReview();
  updateClock();
  saveComputer();
@@ -1339,13 +1340,13 @@ window.addEventListener('online',syncPractice);
 window.addEventListener('focus',syncPractice);
 function showResult(withSound=true){
  closeProfile();
- const won=game.winner===view,final=isFinal();
+ const abandoned=previewAbandoned,won=!abandoned&&game.winner===view,final=isFinal();
  const fa=document.documentElement.lang==='fa',result=el('result');
  result.hidden=false;result.classList.toggle('is-win',won);
  el('result-reopen').hidden=true;
  el('winner-mark').hidden=!won;
  el('result-title').hidden=won;
- el('result-title').textContent=won?(fa?'برد':'WIN'):
+ el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):won?(fa?'برد':'WIN'):
   final?(fa?'باخت مسابقه':'MATCH LOST'):(fa?'باخت دست':'GAME LOST');
  el('result-score').textContent=computer?matchScore():'';
  el('result-close').setAttribute('aria-label',fa?'بستن نتیجه':'Close result');
@@ -1354,9 +1355,9 @@ function showResult(withSound=true){
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
  el('result-again').textContent=final?(preview?(fa?'مسابقهٔ جدید':'New Game'):(fa?'بازی دوباره':'Play Again')):(fa?'دست بعدی':'Next Game');
- if(!preview||!reducedMotion())celebrate(el('confetti'),won);
+ if(!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  el('result-close').focus();
- if(!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
+ if(abandoned||!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
  if(won)playVictory(audio,(account?.user.id||'local')+':'+practiceMatch+':'+handNumber);
  else sound(false);
 }
@@ -1756,7 +1757,7 @@ function onPracticeAccount(api){
   return;
  }
  if(restoreComputer()){
-  if(game.phase==='finished'&&isFinal()){showDailySettings();return;}
+  if(game.phase==='finished'&&isFinal()){if(preview)showResult(false);else showDailySettings();return;}
   el('daily-level').hidden=true;
   board.inert=false;
   render();
@@ -1877,25 +1878,38 @@ if(daily){
    return previewMatchStarted&&!previewLeaving&&!!game&&game.phase!=='finished'&&!dailySettingsOpen();
   }
   board.addEventListener('nardino-preview-end-dialog',()=>{scheduleComputer();scheduleOpening();scheduleForced();});
+  function previewHasPlayed(){
+   return !!(rolling||game.phase!=='opening'||game.openingWhite!=null||game.openingBlack!=null||handNumber>1);
+  }
   async function abandonPreviewMatch(){
    if(previewEndPending||!canEndPreviewMatch())return;
-   previewEndPending=true;
-   const fa=document.documentElement.lang==='fa';
-   let confirmed=false;
-   try{
-    confirmed=board.confirmPreviewEndMatch?await board.confirmPreviewEndMatch():window.confirm(
-     fa?'مسابقه بسته شود؟ پیشرفت همین مسابقه پاک می‌شود، ولی باختی ثبت نمی‌شود.':'End this match? Its progress will be cleared. This doesn’t count as a loss.');
-   }finally{previewEndPending=false;}
-   if(!confirmed||!canEndPreviewMatch())return;
+   const started=previewHasPlayed(),fa=document.documentElement.lang==='fa';
+   if(started){
+    previewEndPending=true;
+    let confirmed=false;
+    try{
+     confirmed=board.confirmPreviewEndMatch?await board.confirmPreviewEndMatch():window.confirm(
+      fa?'مسابقه بسته شود؟ باختی ثبت نمی‌شود.':'End this match without recording a loss?');
+    }finally{previewEndPending=false;}
+    if(!confirmed||!canEndPreviewMatch())return;
+   }
    if(!clearPreviewMatchSnapshot()){
     window.alert(fa?'پاک‌کردن بازی ذخیره‌شده ممکن نشد.':'Couldn’t clear the saved match.');return;
    }
-   previewLeaving=true;previewMatchStarted=false;
-   board.inert=true;
    for(const timer of [computerTimer,openingTimer,forcedTimer,rollFinishTimer])clearTimeout(timer);
    clearInterval(rollFrameTimer);rolling=null;
    clearComputerHint();cancelCheckerDrag();
-   backToEntry();
+   if(!started){
+    previewLeaving=true;previewMatchStarted=false;board.inert=true;
+    backToEntry();return;
+   }
+   // This is a local stop, not a forfeit: keep the played positions for review
+   // without recording a win/loss, changing the score or saving a phantom match.
+   closeLiveReview(false);
+   previewAbandoned=true;game.phase='finished';game.winner=null;game.cubeOffer=null;
+   flagStage=null;el('flag-panel').hidden=true;
+   render();
+   showResult(false);
   }
   window.addEventListener('pageshow',event=>{if(event.persisted&&previewLeaving)location.reload();});
   el('daily-close-settings').onclick=backToEntry;
@@ -1908,7 +1922,7 @@ if(daily){
    showDailySettings();
    inlinePreviewStart=board.previewInlineAISettings||null;
   }
-  else if(game.phase==='finished'){if(isFinal())showResult(false);else reset(false);}else render();
+  else if(game.phase==='finished')showResult(false);else render();
   board.dispatchEvent(new Event('nardino-preview-automation'));
  }else{reset();showDailySettings();}
  chooser.onclick=event=>{

@@ -936,7 +936,7 @@ function installEndMatchDialog(board){
  badge.innerHTML='<svg viewBox="0 0 64 48" fill="none"><ellipse cx="23" cy="28" rx="13" ry="10" fill="#672139" stroke="#f1bd72" stroke-width="2"/><ellipse cx="23" cy="26" rx="11" ry="7" stroke="#dfa968"/><ellipse cx="40" cy="20" rx="13" ry="10" fill="#d6a456" stroke="#ffe6a4" stroke-width="2"/><ellipse cx="40" cy="18" rx="10" ry="6" stroke="#fff0c5"/></svg>';
  const title=document.createElement('h2');title.id='lab-end-title';title.textContent=text('End this match?','مسابقه رو می‌بندی؟');
  const detail=document.createElement('p');detail.id='lab-end-detail';
- detail.textContent=text("Your progress in this match will be cleared. This won’t count as a loss.",'پیشرفت همین مسابقه پاک می‌شه، ولی باختی ثبت نمی‌شه.');
+ detail.textContent=text("You can still review this game. No loss will be recorded.",'هنوز می‌تونی بازی رو مرور کنی و باختی ثبت نمی‌شه.');
  const actions=document.createElement('div');actions.className='lab-end-actions';
  const keep=document.createElement('button');keep.type='button';keep.autofocus=true;keep.textContent=text('Keep Playing','ادامهٔ بازی');
  const end=document.createElement('button');end.type='button';end.className='lab-end-action';end.textContent=text('End Match','پایان مسابقه');
@@ -1090,6 +1090,29 @@ function installPreviewSettings(board){
   board.append(shade,panel,entrance);sync();
 }
 
+async function installSignedInAIPlayer(board){
+ try{
+  const {friendlySession}=await import('./backgammon-online/friendly-api.mjs');
+  const api=await friendlySession();
+  if(!api?.user?.id||!board.isConnected)return;
+  const rows=await api.request('nardino_card_player_profiles?'+new URLSearchParams({
+   select:'username,avatar_url',user_id:'eq.'+api.user.id,limit:'1'
+  }));
+  const profile=rows?.[0],frame=board.querySelector('#profile-left');
+  if(!frame||!profile||!board.isConnected)return;
+  const username=typeof profile.username==='string'?profile.username.trim():'';
+  if(username){
+   board.dataset.profileName=username;
+   const label=board.querySelector('#name-left');
+   if(label)label.textContent=username;
+  }
+  if(typeof profile.avatar_url==='string'&&profile.avatar_url.startsWith('https://')){
+   const portrait=new Image();portrait.alt='';portrait.referrerPolicy='no-referrer';
+   portrait.onload=()=>{if(frame.isConnected){frame.replaceChildren(portrait);frame.classList.add('has-photo');}};
+   portrait.src=profile.avatar_url;
+  }
+ }catch{/* Guest art stays available offline or if the account has no photo. */}
+}
 const labAiMonogram='M23 23V75H37Z M63 23H77V75Z M23 23H33L77 75H67Z';
 function installNardinoAIAvatar(board){
  const profile=board.querySelector('#profile-right'),portrait=profile?.querySelector('img');if(!portrait)return;
@@ -2088,13 +2111,14 @@ try {
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))playRoute.searchParams.set(key,value);
    }
    installEndMatchDialog(board);
+   void installSignedInAIPlayer(board);
    syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute,playRoute,document.referrer);
    board.previewReturnToSetup=()=>history.back();
    // A direct game link can have same-document menu parents. Reload only when leaving the game route.
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=board-preview253');
+   await import(root+'backgammon-play/game-v16.js?v=412-ai-result');
   }else{
    const panel=route.searchParams.get('panel');
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
