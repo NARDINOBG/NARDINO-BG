@@ -1,3 +1,4 @@
+import {showPrivateMatchLoading} from './private-match-loading.mjs?v=402';
 import {toolbarIcon} from './site-toolbar.mjs?v=392-no-duplicate-back';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedSession,sessionKey} from './portal-session.mjs';
@@ -8,7 +9,7 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'389'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'402'})):'';
 const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
@@ -112,7 +113,8 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  async function joinFromDrawer(item,popup,status){
   const session=currentSession;
   const current=()=>session&&session.user.id===accountId&&inviteToast===popup&&isActive();
-  const finish=(en,fa)=>{say(en,fa);setTimeout(()=>{if(inviteToast===popup)closeInviteToast(true);},2500);};
+  const intro=showPrivateMatchLoading(document.documentElement.lang==='fa',popup);
+  const finish=(en,fa)=>{intro.close();say(en,fa);setTimeout(()=>{if(inviteToast===popup)closeInviteToast(true);},2500);};
   const rows=()=>friendRPC(session,'nardino_friendly_invitations',{p_booking:item.id});
   const pick=list=>list?.find(row=>row.id===item.id&&row.role==='opponent');
   const say=(en,fa)=>{status.hidden=false;status.textContent=l(en,fa);};
@@ -121,7 +123,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    if(!url||!current()||document.hidden)return false;
    const target=new URL(url);target.searchParams.set('lang',document.documentElement.lang||'en');location.assign(target.href);return true;
   };
-  say('Accepted · connecting…','پذیرفته شد؛ در حال اتصال…');
+  status.hidden=true;
   let checked=false,opened=false;
   for(let n=0;n<16&&current();){
    if(document.hidden){await new Promise(resolve=>setTimeout(resolve,1100));continue;}
@@ -134,7 +136,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     if(row.accepted&&!row.private_play_now&&start>clock){
      finish('Accepted · your match is scheduled.','دعوت پذیرفته شد؛ بازی در زمان تعیین‌شده شروع می‌شود.');return;
     }
-    if(row.accepted&&!row.checked_in&&row.reminder&&!checked){
+    if(row.accepted&&!row.checked_in&&(row.reminder||row.private_play_now)&&!checked){
      await friendRPC(session,'nardino_friendly_check_in',{p_booking:item.id});checked=true;if(!current())return;
     }
     if(row.accepted&&(due||row.private_play_now)&&!opened){

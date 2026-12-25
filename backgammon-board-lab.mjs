@@ -4,7 +4,7 @@ import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
-import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=372';
+import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
@@ -1327,7 +1327,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'388'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'402'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1587,7 +1587,7 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','401');
+  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','402');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
  }
@@ -1615,7 +1615,7 @@ function showEntryMenu(board,openAI){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
- void import('./board-preview-notifications.mjs?v=399-invite-drawer').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ void import('./board-preview-notifications.mjs?v=402-invite-loading').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
