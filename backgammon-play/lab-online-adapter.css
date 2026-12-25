@@ -12,5 +12,5 @@ html.lab-online-board #profile-dismiss{position:absolute;inset:0;width:100%;bord
 html.lab-online-board #profile-panel{position:absolute;top:14%;left:6%;box-sizing:border-box;width:min(31%,320px);max-height:80%;overflow:auto;padding:10px;border:1px solid #d3af72;border-radius:12px;background:#152238;color:#fae3b6}
 html.lab-online-board #profile-overlay[data-side=b] #profile-panel{left:auto;right:6%}
 
-html.lab-online-board #board .online-touch-feedback{background:#ffd78240;outline:1px solid #ffd782;outline-offset:-2px}
+html.lab-online-board #targets .spot{-webkit-tap-highlight-color:transparent}
 html.lab-online-board #board:is([data-online-pending="roll"],[data-online-pending="opening_roll"]) #go{filter:brightness(1.16)}

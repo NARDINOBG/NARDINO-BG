@@ -192,10 +192,8 @@ function act(kind,params){
  if(flight&&kind==='move')settleFlightOnMove();
  const bridge=api();if(!bridge?.action)return;
  surface.dataset.onlinePending=kind;
- const control=kind==='move'?el('targets').querySelector('[data-point="'+Number(params?.from)+'"]'):null;
- control?.classList.add('online-touch-feedback');
  void Promise.resolve(bridge.action(kind,params)).finally(()=>{
-  delete surface.dataset.onlinePending;control?.classList.remove('online-touch-feedback');
+  delete surface.dataset.onlinePending;
  });
 }
 let lastTouch=-Infinity;

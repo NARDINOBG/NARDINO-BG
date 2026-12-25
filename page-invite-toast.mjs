@@ -1,2 +1,2 @@
-import {mountPageInviteToast} from './board-preview-notifications.mjs?v=409-shared-clock';
+import {mountPageInviteToast} from './board-preview-notifications.mjs?v=410-clean-tap';
 mountPageInviteToast();
