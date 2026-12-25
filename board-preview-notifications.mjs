@@ -45,8 +45,8 @@ function loadRealtimeClient(){
  }).catch(error=>{clientScript=null;throw error;});
  return clientScript;
 }
-function install(mount=null,isActive=()=>true){
- if(!mount&&localPath!=='/board-preview-menu.html'||document.querySelector('.site-notification-bell'))return;
+function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attribute='hidden'}={}){
+ if(!mount&&localPath!=='/board-preview-menu.html'||document.querySelector('.site-notification-bell,.site-notification-panel'))return;
  const bell=element('button');bell.type='button';bell.className='site-notification-bell';
  const icon=toolbarIcon(bell,'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21a2 2 0 0 0 4 0"/></svg>');
  const badge=element('span');badge.className='site-notification-count';badge.hidden=true;badge.setAttribute('aria-hidden','true');bell.append(badge);
@@ -91,9 +91,9 @@ function install(mount=null,isActive=()=>true){
  panel.append(header,list);document.head.append(style);
  const host=mount||document.getElementById('homeMenuControls')||document.body;
  const help=mount?.querySelector('.lab-entry-help');
- host.insertBefore(bell,help||null);
+ if(!toastOnly)host.insertBefore(bell,help||null);
  document.body.append(panel);
- dispatchEvent(new Event('nardino-toolbar-notifications-ready'));
+ if(!toastOnly)dispatchEvent(new Event('nardino-toolbar-notifications-ready'));
  let items=[],active=false,accountId=null,loading=false,queued=false,seen=new Set(),readNews=new Set(),readPersonal=new Set(),currentSession=null;
  let previousUnread=new Set(),ringAnimation,client,channel,subscribedUser,accessToken;
  let inviteToast,inviteToastTimer;
@@ -155,7 +155,7 @@ function install(mount=null,isActive=()=>true){
   }
  }
  function ring(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!icon.animate)return;
+  if(toastOnly||matchMedia('(prefers-reduced-motion: reduce)').matches||!icon.animate)return;
   ringAnimation?.cancel();
   ringAnimation=icon.animate([0,-17,15,-10,7,0].map(angle=>({transform:'rotate('+angle+'deg)'})),{duration:480,easing:'ease-out'});
  }
@@ -357,11 +357,19 @@ function install(mount=null,isActive=()=>true){
  addEventListener('storage',event=>{if(event.key===sessionKey)void refresh();});
  document.addEventListener('visibilitychange',refresh);
  document.addEventListener('languagechange',paint);
+ if(watch&&typeof MutationObserver==='function')new MutationObserver(()=>void refresh()).observe(watch,{attributes:true,attributeFilter:[attribute]});
  setInterval(refresh,6000);
  setInterval(()=>{
   if(previousUnread.size&&!document.hidden&&isActive()&&(mount||document.body.classList.contains('games-visible'))&&!panel.open)ring();
  },12000);
  paint();void refresh();
+}
+export function mountPageInviteToast(){
+ const chess=document.getElementById('chess-play');
+ const intro=document.getElementById('nardino-tap-start');
+ const recovery=()=>localPath==='/account.html'&&new URLSearchParams(location.search).has('recover');
+ const inMenu=()=>!recovery()&&(!chess||chess.hidden)&&(!intro||document.body.classList.contains('games-visible'));
+ install(document.body,inMenu,{toastOnly:true,watch:chess||(intro?document.body:null),attribute:chess?'hidden':'class'});
 }
 export function mountMenuNotifications(mount,isActive){if(mount?.isConnected)install(mount,isActive);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>install(),{once:true});else install();

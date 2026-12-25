@@ -366,7 +366,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('click',event=>{
  if(drawer.open&&!drawer.contains(event.target))drawer.open=false;
 });
-</script><link rel="stylesheet" href="/NARDINO-BG/backgammon-online/friendly-rooms.css?theme=ochre1"><script type="module" src="/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=check-in"></script><script type="module" src="./language.mjs?v=308"></script><script>
+</script><link rel="stylesheet" href="/NARDINO-BG/backgammon-online/friendly-rooms.css?theme=ochre1"><script type="module" src="/NARDINO-BG/backgammon-online/friendly-reminders.mjs?v=384-bell-only"></script><script type="module" src="./language.mjs?v=308"></script><script>
 document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  const link=event.target.closest('a[href]');
  if(!link)return;
@@ -375,4 +375,4 @@ document.getElementById('backgammonChoice')?.addEventListener('click',event=>{
  target.searchParams.set('menuOpen',Date.now().toString(36));
  link.href=target.href;
 },true);
-</script><script defer src="./game-card-interactions.js?v=board-dice-readable-landing"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script></body></html>
+</script><script defer src="./game-card-interactions.js?v=board-dice-readable-landing"></script><script type="module" src="./match-notification-onboarding.mjs?v=1"></script><script type="module" src="/NARDINO-BG/page-invite-toast.mjs?v=393"></script></body></html>
