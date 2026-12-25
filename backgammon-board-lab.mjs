@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=434-direct-loading';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=435-direct-loading';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -38,6 +38,16 @@ const firstCheckerCenter = diameter / 2;
 const previewCheckerGrowth = 1.04;
 const checkerVisualDiameter = previewCheckerGrowth * laneWidth * (pointLength - firstCheckerCenter) / (pointLength + laneWidth / 2);
 const checkerVisualScale = checkerVisualDiameter / diameter;
+// Compare the round checker to the perpendicular clearance of a tapered point.
+function replayCheckerDiameter(aspect){
+  const projectedLength=pointLength/H*W/aspect;
+  const firstSeatWidth=laneWidth*(1-firstCheckerCenter/projectedLength);
+  const pointClearance=firstSeatWidth/Math.hypot(1,laneWidth/(2*projectedLength));
+  return Math.min(checkerVisualDiameter*1.12,pointClearance*.88);
+}
+document.documentElement.style.setProperty('--lab-inspect-checker', replayCheckerDiameter(1.5)/W*100+'cqw');
+document.documentElement.style.setProperty('--lab-readonly-checker', replayCheckerDiameter(W/H)/W*100+'cqw');
+document.documentElement.style.setProperty('--lab-inspect-center-shift', (W/2-barCenter)/W*100+'%');
 const iranianCheckerRadius = checkerVisualDiameter * iranianCheckerScale / 2;
 document.documentElement.style.setProperty('--lab-iranian-checker-scale', String(iranianCheckerScale));
 // CSS individual scale also scales the base translate(-50%,-50%). Cancel only that positional shift.
@@ -1369,7 +1379,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'434'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'435'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1568,7 +1578,7 @@ function showEntryMenu(board,openAI){
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'425'});
+ historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'435'});
  historyTool.href=historyURL.href;
  historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
  historyTool.addEventListener('click',()=>toggleTools(false));
