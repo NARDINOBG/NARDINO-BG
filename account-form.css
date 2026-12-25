@@ -52,3 +52,14 @@
 #account .account-profile-info .account-profile-email{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;font-size:14px;line-height:1.4;white-space:nowrap;overflow-wrap:normal;word-break:normal;overflow-x:auto;direction:ltr;text-align:left;margin:.35rem 0 0}
 
 #account .account-confirmed-icon{display:grid;place-items:center;margin:16px auto;width:76px;height:76px;border:2px solid #d8b56c;border-radius:50%;font-size:48px;font-weight:700;color:#e8c77c;background:#172b37}#account .account-confirmed-copy{line-height:1.85;text-align:center;color:#f7f4ed;margin:1rem 0 1.5rem}#account .account-confirmed-home{display:block;text-align:center;color:#e8c77c;padding:1rem 0 .3rem}
+
+/* Browser-filled fields get a gold background; keep credentials legible, masked or shown. */
+#account .account-field input:not([type=checkbox]):is(:autofill,:-webkit-autofill){
+ color:#1c120b!important;
+ -webkit-text-fill-color:#1c120b!important;
+ caret-color:#1c120b;
+ box-shadow:0 0 0 1000px #f4d98a inset;
+}
+#account .account-field input:not([type=checkbox]):is(:autofill,:-webkit-autofill)::selection{
+ color:#1c120b;background:#ffe9ae;
+}
