@@ -1401,6 +1401,7 @@ function showResult(withSound=true){
  el('result-analysis').hidden=!computer;
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
+ el('result-again').hidden=!!preview;
  el('result-again').textContent=final?(preview?(fa?'مسابقهٔ جدید':'New Game'):(fa?'بازی دوباره':'Play Again')):(fa?'دست بعدی':'Next Game');
  if(!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  el('result-close').focus();

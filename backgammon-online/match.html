@@ -281,7 +281,7 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 .match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 html.iphone-online-match.approved-online,html.iphone-online-match.approved-online body.online-match,html.iphone-online-match #approved-online-board{background-color:#111c2d!important;color-scheme:dark}
 #resultMenuDock{position:fixed;z-index:81;left:75%;top:50%;transform:translate(-50%,-50%);display:flex;gap:7px;max-width:48vw;padding:4px;border-radius:9px;background:#101b30}
-#resultMenuDock[hidden]{display:none}
+#resultMenuDock[hidden],#matchResultOverlay #reviewBack[hidden]{display:none!important}
 #resultMenuDock :is(a,button){--choice-glow:#ffca666b;min-height:clamp(34px,9dvh,44px);display:grid;place-items:center;padding:.28em .85em;border:1px solid #ebc173;border-radius:8px;background:linear-gradient(155deg,#5d361b,#301923);color:#ffedbc;font:750 clamp(12px,3.3dvh,17px)/1.15 system-ui;text-decoration:none;white-space:nowrap;cursor:pointer;animation:result-choice-glow 2.9s ease-in-out infinite}
 #resultMenuDock #reopenResult{--choice-glow:#ff737d86;border-color:#f09c9c;background:linear-gradient(155deg,#812f47,#40162d);color:#fff0ef}
 #resultMenuDock #resultExit{--choice-glow:#6fe0da66;border-color:#76c9bc;background:linear-gradient(155deg,#1b534f,#112b42);color:#e0fff6;animation-delay:.7s}
@@ -584,6 +584,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const resultDestLabel=fromHistory?(fa?'سابقهٔ بازی‌ها':'Match History'):tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):bookingId?(fa?'ساخت اتاق':'Create Room'):(fa?'منوی اصلی':'Main Menu');
  for(const id of ['resultExit','reviewExit','reviewBack']){
   const link=$(id);link.href=doneMenu.href;
+  if(id==='reviewBack')link.hidden=!fromHistory&&!tournamentMatch;
   link.textContent=id==='resultExit'&&!fromHistory&&!tournamentMatch?(fa?'بازی جدید':'New Game'):resultDestLabel;
   link.onclick=event=>{
    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
