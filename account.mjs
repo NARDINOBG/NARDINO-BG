@@ -77,7 +77,7 @@ async function request(path,{method='GET',data,token,prefer,signal}={}){
  const raw=await response.text();
  let body;
  try{body=raw?JSON.parse(raw):null;}catch{}
- if(!response.ok)throw Object.assign(new Error(body?.msg??body?.message??l('Request failed. Please try again.','درخواست انجام نشد. دوباره تلاش کن.')),{code:body?.error_code??body?.code});
+ if(!response.ok)throw Object.assign(new Error(body?.msg??body?.message??l('Request failed. Please try again.','درخواست انجام نشد. دوباره تلاش کن.')),{code:body?.error_code??body?.code,status:response.status,retryAfter:response.headers.get('Retry-After')});
  return body;
 }
 async function access(){
@@ -144,7 +144,7 @@ function submit(form,text,run,onError){
  button.disabled=busy;button.type='submit';form.append(button);
  form.onsubmit=async event=>{
   event.preventDefault();
-  if(busy)return;
+  if(busy||form.dataset.resendCooling==='true')return;
   busy=true;button.disabled=true;
   const startingScreen=screen;
   let keepForm=false;
@@ -153,13 +153,14 @@ function submit(form,text,run,onError){
    else message=error.message;
   }finally{
    busy=false;
-   if(keepForm)button.disabled=false;
+   if(keepForm)button.disabled=form.dataset.resendCooling==='true';
    else{
     render();
     if(screen!==startingScreen)(panel.querySelector('[aria-invalid="true"]')??panel.querySelector('h1'))?.focus();
    }
   }
  };
+ return button;
 }
 function setScreen(next){
  screen=next;message='';noticeKind='';render();panel.querySelector('h1')?.focus();
@@ -222,7 +223,7 @@ function localAuthError(error){
 function authSubmit(form,label,run){
  const error=element('p','','account-form-error');error.setAttribute('role','alert');
  form.append(error);
- submit(form,label,async()=>{error.textContent='';try{return await run();}catch(e){throw new Error(localAuthError(e));}},message=>{error.textContent=message;});
+ return submit(form,label,async()=>{error.textContent='';try{return await run();}catch(e){throw new Error(localAuthError(e));}},message=>{error.textContent=message;});
 }
 function step(box,label,body){
  if(label)box.append(element('p',label,'account-step'));
@@ -479,6 +480,19 @@ async function beginPasswordReset(result,expected){
  recoverySession={token:result.access_token,email:address};
  screen='reset-password';noticeKind='';
 }
+const recoveryWaitByAddress=new Map();
+const recoveryWaitStorageKey=sessionKey+'-reset-resend';
+try{
+ const saved=JSON.parse(sessionStorage.getItem(recoveryWaitStorageKey)||'[]');
+ for(const [address,until] of saved)if(typeof address==='string'&&Number.isFinite(until)&&until>Date.now())recoveryWaitByAddress.set(address,until);
+}catch{}
+function waitForRecoveryResend(address,header=null){
+ const now=Date.now(), seconds=Number(header), asDate=Date.parse(header||'');
+ const until=header&&Number.isFinite(seconds)&&seconds>0?now+seconds*1000:asDate>now?asDate:now+60000;
+ recoveryWaitByAddress.set(address,until);
+ const live=[...recoveryWaitByAddress].filter(([,deadline])=>deadline>now).slice(-12);
+ try{sessionStorage.setItem(recoveryWaitStorageKey,JSON.stringify(live));}catch{}
+}
 function passwordRecoveryForm(box){
  step(box,null,l('Enter the email you registered with to request a password reset link.','ایمیلی را که با آن ثبت‌نام کردی وارد کن تا لینک بازنشانی رمز را بگیری.'));
  const email=emailField(false),send=formWith(email);
@@ -486,15 +500,42 @@ function passwordRecoveryForm(box){
  const paste=element('details','','account-resend');
  paste.append(element('summary',l('Paste a password reset link','وارد کردن لینک بازنشانی')));
  paste.append(element('p',l('Copy the address of the reset button from the newest email and paste it below.','آدرس دکمهٔ بازنشانی را از آخرین ایمیل کپی کن و اینجا بچسبان.')));
- authSubmit(send,l('Send reset link','ارسال لینک بازنشانی'),async()=>{
-  draft.email=email.input.value.trim();
+ const initialLabel=l('Send reset link','ارسال لینک بازنشانی');
+ const resendLabel=l('Resend reset link','ارسال دوبارهٔ لینک');
+ const addressKey=()=>email.input.value.trim().toLowerCase();
+ const sendButton=authSubmit(send,initialLabel,async()=>{
+  const entered=email.input.value.trim(),address=entered.toLowerCase();
+  draft.email=entered;
   const {verifier,params}=await authChallenge();
-  await request(verificationRedirect('/auth/v1/recover',true),{method:'POST',data:{email:draft.email,...params}});
-  localStorage.setItem(recoveryKey,JSON.stringify({verifier,email:draft.email}));
-  status.textContent=l('If this address has an account, an email will arrive. Check Inbox and Spam or Junk.','اگر برای این آدرس حسابی وجود دارد، پوشه‌های Inbox و Spam یا Junk را برای ایمیل بازنشانی بررسی کن.');
+  try{
+   await request(verificationRedirect('/auth/v1/recover',true),{method:'POST',data:{email:entered,...params}});
+  }catch(error){
+   if(error.status!==429&&!['over_email_send_rate_limit','over_request_rate_limit'].includes(error.code))throw error;
+   waitForRecoveryResend(address,error.retryAfter);
+   status.textContent=l('Please wait before requesting another reset link.','برای ارسال دوبارهٔ لینک، تا پایان شمارش صبر کن.');
+   updateCooldown();return false;
+  }
+  waitForRecoveryResend(address);updateCooldown();
+  localStorage.setItem(recoveryKey,JSON.stringify({verifier,email:entered}));
+  status.textContent=l('Request received. If this address has an account, check Inbox and Spam or Junk.','درخواست ثبت شد. اگر برای این آدرس حسابی وجود دارد، صندوق ورودی و پوشهٔ Spam یا Junk را بررسی کن.');
   paste.open=true;
   return false;
  });
+ function updateCooldown(){
+  const until=recoveryWaitByAddress.get(addressKey())||0;
+  const seconds=Math.max(0,Math.ceil((until-Date.now())/1000));
+  send.dataset.resendCooling=String(seconds>0);
+  const time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  const label=seconds?l('Resend in '+time,'ارسال دوباره تا '+time):until?resendLabel:initialLabel;
+  if(sendButton.textContent!==label)sendButton.textContent=label;
+  sendButton.disabled=busy||seconds>0;
+ }
+ email.input.addEventListener('input',updateCooldown);
+ const cooldownTimer=setInterval(()=>{
+  if(!send.isConnected){clearInterval(cooldownTimer);return;}
+  updateCooldown();
+ },250);
+ updateCooldown();
  const link=recoveryLinkField(), verify=formWith(link);
  authSubmit(verify,l('Continue to new password','ادامه و انتخاب رمز جدید'),async()=>{
   const token=recoveryTokenFromLink(link.input.value,origin);
