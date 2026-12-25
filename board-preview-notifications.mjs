@@ -371,5 +371,5 @@ export function mountPageInviteToast(){
  const inMenu=()=>!recovery()&&(!chess||chess.hidden)&&(!intro||document.body.classList.contains('games-visible'));
  install(document.body,inMenu,{toastOnly:true,watch:chess||(intro?document.body:null),attribute:chess?'hidden':'class'});
 }
-export function mountMenuNotifications(mount,isActive){if(mount?.isConnected)install(mount,isActive);}
+export function mountMenuNotifications(mount,isActive,options){if(mount?.isConnected)install(mount,isActive,options);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>install(),{once:true});else install();
