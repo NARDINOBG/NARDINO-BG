@@ -1,4 +1,4 @@
-import {toolbarIcon} from './site-toolbar.mjs?v=317-no-board-toolbar';
+import {toolbarIcon} from './site-toolbar.mjs?v=392-no-duplicate-back';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedSession,sessionKey} from './portal-session.mjs';
 import {friendRPC,local as l} from './player-friends.mjs';
