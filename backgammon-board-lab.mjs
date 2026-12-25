@@ -1137,9 +1137,7 @@ async function installSignedInAIPlayer(board){
 const labAiMonogram='M23 23V75H37Z M63 23H77V75Z M23 23H33L77 75H67Z';
 function installNardinoAIAvatar(board){
  const profile=board.querySelector('#profile-right'),portrait=profile?.querySelector('img');if(!portrait)return;
- const mark=labAiMonogram;
- const transform='translate(9 9) scale(.82)';
- const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient><linearGradient id="g" x1="5%" y1="0%" x2="89%" y2="100%"><stop stop-color="#fff1ba"/><stop offset=".28" stop-color="#ffdb83"/><stop offset=".48" stop-color="#bd783a"/><stop offset=".63" stop-color="#fff1b1"/><stop offset=".84" stop-color="#e5bb6b"/><stop offset="1" stop-color="#ae6935"/></linearGradient></defs><rect width="100" height="100" fill="url(#b)"/><path d="'+mark+'" transform="'+transform+'" fill="url(#g)" stroke="#ffde93" stroke-width=".85" stroke-linejoin="round"/></svg>';
+ const avatar='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="b"><stop stop-color="#143840"/><stop offset="1" stop-color="#071220"/></radialGradient></defs><rect width="100" height="100" fill="url(#b)"/></svg>';
  portrait.src='data:image/svg+xml,'+encodeURIComponent(avatar);
  const rain=document.createElementNS('http://www.w3.org/2000/svg','svg');
  rain.setAttribute('viewBox','0 0 100 100');rain.setAttribute('aria-hidden','true');rain.classList.add('lab-ai-rain');
@@ -1154,7 +1152,7 @@ function installNardinoAIAvatar(board){
   }).join('');
   return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+delay+'s;--rain-rest:'+(22+(column*17)%86)+'px">'+glyphs+'</g>';
  }).join('');
- rain.innerHTML='<defs><mask id="lab-ai-rain-mask"><circle cx="50" cy="50" r="49" fill="white"/><path d="'+mark+'" transform="'+transform+'" fill="black" stroke="black" stroke-width="3"/></mask></defs><g mask="url(#lab-ai-rain-mask)">'+lines+'</g>';
+ rain.innerHTML='<defs><clipPath id="lab-ai-rain-clip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#lab-ai-rain-clip)">'+lines+'</g>';
  profile.append(rain);
 }
 const entryCheckerPoints=Object.freeze([-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2]);
