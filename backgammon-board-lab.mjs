@@ -1353,7 +1353,10 @@ function showEntryMenu(board,openAI){
  action.append(badge);
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
- const friends=makeEntryMode('friends'),tournaments=makeEntryMode('tournaments');
+ // Keep the tournament assets and screen for a future release.
+ const showTournament=false;
+ const friends=makeEntryMode('friends'),tournaments=showTournament?makeEntryMode('tournaments'):null;
+ modes.dataset.launcherCount=showTournament?'4':'3';
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
  const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
  const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
@@ -1366,8 +1369,10 @@ function showEntryMenu(board,openAI){
  const quickSpin=document.createElement('img');quickSpin.className='lab-online-globe-spin';quickSpin.alt='';quickSpin.decoding='async';quickSpin.fetchPriority='low';quickSpin.draggable=false;
  quickGlobe.append(quickMark,quickSpin);
  quick.append(quickCopy,quickGlobe);
- modes.append(play,quick,friends,tournaments);
- for(const button of [play,quick,friends,tournaments])button.addEventListener('contextmenu',event=>event.preventDefault());
+ const launchers=[play,quick,friends];
+ if(tournaments)launchers.push(tournaments);
+ modes.append(...launchers);
+ for(const button of launchers)button.addEventListener('contextmenu',event=>event.preventDefault());
  const desktopMac=(navigator.userAgentData?.platform==='macOS'||/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform))&&(navigator.maxTouchPoints||0)<2;
  const iphone=/iPhone/.test(navigator.userAgent+' '+navigator.platform);
  if(iphone)document.documentElement.dataset.nardinoIphone='';
@@ -1474,7 +1479,7 @@ function showEntryMenu(board,openAI){
    finally{pendingLauncher=null;tile.classList.remove('lab-launcher-selected');}
   },reduced?76:185);
  }
- const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return ['ai','quick','friend','tournament'].includes(p)?p:null;};
+ const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return (['ai','quick','friend'].includes(p)||(showTournament&&p==='tournament'))?p:null;};
  const step=()=>currentRoute().searchParams.get('sub');
  let confirmingBooking=null,quickSearchOpen=false;
  function goPanel(mode){
@@ -1530,7 +1535,7 @@ function showEntryMenu(board,openAI){
  window.addEventListener('popstate',syncRoute);
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments.addEventListener('click',()=>launchWithRing(tournaments,()=>goPanel('tournament')));
+ tournaments?.addEventListener('click',()=>launchWithRing(tournaments,()=>goPanel('tournament')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1730,16 +1735,17 @@ function showEntryMenu(board,openAI){
  });
  // One pre-rendered alpha animation; no separate WebGL loop for the CPU tile.
  const cpuUrl=new URL('./menu-posters/play-now-cpu-loop-v352.webp',import.meta.url).href;
- const tourArt=tournaments.querySelector('.lab-tourney-art'),tourSpin=tourArt.lastElementChild;
+ const tourArt=tournaments?.querySelector('.lab-tourney-art'),tourSpin=tourArt?.lastElementChild;
  const tourUrl=new URL('./menu-posters/tournament-cup-loop-v352.webp',import.meta.url).href;
  let cpuTimer=0,cpuFailed=false,leaving=false,tourTimer=0,tourFailed=false;
  const refreshTour=()=>{
+  if(!tourSpin)return;
   clearTimeout(tourTimer);
   if(!cpuVisible()){tourArt.classList.remove('is-spinning');tourSpin.removeAttribute('src');return;}
   if(!tourFailed&&!tourSpin.hasAttribute('src'))tourTimer=setTimeout(()=>{if(cpuVisible())tourSpin.src=tourUrl;},950);
  };
- tourSpin.addEventListener('load',()=>{if(cpuVisible()&&tourSpin.naturalWidth)tourArt.classList.add('is-spinning');});
- tourSpin.addEventListener('error',()=>{if(!tourSpin.hasAttribute('src'))return;tourFailed=true;tourArt.classList.remove('is-spinning');});
+ tourSpin?.addEventListener('load',()=>{if(cpuVisible()&&tourSpin.naturalWidth)tourArt.classList.add('is-spinning');});
+ tourSpin?.addEventListener('error',()=>{if(!tourSpin.hasAttribute('src'))return;tourFailed=true;tourArt.classList.remove('is-spinning');});
  const cpuVisible=()=>wantGlobe()&&!leaving;
  const refreshCpu=()=>{
   refreshTour();
