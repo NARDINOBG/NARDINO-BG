@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Match routing and neutral loading v386 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Live match only v387 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -491,7 +491,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
 }
 (function(){
  'use strict';
- const params=new URLSearchParams(location.search),roomId=params.get('room'),demo=params.get('preview')==='1';
+ const params=new URLSearchParams(location.search),roomId=params.get('room');
  const stored=(()=>{try{return localStorage.getItem('nardino_lang')}catch(e){return null}})();
  const lang=(params.get('lang')||stored||'en').toLowerCase(),fa=lang.startsWith('fa');
  document.documentElement.lang=lang;document.documentElement.dir=fa?'rtl':'ltr';
@@ -529,9 +529,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  set('note',I.modernCaveat);set('roomTag',I.waiting);
- if(!demo&&(!roomId||!/^[0-9a-f-]{36}$/i.test(roomId))){set('subtitle',I.invalid);document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('connectionPanel');if(e){document.getElementById('connectionMessage').textContent=I.invalid;e.classList.remove('hidden')}});return}
- if(!demo&&!window.supabase){set('subtitle',I.offline);return}
- const sb=demo?null:window.nardinoMatchSession.create(roomId);
+ if(!roomId||!/^[0-9a-f-]{36}$/i.test(roomId)){set('subtitle',I.invalid);document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('connectionPanel');if(e){document.getElementById('connectionMessage').textContent=I.invalid;e.classList.remove('hidden')}});return}
+ if(!window.supabase){set('subtitle',I.offline);return}
+ const sb=window.nardinoMatchSession.create(roomId);
  let uid=null,role=null,room=null,game=null,version=-1,busy=false,fetchBusy=false,source=null,chosenDie=null,preferLowDie=false;
  const CHAT_WORDS=['Good luck','Thanks','Well played','So lucky','Go...'];
  const CHAT_EMOJIS=['😂','😭','😠','😬','👏','😴','😲','🤑'];
@@ -551,7 +551,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    chatSupported=false;setQuickChatMenu(false);$('board').querySelector('[data-ui=chat]')?.remove();
  }
  async function pollQuickChat(){
-   if(demo||!room||!uid||!chatSupported||chatFetchBusy||document.hidden||navigator.onLine===false)return;
+   if(!room||!uid||!chatSupported||chatFetchBusy||document.hidden||navigator.onLine===false)return;
    chatFetchBusy=true;
    try{
      const {data,error}=await sb.rpc('nardino_quick_chat_recent',{p_room_id:roomId,p_after_id:chatCursor});
@@ -571,7 +571,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }catch(_e){}finally{chatFetchBusy=false}
  }
  async function sendQuickChat(phrase){
-   if(demo||!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
+   if(!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
    const hand=Math.max(1,Number(game?.gameNumber)||1);
    if(chatSentHand!==hand){chatSentHand=hand;chatSentCount=0}
    if(chatSentCount>=10){toast(fa?'سهمیه ۱۰ پیام این دست تمام شده؛ دست بعد دوباره فعال می‌شود.':'10 quick chats used this game. Available again next game.');return}
@@ -598,7 +598,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // Invalidates any in-flight match read when a newer action commits locally.
  let authoritativeActionRevision=0;
  let modalMode=null,modalPendingKey=null,lastSeenGame=null,openingNoticeKey='',openingNoticeUntil=0;
- let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null,demoHistory=[];
+ let movedThisTurn=false,turnStartedAt=Date.now(),turnIdentity=null;
  let serverOffsetMs=0;
  let resultPresentationKey=null,matchAudio=null;
  const celebration=import('../backgammon-play/match-result.mjs?v=concert-cheer');
@@ -606,7 +606,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
  let matchProgress;
  function loadMatchProgress(){
-  if(demo)return;
   void sb.rpc('nardino_backgammon_match_progress',{p_room_id:roomId}).then(({data,error})=>{
    if(!error&&data)matchProgress=data;
   }).catch(()=>{});
@@ -621,7 +620,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  window.addEventListener('keydown',resultAudioContext,{capture:true});
  const reviewKey='nardino-match-review:'+roomId;
  let reviewHistory=[],reviewIndex=null,reviewVersion;
- if(!demo){try{const saved=JSON.parse(sessionStorage.getItem(reviewKey));if(Array.isArray(saved))reviewHistory=saved;}catch{}}
+ try{const saved=JSON.parse(sessionStorage.getItem(reviewKey));if(Array.isArray(saved))reviewHistory=saved;}catch{}
  function recordReviewPosition(){
   if(serverFramesLoaded||!game||!Array.isArray(game.points)||game.points.length!==24||reviewVersion===version)return;
   reviewVersion=version;
@@ -630,7 +629,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   if(JSON.stringify(reviewHistory.at(-1))===JSON.stringify(frame))return;
   reviewHistory.push(frame);
   if(reviewHistory.length>450)reviewHistory.shift();
-  if(!demo){try{sessionStorage.setItem(reviewKey,JSON.stringify(reviewHistory))}catch{}}
+  try{sessionStorage.setItem(reviewKey,JSON.stringify(reviewHistory))}catch{}
  }
  function reviewText(en,persian){return fa?persian:en;}
  function updateAnalysis(position){
@@ -690,7 +689,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   return true;
  }
  async function loadServerReplay(){
-  if(demo||serverFramesLoaded)return null;
+  if(serverFramesLoaded)return null;
   const {data,error}=await sb.rpc('nardino_app_match_replay',{p_room_id:roomId});
   return error?null:data;
  }
@@ -747,17 +746,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  });
  function showFinalMatchResult(){
   if(!game||!game.matchFinished||game.phase!=='finished'||!['w','b'].includes(game.winner)||!role)return;
-  const key=[uid,roomId||'demo',game.gameNumber||1,game.winner,game.scoreWhite||0,game.scoreBlack||0].join(':');
+  const key=[uid,roomId,game.gameNumber||1,game.winner,game.scoreWhite||0,game.scoreBlack||0].join(':');
   if(resultPresentationKey===key)return;
   resultPresentationKey=key;
   let firstPresentation=true;
-  if(!demo){
-   window.nardinoMatchResume?.clear(roomId);
-   try{
-    firstPresentation=sessionStorage.getItem('nardino_result_seen_'+key)!=='1';
-    sessionStorage.setItem('nardino_result_seen_'+key,'1');
-   }catch{}
-  }
+  window.nardinoMatchResume?.clear(roomId);
+  try{
+   firstPresentation=sessionStorage.getItem('nardino_result_seen_'+key)!=='1';
+   sessionStorage.setItem('nardino_result_seen_'+key,'1');
+  }catch{}
   const won=game.winner===role,overlay=$('matchResultOverlay');
   overlay.classList.toggle('win',won);overlay.classList.toggle('goodgame',!won);
   $('resultWinner').hidden=!won;
@@ -1109,7 +1106,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    return true;
  }
  function renderApprovedOnlineBoard(){
-  if(demo&&reviewIndex===null&&!$('approved-online-board'))return false;
   const host=$('board');
   if(!$('approved-online-board')){
    let cachedGame,cachedMoves,cachedLegalDice;
@@ -1325,22 +1321,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
    if(kind==='offer_double'&&cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}
-   if(demo){
-     if(kind==='offer_double'){if(cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}game.pendingOffer={kind:'double',by:role,value:(game.cubeValue||1)*2};}
-     else if(kind==='offer_resign'){game.pendingOffer={kind:'resign',by:role,level:Number(more.choice)};}
-     else if(kind==='cancel_offer'){game.pendingOffer=null;}
-     else if(kind==='accept_offer'){if(game.pendingOffer?.kind==='double'){game.cubeValue=game.pendingOffer.value;game.cubeOwner=role==='w'?'b':'w';}game.pendingOffer=null;}
-     else if(kind==='decline_offer'){game.pendingOffer=null;}
-     else if(kind==='forfeit_match'){game.phase='finished';game.winner=role==='w'?'b':'w';game.matchFinished=true;}
-     else if(kind==='roll'||kind==='opening_roll'){game.phase='move';game.turn=role;game.dice=[5,3];game.remaining=[5,3];turnStartedAt=Date.now()-6000;toast(fa?'تاس ریخته شد؛ ساعت ادامه دارد.':'Dice rolled; timer continues.');}
-     else if(kind==='move'){demoHistory.push(JSON.parse(JSON.stringify(game)));const from=more.from,to=more.to,side=role,sign=side==='w'?1:-1;
-       if(from===0){if(side==='w')game.barW--;else game.barB--;}else game.points[from-1]-=sign;
-       if(to===25){if(side==='w')game.offW++;else game.offB++;}else if(game.points[to-1]===-sign){game.points[to-1]=sign;if(side==='w')game.barB++;else game.barW++;}else game.points[to-1]+=sign;
-       const idx=game.remaining.indexOf(more.die);if(idx>=0)game.remaining.splice(idx,1);movedThisTurn=true;game.undoStack=demoHistory.slice();if(!game.remaining.length)game.phase='ready_end';
-     }else if(kind==='undo'){if(!demoHistory.length)return;game=demoHistory.pop();game.undoStack=demoHistory.slice();movedThisTurn=demoHistory.length>0;}
-     else if(kind==='end_turn'){game.turn=role==='w'?'b':'w';game.phase='roll';game.dice=[];game.remaining=[];game.undoStack=[];movedThisTurn=false;}
-     render();return true;
-   }
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
@@ -1428,7 +1408,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    $('connectionPanel').classList.remove('hidden');
  }
  function showConnectionLost(message){
-   if(demo||!room)return;
+   if(!room)return;
    connectionLost=true;renderDisconnectClock();
    $('connectionTitle').textContent=fa?'ارتباط با مسابقه قطع شده':'Match connection lost';
    $('connectionMessage').textContent=message||(fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.');
@@ -1445,7 +1425,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  window.addEventListener('offline',()=>showConnectionLost());
  function reconnectToBoard(){
-   if(!demo&&room)void sendPresenceHeartbeat().then(()=>{refreshGame();pollQuickChat()});
+   if(room)void sendPresenceHeartbeat().then(()=>{refreshGame();pollQuickChat()});
  }
  window.addEventListener('pageshow',e=>{if(e.persisted)reconnectToBoard()});
  window.addEventListener('online',reconnectToBoard);
@@ -1494,7 +1474,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let sentBackground=null;
  let heartbeatFailureCount=0;
  function sendPresenceHeartbeat(){
-   if(demo||!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
+   if(!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
    if(presenceHeartbeatBusy)return presenceHeartbeatBusy;
    const background=document.hidden;
    presenceHeartbeatBusy=(async()=>{
@@ -1709,7 +1689,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       },delay);
     };
     scheduleHeartbeat();
-    setInterval(()=>{if(!demo&&room&&!document.hidden&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
+    setInterval(()=>{if(room&&!document.hidden&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){
     if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){showMatchConflict();return;}
     const message=e.message==='NARDINO_ROOM_ADULT_REQUIRED'
@@ -1722,21 +1702,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   if(!game?.matchFinished)window.nardinoMatchResume?.leave(roomId);
   try{sessionStorage.setItem('nardino_manual_lobby','1')}catch{}
  });
- window.addEventListener('online',()=>{if(!demo&&!room)location.reload()});
+ window.addEventListener('online',()=>{if(!room)location.reload()});
  $('retryMatch').addEventListener('click',()=>{if(room&&uid&&game){sendPresenceHeartbeat();refreshGame();}else location.reload();});
  $('rollButton').addEventListener('click',()=>game?.phase==='opening'?action('opening_roll'):game?.phase==='roll'?action('roll'):refreshGame());
  $('resetSelection').addEventListener('click',()=>{source=null;render()});
  $('setOpening').addEventListener('click',()=>action('opening_rule',{die:Number($('openRule').value)}));
  $('board').innerHTML=boardSVG('setup',{traditional:false,ui:{active:false,rolled:false,seconds:12}});
- if(demo){
-   room={host_name:'AliReza',guest_name:'Morteza',board_style:'modern',match_length:params.get('length')||'5:9'};role=(params.get('side')==='b'?'b':'w');MATCH_VIEW_SIDE=role;uid='demo';
-   game={points:Array(24).fill(0),barW:0,barB:0,offW:0,offB:0,phase:'move',turn:role,dice:[5,3],remaining:[5,3],bankW:600,bankB:600,undoStack:[],last:'',cubeValue:1,cubeOwner:null,scoreWhite:0,scoreBlack:0};
-   for(const [n,c] of Object.entries(scenarios.setup.w))game.points[Number(n)-1]=c;
-   for(const [n,c] of Object.entries(scenarios.setup.b))game.points[Number(n)-1]=-c;
-   if(params.get('crawford')==='1'){game.crawfordThisGame=true;game.crawfordUsed=true;game.gameNumber=2;game.scoreWhite=4;game.scoreBlack=2;}
-   if(['win','goodgame'].includes(params.get('result'))){game.phase='finished';game.matchFinished=true;game.winner=params.get('result')==='win'?role:(role==='w'?'b':'w');game.scoreWhite=game.winner==='w'?5:3;game.scoreBlack=game.winner==='b'?5:3;}
-   render();turnStartedAt=Date.now()-6000;updateClock();
-  }else init();
+ init();
 })();
 
 </script></body></html>
