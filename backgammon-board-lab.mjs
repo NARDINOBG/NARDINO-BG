@@ -1547,7 +1547,13 @@ function showEntryMenu(board,openAI){
  learningTool.href=learningURL.href;
  learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
  learningTool.addEventListener('click',()=>toggleTools(false));
- toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
+ const historyTool=document.createElement('a');
+ const historyURL=new URL('./backgammon-history.html',location.href);
+ historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'425'});
+ historyTool.href=historyURL.href;
+ historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
+ historyTool.addEventListener('click',()=>toggleTools(false));
+ toolsMenu.append(mainMenu,boardTool,diceTool,historyTool,learningTool);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';

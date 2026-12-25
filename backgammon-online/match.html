@@ -565,13 +565,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   back.searchParams.set('lang',lang.slice(0,2));
  }
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
- const doneMenu=tournamentMatch?new URL(back.href):new URL('../backgammon-board-lab.html',location.href);
- if(!tournamentMatch){
+ const fromHistory=params.get('from')==='history';
+ const doneMenu=fromHistory?new URL('../backgammon-history.html',location.href):tournamentMatch?new URL(back.href):new URL('../backgammon-board-lab.html',location.href);
+ if(fromHistory){
+  doneMenu.searchParams.set('lang',fa?'fa':'en');
+  doneMenu.searchParams.set('v','425');
+ }else if(!tournamentMatch){
   doneMenu.searchParams.set('entry','1');doneMenu.searchParams.set('lang',fa?'fa':'en');
   if(bookingId)doneMenu.searchParams.set('panel','friend');
   doneMenu.searchParams.set('v',params.get('v')||'latest');
  }
- const resultDestLabel=tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):bookingId?(fa?'ساخت اتاق':'Create Room'):(fa?'منوی اصلی':'Main Menu');
+ const resultDestLabel=fromHistory?(fa?'سابقهٔ بازی‌ها':'Match History'):tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):bookingId?(fa?'ساخت اتاق':'Create Room'):(fa?'منوی اصلی':'Main Menu');
  for(const id of ['resultExit','reviewExit','reviewBack']){
   const link=$(id);link.href=doneMenu.href;link.textContent=resultDestLabel;
   link.onclick=event=>{
@@ -824,7 +828,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const detail=document.createElement('small');detail.textContent=(fa?'برنده مسابقه: ':'Match winner: ')+(game.winner==='w'?white:black);
   $('resultScore').append(head,detail);
   loadMatchProgress();
-  if(params.get('review')==='1')openReview(false);
+  if(fromHistory&&serverFramesLoaded&&params.get('analysis')==='1')void openAnalysis();
+  else if(params.get('review')==='1')openReview(false);
   else if(firstPresentation){
    openResult();
    if(won)void celebration.then(({playVictory})=>playVictory(matchAudio,key));

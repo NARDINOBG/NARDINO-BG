@@ -54,10 +54,16 @@ export function showMatchHistory(root, matches, fa) {
   item.textContent = [result, match.score, mode, [type, match.difficulty].filter(Boolean).join(' / '),
    '+' + match.xp + ' XP', new Date(match.finishedAt).toLocaleDateString(fa ? 'fa' : 'en-AU')].join(' · ');
   if (match.room) {
-   const link = document.createElement('a');
-   link.textContent = fa ? 'مرور بازی' : 'Review match';
-   link.href = '/backgammon-online/match.html?room=' + encodeURIComponent(match.room) + '&review=1';
-   item.append(' · ', link);
+   const addArchiveLink = (mode, label) => {
+    const link = document.createElement('a');
+    const href = new URL('../backgammon-online/match.html', import.meta.url);
+    href.search = new URLSearchParams({room:match.room,[mode]:'1',from:'history',lang:fa?'fa':'en',v:'425'});
+    link.textContent = label;
+    link.href = href.href;
+    item.append(' · ', link);
+   };
+   addArchiveLink('review',fa?'مرور بازی':'Review match');
+   if(match.mode!=='traditional')addArchiveLink('analysis',fa?'تحلیل بازی':'Analysis');
   }
   list.append(item);
  }
