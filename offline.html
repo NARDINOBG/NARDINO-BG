@@ -1,1 +1,39 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08132d"><title>NARDINO — Offline</title><style>body{margin:0;min-height:100dvh;background:radial-gradient(circle at top,#253453,#08132d 70%);color:#f6e4bc;font:18px system-ui;display:grid;place-items:center;text-align:center}main{padding:32px;max-width:400px}img{width:120px}a{display:inline-block;padding:13px 25px;border:1px solid #b68b39;border-radius:14px;color:#fff;text-decoration:none;background:#483418}</style><script type="module" src="/NARDINO-BG/support-help.mjs?v=8"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head><body><main><img src="./icons/icon-192.png" alt="NARDINO"><h1>ناردینو</h1><p>برای بازی آنلاین به اینترنت نیاز داری. اتصال رو بررسی کن و دوباره امتحان کن.</p><a href="./index.html">تلاش دوباره</a></main></body></html>
+<!doctype html><html lang="en" dir="ltr" data-retry-target=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08132d"><title>NARDINO — Offline</title><style>body{margin:0;min-height:100dvh;background:radial-gradient(circle at top,#253453,#08132d 70%);color:#f6e4bc;font:18px system-ui;display:grid;place-items:center;text-align:center}main{padding:32px;max-width:400px}img{width:120px}a{display:inline-block;padding:13px 25px;border:1px solid #b68b39;border-radius:14px;color:#fff;text-decoration:none;background:#483418}</style></head><body><main><img src="/NARDINO-BG/icons/nardino-192.png?v=302" alt="NARDINO"><h1 id="offlineTitle">NARDINO</h1><p id="offlineMessage">You’re offline. Check your internet connection and try again.</p><a id="offlineRetry" href="/NARDINO-BG/index.html">Try again</a></main><script>
+(function(){
+ const messages={
+  en:["NARDINO","You’re offline. Check your internet connection and try again.","Try again"],
+  fa:["ناردینو","برای بازی آنلاین به اینترنت نیاز داری. اتصال رو بررسی کن و دوباره امتحان کن.","تلاش دوباره"],
+  ar:["NARDINO","أنت غير متصل. تحقق من اتصال الإنترنت وحاول مرة أخرى.","حاول مرة أخرى"],
+  tr:["NARDINO","Çevrimdışısınız. İnternet bağlantınızı kontrol edip tekrar deneyin.","Tekrar dene"],
+  de:["NARDINO","Du bist offline. Prüfe deine Internetverbindung und versuche es erneut.","Erneut versuchen"],
+  fr:["NARDINO","Tu es hors ligne. Vérifie ta connexion Internet et réessaie.","Réessayer"],
+  es:["NARDINO","No tienes conexión. Comprueba tu conexión a Internet e inténtalo de nuevo.","Reintentar"],
+  it:["NARDINO","Sei offline. Controlla la connessione Internet e riprova.","Riprova"],
+  ru:["NARDINO","Нет подключения. Проверьте интернет и попробуйте ещё раз.","Повторить"],
+  zh:["NARDINO","你已离线。请检查网络连接后重试。","重试"],
+  pt:["NARDINO","Estás offline. Verifica a ligação à Internet e tenta novamente.","Tentar novamente"]
+ };
+ const root=document.documentElement,base=new URL('/NARDINO-BG/',location.origin);
+ let target=new URL(location.href),saved='';
+ try{
+  const encoded=root.dataset.retryTarget;
+  if(encoded){
+   const candidate=new URL(decodeURIComponent(encoded),base);
+   if(candidate.origin===base.origin&&candidate.pathname.startsWith(base.pathname))target=candidate;
+  }
+ }catch{}
+ try{saved=localStorage.getItem('nardino-language')||localStorage.getItem('nardino_lang')||'';}catch{}
+ const getLocale=value=>String(value||'').toLowerCase().split(/[-_]/)[0];
+ const lang=[getLocale(target.searchParams.get('lang')),getLocale(saved),'en'].find(key=>Object.hasOwn(messages,key));
+ root.lang=lang;root.dir=['fa','ar'].includes(lang)?'rtl':'ltr';
+ const [name,message,retry]=messages[lang];
+ document.title=name;
+ document.getElementById('offlineTitle').textContent=name;
+ document.getElementById('offlineMessage').textContent=message;
+ const link=document.getElementById('offlineRetry');link.textContent=retry;
+ if(target.origin===base.origin&&target.pathname.startsWith(base.pathname)&&!target.pathname.endsWith('/offline.html')){
+   if(location.hash&&!target.hash)target.hash=location.hash;
+   link.href=target.href;
+ }
+})();
+</script></body></html>
