@@ -1,0 +1,7 @@
+.result-controls :is(#result-review,#result-analysis),#matchResultOverlay .match-review-actions :is(#reviewOpen,#analysisOpen){display:inline-flex;align-items:center;justify-content:center;gap:.42em}
+.result-controls :is(#result-review,#result-analysis)[hidden],#matchResultOverlay .match-review-actions :is(#reviewOpen,#analysisOpen)[hidden]{display:none!important}
+.result-controls :is(#result-review,#result-analysis)::before,#matchResultOverlay .match-review-actions :is(#reviewOpen,#analysisOpen)::before{content:'';display:block;flex:0 0 32px;width:32px;height:32px;background:center/contain no-repeat}
+.result-controls #result-review::before,#matchResultOverlay .match-review-actions #reviewOpen::before{background-image:url('./review-action.svg?v=440')}
+.result-controls #result-analysis::before,#matchResultOverlay .match-review-actions #analysisOpen::before{background-image:url('./analysis-action.svg?v=440')}
+html[data-lab-animations=off] .result-controls #result-review::before,html[data-lab-animations=off] #matchResultOverlay .match-review-actions #reviewOpen::before{background-image:url('./review-action-static.svg?v=440')}
+@media(prefers-reduced-motion:reduce){.result-controls #result-review::before,#matchResultOverlay .match-review-actions #reviewOpen::before{background-image:url('./review-action-static.svg?v=440')}}

@@ -344,7 +344,11 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
  #match-reverse-phone .lab-rotate-fa,html:lang(fa) #match-reverse-phone .lab-rotate-en{display:none}
  html:lang(fa) #match-reverse-phone .lab-rotate-fa{display:block;direction:rtl}
 }
-</style><script>if(/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone')document.documentElement.classList.add('iphone-online-match');</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head><body class="backgammon-landscape-only online-match" data-no-page-share>
+</style><script>if(/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone')document.documentElement.classList.add('iphone-online-match');</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script><link rel="stylesheet" href="../backgammon-play/result-action-icons.css?v=440">
+<script>
+(()=>{const key='nardino-preview-setting:animations',sync=()=>{try{document.documentElement.dataset.labAnimations=localStorage.getItem(key)==='off'?'off':'on';}catch{}};sync();window.addEventListener('storage',e=>{if(e.key===key||e.key===null)sync();});})();
+</script>
+</head><body class="backgammon-landscape-only online-match" data-no-page-share>
 <div id="match-edge-probe" aria-hidden="true"></div>
 <div id="match-reverse-phone" role="status" aria-live="polite" hidden>
  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -573,7 +577,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'439'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'440'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack']){
@@ -1244,7 +1248,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'439',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'440',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
