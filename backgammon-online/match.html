@@ -280,9 +280,10 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #resultClose{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.13em .54em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:700 clamp(19px,4dvh,29px) system-ui;cursor:pointer}
 .match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 html.iphone-online-match.approved-online,html.iphone-online-match.approved-online body.online-match,html.iphone-online-match #approved-online-board{background-color:#111c2d!important;color-scheme:dark}
-#resultMenuDock{position:fixed;z-index:81;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);display:flex;gap:8px;max-width:calc(100vw - 24px);padding:4px;border-radius:9px;background:#101b30}
+#resultMenuDock{position:fixed;z-index:81;left:75%;top:50%;transform:translate(-50%,-50%);display:flex;gap:7px;max-width:48vw;padding:4px;border-radius:9px;background:#101b30}
 #resultMenuDock[hidden]{display:none}
 #resultMenuDock :is(a,button){--choice-glow:#ffca666b;min-height:clamp(34px,9dvh,44px);display:grid;place-items:center;padding:.28em .85em;border:1px solid #ebc173;border-radius:8px;background:linear-gradient(155deg,#5d361b,#301923);color:#ffedbc;font:750 clamp(12px,3.3dvh,17px)/1.15 system-ui;text-decoration:none;white-space:nowrap;cursor:pointer;animation:result-choice-glow 2.9s ease-in-out infinite}
+#resultMenuDock #reopenResult{--choice-glow:#ff737d86;border-color:#f09c9c;background:linear-gradient(155deg,#812f47,#40162d);color:#fff0ef}
 #resultMenuDock #resultExit{--choice-glow:#6fe0da66;border-color:#76c9bc;background:linear-gradient(155deg,#1b534f,#112b42);color:#e0fff6;animation-delay:.7s}
 #resultMenuDock :is(a,button):focus-visible{outline:2px solid white;outline-offset:2px}
 @keyframes result-choice-glow{0%,100%{box-shadow:0 1px 5px #04111a99,0 0 4px var(--choice-glow)}55%{box-shadow:0 1px 7px #04111abb,0 0 13px var(--choice-glow)}}
@@ -734,7 +735,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const {data,error}=await sb.rpc('nardino_app_match_replay',{p_room_id:roomId});
   return error?null:data;
  }
- function closeResult(){
+ function markResultDock(show){
+  try{
+   const {nardinoResultDock,...state}=history.state??{};
+   if(show)state.nardinoResultDock=roomId;
+   history.replaceState(state,'',location.href);
+  }catch{}
+ }
+ function closeResult(remember=true){
+  if(remember&&game?.matchFinished)markResultDock(true);
   $('matchResultOverlay').classList.add('hidden');
   $('resultConfetti').replaceChildren();
   $('resultMenuDock').hidden=false;
@@ -742,6 +751,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   $('reopenResult').focus({preventScroll:true});
  }
  function openResult(confetti=true){
+  if(game?.matchFinished)markResultDock(false);
   replay?.stop();
   reviewIndex=null;onlineAnalysis=null;
   $('reviewToolbar').hidden=true;
@@ -759,7 +769,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function openReview(){
   onlineAnalysis=null;
   $('onlineAnalysisStatus').hidden=true;
-  closeResult();
+  closeResult(false);
   $('resultMenuDock').hidden=true;
   replay?.stop();
   $('reviewPlay').hidden=false;
@@ -770,7 +780,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function openAnalysis(){
   if(!game?.matchFinished||!room||!role)return;
-  closeResult();
+  closeResult(false);
   $('resultMenuDock').hidden=true;
   $('reviewToolbar').hidden=true;
   replay?.stop();reviewIndex=null;
@@ -803,7 +813,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)replay?.stop();});
  $('reviewResult').onclick=()=>openResult();
  $('reopenResult').onclick=()=>openResult();
- $('resultClose').onclick=closeResult;
+ $('resultClose').onclick=()=>closeResult();
  document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(onlineAnalysis||reviewIndex!==null)openResult();
@@ -836,6 +846,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   loadMatchProgress();
   if(fromHistory&&serverFramesLoaded&&params.get('analysis')==='1')void openAnalysis();
   else if(params.get('review')==='1')openReview(false);
+  else if(history.state?.nardinoResultDock===roomId)closeResult();
   else if(firstPresentation){
    openResult();
    if(won)void celebration.then(({playVictory})=>playVictory(matchAudio,key));
@@ -1673,14 +1684,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const {accountURL,verifiedSession}=await import('../portal-session.mjs');
      const verified=await verifiedSession();
      if(!verified){location.replace(accountURL(location.pathname+location.search));return;}
-     const {friendlySession}=await import('./friendly-api.mjs');
-     const api=await friendlySession();
-     const [invite]=await api.rpc('invitations',{p_booking:booking});
-     if(invite?.expired||invite?.finished||!invite?.room||invite.room!==roomId||invite.role==='viewer'){
-      window.nardinoMatchResume?.clear(roomId);
-      location.replace(back.href);
-      return;
-     }
      const previous=await sb.auth.getSession();
      if(previous.data.session?.user?.id!==verified.user.id){
       const {error}=await sb.auth.setSession({access_token:verified.token,refresh_token:verified.session.refresh_token});
@@ -1711,6 +1714,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     render();
     return;
    }
+    if(booking){
+     const {friendlySession}=await import('./friendly-api.mjs');
+     const api=await friendlySession();
+     const [invite]=await api.rpc('invitations',{p_booking:booking});
+     if(invite?.expired||invite?.finished||!invite?.room||invite.room!==roomId||invite.role==='viewer'){
+      window.nardinoMatchResume?.clear(roomId);
+      location.replace(back.href);
+      return;
+     }
+    }
     let r;
     for(let attempt=0;attempt<4;attempt++){
      r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private,iranian_auto_roll_optional').eq('id',roomId).maybeSingle();

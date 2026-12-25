@@ -55,17 +55,17 @@ let practiceMatch=persistentComputer?computerMatch:crypto.randomUUID();
 let handNumber=0,reviewFrames=[],reviewIndex=0,inspectMode;
 const previewAnalysisSnapshotKey='nardino-cpu-analysis-reload-v1';
 let previewAnalysisFromArchive=false;
-function rememberPreviewAnalysis(){
- if(!preview||game?.phase!=='finished'||!reviewFrames.length)return;
+function rememberPreviewAnalysis(view='analysis'){
+ if(!preview||game?.phase!=='finished'||!Array.isArray(reviewFrames))return;
  try{
   sessionStorage.setItem(previewAnalysisSnapshotKey,JSON.stringify({...makeMatchSnapshot(),undoStack:[],previewAbandoned}));
-  history.replaceState({...history.state,nardinoCpuAnalysis:practiceMatch},'',location.href);
+  history.replaceState({...history.state,nardinoCpuAnalysis:practiceMatch,nardinoCpuEndView:view},'',location.href);
  }catch{}
 }
 function forgetPreviewAnalysis(){
  if(!preview||!history.state?.nardinoCpuAnalysis)return;
  try{
-  const {nardinoCpuAnalysis,...state}=history.state;
+  const {nardinoCpuAnalysis,nardinoCpuEndView,...state}=history.state;
   history.replaceState(state,'',location.href);
   sessionStorage.removeItem(previewAnalysisSnapshotKey);
  }catch{}
@@ -75,7 +75,7 @@ function readPreviewAnalysis(){
  if(!wanted)return null;
  try{
   const saved=JSON.parse(sessionStorage.getItem(previewAnalysisSnapshotKey)||'null');
-  return saved?.practiceMatch===wanted&&saved.game?.phase==='finished'&&Array.isArray(saved.reviewFrames)&&saved.reviewFrames.length?saved:null;
+  return saved?.practiceMatch===wanted&&saved.game?.phase==='finished'&&Array.isArray(saved.reviewFrames)?saved:null;
  }catch{return null;}
 }
 const computerKey=()=>preview?(previewInternationalOnly?'nardino-board-preview-match:intl-v1':'nardino-board-preview-match:v1'):persistentComputer?'nardino-computer-match:'+computerMatch:
@@ -601,7 +601,9 @@ function syncPreviewResultDock(){
  const show=game?.phase==='finished'&&el('result').hidden&&el('match-inspect').hidden&&el('daily-level').hidden;
  previewResultDock.hidden=!show;
  el('result-reopen').hidden=false;
- el('preview-result-new').hidden=!show||!isFinal();
+ const next=el('preview-result-new'),fa=document.documentElement.lang==='fa';
+ next.hidden=!show;
+ next.textContent=isFinal()?(fa?'بازی جدید':'New Game'):(fa?'دست بعدی':'Next Game');
 }
 function closeResult(){
  el('result').hidden=true;
@@ -610,6 +612,7 @@ function closeResult(){
  syncPreviewResultDock();
 }
 function advanceAfterResult(){
+ forgetPreviewAnalysis();
  if(previewAnalysisFromArchive&&!isFinal()){
   const resumable=readMatchSnapshot();
   if(resumable?.practiceMatch!==practiceMatch){showDailySettings();return;}
@@ -1385,6 +1388,7 @@ function showResult(withSound=true){
  const abandoned=previewAbandoned,won=!abandoned&&game.winner===view,final=isFinal();
  const fa=document.documentElement.lang==='fa',result=el('result');
  result.hidden=false;result.classList.toggle('is-win',won);
+ rememberPreviewAnalysis('result');
  el('result-reopen').hidden=true;
  syncPreviewResultDock();
  el('winner-mark').hidden=!won;
@@ -1657,7 +1661,7 @@ function openInspect(mode){
  if(!computer||!reviewFrames.length)return;
  closeLiveReview(false);
  stopPreviewAnalysis();inspectMode=mode;
- if(mode==='analysis')rememberPreviewAnalysis();
+ rememberPreviewAnalysis(mode);
  const panel=el('match-inspect').querySelector('.inspect-panel');
  panel.classList.remove('lab-analysis-open');
  panel.querySelector('.lab-analysis-views')?.remove();
@@ -1688,7 +1692,7 @@ function returnToResult(){
 el('result-again').onclick=advanceAfterResult;
 el('result-review').onclick=()=>openInspect('review');
 el('result-analysis').onclick=()=>openInspect('analysis');
-el('result-close').onclick=()=>{closeResult();el('go').focus();};
+el('result-close').onclick=()=>{closeResult();rememberPreviewAnalysis('dock');(previewResultDock&&!previewResultDock.hidden?el('result-reopen'):el('go')).focus();};
 el('result-reopen').onclick=()=>showResult(false);
 if(preview){
  previewResultDock=document.createElement('nav');
@@ -1803,7 +1807,7 @@ document.addEventListener('keydown',event=>{
  }
  if(event.key!=='Escape')return;
  if(!el('match-inspect').hidden)returnToResult();
- else if(!el('result').hidden){closeResult();el('go').focus();}
+ else if(!el('result').hidden)el('result-close').click();
 });
 document.addEventListener?.('click',()=>{
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -1831,6 +1835,7 @@ function onPracticeAccount(api){
 }
 board.addEventListener('practice-account-ready',event=>onPracticeAccount(event.detail));
 function showDailySettings(replaceActive=false){
+ forgetPreviewAnalysis();
  dailyNewMatchPending=replaceActive;
  draftAutoRoll=autoRoll;
  clearTimeout(computerTimer);clearTimeout(openingTimer);clearTimeout(forcedTimer);clearComputerHint();
@@ -1984,11 +1989,16 @@ if(daily){
    if(event.defaultPrevented)return;event.preventDefault();backToEntry();
   });
   const analysisRequested=!!history.state?.nardinoCpuAnalysis;
+  const endView=history.state?.nardinoCpuEndView||'analysis';
   const analysisSnapshot=readPreviewAnalysis();
   const analysisRestored=!!analysisSnapshot&&restoreComputer(analysisSnapshot,true);
   const restored=analysisRestored||restoreComputer();
   if(!restored){dailyLevel='expert';reset();}
-  if(analysisRestored)openInspect('analysis');
+  if(analysisRestored){
+   if(endView==='dock')closeResult();
+   else if((endView==='analysis'||endView==='review')&&reviewFrames.length)openInspect(endView);
+   else showResult(false);
+  }
   else if(analysisRequested||(!restored&&params.get('entry')==='1')){
    if(analysisRequested)forgetPreviewAnalysis();
    showDailySettings();
