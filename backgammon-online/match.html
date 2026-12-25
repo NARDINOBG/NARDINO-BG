@@ -273,6 +273,9 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 .match-review-actions button,.match-review-actions a,#reviewToolbar button{padding:.4em .75em;background:#382735;border:1px solid #bc9257;border-radius:6px;color:#ffe1a0;font:600 13px system-ui;text-decoration:none}
 #reviewToolbar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:6px;padding:5px;background:#101b30;color:#ffe1a0;border-radius:8px;white-space:nowrap;font:12px system-ui}
 #reviewToolbar[hidden],#reviewPlay[hidden]{display:none}
+#onlineAnalysisStatus{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:12px;min-width:min(85vw,270px);padding:16px;text-align:center;border:1px solid #bc9257;border-radius:10px;background:#101b30;color:#ffe1a0}
+#onlineAnalysisStatus[hidden]{display:none}
+#onlineAnalysisStatus button{min-height:42px;border:1px solid #bc9257;border-radius:7px;background:#382735;color:#ffe1a0}
 #resultConfetti{pointer-events:none}
 #resultClose{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.13em .54em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:700 clamp(19px,4dvh,29px) system-ui;cursor:pointer}
 .match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
@@ -282,12 +285,8 @@ html.iphone-online-match.approved-online,html.iphone-online-match.approved-onlin
 #resultMenuDock :is(a,button),#reviewExit{display:grid;place-items:center;min-height:38px;padding:.35em .8em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:600 13px system-ui;text-decoration:none;white-space:nowrap}
 #matchResultOverlay{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 @media(max-height:520px){#matchResultOverlay .victory-mark{width:min(50vw,420px,58dvh)}#matchResultOverlay .match-review-actions :is(a,button){min-height:42px;display:grid;place-items:center}}
-#reviewAnalysisPanel{position:fixed;z-index:12;right:calc(env(safe-area-inset-right,0px) + 8px);top:50%;transform:translateY(-50%);max-height:70dvh;overflow:auto;width:min(260px,37vw);padding:10px;background:#101b30ee;border:1px solid #bc9257;border-radius:8px;color:#ffe1a0;font:clamp(11px,2vw,14px) system-ui}
-#reviewAnalysisPanel h2{font-size:1em;margin:0 0 .5em}
-#reviewAnalysisPanel p{margin:.35em 0}
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
-@media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
-#reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
+#reopenResult[hidden]{display:none}
 </style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>
 .reconnect-clock{--reconnect-fill:0%;box-sizing:border-box;position:relative;isolation:isolate;display:grid;place-content:center;gap:5px;width:clamp(104px,43dvh,220px);aspect-ratio:1;border-radius:50%;text-align:center;color:#e7f6ff;font:700 clamp(10px,3dvh,17px)/1.2 system-ui;background:conic-gradient(#64cbff var(--reconnect-fill),#194070 var(--reconnect-fill));box-shadow:0 0 25px #2d9fff85,0 6px 24px #041225cc}
 .reconnect-clock::before{content:'';position:absolute;inset:clamp(4px,1.6dvh,8px);border-radius:inherit;background:radial-gradient(circle at 50% 40%,#1c64b3,#101f4d 63%,#08152f);z-index:-1}
@@ -364,7 +363,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
 <div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
 <div><div id="match-intro-progress" dir="ltr" role="progressbar" aria-label="Match loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="match-intro-fill" aria-hidden="true"></span><strong class="match-intro-vs" aria-hidden="true">VS</strong></div><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
 <main id="app"><div id="disconnectClock" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="disconnectClockLabel"></span><strong id="disconnectClockTime" dir="ltr"></strong></div><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
-<nav id="resultMenuDock" aria-label="Match result actions" hidden><button id="reopenResult" type="button">Result</button><a id="resultExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></nav><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button><a id="reviewExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
+<nav id="resultMenuDock" aria-label="Match result actions" hidden><button id="reopenResult" type="button">Result</button><a id="resultExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></nav><section id="onlineAnalysisStatus" hidden aria-live="polite"><span id="onlineAnalysisMessage"></span><button id="onlineAnalysisCancel" type="button">Back to result</button></section><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button><a id="reviewExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
 <div class="player white"><div class="avatar" id="whiteAvatar">—</div><div class="identity"><strong id="whiteName">—</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">—</small></div><div class="pip"><strong id="whitePip">—</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">—</strong></div>
@@ -684,7 +683,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(!error&&data)matchProgress=data;
   }).catch(()=>{});
  }
- let serverFramesLoaded=false,reviewAnalysis=false;
+ let serverFramesLoaded=false,onlineAnalysis=null;
  function resultAudioContext(){
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(!AudioCtx)return null;
@@ -706,41 +705,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   try{sessionStorage.setItem(reviewKey,JSON.stringify(reviewHistory))}catch{}
  }
  function reviewText(en,persian){return fa?persian:en;}
- function updateAnalysis(position){
-  const panel=$('reviewAnalysisPanel');
-  panel.hidden=!reviewAnalysis;
-  if(panel.hidden)return;
-  const heading=document.createElement('h2');
-  heading.textContent=reviewText('Position analysis','تحلیل موقعیت');
-  const lines=[];
-  for(const side of [role,role==='w'?'b':'w']){
-   const sign=side==='w'?1:-1;
-   const home=side==='w'?position.points.slice(0,6):position.points.slice(18);
-   const blots=position.points.filter(count=>count===sign).length;
-   const closed=home.filter(count=>count*sign>=2).length;
-   const owner=side===role?reviewText('You','شما'):reviewText('Opponent','حریف');
-   const off=side==='w'?position.offW:position.offB;
-   const bar=side==='w'?position.barW:position.barB;
-   lines.push(owner+' · '+pipCount(position,side)+' '+reviewText('pips','پیپ')+' · '+
-    (off||0)+' '+reviewText('off','خارج')+' · '+(bar||0)+' '+reviewText('on bar','روی بار')+' · '+
-    blots+' '+reviewText('blots','تک‌مهره')+' · '+closed+' '+reviewText('made home points','خانهٔ بسته'));
-  }
-  const white=pipCount(position,'w'),black=pipCount(position,'b');
-  if(white!==black){
-   const ahead=(white<black?'w':'b')===role;
-   lines.push((ahead?reviewText('Your pip lead','برتری پیپ شما'):reviewText('Opponent pip lead','برتری پیپ حریف'))+' · '+Math.abs(white-black));
-  }else lines.push(reviewText('Pip counts are tied.','تعداد پیپ‌ها برابر است.'));
-  const before=reviewHistory[reviewIndex-1];
-  if(before&&before.turn===position.turn&&before.gameNumber===position.gameNumber&&before.remaining?.length===position.remaining?.length+1){
-   const sign=before.turn==='w'?1:-1;
-   const from=position.points.findIndex((count,i)=>(count-before.points[i])*sign<0)+1;
-   const to=position.points.findIndex((count,i)=>(count-before.points[i])*sign>0)+1;
-   lines.push(reviewText('Last move','آخرین حرکت')+' · '+(from||reviewText('Bar','بار'))+' → '+(to||reviewText('Off','خروج')));
-  }
-  panel.replaceChildren(heading,...lines.map(line=>{
-   const p=document.createElement('p');p.textContent=line;return p;
-  }));
- }
  function selectReview(index){
   if(!reviewHistory.length)return;
   reviewIndex=Math.max(0,Math.min(index,reviewHistory.length-1));
@@ -750,7 +714,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   set('reviewStep',(reviewIndex+1)+' / '+reviewHistory.length+' · '+reviewText('Game ','دست ')+(position.gameNumber||1)+' · '+(position.scoreWhite||0)+'–'+(position.scoreBlack||0));
   $('reviewToolbar').hidden=false;
   $('resultMenuDock').hidden=true;
-  updateAnalysis(position);
   renderBoard();
  }
  function useServerReplay(replay){
@@ -776,9 +739,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function openResult(confetti=true){
   replay?.stop();
-  reviewIndex=null;reviewAnalysis=false;
+  reviewIndex=null;onlineAnalysis=null;
   $('reviewToolbar').hidden=true;
-  $('reviewAnalysisPanel').hidden=true;
+  $('onlineAnalysisStatus').hidden=true;
   $('resultMenuDock').hidden=true;
   renderBoard();
   const overlay=$('matchResultOverlay');
@@ -789,16 +752,35 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(!overlay.classList.contains('hidden'))celebrate($('resultConfetti'),true);
   });
  }
- function openReview(analysis){
+ function openReview(){
+  onlineAnalysis=null;
+  $('onlineAnalysisStatus').hidden=true;
   closeResult();
   $('resultMenuDock').hidden=true;
   replay?.stop();
-  reviewAnalysis=analysis;
-  $('reviewPlay').hidden=analysis;
+  $('reviewPlay').hidden=false;
   set('reviewPlay',reviewText('Play','پخش'));
-  selectReview(analysis?reviewHistory.length-1:0);
+  selectReview(0);
   $('reviewResult').focus({preventScroll:true});
   void loadServerReplay().then(useServerReplay).catch(()=>{});
+ }
+ async function openAnalysis(){
+  if(!game?.matchFinished||!room||!role)return;
+  closeResult();
+  $('resultMenuDock').hidden=true;
+  $('reviewToolbar').hidden=true;
+  replay?.stop();reviewIndex=null;
+  const model={role,fa,traditional:room.board_style==='traditional',frames:serverFramesLoaded?reviewHistory:null,loading:!serverFramesLoaded};
+  onlineAnalysis=model;
+  set('onlineAnalysisMessage',reviewText('Opening analysis…','در حال باز کردن تحلیل…'));
+  $('onlineAnalysisStatus').hidden=false;
+  renderBoard();
+  if(!model.traditional&&!serverFramesLoaded){
+   try{const loaded=await loadServerReplay();if(loaded)useServerReplay(loaded);}catch{}
+  }
+  if(onlineAnalysis!==model)return;
+  if(model.loading)onlineAnalysis={...model,loading:false,frames:serverFramesLoaded?reviewHistory:null};
+  notifyApprovedBoard();
  }
  $('matchPageBack').href=back.href;
  set('matchPageBackLabel',reviewText('Back to rooms','بازگشت به اتاق‌ها'));
@@ -809,7 +791,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('reviewResult').setAttribute('aria-label',reviewText('Back to result','بازگشت به نتیجه'));
  set('reopenResult',reviewText('Result','نتیجه'));
  $('reviewOpen').onclick=()=>openReview(false);
- $('analysisOpen').onclick=()=>openReview(true);
+ $('analysisOpen').onclick=()=>void openAnalysis();
+ $('onlineAnalysisCancel').onclick=()=>openResult(false);
+ set('onlineAnalysisCancel',reviewText('Back to result','بازگشت به نتیجه'));
  $('reviewPrevious').onclick=()=>{replay?.stop();selectReview(reviewIndex-1);};
  $('reviewNext').onclick=()=>{replay?.stop();selectReview(reviewIndex+1);};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)replay?.stop();});
@@ -818,7 +802,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  $('resultClose').onclick=closeResult;
  document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
-  if(reviewIndex!==null)openResult();
+  if(onlineAnalysis||reviewIndex!==null)openResult();
   else if(!$('matchResultOverlay').classList.contains('hidden'))closeResult();
  });
  function showFinalMatchResult(){
@@ -1225,6 +1209,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     },
     action,
     ready(){onlineSurfaceResolve(true);},
+    get analysis(){return onlineAnalysis;},
+    analysisReady(){if(onlineAnalysis)$('onlineAnalysisStatus').hidden=true;},
+    closeAnalysis(){if(onlineAnalysis)openResult(false);},
     get profiles(){return matchProgress;},
     get portraits(){return profilePhotos;},
     get autoForcedMove(){return autoForcedMove.checked;},
@@ -1244,7 +1231,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'419',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'420',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
