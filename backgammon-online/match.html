@@ -539,8 +539,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const tournamentId=params.get('tournament');
  const tournamentMatch=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tournamentId||'');
  const bookingId=params.get('booking');
- const back=new URL(bookingId?'./friendly-invitations.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(bookingId){back.searchParams.set('booking',bookingId);back.searchParams.set('lang',lang.slice(0,2));}
+ const back=new URL(bookingId?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
+ if(bookingId){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','404');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -1576,7 +1576,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const [invite]=await api.rpc('invitations',{p_booking:booking});
      if(invite?.expired||invite?.finished||!invite?.room||invite.room!==roomId||invite.role==='viewer'){
       window.nardinoMatchResume?.clear(roomId);
-      location.replace('./friendly-invitations.html?booking='+encodeURIComponent(booking));
+      location.replace(back.href);
       return;
      }
      const previous=await sb.auth.getSession();
