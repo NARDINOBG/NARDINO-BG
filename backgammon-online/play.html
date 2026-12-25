@@ -1318,14 +1318,10 @@ function render(){
     (fa?'جای حریف خالی است':'Opponent spot open');
    detail.append(status);
    if(!booking.room&&booking.opponent_link_status!=='declined'&&privateSchedule)detail.append(privateSchedule.makePrivateCountdown(booking.starts_at));
-   {
+   if(booking.room){
     const link=document.createElement('a');link.className='secondary nardino-enter-match';
-    link.textContent=booking.room?(fa?'ورود به بازی':'Join match'):
-     booking.checked_in?(fa?'انتظار برای شروع بازی':'Match lobby'):
-     booking.reminder?(fa?'ثبت حضور':'Check in'):(fa?'جزئیات بازی':'Match details');
-    link.href='./'+(booking.room?'match.html':'friendly-invitations.html')+'?'+new URLSearchParams({
-     ...(booking.room?{room:booking.room}:{}),booking:booking.id,lang:currentLang()
-    });
+    link.textContent=fa?'ورود به بازی':'Join match';
+    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,lang:currentLang()});
     actions.append(link);
    }
    card.append(detail,actions);

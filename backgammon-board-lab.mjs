@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=405-direct-loading';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1327,7 +1327,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'404'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'405'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1493,8 +1493,8 @@ function showEntryMenu(board,openAI){
    target=new URL('./backgammon-board-lab.html',location.href);
    target.search=new URLSearchParams({entry:'1',v:'197',friend:'start',lang});
   }else if(kind==='invite-claim'||kind==='invite-booking'){
-   target=new URL('./backgammon-online/friendly-invitations.html',location.href);
-   target.search=new URLSearchParams(kind==='invite-claim'?{claim:'1',lang,lab:'1'}:{booking,lang,lab:'1'});
+   target=new URL('./board-preview-menu.html',location.href);
+   target.search=new URLSearchParams(kind==='invite-claim'?{menu:'1',gameLink:'1',lang}:{menu:'1',gameInvite:booking,lang});
   }else{leaveAppearance();return;}
   try{location.assign(target.href);}catch{leaveAppearance();}
  }
@@ -1525,7 +1525,12 @@ function showEntryMenu(board,openAI){
  learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
  learningTool.addEventListener('click',()=>toggleTools(false));
  toolsMenu.append(mainMenu,boardTool,diceTool,learningTool);
- const help=document.createElement('a');help.className='lab-entry-help';help.href=learningURL.href;
+ const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
+ help.addEventListener('click',()=>{
+  const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
+  toggleTools(false);
+  void import('./support-help.mjs?v=405-inline-lab-help').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+ });
  help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
  help.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.9 2.1c-1.1 1-2 1.3-2 2.9m0 2.9h.01"/></svg>';
  const toolRow=document.createElement('div');toolRow.className='lab-entry-tool-row';toolRow.append(back,menuToggle,help);
@@ -1587,7 +1592,7 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','404');
+  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','405');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
  }
@@ -1615,7 +1620,7 @@ function showEntryMenu(board,openAI){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
- void import('./board-preview-notifications.mjs?v=404-invite-loading').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ void import('./board-preview-notifications.mjs?v=405-shared-board').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
@@ -1744,6 +1749,7 @@ function showEntryMenu(board,openAI){
  play.addEventListener('click',()=>launchWithRing(play,()=>goPanel('ai')));
 }
 
+const onlineStage=new URLSearchParams(location.search).get('stage')==='online';
 const status = document.querySelector('#lab-status');
 try {
   const root = '/NARDINO-BG/';
@@ -1879,7 +1885,7 @@ try {
   const board = boardPage.querySelector('#board');
   board.previewBoardForStyle=applyBoardForStyle;
   board.previewPaintRollingDie=paintRollingDie;
-  board.previewInternationalOnly=true;
+  board.previewInternationalOnly=!onlineStage;
   board.querySelectorAll('.lotus,.rail-well').forEach(node => node.remove());
   const rightWellCenter = (rightFieldEdge + trayRailEdge) / 2;
   board.style.setProperty('--lab-tray-center', 100 * rightWellCenter / W + '%');
@@ -1901,6 +1907,7 @@ try {
   board.style.setProperty('--lab-dice-opening-width',100*openingWidth/W+'%');
   // The cube remains a visual preview when doubling is unavailable.
   installPreviewSettings(board);
+  if(onlineStage){const end=board.querySelector('#lab-settings-end-match');if(end)end.hidden=true;}
   const flagPanel=board.querySelector('#flag-panel');
   const overlay=document.createElement('div');
   overlay.className='lab-resign-overlay';
@@ -2044,7 +2051,7 @@ try {
   const avatar=document.createElement('img');
   avatar.alt='';avatar.src=root+'backgammon-play/preview-player.svg?v=5';
   board.querySelector('#profile-left').append(avatar);
-  installNardinoAIAvatar(board);
+  if(!onlineStage)installNardinoAIAvatar(board);
   if(document.documentElement.lang==='fa'){
    boardPage.querySelectorAll('[data-fa]').forEach(node=>{node.textContent=node.dataset.fa;});
    boardPage.querySelectorAll('[data-fa-aria-label]').forEach(node=>node.setAttribute('aria-label',node.dataset.faAriaLabel));
@@ -2060,7 +2067,13 @@ try {
   const aiSetupRoute=new URL(aiLauncherRoute);aiSetupRoute.searchParams.set('panel','ai');
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=aiSetupRoute.href;
-  if(route.searchParams.get('stage')==='ai'){
+  if(onlineStage){
+   document.documentElement.classList.add('lab-online-board','nardino-embedded-match');
+   document.body.classList.add('backgammon-landscape-only');
+   for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
+   // No CPU controller runs here: only the same freshly assembled board and appearance controls.
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=405');
+  }else if(route.searchParams.get('stage')==='ai'){
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');
    const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);

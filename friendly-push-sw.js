@@ -10,5 +10,5 @@ self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const booking=event.notification.data?.booking;
  if(!/^[-a-f0-9]{36}$/i.test(booking??''))return;
- event.waitUntil(self.clients.openWindow(new URL('/NARDINO-BG/backgammon-online/friendly-invitations.html?booking='+encodeURIComponent(booking),self.location.origin).href));
+ event.waitUntil(self.clients.openWindow(new URL('/NARDINO-BG/board-preview-menu.html?menu=1&gameInvite='+encodeURIComponent(booking),self.location.origin).href));
 });

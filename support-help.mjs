@@ -1,4 +1,4 @@
-import {placeBoardControl} from './site-toolbar.mjs?v=317-no-board-toolbar';
+import {placeBoardControl} from './site-toolbar.mjs?v=392-no-duplicate-back';
 import {origin,key} from './nardino-auth-config.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
 import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
@@ -11,23 +11,38 @@ const dialogCss=new URL('./support-help.css?v=5',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
-function install(){
- if(window.top!==window||document.querySelector('[data-nardino-help]'))return;
- const css=node('link');css.rel='stylesheet';css.href=dialogCss;document.head.append(css);
- const trigger=button('',open);trigger.dataset.nardinoHelp='';trigger.className='nardino-toolbar-button';trigger.style.borderRadius='50%';trigger.innerHTML=svg;trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','nardino-help-panel');trigger.hidden=true;
- const label=()=>{trigger.title=l('Help','راهنما');trigger.setAttribute('aria-label',trigger.title);};
- document.addEventListener('languagechange',label);label();
- document.body.append(trigger);
- if(document.documentElement.classList.contains('local-backgammon-board')&&document.querySelector('#board #flag'))placeBoardControl(trigger,'help');
- css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
+const inlineHelp=new WeakMap();
+export function openInlineHelp(trigger,view='menu'){
+ if(!trigger?.isConnected||trigger.hidden||!trigger.closest('.lab-entry:not([hidden])'))return false;
+ let controller=inlineHelp.get(trigger);
+ if(!controller){controller=install(trigger);inlineHelp.set(trigger,controller);}
+ return controller?.open(view)??false;
+}
+function install(inlineTrigger=null){
+ const inBackgammonLab=location.pathname.endsWith('/backgammon-board-lab.html');
+ if(window.top!==window||(!inlineTrigger&&(inBackgammonLab||document.querySelector('[data-nardino-help]'))))return;
+ let css=document.head.querySelector('link[data-nardino-help-style]');
+ if(!css){css=node('link');css.rel='stylesheet';css.href=dialogCss;css.dataset.nardinoHelpStyle='';document.head.append(css);}
+ const trigger=inlineTrigger||button('',()=>open());
+ trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','nardino-help-panel');
+ if(!inlineTrigger){
+  trigger.dataset.nardinoHelp='';trigger.className='nardino-toolbar-button';trigger.style.borderRadius='50%';trigger.innerHTML=svg;trigger.hidden=true;
+  const label=()=>{trigger.title=l('Help','راهنما');trigger.setAttribute('aria-label',trigger.title);};
+  document.addEventListener('languagechange',label);label();document.body.append(trigger);
+  if(document.documentElement.classList.contains('local-backgammon-board')&&document.querySelector('#board #flag'))placeBoardControl(trigger,'help');
+  css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
+ }
+ let inlineView='menu';
  let dialog,history=[],lastQuestion="",busy=false,render;
- function open(){
+ function open(view='menu'){
   const gate=document.documentElement.dataset.access;
-  if(gate==='pending'||gate==='error')return;
+  if(gate==='pending'||gate==='error')return false;
+  if(['menu','invitation','lobby','tournament','daily'].includes(view))inlineView=view;
   if(!dialog)build();
   render();
-  dialog.showModal();
+  if(!dialog.open)dialog.showModal();
   dialog.querySelector('[data-close-help]').focus();
+  return true;
  }
  function build(){
   dialog=node('dialog');dialog.id='nardino-help-panel';dialog.setAttribute('aria-labelledby','nardino-help-title');
@@ -62,7 +77,7 @@ function install(){
   frame.append(header,intro,contextChip,question,prompts,thread,rules,form,privacy,review,message,login);dialog.append(frame);document.body.append(dialog);
   dialog.addEventListener('close',()=>trigger.focus());
   document.addEventListener('languagechange',()=>{if(dialog.open)render();});
-  const context=()=>({...supportPage(location.pathname,location.search),online:navigator.onLine});
+  const context=()=>({...(inlineTrigger?{game:'backgammon',view:inlineView}:supportPage(location.pathname,location.search)),online:navigator.onLine});
   const gameLabels={chess:['Chess','شطرنج'],backgammon:['Backgammon','تخته‌نرد'],nardino:['Nardino','ناردینو'],poker:['Poker','پوکر'],blackjack:['Blackjack','بلک‌جک'],hokm:['Hokm','حکم'],shalam:['Shalam','شلم'],'card-games':['Card Games','بازی‌های ورق']};
   const viewLabels={lobby:['Online lobby','لابی آنلاین'],menu:['Menu','منو'],daily:['Daily Game','بازی روزانه'],tournament:['Tournaments','تورنمنت‌ها'],rules:['Rules','قوانین'],account:['Account','حساب'],history:['History','تاریخچه'],cards:['Card game','بازی ورق'],invitation:['Invitation','دعوت'],request:['Join request','درخواست ورود'],match:['Match','مسابقه'],spectator:['Spectator','تماشا']};
   render=()=>{
@@ -177,5 +192,6 @@ function install(){
    finally{setBusy(false);}
   };
  }
+ return {open};
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>install(),{once:true});else install();

@@ -105,12 +105,13 @@ function showPlayers(data){
  }
  persons.hidden=false;
 }
-window.nardinoOnlineBoard={read:()=>snapshot};
-board.src='./board-preview/index.html?online=1&watch=1&rev=flat-keys-v1';
+let spectatorPortraits={};
+window.nardinoOnlineBoard={read:()=>snapshot,get portraits(){return spectatorPortraits;}};
+board.src='../backgammon-board-lab.html?stage=online&watch=1&v=405&lang='+(fa?'fa':'en');
 const session=(booking||share)?await verifiedSession().catch(()=>null):null;
 let client=null,voiceEnabled=false;
 if(booking||share){
- if(booking&&!share)back.href='./friendly-invitations.html?booking='+encodeURIComponent(booking);
+ if(booking&&!share)back.href='../board-preview-menu.html?menu=1';
  if(!session)location.replace(accountURL(location.pathname+location.search));
  else client=window.supabase?.createClient(origin,key,{accessToken:async()=>session.token});
 }else{
@@ -223,6 +224,7 @@ async function refresh(){
   timingNames={w:data.host||label('Host','میزبان'),b:data.guest||label('Opponent','حریف')};
   timingRx=performance.now()-(Date.now()-sent)/2;
   renderLiveClock();
+  spectatorPortraits={white:data.avatars?.w,black:data.avatars?.b};
   snapshot={game,version:data.version,role:'w',readOnly:true,fa,
    traditional:data.style==='traditional',moves:[],messages:{w:'',b:''},
    names:{w:data.host,b:data.guest},pips:{w:pip(game,'w'),b:pip(game,'b')},

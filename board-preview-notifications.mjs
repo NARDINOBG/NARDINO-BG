@@ -1,7 +1,7 @@
 import {showPrivateMatchLoading} from './private-match-loading.mjs?v=402';
 import {toolbarIcon} from './site-toolbar.mjs?v=392-no-duplicate-back';
 import {origin,key} from './nardino-auth-config.mjs';
-import {verifiedSession,sessionKey} from './portal-session.mjs';
+import {verifiedSession,sessionKey,accountURL} from './portal-session.mjs';
 import {friendRPC,local as l} from './player-friends.mjs';
 import {invitationURL} from './backgammon-online/friendly-api.mjs';
 
@@ -9,7 +9,7 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'404'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'405'})):'';
 const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
@@ -94,21 +94,74 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify([...history.values()].slice(0,20)));}catch{}};
  let panelFromDrawer=false;
  const openBell=(key)=>{closeInviteToast();panelFromDrawer=Boolean(key);paint(true,key,true);if(!panel.open)panel.showModal();void refresh();};
+ const shareKey='nardino-bg-opponent-invitation';
+ const linkRoute=!mount&&localPath==='/board-preview-menu.html'?new URL(location.href):null;
+ let linkedBooking=linkRoute?.searchParams.get('gameInvite'),linkedToken=null,linkHandled=false;
+ if(!uuid.test(linkedBooking||''))linkedBooking=null;
+ if(linkRoute){
+  const token=new URLSearchParams(linkRoute.hash.slice(1)).get('opponent');
+  if(uuid.test(token||'')){
+   linkedToken=token;
+   try{sessionStorage.setItem(shareKey,token);linkRoute.hash='';linkRoute.searchParams.set('gameLink','1');window.history.replaceState(window.history.state,'',linkRoute.href);}catch{}
+  }else if(linkRoute.searchParams.get('gameLink')==='1'){
+   try{const stored=sessionStorage.getItem(shareKey);if(uuid.test(stored||''))linkedToken=stored;}catch{}
+  }
+ }
+ function clearLinkedInvite(){
+  if(!linkRoute)return;
+  const u=new URL(location.href);u.searchParams.delete('gameInvite');u.searchParams.delete('gameLink');
+  if(uuid.test(new URLSearchParams(u.hash.slice(1)).get('opponent')||''))u.hash='';
+  try{sessionStorage.removeItem(shareKey);window.history.replaceState(window.history.state,'',u.href);}catch{}
+  linkedBooking=null;linkedToken=null;linkHandled=true;
+ }
+ async function openLinkedInvite(session,invited,raw){
+  if(linkHandled||(!linkedBooking&&!linkedToken)||!canToast())return false;
+  if(inviteToast||panel.open)return true;
+  if(linkedToken){
+   const response=await friendRPC(session,'nardino_friendly_opponent_link_v1',{p_token:linkedToken,p_accept:false}).catch(()=>null);
+   if(!response)return true;
+   if(response.status==='available'){
+    const item={type:'game',status:'pending',token:linkedToken,id:'unclaimed-private-link',name:response.host||l('a player','یک بازیکن'),linkClaim:true};
+    clearLinkedInvite();showNewGameInvite(item);return true;
+   }
+   if(response.status==='accepted'&&uuid.test(response.booking||'')){
+    linkedBooking=response.booking;
+    const more=await friendRPC(session,'nardino_friendly_invitations',{p_booking:linkedBooking}).catch(()=>[]);
+    raw=[...raw,...(Array.isArray(more)?more:[])];
+   }
+  }
+  const item=invited.find(row=>row.id===linkedBooking);
+  const row=raw.find(value=>value.id===linkedBooking&&value.role==='opponent');
+  if(item?.status==='pending'&&item.token){clearLinkedInvite();showNewGameInvite(item);return true;}
+  const dest=row?.accepted&&!row.expired&&!row.finished&&readyBackgammonURL(row.id,row.room);
+  if(dest){clearLinkedInvite();location.assign(dest);return true;}
+  if(row?.accepted&&!row.expired&&!row.finished){
+   const selected={type:'game',id:row.id,name:row.host,status:'accepted'};
+   clearLinkedInvite();showNewGameInvite(selected);return true;
+  }
+  const id=linkedBooking;clearLinkedInvite();openBell(id?'game:'+id:undefined);return true;
+ }
  async function respond(item,accept){
   const session=currentSession;
   if(!session||session.user.id!==accountId||busy.has(item.id)||item.status!=='pending')return false;
-  busy.add(item.id);errors.delete(item.id);paint();
+  const busyId=item.id;
+  busy.add(busyId);errors.delete(busyId);paint();
   try{
    const value=item.token
     ?await friendRPC(session,accept?'nardino_friendly_opponent_link_v1':'nardino_friendly_decline_opponent_link_v1',accept?{p_token:item.token,p_accept:true}:{p_token:item.token})
     :accept?await friendRPC(session,'nardino_friendly_open',{p_booking:item.id,p_accept:true}):null;
    if(session.user.id!==accountId)return false;
    if(!value||item.token&&value.status!==(accept?'accepted':'declined'))throw Error('Invitation unavailable');
+   if(item.linkClaim){
+    if(!accept)return true;
+    if(!uuid.test(value.booking||''))throw Error('Invitation unavailable');
+    item.id=value.booking;delete item.linkClaim;
+   }
    markRead(item,true);item.status=accept?'accepted':'declined';
    const visible=items.find(row=>itemKey(row)===itemKey(item));if(visible)visible.status=item.status;
    history.set(itemKey(item),{...item,token:undefined,url:undefined});save();return true;
   }catch{if(session.user.id===accountId)errors.add(item.id);return false;}
-  finally{busy.delete(item.id);paint();void refresh();}
+  finally{busy.delete(busyId);paint();void refresh();}
  }
  async function joinFromDrawer(item,popup,status){
   const session=currentSession;
@@ -133,11 +186,11 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     if(openReady(row))return;
     if(!row||row.finished||row.expired||row.named_opponent_declined){finish('This match is no longer available.','این بازی دیگر در دسترس نیست.');return;}
     const clock=Date.parse(row.server_time)||Date.now(),start=Date.parse(row.starts_at),due=Number.isFinite(start)&&start<=clock;
-    if(row.accepted&&!row.private_play_now&&start>clock){
-     finish('Accepted · your match is scheduled.','دعوت پذیرفته شد؛ بازی در زمان تعیین‌شده شروع می‌شود.');return;
-    }
     if(row.accepted&&!row.checked_in&&(row.reminder||row.private_play_now)&&!checked){
      await friendRPC(session,'nardino_friendly_check_in',{p_booking:item.id});checked=true;if(!current())return;
+    }
+    if(row.accepted&&!row.private_play_now&&start>clock){
+     finish('Accepted · your match is scheduled.','دعوت پذیرفته شد؛ بازی در زمان تعیین‌شده شروع می‌شود.');return;
     }
     if(row.accepted&&(due||row.private_play_now)&&!opened){
      await friendRPC(session,'nardino_friendly_open',{p_booking:item.id});opened=true;
@@ -166,22 +219,22 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   popup.dataset.closing='';popup.setAttribute('aria-hidden','true');
   popup.addEventListener('animationend',remove,{once:true});setTimeout(remove,260);
  }
- function showNewGameInvite(){
+ function showNewGameInvite(explicitItem){
   if(!canToast()){if(!document.hidden||!isActive())closeInviteToast();return;}
   if(inviteToast||panel.open||!accountId)return;
   const key='nardino-game-toast:'+accountId;
   for(const storage of [localStorage,sessionStorage])try{for(const id of JSON.parse(storage.getItem(key)||'[]'))displayed.add(id);}catch{}
-  const item=items.find(row=>row.type==='game'&&row.status==='pending'&&row.token&&!displayed.has(row.id)&&unreadItem(row));
+  const item=explicitItem||items.find(row=>row.type==='game'&&row.status==='pending'&&row.token&&!displayed.has(row.id)&&unreadItem(row));
   if(!item)return;
-  displayed.add(item.id);
+  if(!item.linkClaim)displayed.add(item.id);
   for(const storage of [localStorage,sessionStorage])try{storage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
-  const popup=element('dialog');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;popup.setAttribute('aria-label',l('Game invitation','دعوت بازی'));popup.addEventListener('cancel',event=>event.preventDefault());popup.addEventListener('keydown',event=>event.stopPropagation());
+  const popup=element('dialog');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;if(item.linkClaim)popup.dataset.linkClaim='';popup.setAttribute('aria-label',l('Game invitation','دعوت بازی'));popup.addEventListener('cancel',event=>event.preventDefault());popup.addEventListener('keydown',event=>event.stopPropagation());
   const invite=element('strong',l('Game invitation from ','دعوت بازی از ')+item.name);invite.className='notice-toast-title';
   const body=element('div');body.className='notice-toast-body';body.append(invite);
   const actions=element('div');actions.className='notice-toast-actions';
   const error=element('p');error.className='notice-toast-error';error.setAttribute('role','alert');error.hidden=true;
   const actionButtons=[];
-  for(const accept of item.token?[true,false]:[true]){
+  for(const accept of item.status==='accepted'?[]:item.token?[true,false]:[true]){
    const button=element('button',accept?l('Accept','پذیرفتن'):l('Decline','رد کردن'));button.type='button';
    actionButtons.push(button);actions.append(button);
    button.onclick=async()=>{
@@ -200,6 +253,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    };
   }
   body.append(actions,error);popup.append(body);placeInvite(popup);popupHost.append(popup);popup.showModal();inviteToast=popup;
+  if(item.status==='accepted'){popup.dataset.connecting='';actions.remove();void joinFromDrawer(item,popup,error);}
 
  }
  async function connect(session){
@@ -355,6 +409,11 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   try{
    const session=await verifiedSession();currentSession=session;active=!!session;
    if(!session){
+    if(linkRoute&&(linkedBooking||linkedToken)){
+     const target=new URL(location.href);target.hash='';
+     if(linkedToken){try{if(sessionStorage.getItem(shareKey)!==linkedToken)throw Error('No link storage');target.searchParams.set('gameLink','1');}catch{return;}}
+     location.replace(accountURL(target.pathname+target.search));return;
+    }
     displayed.clear();closeInviteToast();items=[];history.clear();busy.clear();errors.clear();accountId=null;seen.clear();readNews.clear();readPersonal.clear();paint();
     if(channel){const previous=channel;channel=null;await client.removeChannel(previous);}
     return;
@@ -413,7 +472,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    for(const row of next)row.observed=history.get(itemKey(row))?.observed||now;
    items=next.sort(order).slice(0,20);
    history=new Map(items.filter(row=>['game','friend','join'].includes(row.type)).map(row=>[itemKey(row),{...row,url:undefined,token:undefined}]));
-   save();if(inviteToast&&!inviteToast.hasAttribute('data-connecting')&&!items.some(item=>item.type==='game'&&item.status==='pending'&&item.id===inviteToast.dataset.inviteId))closeInviteToast();paint();showNewGameInvite();
+   save();if(inviteToast&&!inviteToast.hasAttribute('data-connecting')&&!inviteToast.hasAttribute('data-link-claim')&&!items.some(item=>item.type==='game'&&item.status==='pending'&&item.id===inviteToast.dataset.inviteId))closeInviteToast();paint();if(!await openLinkedInvite(session,invited,games.status==='fulfilled'?games.value:[]))showNewGameInvite();
   }catch{}finally{loading=false;if(queued){queued=false;void refresh();}}
  }
  bell.onclick=()=>{if(isActive())openBell();};

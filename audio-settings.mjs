@@ -117,6 +117,10 @@ function loadSample(k){
   .catch(()=>null).finally(()=>pending.delete(k));
  pending.set(k,work);return work;
 }
+export function warmGameSounds(keys){
+ if(!Audio)return;
+ try{if(!engine.ctx)engine.ctx=new Audio();for(const key of keys)void loadSample(key);}catch{}
+}
 export const audioActive=()=>engine.ctx?.state==='running';
 export function prepareAudio(preload=true){
  if(!Audio)return Promise.resolve(false);
@@ -151,7 +155,7 @@ function playBuffer(b,v,key){
  source.start(0,0,key?Math.min(b.duration,2.7):b.duration);
  return source;
 }
-export function playCancellableGameSound(k){
+export function playCancellableGameSound(k,maxDelayMs=3000){
  const isLab=location.pathname.endsWith('/backgammon-board-lab.html');
  const soundVolume=()=>{const current=volumePercent(k);return isLab&&document.documentElement.dataset.labGameSound==='on'&&!current?(DEFAULTS[k]??20):current;};
  const muted=()=>isLab&&document.documentElement.dataset.labGameSound==='off';
@@ -159,12 +163,12 @@ export function playCancellableGameSound(k){
  const slot=labNodes.get(k);
  if(slot){
   let stopFallback=null;
-  const stopMedia=playLabEffect(slot,soundVolume()/100,()=>{stopFallback=playThroughContext(k,soundVolume,muted);});
+  const stopMedia=playLabEffect(slot,soundVolume()/100,()=>{stopFallback=playThroughContext(k,soundVolume,muted,maxDelayMs);});
   return ()=>{stopMedia();stopFallback?.();};
  }
- return playThroughContext(k,soundVolume,muted);
+ return playThroughContext(k,soundVolume,muted,maxDelayMs);
 }
-function playThroughContext(k,soundVolume,muted){
+function playThroughContext(k,soundVolume,muted,maxDelayMs){
  let source=null,cancelled=false;
  const stop=()=>{cancelled=true;if(source)try{source.stop();}catch{}};
  const started=performance.now();
@@ -175,11 +179,12 @@ function playThroughContext(k,soundVolume,muted){
  // Cold MP3 fetch/decode can legitimately take longer than 380ms. Alerts are
  // synthesized locally and can still be stopped immediately by their caller.
  void Promise.all([allowed,loadSample(k)]).then(([ok,clip])=>{
-  if(ok&&performance.now()-started<3000)start(clip);
+  if(ok&&performance.now()-started<maxDelayMs)start(clip);
  });
  return stop;
 }
 export function gameSound(k){void playCancellableGameSound(k);}
+export function gameSoundInSync(k){void playCancellableGameSound(k,120);}
 function clearPreview(){const s=engine.preview;engine.preview=null;engine.previewGain=null;engine.previewKey=null;if(s)try{s.stop();}catch{}}
 export function stopPreview(){++engine.previewToken;clearPreview();}
 export async function previewSound(k,n,restart=true){

@@ -1131,6 +1131,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  if(iphone&&Math.max(left,right)>=28)return Number.isFinite(legacyAngle)?legacyAngle===-90:screenAngle===270;
  return false;
 }
+ let onlineSurfaceResolve;
+ const onlineSurfaceReady=new Promise(resolve=>{onlineSurfaceResolve=resolve;});
+ function notifyApprovedBoard(){
+  try{const target=$('approved-online-board')?.contentWindow;if(target)target.dispatchEvent(new target.Event('nardino-online-board-update'));}catch{}
+ }
  function renderApprovedOnlineBoard(){
   const host=$('board');
   if(!$('approved-online-board')){
@@ -1154,13 +1159,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
      return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,fa,canResign:canResign(),traditional:room.board_style==='traditional',
       cubeLocked:cubeLockReason(),moves:cachedMoves,legalDice:cachedLegalDice,openingDisplay:openingDisplayActive(),
-      autoRoll:autoRollEnabled(),
+      autoRoll:autoRollEnabled(),matchLength:(parseInt(room.match_length,10)||1)+(fa?' امتیاز':' PT'),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
       messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
       clock:()=>({seconds:clockSecs(),bank:bankLeft(role),bankLabel:fmtTime(bankLeft(role))})};
     },
     action,
+    ready(){onlineSurfaceResolve(true);},
     get profiles(){return matchProgress;},
     get portraits(){return profilePhotos;},
     get autoForcedMove(){return autoForcedMove.checked;},
@@ -1178,7 +1184,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const isIPhone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
-   frame.src='./board-preview/index.html?online=1&rev=403-portrait-fit'+appearanceQuery;
+   const boardURL=new URL('../backgammon-board-lab.html',location.href);
+   boardURL.search=new URLSearchParams({stage:'online',v:'405',lang:fa?'fa':'en'});
+   frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
     root.classList.add('iphone-online-match');
@@ -1208,13 +1216,6 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        root.style.setProperty('--iphone-match-height',height+'px');
       }
      }
-     const doc=frame.contentDocument;
-     if(doc?.head&&!doc.getElementById('iphone-match-fit')){
-      const style=doc.createElement('style');
-      style.id='iphone-match-fit';
-      style.textContent='html.nardino-embedded-match,html.nardino-embedded-match body{width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}html.nardino-embedded-match body>main{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important}html.nardino-embedded-match body>main>#board{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important}';
-      doc.head.append(style);
-     }
     }
     const scheduleFit=()=>{if(!queued)queued=requestAnimationFrame(fillIPhoneViewport)};
     frame.addEventListener('load',scheduleFit);
@@ -1232,7 +1233,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    }
    host.replaceChildren(frame);
    document.documentElement.classList.add('approved-online');
-  }
+  }else notifyApprovedBoard();
   return true;
  }
  function renderBoard(){
@@ -1399,7 +1400,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        setTimeout(refreshGame,450);
      }else setTimeout(refreshGame,350);
    }
-   finally{busy=false;$('rollButton').disabled=false;scheduleForcedMove()}
+   finally{busy=false;$('rollButton').disabled=false;notifyApprovedBoard();scheduleForcedMove()}
  }
  function pointClicked(p){
    if(busy||!game||game.turn!==role||game.phase!=='move')return;
@@ -1557,6 +1558,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    try{
     await action('open');
     if(game){
+     await Promise.race([onlineSurfaceReady,new Promise(resolve=>setTimeout(resolve,7000))]);
      await new Promise(resolve=>setTimeout(resolve,Math.max(0,minimumIntroMs-completeHoldMs-(performance.now()-start))));
      clearInterval(timer);
      draw(100);
@@ -1680,8 +1682,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // Coalesce bursts of Realtime row notifications into a single server
     // refresh. A room may emit multiple events for one logical turn.
     let realtimeRefreshTimer=null;
-    const onRealtimeChange=()=>{
+    const onRealtimeChange=event=>{
       if(document.hidden)return;
+      const row=event?.new,receivedVersion=Number(row?.version),incoming=row?.state;
+      // This is the same server-owned state the RPC reads. Use it immediately
+      // when authorised Realtime delivered the whole row; never predict a move.
+      if(!busy&&!connectionLost&&row?.room_id===roomId&&Number.isSafeInteger(receivedVersion)&&receivedVersion>version&&
+         incoming&&Array.isArray(incoming.points)&&incoming.points.length===24&&incoming.points.every(Number.isInteger)&&
+         ['opening','roll','move','ready_end','finished'].includes(incoming.phase)&&['w','b'].includes(incoming.turn)){
+        const oldTurn=game?.turn,oldPhase=game?.phase;
+        authoritativeActionRevision++;version=receivedVersion;game=incoming;source=null;chosenDie=null;
+        if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;
+        lastServerSuccessAt=Date.now();render();return;
+      }
+      if(row?.room_id===roomId&&Number.isSafeInteger(receivedVersion)&&receivedVersion<=version)return;
       // Leading-edge coalescing: unlike debounce, a continuous event stream
       // cannot postpone refresh indefinitely.
       if(realtimeRefreshTimer!==null)return;

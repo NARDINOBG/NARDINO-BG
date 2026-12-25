@@ -65,9 +65,9 @@ function sharePanel(item,role){
     ?await api.rpc('make_opponent_link_v1',{p_booking:item.id})
     :await api.request('rpc/nardino_create_friendly_watch_link',{p_booking:item.id});
    if(!tokenPattern.test(token||''))throw new Error('LINK_UNAVAILABLE');
-   const url=new URL(role==='opponent'?'./friendly-invitations.html':'./watch.html',import.meta.url);
+   const url=new URL(role==='opponent'?'../board-preview-menu.html':'./watch.html',import.meta.url);
    url.searchParams.set('lang',lang);
-   if(role==='opponent'){if(opponentOnly)url.searchParams.set('lab','1');url.hash=new URLSearchParams({opponent:token}).toString();}
+   if(role==='opponent'){url.searchParams.set('menu','1');url.hash=new URLSearchParams({opponent:token}).toString();}
    else url.searchParams.set('spectate',token);
    mountInviteShare(box,{url:url.href,role,game:'backgammon',lang,host:item.host,guest:item.opponent,
     startsAt:item.starts_at,length:item.length,inline:true,copyIcon:true,compact:true,targeted:role==='opponent'&&item.named_opponent===true});

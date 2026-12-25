@@ -23,4 +23,4 @@ export async function friendlySession(){
  }
  return {user:session.user,request,rpc:(name,body)=>request('rpc/nardino_friendly_'+name,body)};
 }
-export const invitationURL=(id)=>'/backgammon-online/friendly-invitations.html?booking='+encodeURIComponent(id);
+export const invitationURL=(id)=>'/board-preview-menu.html?menu=1&gameInvite='+encodeURIComponent(id);

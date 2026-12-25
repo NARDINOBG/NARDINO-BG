@@ -68,7 +68,6 @@ const parentPages={
  '/backgammon-history.html':'/backgammon.html?menu=1',
  '/backgammon-online/friendly.html':'/backgammon.html?menu=1',
  '/backgammon-online/friendly-room.html':'/backgammon-online/play.html?lobby=1&view=rooms',
- '/backgammon-online/friendly-invitations.html':'/backgammon-online/play.html?lobby=1&view=rooms',
  '/backgammon-online/play.html':'/backgammon.html?menu=1',
  '/backgammon-online/tournaments.html':'/backgammon.html?menu=1',
  '/backgammon-online/tournament-admin.html':'/backgammon-online/tournaments.html',

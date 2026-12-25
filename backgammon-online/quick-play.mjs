@@ -1,3 +1,4 @@
+import {showPrivateMatchLoading} from '../private-match-loading.mjs?v=402';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const INTRO_MS=3000;
@@ -111,31 +112,13 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
    msg('Quick Play is not enabled on this preview server yet.','بازی سریع هنوز روی سرور آزمایشی فعال نشده.'):
    msg('The connection was interrupted. Try again.','ارتباط قطع شد. دوباره امتحان کن.');
  }
- async function showMatch(response){
+ function showMatch(response){
   if(finished||!uuid.test(response?.room||''))return;
-  const epoch=requestEpoch;finished=true;active=false;clearTimers();cancel.hidden=true;retry.hidden=true;clearTicket();
-  other.avatar.classList.remove('searching');
-  other.name.textContent=response.opponent_name||msg('Opponent','حریف');
-  title.textContent=msg('Opponent Found','حریف پیدا شد');status.textContent='';time.hidden=true;
-  await photo(other.avatar,other.name.textContent,response.opponent_avatar);
-  const [own,opponent]=await Promise.all([avatarColor(me.avatar.querySelector('img')?.src,[211,161,68]),avatarColor(other.avatar.querySelector('img')?.src,[219,88,150])]);
-  if(epoch!==requestEpoch||!finished)return;
-  fill.style.background=avatarProgressGradient(own,opponent);progress.hidden=false;paintProgress(0);
-  status.textContent=msg('Preparing Board','در حال آماده‌سازی تخته');
-  const start=performance.now();
-  const draw=now=>{
-   if(epoch!==requestEpoch||!finished)return;
-   const value=Math.min(100,Math.floor((now-start)/INTRO_MS*100));
-   paintProgress(value);
-   if(value<100){requestAnimationFrame(draw);return;}
-   requestAnimationFrame(()=>{
-    if(epoch!==requestEpoch||!finished)return;
-    const href=new URL('./match.html',import.meta.url);
-    href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en'});
-    location.assign(href.href);
-   });
-  };
-  requestAnimationFrame(draw);
+  finished=true;active=false;clearTimers();clearTicket();
+  showPrivateMatchLoading(fa);
+  const href=new URL('./match.html',import.meta.url);
+  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'405'});
+  location.assign(href.href);
  }
  async function rpc(action){
   return api.request('rpc/nardino_backgammon_quick_play',{p_action:action,p_rule:rule,p_ticket:ticket});
