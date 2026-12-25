@@ -189,7 +189,7 @@ function render(){
    card.append(node('p',local('This match has ended.','این بازی به اتمام رسیده است.')));
   }else if(item.room){
    const view=item.role==='viewer';
-   const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,...(!view?{v:'385'}:{}),...(!view&&labInvite?{appearance:'1'}:{})});
+   const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,...(!view?{v:'386'}:{}),...(!view&&labInvite?{appearance:'1'}:{})});
    if(embedded&&!view)card.append(action(local('Join match','ورود به بازی'),()=>openSelectedMatch(item)));
    else card.append(href(view?local('Watch match','تماشای بازی'):local('Join match','ورود به بازی'),
     (view?'./watch.html?':'./match.html?')+query));
@@ -241,7 +241,7 @@ function openSelectedMatch(item){
  if(joiningBooking||document.hidden||!tokenPattern.test(item?.room||''))return;
  joiningBooking=true;
  if(embedded){parent.postMessage({type:'nardino-friend-begin',room:item.room,booking:item.id},location.origin);return;}
- const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,v:'385',...(labInvite?{appearance:'1'}:{})});
+ const query=new URLSearchParams({room:item.room,booking:item.id,lang:document.documentElement.lang,v:'386',...(labInvite?{appearance:'1'}:{})});
  location.assign('./match.html?'+query);
 }
 addEventListener('pageshow',event=>{if(event.persisted)joiningBooking=false;});
