@@ -85,7 +85,8 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  const order=(a,b)=>(Date.parse(b.created_at)||b.observed||0)-(Date.parse(a.created_at)||a.observed||0);
  const storageKey=()=> 'nardino-bell-history-v1:'+accountId;
  const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify([...history.values()].slice(0,20)));}catch{}};
- const openBell=(key)=>{closeInviteToast();if(!panel.open)panel.showModal();paint(true,key);void refresh();};
+ let panelFromDrawer=false;
+ const openBell=(key)=>{closeInviteToast();panelFromDrawer=Boolean(key);paint(true,key,true);if(!panel.open)panel.showModal();void refresh();};
  async function respond(item,accept){
   const session=currentSession;
   if(!session||session.user.id!==accountId||busy.has(item.id)||item.status!=='pending')return;
@@ -126,14 +127,14 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   if(!canToast()){closeInviteToast();return;}
   if(inviteToast||panel.open||!accountId)return;
   const key='nardino-game-toast:'+accountId;
-  try{for(const id of JSON.parse(sessionStorage.getItem(key)||'[]'))displayed.add(id);}catch{}
+  for(const storage of [localStorage,sessionStorage])try{for(const id of JSON.parse(storage.getItem(key)||'[]'))displayed.add(id);}catch{}
   const item=items.find(row=>row.type==='game'&&row.status==='pending'&&!displayed.has(row.id)&&unreadItem(row));
   if(!item)return;
   displayed.add(item.id);
-  try{sessionStorage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
+  for(const storage of [localStorage,sessionStorage])try{storage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
   const popup=element('aside');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;popup.setAttribute('role','status');
   const invite=element('button',l('Game invitation from ','دعوت بازی از ')+item.name);
-  invite.type='button';invite.className='notice-toast-open';invite.onclick=()=>{markRead(item);openBell(itemKey(item));};
+  invite.type='button';invite.className='notice-toast-open';invite.onclick=()=>openBell(itemKey(item));
   const dismiss=element('button','›');dismiss.type='button';dismiss.className='notice-toast-dismiss';dismiss.dir='ltr';dismiss.setAttribute('aria-label',l('Slide invitation away','جمع کردن اعلان دعوت'));dismiss.onclick=()=>closeInviteToast(true);
   popup.append(invite,dismiss);placeInvite(popup);popupHost.append(popup);inviteToast=popup;
   document.addEventListener('pointerdown',outsideInvite,true);
@@ -175,6 +176,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    void rest(session,'nardino_account_notices?'+new URLSearchParams({id:'eq.'+item.id}),{method:'PATCH',body:{read_at:new Date().toISOString()},prefer:'return=minimal',keepalive:true})
      .catch(()=>{if(accountId===session.user.id){readPersonal.delete(item.id);paint(false);}});
   }else if(item.type==='game'){
+   if(panelFromDrawer)return;
    seen.add(item.id);
    try{localStorage.setItem('nardino-seen-invitations:'+accountId,JSON.stringify([...seen].slice(-200)));}catch{}
   }
@@ -190,7 +192,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   const lines=String(text||'').split(separator);
   return lines.length>1?l(lines[0],lines.slice(1).join(separator)):lines[0];
  }
- function paint(renderList=true,expandedKey){
+ function paint(renderList=true,expandedKey,resetExpanded=false){
   const unread=new Set(items.filter(unreadItem).map(item=>item.type+':'+item.id));
   if([...unread].some(id=>!previousUnread.has(id)))ring();
   previousUnread=unread;
@@ -201,12 +203,12 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   badge.hidden=!count;badge.textContent=count>99?'99+':String(count);
   title.textContent=label;close.textContent=l('Close','بستن');
   const signature=JSON.stringify([label,active,items.map(({token,...item})=>[item,!!token,unreadItem(item),busy.has(item.id),errors.has(item.id)])]);
-  if(!renderList||(!expandedKey&&signature===lastRender)){
+  if(!renderList||(!expandedKey&&!resetExpanded&&signature===lastRender)){
    for(const li of list.children)if(li.dataset.noticeKey)li.classList.toggle('is-unread',unread.has(li.dataset.noticeKey));
    return;
   }
   lastRender=signature;
-  const openKeys=new Set([...list.querySelectorAll('details[open]')].map(detail=>detail.closest('li').dataset.noticeKey));
+  const openKeys=new Set(resetExpanded?[]:[...list.querySelectorAll('details[open]')].map(detail=>detail.closest('li').dataset.noticeKey));
   if(expandedKey)openKeys.add(expandedKey);
   list.replaceChildren(...items.map(item=>{
    const li=element('li');li.dataset.noticeKey=item.type+':'+item.id;
@@ -359,9 +361,6 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  document.addEventListener('languagechange',paint);
  if(watch&&typeof MutationObserver==='function')new MutationObserver(()=>void refresh()).observe(watch,{attributes:true,attributeFilter:[attribute]});
  setInterval(refresh,6000);
- setInterval(()=>{
-  if(previousUnread.size&&!document.hidden&&isActive()&&(mount||document.body.classList.contains('games-visible'))&&!panel.open)ring();
- },12000);
  paint();void refresh();
 }
 export function mountPageInviteToast(){
