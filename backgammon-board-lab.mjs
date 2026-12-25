@@ -1144,7 +1144,7 @@ function installNardinoAIAvatar(board){
  const spacing=[.64,1.51,2.31,1.08,.12,2.2,1.7,.35];
  const binaryPatterns=['01011','1010','00101','100110','10101','010110','11000','00101'];
  const lines=spacing.map((delay,column)=>{
-  const x=6.2+12.5*column+(column%3-1)*.6,pattern=binaryPatterns[column],len=pattern.length,duration=2.85+(column*3%8)*.19;
+  const x=6.2+12.5*column+(column%3-1)*.6,pattern=binaryPatterns[column],len=pattern.length,duration=((2.85+(column*3%8)*.19)/.85).toFixed(2);
   const glyphs=Array.from({length:len},(_,row)=>{
    const y=-(len-1-row)*(12.4+(column%3)*.46);
    const opacity=(.28+.72*(row/(len-1))**1.35).toFixed(2),head=row===len-1;
@@ -1152,7 +1152,8 @@ function installNardinoAIAvatar(board){
   }).join('');
   return '<g class="lab-ai-rain-stream" style="--rain-time:'+duration+'s;--rain-delay:-'+delay+'s;--rain-rest:'+(22+(column*17)%86)+'px">'+glyphs+'</g>';
  }).join('');
- rain.innerHTML='<defs><clipPath id="lab-ai-rain-clip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#lab-ai-rain-clip)">'+lines+'</g>';
+ const traces='<g><path class="lab-ai-pcb-trace" d="M -4 24 H 12 L 23 35 H 36 L 45 44 H 51"/><path class="lab-ai-pcb-pulse" d="M -4 24 H 12 L 23 35 H 36 L 45 44 H 51" pathLength="100" style="--pcb-time:3.20s;--pcb-delay:-0.00s"/><circle class="lab-ai-pcb-node" cx="51" cy="44" r="1.55"/></g><g><path class="lab-ai-pcb-trace" d="M 14 5 V 14 L 24 24 H 44 L 54 34 H 69"/><path class="lab-ai-pcb-pulse" d="M 14 5 V 14 L 24 24 H 44 L 54 34 H 69" pathLength="100" style="--pcb-time:3.71s;--pcb-delay:-0.77s"/><circle class="lab-ai-pcb-node" cx="69" cy="34" r="1.55"/></g><g><path class="lab-ai-pcb-trace" d="M 103 19 H 87 L 74 32 V 47 L 62 59 H 49"/><path class="lab-ai-pcb-pulse" d="M 103 19 H 87 L 74 32 V 47 L 62 59 H 49" pathLength="100" style="--pcb-time:4.22s;--pcb-delay:-1.54s"/><circle class="lab-ai-pcb-node" cx="49" cy="59" r="1.55"/></g><g><path class="lab-ai-pcb-trace" d="M -3 66 H 14 L 28 52 H 39"/><path class="lab-ai-pcb-pulse" d="M -3 66 H 14 L 28 52 H 39" pathLength="100" style="--pcb-time:3.54s;--pcb-delay:-2.31s"/><circle class="lab-ai-pcb-node" cx="39" cy="52" r="1.55"/></g><g><path class="lab-ai-pcb-trace" d="M 18 100 V 86 L 30 74 H 45 L 54 65 H 69"/><path class="lab-ai-pcb-pulse" d="M 18 100 V 86 L 30 74 H 45 L 54 65 H 69" pathLength="100" style="--pcb-time:4.05s;--pcb-delay:-0.08s"/><circle class="lab-ai-pcb-node" cx="69" cy="65" r="1.55"/></g><g><path class="lab-ai-pcb-trace" d="M 101 66 H 86 L 78 74 V 82 L 63 97 V 103"/><path class="lab-ai-pcb-pulse" d="M 101 66 H 86 L 78 74 V 82 L 63 97 V 103" pathLength="100" style="--pcb-time:3.37s;--pcb-delay:-0.85s"/><circle class="lab-ai-pcb-node" cx="86" cy="66" r="1.55"/></g>';
+ rain.innerHTML='<defs><clipPath id="lab-ai-rain-clip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#lab-ai-rain-clip)">'+traces+lines+'</g>';
  profile.append(rain);
 }
 const entryCheckerPoints=Object.freeze([-2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2]);
