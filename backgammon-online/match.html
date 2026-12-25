@@ -775,7 +775,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   reviewIndex=null;reviewAnalysis=false;
   $('reviewToolbar').hidden=true;
   $('reviewAnalysisPanel').hidden=true;
-  $('reopenResult').hidden=true;
+  $('resultMenuDock').hidden=true;
   renderBoard();
   const overlay=$('matchResultOverlay');
   overlay.classList.remove('hidden');
@@ -1239,7 +1239,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'415',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'416',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1433,7 +1433,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       return;
     }
     authoritativeActionRevision++;
-    game=data.state;version=actionVersion;source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
+    game=data.state;version=actionVersion;applyPeerReconnect(game);source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
     if(kind==='move')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
     render();return true;
@@ -1467,12 +1467,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    action('move',{from:move[0],to:move[1],die:move[2]});
  }
 
- let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=null, opponentDeadline=0, localOfflineAt=0;
+ let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=null, opponentDeadline=0, localOfflineAt=0, peerReconnectedAt=0;
  let visibilityPresenceTimer=null,matchPageDeparting=false,presenceAbort=null;
  // Keep this lease in sync with web_backgammon_disconnect_at.
  // A local network error does not start a new reconnect budget.
  function reconnectDeadline(requestStart,responseEnd,remainingMs,background){
   return (requestStart+responseEnd)/2+(background?75000:12000)+remainingMs;
+ }
+ function applyPeerReconnect(snapshot){
+  const when=parseServerTime(snapshot?.webReconnectedAt);
+  if((snapshot?.webReconnectedSide==='w'||snapshot?.webReconnectedSide==='b')&&snapshot.webReconnectedSide!==role&&Number.isFinite(when)&&when>peerReconnectedAt){
+   peerReconnectedAt=when;opponentDeadline=0;
+  }
  }
  function renderDisconnectClock(){
   const clock=$('disconnectClock');
@@ -1559,7 +1565,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      const wasDisconnected=connectionLost;
      connectionRestored();
      if(wasDisconnected)void sendPresenceHeartbeat();
-     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
+     if(Number(data.version)!==version){const oldTurn=game?.turn,oldPhase=game?.phase;version=Number(data.version);game=data.state;applyPeerReconnect(game);source=null;chosenDie=null;if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;render()}else updateClock();
    }catch(e){
      if(e.message==='NARDINO_ONLINE_MATCH_ACTIVE'){showMatchConflict();return;}
      consecutivePollFailures=Math.min(6,consecutivePollFailures+1);
@@ -1598,8 +1604,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       ownPresenceDeadline=reconnectDeadline(requestStart,responseEnd,data.ownRemainingMs,background);
       window.nardinoMatchResume?.budget?.(roomId,data.ownRemainingMs);
      }
-     const deadline=Date.parse(data?.disconnectDeadline),now=Date.parse(data?.serverTime);
-     opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(now)?(requestStart+responseEnd)/2+(deadline-now):0;
+     const deadline=Date.parse(data?.disconnectDeadline),now=Date.parse(data?.serverTime),loss=Date.parse(data?.disconnectedAt);
+     if(Number.isFinite(now)&&now>=peerReconnectedAt){
+      opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(loss)&&loss>peerReconnectedAt?(requestStart+responseEnd)/2+(deadline-now):0;
+     }
      sentBackground=background;
      heartbeatFailureCount=0;
      renderDisconnectClock();
@@ -1782,7 +1790,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
          incoming&&Array.isArray(incoming.points)&&incoming.points.length===24&&incoming.points.every(Number.isInteger)&&
          ['opening','roll','move','ready_end','finished'].includes(incoming.phase)&&['w','b'].includes(incoming.turn)){
         const oldTurn=game?.turn,oldPhase=game?.phase;
-        authoritativeActionRevision++;version=receivedVersion;game=incoming;source=null;chosenDie=null;
+        authoritativeActionRevision++;version=receivedVersion;game=incoming;applyPeerReconnect(game);source=null;chosenDie=null;
         if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;
         lastServerSuccessAt=Date.now();render();return;
       }
