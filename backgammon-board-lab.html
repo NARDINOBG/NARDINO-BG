@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="423">
+<meta name="board-preview-version" content="424">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -572,8 +572,11 @@ html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.la
 .board-lab .lab-analysis-open #inspect-board .lab-review-dice{z-index:4}
 .board-lab #inspect-analysis .lab-analysis-played{color:#ffad55}
 .board-lab #inspect-analysis .lab-analysis-suggested{color:#6df7ab}
-.board-lab #inspect-analysis .lab-analysis-views{display:flex;gap:.5em;flex-wrap:wrap}
-.board-lab #inspect-analysis .lab-analysis-views [aria-pressed=true]{outline:1px solid currentColor}
+.board-lab .lab-analysis-open>.lab-analysis-views{display:flex;direction:ltr;justify-content:flex-end;gap:.5em;flex-wrap:wrap;width:min(100%,500px)}
+.board-lab .lab-analysis-views button{min-height:32px}
+.board-lab .lab-analysis-views .lab-analysis-played{color:#ffad55}
+.board-lab .lab-analysis-views .lab-analysis-suggested{color:#6df7ab}
+.board-lab .lab-analysis-views [aria-pressed=true]{outline:1px solid currentColor}
 .board-lab #inspect-analysis .lab-analysis-legend{display:flex;flex-wrap:wrap;gap:.4em 1em}
 .board-lab #inspect-analysis .lab-analysis-legend span::before{content:"";display:inline-block;width:1.2em;margin-inline-end:.35em;vertical-align:.24em;border-top:2px solid currentColor}
 .board-lab #inspect-analysis .lab-analysis-legend .lab-analysis-suggested::before{border-top-style:dashed}
@@ -1816,6 +1819,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice{min-height:27px}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=423"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=424"></script>
 </body>
 </html>

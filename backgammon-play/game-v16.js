@@ -1511,6 +1511,7 @@ function drawAnalysisArrows(board,moves=[],suggested=false){
 }
 function paintPreviewAnalysis(job){
  const {fa,turns,results}=job,box=el('inspect-analysis'),board=el('inspect-board');
+ board.parentElement.querySelector('.lab-analysis-views')?.remove();
  const {handIds}=job,handRows=[];
  turns.forEach((turn,index)=>{if(turn.before.handNumber===job.hand)handRows.push({turn,index,result:results.get(index)});});
  const graph=handRows.filter(x=>Number.isFinite(x.result?.playedWin));
@@ -1591,6 +1592,8 @@ function paintPreviewAnalysis(job){
  else why=fa?'موتور این چیدمان را برای برد همین دست بهتر ارزیابی می‌کند؛ اختلاف مربوط به همین تاس است.':'The engine prefers this resulting position for winning this game. Both lines use the same roll.';
  played.className='lab-analysis-played';better.className='lab-analysis-suggested';
  const views=make('div',null,'lab-analysis-views');
+ views.setAttribute('role','group');
+ views.setAttribute('aria-label',fa?'مقایسهٔ حرکت‌ها':'Compare moves');
  const actualButton=make('button',fa?'نمایش حرکت شما':'Show Played','lab-analysis-played');
  const suggestButton=make('button',fa?'نمایش پیشنهاد':'Show Suggested','lab-analysis-suggested');
  const update=suggested=>{
@@ -1603,7 +1606,8 @@ function paintPreviewAnalysis(job){
   button.type='button';button.onclick=()=>update(suggested);views.append(button);
  }
  actualButton.setAttribute('aria-pressed','true');suggestButton.setAttribute('aria-pressed','false');
- box.append(played,better,make('strong',fa?'اختلاف تخمینی: '+points+' واحد درصد':'Estimated difference: '+points+' percentage points'),make('p',why),views);
+ board.after(views);
+ box.append(played,better,make('strong',fa?'اختلاف تخمینی: '+points+' واحد درصد':'Estimated difference: '+points+' percentage points'),make('p',why));
 }
 
 function openInspect(mode){
@@ -1612,6 +1616,7 @@ function openInspect(mode){
  stopPreviewAnalysis();inspectMode=mode;
  const panel=el('match-inspect').querySelector('.inspect-panel');
  panel.classList.remove('lab-analysis-open');
+ panel.querySelector('.lab-analysis-views')?.remove();
  el('inspect-board').querySelector('.lab-analysis-map')?.remove();
  const fa=document.documentElement.lang==='fa';
  closeResult();
