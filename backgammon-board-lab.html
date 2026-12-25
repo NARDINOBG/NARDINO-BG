@@ -1359,7 +1359,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 
 
 </style>
-<!-- Board Lab test release 375 -->
+<!-- Board Lab test release 376 -->
 </head>
 <body class="board-lab">
 <main aria-label="Nardino backgammon board preview">
@@ -1769,7 +1769,45 @@ html.board-lab-page .lab-entry:focus{outline:none}
 .board-lab-page .lab-entry[data-lab-tournament]>.lab-menu-brand{display:none}
 .board-lab-page .lab-tournament-placeholder{min-height:1px}
 .board-lab-page .lab-tournament-placeholder[hidden]{display:none}
+
+/* Only the iPhone's landscape Create Room. Reserve actual space for the decorative pair. */
+@media(orientation:landscape){
+ .board-lab-page[data-nardino-iphone] .lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
+  padding-block:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-bottom,0px));
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm){
+  display:grid;grid-template-rows:max-content max-content;align-content:center;align-items:start;row-gap:4px;min-height:0;height:auto;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm):has(>.nd-iphone-section-dice:not([hidden]))>.lab-entry-card{
+  grid-row:2;align-self:start;padding:0;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm):has(>.nd-iphone-section-dice:not([hidden]))>.nd-iphone-section-dice:not([hidden]){
+  position:relative;inset:auto;transform:none;margin:0;grid-row:1;grid-column:1;justify-self:center;
+  --nd-section-dice-width:clamp(78px,26svh,122px);
+ }
+ .board-lab-page[data-nardino-iphone] .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
+  grid-template-rows:none;grid-auto-rows:min-content;grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right";
+  padding:5px 9px 6px;row-gap:3px;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-heading{font-size:clamp(15px,4svh,21px)}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-control legend{font-size:11px;line-height:1.12;margin-bottom:2px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-control:has(.lab-gold-switch){display:block}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-control:nth-of-type(3){grid-area:roll}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-control:nth-of-type(4){grid-area:cube}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice,
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-actions>.lab-friend-submit{min-height:28px;font-size:12px;padding-block:2px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>button.lab-gold-switch{
+  min-height:23px;min-width:70px;font-size:10px;grid-template-columns:repeat(2,minmax(27px,1fr));padding:1px 2px;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-gold-switch>span{padding:2px 4px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-right{row-gap:3px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-timing-heading{font-size:11px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) :is(.lab-friend-date-picker,.lab-friend-setup-role>.lab-friend-choice){
+  height:31px;min-height:31px;font-size:11px;padding-block:2px;
+ }
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-actions{min-height:0;padding:0}
+}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=375"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=376"></script>
 </body>
 </html>
