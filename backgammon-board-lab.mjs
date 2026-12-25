@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=411-direct-loading';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=413-direct-loading';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1350,7 +1350,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'411'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'413'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1615,7 +1615,7 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','411');
+  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','413');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
  }
@@ -1643,7 +1643,7 @@ function showEntryMenu(board,openAI){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
- void import('./board-preview-notifications.mjs?v=411-reconnect').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ void import('./board-preview-notifications.mjs?v=413-bank').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
@@ -1924,6 +1924,7 @@ try {
   const leftDiceCenter = (leftFieldEdge + barLeft)/2, rightDiceCenter = (barRight + rightFieldEdge)/2;
   const openingWidth = (rightDiceCenter-leftDiceCenter)/.762;
   board.style.setProperty('--lab-score-center',100*barCenter/W+'%');
+  board.style.setProperty('--lab-bank-center-y',100*(top+bottom)/(2*H)+'%');
   board.style.setProperty('--lab-dice-left',100*leftDiceCenter/W+'%');
   board.style.setProperty('--lab-dice-right',100*rightDiceCenter/W+'%');
   board.style.setProperty('--lab-dice-opening-left',100*(leftDiceCenter-.119*openingWidth)/W+'%');
@@ -2095,7 +2096,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=410');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=413');
   }else if(route.searchParams.get('stage')==='ai'){
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');

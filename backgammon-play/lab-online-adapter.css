@@ -14,3 +14,5 @@ html.lab-online-board #profile-overlay[data-side=b] #profile-panel{left:auto;rig
 
 html.lab-online-board #targets .spot{-webkit-tap-highlight-color:transparent}
 html.lab-online-board #board:is([data-online-pending="roll"],[data-online-pending="opening_roll"]) #go{filter:brightness(1.16)}
+
+html.lab-online-board #board #bank{left:var(--lab-score-center,50%);top:var(--lab-bank-center-y,50%);transform:translate(-50%,-50%)}

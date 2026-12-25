@@ -1,7 +1,7 @@
 const board=document.getElementById('board');
 if(!board?.previewGeometry)throw new Error('Reference board unavailable');
-const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./lab-online-adapter.css?v=410-clean-tap',import.meta.url).href;document.head.append(link);
+const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./lab-online-adapter.css?v=413-bank',import.meta.url).href;document.head.append(link);
 const aux=document.createElement('div');
 aux.innerHTML='<div id="opening-dice" hidden><span id="opening-left"></span><span id="opening-right"></span></div><span id="opening-start-note" hidden></span><div id="profile-overlay" hidden><button id="profile-dismiss" type="button" aria-label="Close player statistics"></button><section id="profile-panel" role="dialog" aria-label="Player statistics"><strong id="profile-name"></strong><div id="online-profile-progress"></div></section></div>';
 board.append(...aux.children);
-await import('../backgammon-online/board-preview/game-online.js?rev=410-clean-tap');
+await import('../backgammon-online/board-preview/game-online.js?rev=413-bank');

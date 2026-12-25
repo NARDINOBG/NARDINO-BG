@@ -38,7 +38,7 @@ function canRoll(data){const {game:g,role}=data;return g.phase==='opening'?g[rol
 function active(data){return !data.readOnly&&!data.openingDisplay&&!data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
 function time(data){
  if(data.readOnly)return;
- const now=data.clock(),running=['w','b'].includes(now.owner)&&!['opening','finished'].includes(data.game.phase);
+ const now=data.clock(),running=now.owner===data.role&&!['opening','finished'].includes(data.game.phase);
  const secs=running?now.seconds:12,bank=el('bank'),show=running&&secs<=0;
  el('go').style.setProperty('--clock',Math.max(0,Math.min(12,secs))*30+'deg');
  el('go').classList.toggle('banking',show);

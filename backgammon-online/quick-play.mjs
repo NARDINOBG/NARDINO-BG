@@ -117,7 +117,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   finished=true;active=false;clearTimers();clearTicket();
   showPrivateMatchLoading(fa);
   const href=new URL('./match.html',import.meta.url);
-  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'411'});
+  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'413'});
   location.assign(href.href);
  }
  async function rpc(action){
