@@ -1,4 +1,4 @@
-import {archivedAnalysisTurns} from './archived-analysis-turns.mjs?v=420-analysis';
+import {archivedAnalysisTurns} from './archived-analysis-turns.mjs?v=422-analysis';
 const el=id=>document.getElementById(id);
 const opposite=s=>s==='w'?'b':'w';
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];

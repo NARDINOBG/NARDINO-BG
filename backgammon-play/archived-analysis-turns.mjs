@@ -40,11 +40,19 @@ export function archivedAnalysisTurns(input){
   stack=null;
  };
  for(const raw of Array.isArray(input)?input.slice(-8000):[]){
-  const f=frame(raw);
+  let f=frame(raw);
   if(!f){invalid=true;if(stack)skipped++;stack=null;continue;}
   hands.add(f.handNumber);
   if(!stack){if(rollStart(f))stack=[{state:f}];continue;}
   const before=stack[0].state,prev=stack.at(-1).state;
+  // A wire snapshot can switch the turn before the archived ready_end frame.
+  // Recover only when the old roll is still present and one legal die proves the position.
+  if(f.phase==='roll'&&f.turn!==before.turn&&f.handNumber===before.handNumber&&
+     f.dice.length===2&&sorted(f.dice)===sorted(before.dice)&&!f.remaining.length&&!sameBoard(prev,f)){
+   const candidates=guidance(prev).map(move=>simulateDie({...prev,phase:'move'},move))
+     .filter(applied=>sameBoard(applied,f)&&(!applied.remaining.length||!guidance(applied).length));
+   if(candidates.length===1)f={...f,turn:before.turn,phase:'ready_end',remaining:candidates[0].remaining};
+  }
   // Changed hand numbers or a roll-phase snapshot delimit the prior turn.
   const terminal=f.handNumber===before.handNumber&&f.phase==='finished'&&f[f.turn==='w'?'offW':'offB']===15&&f.turn===before.turn;
   if(!terminal&&(!sameRoll(before,f)||!['move','ready_end'].includes(f.phase))){
