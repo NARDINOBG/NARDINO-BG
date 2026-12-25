@@ -1,2 +1,2 @@
-import {mountPageInviteToast} from './board-preview-notifications.mjs?v=408-checker-touch';
+import {mountPageInviteToast} from './board-preview-notifications.mjs?v=409-shared-clock';
 mountPageInviteToast();

@@ -38,11 +38,11 @@ function canRoll(data){const {game:g,role}=data;return g.phase==='opening'?g[rol
 function active(data){return !data.readOnly&&!data.openingDisplay&&!data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
 function time(data){
  if(data.readOnly)return;
- const now=data.clock();const local=data.game.turn===data.role&&data.game.phase!=='opening';
- const secs=local?now.seconds:12,bank=el('bank'),show=local&&secs<=0&&data.game.phase!=='finished';
+ const now=data.clock(),running=['w','b'].includes(now.owner)&&!['opening','finished'].includes(data.game.phase);
+ const secs=running?now.seconds:12,bank=el('bank'),show=running&&secs<=0;
  el('go').style.setProperty('--clock',Math.max(0,Math.min(12,secs))*30+'deg');
  el('go').classList.toggle('banking',show);
- el('go-time').hidden=show||data.game.phase==='opening'||data.game.turn!==data.role||data.game.phase==='finished';
+ el('go-time').hidden=show||!running;
  text('go-time',Math.ceil(secs));bank.hidden=!show;
  if(show){text('bank-time',now.bankLabel);bank.classList.toggle('warning',now.bank<=30);bank.classList.toggle('critical',now.bank<=10)}
 }
