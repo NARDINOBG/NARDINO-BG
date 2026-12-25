@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Live match only v387 -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Private match boot v388 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -520,9 +520,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  set('title',I.title);set('subtitle',I.waiting);set('whiteLabel',I.white);set('blackLabel',I.black);
  const tournamentId=params.get('tournament');
  const tournamentMatch=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tournamentId||'');
- const back=new URL(tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(tournamentMatch)back.searchParams.set('t',tournamentId);
- if(params.has('booking'))back.href='./friendly-invitations.html?booking='+encodeURIComponent(params.get('booking'));
+ const bookingId=params.get('booking');
+ const back=new URL(bookingId?'./friendly-invitations.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
+ if(bookingId){back.searchParams.set('booking',bookingId);back.searchParams.set('lang',lang.slice(0,2));}
+ else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
   back.searchParams.set('lang',lang.slice(0,2));
