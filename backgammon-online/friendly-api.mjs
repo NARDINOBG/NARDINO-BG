@@ -12,7 +12,13 @@ export async function friendlySession(){
   });
   const content=await response.text();
   const value=content?JSON.parse(content):null;
-  if(!response.ok)throw new Error(value?.message||'The room service is unavailable.');
+  if(!response.ok){
+   const error=new Error(value?.message||'The room service is unavailable.');
+   if(error.message==='NARDINO_PRIVATE_INVITE_COOLDOWN'&&/^\d{1,3}$/.test(String(value?.details||''))){
+    const seconds=Number(value.details);if(seconds>=1&&seconds<=900)error.retryAfterSeconds=seconds;
+   }
+   throw error;
+  }
   return value;
  }
  return {user:session.user,request,rpc:(name,body)=>request('rpc/nardino_friendly_'+name,body)};

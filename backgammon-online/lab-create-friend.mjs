@@ -1,5 +1,5 @@
 import {setGoldSwitch} from '../backgammon-play/lab-switch.mjs?v=218';
-import {friendlySession} from './friendly-api.mjs';
+import {friendlySession} from './friendly-api.mjs?v=401-cooldown';
 import {localStartInput} from '../private-schedule.mjs?v=1';
 const LENGTHS={'1':'1:1','3':'3:5','5':'5:9','9':'9:11','11':'11:11'};
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -177,7 +177,15 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
     }catch{}
    }
    const config={...body,invited_roles:picked.map(r=>r.role),local_requested_at:new Date().toISOString()};if(active())onCreated(id,failed,player,config);else pendingBooking={id,failed,player,config};
-  }catch(error){notice(error.message==='NARDINO_PRIVATE_OPPONENT_PLAYING'?loc('This player is in a match. Try again after they finish.','بازیکن در حال بازی است. بعد از پایان بازی دوباره امتحان کن.'):error.message==='NARDINO_PRIVATE_INVITE_COOLDOWN'?loc('This player declined three recent invitations. You can invite them again 15 minutes after their latest decline.','این بازیکن سه دعوت اخیر رو رد کرده. ۱۵ دقیقه بعد از آخرین رد شدن می‌تونی دوباره بهش دعوت بدی.'):error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
+  }catch(error){
+   if(error.message==='NARDINO_PRIVATE_INVITE_COOLDOWN'){
+    const seconds=error.retryAfterSeconds;
+    const min=Number.isInteger(seconds)?Math.ceil(seconds/60):null;
+    const digits=min?new Intl.NumberFormat(fa?'fa':'en').format(min):'';
+    notice(min
+     ?loc(`You can’t invite this player again for ${digits} more ${min===1?'minute':'minutes'}. You can still invite other players.`,`تا ${digits} دقیقهٔ دیگه نمی‌تونی به این بازیکن دعوت بدی. هنوز می‌تونی به بقیه دعوت بدی.`)
+     :loc('You can invite this player again 15 minutes after their latest decline. You can still invite other players.','تا ۱۵ دقیقه بعد از آخرین رد، نمی‌تونی به این بازیکن دعوت بدی. هنوز می‌تونی به بقیه دعوت بدی.'));
+   }else notice(error.message==='NARDINO_PRIVATE_OPPONENT_PLAYING'?loc('This player is in a match. Try again after they finish.','بازیکن در حال بازی است. بعد از پایان بازی دوباره امتحان کن.'):error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
   finally{busy=false;render();}
  };
  return {form,actions,open(){if(pendingBooking){const {id,failed,player,config}=pendingBooking;pendingBooking=null;onCreated(id,failed,player,config);return;}if(created){created=false;for(const {select,button} of inviteRoles){select.value='';select.hidden=true;button.setAttribute('aria-expanded','false');}mode='now';input.value='';}notice('');render();if(!api)void load();}};
