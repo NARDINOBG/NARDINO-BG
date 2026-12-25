@@ -1706,7 +1706,7 @@ if(preview){
   again.textContent=fa?'بازی جدید':'New Game';
  };
  localizeDock();document.addEventListener('languagechange',localizeDock);
- previewResultDock.append(el('result-reopen'),again);board.append(previewResultDock);
+ previewResultDock.append(el('result-reopen'),again);el('board').append(previewResultDock);
 }
 let liveReviewIndex=null,liveReviewSteps=[],reviewSource=null,reviewLength=-1;
 const liveReviewInert=new Set();
