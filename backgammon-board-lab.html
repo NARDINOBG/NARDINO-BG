@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="426">
+<meta name="board-preview-version" content="427">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
@@ -910,8 +910,12 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-ai-avatar .lab-ai-rai
 @keyframes lab-quick-impact-left{0%{transform:translate(0) rotate(0)}40%,100%{transform:translate(0) rotate(360deg)}9%{transform:translate(-7px,3px) rotate(100deg) scale(.8)}21%{transform:translate(3px,-1px) rotate(360deg)}29%{transform:translate(-2px,1px) rotate(352deg)}}
 @keyframes lab-quick-impact-right{0%{transform:translate(0) rotate(0)}40%,100%{transform:translate(0) rotate(-360deg)}9%{transform:translate(7px,-3px) rotate(-100deg) scale(.8)}21%{transform:translate(-3px,1px) rotate(-360deg)}29%{transform:translate(2px,-1px) rotate(-352deg)}}
 @keyframes lab-quick-impact-flash{0%,40%,100%{opacity:1;transform:scale(1);filter:none}6%,19%{opacity:0;transform:scale(.46)}21%,23%{opacity:1;transform:scale(1.27);filter:drop-shadow(0 0 4px #ffb458)}}
-.board-lab-page .lab-entry-first .lab-invite-envelope{transform-origin:26px 25px;animation:lab-friend-send var(--lab-icon-loop) ease-in-out .65s infinite}
-@keyframes lab-friend-send{0%,42%,100%{transform:translate(0) rotate(0);opacity:1}10%,13%{transform:translate(-7px,2px) rotate(-11deg);opacity:.78}28%,31%{transform:translate(7px,-4px) rotate(10deg);opacity:1}}
+.board-lab-page .lab-entry-first .lab-entry-mode-friends .lab-private-icon{filter:drop-shadow(0 1px 2px #100c09)}
+.board-lab-page .lab-entry-first .lab-private-player-left{--private-nod-x:1.7px;animation:lab-private-nod 5.4s ease-in-out 1.15s infinite}
+.board-lab-page .lab-entry-first .lab-private-player-right{--private-nod-x:-1.7px;animation:lab-private-nod 5.4s ease-in-out 1.15s infinite}
+.board-lab-page .lab-entry-first .lab-private-clasp{animation:lab-private-glint 5.4s ease-in-out 1.15s infinite}
+@keyframes lab-private-nod{0%,58%,89%,100%{transform:translate(0,0)}71%,75%{transform:translate(var(--private-nod-x),1.2px)}}
+@keyframes lab-private-glint{0%,68%,88%,100%{filter:none}75%{filter:drop-shadow(0 0 2px #ffcf83)}}
 html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation:none}
 @media(prefers-reduced-motion:reduce){.board-lab-page .lab-entry-first .lab-entry-mode-icon *{animation:none}}
 
@@ -1819,6 +1823,6 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice{min-height:27px}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=426"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=427"></script>
 </body>
 </html>

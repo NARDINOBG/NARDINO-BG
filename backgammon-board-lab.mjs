@@ -1216,8 +1216,27 @@ function makeEntryMode(kind){
   poster.src=new URL('./menu-posters/tournament-cup-still.webp?v=335',import.meta.url).href;
   spin.fetchPriority='low';art.append(poster,spin);button.append(label,art);return button;
  }
- const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 52 52');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon');
- svg.innerHTML="<g><circle cx=\"10.5\" cy=\"25.5\" r=\"8.6\" fill=\"#264c59\" stroke=\"#91e7dc\" stroke-width=\"1.6\"/><circle cx=\"10.5\" cy=\"23.3\" r=\"2.5\" fill=\"#c5fbef\"/><path d=\"M5.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#c5fbef\"/></g><g><circle cx=\"41.5\" cy=\"25.5\" r=\"8.6\" fill=\"#583922\" stroke=\"#f5cf93\" stroke-width=\"1.6\"/><circle cx=\"41.5\" cy=\"23.3\" r=\"2.5\" fill=\"#ffe8bd\"/><path d=\"M36.8 30.3a4.9 4.9 0 0 1 9.4 0Z\" fill=\"#ffe8bd\"/></g><path d=\"M19 34q7 5 14 0\" fill=\"none\" stroke=\"#86c8c3\" stroke-width=\"1.1\" stroke-dasharray=\"1.4 2\" stroke-linecap=\"round\"/><g class=\"lab-invite-envelope\"><rect x=\"18.5\" y=\"19.8\" width=\"15\" height=\"10.8\" rx=\"2.4\" fill=\"#f4ca86\" stroke=\"#fff0c8\" stroke-width=\"1.15\"/><path d=\"m20 21.7 6 4.7 6-4.7m-12 7.2 3.9-3m8.1 3-3.9-3\" fill=\"none\" stroke=\"#735030\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>";
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('lab-entry-mode-icon','lab-private-icon');
+ svg.innerHTML=`<defs>
+ <linearGradient id="lab-private-gold" x1="0%" y1="0%" x2="22%" y2="100%">
+  <stop offset="0" stop-color="#fff0b8"/><stop offset=".28" stop-color="#dfb76d"/><stop offset=".63" stop-color="#9d692e"/><stop offset="1" stop-color="#f2ce82"/>
+ </linearGradient>
+ <linearGradient id="lab-private-wood" x1="0%" y1="0%" x2="60%" y2="100%"><stop offset="0" stop-color="#5b3333"/><stop offset="1" stop-color="#1f1423"/></linearGradient>
+ <g id="lab-private-player">
+  <path d="M4.2 39c.8-3.7 3.2-7.2 7.1-8.2v-3.3c-2.4-2.1-3.8-4.5-3.8-8.3 0-5.3 3.7-9.7 9.2-9.7 4.3 0 7.8 3 7.9 7.1l-.1 1.5 3.1 3.8-2.6 1.3-.3 2.3c-.3 2-1.3 3.1-3.4 3.4l-2 .1v2.5c2.9 1.5 4.7 3.8 5.3 7.5Z" fill="url(#lab-private-gold)" stroke="#422715" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M20.6 17.8h.9" stroke="#593819" stroke-width="1.15" stroke-linecap="round"/>
+ </g>
+ </defs>
+ <g class="lab-private-player-left"><use href="#lab-private-player"/></g>
+ <g class="lab-private-player-right"><use href="#lab-private-player" transform="translate(64 0) scale(-1 1)"/></g>
+ <path d="M12 37.5h40l6 8.2H6Z" fill="url(#lab-private-wood)" stroke="#e6bb70" stroke-width="1.45" stroke-linejoin="round"/>
+ <path d="M6.4 45.6h51.2v2.9H6.4zM11 48.5h3v6h-3zm39 0h3v6h-3z" fill="url(#lab-private-gold)" stroke="#66401e" stroke-width=".65"/>
+ <path d="M17 39.4h5l-2.2 4.5zm7 0h5l-2.2 4.5zm11 0h5l-2 4.5zm7 0h5l-2 4.5z" fill="#dca157" opacity=".7"/>
+ <g class="lab-private-clasp">
+  <path d="M29 48.8v-2.2a3 3 0 0 1 6 0v2.2" fill="none" stroke="#ffe8ae" stroke-width="1.6"/>
+  <rect x="27.4" y="48.2" width="9.2" height="7.1" rx="1.35" fill="url(#lab-private-gold)" stroke="#68401c" stroke-width=".8"/>
+  <path d="M32 50.5v2.1" stroke="#5c391b" stroke-width="1.5" stroke-linecap="round"/>
+ </g>`;
  button.append(label,svg);return button;
 }
 function makePortraitBoardBacking(board){
