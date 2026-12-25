@@ -1359,7 +1359,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 
 
 </style>
-<!-- Board Lab test release 376 -->
+<!-- Board Lab test release 377 -->
 </head>
 <body class="board-lab">
 <main aria-label="Nardino backgammon board preview">
@@ -1783,7 +1783,7 @@ html.board-lab-page .lab-entry:focus{outline:none}
  }
  .board-lab-page[data-nardino-iphone] .lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm):has(>.nd-iphone-section-dice:not([hidden]))>.nd-iphone-section-dice:not([hidden]){
   position:relative;inset:auto;transform:none;margin:0;grid-row:1;grid-column:1;justify-self:center;
-  --nd-section-dice-width:clamp(78px,26svh,122px);
+  --nd-section-dice-width:clamp(78px,32svh,148px);
  }
  .board-lab-page[data-nardino-iphone] .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
   grid-template-rows:none;grid-auto-rows:min-content;grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right";
@@ -1807,7 +1807,13 @@ html.board-lab-page .lab-entry:focus{outline:none}
  }
  .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-actions{min-height:0;padding:0}
 }
+
+@media(orientation:landscape) and (max-height:345px){
+ .board-lab-page[data-nardino-iphone] .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{padding-block:3px 4px;row-gap:2px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-right{row-gap:2px}
+ .board-lab-page[data-nardino-iphone] .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-options>.lab-friend-choice{min-height:27px}
+}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=376"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=377"></script>
 </body>
 </html>
