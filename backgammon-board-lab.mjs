@@ -3,7 +3,7 @@ import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=390';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=400-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=372';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
@@ -1587,7 +1587,7 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   flushMenuDiceSelection();
   const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','399');
+  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','400');
   if(fa)target.searchParams.set('lang','fa');
   location.assign(target.href);
  }
