@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=437-direct-loading';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=439-direct-loading';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1390,7 +1390,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'437'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'439'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1589,7 +1589,7 @@ function showEntryMenu(board,openAI){
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'437'});
+ historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'439'});
  historyTool.href=historyURL.href;
  historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
  historyTool.addEventListener('click',()=>toggleTools(false));
@@ -2138,6 +2138,7 @@ try {
   const aiSetupRoute=new URL(aiLauncherRoute);aiSetupRoute.searchParams.set('panel','ai');
   const playRoute=new URL(menu);playRoute.searchParams.set('stage','ai');
   board.previewMenuUrl=aiSetupRoute.href;
+  board.previewExitUrl=aiLauncherRoute.href;
   if(onlineStage){
    document.documentElement.classList.add('lab-online-board','nardino-embedded-match');
    document.body.classList.add('backgammon-landscape-only');
@@ -2166,7 +2167,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=437-fixed-replay');
+   await import(root+'backgammon-play/game-v16.js?v=439-result-choices');
   }else{
    const panel=route.searchParams.get('panel');
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);

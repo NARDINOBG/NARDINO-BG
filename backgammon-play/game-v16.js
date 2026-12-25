@@ -1699,17 +1699,23 @@ el('result-close').onclick=()=>{closeResult();rememberPreviewAnalysis('dock');(p
 el('result-reopen').onclick=()=>showResult(false);
 if(preview){
  previewResultDock=document.createElement('nav');
- previewResultDock.className='lab-result-choice-dock';previewResultDock.hidden=true;
+ previewResultDock.className='lab-result-choice-dock';previewResultDock.hidden=true;previewResultDock.dir='ltr';
+ const exit=document.createElement('button');exit.id='preview-result-exit';exit.type='button';
+ exit.onclick=()=>{
+  forgetPreviewAnalysis();
+  if(el('board').previewExitUrl)location.replace(el('board').previewExitUrl);
+ };
  const again=document.createElement('button');again.id='preview-result-new';again.type='button';
  again.onclick=advanceAfterResult;
  const localizeDock=()=>{
   const fa=document.documentElement.lang==='fa';
   previewResultDock.setAttribute('aria-label',fa?'گزینه‌های پایان بازی':'Match result actions');
+  exit.textContent=fa?'خروج':'Exit';
   el('result-reopen').textContent=fa?'نتیجه':'Result';
   again.textContent=fa?'بازی جدید':'New Game';
  };
  localizeDock();document.addEventListener('languagechange',localizeDock);
- previewResultDock.append(el('result-reopen'),again);el('board').append(previewResultDock);
+ previewResultDock.append(exit,el('result-reopen'),again);el('board').append(previewResultDock);
 }
 let liveReviewIndex=null,liveReviewSteps=[],reviewSource=null,reviewLength=-1;
 const liveReviewInert=new Set();

@@ -57,7 +57,7 @@ export function showMatchHistory(root, matches, fa) {
    const addArchiveLink = (mode, label) => {
     const link = document.createElement('a');
     const href = new URL('../backgammon-online/match.html', import.meta.url);
-    href.search = new URLSearchParams({room:match.room,[mode]:'1',from:'history',lang:fa?'fa':'en',v:'437'});
+    href.search = new URLSearchParams({room:match.room,[mode]:'1',from:'history',lang:fa?'fa':'en',v:'439'});
     link.textContent = label;
     link.href = href.href;
     item.append(' · ', link);
