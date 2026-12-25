@@ -1,8 +1,8 @@
 export const MATCH_INTRO_COLORS=Object.freeze({white:[219,169,75],black:[219,88,150]});
 const toRgb=color=>'rgb('+color.map(x=>Math.round(x)).join(',')+')';
-export function setMatchIntroColors(panel,host,guest){
- panel.style.setProperty('--intro-host',toRgb(host));
- panel.style.setProperty('--intro-guest',toRgb(guest));
+export function setMatchIntroColors(panel,own,other){
+ panel.style.setProperty('--intro-own',toRgb(own));
+ panel.style.setProperty('--intro-other',toRgb(other));
 }
 export async function avatarColor(source,fallback){
  if(!source)return fallback;

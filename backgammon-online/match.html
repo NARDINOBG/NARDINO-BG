@@ -246,12 +246,12 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .match-intro-player{min-width:0;display:grid;justify-items:center;gap:1.5vh;font-size:clamp(18px,4vw,48px);overflow-wrap:anywhere}
 .match-intro-avatar{display:grid;place-items:center;width:min(18vw,28vh);aspect-ratio:1;border:2px solid #d4ae64;border-radius:50%;background:#244567;font-size:clamp(24px,7vw,70px)}
 .match-intro-avatar{overflow:hidden}.match-intro-avatar img{width:100%;height:100%;object-fit:cover}
-#match-intro{--intro-host:#dba94b;--intro-guest:#db5896}
-.match-intro-player:first-child .match-intro-avatar{border-color:var(--intro-host);box-shadow:0 0 20px color-mix(in srgb,var(--intro-host),transparent 50%)}
-.match-intro-player:last-child .match-intro-avatar{background:#653b62;border-color:var(--intro-guest);box-shadow:0 0 20px color-mix(in srgb,var(--intro-guest),transparent 50%)}
+#match-intro{--intro-own:#dba94b;--intro-other:#db5896}
+.match-intro-player:first-child .match-intro-avatar{border-color:var(--intro-own);box-shadow:0 0 20px color-mix(in srgb,var(--intro-own),transparent 50%)}
+.match-intro-player:last-child .match-intro-avatar{background:#653b62;border-color:var(--intro-other);box-shadow:0 0 20px color-mix(in srgb,var(--intro-other),transparent 50%)}
 #match-intro-progress{--intro-value:0%;direction:ltr;position:relative;isolation:isolate;width:min(74vw,790px);height:clamp(12px,3dvh,23px);margin:0 auto;border:1px solid #bd9865;border-radius:100px;background:#0b1422;box-shadow:inset 0 0 0 1px #070b14}
 .match-intro-fill{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
-.match-intro-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--intro-host) 0%,color-mix(in srgb,var(--intro-host) 36%,#fff 64%) 41%,#fff 50%,color-mix(in srgb,var(--intro-guest) 36%,#fff 64%) 59%,var(--intro-guest) 100%);clip-path:inset(0 calc(100% - var(--intro-value)) 0 0)}
+.match-intro-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--intro-own) 0%,color-mix(in srgb,var(--intro-own) 36%,#fff 64%) 41%,#fff 50%,color-mix(in srgb,var(--intro-other) 36%,#fff 64%) 59%,var(--intro-other) 100%);clip-path:inset(0 calc(100% - var(--intro-value)) 0 0)}
 .match-intro-vs{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-52%);font:italic 900 clamp(28px,8dvh,67px)/.9 Georgia,serif;letter-spacing:-.09em;color:#cfd4e4;text-shadow:0 2px 4px #061122,0 0 5px #061122;transition:color .2s,text-shadow .2s;pointer-events:none}
 #match-intro-progress[data-vs-lit] .match-intro-vs{color:#fff;text-shadow:0 0 3px #fff,0 0 8px #fff,0 0 18px #dceaff,0 2px 5px #596d8e}
 #match-intro-percent{margin-top:clamp(9px,4dvh,25px);font:700 clamp(14px,3dvh,23px)/1 system-ui;font-variant-numeric:tabular-nums;direction:ltr}
@@ -1547,20 +1547,21 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    })();
    return presenceHeartbeatBusy;
  }
- const matchupColors=import('./match-intro-colors.mjs?v=406');
+ const matchupColors=import('./match-intro-colors.mjs?v=407');
+ const matchupSide=slot=>(slot==='own')===(role==='w')?'white':'black';
  function refreshMatchupColors(){
    const panel=$('match-intro'),currentPhotos=profilePhotos;
    void matchupColors.then(async({avatarColor,setMatchIntroColors,MATCH_INTRO_COLORS})=>{
-    const [host,guest]=await Promise.all(['white','black'].map(side=>avatarColor(currentPhotos[side],MATCH_INTRO_COLORS[side])));
-    if(profilePhotos===currentPhotos)setMatchIntroColors(panel,host,guest);
+    const [own,other]=await Promise.all(['own','other'].map(matchupSide).map(side=>avatarColor(currentPhotos[side],MATCH_INTRO_COLORS[side])));
+    if(profilePhotos===currentPhotos)setMatchIntroColors(panel,own,other);
    }).catch(()=>{});
  }
  async function enterMatchWithIntro(){
-   const own=room.host_name;
-   const other=room.guest_name;
+   const own=role==='w'?room.host_name:room.guest_name;
+   const other=role==='w'?room.guest_name:room.host_name;
    for(const [slot,value] of [['own',own||I.you],['other',other||(fa?'حریف':'Opponent')]]){
     set('match-intro-'+slot,value);
-    const side=slot==='own'?'white':'black';
+    const side=matchupSide(slot);
     setPortrait($('match-intro-'+slot+'-initial'),value,profilePhotos[side],'•');
    }
    const panel=$('match-intro'),progress=$('match-intro-progress');
@@ -1663,7 +1664,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      setAvatars();if(!$('match-intro').hidden)refreshMatchupColors();
      for(const slot of ['own','other']){
       const name=$('match-intro-'+slot).textContent;
-      const side=slot==='own'?'white':'black';
+      const side=matchupSide(slot);
       if(name)setPortrait($('match-intro-'+slot+'-initial'),name,photos[side],'•');
      }
     }).catch(()=>{});

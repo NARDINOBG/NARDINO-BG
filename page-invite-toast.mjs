@@ -1,2 +1,2 @@
-import {mountPageInviteToast} from './board-preview-notifications.mjs?v=406-match-intro';
+import {mountPageInviteToast} from './board-preview-notifications.mjs?v=407-match-intro';
 mountPageInviteToast();
