@@ -3,7 +3,7 @@ import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=374';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=390';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=372';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=360';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
@@ -1614,7 +1614,8 @@ function showEntryMenu(board,openAI){
  if(typeof ResizeObserver==='function'&&(desktopMac||iphone)){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
- layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ void import('./board-preview-notifications.mjs?v=390-game-menu').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open)).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;

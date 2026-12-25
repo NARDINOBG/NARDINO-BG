@@ -45,8 +45,8 @@ function loadRealtimeClient(){
  }).catch(error=>{clientScript=null;throw error;});
  return clientScript;
 }
-function install(){
- if(localPath!=='/board-preview-menu.html'||document.querySelector('.site-notification-bell'))return;
+function install(mount=null,isActive=()=>true){
+ if(!mount&&localPath!=='/board-preview-menu.html'||document.querySelector('.site-notification-bell'))return;
  const bell=element('button');bell.type='button';bell.className='site-notification-bell';
  const icon=toolbarIcon(bell,'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21a2 2 0 0 0 4 0"/></svg>');
  const badge=element('span');badge.className='site-notification-count';badge.hidden=true;badge.setAttribute('aria-hidden','true');bell.append(badge);
@@ -56,7 +56,14 @@ function install(){
  const header=element('header');header.className='site-notification-header';header.append(title,close);
  const style=element('style');style.textContent=`
  #homeMenuControls > button.nardino-toolbar-button.site-notification-bell{position:relative;inset:auto;translate:none;transform:none;display:grid;flex:none;width:46px;height:46px;border-radius:9px;z-index:auto}
+ .lab-entry-tool-row > button.nardino-toolbar-button.site-notification-bell{position:relative;inset:auto;translate:none;transform:none;display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7;z-index:auto}
+ @media(max-width:430px){.lab-entry-tool-row:has(>.site-notification-bell){gap:5px}.lab-entry-tool-row>button.nardino-toolbar-button.site-notification-bell{width:40px}}
  .site-notification-bell.has-unread{box-shadow:0 0 10px #ffce644f}
+ .site-game-invite-toast{position:fixed;top:max(58px,calc(env(safe-area-inset-top,0px) + 53px));left:50%;transform:translateX(-50%);z-index:45;box-sizing:border-box;width:max-content;max-width:min(520px,calc(100vw - 32px));display:flex;align-items:center;gap:8px;padding:5px 7px 5px 12px;background:#172942f5;color:#fff0c8;border:1px solid #b49355;border-radius:10px;box-shadow:0 5px 18px #090a18a0;font:650 13px/1.25 system-ui}
+ .site-game-invite-toast>a{min-width:0;color:inherit;text-decoration:none;padding:7px 0;overflow-wrap:anywhere}
+ .site-game-invite-toast>a:hover{text-decoration:underline}
+ .site-game-invite-toast>button{flex:none;min-width:36px;min-height:36px;border:0;border-radius:6px;background:transparent;color:inherit;font:600 18px system-ui;cursor:pointer}
+ .site-game-invite-toast :is(a,button):focus-visible{outline:2px solid #ffe1a0;outline-offset:2px}
  .site-notification-bell>.site-notification-count{position:absolute;inset:auto;top:-5px;right:-5px;min-width:15px;box-sizing:border-box;padding:1px 4px;border-radius:12px;background:#a52741;color:white;font:700 11px/1.2 system-ui;pointer-events:none}
  .site-notification-bell>.site-notification-count[hidden]{display:none}
  .site-notification-panel{width:min(380px,calc(100vw - 24px));max-height:75dvh;background:#101d33;color:#ffe8b9;border:1px solid #bb9257;border-radius:12px;padding:14px}
@@ -82,11 +89,36 @@ function install(){
  .site-notification-panel::backdrop{background:#020710a6}
  `;
  panel.append(header,list);document.head.append(style);
- (document.getElementById('homeMenuControls')||document.body).append(bell);
+ const host=mount||document.getElementById('homeMenuControls')||document.body;
+ const help=mount?.querySelector('.lab-entry-help');
+ host.insertBefore(bell,help||null);
  document.body.append(panel);
  dispatchEvent(new Event('nardino-toolbar-notifications-ready'));
  let items=[],active=false,accountId=null,loading=false,queued=false,seen=new Set(),readNews=new Set(),readPersonal=new Set(),currentSession=null;
  let previousUnread=new Set(),ringAnimation,client,channel,subscribedUser,accessToken;
+ let inviteToast,inviteToastTimer;
+ const popupHost=mount?.closest('.lab-entry')||document.body;
+ const canToast=()=>!document.hidden&&isActive()&&(Boolean(mount)||document.body.classList.contains('games-visible'));
+ const displayed=new Set();
+ function closeInviteToast(){
+  clearTimeout(inviteToastTimer);inviteToast?.remove();inviteToast=null;
+ }
+ function showNewGameInvite(){
+  if(!canToast()){closeInviteToast();return;}
+  if(inviteToast||panel.open||!accountId)return;
+  const key='nardino-game-toast:'+accountId;
+  try{for(const id of JSON.parse(sessionStorage.getItem(key)||'[]'))displayed.add(id);}catch{}
+  const item=items.find(row=>row.type==='game'&&!row.live&&!row.spectator&&!displayed.has(row.id)&&unreadItem(row));
+  if(!item)return;
+  displayed.add(item.id);
+  try{sessionStorage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
+  const popup=element('aside');popup.className='site-game-invite-toast';popup.setAttribute('role','status');
+  const invite=element('a',l('Game invitation from ','دعوت بازی از ')+item.name);
+  invite.href=item.url;invite.addEventListener('click',()=>markRead(item));
+  const dismiss=element('button','×');dismiss.type='button';dismiss.setAttribute('aria-label',l('Dismiss invitation notice','بستن نوار دعوت'));dismiss.onclick=closeInviteToast;
+  popup.append(invite,dismiss);popupHost.append(popup);inviteToast=popup;
+  inviteToastTimer=setTimeout(closeInviteToast,8500);
+ }
  async function connect(session){
   if(subscribedUser===session.user.id&&accessToken===session.token&&channel)return;
   const sdk=await loadRealtimeClient();
@@ -211,18 +243,18 @@ function install(){
   if(!items.length)list.append(element('li',active?l('No notifications.','اعلانی نداری.'):l('Sign in to view your notifications.','برای مشاهدهٔ اعلان‌ها وارد حساب خود شوید.')));
  }
  async function refresh(){
-  if(document.hidden)return;
+  if(document.hidden||!isActive()){closeInviteToast();return;}
   if(loading){queued=true;return;}
   loading=true;
   try{
    const session=await verifiedSession();currentSession=session;active=!!session;
    if(!session){
-    items=[];accountId=null;seen.clear();readNews.clear();readPersonal.clear();paint();
+    displayed.clear();closeInviteToast();items=[];accountId=null;seen.clear();readNews.clear();readPersonal.clear();paint();
     if(channel){const previous=channel;channel=null;await client.removeChannel(previous);}
     return;
    }
    if(accountId!==session.user.id){
-    accountId=session.user.id;items=[];seen.clear();readNews.clear();readPersonal.clear();previousUnread.clear();paint();
+    displayed.clear();closeInviteToast();accountId=session.user.id;items=[];seen.clear();readNews.clear();readPersonal.clear();previousUnread.clear();paint();
     try{seen=new Set(JSON.parse(localStorage.getItem('nardino-seen-invitations:'+accountId)||'[]'));}catch{}
    }
    void connect(session).catch(()=>{});
@@ -263,18 +295,19 @@ function install(){
     return {...row,type:'referral',sent:!!friend||items.some(x=>x.type==='referral'&&x.id===row.id&&x.sent)};
    }):items.filter(row=>row.type==='referral');
    const announcements=[...publicNews,...individual,...registrations].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-   items=[...joinRequests,...incoming,...invited,...announcements];paint();
+   items=[...joinRequests,...incoming,...invited,...announcements];paint();showNewGameInvite();
   }catch{}finally{loading=false;if(queued){queued=false;void refresh();}}
  }
- bell.onclick=()=>{paint();panel.showModal();void refresh();};
+ bell.onclick=()=>{if(!isActive())return;closeInviteToast();paint();panel.showModal();void refresh();};
  for(const event of ['focus','nardino-notifications-change'])addEventListener(event,refresh);
  addEventListener('storage',event=>{if(event.key===sessionKey)void refresh();});
  document.addEventListener('visibilitychange',refresh);
  document.addEventListener('languagechange',paint);
  setInterval(refresh,6000);
  setInterval(()=>{
-  if(previousUnread.size&&!document.hidden&&document.body.classList.contains('games-visible')&&!panel.open)ring();
+  if(previousUnread.size&&!document.hidden&&isActive()&&(mount||document.body.classList.contains('games-visible'))&&!panel.open)ring();
  },12000);
  paint();void refresh();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+export function mountMenuNotifications(mount,isActive){if(mount?.isConnected)install(mount,isActive);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>install(),{once:true});else install();
