@@ -762,6 +762,26 @@ function render(){
   submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{const name=username.input.value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(name))throw new Error(l('Use 3–24 English letters, digits or underscores.','۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط وارد کن.'));if(name===profile.username&&country.input.value===profile.country_code){form.hidden=true;return false;}try{await updateProfile({username:name,country_code:country.input.value});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
   form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));form.hidden=true;}));
   box.append(editButton,form);
+  const keep=field(l('Keep me signed in on this device','در این دستگاه وارد بمان'),'checkbox','keep-device-session');
+  keep.input.required=false;keep.input.checked=resume;
+  keep.input.onchange=()=>{
+   const current=storedSession(),next=keep.input.checked,target=next?localStorage:sessionStorage;
+   if(!current||!(current.session.access_token===session?.access_token||current.session.user?.id===user?.id&&user?.id)){
+    keep.input.checked=resume;status.textContent=l('Your sign-in changed. Reopen Account and try again.','حساب ورود تغییر کرده. صفحهٔ حساب را دوباره باز کن.');return;
+   }
+   try{
+    if(current.storage!==target){
+     target.setItem(sessionKey,current.raw);
+     current.storage.removeItem(sessionKey);
+    }
+    resume=next;session=current.session;
+    try{localStorage.setItem(rememberKey,String(next));}catch{}
+    status.textContent=next?l('You’ll stay signed in in this browser after closing NARDINO.','بعد از بستن ناردینو، در همین مرورگر وارد می‌مانی.'):l('Sign-in will not be saved when this tab closes.','با بستن این تب، ورود ذخیره نمی‌ماند.');
+   }catch{
+    keep.input.checked=resume;status.textContent=l('This browser did not save the setting.','این مرورگر تنظیم را ذخیره نکرد.'); 
+   }
+  };
+  box.append(keep.wrapper);
   const destination=safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return'));
   if(destination){
    const link=element('a',l('Continue','ادامه'));
