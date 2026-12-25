@@ -288,7 +288,17 @@ html.iphone-online-match.approved-online,html.iphone-online-match.approved-onlin
 #reviewToolbar{max-width:96vw;flex-wrap:wrap;justify-content:center;white-space:normal}
 @media(max-width:600px) and (orientation:portrait){#reviewAnalysisPanel{top:auto;transform:none;bottom:80px;width:min(280px,78vw);max-height:22dvh}}
 #reopenResult[hidden],#reviewAnalysisPanel[hidden]{display:none}
-</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>#disconnectClock{position:fixed;z-index:24;left:50%;top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:4px 9px;background:#1e162a;color:#ffe2a1;border:1px solid #ab8051;border-radius:7px;font:700 13px system-ui;white-space:nowrap}#disconnectClock[hidden]{display:none}</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=274-haptics"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=317-full-left-no-toolbar">
+</style><link rel="stylesheet" href="/NARDINO-BG/backgammon-board-back.css?v=full-width-island"><style>
+.reconnect-clock{--reconnect-fill:0%;box-sizing:border-box;position:relative;isolation:isolate;display:grid;place-content:center;gap:5px;width:clamp(104px,43dvh,220px);aspect-ratio:1;border-radius:50%;text-align:center;color:#e7f6ff;font:700 clamp(10px,3dvh,17px)/1.2 system-ui;background:conic-gradient(#64cbff var(--reconnect-fill),#194070 var(--reconnect-fill));box-shadow:0 0 25px #2d9fff85,0 6px 24px #041225cc}
+.reconnect-clock::before{content:'';position:absolute;inset:clamp(4px,1.6dvh,8px);border-radius:inherit;background:radial-gradient(circle at 50% 40%,#1c64b3,#101f4d 63%,#08152f);z-index:-1}
+.reconnect-clock[hidden]{display:none!important}
+.reconnect-clock span{display:block;padding:0 .7em}
+.reconnect-clock strong{display:block;font:800 clamp(22px,9dvh,55px)/1 system-ui;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#f1fbff;text-shadow:0 0 11px #62caff}
+#disconnectClock{position:fixed;z-index:24;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;pointer-events:none}
+#connectionBudget{width:clamp(82px,33dvh,172px);margin:10px auto}
+#connectionBudget strong{font-size:clamp(20px,7dvh,44px)}
+@media(max-height:385px){.connection-panel:has(#connectionBudget:not([hidden])){padding:9px 14px}.connection-panel:has(#connectionBudget:not([hidden])) p{margin:7px 0}}
+</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=274-haptics"></script><link rel="stylesheet" href="/NARDINO-BG/backgammon-landscape.css?v=317-full-left-no-toolbar">
 <style>
 /* Match-only layout: let the embedded board reach both screen edges. */
 html.approved-online body.online-match #board{inset:0!important;width:100%!important}
@@ -349,7 +359,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
 </div><section id="match-intro" hidden aria-label="Matchup">
 <div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
 <div><div id="match-intro-progress" dir="ltr" role="progressbar" aria-label="Match loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="match-intro-fill" aria-hidden="true"></span><strong class="match-intro-vs" aria-hidden="true">VS</strong></div><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
-<main id="app"><p id="disconnectClock" role="status" hidden></p><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
+<main id="app"><div id="disconnectClock" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="disconnectClockLabel"></span><strong id="disconnectClockTime" dir="ltr"></strong></div><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
 <nav id="resultMenuDock" aria-label="Match result actions" hidden><button id="reopenResult" type="button">Result</button><a id="resultExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></nav><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button><a id="reviewExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
 <div class="player white"><div class="avatar" id="whiteAvatar">—</div><div class="identity"><strong id="whiteName">—</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">—</small></div><div class="pip"><strong id="whitePip">—</strong><span class="pip-bars" id="whiteBars"></span></div></div>
@@ -372,7 +382,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
  <div class="match-review-actions"><button type="button" id="reviewOpen">Review</button><button type="button" id="analysisOpen">Analysis</button><a id="reviewBack" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></div>
  <div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
 </div>
-<div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><p id="connectionBudget" role="timer" aria-live="off" hidden></p><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
+<div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><div id="connectionBudget" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="connectionBudgetLabel"></span><strong id="connectionBudgetTime" dir="ltr"></strong></div><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
 <div class="game-controls" id="gameControls" hidden><div id="turnInfo"></div><div id="diceRow"></div><button id="rollButton" hidden>Roll</button><button id="resetSelection" hidden>Clear selection</button><div id="moveHint"></div></div>
 </main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script>
@@ -1229,7 +1239,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'414',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'415',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1479,14 +1489,17 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const hasClock=Number.isFinite(remainingMs)&&!game?.matchFinished;
   clock.hidden=!hasClock||connectionLost;
   const budget=$('connectionBudget');budget.hidden=!connectionLost||!!game?.matchFinished;
-  if(!budget.hidden){
-   const value=hasClock?((serverForThisSide?(fa?'فرصت برگشت':'Time to reconnect'):(fa?'فرصت تقریبی برگشت':'Approx. time to reconnect'))+' · '+fmtTime(Math.max(0,remainingMs/1000)))
-    :(fa?'در حال بررسی مهلت باقی‌ماندهٔ اتصال…':'Checking remaining reconnect time…');
-   if(budget.textContent!==value)budget.textContent=value;
+  function paintRing(element,label,output,title){
+   const text=hasClock?fmtTime(Math.max(0,remainingMs/1000)):'';
+   if(label.textContent!==title)label.textContent=title;
+   if(output.textContent!==text)output.textContent=text;
+   element.style.setProperty('--reconnect-fill',(hasClock?Math.max(0,Math.min(100,remainingMs/1800)):0)+'%');
   }
-  if(clock.hidden)return;
-  const value=(local?(fa?'اتصال شما':'Your connection'):(fa?'اتصال حریف':'Opponent reconnecting'))+' · '+fmtTime(Math.max(0,remainingMs/1000));
-  if(clock.textContent!==value)clock.textContent=value;
+  if(!budget.hidden)paintRing(budget,$('connectionBudgetLabel'),$('connectionBudgetTime'),
+   hasClock?(serverForThisSide?(fa?'اتصال مجدد':'Reconnecting'):(fa?'مهلت تقریبی برگشت':'Approx. reconnect time'))
+    :(fa?'در حال بررسی مهلت اتصال':'Checking reconnect time'));
+  if(!clock.hidden)paintRing(clock,$('disconnectClockLabel'),$('disconnectClockTime'),
+   local?(fa?'اتصال مجدد':'Reconnecting'):(fa?'اتصال مجدد حریف':'Opponent reconnecting'));
  }
  setInterval(renderDisconnectClock,250);
  let lastServerSuccessAt=Date.now();
