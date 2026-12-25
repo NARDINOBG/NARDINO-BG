@@ -9,7 +9,7 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'413'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,v:'414'})):'';
 const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
@@ -476,6 +476,11 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   }catch{}finally{loading=false;if(queued){queued=false;void refresh();}}
  }
  bell.onclick=()=>{if(isActive())openBell();};
+ addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  if(inviteToast?.hasAttribute('data-connecting'))closeInviteToast();
+  void refresh();
+ });
  for(const event of ['focus','nardino-notifications-change'])addEventListener(event,refresh);
  addEventListener('storage',event=>{if(event.key===sessionKey)void refresh();});
  document.addEventListener('visibilitychange',refresh);

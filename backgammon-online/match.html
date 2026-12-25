@@ -276,7 +276,12 @@ html.approved-online:has(#connectionPanel:not(.hidden),#matchResultOverlay:not(.
 #resultConfetti{pointer-events:none}
 #resultClose{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.13em .54em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:700 clamp(19px,4dvh,29px) system-ui;cursor:pointer}
 .match-review-actions{column-gap:7px;row-gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw}
-#reopenResult{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 6px);z-index:12;padding:.35em .8em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:600 13px system-ui}
+html.iphone-online-match.approved-online,html.iphone-online-match.approved-online body.online-match,html.iphone-online-match #approved-online-board{background:transparent!important}
+#resultMenuDock{position:fixed;z-index:81;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100vw - 24px);padding:4px;border-radius:9px;background:#101b30}
+#resultMenuDock[hidden]{display:none}
+#resultMenuDock :is(a,button),#reviewExit{display:grid;place-items:center;min-height:38px;padding:.35em .8em;border:1px solid #bc9257;border-radius:6px;background:#382735;color:#ffe1a0;font:600 13px system-ui;text-decoration:none;white-space:nowrap}
+#matchResultOverlay{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+@media(max-height:520px){#matchResultOverlay .victory-mark{width:min(50vw,420px,58dvh)}#matchResultOverlay .match-review-actions :is(a,button){min-height:42px;display:grid;place-items:center}}
 #reviewAnalysisPanel{position:fixed;z-index:12;right:calc(env(safe-area-inset-right,0px) + 8px);top:50%;transform:translateY(-50%);max-height:70dvh;overflow:auto;width:min(260px,37vw);padding:10px;background:#101b30ee;border:1px solid #bc9257;border-radius:8px;color:#ffe1a0;font:clamp(11px,2vw,14px) system-ui}
 #reviewAnalysisPanel h2{font-size:1em;margin:0 0 .5em}
 #reviewAnalysisPanel p{margin:.35em 0}
@@ -345,7 +350,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
 <div class="match-intro-row"><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-own-initial"></span><strong id="match-intro-own"></strong></div><div class="match-intro-player"><span class="match-intro-avatar" id="match-intro-other-initial"></span><strong id="match-intro-other"></strong></div></div>
 <div><div id="match-intro-progress" dir="ltr" role="progressbar" aria-label="Match loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="match-intro-fill" aria-hidden="true"></span><strong class="match-intro-vs" aria-hidden="true">VS</strong></div><div id="match-intro-percent" aria-hidden="true">0%</div></div></section>
 <main id="app"><p id="disconnectClock" role="status" hidden></p><a hidden style="display:none!important" class="board-back-to-rooms" id="matchPageBack" href="./play.html?lobby=1&amp;view=rooms"><span aria-hidden="true">←</span><span id="matchPageBackLabel" data-back-label>Back to rooms</span></a>
-<button id="reopenResult" type="button" hidden>Result</button><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
+<nav id="resultMenuDock" aria-label="Match result actions" hidden><button id="reopenResult" type="button">Result</button><a id="resultExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></nav><aside id="reviewAnalysisPanel" hidden aria-live="polite"></aside><div id="reviewToolbar" hidden><button id="reviewPrevious" type="button" aria-label="Previous position">‹</button><output id="reviewStep"></output><button id="reviewNext" type="button" aria-label="Next position">›</button><button id="reviewPlay" type="button">Play</button><button id="reviewResult" type="button">Result</button><a id="reviewExit" href="../backgammon-board-lab.html?entry=1">Main Menu</a></div><label class="forced-move-setting" id="forcedMoveSetting" hidden><input id="autoForcedMove" type="checkbox"><span>Auto-play forced move</span></label><div class="desktop-top"><a class="back" id="back" href="./play.html?lobby=1">← Lobby</a><div class="match-brand" aria-label="NARDINO"></div></div>
 <section class="stage"><header class="scorebar" aria-label="Match players and score">
 <div class="player white"><div class="avatar" id="whiteAvatar">—</div><div class="identity"><strong id="whiteName">—</strong><small id="whiteLabel">White · Host</small><small class="bank" id="whiteBank">—</small></div><div class="pip"><strong id="whitePip">—</strong><span class="pip-bars" id="whiteBars"></span></div></div>
 <div class="center-score"><span class="vs">VS</span><strong id="matchScore">—</strong></div>
@@ -553,6 +558,23 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   back.searchParams.set('lang',lang.slice(0,2));
  }
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
+ const doneMenu=tournamentMatch?new URL(back.href):new URL('../backgammon-board-lab.html',location.href);
+ if(!tournamentMatch){
+  doneMenu.searchParams.set('entry','1');doneMenu.searchParams.set('lang',fa?'fa':'en');
+  if(bookingId)doneMenu.searchParams.set('panel','friend');
+  doneMenu.searchParams.set('v',params.get('v')||'latest');
+ }
+ const resultDestLabel=tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):bookingId?(fa?'ساخت اتاق':'Create Room'):(fa?'منوی اصلی':'Main Menu');
+ for(const id of ['resultExit','reviewExit','reviewBack']){
+  const link=$(id);link.href=doneMenu.href;link.textContent=resultDestLabel;
+  link.onclick=event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+   event.preventDefault();
+   replay?.stop();window.nardinoMatchResume?.clear(roomId);
+   try{sessionStorage.setItem('nardino_manual_lobby','1');}catch{}
+   location.replace(link.href);
+  };
+ }
  set('note',I.modernCaveat);set('roomTag',I.waiting);
  if(!roomId||!/^[0-9a-f-]{36}$/i.test(roomId)){set('subtitle',I.invalid);document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('connectionPanel');if(e){document.getElementById('connectionMessage').textContent=I.invalid;e.classList.remove('hidden')}});return}
  if(!window.supabase){set('subtitle',I.offline);return}
@@ -713,7 +735,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   $('reviewPlay').disabled=reviewHistory.length<2;
   set('reviewStep',(reviewIndex+1)+' / '+reviewHistory.length+' · '+reviewText('Game ','دست ')+(position.gameNumber||1)+' · '+(position.scoreWhite||0)+'–'+(position.scoreBlack||0));
   $('reviewToolbar').hidden=false;
-  $('reopenResult').hidden=true;
+  $('resultMenuDock').hidden=true;
   updateAnalysis(position);
   renderBoard();
  }
@@ -734,7 +756,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function closeResult(){
   $('matchResultOverlay').classList.add('hidden');
   $('resultConfetti').replaceChildren();
-  $('reopenResult').hidden=false;
+  $('resultMenuDock').hidden=false;
+  const frame=$('approved-online-board');if(frame)frame.inert=false;
+  $('reopenResult').focus({preventScroll:true});
  }
  function openResult(confetti=true){
   replay?.stop();
@@ -745,28 +769,29 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   renderBoard();
   const overlay=$('matchResultOverlay');
   overlay.classList.remove('hidden');
-  $('resultClose').focus();
+  const frame=$('approved-online-board');if(frame)frame.inert=true;
+  $('resultClose').focus({preventScroll:true});
   if(confetti&&game.winner===role)void celebration.then(({celebrate})=>{
    if(!overlay.classList.contains('hidden'))celebrate($('resultConfetti'),true);
   });
  }
  function openReview(analysis){
   closeResult();
+  $('resultMenuDock').hidden=true;
   replay?.stop();
   reviewAnalysis=analysis;
   $('reviewPlay').hidden=analysis;
   set('reviewPlay',reviewText('Play','پخش'));
   selectReview(analysis?reviewHistory.length-1:0);
+  $('reviewResult').focus({preventScroll:true});
   void loadServerReplay().then(useServerReplay).catch(()=>{});
  }
  $('matchPageBack').href=back.href;
- $('reviewBack').href=back.href;
  set('matchPageBackLabel',reviewText('Back to rooms','بازگشت به اتاق‌ها'));
  set('reviewOpen',reviewText('Review','مرور بازی'));
  set('analysisOpen',reviewText('Analysis','تحلیل بازی'));
  $('resultClose').setAttribute('aria-label',reviewText('Close result','بستن نتیجه'));
- set('reviewBack',reviewText('Back to rooms','بازگشت به اتاق‌ها'));
- set('reviewResult','×');
+ set('reviewResult',reviewText('Result','نتیجه'));
  $('reviewResult').setAttribute('aria-label',reviewText('Back to result','بازگشت به نتیجه'));
  set('reopenResult',reviewText('Result','نتیجه'));
  $('reviewOpen').onclick=()=>openReview(false);
@@ -1204,7 +1229,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'413',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'414',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1803,7 +1828,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     set('subtitle',message);set('serverState',message);$('serverState').classList.add('error');
     $('connectionTitle').textContent=fa?'اتصال به بازی برقرار نشد':'Unable to enter match';$('connectionMessage').textContent=message;$('connectionPanel').classList.remove('hidden')}
  }
- for(const id of ['back','returnLobby','lobbyLink','matchPageBack','reviewBack'])$(id)?.addEventListener('click',()=>{
+ for(const id of ['back','returnLobby','lobbyLink','matchPageBack'])$(id)?.addEventListener('click',event=>{
+  if(game?.matchFinished&&!(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)){
+   event.preventDefault();window.nardinoMatchResume?.clear(roomId);location.replace(doneMenu.href);return;
+  }
   if(!game?.matchFinished)window.nardinoMatchResume?.leave(roomId);
   try{sessionStorage.setItem('nardino_manual_lobby','1')}catch{}
  });

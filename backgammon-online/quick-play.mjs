@@ -64,6 +64,15 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
  const ticketKey='nard-quick-search-ticket';
  let requestEpoch=0,busy=false,active=false,finished=false,cancelRequested=false,retrying=false,api=null;
  let ticker,elapsedTimer,startedAt=0,rule='modern',ticket='',profileId=null;
+ let matchLoading=null;
+ addEventListener('pageshow',event=>{
+  if(!event.persisted||!matchLoading)return;
+  matchLoading.close();matchLoading=null;
+  if(!finished)return;
+  const menu=new URL('../backgammon-board-lab.html',import.meta.url);
+  menu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en'});
+  location.replace(menu.href);
+ });
  const panel=elem('section','','lab-quick-panel');panel.hidden=true;
  const title=elem('h2',msg('Finding Opponent','در جست‌وجوی حریف'));title.tabIndex=-1;
  const pair=elem('div','','lab-quick-pair');
@@ -115,9 +124,9 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
  function showMatch(response){
   if(finished||!uuid.test(response?.room||''))return;
   finished=true;active=false;clearTimers();clearTicket();
-  showPrivateMatchLoading(fa);
+  matchLoading=showPrivateMatchLoading(fa);
   const href=new URL('./match.html',import.meta.url);
-  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'413'});
+  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'414'});
   location.assign(href.href);
  }
  async function rpc(action){
