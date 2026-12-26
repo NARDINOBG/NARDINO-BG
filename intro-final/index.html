@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="light"><style>:root{color-scheme:only light}html,body{background-color:#422b37}</style><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=single-logo"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="light"><style>:root{color-scheme:only light}html,body{background-color:#422b37}</style><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=457"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .crown-ray { opacity:0; }
 .crown-ruby.glinting .crown-ray { animation:nd-crown-flash .82s ease-out both; }
 @keyframes nd-crown-flash {0%,100%{opacity:0}22%{opacity:1}37%{opacity:.4}56%{opacity:.16}}
@@ -11,29 +11,8 @@
 @keyframes nd-ruby-flash {0%,100%{opacity:0}18%{opacity:.22}36%{opacity:.78}52%{opacity:.48}74%{opacity:.16}}
 @media(prefers-reduced-motion:reduce){.crown-ruby.glinting .crown-ray,.ruby-light.glinting .ruby-sheen{animation:none;opacity:0}}</style><body class="waiting"><script>
 const introParams=new URLSearchParams(location.search);
-if(introParams.get('launch')==='1'){
- document.documentElement.dataset.plainLaunch='';
- if(introParams.get('sharedStorm')==='1'){
-  try{if(parent!==window&&parent.document.querySelector('#menuStorm video'))document.documentElement.dataset.sharedStorm='';}catch{}
- }
-}
-</script><video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1" poster="assets/main-storm-poster.webp" data-src="../main-storm-loop.mp4?v=rain-ambience" hidden></video><script>
-const introStorm=document.querySelector('video[data-src]');
-function startIntroStorm(){
- if(document.documentElement.hasAttribute('data-shared-storm')||introStorm.src||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- introStorm.muted=true;introStorm.defaultMuted=true;introStorm.controls=false;
- introStorm.addEventListener('playing',()=>{if(!introStorm.paused)introStorm.hidden=false;});
- for(const signal of ['pause','error','emptied'])introStorm.addEventListener(signal,()=>{introStorm.hidden=true;});
- introStorm.src=introStorm.dataset.src;
- introStorm.play().catch(()=>{introStorm.hidden=true;});
-}
-if(introParams.get('standalone')!=='1')startIntroStorm();
-</script><style>
-video[hidden]{display:none!important}
-video::-webkit-media-controls-start-playback-button{display:none!important}
-html[data-shared-storm],html[data-shared-storm] body{background:transparent!important}
-html[data-shared-storm] video[data-src]{display:none!important}
-</style><main id="emblem" aria-label="NARDINO"><img class="piece word" src="assets/word.png" alt="NARDINO"><span class="line"></span><img class="piece right" src="assets/right.png" alt=""><img class="piece left" src="assets/left.png" alt=""><span class="piece gem"><img src="assets/gem.png" draggable="false" alt=""><span class="ruby-light" aria-hidden="true"><b class="ruby-sheen"></b></span></span><div class="dice"><img src="assets/die-still.png" alt="Rotating golden dice"></div><span class="crown" aria-hidden="true"><img src="assets/crown.png" width="640" height="525" draggable="false" alt=""><svg class="crown-ruby" viewBox="0 0 640 525" aria-hidden="true">
+if(introParams.get('launch')==='1')document.documentElement.dataset.plainLaunch='';
+</script><div class="intro-sky" aria-hidden="true"><i class="intro-cloud intro-cloud--upper"></i><i class="intro-cloud intro-cloud--lower"></i></div><main id="emblem" aria-label="NARDINO"><img class="piece word" src="assets/word.png" alt="NARDINO"><span class="line"></span><img class="piece right" src="assets/right.png" alt=""><img class="piece left" src="assets/left.png" alt=""><span class="piece gem"><img src="assets/gem.png" draggable="false" alt=""><span class="ruby-light" aria-hidden="true"><b class="ruby-sheen"></b></span></span><div class="dice"><img src="assets/die-still.png" alt="Rotating golden dice"></div><span class="crown" aria-hidden="true"><img src="assets/crown.png" width="640" height="525" draggable="false" alt=""><svg class="crown-ruby" viewBox="0 0 640 525" aria-hidden="true">
  <defs><linearGradient id="nd-ruby-core" x1="0" y1="0" x2=".88" y2="1" gradientUnits="objectBoundingBox">
   <stop stop-color="#ff8386"/><stop offset=".26" stop-color="#bf1639"/><stop offset=".64" stop-color="#660517"/><stop offset="1" stop-color="#24040e"/>
  </linearGradient></defs>
@@ -51,9 +30,9 @@ html[data-shared-storm] video[data-src]{display:none!important}
   <path d="M320 394 322 398 327 399.5 322 401 320 405 319 401 314 399.5 319 398Z" fill="#fffbea"/>
    <path d="M320 373 321.4 394 341 399.5 321.4 401 320 416 318.6 401 300 399.5 318.6 394Z" fill="#fff1dc" opacity=".68"/>
  </g>
-</svg></span></main><div id="glitch" aria-hidden="true"></div><div id="stormFlash" aria-hidden="true"></div><audio id="impact" preload="none" src="assets/impact.mp3"></audio><div id="status" role="status" style="position:fixed;bottom:65px;left:5%;right:5%;color:white;text-align:center;z-index:10"></div><button id="awaken" aria-label="Tap to go"><span class="awaken-ring" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-ring awaken-archive" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-label">Tap to Go</span></button><style>
+</svg></span></main><div id="glitch" aria-hidden="true"></div><audio id="impact" preload="none" src="assets/impact.mp3"></audio><div id="status" role="status" style="position:fixed;bottom:65px;left:5%;right:5%;color:white;text-align:center;z-index:10"></div><button id="awaken" aria-label="Tap to go"><span class="awaken-ring" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-ring awaken-archive" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-label">Tap to Go</span></button><style>
 .waiting #emblem,.waiting #games,.waiting #glitch{visibility:hidden}
-#awaken{position:fixed;inset:0;transform:none!important;translate:none!important;margin:0;padding:0;border-radius:0;max-width:none;max-height:none;width:100%;height:100%;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(3,8,18,.38);border:0;color:#f5d28b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#awaken{position:fixed;inset:0;transform:none!important;translate:none!important;margin:0;padding:0;border-radius:0;max-width:none;max-height:none;width:100%;height:100%;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(15,10,21,.23);border:0;color:#f5d28b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .awaken-ring{width:76px;height:76px;border:1.5px solid #f5d28b;border-radius:50%;box-shadow:0 0 25px #dba54d88,inset 0 0 18px #dba54d55;position:relative;animation:awakenPulse 3s ease-in-out infinite}
 .awaken-ring:before,.awaken-ring:after{content:'';position:absolute;border:1px solid #e9bb66;border-radius:50%;inset:-13px;opacity:.35}
 .awaken-ring:after{inset:32px;background:#ffe2a1;opacity:1;box-shadow:0 0 12px #ffd27a}
@@ -129,4 +108,4 @@ html[data-plain-launch] #awaken .awaken-archive b{position:absolute;inset:33px;b
 if(document.documentElement.hasAttribute('data-plain-launch')&&window.parent!==window){
  parent.postMessage('nardino-intro-cover-ready',location.origin);
 }
-</script><script src="intro.js?v=456"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=304-spincheck";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></body></html>
+</script><script src="intro.js?v=457"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=304-spincheck";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></body></html>

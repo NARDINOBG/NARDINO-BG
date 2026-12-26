@@ -96,7 +96,6 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
      emblem.style.removeProperty('transform');
      document.documentElement.dataset.introPhase='finished';
      dockBridge()?.complete(window);
-     document.querySelector('video')?.pause();
      parent.postMessage('nardino-intro-finished',location.origin);
      return;
    }
@@ -120,7 +119,6 @@ let ctx,ready,started=false;
 try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
- startIntroStorm();
  document.documentElement.dataset.introPhase='pressed';
  dockBridge()?.pressed?.(window);
  parent.postMessage('nardino-intro-gate-pressed',location.origin);

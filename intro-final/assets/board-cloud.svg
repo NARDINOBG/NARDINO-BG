@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300">
+<defs>
+ <radialGradient id="silver" cx=".5" cy=".62" r=".63" gradientTransform="translate(0 .08) scale(1 .82)">
+  <stop stop-color="#b6bacd" stop-opacity=".90"/><stop offset=".58" stop-color="#9296ab" stop-opacity=".64"/><stop offset="1" stop-color="#555970" stop-opacity="0"/>
+ </radialGradient>
+ <radialGradient id="shine"><stop stop-color="#ece3e5" stop-opacity=".55"/><stop offset="1" stop-color="#b5a6bb" stop-opacity="0"/></radialGradient>
+ <filter id="edge" x="-12%" y="-45%" width="124%" height="190%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".013 .022" numOctaves="3" seed="9" result="vapour"/>
+  <feDisplacementMap in="SourceGraphic" in2="vapour" scale="32" xChannelSelector="R" yChannelSelector="G"/>
+  <feGaussianBlur stdDeviation="8"/>
+ </filter>
+</defs>
+<g filter="url(#edge)" fill="url(#silver)">
+ <ellipse cx="107" cy="187" rx="145" ry="81"/><ellipse cx="244" cy="159" rx="185" ry="105"/>
+ <ellipse cx="384" cy="118" rx="150" ry="112"/><ellipse cx="524" cy="171" rx="197" ry="102"/>
+ <ellipse cx="691" cy="177" rx="162" ry="91"/><ellipse cx="770" cy="150" rx="102" ry="81"/>
+</g>
+<g filter="url(#edge)" fill="url(#shine)">
+ <ellipse cx="253" cy="114" rx="153" ry="71"/><ellipse cx="383" cy="73" rx="96" ry="75"/><ellipse cx="577" cy="151" rx="176" ry="61"/>
+</g>
+</svg>

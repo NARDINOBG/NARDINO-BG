@@ -3,7 +3,7 @@
   "name": "NARDINO — Backgammon Championship",
   "short_name": "NARDINO",
   "description": "NARDINO online backgammon",
-  "start_url": "./index.html?v=456",
+  "start_url": "./index.html?v=457",
   "scope": "./",
   "display": "standalone",
   "background_color": "#26112c",

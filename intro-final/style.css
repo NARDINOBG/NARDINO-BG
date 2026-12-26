@@ -1,7 +1,7 @@
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#160a17 url(assets/main-storm-poster.webp) center/cover no-repeat}video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}#emblem{position:absolute;left:50%;top:50%;width:min(85vw,78dvh,680px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.piece{position:absolute;inset:0;width:100%;height:100%}.line{position:absolute;left:12%;right:12%;top:81%;height:2px;background:linear-gradient(90deg,transparent,#c18a39,#fff4c3,#c18a39,transparent);box-shadow:0 0 8px #ffc76b}.dice{position:absolute;left:50%;top:32.5%;width:26.7%;height:26.7%;transform:translate(-50%,-50%)}.dice img{position:absolute;inset:-50%;width:200%;height:200%}.crown{position:absolute;left:50%;top:-2.5%;width:18%;transform:translateX(-50%)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#160f19}#emblem{position:absolute;left:50%;top:50%;width:min(85vw,78dvh,680px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}.piece{position:absolute;inset:0;width:100%;height:100%}.line{position:absolute;left:12%;right:12%;top:81%;height:2px;background:linear-gradient(90deg,transparent,#c18a39,#fff4c3,#c18a39,transparent);box-shadow:0 0 8px #ffc76b}.dice{position:absolute;left:50%;top:32.5%;width:26.7%;height:26.7%;transform:translate(-50%,-50%)}.dice img{position:absolute;inset:-50%;width:200%;height:200%}.crown{position:absolute;left:50%;top:-2.5%;width:18%;transform:translateX(-50%)}
 #emblem>*{opacity:0;will-change:transform,opacity}#games{position:absolute;left:50%;top:64%;width:min(94vw,1000px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,3vw,35px);transform:translate(-50%,20px);opacity:0;pointer-events:none}#games figure{margin:0;text-align:center;color:#ffdb89;font:bold clamp(13px,2.5vw,30px) Georgia,serif;text-shadow:0 2px 5px #000}#games img{width:100%;height:clamp(45px,19dvh,180px);object-fit:contain;display:block;margin-bottom:8px}button{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#172239;color:#ffe0a0;border:1px solid #b99150;border-radius:8px;padding:10px 18px;font:14px system-ui;cursor:pointer}
 
-#glitch{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 2px,#a9d7dd 3px 4px,transparent 5px 9px),repeating-linear-gradient(93deg,#813a55 0 2px,transparent 3px 11px,#367a8b 12px 13px,transparent 14px 23px);mix-blend-mode:screen}video,#emblem,#games{translate:var(--jitter,0px) 0}button{z-index:9}
+#glitch{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 2px,#a9d7dd 3px 4px,transparent 5px 9px),repeating-linear-gradient(93deg,#813a55 0 2px,transparent 3px 11px,#367a8b 12px 13px,transparent 14px 23px);mix-blend-mode:screen}#emblem,#games{translate:var(--jitter,0px) 0}button{z-index:9}
 
 #emblem,#games{filter:drop-shadow(var(--chroma,0px) 0 0 rgba(255,35,80,.35)) drop-shadow(calc(-1 * var(--chroma,0px)) 0 0 rgba(30,210,255,.35))} #glitch{background-size:100% 17px,23px 100%;}
 
@@ -9,13 +9,11 @@
 #glitch[data-mode="2"]{background:url(assets/tv-grain.png);background-size:240px 144px;image-rendering:pixelated;mix-blend-mode:soft-light}
 #glitch[data-mode="3"]{background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(110,135,145,.65) 5px 6px,transparent 7px 12px);background-size:100% 29px;mix-blend-mode:normal}
 
-#stormFlash{position:fixed;inset:0;background:#dbe7ff;opacity:0;pointer-events:none;z-index:7}
 
 /* Monochrome analog signal interference, three distinct passes. */
 #glitch[data-mode="1"]{background-image:repeating-linear-gradient(0deg,transparent 0 12px,rgba(255,255,255,.85) 13px 15px,rgba(10,10,10,.55) 16px 19px,transparent 20px 47px),url(assets/analog-static.png);background-size:100% 91px,320px 180px;mix-blend-mode:normal}
 #glitch[data-mode="2"]{background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.65) 4px 5px,transparent 6px 9px),url(assets/analog-static.png);background-size:100% 33px,240px 135px;mix-blend-mode:screen}
 #glitch[data-mode="3"]{background-image:repeating-linear-gradient(0deg,transparent 0 25px,rgba(255,255,255,.85) 26px 28px,transparent 29px 55px),url(assets/analog-static.png);background-size:100% 73px,400px 225px;mix-blend-mode:normal}
-video{opacity:var(--signal-opacity,1)}
 
 /* Layered analog reception: snow, scratches and rolling interference. */
 #glitch[data-mode="1"],#glitch[data-mode="2"],#glitch[data-mode="3"]{background-image:repeating-linear-gradient(0deg,transparent 0 17px,rgba(245,245,245,.6) 18px 19px,rgba(20,20,20,.4) 20px 23px,transparent 24px 39px),url(assets/analog-static.png),url(assets/tv-grain.png);background-blend-mode:normal,screen,normal;mix-blend-mode:normal;image-rendering:pixelated}
@@ -26,9 +24,25 @@ video{opacity:var(--signal-opacity,1)}
 
 /* The same emblem becomes the compact, real menu logo; the canvas is never replaced. */
 html.entry-docking,html.entry-docking body,html.entry-docked,html.entry-docked body{background:transparent}
-html.entry-docking video{opacity:0;transition:opacity .28s ease}
-html.entry-docked video{visibility:hidden}
-@media(prefers-reduced-motion:reduce){html.entry-docking video{transition:none}}
 html.entry-docked #emblem{width:var(--docked-logo-size);left:50%;top:50%;transform:translate(-50%,-50%);translate:none;filter:none}
 html.entry-docked #emblem .dice{pointer-events:auto;touch-action:none;cursor:grab}
 html.entry-docked #emblem .dice:active{cursor:grabbing}
+
+/* Original Nardino board, seen through slow cloud banks; the center stays clear. */
+.intro-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#201321 url('assets/backgammon.webp') 59% center/cover no-repeat}
+.intro-sky::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
+.intro-sky::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#130d1629 0%,transparent 48%,#1c142450 100%)}
+.intro-cloud{position:absolute;display:block;width:max(66vw,510px);height:auto;aspect-ratio:2.8;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);background:url('assets/board-cloud.svg?v=457') center/100% 100% no-repeat}
+.intro-cloud--upper{top:-9%;left:-14%;opacity:.83;animation:intro-drift-upper 26s ease-in-out infinite alternate}
+.intro-cloud--lower{bottom:-12%;right:-16%;opacity:.71;animation:intro-drift-lower 31s ease-in-out infinite alternate}
+#emblem{z-index:2}
+html.entry-docked .intro-sky,html.entry-docking .intro-sky{visibility:hidden}
+@keyframes intro-drift-upper{to{transform:translate3d(10vw,2vh,0)}}
+@keyframes intro-drift-lower{to{transform:translate3d(-9vw,-2vh,0)}}
+@media(orientation:portrait){
+ .intro-cloud{width:max(121vw,470px)}
+ .intro-cloud--upper{top:-2%;left:-36%}
+ .intro-cloud--lower{bottom:-2%;right:-37%}
+ .intro-sky{background-position:62% center}
+}
+@media(prefers-reduced-motion:reduce){.intro-cloud{animation:none}}
