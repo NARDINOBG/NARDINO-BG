@@ -78,6 +78,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  }
  previousInterference=mode;
 
+ if(!goal&&t>=6.7&&t<8.6)refreshGoal();
  if(goal&&t>=7.05){
    if(!docking){
      docking=true;
