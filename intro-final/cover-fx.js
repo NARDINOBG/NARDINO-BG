@@ -16,29 +16,19 @@
   const s=Math.max(innerWidth/a.w,innerHeight/a.h),w=a.w*s,h=a.h*s;
   return {a,w,h,x:(innerWidth-w)*p,y:(innerHeight-h)/2};
  };
- let lifted=false,die;
+ let lifted=false;
  window.ndCoverFx={
-  lift(progress,target){
+  source(){
+   const d=layout(),[u,v,bw,bh]=d.a.box;
+   return {x:d.x+(u+bw/2)*d.w,y:d.y+(v+bh/2)*d.h,d:Math.max(bw*d.w,bh*d.h)};
+  },
+  takeOff(){
    if(still.matches)return false;
+   if(lifted)return true;
    const d=layout();
    if(!d.a.after.complete||!d.a.after.naturalWidth)return false;
-   if(!lifted){
-    lifted=true;root.classList.add('nd-die-lifted');
-    try{parent.__nardinoLogoDock?.lift(window)}catch{}
-    die=document.createElement('span');die.className='nd-photo-die';die.setAttribute('aria-hidden','true');document.body.append(die);
-   }
-   if(progress>=1){die?.remove();return true;}
-   const [u,v,bw,bh]=d.a.box,x=d.x+u*d.w,y=d.y+v*d.h,w=bw*d.w,h=bh*d.h;
-   // If an unusually narrow crop cuts the source die, keep the take-off on screen.
-   const sx=Math.min(innerWidth-w*.48,Math.max(w*.48,x+w/2)),sy=y+h/2;
-   const ease=progress*progress*(3-2*progress);
-   const ex=target.left+target.width/2,ey=target.top+target.height/2;
-   const dx=sx+(ex-sx)*ease,dy=sy+(ey-sy)*ease-Math.sin(Math.PI*progress)*Math.min(75,innerHeight*.12);
-   const scale=1+(Math.min(1.45,target.width/w)-1)*ease;
-   die.style.cssText='left:'+dx+'px;top:'+dy+'px;width:'+w+'px;height:'+h+'px;'
-    +'background-image:url(assets/'+d.a.file+');background-size:'+d.w+'px '+d.h+'px;background-position:'+(-u*d.w)+'px '+(-v*d.h)+'px;'
-    +'transform:translate(-50%,-50%) perspective(420px) rotateZ('+(-330*ease)+'deg) rotateY('+(155*Math.sin(Math.PI*ease))+'deg) scale('+scale+');'
-    +'opacity:'+(progress<.81?1:Math.max(0,(1-progress)/.19));
+   lifted=true;root.classList.add('nd-die-lifted');
+   try{parent.__nardinoLogoDock?.lift(window)}catch{}
    return true;
   }
  };

@@ -42,8 +42,14 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  // exact age as the clock for in-tab pages once this first emblem is docked.
  if(dockBridge()){const sharedEpoch=epoch+(dockBridge().sharedClock?0:600);parent.__nardinoDiceSessionEpoch=sharedEpoch;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(sharedEpoch));}catch{}}
  const photoTarget=dieImage.closest('.dice');
- const lateDie=Boolean(!reduced&&liveLaunch&&window.ndCoverFx);
- const dockStart=lateDie?7.74:7.05;
+ const flight=window.ndIntroDieFlight;
+ const lateDie=Boolean(!reduced&&liveLaunch&&window.ndCoverFx&&flight);
+ const flightStart=6.34,seatEnd=flightStart+(flight?.total??0);
+ const dockStart=lateDie?seatEnd+.13:7.05;
+ if(lateDie)window.ndIntroDiceBonus=age=>{
+  const u=clamp((age+.6-flightStart)/flight.travel);
+  return 11.2*u*u*(3-2*u);
+ };
  let lateDone=false,settled=false,previousInterference=-1,docking=false,goal=null;
  const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
  refreshGoal();
@@ -66,11 +72,22 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  scale=1-bounce;dx=0;dy=0;opacity=1;}
  p.el.style.transform=p.base+`translate(${dx}px,${dy}px) scale(${scale})`;p.el.style.opacity=opacity;
  }
- if(lateDie&&!lateDone&&t>=6.34){
-  const flight=clamp((t-6.34)/1.24);
-  const lifted=window.ndCoverFx.lift(flight,photoTarget.getBoundingClientRect());
-  photoTarget.style.opacity=lifted?clamp((flight-.80)/.20):clamp((t-6.34)/.26);
-  lateDone=flight>=1;
+ if(lateDie&&!lateDone&&t>=flightStart){
+  const local=t-flightStart,rect=emblem.getBoundingClientRect();
+  const target={x:rect.left+rect.width*.5,y:rect.top+rect.height*.325,d:photoTarget.offsetWidth};
+  const origin=window.ndCoverFx.source();
+  // The moving element is the logo's real metal mesh, not the photographed cut-out.
+  const airborne=window.ndCoverFx.takeOff();
+  const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
+  photoTarget.dataset.flightPhase=pose.phase;
+  if(local>=flight.total||!airborne){
+   photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;
+   photoTarget.dataset.flightPhase='settled';
+  }else{
+   photoTarget.style.zIndex='-1';
+   photoTarget.style.opacity='1';
+   photoTarget.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
+  }
  }
  if(!settled&&t>=6.33){settled=true;for(const p of parts)p.el.style.willChange='auto';}
  // Last crown settles at 0.72 + 3 + 2.60 = 6.32s.
@@ -87,7 +104,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  }
  previousInterference=mode;
 
- if(!goal&&t>=6.7&&t<8.6)refreshGoal();
+ if(!goal&&t>=6.7&&t<dockStart+1.7)refreshGoal();
  if(goal&&t>=dockStart){
    if(!docking){
      docking=true;
@@ -110,10 +127,10 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
      return;
    }
  }else if(!goal){
-   const f=clamp((t-(lateDie?7.58:6.45))/.85),ease=f*f*(3-2*f);
+   const f=clamp((t-(lateDie?seatEnd:6.45))/.85),ease=f*f*(3-2*f);
    emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
  }
- if(t<(lateDie?10:9))raf=requestAnimationFrame(frame);
+ if(t<(lateDie?dockStart+2.05:9))raf=requestAnimationFrame(frame);
  else {
    removeEventListener('resize',refreshGoal);
    document.documentElement.dataset.introPhase='finished';

@@ -1,7 +1,6 @@
 .nd-wave-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden}
 .nd-wave-canvas[data-ready]{visibility:visible}
 .intro-sky:has(>.nd-wave-canvas[data-ready])::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
-.nd-photo-die{position:fixed;z-index:1;pointer-events:none;background-repeat:no-repeat;will-change:transform,opacity;clip-path:polygon(1% 38%,10% 17%,39% 4%,67% 0%,86% 13%,99% 31%,98% 63%,86% 84%,68% 100%,29% 91%,7% 72%)}
 html[data-plain-launch] #awaken .awaken-archive i{
  background:radial-gradient(ellipse,transparent 72%,#9c5c2720 76%,#47201096 81%,#ffe0a28c 85%,#fff3d2df 89%,#f6c678aa 92%,#ac6b396e 95%,transparent 100%);
 }
