@@ -51,6 +51,6 @@
  addEventListener('message',onMessage);
  skip.addEventListener('click',()=>reveal(Boolean(layout())));
  frame.addEventListener('error',()=>{skip.hidden=false},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=461';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=462';
  document.body.append(frame,skip);
 })();

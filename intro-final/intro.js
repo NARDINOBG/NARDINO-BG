@@ -146,5 +146,18 @@ gate.addEventListener('click',async()=>{
  if(!plainLaunch)beginVisual();
  try{if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}}catch{}
 },{once:true});
+if(plainLaunch){
+ const wave=gate.querySelector('.awaken-archive');
+ const fitWave=()=>{
+  const b=wave.getBoundingClientRect();
+  if(!b.width)return;
+  const x=b.left+b.width/2,y=b.top+b.height/2;
+  const farthest=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  wave.style.setProperty('--nd-ripple-reach',String(Math.max(4.15,farthest/(b.width*.46)*1.10)));
+ };
+ fitWave();
+ addEventListener('resize',fitWave,{passive:true});
+ gate.addEventListener('click',()=>removeEventListener('resize',fitWave),{once:true});
+}
 if(plainLaunch&&parent!==window)parent.postMessage('nardino-intro-cover-ready',location.origin);
 
