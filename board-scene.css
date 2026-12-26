@@ -18,3 +18,16 @@ html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
  :root{--nd-board-photo:url('./intro-final/assets/backgammon-portrait.webp');--nd-board-position:50% center}
 }
+
+/* Subtle contrast only when the portrait launcher appears; no image blur. */
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,228,197,.023),rgba(28,15,27,.09) 52%,rgba(23,12,24,.17));
+  animation:nd-portrait-menu-glass .48s ease-out both;
+ }
+}
+@keyframes nd-portrait-menu-glass{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ html.board-lab-page body.board-lab >.lab-entry::before{animation:none!important}
+}
