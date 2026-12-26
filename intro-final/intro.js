@@ -41,7 +41,10 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  // The intro renderer offsets the first .6s while pieces arrive. Preserve that
  // exact age as the clock for in-tab pages once this first emblem is docked.
  if(dockBridge()){const sharedEpoch=epoch+(dockBridge().sharedClock?0:600);parent.__nardinoDiceSessionEpoch=sharedEpoch;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(sharedEpoch));}catch{}}
- let settled=false,previousInterference=-1,docking=false,goal=null;
+ const photoTarget=dieImage.closest('.dice');
+ const lateDie=Boolean(!reduced&&liveLaunch&&window.ndCoverFx);
+ const dockStart=lateDie?7.74:7.05;
+ let lateDone=false,settled=false,previousInterference=-1,docking=false,goal=null;
  const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
  refreshGoal();
  addEventListener('resize',refreshGoal,{passive:true});
@@ -53,7 +56,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   if(liveLaunch&&!document.documentElement.dataset.introDieRenderer&&t>1.8)warmFallbackSpin();
   if(liveLaunch)useFallbackSpin();
  }
- if(!settled)for(const p of parts){const age=t-p.delay;let scale,dx,dy,opacity;
+ if(!settled)for(const p of parts){if(lateDie&&p.el===photoTarget)continue;const age=t-p.delay;let scale,dx,dy,opacity;
  if(age<3){const u=clamp(age/3);const depth=1/(1+17*(1-u));scale=depth;
  const ox=(p.sx-.5)*vw-(p.x-.5)*w,oy=(p.sy-.5)*vh-(p.y-.5)*h;
  const arc=Math.sin(Math.PI*u)*p.curve;
@@ -62,6 +65,12 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  for(let i=0;i<5;i++){if(q<elapsed+durations[i]){const phase=clamp((q-elapsed)/durations[i]);bounce=amplitudes[i]*Math.sin(Math.PI*phase);break;}elapsed+=durations[i];}
  scale=1-bounce;dx=0;dy=0;opacity=1;}
  p.el.style.transform=p.base+`translate(${dx}px,${dy}px) scale(${scale})`;p.el.style.opacity=opacity;
+ }
+ if(lateDie&&!lateDone&&t>=6.34){
+  const flight=clamp((t-6.34)/1.24);
+  const lifted=window.ndCoverFx.lift(flight,photoTarget.getBoundingClientRect());
+  photoTarget.style.opacity=lifted?clamp((flight-.80)/.20):clamp((t-6.34)/.26);
+  lateDone=flight>=1;
  }
  if(!settled&&t>=6.33){settled=true;for(const p of parts)p.el.style.willChange='auto';}
  // Last crown settles at 0.72 + 3 + 2.60 = 6.32s.
@@ -79,13 +88,13 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  previousInterference=mode;
 
  if(!goal&&t>=6.7&&t<8.6)refreshGoal();
- if(goal&&t>=7.05){
+ if(goal&&t>=dockStart){
    if(!docking){
      docking=true;
      document.documentElement.classList.add('entry-docking');
      dockBridge()?.begin(window);
    }
-   const f=reduced?1:clamp((t-7.05)/1.28),ease=f*f*(3-2*f);
+   const f=reduced?1:clamp((t-dockStart)/1.28),ease=f*f*(3-2*f);
    const dx=(goal.x-vw*.5)*ease,dy=(goal.y-vh*.5)*ease;
    const scale=1+(goal.size/w-1)*ease;
    emblem.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${scale})`;
@@ -101,10 +110,10 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
      return;
    }
  }else if(!goal){
-   const f=clamp((t-6.45)/.85),ease=f*f*(3-2*f);
+   const f=clamp((t-(lateDie?7.58:6.45))/.85),ease=f*f*(3-2*f);
    emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
  }
- if(t<9)raf=requestAnimationFrame(frame);
+ if(t<(lateDie?10:9))raf=requestAnimationFrame(frame);
  else {
    removeEventListener('resize',refreshGoal);
    document.documentElement.dataset.introPhase='finished';

@@ -16,7 +16,7 @@
   clearTimeout(timeout);clearTimeout(guard);
   delete window.__nardinoLogoDock;
   removeEventListener('message',onMessage);
-  delete doc.dataset.ndIntro;doc.classList.remove('nd-board-entry');
+  delete doc.dataset.ndIntro;doc.classList.remove('nd-board-entry','nd-die-lifted');
   const first=layout();
   if(motion&&first&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&doc.dataset.labAnimations!=='off'){
    first.dataset.ndArrive='';
@@ -35,6 +35,7 @@
  }
  window.__nardinoLogoDock={
   sharedClock:true,
+  lift(child){if(started&&child===frame.contentWindow)doc.classList.add('nd-die-lifted');},
   target(child){
    if(done||!started||child!==frame.contentWindow)return null;
    const logo=layout()?.parentElement.querySelector(':scope>.lab-menu-brand');
@@ -50,6 +51,6 @@
  addEventListener('message',onMessage);
  skip.addEventListener('click',()=>reveal(Boolean(layout())));
  frame.addEventListener('error',()=>{skip.hidden=false},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=463';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=464';
  document.body.append(frame,skip);
 })();
