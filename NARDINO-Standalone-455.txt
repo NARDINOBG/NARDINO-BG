@@ -1,0 +1,5 @@
+NARDINO — Backgammon-only test release 455
+Start at index.html (Tap to Go leads to the three Backgammon choices).
+For GitHub Pages, deploy under /NARDINO-BG/. The old menu URL still forwards to the app and preserves invitation links.
+This archive contains the Backgammon site, game engines, repo server source, SQL and assets. It contains no live database, user accounts or Git history.
+Chess and card game sources are retained separately in the Git branch archive-multi-game-v454 and are not included here.

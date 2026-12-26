@@ -1383,7 +1383,7 @@ function showEntryMenu(board,openAI){
  const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
  const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
- const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.setAttribute('aria-label',fa?'بازگشت':'Back');
+ const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.setAttribute('aria-label',fa?'بازگشت':'Back');back.hidden=true;
  back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6m-6-6h12"/></svg>';
 
  const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
@@ -1445,7 +1445,7 @@ function showEntryMenu(board,openAI){
  function leaveAppearance(){
   privateWait.stop();
   showOriginalBoard();
-  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=false;requestAnimationFrame(syncSetupAxis);
+  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
   (selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
@@ -1579,7 +1579,27 @@ function showEntryMenu(board,openAI){
  historyTool.href=historyURL.href;
  historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
  historyTool.addEventListener('click',()=>toggleTools(false));
- toolsMenu.append(mainMenu,boardTool,diceTool,historyTool,learningTool);
+ const menuLink=(path,en,faText)=>{
+  const a=document.createElement('a'),u=new URL(path,location.href);
+  u.searchParams.set('lang',fa?'fa':'en');a.href=u.href;a.textContent=fa?faText:en;return a;
+ };
+ const accountTool=menuLink('./account.html','Account','حساب کاربری');
+ const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
+ const notificationSettings=document.createElement('details');notificationSettings.id='match-notification-settings';
+ const notificationHeading=document.createElement('summary');notificationHeading.textContent=fa?'اعلان‌های بازی':'Match notifications';
+ const notificationControls=document.createElement('div');notificationControls.id='match-notification-controls';
+ notificationSettings.append(notificationHeading,notificationControls);
+ const language=document.createElement('label');language.className='lab-menu-language';language.textContent=fa?'زبان':'Language';
+ const selectLanguage=document.createElement('select');selectLanguage.className='language';
+ for(const [value,text] of [['en','English'],['fa','فارسی']])selectLanguage.add(new Option(text,value,value===(fa?'fa':'en'),value===(fa?'fa':'en')));
+ selectLanguage.onchange=()=>{try{localStorage.setItem('nardino-language',selectLanguage.value);}catch{}const u=new URL(location.href);u.searchParams.set('lang',selectLanguage.value);location.replace(u.href);};
+ language.append(selectLanguage);
+ const soundSettings=document.createElement('details');soundSettings.id='soundSettings';
+ const soundHeading=document.createElement('summary');soundHeading.textContent=fa?'صداها':'Sounds';
+ const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
+ toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
+  menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html','Feedback','بازخورد'),
+  menuLink('./contact.html','Contact Us','تماس با ما'),menuLink('./share.html','Share','اشتراک‌گذاری'),menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),notificationSettings,soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
@@ -1646,9 +1666,9 @@ function showEntryMenu(board,openAI){
  function openGameSelector(){
   toggleTools(false);
   flushMenuDiceSelection();
-  const target=new URL('/NARDINO-BG/board-preview-menu.html',location.href);
-  target.searchParams.set('menu','1');target.searchParams.set('return','backgammon');target.searchParams.set('v','420');
-  if(fa)target.searchParams.set('lang','fa');
+  if(!selectedPanel()&&!layout.hidden){layout.focus({preventScroll:true});return;}
+  const target=new URL('./backgammon-board-lab.html',location.href);
+  target.search=new URLSearchParams({entry:'1',menu:'1',v:'455',lang:fa?'fa':'en'});
   location.assign(target.href);
  }
  mainMenu.onclick=openGameSelector;
@@ -1675,7 +1695,11 @@ function showEntryMenu(board,openAI){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
- void import('./board-preview-notifications.mjs?v=420-analysis').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{toastOnly:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
+ if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
+ void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
+ void import('./sound-menu.mjs?v=455').catch(()=>{});
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
@@ -2157,6 +2181,8 @@ try {
    await import(root+'backgammon-play/game-v16.js?v=441-result-choices');
   }else{
    const panel=route.searchParams.get('panel');
+   for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+   if(route.hash==='#match-notification-settings'||new URLSearchParams(route.hash.slice(1)).has('opponent'))menu.hash=route.hash;
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
    if(panel==='ai')syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute);
    else history.replaceState(history.state,'',menu.href);

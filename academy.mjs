@@ -1,6 +1,4 @@
 import {l,element,action,row} from './practice-ui.mjs';
-import {face} from './card-face.mjs';
-import {cardAcademy} from './card-academy.mjs';
 import {languages,labels,academyUI} from './academy-locales.mjs';
 import {origin,key} from './nardino-auth-config.mjs';
 
@@ -23,23 +21,15 @@ document.addEventListener('languagechange',()=>{
 });
 const ui=labels[locale]??labels.en;
 const tt=(en,fa)=>lang==='fa'?fa:en;
-const names={backgammon:ui[2],hokm:tt('Hokm','حکم'),shelem:tt('Shelem','شلم'),blackjack:tt('Blackjack','بلک‌جک'),poker:tt('Poker','پوکر')};
+const names={backgammon:ui[2]};
 const legacy=['training','rules'].includes(params.get('section'));
 const section=legacy?'learning':params.get('section');
-const requestedGroup=params.get('group');
-const backgammonLibrary=root.dataset.page==='library'&&['articles','learning'].includes(section)&&(!requestedGroup||requestedGroup==='backgammon');
-const group=backgammonLibrary?'backgammon':requestedGroup;
-const game=group==='backgammon'?'backgammon':group==='cards'?params.get('game'):null;
-if(root.dataset.page==='library'&&group==='cards'){
- const home=document.querySelector('.portal-home');
- home.href='./card-games.html';home.textContent=ui[3];
- if(locale==='fa')home.setAttribute('data-fa',ui[3]);
-}
+const group='backgammon',game=group;
 const view=section==='articles'?0:1;
 const formats={international:chrome[2],traditional:chrome[3]};
 const requestedFormat=params.get('format')??({'#modern':'international','#traditional':'traditional'})[location.hash];
 const format=Object.hasOwn(formats,requestedFormat)?requestedFormat:null;
-const imageFiles={hokm:'hokm-emblem.webp',shelem:'shelem-emblem.webp',blackjack:'blackjack-emblem.webp',poker:'poker-nardino-true-dice.webp',backgammon:'backgammon-play/academy-board.webp'};
+const imageFiles={backgammon:'backgammon-play/academy-board.webp'};
 function url(section,group,game){
  const q=new URLSearchParams({lang:locale});
  if(section)q.set('section',section);
@@ -154,23 +144,13 @@ async function backgammon(){
   ['WBGF — '+tt('official regulations','مقررات رسمی'),'https://wbgf.info/regulations/']
  ])]));
 }
-const drills={
- backgammon:{cards:[],prompt:['You have one checker on the bar. What must you try first?','یک مهره روی بار داری. اول چه کاری باید انجام دهی؟'],options:[['Re-enter from the bar','ورود مهره از بار'],['Bear off','خارج کردن مهره']],explain:['A checker on the bar has priority. If neither entry point is open, your turn ends.','مهرهٔ روی بار اولویت دارد. اگر هیچ خانهٔ ورود باز نباشد، نوبت تمام است.']},
- hokm:{cards:['K♥','7♥','A♠'],prompt:['The lead is K♥ and spades are trump. Which card from your hand is legal?','شروع با شاه دل است و پیک حکم است. کدام کارت دستت مجاز است؟'],options:[['7♥','۷ دل'],['A♠','آس پیک']],explain:['You hold a heart, so you must follow hearts. Trump is available only if you cannot follow suit.','چون دل داری باید دل بدهی. وقتی خال شروع را نداری می‌توانی حکم بازی کنی.']},
- shelem:{cards:['A♥','10♠','5♦','2♣'],prompt:['You captured this trick. How many points is it worth?','این دور را بردی. چند امتیاز دارد؟'],options:[['30 points','۳۰ امتیاز'],['25 points','۲۵ امتیاز']],explain:['Ace 10 + ten 10 + five 5 + trick 5 = 30.','آس ۱۰، ده ۱۰، پنج ۵ و خود دور ۵. مجموع ۳۰.']},
- blackjack:{cards:['10♣','6♠','6♥'],prompt:['You have 16, take a hit, and draw the last card shown. What happens?','۱۶ داری و با Hit کارت آخر را می‌گیری. چه می‌شود؟'],options:[['Bust at 22','سوخت با ۲۲'],['Stand on 22','ایستادن روی ۲۲']],explain:['16 + 6 is 22. That hand loses even if the dealer would also have busted.','۱۶ و ۶ می‌شود ۲۲. دست فوراً می‌سوزد، حتی اگر دیلر هم می‌توانست بسوزد.']},
- poker:{cards:['A♠','A♥','K♠','K♥','9♣'],prompt:['Read these five cards. What is the hand?','این پنج کارت را بخوان. ترکیب چیست؟'],options:[['Two pair','دو جفت'],['Full house','فول‌هاوس']],explain:['Two aces and two kings form two pair. The nine is the kicker.','دو آس و دو شاه، دو جفت‌اند. نُه کارت کمکی است.']}
-};
+const drill={cards:[],prompt:['You have one checker on the bar. What must you try first?','یک مهره روی بار داری. اول چه کاری باید انجام دهی؟'],options:[['Re-enter from the bar','ورود مهره از بار'],['Bear off','خارج کردن مهره']],explain:['A checker on the bar has priority. If neither entry point is open, your turn ends.','مهرهٔ روی بار اولویت دارد. اگر هیچ خانهٔ ورود باز نباشد، نوبت تمام است.']};
 function practice(game){
- const drill=drills[game];
- const cards=row('academy-cards',...drill.cards.map(id=>{
-  const card=face({rank:id.slice(0,-1),suit:id.at(-1)});card.disabled=true;return card;
- }));
  const output=body('');output.setAttribute('role','status');
  const buttons=row('portal-actions',...drill.options.map(([en,fa],i)=>action(tt(en,fa),()=>{
   output.textContent=(i===0?tt('Correct. ','درست است. '):tt('Try again. ','دوباره امتحان کن. '))+tt(...drill.explain);
  })));
- return article(ui[5],[drill.cards.length?cards:picture(game),body(tt(...drill.prompt)),buttons,output]);
+ return article(ui[5],[picture(game),body(tt(...drill.prompt)),buttons,output]);
 }
 async function note(){
  try{
@@ -184,15 +164,8 @@ async function render(){
  root.replaceChildren();
  if(root.dataset.page!=='library')root.append(row('portal-actions',link(chrome[0],url())));
  if(!['articles','learning'].includes(section)){
-  const collection=group==='cards'?'cards':undefined;
-  root.append(options([[ui[0],url('articles',collection)],[ui[1],url('learning',collection)]]));return;
+  root.append(options([[ui[0],url('articles',group)],[ui[1],url('learning',group)]]));return;
  }
- if(!backgammonLibrary)root.append(heading(ui[view]));
- if(!group){root.append(options([[ui[2],url(section,'backgammon')],[ui[3],url(section,'cards')]]));return;}
- if(!Object.hasOwn(names,game)){
-  root.append(options(Object.entries(names).filter(([id])=>id!=='backgammon').map(([id,name])=>[name,url(section,'cards',id)])));return;
- }
- if(!backgammonLibrary)root.append(row('portal-actions',link(group==='cards'?ui[3]:ui[view],url(section,group==='cards'?'cards':undefined)),link(ui[1-view],url(view?'articles':'learning',group,game))));
  root.append(heading(names[game]));
  if(locale!=='en'&&locale!=='fa'){
   const fallback=body('Full lessons are currently available in English and فارسی.');
@@ -217,14 +190,8 @@ async function render(){
    root.append(translate);
   }
  }
- if(game==='backgammon')await backgammon();
- else{
-  const data=cardAcademy[game];
-  root.append(picture(game));
-  for(const [en,fa,text,textFa] of view?data.lessons:data.article)root.append(article(tt(en,fa),[body(tt(text,textFa))]));
-  root.append(article(ui[4],[sourceList(data.sources.map(([en,fa,url])=>[tt(en,fa),url]))]));
- }
- if(view&&(game!=='backgammon'||format))root.append(practice(game));
- if(!(view&&game==='backgammon'))note();
+ await backgammon();
+ if(view&&format)root.append(practice(game));
+ if(!view)note();
 }
 try{await render();}catch{root.append(body(tt('The lesson could not load. Reload to try again.','درس بارگذاری نشد. صفحه را دوباره باز کن.')));}

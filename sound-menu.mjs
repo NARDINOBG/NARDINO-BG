@@ -1,6 +1,5 @@
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=1';
-import {previewMoveSound,stopChessPreview} from './chess/sound.mjs?v=volume20';
-import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=audio-repair1';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=455';
 installGameAudio();
 
 const sections=[
@@ -9,20 +8,6 @@ const sections=[
   dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره'],
   checkerHit:['Hitting a checker','زدن مهره','When an opposing checker is sent to the bar.','وقتی مهرهٔ حریف زده می‌شود و به وسط تخته می‌رود.'],
   checkerBearOff:['Bearing off','جمع‌کردن مهره','When a checker drops into the tray.','وقتی مهره از تخته خارج می‌شود و توی سینی می‌افتد.']
- }},
- {title:['Chess','شطرنج'],sounds:{
-  chessMove:['Piece movement','حرکت مهره'],chessCheck:['Check','کیش'],chessMate:['Checkmate','کیش‌ومات']
- }},
- {title:['Card Games','بازی‌های کارتی'],sounds:{
-  cards:['Dealing cards','ورق دادن و گرفتن'],
-  cardPlay:['Playing a card','انداختن ورق روی میز','Hokm and Shlem','حکم و شلم'],
-  cardCollect:['Collecting a trick','جمع‌کردن ورق‌های یک دور','Hokm and Shlem','حکم و شلم'],
-  handScore:['Tricks to the scoreboard','انتقال دست به امتیازشمار'],
-  chipPlace:['Chips on the table','گذاشتن چیپ روی میز','Poker and Blackjack','پوکر و بیست‌ویک'],
-  chipAllIn:['All-in chips','ریختن چیپ‌های آل‌این','Poker','پوکر'],
-  chipCollect:['Collecting chips','جمع‌کردن چیپ‌ها'],
-  pokerCheck:['Check · two taps','چک · دو ضربهٔ انگشت','Poker','پوکر'],
-  pokerFold:['Fold · tossing cards','فولد · انداختن ورق‌ها','Poker','پوکر']
  }}
 ];
 const drawer=document.getElementById('mainDrawer'),panel=document.getElementById('soundSettings');
@@ -32,7 +17,7 @@ const local=(en,fa)=>document.documentElement.lang.toLowerCase().startsWith('fa'
 const translated=[];
 const requestSound=createJoinMediaAlarm(()=>volumePercent('matchRequest'));
 let requestPreview=0;
-function cancel(){++requestPreview;requestSound?.stopPreview();stopPreview();stopChessPreview();}
+function cancel(){++requestPreview;requestSound?.stopPreview();stopPreview();}
 function bind(element,words){translated.push(()=>{element.textContent=local(...words)});return element;}
 function add(parent,k,words){
  const row=make('div');row.className='sound-row';row.dataset.key=k;
@@ -44,14 +29,13 @@ function add(parent,k,words){
  const audition=(restart)=>{
   if(k==='matchRequest'&&requestSound){
    const revision=++requestPreview;
-   stopPreview();stopChessPreview();
+   stopPreview();
    if(!Number(range.value)){requestSound.stopPreview();return;}
    void requestSound.preview().then(played=>{
     if(!played&&requestPreview===revision)void previewSound(k,range.value,restart);
    });
   }
-  else if(k==='chessMove'){++requestPreview;requestSound?.stopPreview();stopPreview();void previewMoveSound(restart);}
-  else{++requestPreview;requestSound?.stopPreview();stopChessPreview();void previewSound(k,range.value,restart);}
+  else{++requestPreview;requestSound?.stopPreview();void previewSound(k,range.value,restart);}
  };
  const change=(persist=false)=>{
   if(persist)saveVolume(k,range.value);
@@ -78,5 +62,7 @@ function paint(){for(const refresh of translated)refresh();}
 paint();
 document.addEventListener('languagechange',paint);
 panel.addEventListener('toggle',()=>{if(!panel.open)cancel();});
-drawer.addEventListener('toggle',()=>{if(!drawer.open)cancel();});
+drawer?.addEventListener('toggle',()=>{if(!drawer.open)cancel();});
+const entryTools=panel.closest('#lab-entry-tools-menu');
+if(entryTools)new MutationObserver(()=>{if(entryTools.inert)cancel();}).observe(entryTools,{attributeFilter:['inert']});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});

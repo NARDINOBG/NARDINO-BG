@@ -1,5 +1,5 @@
 import {checkerFoley} from "./checker-audio.mjs?v=hit-tray1";
-export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','cards','cardPlay','cardCollect','handScore','chipPlace','chipAllIn','chipCollect','pokerCheck','pokerFold','chessMove','chessCheck','chessMate','matchRequest'];
+export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','matchRequest'];
 export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,20])));
 const pref=k=>'nardino-sound-v1:'+k;
 const cache=new Map();
@@ -24,9 +24,7 @@ const engine=globalThis[sharedKey]??=( {
 });
 const {ready,pending}=engine;
 const TONES={
- matchRequest:[[523.25,0,.23,.10],[659.25,.14,.23,.10],[783.99,.28,.23,.10]],
- chessCheck:[[470,0,.095,.072]],
- chessMate:[[392,0,.17,.062],[330,.12,.32,.062]]
+ matchRequest:[[523.25,0,.23,.10],[659.25,.14,.23,.10],[783.99,.28,.23,.10]]
 };
 function synthesize(tones){
  const rate=engine.ctx.sampleRate,length=Math.ceil(Math.max(...tones.map(([,on,len])=>on+len))*rate);

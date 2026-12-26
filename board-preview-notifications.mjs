@@ -47,7 +47,7 @@ function loadRealtimeClient(){
  }).catch(error=>{clientScript=null;throw error;});
  return clientScript;
 }
-function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attribute='hidden'}={}){
+function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attribute='hidden',acceptLinks=false}={}){
  if(!mount&&localPath!=='/board-preview-menu.html'||document.querySelector('.site-notification-bell,.site-notification-panel'))return;
  const bell=element('button');bell.type='button';bell.className='site-notification-bell';
  const icon=toolbarIcon(bell,'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21a2 2 0 0 0 4 0"/></svg>');
@@ -100,7 +100,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
  const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify([...history.values()].slice(0,notificationLimit)));}catch{}};
  const openBell=(key)=>{closeInviteToast();paint(true,key,true);if(!panel.open)panel.showModal();void refresh();};
  const shareKey='nardino-bg-opponent-invitation';
- const linkRoute=!mount&&localPath==='/board-preview-menu.html'?new URL(location.href):null;
+ const linkRoute=(acceptLinks||!mount&&localPath==='/board-preview-menu.html')?new URL(location.href):null;
  let linkedBooking=linkRoute?.searchParams.get('gameInvite'),linkedToken=null,linkHandled=false;
  if(!uuid.test(linkedBooking||''))linkedBooking=null;
  if(linkRoute){

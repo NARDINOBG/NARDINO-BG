@@ -96,9 +96,9 @@ async function prepare(){
  }catch{registration=null;key=null;}
  finally{attempted=true;render();}
 }
-if(settingsRoute){document.getElementById('mainDrawer').open=true;settings.open=true;}
+if(settingsRoute){const drawer=document.getElementById('mainDrawer');if(drawer)drawer.open=true;settings.open=true;}
 render();
-if(document.body.classList.contains('games-visible')||settingsRoute)void prepare();
+if(document.body.classList.contains('games-visible')||document.querySelector('.lab-entry')||settingsRoute)void prepare();
 else{
  const watcher=new MutationObserver(()=>{
   if(document.body.classList.contains('games-visible')){watcher.disconnect();void prepare();}
