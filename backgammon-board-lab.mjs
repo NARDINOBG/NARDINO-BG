@@ -1,7 +1,7 @@
 import {mountSectionDice} from './section-dice.mjs?v=321';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
-import './brand-laurel/component.mjs?v=303-motion';
+import './brand-laurel/component.mjs?v=463';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';

@@ -1,0 +1,66 @@
+/* One screen anchor and one size for the intro destination and menu headers. */
+:root{
+ --nd-fixed-logo-y:max(calc(env(safe-area-inset-top,0px) + 4px),clamp(36px,9svh,92px));
+ --nd-fixed-logo-width:min(78vw,clamp(128px,38svh,370px));
+ --nd-fixed-logo-height:calc(var(--nd-fixed-logo-width) / 1.54);
+ --nd-fixed-content-top:calc(var(--nd-fixed-logo-y) + var(--nd-fixed-logo-height) + 9px);
+}
+@media(orientation:landscape) and (max-height:450px){
+ :root{--nd-fixed-logo-y:max(calc(env(safe-area-inset-top,0px) + 4px),clamp(15px,7svh,28px));--nd-fixed-logo-width:clamp(98px,44svh,180px)}
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-menu-brand.lab-menu-brand.lab-menu-brand,
+html.board-lab-page body.board-lab .lab-cosmetics-brand-header>.lab-menu-brand,
+html body.nd-board-page :is(.portal-top,[data-game-header]) nardino-logo,
+html body.nd-board-page>.nd-portal-logo{
+ position:fixed!important;inset:var(--nd-fixed-logo-y) auto auto calc(50% - var(--nd-fixed-logo-width) / 2)!important;
+ width:var(--nd-fixed-logo-width)!important;height:var(--nd-fixed-logo-height)!important;max-width:none!important;
+ aspect-ratio:1.54!important;transform:none!important;translate:none!important;scale:1!important;margin:0!important;z-index:6;
+}
+html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
+ align-content:start!important;padding-top:var(--nd-fixed-content-top)!important;
+}
+html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-entry-first{grid-row:1}
+html.board-lab-page body.board-lab>.lab-entry:has(>.lab-appearance-step:not([hidden])){
+ --lab-portrait-logo-top:var(--nd-fixed-content-top);
+ padding-top:var(--nd-fixed-content-top)!important;
+}
+@media(orientation:portrait){
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-appearance-step:not([hidden])):is(.lab-entry.lab-entry.lab-entry){align-content:start!important;grid-template-rows:max-content;padding-block-start:var(--nd-fixed-content-top)!important}
+ html.board-lab-page body.board-lab>.lab-entry>.lab-appearance-step:not([hidden]){grid-row:1}
+}
+@media(orientation:landscape){
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-appearance-step:not([hidden])){
+  align-items:start!important;padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))!important;
+ }
+ html.board-lab-page body.board-lab>.lab-entry>.lab-appearance-step:not([hidden]){align-self:start!important;margin-block:0!important}
+ html.board-lab-page body.board-lab>.lab-entry>.lab-appearance-step.lab-setup-compact:not([hidden])>.nd-mac-section-dice:not([hidden]){
+  position:static;transform:none;grid-row:2;justify-self:center
+ }
+}
+html.board-lab-page body.board-lab .lab-cosmetics-brand-header{
+ padding-top:var(--nd-fixed-logo-height);
+}
+html body.nd-board-page :is(.portal-top,[data-game-header]){
+ min-height:max(0px,calc(var(--nd-fixed-content-top) - 15px));align-items:flex-start;
+}
+html body.nd-board-page :is(.portal-nav-controls,[data-game-header]>div){margin-inline-start:auto}
+
+@media(orientation:landscape) and (min-height:650px){
+ :root{--nd-fixed-logo-y:max(calc(env(safe-area-inset-top,0px) + 4px),clamp(80px,16svh,164px))}
+}
+@media(orientation:landscape) and (min-width:740px) and (max-height:390px){
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
+  padding-top:max(12px,env(safe-area-inset-top,0px))!important;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm){
+  grid-template-rows:max-content!important;align-content:start!important;
+  width:calc(50vw - var(--nd-fixed-logo-width)/2 - max(26px,env(safe-area-inset-left,0px) + 12px));
+  margin-inline:0 auto!important
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)>.lab-entry-card{
+  grid-row:1!important;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)>.nd-iphone-section-dice:not([hidden]){
+  position:fixed!important;inset:auto max(62px,calc(env(safe-area-inset-right,0px) + 24px)) 34px auto!important;
+ }
+}

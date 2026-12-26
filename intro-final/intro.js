@@ -40,7 +40,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  parent.__nardinoDiceEpoch=epoch;
  // The intro renderer offsets the first .6s while pieces arrive. Preserve that
  // exact age as the clock for in-tab pages once this first emblem is docked.
- if(dockBridge()){parent.__nardinoDiceSessionEpoch=epoch+.6*1000;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(epoch+600));}catch{}}
+ if(dockBridge()){const sharedEpoch=epoch+(dockBridge().sharedClock?0:600);parent.__nardinoDiceSessionEpoch=sharedEpoch;try{sessionStorage.setItem('nardino-laurel-dice-epoch',String(sharedEpoch));}catch{}}
  let settled=false,previousInterference=-1,docking=false,goal=null;
  const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
  refreshGoal();

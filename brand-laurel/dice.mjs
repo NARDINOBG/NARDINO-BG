@@ -620,7 +620,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
   // The separate intro has its own entrance and must not seed the tab clock.
   const epoch=isHeader?logoEpoch(view):clockNow(view);
   const ageAt=now=>{
-   let start=epoch;
+   let start=isHeader&&Number.isFinite(view.__nardinoDiceSessionEpoch)?view.__nardinoDiceSessionEpoch:epoch;
    if(!isHeader){try{start=view.parent.__nardinoDiceEpoch??epoch;}catch{}}
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
