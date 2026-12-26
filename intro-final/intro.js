@@ -120,6 +120,7 @@ let ctx,ready,started=false;
 try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
+ startIntroStorm();
  document.documentElement.dataset.introPhase='pressed';
  dockBridge()?.pressed?.(window);
  parent.postMessage('nardino-intro-gate-pressed',location.origin);
@@ -131,7 +132,8 @@ gate.addEventListener('click',async()=>{
  let source,gain;
  try{
  if(ctx&&ready){
-  await ctx.resume();
+  if(plainLaunch)await Promise.race([ctx.resume(),new Promise(resolve=>setTimeout(resolve,650))]);
+  else await ctx.resume();
   const b=plainLaunch?await Promise.race([ready,new Promise(resolve=>setTimeout(()=>resolve(null),1250))]):await ready;
   if(b&&ctx.state==='running'){source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
  }

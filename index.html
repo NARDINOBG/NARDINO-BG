@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#422b37">
-<link rel="manifest" href="./nardino.webmanifest?v=455">
+<link rel="manifest" href="./nardino.webmanifest?v=456">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=302">
 <title>NARDINO · Backgammon</title>
 <style>
@@ -15,15 +15,15 @@ html,body{margin:0;height:100%;background:#422b37}
 </style>
 </head>
 <body>
-<iframe id="nardino-intro" title="NARDINO"></iframe>
-<a id="tap-fallback" href="./backgammon-board-lab.html?entry=1&amp;menu=1&amp;v=455" hidden>Tap to Go</a>
+<iframe id="nardino-intro" title="NARDINO" allow="autoplay"></iframe>
+<a id="tap-fallback" href="./backgammon-board-lab.html?entry=1&amp;menu=1&amp;v=456" hidden>Tap to Go</a>
 <script>
 (() => {
  const here=new URL(location.href),q=here.searchParams,hash=new URLSearchParams(here.hash.slice(1));
  const target=new URL('./backgammon-board-lab.html',here);
  target.search=here.search;target.hash=here.hash;
  for(const p of ['return','rain'])target.searchParams.delete(p);
- for(const [k,v] of Object.entries({entry:'1',menu:'1',v:'455'}))target.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({entry:'1',menu:'1',v:'456'}))target.searchParams.set(k,v);
  const legacyAuth=/^(?:access_token|refresh_token|token|token_hash|code|error|session)$/i;
  if([...q.keys(),...hash.keys()].some(key=>legacyAuth.test(key))){
   const account=new URL('./account.html',here);account.search=here.search;account.hash=here.hash;
@@ -38,12 +38,18 @@ html,body{margin:0;height:100%;background:#422b37}
  if((q.get('lang')||locale)==='fa'){document.documentElement.lang='fa';fallback.textContent='برای ورود بزن';}
  const showFallback=()=>{intro.hidden=true;fallback.hidden=false;};
  const timer=setTimeout(showFallback,6000);
+ let started=false,finishTimer;
  window.addEventListener('message',event=>{
   if(event.origin!==here.origin||event.source!==intro.contentWindow)return;
   if(event.data==='nardino-intro-cover-ready'){clearTimeout(timer);intro.hidden=false;fallback.hidden=true;}
-  if(event.data==='nardino-intro-gate-pressed')go();
+  if(event.data==='nardino-intro-gate-pressed'&&!started){
+   started=true;
+   fallback.hidden=true;
+   finishTimer=setTimeout(go,14000);
+  }
+  if(event.data==='nardino-intro-finished'&&started){clearTimeout(finishTimer);go();}
  });
- intro.addEventListener('error',showFallback,{once:true});intro.src='./intro-final/index.html?launch=1&v=455';
+ intro.addEventListener('error',showFallback,{once:true});intro.src='./intro-final/index.html?launch=1&standalone=1&v=456';
 })();
 </script>
 </body></html>
