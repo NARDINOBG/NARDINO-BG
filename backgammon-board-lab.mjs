@@ -5,7 +5,7 @@ import './brand-laurel/component.mjs?v=303-motion';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=441-direct-loading';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=454';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1767,7 +1767,7 @@ function showEntryMenu(board,openAI){
   onClose:()=>{
    quickSearchOpen=false;setup.classList.remove('lab-search-active');
    if(selectedPanel()==='quick'){
-    if(history.state?.labPanelBack)history.back();
+    if(history.state?.labPanelBack){leaveAppearance();history.back();}
     else{const url=currentRoute();url.searchParams.delete('panel');url.searchParams.delete('sub');history.replaceState(history.state,'',url);leaveAppearance();}
    }
   }});

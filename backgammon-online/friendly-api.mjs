@@ -4,8 +4,9 @@ import {verifiedSession} from '/NARDINO-BG/portal-session.mjs';
 export async function friendlySession(){
  const session=await verifiedSession();
  if(!session)return null;
- async function request(path,body){
+ async function request(path,body,{signal}={}){
   const response=await fetch(origin+'/rest/v1/'+path,{
+   signal,
    headers:{apikey:key,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},
    method:body===undefined?'GET':'POST',
    body:body===undefined?undefined:JSON.stringify(body)
