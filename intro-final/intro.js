@@ -122,11 +122,16 @@ gate.addEventListener('click',async()=>{
  document.documentElement.dataset.introPhase='pressed';
  dockBridge()?.pressed?.(window);
  parent.postMessage('nardino-intro-gate-pressed',location.origin);
+ const beginVisual=()=>{
+  document.body.classList.remove('waiting');gate.remove();replay();
+  document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
+ };
  const waveStart=performance.now();
  gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
  // Unlock only Web Audio, never play the native audio element in parallel.
- audio.pause();audio.muted=true;
+ if(plainLaunch)beginVisual();
+ try{audio.pause();audio.muted=true;}catch{}
  let source,gain;
  try{
  if(ctx&&ready){
@@ -137,8 +142,8 @@ gate.addEventListener('click',async()=>{
  }
  }catch{}
  if(!plainLaunch)await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
- document.body.classList.remove('waiting');gate.remove();
- if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}
- replay();
- document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
+ if(!plainLaunch)beginVisual();
+ try{if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}}catch{}
 },{once:true});
+if(plainLaunch&&parent!==window)parent.postMessage('nardino-intro-cover-ready',location.origin);
+

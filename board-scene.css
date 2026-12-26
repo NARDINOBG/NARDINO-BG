@@ -1,0 +1,16 @@
+/* Shared board photograph and framing for the entrance and non-playing screens. */
+:root{--nd-board-scene:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745),url('./intro-final/assets/backgammon.webp');--nd-board-position:59% center}
+@media(orientation:portrait){:root{--nd-board-position:62% center}}
+html.nd-board-entry,html.nd-board-entry #nardino-intro,.intro-sky,
+html.board-lab-page body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry,
+html body.nd-board-page{background-color:#201321;background-image:var(--nd-board-scene);background-size:cover;background-position:var(--nd-board-position);background-repeat:no-repeat}
+html.nd-board-entry body{background:transparent}
+html.board-lab-page body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.nd-board-page{min-height:100vh;background-attachment:fixed}
+html body.nd-board-page::before,html body.nd-board-page::after{background-image:none}
+
+html.board-lab-page body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
+ background:var(--nd-board-scene) var(--nd-board-position)/cover no-repeat #201321!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+}
+html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position)/cover no-repeat fixed #201321!important}
