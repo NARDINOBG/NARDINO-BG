@@ -53,6 +53,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    const u=clamp((elapsed-.10)/1.44);
    return u*u*(3-2*u);
   };
+  window.ndIntroGroundLook=age=>{const u=clamp((age+.6-(takeoffAt??flightStart)-.12)/1.68);return 1-u*u*(3-2*u);};
   window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
   window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
   window.ndIntroDiceTilt=age=>{
@@ -94,6 +95,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
   if(airborne||t>=flightStart+1.55){
   if(airborne)window.ndCoverFx.wakeAt(1,clamp((local-.10)/1.05));
+  else document.documentElement.classList.add('nd-die-lifted');
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
   if(local>=flight.total||!airborne){
@@ -179,6 +181,7 @@ gate.addEventListener('click',async()=>{
  dockBridge()?.pressed?.(window);
  parent.postMessage('nardino-intro-gate-pressed',location.origin);
  const beginVisual=()=>{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('nd-die-lifted');
   document.body.classList.remove('waiting');gate.remove();replay();
   document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
  };
@@ -204,6 +207,7 @@ gate.addEventListener('click',async()=>{
 if(plainLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  window.ndIntroDiceStart=()=>0;
  window.ndIntroGroundRoll=()=>0;
+ window.ndIntroGroundLook=()=>1;
  const syncGround=()=>{
   if(!document.body.classList.contains('waiting')||!window.ndCoverFx)return;
   const d=dieImage.closest('.dice');
@@ -216,7 +220,6 @@ if(plainLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   emblem.dataset.ndGroundDie='';
   d.style.opacity='1';d.style.zIndex='-1';
   d.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
-  window.ndCoverFx.groundShadow();
  };
  document.addEventListener('nardino-intro-die-ready',syncGround,{once:true});
  addEventListener('resize',syncGround,{passive:true});

@@ -16,7 +16,7 @@ html.board-lab-page body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position)/cover no-repeat fixed #201321!important}
 
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
- :root{--nd-board-photo:url('./intro-final/assets/backgammon-portrait-five.webp');--nd-board-position:50% center}
+ :root{--nd-board-photo:url('./intro-final/assets/backgammon-portrait-scatter.webp');--nd-board-position:50% center}
 }
 
 /* Subtle contrast only when the portrait launcher appears; no image blur. */

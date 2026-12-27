@@ -14,4 +14,3 @@ html[data-plain-launch] #awaken .awaken-archive b{animation:nd-water-light 1.95s
 .nd-lift-shadow{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
  background:radial-gradient(ellipse,#100806c9 0%,#10080688 29%,#10080634 58%,transparent 74%)}
 
-html[data-plain-launch] body.waiting #emblem[data-nd-ground-die] > .dice{visibility:visible}

@@ -424,7 +424,7 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0}={}) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0,groundLook=()=>0}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -459,7 +459,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   `;
   const fragmentSource = `
     precision mediump float;
-    uniform float gemSpark;
+    uniform float gemSpark, groundedLook;
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
@@ -503,7 +503,12 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       ruby = mix(ruby, vec3(1.,.71,.67), .43 * gemSpark * gemGlint);
       vec3 pigment = value == 1. ? ruby
                                 : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
-      gl_FragColor = vec4(mix(gold, pigment, ink), 1.);
+      // While resting on the photographed wood, use its warmer reflected light
+      // and recessed dark pips. The standard logo finish returns during lift.
+      vec3 warmGold = gold * vec3(.95,.83,.60) + vec3(.032,.008,.002);
+      vec3 warmPip = vec3(.055,.030,.012) + vec3(.11,.062,.025) * shine;
+      gl_FragColor = vec4(mix(mix(gold, warmGold, groundedLook),
+                             mix(pigment, warmPip, groundedLook), ink), 1.);
     }
   `;
   const program = gl.createProgram();
@@ -531,6 +536,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   const rotation = gl.getUniformLocation(program, 'orientation');
   const lift = gl.getUniformLocation(program, 'lift');
   const gemSparkUniform = gl.getUniformLocation(program, 'gemSpark');
+  const groundedLook = gl.getUniformLocation(program, 'groundedLook');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const fields = ['m11','m12','m13','m14','m21','m22','m23','m24',
                   'm31','m32','m33','m34','m41','m42','m43','m44'];
@@ -619,6 +625,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
         gl.uniformMatrix4fv(rotation,false,samples);
         gl.uniform1f(lift,hover);
         gl.uniform1f(gemSparkUniform,glint);
+        gl.uniform1f(groundedLook,groundLook(realAge));
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
         trace?.onFrame?.(performance.timeOrigin+now);
@@ -650,7 +657,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
   const monitor=menu?menuVisibility(die):null;
-  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1,groundRoll:isHeader?()=>0:age=>view.ndIntroGroundRoll?.(age)??0});
+  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1,groundLook:isHeader?()=>0:age=>view.ndIntroGroundLook?.(age)??0,groundRoll:isHeader?()=>0:age=>view.ndIntroGroundRoll?.(age)??0});
   if(!live){
    if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);
