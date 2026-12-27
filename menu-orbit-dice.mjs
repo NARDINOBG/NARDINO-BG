@@ -253,7 +253,10 @@ export function mountMenuOrbit(slot,section=slot){
   if(!sharedPose&&isMain&&wait>10){timer=setTimeout(()=>{timer=0;refresh();},wait);return;}
   if(orbitOwner!==identity){
    orbitOwner=identity;mapObstacles();
-   if(!takePose()){
+   const continuing=takePose();
+   stage.toggleAttribute('data-orbit-continuing',continuing);
+   lastArt=-Infinity;
+   if(!continuing){
     begin();
     if(!isMain){
      // A direct link to a submenu never queues the staged entrance.
@@ -333,7 +336,10 @@ export function mountMenuOrbit(slot,section=slot){
   record();
   raf=requestAnimationFrame(draw);
  }
- const stateWatch=new MutationObserver(refresh);
+ const stateWatch=new MutationObserver(records=>{
+  if(records.some(r=>r.attributeName==='hidden'&&(r.target===section||r.target===slot))&&!section.hidden&&!slot.hidden)vis=true;
+  refresh();
+ });
  stateWatch.observe(root,{attributes:true,attributeFilter:['data-nd-intro','data-lab-animations']});
  stateWatch.observe(section,{attributes:true,attributeFilter:['hidden']});
  if(slot!==section)stateWatch.observe(slot,{attributes:true,attributeFilter:['hidden']});

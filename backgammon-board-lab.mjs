@@ -1,5 +1,5 @@
 import {bindMenuBack} from './menu-back-gesture.mjs?v=502';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=499';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=503';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=463';
@@ -1446,11 +1446,11 @@ function showEntryMenu(board,openAI){
  function leaveAppearance(){
   privateWait.stop();
   setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
-  // Present the menu before rebuilding the decorative board (the menu owns its backdrop).
+  // The menu uses its own photograph; don't rebuild the offscreen board on Back.
   const focusTarget=selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(layer.isConnected&&!layer.hidden&&!layout.hidden){
-    focusTarget?.focus({preventScroll:true});showOriginalBoard();
+    focusTarget?.focus({preventScroll:true});
    }
   }));
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
@@ -1729,9 +1729,11 @@ function showEntryMenu(board,openAI){
   clearTimeout(globeTimer);globeTimer=0;
   if(!layer.isConnected){globeWatch.disconnect();document.removeEventListener('visibilitychange',refreshGlobe);globeMotion.removeEventListener?.('change',refreshGlobe);}
   if(!wantGlobe()){
-   quickGlobe.classList.remove('lab-online-globe-ready');quickSpin.removeAttribute('src');return;
+   // Preserve decoded art when changing panels; the hidden panel doesn't paint.
+   if(layer.hidden||!layer.isConnected){quickGlobe.classList.remove('lab-online-globe-ready');quickSpin.removeAttribute('src');}return;
   }
-  if(globeFailed||quickSpin.hasAttribute('src'))return;
+  if(globeFailed)return;
+  if(quickSpin.hasAttribute('src')){if(quickSpin.complete&&quickSpin.naturalWidth)quickGlobe.classList.add('lab-online-globe-ready');return;}
   globeTimer=setTimeout(()=>{if(wantGlobe())quickSpin.src=globeUrl;},650);
  };
  quickSpin.addEventListener('load',()=>{if(wantGlobe()&&quickSpin.naturalWidth)quickGlobe.classList.add('lab-online-globe-ready');});
@@ -1781,8 +1783,11 @@ function showEntryMenu(board,openAI){
    globeMotion.removeEventListener?.('change',refreshCpu);
    window.removeEventListener('pagehide',stopCpu);window.removeEventListener('pageshow',resumeCpu);
   }
-  if(!cpuVisible()){badge.classList.remove('lab-cpu-circuit-ready');cpuSpin.removeAttribute('src');return;}
-  if(cpuFailed||cpuSpin.hasAttribute('src'))return;
+  if(!cpuVisible()){
+   if(leaving||layer.hidden||!layer.isConnected){badge.classList.remove('lab-cpu-circuit-ready');cpuSpin.removeAttribute('src');}return;
+  }
+  if(cpuFailed)return;
+  if(cpuSpin.hasAttribute('src')){if(cpuSpin.complete&&cpuSpin.naturalWidth)badge.classList.add('lab-cpu-circuit-ready');return;}
   cpuTimer=setTimeout(()=>{if(cpuVisible())cpuSpin.src=cpuUrl;},800);
  };
  const stopCpu=()=>{leaving=true;refreshCpu();};
