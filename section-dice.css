@@ -134,3 +134,8 @@
 .nd-orbit-face[data-face="3"]{transform:rotateY(-90deg) translateZ(calc(var(--nd-orbit-edge)*.485));filter:brightness(.92)}
 .nd-orbit-face[data-face="4"]{transform:rotateX(90deg) translateZ(calc(var(--nd-orbit-edge)*.485));filter:brightness(1.1)}
 .nd-orbit-face[data-face="5"]{transform:rotateX(-90deg) translateZ(calc(var(--nd-orbit-edge)*.485));filter:brightness(.73)}
+body>.nd-orbit-stage{position:fixed;inset:auto;z-index:41;pointer-events:none;overflow:hidden}
+body>.nd-orbit-stage[data-running]{display:block;animation:nd-orbit-enter .45s ease-out both}
+.nd-orbit-gold{display:none;position:absolute;left:0;top:0;width:var(--nd-orbit-render);height:var(--nd-orbit-render);transform:translate(-50%,-50%);pointer-events:none}
+.nd-logo-gold-rendered>.nd-orbit-cube{display:none}
+.nd-logo-gold-rendered>.nd-orbit-gold{display:block}

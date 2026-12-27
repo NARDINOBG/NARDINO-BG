@@ -1,4 +1,4 @@
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=494';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=495';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=463';
