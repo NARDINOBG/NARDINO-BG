@@ -1,4 +1,4 @@
-import {createLogoDiePainter,logoPhasePose} from './brand-laurel/dice.mjs?v=507';
+import {createLogoDiePainter,logoPhasePose,turnLogoDie} from './brand-laurel/dice.mjs?v=508';
 // The two decorative menu dice live in their existing slot, measured in
 // slot-height units. This simulation never touches the logo die or game dice.
 const radius=.335, dt=1/120, speed=.155;
@@ -138,7 +138,7 @@ function cube(){
  const metal=document.createElement('canvas');metal.className='nd-orbit-metal';metal.hidden=true;
  const hit=document.createElement('span');hit.className='nd-orbit-grab';
  mover.append(canvas,metal,hit);
- return {mover,die,canvas,ctx,metal,hit,pose:Matrix?new Matrix():null,vxSpin:0,vySpin:0,held:null};
+ return {mover,die,canvas,ctx,metal,hit,pose:Matrix?new Matrix():null,visualSpin:null,vxSpin:0,vySpin:0,held:null};
 }
 export function mountMenuOrbit(routes){
  const first=routes[0];
@@ -192,8 +192,7 @@ export function mountMenuOrbit(routes){
  // Match the logo die's angular gain, flick limits, and damping.
  const dragFriction=.430, logoIdle=.032, logoMax=2;
  function rotateGrab(a,dx,dy){
-  const degrees=Math.hypot(dx,dy);
-  if(degrees&&a.pose)a.pose=new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(a.pose);
+  if(a.pose)a.pose=turnLogoDie(Matrix,a.pose,dx,dy);
  }
  function prepMetal(a){
   if(!a.mover.isConnected||a.triedMetal||!Matrix)return;
@@ -478,6 +477,10 @@ export function mountMenuOrbit(routes){
    const n=i?-1:1;
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
    const actor=actors[i],{mover,die,metal}=actor;
+   // Holding a die freezes its automatic rotation, never its travel.
+   // Advance the same visual phase after release so there is no catch-up jump.
+   if(actor.visualSpin===null)actor.visualSpin=spin;
+   else if(!actor.held)actor.visualSpin+=turnElapsed;
    const coasting=Math.abs(actor.vxSpin)>.04||Math.abs(actor.vySpin)>.04;
    if(!actor.held&&coasting){
     const decay=Math.exp(-elapsed/dragFriction),distance=(1-decay)*dragFriction;
@@ -486,7 +489,7 @@ export function mountMenuOrbit(routes){
    }
    mover.style.transform='translate3d('+(d.x*unit).toFixed(2)+'px,'+(d.y*unit).toFixed(2)+'px,0)';
    if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>220))){
-    const phase=(((i?58:20)+spin*(i?-2.9:3.2))%96+96)%96;
+    const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
     const painted=!!(pose&&actor.paintMetal?.(pose,unit*.70*(landscape?1.5:1)));
     if(metal.hidden===painted){metal.hidden=!painted;mover.classList.toggle('nd-orbit-metal-ready',painted);}

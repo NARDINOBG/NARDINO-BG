@@ -32,6 +32,12 @@ export function logoPhasePose(Matrix,phase){
    .rotateAxisAngle(0,0,1,-7+12*Math.sin(phase));
 }
 
+// The same screen-space arcball is used for the logo and floating dice.
+export function turnLogoDie(Matrix,pose,dx,dy){
+ const degrees=Math.hypot(dx,dy);
+ return degrees?new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(pose):pose;
+}
+
 // Interpolate rigid orientations without shearing the rounded gold mesh.
 function blendDiePose(Matrix,a,b,t){
  if(t<=0)return a;if(t>=1)return b;
@@ -147,10 +153,8 @@ function enableBrandDice(root,onTap){
    cube.style.setProperty('animation-play-state','paused','important');
   }
   function turn(dx,dy){
-   const degrees=Math.hypot(dx,dy);
-   if(!degrees)return;
-   // Pre-multiply so finger motion always rotates around the screen axes.
-   pose=new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(pose);
+   if(!dx&&!dy)return;
+   pose=turnLogoDie(Matrix,pose,dx,dy);
    liveShellPoses.set(shell,pose);
    shell.style.transform=pose.toString();
   }

@@ -1,8 +1,8 @@
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=507';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=508';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
-import './brand-laurel/component.mjs?v=504';
+import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
@@ -1408,8 +1408,9 @@ function showEntryMenu(board,openAI){
   }
  }
  function showAppearance(mode,family='modern'){
-  privateWait.stop();
-  toggleTools(false);
+  const restoreFocus=!!document.activeElement?.matches(':focus-visible');
+  if(!privateWait.box.hidden)privateWait.stop();
+  if(toolsOpen())toggleTools(false);
   selectedMode=mode;
   tournamentPage.hidden=mode!=='tournament';
   layer.toggleAttribute('data-lab-tournament',mode==='tournament');
@@ -1417,8 +1418,12 @@ function showEntryMenu(board,openAI){
    layout.hidden=true;setup.hidden=true;credit.hidden=true;back.hidden=false;back.disabled=false;
    back.focus({preventScroll:true});return;
   }
-  readAppearance('board');if(family)chooseFamily(family);
-  paintAppearance('board',appearance.board);drawEntryCheckers(board);
+  // Setup routes share the photographed backdrop. SVG board work belongs
+  // to the board picker or to starting a game, never to a menu-frame swap.
+  if(mode==='look'){
+   readAppearance('board');if(family)chooseFamily(family);
+   drawEntryCheckers(board);
+  }
   if(mode==='look'&&(setupFamily!==family||!choiceBoards)){
    choiceBoards?.remove();
    choiceBoards=makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family);
@@ -1437,35 +1442,31 @@ function showEntryMenu(board,openAI){
   setup.classList.remove('lab-invite-confirm');setupActions.hidden=friendMode;invite.form.hidden=!friendMode;
    setupTitle.hidden=true;aiSettings.form.hidden=mode!=='ai';start.disabled=false;
   setup.classList.toggle('lab-inline-ai',mode==='ai');setup.classList.toggle('lab-invite-setup',friendMode);
-  if(friendMode){invite.open();layer.focus({preventScroll:true});}
-  requestAnimationFrame(syncSetupAxis);
+  if(friendMode)invite.open();
+  requestAnimationFrame(()=>setTimeout(()=>{
+   if(setup.hidden||selectedMode!==mode)return;
+   syncSetupAxis();
+   if(restoreFocus&&(!document.activeElement||document.activeElement===document.body))
+    (friendMode||start.hidden?back:start).focus({preventScroll:true});
+  },0));
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
-  else document.dispatchEvent(new Event('visibilitychange'));
-  if(!friendMode)start.focus({preventScroll:true});
  }
  function leaveAppearance(){
   const restoreFocus=!!document.activeElement?.matches(':focus-visible');
-  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
+  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;
   // The menu uses its own photograph; don't rebuild the offscreen board on Back.
   const focusTarget=selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
   requestAnimationFrame(()=>setTimeout(()=>{
    if(layout.hidden)return;
+   syncSetupAxis();
    if(restoreFocus&&(!document.activeElement||document.activeElement===document.body))focusTarget?.focus({preventScroll:true});
    startBlink();
   },0));
-  privateWait.stop();
+  if(!privateWait.box.hidden)privateWait.stop();
  }
  const currentRoute=()=>new URL(location.href);
- let pendingLauncher=null;
- function launchWithRing(tile,open){
-  if(pendingLauncher||layout.hidden)return;
-  const from=location.href;
-  pendingLauncher=tile;tile.classList.add('lab-launcher-selected');
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  setTimeout(()=>{
-   try{if(layer.isConnected&&!layout.hidden&&location.href===from)open();}
-   finally{pendingLauncher=null;tile.classList.remove('lab-launcher-selected');}
-  },reduced?76:185);
+ function openLauncher(open){
+  if(layer.isConnected&&!layout.hidden)open();
  }
  const selectedPanel=()=>{const p=currentRoute().searchParams.get('panel');return (['ai','quick','friend'].includes(p)||(showTournament&&p==='tournament'))?p:null;};
  const step=()=>currentRoute().searchParams.get('sub');
@@ -1537,9 +1538,9 @@ function showEntryMenu(board,openAI){
    &&!picker.open&&!document.documentElement.hasAttribute('data-nd-intro'),
   goBack:returnToPreviousMenu
  });
- friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
- quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
- tournaments?.addEventListener('click',()=>launchWithRing(tournaments,()=>goPanel('tournament')));
+ friends.addEventListener('click',()=>openLauncher(()=>goPanel('friend')));
+ quick.addEventListener('click',()=>openLauncher(()=>{goPanel('quick');beginDirectSearch();}));
+ tournaments?.addEventListener('click',()=>openLauncher(()=>goPanel('tournament')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1550,7 +1551,7 @@ function showEntryMenu(board,openAI){
   }
   if(selectedMode==='look'){finishAppearance();return;}
   start.disabled=true;
-  try{openAI(aiSettings.settings());}catch{
+  try{readAppearance('board');chooseFamily('modern');openAI(aiSettings.settings());}catch{
    start.disabled=false;error.hidden=false;
    error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';
    leaveAppearance();error.hidden=false;
@@ -1697,7 +1698,7 @@ function showEntryMenu(board,openAI){
  boardTool.onclick=()=>openPicker(true,'board');
  diceTool.onclick=()=>openPicker(true,'dice');
  function syncSetupAxis(){
-  if((!desktopMac&&!iphone)||!layer.isConnected)return;
+  if(!landscape.matches||(!desktopMac&&!iphone)||!layer.isConnected)return;
   const field=board.getBoundingClientRect(),height=layer.clientHeight,overlay=layer.getBoundingClientRect();
   if(!field.height||!height)return;
   const fieldTop=Math.max(0,field.top-overlay.top+field.height*top/H);
@@ -1821,7 +1822,7 @@ function showEntryMenu(board,openAI){
   history.replaceState(history.state,'',resume);
   quickSearchOpen=true;setup.classList.add('lab-search-active');
  }
- const quickFlow=attachQuickPlay({modes:setupActions,button:goQuick,board,onStart:()=>{flushMenuDiceSelection();stopBlink();},
+ const quickFlow=attachQuickPlay({modes:setupActions,button:goQuick,board,onStart:flushMenuDiceSelection,
   onClose:()=>{
    quickSearchOpen=false;setup.classList.remove('lab-search-active');
    if(selectedPanel()==='quick'){
@@ -1860,7 +1861,7 @@ function showEntryMenu(board,openAI){
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
   if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});}
  });
- play.addEventListener('click',()=>launchWithRing(play,()=>goPanel('ai')));
+ play.addEventListener('click',()=>openLauncher(()=>goPanel('ai')));
 }
 
 const onlineStage=new URLSearchParams(location.search).get('stage')==='online';
