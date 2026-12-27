@@ -72,11 +72,14 @@
     // Gold-water reflections are strongest on the light-facing edge of a crest.
     float lightDir=.46+.54*pow(max(0.,dot(radial,vec2(-.52,-.85))),2.);
     for(int i=0;i<6;i++){
-     float q=fract(time/7.2+.1014+float(i)/6.);
+     float delay = i==0?.73:i==1?1.24:i==2?1.91:i==3?3.79:i==4?4.32:5.10;
+     float height = i==0?1.:i==1?.75:i==2?.56:i==3?.93:i==4?.69:.50;
+     float q=fract((time+delay)/7.2);
      // A circular front: angle affects reflected light, never the radius.
      float ridge=reach*(.023+.977*q);
      float k=(r-ridge)/17.0;
-     float envelope=sin(q*3.14159);
+     // The ring grows radially while its visible/physical height decays.
+     float envelope=height*1.27*smoothstep(0.,.145,q)*pow(1.-q,1.46);
      bend+=7.4*k*exp(-k*k*.54)*envelope;
      
 
@@ -85,7 +88,7 @@
     if(releasePhase>=0.){
      float p=clamp(releasePhase,0.,1.);
      float k=(r-reach*(.025+.975*pow(p,.82)))/(13.+9.*p);
-     float fade=1.-p;
+     float fade=pow(1.-p,1.35);
      bend+=11.2*k*exp(-k*k*.66)*fade;
      float rim=(k-.30)/.37, well=(k+.45)/.54;
      crest+=1.75*exp(-rim*rim)*fade;

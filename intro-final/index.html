@@ -26,7 +26,7 @@ html[data-plain-launch] .intro-sky{background-image:var(--nd-board-photo),url('d
 }html[data-plain-launch] .intro-sky{z-index:0;background-image:var(--nd-board-photo)}
 html[data-plain-launch]:not(.entry-docking):not(.entry-docked) body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
 html[data-plain-launch] #awaken .awaken-label{animation:none;opacity:1}
-</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="script" href="cover-fx.js?v=483"><link rel="preload" as="script" href="die-flight.js?v=483"><link rel="preload" as="script" href="intro.js?v=483"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=458"><link rel="stylesheet" href="../board-scene.css?v=483"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="script" href="cover-fx.js?v=484"><link rel="preload" as="script" href="die-flight.js?v=484"><link rel="preload" as="script" href="intro.js?v=484"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=458"><link rel="stylesheet" href="../board-scene.css?v=484"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .crown-ray { opacity:0; }
 .crown-ruby.glinting .crown-ray { animation:nd-crown-flash .82s ease-out both; }
 @keyframes nd-crown-flash {0%,100%{opacity:0}22%{opacity:1}37%{opacity:.4}56%{opacity:.16}}
@@ -107,24 +107,28 @@ html[data-plain-launch] #awaken .awaken-archive{display:block}
 html[data-plain-launch] #awaken.awakening{animation:awakenExit .18s ease-out forwards}
 @keyframes nardinoArchiveRipple{
  0%{transform:scale(calc(.023 * var(--nd-ripple-reach,13)));opacity:0}
- 19%{opacity:.61}
- 44%{opacity:.94}
- 64%{opacity:.75}
- 83%{opacity:.39}
+ 8%{opacity:calc(.83 * var(--nd-wave-weight,1))}
+ 15%{opacity:var(--nd-wave-weight,1)}
+ 27%{opacity:calc(.72 * var(--nd-wave-weight,1))}
+ 48%{opacity:calc(.44 * var(--nd-wave-weight,1))}
+ 67%{opacity:calc(.23 * var(--nd-wave-weight,1))}
+ 84%{opacity:calc(.095 * var(--nd-wave-weight,1))}
  100%{transform:scale(var(--nd-ripple-reach,13));opacity:0}
 }
 html[data-plain-launch] #awaken .awaken-archive i{
  position:absolute;inset:0;border:0;border-radius:50%;
- background:radial-gradient(circle closest-side,transparent 69%,#160b0610 74%,#2d150b50 79%,#411e0d76 83%,#b8782c60 87%,#f0bd729b 90%,#ffe2a8c7 92%,#fff0c6b0 93.5%,#b8763f66 96.3%,transparent 100%);
+ background:radial-gradient(circle closest-side,transparent 54%,#1d0e0800 61%,#24120728 68%,#2a130974 75%,#31170c91 80%,#7b431c66 84%,#c7904f72 88.4%,#f5d6a2d2 91.25%,#fff0d1f0 92.35%,#b17a4474 94%,#32190b50 96%,transparent 100%);
+ -webkit-mask-image:conic-gradient(from 16deg,#000b 0deg,#000f 53deg,#000e 108deg,#0007 166deg,#000a 217deg,#000f 279deg,#000b 360deg);
+ mask-image:conic-gradient(from 16deg,#000b 0deg,#000f 53deg,#000e 108deg,#0007 166deg,#000a 217deg,#000f 279deg,#000b 360deg);
  box-shadow:none;
  animation:nardinoArchiveRipple 7.2s linear infinite;
 }
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(1){animation-delay:-0.73s}
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(2){animation-delay:-1.93s}
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(3){animation-delay:-3.13s}
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(4){animation-delay:-4.33s}
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(5){animation-delay:-5.53s}
-html[data-plain-launch] #awaken .awaken-archive i:nth-child(6){animation-delay:-6.73s}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(1){animation-delay:-0.73s;--nd-wave-weight:1}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(2){animation-delay:-1.24s;--nd-wave-weight:0.75}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(3){animation-delay:-1.91s;--nd-wave-weight:0.56}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(4){animation-delay:-3.79s;--nd-wave-weight:0.93}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(5){animation-delay:-4.32s;--nd-wave-weight:0.69}
+html[data-plain-launch] #awaken .awaken-archive i:nth-child(6){animation-delay:-5.1s;--nd-wave-weight:0.5}
 
 @media(prefers-reduced-motion:reduce){
  html[data-plain-launch] #awaken .awaken-archive i{animation:none;opacity:0}
@@ -132,4 +136,4 @@ html[data-plain-launch] #awaken .awaken-archive i:nth-child(6){animation-delay:-
  html[data-plain-launch] #awaken .awaken-archive i:nth-child(2){transform:scale(1.5);opacity:.27}
  html[data-plain-launch] #awaken .awaken-archive i:nth-child(3){transform:scale(2.35);opacity:.10}
 }
-</style><link rel="stylesheet" href="cover-fx.css?v=483"><script src="cover-fx.js?v=483"></script><script src="die-flight.js?v=483"></script><script src="intro.js?v=483"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=483";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></body></html>
+</style><link rel="stylesheet" href="cover-fx.css?v=484"><script src="cover-fx.js?v=484"></script><script src="die-flight.js?v=484"></script><script src="intro.js?v=484"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=484";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script></body></html>
