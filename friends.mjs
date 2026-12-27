@@ -38,6 +38,13 @@ function presenceLight(value){
 }
 export function renderFriends(root){
  const view=element('div','','nd-friends-view');view.dir=document.documentElement.lang==='fa'?'rtl':'ltr';
+ const listPage=new URLSearchParams(location.search).get('view')==='friends';
+ const pageTitle=document.querySelector('.nd-friends-page .portal-page > h1');
+ if(pageTitle)pageTitle.textContent=listPage?l('Friends List','فهرست دوستان'):l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها');
+ const navigation=element('nav','','nd-friend-nav');navigation.setAttribute('aria-label',l('Friends navigation','منوی دوستان'));
+ const changePage=element('a',listPage?l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها'):l('Friends List','فهرست دوستان'),'nd-friend-action');
+ changePage.href=listPage?'./contacts.html?v=543':'./contacts.html?v=543&view=friends';
+ navigation.append(changePage);
  const lookup=element('form','','nd-friend-lookup');lookup.setAttribute('role','search');lookup.autocomplete='off';
  const label=element('label',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');
  const input=element('input');input.id='nd-friend-query';input.name='nd-friend-query';label.htmlFor=input.id;input.type='search';input.dir='ltr';
@@ -47,18 +54,18 @@ export function renderFriends(root){
  const field=element('div','','nd-friend-search-field');field.append(input,search);
  const result=element('div','','nd-friend-search-result');result.hidden=true;result.setAttribute('aria-live','polite');
  lookup.append(label,field,result);
- const heading=element('div','','nd-friend-heading');
- const title=element('h2',l('Friends','دوستان'));
- const requestsLink=element('a',l('Requests','درخواست‌ها'),'nd-friend-requests-link');requestsLink.href='#requests';
- heading.append(title,requestsLink);
  const members=element('section','','nd-friend-members');
- const list=element('ul','','nd-friend-list');members.append(heading,list);
- const requests=element('details','','nd-friend-requests');requests.id='requests';
- const requestTitle=element('summary',l('Requests','درخواست‌ها'));const inbox=element('ul','','nd-friend-list');
- requests.append(requestTitle,inbox);requests.open=location.hash==='#requests';
- requestsLink.addEventListener('click',()=>{requests.open=true;});
+ const filterLabel=element('label',l('Search your friends','جست‌وجو در دوستان'),'nd-friend-label');
+ const filter=element('input');filter.type='search';filter.id='nd-confirmed-friend-query';filterLabel.htmlFor=filter.id;filter.autocomplete='off';filter.spellcheck=false;filter.maxLength=32;
+ filter.placeholder=l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن');
+ const filterField=element('div','','nd-friend-search-field');filterField.append(filter);
+ const list=element('ul','','nd-friend-list nd-friend-scroll');list.tabIndex=0;list.setAttribute('aria-label',l('Confirmed friends','دوستان تأییدشده'));
+ members.append(filterLabel,filterField,list);
+ const requests=element('section','','nd-friend-requests');requests.id='requests';
+ const requestTitle=element('h2',l('Requests','درخواست‌ها'));const inbox=element('ul','','nd-friend-list');
+ requests.append(requestTitle,inbox);
  const status=element('p','','nd-friend-status');status.setAttribute('role','status');
- view.append(lookup,members,requests,status);root.replaceChildren(view);
+ view.append(navigation,...(listPage?[members]:[lookup,requests]),status);root.replaceChildren(view);
 
  let busy=false,searching=false,lookupVersion=0,revision='',avatarCount=0;
  const alphabet=new Intl.Collator(document.documentElement.lang,{sensitivity:'base',numeric:true});
@@ -131,6 +138,8 @@ export function renderFriends(root){
   }catch{if(version===lookupVersion)result.textContent=l('Search unavailable. Try again.','جست‌وجو در دسترس نیست. دوباره امتحان کن.');}
   finally{if(version===lookupVersion){searching=false;syncSearch();}}
  });
+ let renderMembers=()=>{};
+ filter.addEventListener('input',()=>{list.scrollTop=0;renderMembers();});
  async function load(){
   if(!alive()||document.hidden||busy)return;busy=true;
   try{
@@ -147,11 +156,21 @@ export function renderFriends(root){
    if(revision===next)return;revision=next;status.textContent='';
    photoObserver?.disconnect();photoQueue.length=0;
    const photoJobs=[];
-   list.replaceChildren(...accepted.map(item=>{
-    const row=element('li','','nd-friend-row'), p=person(item);row.append(p.open);photoJobs.push([item,session,p.portrait]);
-    const light=presenceLight(present.get(item.user_id));if(light)row.append(light);return row;
-   }));
-   if(!accepted.length)list.append(element('li',l('No friends yet.','هنوز دوستی اضافه نشده.')));
+   if(listPage){
+    renderMembers=()=>{
+     const key=filter.value.trim().toLowerCase();
+     const matches=accepted.filter(item=>[item.username,item.public_player_id,item.player_id].some(value=>String(value??'').toLowerCase().includes(key)));
+     photoObserver?.disconnect();photoQueue.length=0;
+     const jobs=[];
+     list.replaceChildren(...matches.map(item=>{
+      const row=element('li','','nd-friend-row'),p=person(item);row.append(p.open);jobs.push([item,session,p.portrait]);
+      const light=presenceLight(present.get(item.user_id));if(light)row.append(light);return row;
+     }));
+     if(!matches.length)list.append(element('li',key?l('No matching friends.','دوستی با این نام یا شناسه پیدا نشد.'):l('No friends yet.','هنوز دوستی اضافه نشده.')));
+     jobs.forEach(job=>queuePhoto(...job));drainPhotos();
+    };
+    renderMembers();return;
+   }
    inbox.replaceChildren(...incoming.map(item=>{
     const row=element('li','','nd-friend-row'),p=person(item);row.append(p.open);photoJobs.push([item,session,p.portrait]);
     const controls=element('span','','nd-friend-actions');
@@ -166,7 +185,7 @@ export function renderFriends(root){
     row.append(controls);return row;
    }));
    if(!incoming.length)inbox.append(element('li',l('No new requests.','درخواست تازه‌ای نیست.')));
-   const caption=l('Requests','درخواست‌ها')+(incoming.length?' ('+incoming.length+')':'');requestsLink.textContent=requestTitle.textContent=caption;
+   const caption=l('Requests','درخواست‌ها')+(incoming.length?' ('+incoming.length+')':'');requestTitle.textContent=caption;
    photoJobs.forEach(job=>queuePhoto(...job));drainPhotos();
   }catch{status.textContent=l('Could not load friends.','فهرست دوستان بارگذاری نشد.');}
   finally{busy=false;}
