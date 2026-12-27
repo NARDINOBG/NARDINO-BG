@@ -26,7 +26,7 @@ html[data-plain-launch] .intro-sky{background-image:var(--nd-board-photo),url('d
 }html[data-plain-launch] .intro-sky{z-index:0;background-image:var(--nd-board-photo)}
 html[data-plain-launch]:not(.entry-docking):not(.entry-docked) body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
 html[data-plain-launch] #awaken .awaken-label{animation:none;opacity:1}
-</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="script" href="cover-fx.js?v=492"><link rel="preload" as="script" href="die-flight.js?v=492"><link rel="preload" as="script" href="intro.js?v=492"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=458"><link rel="stylesheet" href="../board-scene.css?v=492"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+</style><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="script" href="cover-fx.js?v=493"><link rel="preload" as="script" href="die-flight.js?v=493"><link rel="preload" as="script" href="intro.js?v=493"><title>NARDINO Signature – Galaxy Impact Edition</title><link rel="stylesheet" href="style.css?v=458"><link rel="stylesheet" href="../board-scene.css?v=493"><script>try{if(parent!==window&&parent.__nardinoSpinTrace)document.documentElement.dataset.spinDiagnostic='';}catch{}</script><style>html[data-spin-diagnostic] :is(.crown-ray,.ruby-sheen,.ruby-light i,.ruby-light::after){animation:none!important;opacity:0!important}</style><style>.crown>img,.gem>img{display:block;width:100%}.crown>img{height:auto}.gem>img{height:100%}.gem .ruby-light{position:absolute;left:45.25%;top:54.45%;width:9.5%;height:11.85%;pointer-events:none}.crown-ruby { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .crown-ray { opacity:0; }
 .crown-ruby.glinting .crown-ray { animation:nd-crown-flash .82s ease-out both; }
 @keyframes nd-crown-flash {0%,100%{opacity:0}22%{opacity:1}37%{opacity:.4}56%{opacity:.16}}
@@ -39,6 +39,7 @@ html[data-plain-launch] #awaken .awaken-label{animation:none;opacity:1}
 @keyframes nd-ruby-flash {0%,100%{opacity:0}18%{opacity:.22}36%{opacity:.78}52%{opacity:.48}74%{opacity:.16}}
 @media(prefers-reduced-motion:reduce){.crown-ruby.glinting .crown-ray,.ruby-light.glinting .ruby-sheen{animation:none;opacity:0}}</style><body class="waiting"><script>
 const introParams=new URLSearchParams(location.search);
+if(introParams.get('wave')==='still')document.documentElement.dataset.ndStillWave='';
 if(introParams.get('launch')==='1')document.documentElement.dataset.plainLaunch='';
 </script><span class="nd-boot-three" aria-hidden="true"></span><div class="intro-sky" aria-hidden="true"></div><main id="emblem" aria-label="NARDINO"><img class="piece word" src="assets/word.png" alt="NARDINO"><span class="line"></span><img class="piece right" src="assets/right.png" alt=""><img class="piece left" src="assets/left.png" alt=""><span class="piece gem"><img src="assets/gem.png" draggable="false" alt=""><span class="ruby-light" aria-hidden="true"><b class="ruby-sheen"></b></span></span><div class="dice"><img src="assets/die-still.png" alt="Rotating golden dice"></div><span class="crown" aria-hidden="true"><img src="assets/crown.png" width="640" height="525" draggable="false" alt=""><svg class="crown-ruby" viewBox="0 0 640 525" aria-hidden="true">
  <defs><linearGradient id="nd-ruby-core" x1="0" y1="0" x2=".88" y2="1" gradientUnits="objectBoundingBox">
@@ -117,6 +118,7 @@ html[data-plain-launch] #awaken.awakening{animation:awakenExit .24s ease-out for
 }
 .awaken-archive>.nd-canva-water[data-atlas-ready]{background-image:url('./assets/canva-wave-loop.webp');background-size:900% 500%;animation:ndCanvaX .75s steps(9,end) infinite,ndCanvaY 3.75s steps(5,end) infinite}
 
+html[data-nd-still-wave] .nd-canva-water{animation:none!important}
 @keyframes ndWaterFirstBreath{
  0%,100%{transform:translate(-50%,-50%) scale(1)}
  50%{transform:translate(-50%,-50%) scale(1.024)}
@@ -126,12 +128,14 @@ html[data-plain-launch] #awaken.awakening{animation:awakenExit .24s ease-out for
 .nd-interpolated-water{display:block;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.awaken-archive>.nd-canva-water:not([data-atlas-ready]){animation:none}}
 @media(prefers-reduced-motion:reduce){.awaken-archive>.nd-canva-water[data-atlas-ready]{animation:none}}
-</style><link rel="stylesheet" href="cover-fx.css?v=492"><script src="cover-fx.js?v=492"></script><script src="die-flight.js?v=492"></script><script src="intro.js?v=492"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=492";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script><script>
+</style><link rel="stylesheet" href="cover-fx.css?v=493"><script src="cover-fx.js?v=493"></script><script src="die-flight.js?v=493"></script><script src="intro.js?v=493"></script><style>#replay{display:none!important}</style><style>.dice .cube,.dice .nd-directional-shell{position:absolute;inset:0;pointer-events:none}.dice .die-metal{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none}.dice.metal-rendered img{visibility:hidden}</style><script type="module">import {mountLaurelDice} from "../brand-laurel/dice.mjs?v=493";const die=document.querySelector(".dice");const cube=document.createElement("div");cube.className="cube";die.prepend(cube);die.closest("#emblem").classList.add("brand");mountLaurelDice(document);const shell=die.querySelector('.nd-directional-shell');if(shell)shell.append(die.querySelector('img'));const live=Boolean(die.querySelector('canvas.die-metal'));document.documentElement.dataset.introDieRenderer=live?'live':'fallback';document.dispatchEvent(new CustomEvent('nardino-intro-die-ready',{detail:{live}}));</script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=288"></script><script>
 (()=>{
  const wave=document.querySelector('.awaken-archive>.nd-canva-water');
  if(!wave||(!document.documentElement.hasAttribute('data-plain-launch')&&document.documentElement.dataset.ndIntro!=='waiting'))return;
- const atlas=new Image();
- atlas.src='./assets/canva-wave-loop.webp';
+ if(document.documentElement.hasAttribute('data-nd-still-wave'))return;
+ let atlas;
+ try{if(parent!==window&&parent.location.origin===location.origin)atlas=parent.ndCanvaAtlas;}catch{}
+ if(!atlas){atlas=new Image();atlas.src='./assets/canva-wave-loop.webp';}
  window.ndCanvaAtlas=atlas;
  function start(){
   if(!atlas.naturalWidth||wave.hasAttribute('data-atlas-ready'))return;
@@ -142,6 +146,8 @@ html[data-plain-launch] #awaken.awakening{animation:awakenExit .24s ease-out for
   const epoch=host.__ndCanvaEpoch??(host.__ndCanvaEpoch=now);
   for(const anim of wave.getAnimations())anim.startTime=epoch-performance.timeOrigin;
   window.ndCanvaClock=()=>Math.max(0,performance.timeOrigin+performance.now()-epoch);
+  let firstPaintScheduled=false;
+  const coverMoved=()=>{if(firstPaintScheduled)return;firstPaintScheduled=true;requestAnimationFrame(()=>window.dispatchEvent(new Event('nd-canva-first-motion')));};
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
    // Interpolate the same artwork on a bounded bitmap. The low-cost CSS
    // poster and the original sheet animation remain available as fallbacks.
@@ -166,11 +172,11 @@ html[data-plain-launch] #awaken.awakening{animation:awakenExit .24s ease-out for
      ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,boxW,boxH);
      layer(frame,1-mix);
      ctx.globalCompositeOperation='lighter';layer((frame+1)%45,mix);
-     if(first){wave.append(canvas);wave.dataset.interpolated='';first=false;}
+     if(first){wave.append(canvas);wave.dataset.interpolated='';first=false;coverMoved();}
     }
     requestAnimationFrame(paint);
-   }
-  }
+   }else coverMoved();
+  }else coverMoved();
   window.dispatchEvent(new Event('nd-canva-atlas-ready'));
  }
  if(atlas.complete)start();else atlas.addEventListener('load',start,{once:true});

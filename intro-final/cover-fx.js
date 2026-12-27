@@ -39,7 +39,7 @@
    groundShadow(rise);
   }
  };
- if(still.matches||!scene||!gate)return;
+ if(still.matches||root.hasAttribute('data-nd-still-wave')||!scene||!gate)return;
  // optional WebGL must never block the first paint or the real input gate.
  const bootDie=document.querySelector('.nd-boot-three');
  const diePhoto=new Image();
@@ -164,5 +164,10 @@
  gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){releaseFrame=lastFrame;released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
  }
- requestAnimationFrame(()=>{if("requestIdleCallback" in window)requestIdleCallback(startWaves,{timeout:230});else setTimeout(startWaves,140);});
+ let queued=false;
+ function queue(){if(queued)return;queued=true;
+  const work=()=>{if(!gate.isConnected||gate.disabled)return;startWaves();};
+  requestAnimationFrame(()=>{if("requestIdleCallback" in window)requestIdleCallback(work,{timeout:450});else setTimeout(work,90);});
+ }
+ window.addEventListener('nd-canva-first-motion',queue,{once:true});
 })();
