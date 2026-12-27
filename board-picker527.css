@@ -63,10 +63,10 @@ html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-pic
 }
 html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{
  position:static!important;inset:auto!important;
- width:clamp(74px,29svh,144px)!important;height:auto!important;max-width:100%!important;
+ width:min(100%,var(--nd-fixed-logo-width,310px),clamp(160px,38svh,310px))!important;height:auto!important;max-width:100%!important;
 }
 @media(orientation:landscape) and (max-height:420px){
  html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{
-  width:clamp(62px,24svh,94px)!important;
+  width:min(100%,var(--nd-fixed-logo-width,148px),clamp(96px,36svh,148px))!important;
  }
 }
