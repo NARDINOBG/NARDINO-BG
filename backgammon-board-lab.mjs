@@ -1738,7 +1738,7 @@ function showEntryMenu(board,openAI){
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
- void import('./sound-menu.mjs?v=532').catch(()=>{});
+ void import('./sound-menu.mjs?v=534').catch(()=>{});
  void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings')toolRow.querySelector('.site-notification-bell')?.click();}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;

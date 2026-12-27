@@ -1,4 +1,5 @@
-import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=1';
+import {createMacSoundPreview} from './sound-preview-mac.mjs?v=534';
+import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=534';
 import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=518';
 installGameAudio();
 
@@ -13,9 +14,12 @@ const body=panel.querySelector('.sound-body');
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
 const local=(en,fa)=>document.documentElement.lang.toLowerCase().startsWith('fa')?fa:en;
 const translated=[];
-const requestSound=createJoinMediaAlarm(()=>volumePercent('matchRequest'));
+const platform=navigator.userAgentData?.platform||navigator.platform||'';
+const desktopMac=/Mac/.test(platform+' '+navigator.userAgent)&&(navigator.maxTouchPoints||0)<2;
+const macPreview=desktopMac?createMacSoundPreview():null;
+const requestSound=macPreview?null:createJoinMediaAlarm(()=>volumePercent('matchRequest'));
 let requestPreview=0;
-function cancel(){++requestPreview;requestSound?.stopPreview();stopPreview();}
+function cancel(){++requestPreview;macPreview?.stop();requestSound?.stopPreview();stopPreview();}
 function bind(element,words){translated.push(()=>{element.textContent=local(...words)});return element;}
 function add(parent,k,words){
  const row=make('div');row.className='sound-row';row.dataset.key=k;
@@ -23,6 +27,15 @@ function add(parent,k,words){
  const label=bind(make('label'),words);label.htmlFor=range.id;label.className='sound-name';
  const out=make('output',range.value+'%');out.setAttribute('for',range.id);
  const audition=(restart)=>{
+  const value=Number(range.value);
+  if(macPreview){
+   if(!value){cancel();return;}
+   const revision=++requestPreview;
+   macPreview.play(k,value,()=>{
+    if(requestPreview===revision)void previewSound(k,value,false);
+   });
+   return;
+  }
   if(k==='matchRequest'&&requestSound){
    const revision=++requestPreview;
    stopPreview();

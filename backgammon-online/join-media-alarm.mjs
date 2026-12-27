@@ -1,10 +1,4 @@
-export function createJoinMediaAlarm(getVolume) {
- if (typeof Audio !== 'function') return null;
- const player = new Audio();
- player.preload = 'auto';
- let previousVolume = -1, token = 0, ready = false;
- function load(volume) {
-  if (previousVolume === volume) return;
+export function joinAlarmPreviewSource(volume) {
   const rate = 16000, frames = 8160;
   const bytes = new Uint8Array(44 + frames * 2), view = new DataView(bytes.buffer);
   const word = (i, s) => { for (const c of s) bytes[i++] = c.charCodeAt(0); };
@@ -22,7 +16,16 @@ export function createJoinMediaAlarm(getVolume) {
    view.setInt16(44+i*2,Math.round(32767*Math.max(-1,Math.min(1,sample*volume/100*.77))),true);
   }
   let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
-  player.src = 'data:audio/wav;base64,'+btoa(binary);
+  return 'data:audio/wav;base64,'+btoa(binary);
+}
+export function createJoinMediaAlarm(getVolume) {
+ if (typeof Audio !== 'function') return null;
+ const player = new Audio();
+ player.preload = 'auto';
+ let previousVolume = -1, token = 0, ready = false;
+ function load(volume) {
+  if (previousVolume === volume) return;
+  player.src = joinAlarmPreviewSource(volume);
   previousVolume = volume;
  }
  function begin(volume, fallback, preview = false) {
