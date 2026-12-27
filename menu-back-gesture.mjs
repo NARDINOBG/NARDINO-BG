@@ -1,6 +1,6 @@
 // Route scoped gestures to the existing Back action without taking over a game.
 export function bindMenuBack({canBack,goBack,isLandscape,mac=false,safeLeft=()=>0,layer}){
- const interactive='button,a,input,select,textarea,[role="button"],[contenteditable],nardino-logo';
+ const interactive='button,a,input,select,textarea,[role="button"],[contenteditable],nardino-logo,.nd-orbit-grab';
  const isInteractive=e=>e.target instanceof Element&&e.target.closest(interactive);
  let touch=null;
  const invoke=()=>{if(!canBack())return false;goBack();return true;};

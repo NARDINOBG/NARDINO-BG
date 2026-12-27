@@ -5,7 +5,7 @@
   root.dataset.nardinoPullRefresh = 'on';
   root.style.setProperty('overscroll-behavior-y','none');
   const fields='input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open]';
-  const logoDice='.brand .dice,.nd-directional-shell,nardino-logo[data-no-home-navigation]';
+  const logoDice='.brand .dice,.nd-directional-shell,nardino-logo[data-no-home-navigation],.nd-orbit-grab';
   const gameIgnore=fields+',button,a,[role="button"],[data-look],canvas,#dice,.checker,#checker-drops,.spot';
   const menuGesture=path=>Boolean(document.body?.hasAttribute('data-nardino-refresh-menu')||
     path.some(el=>el instanceof Element&&el.matches('.lab-entry:not([hidden])')));
@@ -46,6 +46,7 @@
     const path=event.composedPath();
     // A gesture here belongs to the draggable logo die, including downwards spins.
     if(path.some(el=>el instanceof Element&&el.matches(logoDice))){clear();return;}
+    if(root.classList.contains('board-lab-page')&&document.querySelector('body>.lab-entry:not([hidden])')){clear();return;}
     const menu=menuGesture(path);
     if(path.some(el=>el instanceof Element && el.matches(menu?fields:gameIgnore)) ||
       document.querySelector('dialog[open]') || !atTop(path)) return;

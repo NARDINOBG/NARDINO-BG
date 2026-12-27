@@ -133,7 +133,9 @@ function cube(){
   }
   die.append(face);
  });
- mover.append(canvas);return {mover,die,canvas,ctx};
+ const hit=document.createElement('span');hit.className='nd-orbit-grab';
+ mover.append(canvas,hit);
+ return {mover,die,canvas,ctx,hit,phase:0,roll:0,phaseVelocity:0,rollVelocity:0,held:null};
 }
 export function mountMenuOrbit(routes){
  const first=routes[0];
@@ -181,6 +183,37 @@ export function mountMenuOrbit(routes){
   if(right>0)blocks.push({l:width-right/unit,r:width+1,t:y,z:y+band});
  }
  const root=document.documentElement;
+ // Capture only a pointer that starts on the visible die. Rotation has its
+ // own phase and momentum, independent of the existing collision simulation.
+ function release(a,id,keepMomentum){
+  if(a.held?.id!==id)return;
+  if(!keepMomentum||performance.now()-a.held.at>110)a.phaseVelocity=a.rollVelocity=0;
+  a.held=null;delete a.hit.dataset.grabbing;
+ }
+ actors.forEach(a=>{
+  a.hit.addEventListener('pointerdown',e=>{
+   if(a.held||e.button!==0||!ok()||!stage.hasAttribute('data-running'))return;
+   try{a.hit.setPointerCapture(e.pointerId);}catch{return;}
+   a.held={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+   a.phaseVelocity=a.rollVelocity=0;
+   a.hit.dataset.grabbing='';e.preventDefault();
+  });
+  a.hit.addEventListener('pointermove',e=>{
+   const held=a.held;if(held?.id!==e.pointerId)return;
+   const now=performance.now(),ms=Math.max(8,now-held.at);
+   const sensitivity=Math.max(.4,65/Math.max(32,unit*.47));
+   const phase=(e.clientX-held.x)*.53*sensitivity,roll=(e.clientY-held.y)*.92*sensitivity;
+   a.phase+=phase;a.roll+=roll;
+   a.phaseVelocity=Math.max(-85,Math.min(85,phase/ms*1000));
+   a.rollVelocity=Math.max(-240,Math.min(240,roll/ms*1000));
+   held.x=e.clientX;held.y=e.clientY;held.at=now;
+   lastArt=-Infinity;
+  });
+  a.hit.addEventListener('pointerup',e=>release(a,e.pointerId,true));
+  a.hit.addEventListener('pointercancel',e=>release(a,e.pointerId,false));
+  a.hit.addEventListener('lostpointercapture',e=>release(a,e.pointerId,false));
+ });
+
  const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&root.dataset.labAnimations!=='off'&&!root.hasAttribute('data-nd-intro')&&unit>0;
  function fit(preserveScreen=false){
   const r=slot.getBoundingClientRect();
@@ -252,7 +285,7 @@ export function mountMenuOrbit(routes){
   record();try{if(sharedPose)sessionStorage.setItem(orbitKey,JSON.stringify(sharedPose));}catch{}
   stop();
  }
- function stop(){clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
+ function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
   stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
@@ -358,10 +391,19 @@ export function mountMenuOrbit(routes){
   pair.forEach((d,i)=>{
    const n=i?-1:1;
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
-   const actor=actors[i],{mover,die}=actor;
+   const actor=actors[i],{mover,die,canvas}=actor;
+   if(!actor.held&&(Math.abs(actor.phaseVelocity)>.04||Math.abs(actor.rollVelocity)>.04)){
+    const decay=Math.exp(-6*elapsed);
+    actor.phase+=actor.phaseVelocity*(1-decay)/6;actor.roll+=actor.rollVelocity*(1-decay)/6;
+    actor.phaseVelocity*=decay;actor.rollVelocity*=decay;
+   }
    mover.style.transform='translate3d('+(d.x*unit).toFixed(2)+'px,'+(d.y*unit).toFixed(2)+'px,0)';
-   die.style.transform='translate(-50%,-50%) rotateX('+d.rx.toFixed(2)+'deg) rotateY('+d.ry.toFixed(2)+'deg) rotateZ('+d.rz.toFixed(2)+'deg)';
-   if(artwork)renderGold(actor,(96+(i?58:20)+spin*(i?-2.9:3.2)%96)%96);
+   die.style.transform='translate(-50%,-50%) rotateX('+d.rx.toFixed(2)+'deg) rotateY('+(d.ry+actor.phase*3.75).toFixed(2)+'deg) rotateZ('+(d.rz+actor.roll).toFixed(2)+'deg)';
+   if(artwork||actor.held){
+    const phase=(i?58:20)+spin*(i?-2.9:3.2)+actor.phase;
+    renderGold(actor,((phase%96)+96)%96);
+   }
+   if(actor.roll)canvas.style.transform='translate(-50%,-50%) rotate('+actor.roll.toFixed(2)+'deg)';
   });
   if(!slot.hasAttribute('data-nd-orbit-running'))slot.dataset.ndOrbitRunning='';
   if(!stage.hasAttribute('data-running'))stage.dataset.running='';
