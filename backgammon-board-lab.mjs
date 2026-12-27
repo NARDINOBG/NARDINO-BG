@@ -1630,7 +1630,7 @@ function showEntryMenu(board,openAI){
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html','Feedback','بازخورد'),
-  menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
+  menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=530','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';

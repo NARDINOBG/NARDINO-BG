@@ -7,12 +7,12 @@ function node(tag,text,cls){
  if(cls)element.className=cls;
  return element;
 }
-function policyText(headingLevel){
+function policyText(headingLevel,source=documents,status=documentStatus){
  const content=node('div',null,'legal-text');
- for(const [id,en,fa,sections] of documents){
+ for(const [id,en,fa,sections] of source){
   const section=node('section');
   section.id='policy-'+id;
-  section.append(node('h'+headingLevel,t(en,fa)),node('p',documentStatus,'legal-draft'));
+  section.append(node('h'+headingLevel,t(en,fa)),node('p',status,'legal-draft'));
   for(const [heading,headingFa,body,bodyFa] of sections){
    section.append(node('h'+(headingLevel+1),t(heading,headingFa)),node('p',t(body,bodyFa)));
   }
@@ -20,9 +20,17 @@ function policyText(headingLevel){
  }
  return content;
 }
-export function legalPage(){
+export function legalPage({source=documents,status=documentStatus,tutorials=false}={}){
  const panel=node('section',null,'legal-panel');
- panel.append(node('h1',t('Legal & Policies','قوانین و سیاست‌ها')),policyText(2));
+ panel.append(node('h1',t('Legal & Policies','قوانین و سیاست‌ها')));
+ if(tutorials){
+  const info=node('p',t('This page describes using NARDINO. For the rules of backgammon, see ','این صفحه دربارهٔ استفاده از ناردینو است. برای قوانین تخته‌نرد، بخش '));
+  const link=node('a',t('Tutorials & Rules','آموزش‌ها و قوانین'));
+  link.href='./library.html?section=learning&group=backgammon'+(document.documentElement.lang==='fa'?'&lang=fa':'');
+  info.append(link,document.createTextNode(t('.',' را ببین.')));
+  panel.append(info);
+ }
+ panel.append(policyText(2,source,status));
  return panel;
 }
 export function registrationPolicies(consent){
