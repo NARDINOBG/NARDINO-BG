@@ -44,13 +44,17 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  const photoTarget=dieImage.closest('.dice');
  const flight=window.ndIntroDieFlight;
  const lateDie=Boolean(!reduced&&liveLaunch&&window.ndCoverFx&&flight);
- const flightStart=6.34,seatEnd=flightStart+(flight?.total??0);
+ const flightStart=.62,seatEnd=flightStart+(flight?.total??0);
  const dockStart=lateDie?seatEnd+.13:7.05;
- if(lateDie)window.ndIntroDiceBonus=age=>{
-  const u=clamp((age+.6-flightStart)/flight.travel);
-  return 11.2*u*u*(3-2*u);
- };
- let lateDone=false,settled=false,previousInterference=-1,docking=false,goal=null;
+ if(lateDie){
+  const turn=age=>clamp((age+.6-flightStart)/flight.travel);
+  window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
+  window.ndIntroDiceTilt=age=>{
+   const u=turn(age),envelope=Math.sin(Math.PI*u);
+   return [26*envelope*Math.sin(u*3*Math.PI),19*envelope*Math.sin(u*4*Math.PI)];
+  };
+ }
+ let takeoffAt,lateDone=false,settled=false,previousInterference=-1,docking=false,goal=null;
  const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
  refreshGoal();
  addEventListener('resize',refreshGoal,{passive:true});
@@ -73,11 +77,16 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  p.el.style.transform=p.base+`translate(${dx}px,${dy}px) scale(${scale})`;p.el.style.opacity=opacity;
  }
  if(lateDie&&!lateDone&&t>=flightStart){
-  const local=t-flightStart,rect=emblem.getBoundingClientRect();
+  const rect=emblem.getBoundingClientRect();
   const target={x:rect.left+rect.width*.5,y:rect.top+rect.height*.325,d:photoTarget.offsetWidth};
   const origin=window.ndCoverFx.source();
   // The moving element is the logo's real metal mesh, not the photographed cut-out.
   const airborne=window.ndCoverFx.takeOff();
+  if(airborne&&takeoffAt===undefined)takeoffAt=t;
+  const elapsed=Math.max(0,t-(takeoffAt??t));
+  const windowToSeat=Math.max(.5,flightStart+flight.travel-(takeoffAt??t));
+  const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
+  if(airborne||t>=flightStart+1.55){
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
   if(local>=flight.total||!airborne){
@@ -87,6 +96,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    photoTarget.style.zIndex='-1';
    photoTarget.style.opacity='1';
    photoTarget.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
+  }
   }
  }
  if(!settled&&t>=6.33){settled=true;for(const p of parts)p.el.style.willChange='auto';}

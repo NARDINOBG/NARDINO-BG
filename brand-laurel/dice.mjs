@@ -407,7 +407,7 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0}={}) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -569,7 +569,9 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       const age=steadyAge?steadyAge(realAge):realAge;
       // The touch handler already knows the pose; do not force computed style on every frame.
       const manual=liveShellPoses.get(shell)??transformOf(shell);
-      const matrix = manual.multiply(logoPose(Matrix,age+poseBonus(realAge),reduced));
+      let matrix = manual.multiply(logoPose(Matrix,age+poseBonus(realAge),reduced));
+      const tilt=reduced?null:poseTilt(realAge);
+      if(tilt)matrix=matrix.rotateAxisAngle(1,0,0,tilt[0]).rotateAxisAngle(0,0,1,tilt[1]);
       const hover = reduced ? 0 : .025 * Math.sin(age*1000 / 810);
       if(!reduced&&now>=nextGlint&&matrix.m33>.68&&!die.classList.contains('nd-dragging')){
         glintAt=now;glintMs=inRange(380,605);nextGlint=now+inRange(8400,19300);
@@ -625,7 +627,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
   const monitor=menu?menuVisibility(die):null;
-  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0});
+  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null});
   if(!live){
    if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);
