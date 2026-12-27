@@ -4,7 +4,7 @@ import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;
 if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{if(document.documentElement.dataset.labGameSound==='off')stopPreviewGameSounds();else void prepareAudio(true);});
-import {showPlayerProfile} from '../player-friends.mjs?v=daily-profile';
+import {showPlayerProfile} from '../player-friends.mjs?v=511';
 import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
@@ -1330,8 +1330,10 @@ function openProfile(side){
   return;
  }
  const stats=playerStats[side];
- const avatar=el(side==='w'?'profile-left':'profile-right').querySelector('img');
- void showPlayerProfile({name:username,localProfile:{
+ const frame=el(side==='w'?'profile-left':'profile-right');
+ const avatar=frame.querySelector('img');
+ const avatarArtwork=side==='b'&&computer?frame.querySelector('svg.lab-ai-rain'):null;
+ void showPlayerProfile({name:username,avatarArtwork,localProfile:{
   username,self:true,avatar_url:avatar?.src,
   progress:{games:stats.games,wins:stats.wins}
  }});

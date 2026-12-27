@@ -264,11 +264,12 @@ function menuReturn(source){
 function safeDestination(value){
  if(typeof value!=='string'||!value||value.startsWith('//'))return null;
  try{const url=new URL(value,accountBase);
-  const mainPage=/^\/(?:index|board-preview-menu|card-games|backgammon|backgammon-board|backgammon-board-lab|backgammon-history|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
+  const mainPage=/^\/(?:index|board-preview-menu|card-games|backgammon|backgammon-board|backgammon-board-lab|backgammon-history|backgammon-test|match|news|in-person-tournaments|nardino-iranian-set-sandbox|play|contacts|contact|feedback|hokm|shalam|blackjack|poker|poker-table|share|legal|library|poker-history|poker-rules|poker-training)\.html$/;
   const roomPage=/^\/backgammon-online\/(?:match|play|friendly-room|friendly|friendly-invitations|join-pending|tournaments|watch)\.html$/;
   const path=url.pathname.startsWith(accountBase.pathname)?'/'+url.pathname.slice(accountBase.pathname.length):url.pathname;
+  const extraPage=/^\/(?:backgammon-icon\/|backgammon-online\/board-preview\/)(?:index\.html)?$/;
   const chessPage=/^\/chess\/(?:index\.html)?$/;
-  if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)||chessPage.test(path)))return null;
+  if(url.origin!==location.origin||!(path==='/'||mainPage.test(path)||roomPage.test(path)||chessPage.test(path)||extraPage.test(path)))return null;
   const target=new URL(path.slice(1)||'index.html',accountBase);target.search=url.search;target.hash=url.hash;if(target.pathname===new URL('board-preview-menu.html',accountBase).pathname)return menuReturn(target);
   if(target.pathname===new URL('index.html',accountBase).pathname){
    const callback=/^(?:access_token|refresh_token|token|token_hash|code|error|state|session)$/i;

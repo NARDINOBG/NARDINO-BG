@@ -1,3 +1,4 @@
+import {requireAccount} from './account-gate.mjs?v=511&document=1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=508';
 import './button-haptics.mjs?v=277';
@@ -1867,6 +1868,7 @@ function showEntryMenu(board,openAI){
  play.addEventListener('click',()=>openLauncher(()=>goPanel('ai')));
 }
 
+if(!await requireAccount())await new Promise(()=>{});
 const onlineStage=new URLSearchParams(location.search).get('stage')==='online';
 const status = document.querySelector('#lab-status');
 try {
@@ -2216,7 +2218,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=441-result-choices');
+   await import(root+'backgammon-play/game-v16.js?v=511');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

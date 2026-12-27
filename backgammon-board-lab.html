@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" class="board-lab-page">
-<head>
+<head><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="510">
+<meta name="board-preview-version" content="511">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=503">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
@@ -808,21 +808,22 @@ html.nardino-embedded-match.spectator #board #pieces .checker{width:var(--lab-re
 .board-lab #inspect-analysis .lab-analysis-legend{display:flex;flex-wrap:wrap;gap:.4em 1em}
 .board-lab #inspect-analysis .lab-analysis-legend span::before{content:"";display:inline-block;width:1.2em;margin-inline-end:.35em;vertical-align:.24em;border-top:2px solid currentColor}
 .board-lab #inspect-analysis .lab-analysis-legend .lab-analysis-suggested::before{border-top-style:dashed}
-.board-lab #board #profile-right .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;overflow:hidden;z-index:1;color:#65ff42;font:800 13px ui-monospace,monospace;text-anchor:middle;opacity:1;transition:opacity .18s linear}
-.board-lab #board #profile-right .lab-ai-rain .lab-ai-pcb-trace{fill:none;stroke:#ca923f;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
-.board-lab #board #profile-right .lab-ai-rain .lab-ai-pcb-node{fill:#d9a758;opacity:.72}
-.board-lab #board #profile-right .lab-ai-rain .lab-ai-pcb-pulse{fill:none;stroke:#ffe0a1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 100;stroke-dashoffset:10;filter:drop-shadow(0 0 1px #ffc25c);animation:lab-ai-pcb-flow var(--pcb-time) linear var(--pcb-delay) infinite}
+.board-lab .player-profile-binary{background:radial-gradient(circle,#143840,#071220)}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;overflow:hidden;z-index:1;color:#65ff42;font:800 13px ui-monospace,monospace;text-anchor:middle;opacity:1;transition:opacity .18s linear}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain .lab-ai-pcb-trace{fill:none;stroke:#ca923f;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.62}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain .lab-ai-pcb-node{fill:#d9a758;opacity:.72}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain .lab-ai-pcb-pulse{fill:none;stroke:#ffe0a1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 100;stroke-dashoffset:10;filter:drop-shadow(0 0 1px #ffc25c);animation:lab-ai-pcb-flow var(--pcb-time) linear var(--pcb-delay) infinite}
 @keyframes lab-ai-pcb-flow{from{stroke-dashoffset:10}to{stroke-dashoffset:-100}}
-html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-pcb-pulse{display:none}
-@media(prefers-reduced-motion:reduce){.board-lab #board #profile-right .lab-ai-pcb-pulse{display:none}}
-.board-lab #board #profile-right .lab-ai-rain text{fill:currentColor;paint-order:stroke}
-.board-lab #board #profile-right .lab-ai-rain .lab-ai-rain-head{fill:#d6ffb3;filter:drop-shadow(0 0 1.2px #76ff28)}
-.board-lab #board #profile-right .lab-ai-rain-stream{animation:lab-ai-profile-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
+html[data-lab-animations="off"] :is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-pcb-pulse{display:none}
+@media(prefers-reduced-motion:reduce){:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-pcb-pulse{display:none}}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain text{fill:currentColor;paint-order:stroke}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain .lab-ai-rain-head{fill:#d6ffb3;filter:drop-shadow(0 0 1.2px #76ff28)}
+:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain-stream{animation:lab-ai-profile-rain-fall var(--rain-time) linear var(--rain-delay) infinite}
 @keyframes lab-ai-profile-rain-fall{from{transform:translateY(-14px)}to{transform:translateY(198px)}}
 @keyframes lab-ai-rain-fall{from{transform:translateY(-8px)}to{transform:translateY(162px)}}
 .board-lab #board[data-turn-cue="local"] #profile-right .lab-ai-rain{opacity:.43}
-html[data-lab-animations="off"] .board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
-@media(prefers-reduced-motion:reduce){.board-lab #board #profile-right .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
+html[data-lab-animations="off"] :is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}
+@media(prefers-reduced-motion:reduce){:is(.board-lab #board #profile-right,.board-lab .player-profile-binary) .lab-ai-rain-stream{animation:none;transform:translateY(var(--rain-rest))}}
 .board-lab-page .lab-entry{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(148deg,rgba(28,47,83,.60),rgba(9,20,40,.66));-webkit-backdrop-filter:blur(4px) saturate(.9);backdrop-filter:blur(4px) saturate(.9)}
 .board-lab-page .lab-entry[hidden]{display:none}
 .board-lab-page .lab-entry-refresh{position:fixed;top:max(5px,env(safe-area-inset-top,0px));right:max(6px,env(safe-area-inset-right,0px));z-index:4;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:#f8db9e;cursor:pointer;touch-action:manipulation}
@@ -2279,6 +2280,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=510"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=511"></script>
 </body>
 </html>

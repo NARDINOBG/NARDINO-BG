@@ -32,7 +32,7 @@ function stat(label,value){
  row.append(element('dt',label),element('dd',value));return row;
 }
 
-export async function showPlayerProfile({userId=null,playerKey=null,name='',game='backgammon',localProfile=null}){
+export async function showPlayerProfile({userId=null,playerKey=null,name='',game='backgammon',localProfile=null,avatarArtwork=null}){
  dialog?.close();
  const panel=element('dialog');
  ensureProfileStyles();
@@ -69,7 +69,16 @@ export async function showPlayerProfile({userId=null,playerKey=null,name='',game
   const username=profile.username||name;
   const portrait=element('div',[...username.trim()][0]?.toUpperCase()??'');
   portrait.className='player-profile-avatar';portrait.setAttribute('aria-hidden','true');
-  if(profile.avatar_url?.startsWith('https://')){
+  if(localProfile&&avatarArtwork instanceof SVGSVGElement){
+   portrait.textContent='';portrait.classList.add('player-profile-binary');
+   const art=avatarArtwork.cloneNode(true);
+   const clip=art.querySelector('clipPath[id]'),oldId=clip?.id;
+   if(oldId){clip.id='nd-profile-dialog-binary-clip';
+    for(const group of art.querySelectorAll('[clip-path]'))
+     if(group.getAttribute('clip-path')==='url(#'+oldId+')')group.setAttribute('clip-path','url(#'+clip.id+')');
+   }
+   portrait.append(art);
+  }else if(profile.avatar_url?.startsWith('https://')){
    const avatar=element('img');avatar.src=profile.avatar_url;avatar.alt='';avatar.referrerPolicy='no-referrer';
    avatar.onerror=()=>avatar.remove();portrait.append(avatar);
   }

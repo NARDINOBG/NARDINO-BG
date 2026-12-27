@@ -1,0 +1,61 @@
+import {storedSession,verifiedSession} from './portal-session.mjs';
+
+const root=document.documentElement;
+const inPersian=()=>{
+ try{return (localStorage.getItem('nardino-language')||root.lang)==='fa';}catch{return root.lang==='fa';}
+};
+function signInURL(destination){
+ const account=new URL('./account.html',import.meta.url);
+ const requested=new URL(destination,location.href);
+ if(requested.origin!==location.origin)return account;
+ const sensitive=/^(?:access_token|refresh_token|token|token_hash|code|state|session|error)$/i;
+ for(const key of Array.from(requested.searchParams.keys()))if(sensitive.test(key))requested.searchParams.delete(key);
+ if(Array.from(new URLSearchParams(requested.hash.slice(1)).keys()).some(k=>sensitive.test(k)))requested.hash='';
+ account.searchParams.set('return',requested.pathname+requested.search+requested.hash);
+ if(inPersian())account.searchParams.set('lang','fa');
+ return account;
+}
+function cover(message,{retry=false}={}){
+ const render=()=>{
+  if(['granted','redirecting'].includes(root.dataset.nardinoAccess))return;
+  let box=document.getElementById('nd-access-cover');
+  if(!box){box=document.createElement('section');box.id='nd-access-cover';box.setAttribute('role','status');
+   box.style.cssText='position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:12px;padding:24px;background:#251b2b;color:#fff0cb;font:500 16px system-ui;z-index:2147483647';document.body.append(box);}
+  const title=document.createElement('strong');title.textContent='NARDINO';
+  const status=document.createElement('span');status.textContent=message;
+  box.replaceChildren(title,status);
+  if(retry){const button=document.createElement('button');button.type='button';button.textContent=inPersian()?'تلاش دوباره':'Try again';
+   button.addEventListener('click',()=>location.reload());box.append(button);}
+ };
+ if(document.body)render();else document.addEventListener('DOMContentLoaded',render,{once:true});
+}
+function boundedVerification(){
+ let timer;
+ return Promise.race([verifiedSession(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
+}
+let access;
+export function requireAccount(destination=location.href){
+ return access??=(async()=>{
+  root.dataset.nardinoAccess='checking';
+  const redirect=()=>{
+   root.dataset.nardinoAccess='redirecting';
+   location.replace(signInURL(destination).href);return false;
+  };
+  if(!storedSession())return redirect();
+  const fa=inPersian();cover(fa?'در حال بررسی حساب…':'Checking your account…');
+  try{
+   if(!await boundedVerification())return redirect();
+   root.dataset.nardinoAccess='granted';
+   document.getElementById('nd-access-cover')?.remove();
+   const bounced=()=>{if(!storedSession())redirect();};
+   window.addEventListener('pageshow',bounced);
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)bounced();});
+   return true;
+  }catch{
+   root.dataset.nardinoAccess='offline';
+   cover(fa?'بررسی ورود ممکن نشد. اینترنت رو چک کن.':'Couldn’t verify your sign-in. Check your connection.',{retry:true});
+   return false;
+  }
+ })();
+}
+if(new URL(import.meta.url).searchParams.has('document'))void requireAccount();
