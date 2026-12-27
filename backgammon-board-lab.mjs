@@ -314,7 +314,8 @@ function boardMiniFace(id,look,side){
   sharedCheckerRail(origin,96.9,span,miniIranianSeatDepth,miniIranianCheckerRadius,true,c[9],c[10],c[8],1,35.9,[c[5],c[3]]):modernMiniStorage(side,c);
  const grain=(iranian||id==='stone'?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
- const hinges=iranian?[20,84].map(y=>brassHingeWing(side==='left'?51.9:.1,y,side,.30)).join(''):'';
+ // Keep the small brass hinge plates entirely inside the centre seam, clear of the checker rail.
+ const hinges=iranian?[20,84].map(y=>brassHingeWing(side==='left'?51.9:.1,y,side,.135)).join(''):'';
  return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/>'+hinges+'</svg>';
 }
 function carvedTrim(c){
