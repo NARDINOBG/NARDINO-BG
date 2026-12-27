@@ -56,3 +56,17 @@
 .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-menu-die-slot{--menu-die-size:var(--picker-die-size)}
 .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-css-die{--die-size:var(--picker-die-size)}
 .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-choice-halo{inset:1px 2px}
+/* The docked, fixed launcher logo must flow above these two compact panels. */
+html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-picker]{
+ inset-block-start:var(--nd-fixed-logo-y,24px);inset-block-end:auto;
+ margin-block:0;max-height:calc(100svh - var(--nd-fixed-logo-y,24px) - 9px);
+}
+html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{
+ position:static!important;inset:auto!important;
+ width:clamp(74px,29svh,144px)!important;height:auto!important;max-width:100%!important;
+}
+@media(orientation:landscape) and (max-height:420px){
+ html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{
+  width:clamp(62px,24svh,94px)!important;
+ }
+}
