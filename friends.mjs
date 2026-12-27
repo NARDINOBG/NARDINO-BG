@@ -38,11 +38,11 @@ function presenceLight(value){
 }
 export function renderFriends(root){
  const view=element('div','','nd-friends-view');view.dir=document.documentElement.lang==='fa'?'rtl':'ltr';
- const lookup=element('form','','nd-friend-lookup');
- const label=element('label',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'),'nd-friend-label');
- const input=element('input');input.id='friend-lookup-player-id';label.htmlFor=input.id;input.type='search';input.dir='ltr';
+ const lookup=element('form','','nd-friend-lookup');lookup.setAttribute('role','search');lookup.autocomplete='off';
+ const label=element('label',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');
+ const input=element('input');input.id='nd-friend-query';input.name='nd-friend-query';label.htmlFor=input.id;input.type='search';input.dir='ltr';
  input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='search';input.maxLength=32;input.required=true;
- input.placeholder=l('e.g. mehrdad1','مثلاً mehrdad1');
+ input.placeholder=l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن');
  const search=element('button',l('Find player','جست‌وجو'),'nd-friend-action');search.type='submit';search.disabled=true;
  const field=element('div','','nd-friend-search-field');field.append(input,search);
  const result=element('div','','nd-friend-search-result');result.hidden=true;result.setAttribute('aria-live','polite');

@@ -1,4 +1,4 @@
-import {renderFriends} from './friends.mjs?v=540';
+import {renderFriends} from './friends.mjs?v=542';
 import {pageShareURL} from './brand-component.mjs?v=517';
 import {l,element,action,row} from './practice-ui.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
