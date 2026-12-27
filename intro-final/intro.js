@@ -44,15 +44,18 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  const photoTarget=dieImage.closest('.dice');
  const flight=window.ndIntroDieFlight;
  const lateDie=Boolean(!reduced&&liveLaunch&&window.ndCoverFx&&flight);
- // Start reacting sooner without bringing the landing forward past the crown.
- const flightStart=.34,seatEnd=.62+(flight?.total??0);
- const dockStart=lateDie?seatEnd+.13:7.05;
+ // Complete the die landing before either scratch burst; keep the whole-logo docking beat.
+ const flightStart=.30,seatEnd=4.08,landingSeconds=.42;
+ const dockStart=lateDie ? .75+(flight?.total??0) : 7.05;
  const toFlightClock=(elapsed,begin)=>{
-  const untilSeat=Math.max(.5,seatEnd-(flight.total-flight.travel)-begin);
-  return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+elapsed-untilSeat;
+  const untilSeat=Math.max(.5,seatEnd-landingSeconds-begin);
+  return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+(elapsed-untilSeat)*(flight.total-flight.travel)/landingSeconds;
  };
  if(lateDie){
-  const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
+  const turn=age=>{
+   const begin=takeoffAt??flightStart;
+   return clamp((toFlightClock(Math.max(0,age+.6-begin),begin)-1.02)/(flight.travel-1.02));
+  };
   window.ndIntroDiceStart=age=>{
    const elapsed=age+.6-(takeoffAt??flightStart);
    const u=clamp((elapsed-.10)/1.44);
@@ -149,7 +152,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
      return;
    }
  }else if(!goal){
-   const f=clamp((t-(lateDie?seatEnd:6.45))/.85),ease=f*f*(3-2*f);
+   const f=clamp((t-(lateDie?dockStart-.13:6.45))/.85),ease=f*f*(3-2*f);
    emblem.style.transform=`translate(-50%,${-50-30*ease}%) scale(${1-.34*ease})`;
  }
  if(t<(lateDie?dockStart+2.05:9))raf=requestAnimationFrame(frame);

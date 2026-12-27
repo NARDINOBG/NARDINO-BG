@@ -21,7 +21,8 @@
     const v=clamp((t-.10)/(rise-.10)),e=v*v*(3-2*v);
     return {x:start.x,y:start.y-up*e,sx:initial*(1+.10*e),sy:initial*(1+.10*e),phase:'rise'};
    }
-   const r=clipped(w*.97,h*.30),l=clipped(w*.035,h*.61),r2=clipped(w*.97,h*.025);
+   const swing=(x,y)=>clipped(mix(target.x,x,.74),mix(target.y,y,.74));
+   const r=swing(w*.97,h*.30),l=swing(w*.035,h*.61),r2=swing(w*.97,h*.025);
    const legs=[
     [source,clipped(source[0]-.055*w,source[1]-.035*h),clipped(r[0]-.14*w,r[1]+.095*h),r],
     [r,clipped(r[0]-.20*w,r[1]+.14*h),clipped(l[0]+.19*w,l[1]+.05*h),l],

@@ -31,3 +31,14 @@ html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position
 @media(prefers-reduced-motion:reduce){
  html.board-lab-page body.board-lab >.lab-entry::before{animation:none!important}
 }
+
+
+/* Continue the menu artwork to the window edge, including the safe-area canvas.
+   Only the backdrop bleeds; the existing safe-area padding on controls is preserved. */
+html.board-lab-page:not([data-nd-intro]):has(body.board-lab>.lab-entry:not([hidden])>.lab-entry-first:not([hidden])){
+ background:var(--nd-board-scene) var(--nd-board-position)/cover no-repeat fixed #201321;
+ color-scheme:dark;
+}
+html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])){
+ inset:0;
+}
