@@ -149,6 +149,7 @@ export function mountMenuOrbit(routes){
  const stage=document.createElement('span');stage.className='nd-orbit-stage';stage.setAttribute('aria-hidden','true');
  const actors=[cube(),cube()];stage.append(...actors.map(x=>x.mover));document.body.append(stage);
  const phone=matchMedia('(pointer:coarse) and (max-height:950px)');
+ const desktopMac=document.documentElement.hasAttribute('data-nardino-desktop-mac');
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
@@ -314,11 +315,15 @@ export function mountMenuOrbit(routes){
   const r=slot.getBoundingClientRect();
   if(!r.height){unit=0;return;}
   const viewport=window.visualViewport;
+  const vw=viewport?.width??innerWidth,vh=viewport?.height??innerHeight;
   const mobile=phone.matches;
-  const left=mobile?(viewport?.offsetLeft??0):r.left;
-  const xSpan=mobile?(viewport?.width??innerWidth):r.width;
-  const bottom=mobile?((viewport?.offsetTop??0)+(viewport?.height??innerHeight)-2):r.bottom;
-  const wide=mobile&&(viewport?.width??innerWidth)>(viewport?.height??innerHeight);
+  // Mac menu artwork had been supplying the small desktop die-slot as the
+  // entire playable area. Use the same viewport and collision map as landscape iPhone.
+  const wide=(mobile||desktopMac)&&vw>vh;
+  const viewportArena=mobile||wide;
+  const left=viewportArena?(viewport?.offsetLeft??0):r.left;
+  const xSpan=viewportArena?vw:r.width;
+  const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
   let top=wide?(viewport?.offsetTop??0):r.top;
   // On small portrait screens the search card can grow after loading player
   // information. Keep the complete die and its touch area below that card.
