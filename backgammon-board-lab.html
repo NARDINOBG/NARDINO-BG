@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="564">
+<meta name="board-preview-version" content="565">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=562">
 <script>
@@ -2319,6 +2319,16 @@ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(
  position:absolute;z-index:4;inset:auto 0 calc(100% + 4px);width:100%;max-width:100%;margin:0;
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=563"></script>
+<style id="lab-iphone-portrait-photo-565">
+@media(orientation:portrait) and (max-width:600px){
+ html.board-lab-page[data-nardino-iphone] body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
+  background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#0f0a153b 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745),url('/NARDINO-BG/intro-final/assets/backgammon-portrait-logo-gold.webp') center/cover no-repeat #201321!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab:has(>.lab-entry:not([hidden]))>.lab-portrait-board-art{display:none!important}
+ html.board-lab-page[data-nardino-iphone] body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=565"></script>
 </body>
 </html>

@@ -1840,7 +1840,7 @@ function showEntryMenu(board,openAI){
   boardDice.querySelector('linearGradient').id='lab-landscape-ivory';
   for(const face of boardDice.querySelectorAll('[fill="url(#lab-portrait-ivory)"]'))face.setAttribute('fill','url(#lab-landscape-ivory)');
   board.querySelector('.lab-landscape-board-dice')?.remove();
-  board.append(boardDice);layer.before(portrait);syncSetupAxis();
+  board.append(boardDice);if(!iphone)layer.before(portrait);syncSetupAxis();
  });
  bindMenuRotation(()=>layer.isConnected&&!layer.hidden,()=>{
   if(layer.scrollTop)layer.scrollTop=0;
