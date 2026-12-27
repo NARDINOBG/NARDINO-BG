@@ -159,5 +159,7 @@ body>.nd-orbit-stage[data-running][data-orbit-continuing]{animation:none;opacity
 }
 .nd-orbit-grab[data-grabbing]{cursor:grabbing}
 
-.nd-orbit-metal{position:absolute;left:0;top:0;width:var(--nd-orbit-render);height:var(--nd-orbit-render);transform:translate(-50%,-50%);pointer-events:none}
+/* The rounded logo mesh occupies 61% of its canvas; the earlier atlas
+   occupied 88%. Scale the painting, not the collision or touch bounds. */
+.nd-orbit-metal{position:absolute;left:0;top:0;width:calc(var(--nd-orbit-render) * 1.44);height:calc(var(--nd-orbit-render) * 1.44);transform:translate(-50%,-50%);pointer-events:none}
 .nd-orbit-metal[hidden],.nd-orbit-metal-ready>:is(.nd-orbit-gold,.nd-orbit-cube){display:none}
