@@ -25,6 +25,11 @@ export function newOrbitPair(w,random=Math.random){
  return [{x:radius+.008,y:.45,vx:speed,vy:turn,rx:22,ry:-31,rz:5},
          {x:w-radius-.008,y:.55,vx:-speed*.93,vy:-turn*.35,rx:-17,ry:34,rz:-8}];
 }
+// Measure the die's own box, not the changing room layout or the rotating faces.
+export function orbitLogoEdge(measured,logoWidth,logoHeight){
+ if(Number.isFinite(measured)&&measured>1)return measured;
+ return Math.min(logoWidth*.96,logoHeight*1.06,760)*.267;
+}
 function contain(d,w,h=1,R=radius){
  const hit=d.x<R||d.x>w-R||d.y<R||d.y>h-R;
  if(d.x<R){d.x=R+(R-d.x);d.vx=Math.abs(d.vx);}
@@ -171,19 +176,44 @@ export function mountMenuOrbit(routes){
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
- let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
+ let landscape=false,visualEdge=0,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
+ const logoGauge=document.createElement('span');
+ logoGauge.style.cssText='position:fixed;top:0;left:0;width:var(--nd-fixed-logo-width,0px);height:var(--nd-fixed-logo-height,0px);visibility:hidden;pointer-events:none';
+ logoGauge.setAttribute('aria-hidden','true');document.body.append(logoGauge);
  const layer=section.closest('.lab-entry');
- let pickerBlock=null,fullBoardPreview=false;
+ let pickerBlock=null,fullBoardPreview=false,arenaExpanded=false,logoViewport='',cachedLogoEdge=0;
  const activePickerSurface=()=>{
   const picker=layer?.querySelector('.lab-cosmetics-picker[open]');
   if(!picker)return null;
   return picker.hasAttribute('data-main-cosmetics-picker')?(picker.querySelector('.lab-cosmetics-grid')??picker):picker;
  };
+ const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
+ let roomBlock=null;
+ function updateLogoSize(){
+  const brand=layer?.querySelector(':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
+  const die=isMain?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
+  const frame=logoGauge.getBoundingClientRect();
+  const viewport=window.visualViewport;
+  const viewportKey=[Math.round(viewport?.width??innerWidth),Math.round(viewport?.height??innerHeight)].join('x');
+  if(logoViewport!==viewportKey){logoViewport=viewportKey;cachedLogoEdge=0;}
+  const expected=orbitLogoEdge(undefined,frame.width||live?.width||0,frame.height||live?.height||0);
+  // The shadow DOM may briefly contain a natural-size unstyled mark.
+  if(isMain&&die?.width>expected*.65&&die.width<expected*1.35)cachedLogoEdge=die.width;
+  const edge=cachedLogoEdge||expected;
+  if(edge>1)visualEdge=edge;
+  if(unit>0&&visualEdge>1){
+   bodyRadius=(radius/.47)*visualEdge/unit;
+   stage.style.setProperty('--nd-orbit-edge',visualEdge+'px');
+   // The logo's own WebGL canvas is twice its die box; the floating renderer applies 1.44.
+   stage.style.setProperty('--nd-orbit-render',(visualEdge*2/1.44)+'px');
+  }
+ }
  function mapObstacles(){
+  updateLogoSize();
   const toBlock=(r,mask)=>({l:(r.left-originX)/unit,t:(r.top-originY)/unit,r:(r.right-originX)/unit,z:(r.bottom-originY)/unit,mask});
   const add=element=>{const a=element.getBoundingClientRect();if(a.width>1&&a.height>1&&getComputedStyle(element).visibility==='visible')blocks.push(toBlock(a));};
-  blocks=[];pickerBlock=null;
+  blocks=[];pickerBlock=null;roomBlock=null;
   const picker=activePickerSurface();
   if(picker&&unit>0){
    const rect=picker.getBoundingClientRect();
@@ -192,9 +222,14 @@ export function mountMenuOrbit(routes){
     blocks.push(pickerBlock);
    }
   }
-  if(!landscape||!layer)return;
+  if(!layer)return;
   const card=section.querySelector('.lab-entry-card');
-  if(card){
+  if(isRoom()&&card){
+   const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
+   if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:2/unit};blocks.push(roomBlock);}
+  }
+  if(!landscape&&!isRoom()&&!arenaExpanded)return;
+  if(card&&!isRoom()){
    const modes=section.querySelector('.lab-entry-modes');
    if(isMain&&modes&&!modes.hidden)add(modes);
    else{
@@ -352,19 +387,23 @@ export function mountMenuOrbit(routes){
   // Mac menu artwork had been supplying the small desktop die-slot as the
   // entire playable area. Use the same viewport and collision map as landscape iPhone.
   const wide=(mobile||desktopMac)&&vw>vh;
-  const viewportArena=mobile||wide;
+  const room=isRoom()&&(mobile||desktopMac);
+  const viewportArena=mobile||desktopMac;
   const left=viewportArena?(viewport?.offsetLeft??0):r.left;
   const xSpan=viewportArena?vw:r.width;
   const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
-  let top=wide?(viewport?.offsetTop??0):r.top;
+  let top=(wide||room)?(viewport?.offsetTop??0):r.top;
   // On small portrait screens the search card can grow after loading player
   // information. Keep the complete die and its touch area below that card.
   const quick=mobile&&!wide?section.querySelector('.lab-quick-panel:not([hidden])'):null;
   if(quick){const panel=quick.getBoundingClientRect();if(panel.height>0)top=Math.max(top,panel.bottom+8);}
-  const nextUnit=Math.min(r.height,Math.max(0,bottom-Math.max(r.top,top)));
+  arenaExpanded=viewportArena&&!wide&&!room&&visualEdge>1&&bottom-top<visualEdge*1.65;
+  if(arenaExpanded)top=viewport?.offsetTop??0;
+  const nextUnit=Math.min(r.height,Math.max(0,bottom-(room?top:Math.max(r.top,top))));
   if(nextUnit<8){unit=0;return;}
   const w=Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
-  bodyRadius=radius*(wide?1.5:1);
+  if(!(visualEdge>1))visualEdge=nextUnit*.47*(wide?1.5:1);
+  bodyRadius=(radius/.47)*visualEdge/nextUnit;
   if(pair&&preserveScreen&&unit>0){
    const factor=unit/nextUnit;
    for(const d of pair){
@@ -389,8 +428,9 @@ export function mountMenuOrbit(routes){
   const dimensions=[left,top,xSpan,bottom-top,unit,wide].join(':');
   if(stage.dataset.orbitBounds!==dimensions){
    stage.dataset.orbitBounds=dimensions;
-   stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px;--nd-orbit-edge:'+(unit*.47*(wide?1.5:1))+'px;--nd-orbit-render:'+(unit*.70*(wide?1.5:1))+'px';
+   stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px';
   }
+  updateLogoSize();
  }
  function begin(){
   const offset=Math.min(bodyRadius*(.40+Math.random()*.21),Math.max(.01,(height-(landscape?laneTop:0)-2*bodyRadius)*.43))*(Math.random()<.5?-1:1);
@@ -427,7 +467,7 @@ export function mountMenuOrbit(routes){
  }
  function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
-  clearInterval(watchdog);dragEvents.abort();stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
+  clearInterval(watchdog);dragEvents.abort();stop();stage.remove();logoGauge.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('nardino-orbit-obstacles',refresh);
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
@@ -539,7 +579,8 @@ export function mountMenuOrbit(routes){
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
    const actor=actors[i],{mover,die,metal}=actor;
    // A die/die collision can move a body back into the panel after the wall step.
-   mover.style.visibility=pickerBlock&&keepOutsidePicker(d,pickerBlock,width,height,bodyRadius)===-1?'hidden':'';
+   const blocked=pickerBlock??roomBlock;
+   mover.style.visibility=blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.
    // Advance the same visual phase after release so there is no catch-up jump.
    if(actor.visualSpin===null)actor.visualSpin=spin;
@@ -555,7 +596,7 @@ export function mountMenuOrbit(routes){
     const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
     let painted=false;
-    try{painted=!!(pose&&actor.paintMetal?.(pose,unit*.70*(landscape?1.5:1)));}
+    try{painted=!!(pose&&actor.paintMetal?.(pose,visualEdge*2/1.44));}
     catch{actor.paintMetal=null;}
     if(metal.hidden===painted){metal.hidden=!painted;mover.classList.toggle('nd-orbit-metal-ready',painted);}
     if(!painted){

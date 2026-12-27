@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="560">
+<meta name="board-preview-version" content="563">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=526">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=562">
 <script>
@@ -1660,10 +1660,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=503"></noscript>
 <script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=463';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=563';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/logo-dock.css?v=463"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/logo-dock.css?v=563"></noscript>
 <main aria-label="Nardino backgammon board preview">
   <p id="lab-status" role="status">Loading board…</p>
 </main>
@@ -2238,9 +2238,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  html.board-lab-page[data-nardino-iphone] .lab-search-active .lab-quick-actions{grid-area:actions}
 }
 @media(orientation:portrait) and (max-width:600px){
- html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
-  padding-block-start:max(env(safe-area-inset-top,0px),calc(var(--nd-fixed-content-top) + clamp(3px,2svh - 6px,12px)))!important;
- }
  html.board-lab-page[data-nardino-iphone] .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{
   grid-template-areas:"title title" "rules rules" "length length" "roll cube" "right right";
   gap:clamp(3px,1svh - 2px,7px) 8px;
@@ -2258,9 +2255,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 
 /* Use the extra height on taller phones, but preserve both visible dice on short phones. */
 @media(orientation:portrait) and (max-width:600px) and (min-height:715px){
- html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
-  padding-block-start:calc(var(--nd-fixed-content-top) + 9px)!important;
- }
 }
 @media(orientation:portrait) and (max-width:600px) and (max-height:714px){
  html.board-lab-page[data-nardino-iphone] .lab-entry .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-create{row-gap:3px}
@@ -2277,15 +2271,54 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
 }
 
 @media(orientation:landscape) and (min-width:560px) and (max-width:739px) and (max-height:390px){
- html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
-  padding-top:max(12px,env(safe-area-inset-top,0px))!important;
- }
  html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm){
-  width:calc(50vw - var(--nd-fixed-logo-width)/2 - max(26px,env(safe-area-inset-left,0px) + 12px));
+  width:calc(50vw - var(--lab-room-original-logo-width,var(--nd-fixed-logo-width))/2 - max(26px,env(safe-area-inset-left,0px) + 12px));
   margin-inline:0 auto!important;
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=560"></script>
+<style id="lab-create-room-anchor-563">
+/* The room's width, surface, form and invitation logic stay as they were. */
+html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
+ --nd-fixed-logo-height:calc(var(--nd-fixed-logo-width) / 1.54);
+ --lab-room-anchor:calc(var(--nd-fixed-logo-y) + var(--nd-fixed-logo-height) + 9px);
+ --lab-room-original-logo-width:min(78vw,clamp(128px,38svh,370px));
+ --lab-phone-axis-shift:0px;
+ padding-block-start:var(--lab-room-anchor)!important;
+ padding-block-end:max(6px,env(safe-area-inset-bottom,0px))!important;
+ grid-template-rows:minmax(0,1fr)!important;align-content:start!important;align-items:start!important;overflow:hidden;
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm){
+ position:relative;grid-row:1!important;align-self:start!important;align-content:start!important;margin-block:0!important;
+ grid-template-rows:max-content!important;row-gap:0!important;padding-block:0!important;
+ max-block-size:calc(100svh - var(--lab-room-anchor) - max(6px,env(safe-area-inset-bottom,0px)));
+ overflow:auto;overscroll-behavior:contain;
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm)>.lab-entry-card{
+ grid-row:1!important;align-self:start!important;margin-block:0!important;padding-block:0!important;min-block-size:0!important;
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm)>.nd-section-dice:not([hidden]){
+ position:absolute!important;inset:0 auto auto 50%!important;margin:0!important;transform:translateX(-50%)!important;background-image:none!important;
+}
+html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm))>.lab-menu-brand.lab-menu-brand.lab-menu-brand{
+ position:fixed!important;inset:var(--nd-fixed-logo-y) auto auto calc(50% - var(--nd-fixed-logo-width)/2)!important;
+ transform:none!important;translate:none!important;margin:0!important;grid-area:auto!important;
+}
+@media(orientation:landscape) and (max-height:690px){
+ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){--nd-fixed-logo-y:max(calc(env(safe-area-inset-top,0px) + 4px),clamp(10px,4svh,30px))}
+}
+@media(orientation:landscape) and (max-height:420px){
+ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){--nd-fixed-logo-width:clamp(94px,36svh,152px);--lab-room-anchor:calc(var(--nd-fixed-logo-y) + var(--nd-fixed-logo-height) + 9px);padding-block-end:max(4px,env(safe-area-inset-bottom,0px))!important}
+}
+@media(orientation:landscape) and (max-height:380px){
+ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){--nd-fixed-logo-width:clamp(84px,30svh,116px);--lab-room-anchor:calc(var(--nd-fixed-logo-y) + var(--nd-fixed-logo-height) + 4px)}
+}
+/* The contact dropdown opens over a row, not as an extra row that moves the room. */
+.board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-setup-role{position:relative}
+.board-lab-page .lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm) .lab-friend-setup-role>.lab-friend-setup-contact:not([hidden]){
+ position:absolute;z-index:4;inset:auto 0 calc(100% + 4px);width:100%;max-width:100%;margin:0;
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=563"></script>
 </body>
 </html>

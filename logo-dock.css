@@ -49,18 +49,12 @@ html body.nd-board-page :is(.portal-nav-controls,[data-game-header]>div){margin-
  :root{--nd-fixed-logo-y:max(calc(env(safe-area-inset-top,0px) + 4px),clamp(80px,16svh,164px))}
 }
 @media(orientation:landscape) and (min-width:740px) and (max-height:390px){
- html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry:has(>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)){
-  padding-top:max(12px,env(safe-area-inset-top,0px))!important;
- }
  html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm){
   grid-template-rows:max-content!important;align-content:start!important;
-  width:calc(50vw - var(--nd-fixed-logo-width)/2 - max(26px,env(safe-area-inset-left,0px) + 12px));
+  width:calc(50vw - var(--lab-room-original-logo-width,var(--nd-fixed-logo-width))/2 - max(26px,env(safe-area-inset-left,0px) + 12px));
   margin-inline:0 auto!important
  }
  html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)>.lab-entry-card{
   grid-row:1!important;
- }
- html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact:not([hidden],.lab-invite-confirm)>.nd-iphone-section-dice:not([hidden]){
-  position:fixed!important;inset:auto max(62px,calc(env(safe-area-inset-right,0px) + 24px)) 34px auto!important;
  }
 }
