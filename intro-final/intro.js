@@ -48,7 +48,12 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  const dockStart=lateDie?seatEnd+.13:7.05;
  if(lateDie){
   const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
-  window.ndIntroDiceStart=age=>{const u=clamp((age+.6-(takeoffAt??flightStart)-.19)/1.44);return u*u*(3-2*u);};
+  window.ndIntroDiceStart=age=>{
+   const elapsed=age+.6-(takeoffAt??flightStart);
+   const u=clamp((elapsed-.10)/1.44);
+   return u*u*(3-2*u);
+  };
+  window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
   window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
   window.ndIntroDiceTilt=age=>{
    const u=turn(age),envelope=Math.sin(Math.PI*u);
@@ -88,7 +93,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const windowToSeat=Math.max(.5,flightStart+flight.travel-(takeoffAt??t));
   const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
   if(airborne||t>=flightStart+1.55){
-  const fade=clamp(elapsed/.34);
+  const fade=clamp(elapsed/.26);
   if(airborne)window.ndCoverFx.wakeAt(fade*fade*(3-2*fade),clamp((local-.18)/1.05));
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
@@ -156,7 +161,19 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
 const gate=document.getElementById('awaken');
 const plainLaunch=document.documentElement.hasAttribute('data-plain-launch');
 let ctx,ready,started=false;
-try{ctx=new (window.AudioContext||window.webkitAudioContext)();ready=fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));ready.catch(()=>{});}catch{}
+const prewarmAudio=()=>fetch(audio.src).then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer();});
+let audioBytes;
+function useAudio(next){
+ if(!next||next===ctx&&ready)return;
+ ctx=next;audioBytes ||= prewarmAudio();
+ const context=ctx;ready=audioBytes.then(b=>context.decodeAudioData(b.slice(0)));ready.catch(()=>{});
+}
+try{useAudio(new (window.AudioContext||window.webkitAudioContext)());}catch{}
+window.__ndIntroActivate=outerContext=>{
+ if(started)return;
+ if(outerContext){if(ctx&&ctx!==outerContext)try{ctx.close().catch(()=>{})}catch{};useAudio(outerContext);}
+ gate.click();
+};
 gate.addEventListener('click',async()=>{
  if(started)return;started=true;
  document.documentElement.dataset.introPhase='pressed';

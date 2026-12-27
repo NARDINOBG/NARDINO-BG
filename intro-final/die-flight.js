@@ -17,7 +17,7 @@
    const up=Math.min(32,Math.max(14,start.d*.37));
    const source=[start.x,start.y-up];
    if(t<rise){
-    const v=clamp((t-.18)/(rise-.18)),e=v*v*(3-2*v);
+    const v=clamp((t-.10)/(rise-.10)),e=v*v*(3-2*v);
     return {x:start.x,y:start.y-up*e,sx:initial*(1+.10*e),sy:initial*(1+.10*e),phase:'rise'};
    }
    const r=clipped(w*.97,h*.30),l=clipped(w*.035,h*.61),r2=clipped(w*.97,h*.025);

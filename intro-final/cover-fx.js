@@ -43,6 +43,9 @@
   }
  };
  if(still.matches||!scene||!gate)return;
+ // optional WebGL must never block the first paint or the real input gate.
+ function startWaves(){
+ if(!gate.isConnected||gate.disabled)return;
  const canvas=document.createElement('canvas');canvas.className='nd-wave-canvas';canvas.setAttribute('aria-hidden','true');
  let gl;
  try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});}catch{}
@@ -102,4 +105,6 @@
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);
  gate.addEventListener('click',stop,{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
+ }
+ requestAnimationFrame(()=>setTimeout(startWaves,160));
 })();

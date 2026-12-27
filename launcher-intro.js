@@ -3,18 +3,26 @@
  if(doc.dataset.ndIntro!=='waiting')return;
  const frame=document.createElement('iframe');
  frame.id='nd-launch-intro';frame.title='NARDINO Tap to Go';frame.allow='autoplay';
- const skip=document.createElement('button');
- skip.id='nd-launch-fallback';skip.type='button';skip.hidden=true;
- let lang=new URL(location.href).searchParams.get('lang');
- try{lang ||= localStorage.getItem('nardino-language')}catch{}
- skip.textContent=lang==='fa'?'برای ورود بزن':'Tap to Go';
+ const skip=document.getElementById('nd-launch-fallback');
+ if(!skip)return;
  const layout=()=>document.querySelector('.lab-entry:not([hidden])>.lab-entry-first:not([hidden])');
- let started=false,done=false,guard;
- const timeout=setTimeout(()=>{skip.hidden=false},6500);
+ let started=false,done=false,ready=false,failed=false,guard;
+ const deliver=()=>{
+  const input=window.__ndEarlyTap;
+  if(!input||started||done)return;
+  if(failed){reveal(false);return;}
+  if(ready&&typeof frame.contentWindow?.__ndIntroActivate==='function'){
+   frame.contentWindow.__ndIntroActivate(input.ctx);skip.hidden=true;
+  }
+ };
+ window.__ndDeliverEarlyTap=deliver;
+ const timeout=setTimeout(()=>{if(ready||done)return;failed=true;skip.removeAttribute('aria-busy');deliver();},8500);
  function reveal(motion){
   if(done)return;done=true;
   clearTimeout(timeout);clearTimeout(guard);
   delete window.__nardinoLogoDock;
+  delete window.__ndDeliverEarlyTap;
+  delete window.__ndEarlyTap;
   removeEventListener('message',onMessage);
   delete doc.dataset.ndIntro;doc.classList.remove('nd-board-entry','nd-die-lifted');
   const first=layout();
@@ -26,8 +34,9 @@
  }
  function onMessage(e){
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
-  if(e.data==='nardino-intro-cover-ready'){clearTimeout(timeout);skip.hidden=true}
+  if(e.data==='nardino-intro-cover-ready'){ready=true;frame.dataset.ndReady='';clearTimeout(timeout);deliver();skip.hidden=true;}
   if(e.data==='nardino-intro-gate-pressed'&&!started){
+   ready=true;frame.dataset.ndReady='';
    started=true;skip.hidden=true;clearTimeout(timeout);
    guard=setTimeout(()=>reveal(Boolean(layout())),15500);
   }
@@ -49,8 +58,8 @@
   complete(child){if(started&&child===frame.contentWindow)reveal(true)}
  };
  addEventListener('message',onMessage);
- skip.addEventListener('click',()=>reveal(Boolean(layout())));
- frame.addEventListener('error',()=>{skip.hidden=false},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=467';
- document.body.append(frame,skip);
+
+ frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=468';
+ document.body.insertBefore(frame,skip);
 })();

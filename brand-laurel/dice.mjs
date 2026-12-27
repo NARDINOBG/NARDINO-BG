@@ -424,7 +424,7 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1}={}) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -591,7 +591,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       if(tilt)pose=pose.rotateAxisAngle(1,0,0,tilt[0]).rotateAxisAngle(0,0,1,tilt[1]);
       const blend=reduced?1:poseStart(realAge);
       if(blend<1){
-       const grounded=new Matrix().rotateAxisAngle(1,0,0,-34).rotateAxisAngle(0,1,0,31).rotateAxisAngle(0,0,1,-12);
+       const grounded=new Matrix().rotateAxisAngle(1,0,0,-34).rotateAxisAngle(0,1,0,31+groundRoll(realAge)).rotateAxisAngle(0,0,1,-12+groundRoll(realAge)*.21);
        pose=blendDiePose(Matrix,grounded,pose,blend);
       }
       const matrix=manual.multiply(pose);
@@ -650,7 +650,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
   const monitor=menu?menuVisibility(die):null;
-  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1});
+  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1,groundRoll:isHeader?()=>0:age=>view.ndIntroGroundRoll?.(age)??0});
   if(!live){
    if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);
