@@ -466,7 +466,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const begins=[-bodyRadius,width+bodyRadius];
   pair=newOrbitPair(width);
   pair.forEach((d,i)=>{d.x=begins[i];d.y=ys[i];d.vx=(i?-speed:speed)*(landscape?4:1);d.vy=0;});
-  arrival={t:0,duration:Math.min(5.4,Math.max(2.1,width*.75))*(landscape?.5:1),offset,half};
+  const baseDuration=Math.min(5.4,Math.max(2.1,width*.75));
+  const timing=landscape?.5:iphone?.72:1;
+  arrival={t:0,duration:baseDuration*timing,offset,half};
  }
  function record(){
   if(orbitOwner!==identity||!pair||!unit)return;
