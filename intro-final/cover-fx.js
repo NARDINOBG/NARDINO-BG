@@ -21,13 +21,16 @@
   if(rise>=1){shadow?.remove();shadow=null;return;}
   const s=window.ndCoverFx.source();
   if(!shadow){shadow=document.createElement('span');shadow.className='nd-lift-shadow';scene.append(shadow);}
-  shadow.style.cssText='left:'+s.x+'px;top:'+s.floor+'px;width:'+(s.d*(.69+.48*rise))+'px;height:'+(s.d*(.15+.14*rise))+'px;opacity:'+.69*(1-rise)**1.6;
+  shadow.style.cssText='left:'+s.floorX+'px;top:'+s.floor+'px;width:'+(s.size*(.72+.25*rise))+'px;height:'+(s.size*(.24+.08*rise))+'px;opacity:'+(1-rise)**1.6;
  }
  window.ndCoverFx={
   source(){
    // Board-photo coordinates, independent of the moving logo's layout.
    const d=layout(),[u,v,bw,bh]=d.a.ground;
-   return {x:d.x+u*d.w,y:d.y+v*d.h,floor:d.y+(v+bh*.46)*d.h,d:Math.max(bw*d.w,bh*d.h)};
+   const x=d.x+u*d.w,y=d.y+v*d.h,footprint=Math.max(bw*d.w,bh*d.h);
+   const logo=Math.min(.85*innerWidth,.78*innerHeight,680)*.267;
+   const size=2*Math.min(.72*logo,Math.max(.32*logo,footprint/1.19));
+   return {x,y,d:footprint,size,floorX:x+size*.047,floor:y+size*.33};
   },
   ready(){const a=layout().a;return !still.matches&&a.after.complete&&a.after.naturalWidth>0;},
   groundShadow,
@@ -59,7 +62,8 @@
    uniform float time,reach,amp,px;
    uniform sampler2D pic, three;
    uniform vec4 dieRect;
-   uniform float showDie, dieFloor;
+   uniform float showDie;
+   uniform vec2 dieFloor;
    void main(){
     vec2 point=vec2(gl_FragCoord.x,view.y-gl_FragCoord.y)/px;
     vec2 ray=point-center;
@@ -75,9 +79,13 @@
     vec2 xy=(bent-offset)/photo;
     vec4 board=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
     if(showDie>.5){
-      vec2 centerDie=dieRect.xy+dieRect.zw*.5;
-      vec2 shadow=(bent-vec2(centerDie.x,dieFloor))/(dieRect.zw*vec2(.209,.053));
-      board.rgb*=1.-.62*exp(-dot(shadow,shadow)*2.5);
+      vec2 feet=bent-dieFloor;
+      // A tight contact core and a softer cast shadow on the wood.
+      feet=vec2(feet.x,feet.y+.12*feet.x);
+      vec2 contact=feet/(dieRect.zw*vec2(.24,.039));
+      vec2 softShade=(feet-dieRect.zw*vec2(.035,.036))/(dieRect.zw*vec2(.34,.088));
+      float shade=.76*exp(-dot(contact,contact)*1.8)+.44*exp(-dot(softShade,softShade)*1.65);
+      board.rgb*=1.-min(.91,shade);
       vec2 uv=(bent-dieRect.xy)/dieRect.zw;
       if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
         vec4 die=texture2D(three,uv);
@@ -108,19 +116,20 @@
   const scale=Math.min(1,960/Math.max(innerWidth,innerHeight));
   canvas.width=Math.max(1,Math.round(innerWidth*scale));canvas.height=Math.max(1,Math.round(innerHeight*scale));
   const die=bootDie?.getBoundingClientRect();
-  geom={d,x,y,scale,die,dieFloor:window.ndCoverFx.source().floor,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
+  const ground=window.ndCoverFx.source();
+  geom={d,x,y,scale,die,ground,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
  };
  function stop(){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);gl.getExtension('WEBGL_lose_context')?.loseContext();}
  function draw(now){
   if(stopped)return;raf=requestAnimationFrame(draw);
   if(now-last<23||document.hidden)return;last=now;
-  const {d,x,y,scale,reach,die,dieFloor}=geom;
+  const {d,x,y,scale,reach,die,ground}=geom;
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
   if(textureSource!==d.a.after){textureSource=d.a.after;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
   if(!dieLoaded&&diePhoto.complete&&diePhoto.naturalWidth){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dieTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,diePhoto);dieLoaded=true;}
   const includeDie=dieLoaded&&die?.width>0;
   gl.uniform1f(slot.showDie,includeDie?1:0);
-  if(includeDie){gl.uniform4f(slot.dieRect,die.x,die.y,die.width,die.height);gl.uniform1f(slot.dieFloor,dieFloor);}
+  if(includeDie){gl.uniform4f(slot.dieRect,die.x,die.y,die.width,die.height);gl.uniform2f(slot.dieFloor,ground.floorX,ground.floor);}
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.uniform2f(slot.view,canvas.width,canvas.height);gl.uniform2f(slot.center,x,y);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
