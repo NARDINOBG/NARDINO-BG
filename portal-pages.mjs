@@ -52,18 +52,36 @@ function share(){
  root.append(notice);
  void referral(notice);
 }
+const shareIcons={
+ via:'<path d="M12 15V3m-4 4 4-4 4 4M7 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>',
+ email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+ facebook:'<path fill="currentColor" stroke="none" d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1a21 21 0 0 0-2.5-.1c-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21z"/>',
+ whatsapp:'<path d="M20.5 11.7a8.4 8.4 0 0 1-12.2 7.5L4 20.4l1.1-4.1a8.4 8.4 0 1 1 15.4-4.6Z"/><path d="M9 8.2c-.3.1-.6.4-.7.8-.4 1.2.7 2.9 1.9 4 1.5 1.4 3.2 2.2 4.3 1.7.4-.2.7-.6.7-1l-1.6-.9-.7.7c-1.2-.5-2.2-1.5-2.7-2.7l.6-.7-.8-1.8z"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/>'
+};
+function shareTile(name,label,hrefOrAction){
+ const tile=typeof hrefOrAction==='string'?link('',hrefOrAction):action('',hrefOrAction);
+ tile.classList.add('share-tile');tile.dataset.shareAction=name;
+ const icon=element('span','','share-tile-icon');
+ icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shareIcons[name]+'</svg>';
+ const caption=element('span',label,'share-tile-label');
+ tile.append(icon,caption);return tile;
+}
 function renderShareActions(personal,notice,replace=false){
- const source=new URL('./index.html',import.meta.url);
- const home=personal||pageShareURL(source);
+ const home=personal||pageShareURL(new URL('./index.html',import.meta.url));
  if(replace){if(!notice.isConnected)return;root.replaceChildren();}
- const actions=row('portal-actions',link(l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
-  link('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(home)),
-  link(l('WhatsApp','واتس‌اپ'),'https://wa.me/?text='+encodeURIComponent(home)),
-  action(l('Copy link','کپی لینک'),()=>copy(home,notice)));
- if(navigator.share)actions.prepend(action(l('Share via…','اشتراک از طریق…'),async()=>{
-  try{await navigator.share({title:'NARDINO',url:home});}catch(error){if(error.name!=='AbortError')await copy(home,notice);}
- }));
- root.append(actions,notice);
+ const actions=row('portal-actions share-actions',
+  shareTile('via',l('Share via…','اشتراک‌گذاری از طریق…'),async()=>{
+   if(typeof navigator.share!=='function'){await copy(home,notice);return;}
+   try{await navigator.share({title:'NARDINO',url:home});}
+   catch(error){if(error.name!=='AbortError')await copy(home,notice);}
+  }),
+  shareTile('email',l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
+  shareTile('facebook',l('Facebook','فیسبوک'),'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(home)),
+  shareTile('whatsapp',l('WhatsApp','واتس‌اپ'),'https://wa.me/?text='+encodeURIComponent(home)),
+  shareTile('copy',l('Copy link','کپی لینک'),()=>copy(home,notice)));
+ actions.dataset.palette=params.get('shareStyle')==='brand'?'brand':'gold';
+ actions.dir=l('ltr','rtl');root.append(actions,notice);
 }
 function field(form,label,tag,name){
  const wrapper=element('label');
