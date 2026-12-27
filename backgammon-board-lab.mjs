@@ -1,3 +1,4 @@
+import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount} from './account-gate.mjs?v=511&document=1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=508';
@@ -2065,17 +2066,9 @@ try {
   sampleCube.textContent = '2';
   cube.after(sampleCube);
   // Noto's actual frame-animated reactions, stored locally for portable deployment.
-  const reactionAssets = new Map([
-    ['😂','1f602'], ['😭','1f62d'], ['😠','1f620'], ['😡','1f621'],
-    ['👏','1f44f'], ['😴','1f634'], ['😲','1f632'], ['🤑','1f911']
-  ]);
-  const motionAllowed = matchMedia('(prefers-reduced-motion:no-preference)');
-  const localEmoji = new Set(["1f602","1f62d","1f620","1f621","1f44f"]);
-  const emojiURL = cp => localEmoji.has(cp) ? root+'backgammon-play/animated-emoji/'+cp+'.webp' :
-    'https://fonts.gstatic.com/s/e/notoemoji/latest/'+cp+'/512.webp';
   const emojiCache = [];
-  if(new URLSearchParams(location.search).get('stage')==='ai'&&motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off') for(const cp of localEmoji){
-    const img = new Image(); img.src=emojiURL(cp); emojiCache.push(img);
+  if(new URLSearchParams(location.search).get('stage')==='ai'&&reactionMotion.matches)for(const phrase of ['😂','😭','😠','😡','👏']){
+    const img=new Image();img.src=reactionSource(phrase);emojiCache.push(img);
   }
   const credit=document.createElement('a');
   credit.className='lab-emoji-credit';credit.href=root+'backgammon-play/animated-emoji/notice.html';
@@ -2112,16 +2105,16 @@ try {
     const showReaction = () => {
       art.classList.remove('lab-emoji-pop');art.hidden=true;art.replaceChildren();
       slot.classList.remove('lab-has-art');
-      const message=reaction.textContent.trim(),cp=reactionAssets.get(message);
+      const message=reaction.textContent.trim(),src=reactionSource(message);
       if(!message)return;
-      if(cp && motionAllowed.matches&&document.documentElement.dataset.labAnimations!=='off'){
+      if(src&&reactionMotion.matches){
         const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
         img.onerror=()=>{if(img.parentElement===art){
           art.hidden=true;art.classList.remove('lab-emoji-pop');slot.classList.remove('lab-has-art');fit();
         }};
-        art.dataset.chatMood=message==='😡'?'angry':'';
+        art.dataset.chatMood=message==='😡'||message==='😬'?'angry':'';
         art.append(img);
-        img.src=emojiURL(cp);
+        img.src=src;
         slot.classList.add('lab-has-art');art.hidden=false;
         fit();void art.offsetWidth;art.classList.add('lab-emoji-pop');
       }else fit();
@@ -2218,7 +2211,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=511');
+   await import(root+'backgammon-play/game-v16.js?v=512');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

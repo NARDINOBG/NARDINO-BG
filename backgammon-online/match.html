@@ -103,6 +103,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .quick-chat-heading{font-size:11px;color:#30415a;margin:2px 0 6px;font-weight:800}
 .quick-chat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
 .quick-chat-grid button{border:1px solid #91a4b9;background:rgba(255,255,255,.7);color:#142638;border-radius:9px;padding:7px 5px;min-height:32px;font-size:11px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.quick-chat-grid.emoji .nd-reaction-picker-art{display:block;margin:auto;width:1em;height:1em;object-fit:contain;pointer-events:none}
 .quick-chat-grid.emoji button{font-size:21px;min-height:36px}
 .quick-chat-grid button:active{transform:scale(.94);background:rgba(133,172,211,.75)}
 .quick-chat-grid button:disabled{opacity:.55}
@@ -602,6 +603,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const CHAT_WORDS=['Good luck','Thanks','Well played','So lucky','Go...'];
  const CHAT_EMOJIS=['😂','😭','😠','😬','👏','😴','😲','🤑'];
  const CHAT_PHRASES=[...CHAT_WORDS,...CHAT_EMOJIS];
+ let reactionPicker;const stickerButtons=[];
+ function loadQuickReactionArt(){
+  reactionPicker??=import('/NARDINO-BG/backgammon-play/chat-reactions.mjs?v=512');
+  void reactionPicker.then(({reactionPickerArt})=>{for(const [button,phrase] of stickerButtons)reactionPickerArt(button,phrase);}).catch(()=>{});
+ }
  let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null},chatLastSentAt=0,chatSentHand=0,chatSentCount=0;
  function showQuickChatBubble(side,phrase){
    if(!CHAT_PHRASES.includes(phrase))return;
@@ -611,6 +617,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function setQuickChatMenu(open){
    $('quickChatMenu').hidden=!open;
+   if(open)loadQuickReactionArt();
    $('board').querySelector('[data-ui=chat]')?.setAttribute('aria-expanded',String(open));
  }
  function disableQuickChat(){
@@ -657,6 +664,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const grid=document.createElement('div');grid.className='quick-chat-grid'+(isEmoji?' emoji':'');
    for(const phrase of phrases){
      const button=document.createElement('button');button.type='button';button.textContent=phrase;
+     if(isEmoji)stickerButtons.push([button,phrase]);
      button.addEventListener('click',()=>sendQuickChat(phrase));grid.appendChild(button);
    }
    $('quickChatMenu').appendChild(heading);$('quickChatMenu').appendChild(grid);

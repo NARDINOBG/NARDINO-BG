@@ -1,3 +1,4 @@
+import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
 import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=preview94';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
@@ -1260,6 +1261,7 @@ el('chat').onclick=()=>{
   return;
  }
  el('quick-chat').hidden=!el('quick-chat').hidden;
+ if(preview&&!el('quick-chat').hidden)for(const button of el('chat-options').querySelectorAll('button.emoji'))reactionPickerArt(button,phrases[Number(button.dataset.phrase)]);
 };
 el('chat-close').onclick=()=>{
  chatMuted=true;

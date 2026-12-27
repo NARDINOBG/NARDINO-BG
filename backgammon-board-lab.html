@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="511">
+<meta name="board-preview-version" content="512">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=503">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
@@ -396,6 +396,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board .lab-emoji-art[hidden] {display:none!important}
 .board-lab #board .lab-emoji-art img {display:block;width:100%;height:100%;object-fit:contain}
 .board-lab #board #quick-chat:not([hidden]) {grid-template-rows:minmax(0,9fr) 1fr auto}
+.board-lab #board .nd-reaction-picker-art{display:block;margin:auto;width:1em;height:1em;object-fit:contain;pointer-events:none}
 .board-lab #board .lab-emoji-credit {color:#dfc18d;font-size:clamp(6px,1.4cqh,10px);line-height:1.25;text-align:center;text-decoration:none;padding:2px;overflow:hidden;white-space:nowrap}
 /* Only animated emoji may escape the slot; plain chat text still fits inside the gold header. */
 @media (prefers-reduced-motion:no-preference) {
@@ -766,7 +767,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board :is(#lab-settings-button,.lab-setting):focus-visible{outline:2px solid #ffdf88;outline-offset:2px}
 .board-lab #board :is(#lab-settings-backdrop,#lab-settings-panel)[hidden]{display:none!important}
 html[data-lab-animations="off"] .board-lab #board #go:is([data-lab-action=roll],[data-lab-action=done]):enabled {--lab-key-scale:1}
-html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,.lab-emoji-art,#lab-reverse-phone svg,#dice button){animation:none!important;transition:none!important}
+html[data-lab-animations="off"] .board-lab :is(#go,#undo svg path,.chat-text,#lab-reverse-phone svg,#dice button){animation:none!important;transition:none!important}
 /* The replay is read-only: settled dice follow the recorded frame. */
 .board-lab #inspect-board[data-preview-review]{aspect-ratio:1982 / 852}
 .board-lab #inspect-board[data-preview-review]::before{display:none}
@@ -2280,6 +2281,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=511"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=512"></script>
 </body>
 </html>
