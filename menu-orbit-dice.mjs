@@ -1,6 +1,12 @@
 // The two decorative menu dice live in their existing slot, measured in
 // slot-height units. This simulation never touches the logo die or game dice.
 const radius=.335, dt=1/120, speed=.155;
+export const approachProgress=t=>t*(.46+.54*t);
+export const impactSpeedFactor=(distance,duration,drift)=>Math.max(1,distance*1.54/(duration*drift));
+export const burstEnvelope=age=>{
+ const t=Math.max(0,Math.min(1,(age-.52)/2.48));
+ return 1-t*t*(3-2*t);
+};
 const orbitKey='nd-decorative-orbit-session';
 let sharedPose=null,orbitOwner=null;
 try{
@@ -20,15 +26,24 @@ export function newOrbitPair(w,random=Math.random){
          {x:w-radius-.008,y:.55,vx:-speed*.93,vy:-turn*.35,rx:-17,ry:34,rz:-8}];
 }
 function contain(d,w,h=1,R=radius){
+ const hit=d.x<R||d.x>w-R||d.y<R||d.y>h-R;
  if(d.x<R){d.x=R+(R-d.x);d.vx=Math.abs(d.vx);}
  if(d.x>w-R){d.x=w-R-(d.x-(w-R));d.vx=-Math.abs(d.vx);}
  if(d.y<R){d.y=R+(R-d.y);d.vy=Math.abs(d.vy);}
  if(d.y>h-R){d.y=h-R-(d.y-(h-R));d.vy=-Math.abs(d.vy);}
  d.x=Math.min(w-R,Math.max(R,d.x));d.y=Math.min(h-R,Math.max(R,d.y));
+ return hit;
 }
-export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius){
+export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarrier){
  const [a,b]=pair;
- for(const d of pair){d.x+=d.vx*elapsed;d.y+=d.vy*elapsed;contain(d,w,h,R);for(const block of obstacles)bounceOrbitObstacle(d,block,R);contain(d,w,h,R);}
+ for(const d of pair){
+  const step=elapsed*(d.impactFactor??1);
+  d.x+=d.vx*step;d.y+=d.vy*step;
+  let hit=contain(d,w,h,R);
+  for(const block of obstacles)if(bounceOrbitObstacle(d,block,R))hit=true;
+  if(contain(d,w,h,R))hit=true;
+  if(hit)onBarrier?.(d);
+ }
  let nx=b.x-a.x,ny=b.y-a.y,dist=Math.hypot(nx,ny);
  if(dist>=R*2)return false;
  if(dist<1e-7){nx=1;ny=0;dist=1e-7;}else{nx/=dist;ny/=dist;}
@@ -131,7 +146,7 @@ export function mountMenuOrbit(slot,section=slot){
  const isMain=section.classList.contains('lab-entry-first');
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,vis=true,arrival=null,spin=0,lastArt=-1;
- let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0;
+ let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=4,burstPower=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
  function mapObstacles(){
@@ -206,7 +221,7 @@ export function mountMenuOrbit(slot,section=slot){
  }
  function record(){
   if(orbitOwner!==identity||!pair||!unit)return;
-  sharedPose={pair:pair.map(d=>({...d})),unit,x:originX,y:originY,landscape,spin,spinKick,scatter};
+  sharedPose={pair:pair.map(d=>({...d})),unit,x:originX,y:originY,landscape,spin,spinKick,scatter,burstAge,burstPower};
  }
  function takePose(){
   const old=sharedPose;
@@ -215,7 +230,7 @@ export function mountMenuOrbit(slot,section=slot){
   const bound=(v,hi)=>Math.max(bodyRadius,Math.min(hi-bodyRadius,v));
   pair=old.pair.map(d=>({...d,x:bound((old.x+d.x*old.unit-originX)/unit,width),
    y:bound((old.y+d.y*old.unit-originY)/unit,height),vx:d.vx*ratio,vy:d.vy*ratio}));
-  spin=old.spin;spinKick=old.spinKick||0;scatter=old.scatter||0;arrival=null;
+  spin=old.spin;spinKick=old.spinKick||0;scatter=old.scatter||0;burstAge=old.burstAge??4;burstPower=old.burstPower??0;arrival=null;
   for(const d of pair){for(const block of blocks)bounceOrbitObstacle(d,block,bodyRadius);contain(d,width,height,bodyRadius);}
   return true;
  }
@@ -264,19 +279,44 @@ export function mountMenuOrbit(slot,section=slot){
   const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
-   // A straight approach with a soft ease into the first contact.
-   const u=landscape?t*(.46+.54*t):t*t*(3-2*t);
+   // Accelerate without a braking segment before first contact.
+   const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;
    pair[1].x=width+bodyRadius-(width*.5-a.half+bodyRadius)*u;
    if(t===1){
-    if(advanceOrbitPair(pair,width,0,height,[],bodyRadius)&&landscape){spinKick=1.12;scatter=1.28;}
+    if(advanceOrbitPair(pair,width,0,height,[],bodyRadius)){
+     // Reflect the approach speed at contact before easing into cruising
+     // speed; it must not visibly brake at the moment the dice touch.
+     const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
+     burstPower=Math.max(.8,impactSpeedFactor(travel,a.duration,drift)*1.22-1);
+     burstAge=0;scatter=burstPower;
+     for(const d of pair){d.burstRetention=1;d.burstTarget=1;d.lastWall=-99;}
+     spinKick=1.24;
+    }
     arrival=null;
    }
   }else{
-   bank+=elapsed;while(bank>=dt){if(advanceOrbitPair(pair,width,dt*(1+(landscape?scatter:0)),height,blocks,bodyRadius)&&landscape)spinKick=Math.max(spinKick,.38);bank-=dt;}
+   burstAge+=elapsed;
+   scatter=burstPower*burstEnvelope(burstAge);
+   for(const d of pair){
+    const retention=d.burstRetention??1;
+    d.burstRetention=retention+((d.burstTarget??1)-retention)*Math.min(1,elapsed*8);
+    d.impactFactor=1+scatter*d.burstRetention;
+   }
+   const contact=d=>{
+    if(scatter<=0||burstAge-(d.lastWall??-99)<.16)return;
+    d.lastWall=burstAge;
+    d.burstTarget=Math.max(.58,(d.burstTarget??1)*.88);
+   };
+   bank+=elapsed;
+   while(bank>=dt){
+    const steps=Math.ceil(1+scatter);
+    for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)&&landscape)spinKick=Math.max(spinKick,.38);
+    bank-=dt;
+   }
   }
-  const turnElapsed=elapsed*(landscape?2*(1+spinKick):1);
-  spin+=turnElapsed;spinKick*=Math.exp(-elapsed*2.7);scatter*=Math.exp(-elapsed*2.9);
+  const turnElapsed=elapsed*(landscape?2:1)*(1+spinKick);
+  spin+=turnElapsed;spinKick*=Math.exp(-elapsed*2.7);
   const artwork=now-lastArt>30;if(artwork)lastArt=now;
   pair.forEach((d,i)=>{
    const n=i?-1:1;
