@@ -184,7 +184,7 @@ function cube(){
  mover.append(canvas,metal,hit);
  return {mover,die,canvas,ctx,metal,hit,pose:Matrix?new Matrix():null,visualSpin:null,vxSpin:0,vySpin:0,held:null};
 }
-export function mountMenuOrbit(routes){
+export function mountMenuOrbit(routes,{bounded=false}={}){
  const first=routes[0];
  if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
  for(const route of routes)route.slot.dataset.ndOrbitMounted='';
@@ -193,7 +193,7 @@ export function mountMenuOrbit(routes){
  const stage=document.createElement('span');stage.className='nd-orbit-stage';stage.setAttribute('aria-hidden','true');
  const actors=[cube(),cube()];stage.append(...actors.map(x=>x.mover));document.body.append(stage);
  const phone=matchMedia('(pointer:coarse) and (max-height:950px)');
- const desktopMac=document.documentElement.hasAttribute('data-nardino-desktop-mac');
+ const desktopMac=!bounded&&document.documentElement.hasAttribute('data-nardino-desktop-mac');
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
@@ -202,7 +202,7 @@ export function mountMenuOrbit(routes){
  const logoGauge=document.createElement('span');
  logoGauge.style.cssText='position:fixed;top:0;left:0;width:var(--nd-fixed-logo-width,0px);height:var(--nd-fixed-logo-height,0px);visibility:hidden;pointer-events:none';
  logoGauge.setAttribute('aria-hidden','true');document.body.append(logoGauge);
- const layer=section.closest('.lab-entry');
+ const layer=bounded?section:section.closest('.lab-entry');
  let pickerBlock=null,fullBoardPreview=false,arenaExpanded=false,logoViewport='',cachedLogoEdge=0;
  const activePickerSurface=()=>{
   const picker=layer?.querySelector('.lab-cosmetics-picker[open]');
@@ -212,15 +212,15 @@ export function mountMenuOrbit(routes){
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
  let roomBlock=null;
  function updateLogoSize(){
-  const brand=layer?.querySelector(':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
-  const die=isMain?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
+  const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
+  const die=(isMain||bounded)?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
   const frame=logoGauge.getBoundingClientRect();
   const viewport=window.visualViewport;
   const viewportKey=[Math.round(viewport?.width??innerWidth),Math.round(viewport?.height??innerHeight)].join('x');
   if(logoViewport!==viewportKey){logoViewport=viewportKey;cachedLogoEdge=0;}
   const expected=orbitLogoEdge(undefined,frame.width||live?.width||0,frame.height||live?.height||0);
   // The shadow DOM may briefly contain a natural-size unstyled mark.
-  if(isMain&&die?.width>expected*.65&&die.width<expected*1.35)cachedLogoEdge=die.width;
+  if((isMain||bounded)&&die?.width>expected*.65&&die.width<expected*1.35)cachedLogoEdge=die.width;
   const edge=cachedLogoEdge||expected;
   if(edge>1)visualEdge=edge;
   if(unit>0&&visualEdge>1){
@@ -243,7 +243,7 @@ export function mountMenuOrbit(routes){
     blocks.push(pickerBlock);
    }
   }
-  if(!layer)return;
+  if(bounded||!layer)return;
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
    const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
@@ -404,7 +404,7 @@ export function mountMenuOrbit(routes){
   if(!r.height){unit=0;return;}
   const viewport=window.visualViewport;
   const vw=viewport?.width??innerWidth,vh=viewport?.height??innerHeight;
-  const mobile=phone.matches;
+  const mobile=!bounded&&phone.matches;
   // Mac menu artwork had been supplying the small desktop die-slot as the
   // entire playable area. Use the same viewport and collision map as landscape iPhone.
   const wide=(mobile||desktopMac)&&vw>vh;
