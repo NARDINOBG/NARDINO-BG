@@ -15,6 +15,7 @@ import {sessionKey,sessionExpiry,storedSession,refreshStoredSession} from './por
 const rememberKey=sessionKey+'-remember';
 const panel=document.getElementById('account');
 const adminLogin=new URLSearchParams(location.search).get('admin')==='1';
+let accountReady=false;
 let screen='signin',message='',noticeKind='',busy=false,emailPassword='',emailRegistrationSubmitted=false;
 let duplicateEmail='';
 let recoverySession=null;
@@ -764,6 +765,7 @@ document.addEventListener('click',event=>{
  closeSignedProfile();
 });
 function render(){
+ if(!accountReady)return;
  emailFitObserver?.disconnect();overviewObserver?.disconnect();
  const titles={
   signin:adminLogin?l('Admin sign-in','ورود مدیریت'):l('Sign in to NARDINO','ورود به ناردینو'),
@@ -913,7 +915,6 @@ function render(){
  refreshProviderButtons();
 }
 document.addEventListener('languagechange',render);
-render();
 async function restore(){
  if(signupHash&&!adminLogin){screen='confirm-link';return;}
  if(recoveryCallback&&!adminLogin){
@@ -985,7 +986,10 @@ restore().catch(error=>{
   session=null;save();
  }
 }).finally(()=>{
+ accountReady=true;
  render();
+ panel.removeAttribute('aria-busy');
+ document.body.removeAttribute('data-account-loading');
  if(dailySignInFrame)continueToDestination();
 });
 if(!adminLogin)void settings();
