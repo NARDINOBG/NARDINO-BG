@@ -148,14 +148,14 @@ export function kickMacArrival(pair,w,h,R,travel,duration,drift,portraitPhone=fa
  return factor-1;
 }
 const logoCache=new WeakMap();
-function logoSilhouette(host){
+function logoSilhouette(host,includeDecorativeDie=true){
  const brand=host.shadowRoot?.querySelector('.brand');
  if(!brand)return null;
  const r=brand.getBoundingClientRect(),art=[...brand.querySelectorAll('.art,.reference-crown')];
  if(r.width<2||r.height<2||!art.length||art.some(img=>!img.complete||!img.naturalWidth))return null;
  const n=96;
  const sizes=art.map(img=>img.getBoundingClientRect());
- const b=brand.querySelector('.dice')?.getBoundingClientRect();
+ const b=includeDecorativeDie?brand.querySelector('.dice')?.getBoundingClientRect():null;
  const key=[r.width,r.height,...sizes.flatMap(x=>[x.left-r.left,x.top-r.top,x.width,x.height]),...(b?[b.left-r.left,b.top-r.top,b.width,b.height]:[])].map(x=>x.toFixed(1)).join(':');
  let prior=logoCache.get(host);
  if(prior?.key===key)return {rect:r,mask:prior.mask};
@@ -229,7 +229,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const edge=cachedLogoEdge||expected;
   if(edge>1)visualEdge=edge;
   if(unit>0&&visualEdge>1){
-   bodyRadius=(radius/.47)*visualEdge/unit;
+   bodyRadius=(bounded?.84:radius/.47)*visualEdge/unit;
    stage.style.setProperty('--nd-orbit-edge',visualEdge+'px');
    // The logo's own WebGL canvas is twice its die box; the floating renderer applies 1.44.
    stage.style.setProperty('--nd-orbit-render',(visualEdge*2/1.44)+'px');
@@ -257,7 +257,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(!landscape&&!isRoom()&&!arenaExpanded)return;
   if(card&&!isRoom()){
    const modes=section.querySelector('.lab-entry-modes');
-   if(isMain&&modes&&!modes.hidden)add(modes);
+   if(isMain&&modes&&!modes.hidden){
+    if(desktopMac){ for(const el of modes.querySelectorAll('button,a'))add(el); }
+    else add(modes);
+   }
    else{
     // All setup panes use the entire card as their barrier. In Private Match
     // the mode-buttons node itself is hidden and is not the Create Room form.
@@ -267,7 +270,11 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   }
   for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el);
   const logo=layer.querySelector('.lab-menu-brand');
-  if(logo){const shape=logoSilhouette(logo);if(shape)blocks.push(toBlock(shape.rect,shape.mask));else add(logo);}
+  if(logo){
+   const shape=logoSilhouette(logo,!desktopMac);
+   if(shape)blocks.push(toBlock(shape.rect,shape.mask));
+   else if(!desktopMac)add(logo);
+  }
   // iOS exposes edge insets, not the sensor's exact contour. Preserve a
   // centered obstacle on each side for which it reports an unsafe inset.
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
@@ -427,9 +434,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(arenaExpanded)top=viewport?.offsetTop??0;
   const nextUnit=Math.min(r.height,Math.max(0,bottom-(room?top:Math.max(r.top,top))));
   if(nextUnit<8){unit=0;return;}
-  const w=Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
+  const w=bounded?xSpan/nextUnit:Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
   if(!(visualEdge>1))visualEdge=nextUnit*.47*(wide?1.5:1);
-  bodyRadius=(radius/.47)*visualEdge/nextUnit;
+  bodyRadius=(bounded?.84:radius/.47)*visualEdge/nextUnit;
   if(pair&&preserveScreen&&unit>0){
    const factor=unit/nextUnit;
    for(const d of pair){
@@ -518,7 +525,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    for(const d of pair){d.extraSpeed=d.extraTarget=Math.max(0,drift*.48-1);d.lastWall=-99;}
    arrival=null;burstAge=0;
   }
-  fit(switched);
+  fit(switched||bounded);
   if(!ok()){stop();return;}
   if(activePickerSurface()){mapObstacles();arrival=null;}
   if(raf){

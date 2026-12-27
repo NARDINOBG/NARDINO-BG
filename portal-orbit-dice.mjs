@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=569';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=573';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){
@@ -68,7 +68,7 @@ if(main&&body.classList.contains('nd-board-page')&&window.top===window.self){
  document.addEventListener('close',queue,true);
  const dialogWatch=new MutationObserver(changes=>{if(changes.some(({target})=>target.matches?.('dialog,[aria-modal]')))queue();});
  dialogWatch.observe(body,{subtree:true,attributes:true,attributeFilter:['open','aria-modal']});
- watch.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open','aria-expanded']});
+ watch.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','open','aria-expanded']});
  watch.observe(root,{attributes:true,attributeFilter:['data-access','data-nardino-access']});
  watch.observe(body,{childList:true,attributes:true,attributeFilter:['data-account-loading']});
  const observer=new ResizeObserver(queue);observer.observe(main);
