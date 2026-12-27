@@ -1,7 +1,7 @@
 import {setGoldSwitch} from './lab-switch.mjs?v=218';
 const KEY='nardino-lab-ai-settings-v1';
 export function normalizeAI(s={}){
- return {length:['1','3','5','9','11'].includes(String(s?.length))?String(s.length):'1',speed:['slow','medium','fast'].includes(s?.speed)?s.speed:'medium',level:s?.level==='master'?'master':'expert',roll:s?.roll===true||s?.roll==='1'};
+ return {length:'1',speed:['slow','medium','fast'].includes(s?.speed)?s.speed:'medium',level:s?.level==='master'?'master':'expert',roll:s?.roll===true||s?.roll==='1'};
 }
 export function makeAISettings(fa){
  const l=(a,b)=>fa?b:a;
@@ -16,7 +16,6 @@ export function makeAISettings(fa){
   form.append(f);
  }
  const styleGroup=el('fieldset','lab-ai-group lab-ai-style');styleGroup.append(el('legend','','Game Style'),el('span','lab-ai-static-style',l('International','بین‌المللی')));styleGroup.querySelector('legend').textContent=l('Game Style','نوع بازی');form.append(styleGroup);
- group(l('Match Length','طول مسابقه'),'length',[1,3,5,9,11].map(n=>[String(n),fa?n.toLocaleString('fa-IR'):String(n)]));
  group(l('Game Speed','سرعت بازی'),'speed',[['slow',l('Slow','آهسته')],['medium',l('Medium','متوسط')],['fast',l('Fast','سریع')]]);
  group(l('Game Level','سطح بازی'),'level',[['expert',l('Training','آموزشی')],['master',l('Master','استاد')]]);
  const row=el('div','lab-ai-toggle'),roll=el('button','');roll.type='button';roll.setAttribute('role','switch');roll.setAttribute('aria-label',l('Auto Roll','تاس خودکار'));roll.onclick=()=>{selected.roll=!selected.roll;save();};

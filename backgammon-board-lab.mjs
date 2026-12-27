@@ -5,7 +5,7 @@ import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=508';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
-import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
+import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=454';
@@ -1975,28 +1975,9 @@ try {
   speedSetting.before(speedGroup);
   levelLabel.closest('fieldset').classList.add('lab-setup-choice');
   speedGroup.after(levelLabel.closest('fieldset'));
-  const targetSelect = chooser.querySelector('#daily-target');
-  const targetSetting = matchLengthLabel.closest('.daily-setting');
-  const targetGroup = document.createElement('fieldset');
-  targetGroup.className = 'lab-setup-choice lab-setup-target';
-  const targetLegend = document.createElement('legend');
-  targetLegend.textContent = matchLengthLabel.textContent;
-  targetLegend.dataset.fa = matchLengthLabel.dataset.fa;
-  const targetButtons = document.createElement('div');
-  targetButtons.className = 'daily-level-options';
-  for(const option of targetSelect.options){
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.dailyTarget = option.value;
-    button.dataset.fa = Number(option.value).toLocaleString('fa-IR');
-    button.textContent = option.value;
-    button.setAttribute('aria-label', document.documentElement.lang==='fa'?option.dataset.fa:option.textContent);
-    button.setAttribute('aria-pressed', String(option.selected));
-    targetButtons.append(button);
-  }
-  targetGroup.append(targetLegend, targetButtons);
-  targetSetting.hidden = true;
-  targetSetting.before(targetGroup);
+  const targetSelect=chooser.querySelector('#daily-target');
+  targetSelect.value='1';
+  matchLengthLabel.closest('.daily-setting').hidden=true;
   const start = document.createElement('button');
   start.id = 'lab-setup-start';
   start.type = 'button';
@@ -2211,7 +2192,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=512');
+   await import(root+'backgammon-play/game-v16.js?v=513');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

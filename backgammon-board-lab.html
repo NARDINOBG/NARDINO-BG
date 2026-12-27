@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="512">
+<meta name="board-preview-version" content="513">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=503">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
@@ -2210,10 +2210,9 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-entry-card{padding:7px 10px}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-inline-ai-fields{
-  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"length length style" "speed level toggle";gap:4px 8px;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"style style toggle" "speed level level";gap:4px 8px;
  }
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-style{grid-area:style}
- html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-length{grid-area:length}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-speed{grid-area:speed}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-level{grid-area:level}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-toggle{grid-area:toggle}
@@ -2281,6 +2280,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=512"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=513"></script>
 </body>
 </html>

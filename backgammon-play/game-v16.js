@@ -28,6 +28,7 @@ const params=new URLSearchParams(location.search);
 const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
+const singleHandComputer=!!computer;
 const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
 let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false,previewAbandoned=false;
@@ -48,7 +49,7 @@ let account, progress, practiceSync=false;
 const previewInternationalOnly=!!(preview&&el('board')?.previewInternationalOnly);
 let traditional=!previewInternationalOnly&&(params.get('style')==='traditional'||!!(preview&&params.get('entry')==='1'&&el('board')?.previewSelectedIranian)),lockedSource=null;
 const cubeEnabled=!computer&&params.get('doubling')!=='0';
-let target=Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
+let target=singleHandComputer?1:Math.max(1,Math.min(99,Number(params.get('match')?.split(':')[0])||1));
 let scores={w:0,b:0},computerTimer,openingTimer,crawfordPlayed=false,crawford=false;
 let computerMatch=params.get('computerMatch');
 const persistentComputer=!!computer&&/^[0-9a-f-]{36}$/i.test(computerMatch||'');
@@ -118,7 +119,7 @@ function clearPreviewMatchSnapshot(){
  return true;
 }
 const rollDie=()=>1+Math.floor(Math.random()*6);
-const isFinal=()=>previewAbandoned||!computer||Math.max(scores.w,scores.b)>=target;
+const isFinal=()=>previewAbandoned||!computer||(singleHandComputer&&!previewAnalysisFromArchive?game?.phase==='finished':Math.max(scores.w,scores.b)>=target);
 const matchScore=()=>scores.w+' – '+scores.b;
 const difficulty=()=>dailyLevel||['expert','expert','master'][Number(computerIndex)]||'expert';
 const computerLiveModule=persistentComputer&&window.nardinoComputerClient?
@@ -138,11 +139,11 @@ function newComputerPublisher(id){
 }
 let publishComputer=newComputerPublisher(computerMatch);
 function broadcastComputer(){
- if(game)publishComputer?.(game,scores,Math.max(scores.w,scores.b)>=target,diceOrder);
+ if(game)publishComputer?.(game,scores,isFinal(),diceOrder);
 }
 
 function touchComputerTab(){
- if(!persistentComputer||Math.max(scores.w,scores.b)>=target)return;
+ if(!persistentComputer||isFinal())return;
  try{localStorage.setItem('nardino_match_tab:'+computerMatch,String(Date.now()));}catch{}
 }
 function makeMatchSnapshot(){
@@ -151,20 +152,20 @@ function makeMatchSnapshot(){
 function saveComputer(){
  if(!game||!banks||(daily&&!dailyLevel)||previewAnalysisFromArchive||(preview&&(!previewMatchStarted||previewLeaving||previewAbandoned)))return;
  writeMatchSnapshot(makeMatchSnapshot());
- if(persistentComputer&&Math.max(scores.w,scores.b)>=target)window.nardinoMatchResume?.clear(computerMatch);
+ if(persistentComputer&&isFinal())window.nardinoMatchResume?.clear(computerMatch);
 }
 function restoreComputer(saved=readMatchSnapshot(),archivedAnalysis=false){
  if(!Array.isArray(saved?.game?.points)||saved.game.points.length!==24||!saved.game.surfaces||
     !['w','b'].includes(saved.game.turn)||!['opening','roll','move','finished'].includes(saved.game.phase)||!saved.banks||!saved.scores)return false;
  // A completed preview match has already shown its result. Entry opens setup, not that result again.
  if(previewInternationalOnly&&saved.traditional)return false;
- if(preview&&!archivedAnalysis&&saved.game.phase==='finished'&&Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1))return false;
+ if(preview&&!archivedAnalysis&&saved.game.phase==='finished'&&(singleHandComputer||Math.max(saved.scores.w,saved.scores.b)>=Number(saved.target||1)))return false;
  if(daily){
   if(!['club','expert','master'].includes(saved.dailyLevel))return false;
   dailyLevel=saved.dailyLevel;
   dailyEngine=saved.dailyEngine==='ai'?'ai':'classic';
   traditional=Boolean(saved.traditional);autoRoll=Boolean(saved.autoRoll);setComputerSpeed(saved.computerSpeed);
-  target=[1,2,3,5,9,11].includes(saved.target)?saved.target:1;
+  target=singleHandComputer&&!archivedAnalysis?1:[1,2,3,5,9,11].includes(saved.target)?saved.target:1;
   dailyHistory.push(...(saved.dailyHistory||[]));
  }
  if(archivedAnalysis){previewAnalysisFromArchive=true;previewAbandoned=saved.previewAbandoned===true;}
@@ -588,7 +589,7 @@ function updateClock(){
 function finish(winner,multiplier=1,forfeit=false){
  if(game.phase==='finished')return;
  game.winner=winner;
- game.pointsWon=forfeit?target-scores[winner]:multiplier*(daily?1:game.cubeValue||1);
+ game.pointsWon=forfeit?(singleHandComputer?1:target-scores[winner]):multiplier*(daily?1:game.cubeValue||1);
  game.phase='finished'; if(computer)scores[winner]+=game.pointsWon;
  flagStage=null;el('flag-panel').hidden=true;
  if(isFinal()){recordGame();queuePractice();}
@@ -1390,24 +1391,27 @@ window.addEventListener('focus',syncPractice);
 function showResult(withSound=true){
  closeProfile();
  const abandoned=previewAbandoned,won=!abandoned&&game.winner===view,final=isFinal();
+ const simpleResult=singleHandComputer&&!previewAnalysisFromArchive;
  const fa=document.documentElement.lang==='fa',result=el('result');
- result.hidden=false;result.classList.toggle('is-win',won);
+ result.hidden=false;result.classList.toggle('is-win',won&&!simpleResult);
  rememberPreviewAnalysis('result');
  el('result-reopen').hidden=true;
  syncPreviewResultDock();
- el('winner-mark').hidden=!won;
- el('result-title').hidden=won;
- el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):won?(fa?'برد':'WIN'):
-  final?(fa?'باخت مسابقه':'MATCH LOST'):(fa?'باخت دست':'GAME LOST');
- el('result-score').textContent=computer?matchScore():'';
+ el('winner-mark').hidden=!won||simpleResult;
+ el('result-title').hidden=won&&!simpleResult;
+ el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):
+  simpleResult?(won?(fa?'بردی':'You Win'):(fa?'باختی':'You Lost')):
+  won?(fa?'برد':'WIN'):final?(fa?'باخت مسابقه':'MATCH LOST'):(fa?'باخت دست':'GAME LOST');
+ el('result-score').textContent=computer&&!simpleResult?matchScore():'';
+ el('result-score').hidden=simpleResult;
  el('result-close').setAttribute('aria-label',fa?'بستن نتیجه':'Close result');
- el('result-review').hidden=!computer;
- el('result-analysis').hidden=!computer;
+ el('result-review').hidden=!computer||(simpleResult&&!!preview);
+ el('result-analysis').hidden=!computer||(simpleResult&&!!preview);
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
- el('result-again').hidden=!!preview;
- el('result-again').textContent=final?(preview?(fa?'مسابقهٔ جدید':'New Game'):(fa?'بازی دوباره':'Play Again')):(fa?'دست بعدی':'Next Game');
- if(!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
+ el('result-again').hidden=!!preview&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
+ el('result-again').textContent=final?(preview?(fa?'بازی جدید':'New Game'):(fa?'بازی جدید':'New Game')):(fa?'دست بعدی':'Next Game');
+ if(!simpleResult&&!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  el('result-close').focus();
  if(abandoned||!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
  if(won)playVictory(audio,(account?.user.id||'local')+':'+practiceMatch+':'+handNumber);
@@ -1857,7 +1861,7 @@ function showDailySettings(replaceActive=false){
  board.inert=true;
  el('daily-style').value=traditional?'traditional':'modern';
  el('daily-style').dispatchEvent(new Event('change'));
- el('daily-target').value=String(preview&&target===2?1:target);
+ el('daily-target').value=String(singleHandComputer?1:target);
  el('daily-speed').value=computerSpeed;
  syncPreviewSpeedButtons();
  syncPreviewTargetButtons();
@@ -1886,6 +1890,7 @@ function syncPreviewTargetButtons(){
 }
 if(daily){
  const chooser=el('daily-level'),style=el('daily-style');
+ if(singleHandComputer)el('daily-target')?.closest('.daily-setting')?.setAttribute('hidden','');
  const toggle=el('daily-auto-roll');
  // The guest preview uses the Quick Chat icon in this slot.
  if(!preview){
@@ -2063,7 +2068,7 @@ if(daily){
   dailyEngine=el('daily-engine').value==='ai'?'ai':'classic';
   traditional=!previewInternationalOnly&&style.value==='traditional';
   setComputerSpeed(el('daily-speed').value);
-  target=Number(el('daily-target').value);
+  target=singleHandComputer?1:Number(el('daily-target').value);
   chooser.hidden=true;board.inert=false;
   if(preview){
    previewMatchStarted=true;
@@ -2076,7 +2081,7 @@ if(daily){
  };
  if(inlinePreviewStart){
   const options=inlinePreviewStart;
-  if(['1','3','5','9','11'].includes(options.length))el('daily-target').value=options.length;
+  el('daily-target').value='1';
   if(['slow','medium','fast'].includes(options.speed))el('daily-speed').value=options.speed;
   const level=options.level==='master'?'master':'expert';
   for(const b of chooser.querySelectorAll('[data-daily-level]'))b.setAttribute('aria-pressed',String(b.dataset.dailyLevel===level));
@@ -2087,7 +2092,7 @@ if(daily){
 if(board.practiceAccount)onPracticeAccount(board.practiceAccount);
 if(persistentComputer){
  touchComputerTab();
- if(Math.max(scores.w,scores.b)<target)window.nardinoMatchResume?.remember(location.href);
+ if(!isFinal())window.nardinoMatchResume?.remember(location.href);
  setInterval(touchComputerTab,4000);
 }
 if(!computer||preview)setInterval(updateClock,80);
