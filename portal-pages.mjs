@@ -53,17 +53,17 @@ function share(){
  void referral(notice);
 }
 function renderShareActions(personal,notice,replace=false){
- const source=document.referrer&&new URL(document.referrer).origin===location.origin?document.referrer:location.origin;
+ const source=new URL('./index.html',import.meta.url);
  const home=personal||pageShareURL(source);
  if(replace){if(!notice.isConnected)return;root.replaceChildren();}
  const actions=row('portal-actions',link(l('Email','ایمیل'),'mailto:?subject=NARDINO&body='+encodeURIComponent(home)),
   link('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(home)),
+  link(l('WhatsApp','واتس‌اپ'),'https://wa.me/?text='+encodeURIComponent(home)),
   action(l('Copy link','کپی لینک'),()=>copy(home,notice)));
  if(navigator.share)actions.prepend(action(l('Share via…','اشتراک از طریق…'),async()=>{
   try{await navigator.share({title:'NARDINO',url:home});}catch(error){if(error.name!=='AbortError')await copy(home,notice);}
  }));
- root.append(actions,text('For Instagram, choose it from your device’s share menu if offered, or paste the copied link into a message.',
-  'برای اینستاگرام، اگر در منوی اشتراک دستگاه نمایش داده شد آن را انتخاب کن یا لینک را در پیام بچسبان.'),notice);
+ root.append(actions,notice);
 }
 function field(form,label,tag,name){
  const wrapper=element('label');
