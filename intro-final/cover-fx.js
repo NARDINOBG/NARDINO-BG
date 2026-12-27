@@ -110,7 +110,7 @@
       if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
         vec4 die=texture2D(three,uv);
         float luma=dot(die.rgb,vec3(.213,.715,.072));
-        vec3 gold=clamp(((mix(vec3(luma),die.rgb,1.09)-.5)*1.17+.5)*.98,0.,1.);
+        vec3 gold=clamp(((mix(vec3(luma),die.rgb,.77)-.5)*1.025+.5)*.93,0.,1.);
         board.rgb=mix(board.rgb,gold,die.a);
       }
     }

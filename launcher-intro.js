@@ -46,7 +46,15 @@
  }
  function onMessage(e){
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
-  if(e.data==='nardino-intro-cover-ready'){ready=true;frame.dataset.ndReady='';clearTimeout(timeout);deliver();skip.hidden=true;}
+  if(e.data==='nardino-intro-cover-ready'){
+   // Carry the six wave phases over from the fast first paint.
+   const rings=frame.contentDocument?.querySelectorAll('#awaken .awaken-archive i');
+   skip.querySelectorAll('.nd-boot-waves i').forEach((node,i)=>{
+    const source=node.getAnimations?.()[0],dest=rings?.[i]?.getAnimations?.()[0];
+    if(dest&&typeof source?.currentTime==='number')dest.currentTime=source.currentTime;
+   });
+   ready=true;frame.dataset.ndReady='';clearTimeout(timeout);deliver();skip.hidden=true;
+  }
   if(e.data==='nardino-intro-gate-pressed'&&!started){
    ready=true;frame.dataset.ndReady='';
    started=true;skip.hidden=true;clearTimeout(timeout);
@@ -72,6 +80,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=478';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=479';
  document.body.insertBefore(frame,skip);
 })();

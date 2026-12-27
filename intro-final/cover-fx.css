@@ -1,6 +1,6 @@
-.nd-wave-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden}
-.nd-wave-canvas[data-ready]{visibility:visible}
-.intro-sky:has(>.nd-wave-canvas[data-ready])::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
+.nd-wave-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;transition:opacity .42s ease}
+.nd-wave-canvas[data-ready]{opacity:1}
+
 
 
 .nd-lift-shadow{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-33%) rotate(-7deg);border-radius:50%;
@@ -8,7 +8,9 @@
               radial-gradient(ellipse at 58% 53%,#110602ad 5%,#13070278 28%,transparent 73%)}
 
 
-html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{visibility:hidden}
+html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{opacity:0}
 
 /* The fast CSS waves hand over to the lit surface without adding a second set of hoops. */
-html[data-plain-launch] body:has(.nd-wave-canvas[data-ready]) #awaken .awaken-archive i{visibility:hidden}
+html[data-plain-launch] body:has(.nd-wave-canvas[data-ready]) #awaken .awaken-archive{opacity:0}
+
+html[data-plain-launch] :is(.nd-boot-three,#awaken .awaken-archive){transition:opacity .42s ease}

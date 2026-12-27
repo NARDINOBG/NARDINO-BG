@@ -47,6 +47,13 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  // Start reacting sooner without bringing the landing forward past the crown.
  const flightStart=.34,seatEnd=.62+(flight?.total??0);
  const dockStart=lateDie?seatEnd+.13:7.05;
+ const toFlightClock=(elapsed,begin)=>{
+  const untilSeat=Math.max(.5,seatEnd-(flight.total-flight.travel)-begin);
+  return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+elapsed-untilSeat;
+ };
+ const settledColor=local=>{
+  const u=clamp((local-flight.travel)/.59);return u*u*(3-2*u);
+ };
  if(lateDie){
   const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
   window.ndIntroDiceStart=age=>{
@@ -54,7 +61,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    const u=clamp((elapsed-.10)/1.44);
    return u*u*(3-2*u);
   };
-  window.ndIntroGroundLook=age=>{const u=clamp((age+.6-(takeoffAt??flightStart)-.10)/.64);return 1-u*u*(3-2*u);};
+  window.ndIntroGroundLook=age=>{const begin=takeoffAt??flightStart;return 1-settledColor(toFlightClock(Math.max(0,age+.6-begin),begin));};
   window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
   window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
   window.ndIntroDiceTilt=age=>{
@@ -92,16 +99,15 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const airborne=(photoTarget.classList.contains('metal-rendered')||document.documentElement.dataset.introDieRenderer==='fallback');
   if(airborne&&takeoffAt===undefined)takeoffAt=t;
   const elapsed=Math.max(0,t-(takeoffAt??t));
-  const windowToSeat=Math.max(.5,seatEnd-(flight.total-flight.travel)-(takeoffAt??t));
-  const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
+  const local=toFlightClock(elapsed,takeoffAt??t);
   if(airborne||t>=flightStart+1.55){
   if(airborne)window.ndCoverFx.wakeAt(1,clamp((local-.10)/1.05));
   else document.documentElement.classList.add('nd-die-lifted');
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
-  if(airborne&&local<.76){
-   const u=clamp((local-.10)/.64),e=u*u*(3-2*u);
-   photoTarget.style.filter=`saturate(${1.09-.09*e}) contrast(${1.17-.17*e}) brightness(${.98+.02*e})`;
+  if(airborne&&local<flight.travel+.59){
+   const e=settledColor(local);
+   photoTarget.style.filter=`saturate(${.77+.23*e}) contrast(${1.025-.025*e}) brightness(${.93+.07*e})`;
   }else photoTarget.style.removeProperty('filter');
   if(local>=flight.total||!airborne){
    photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;
