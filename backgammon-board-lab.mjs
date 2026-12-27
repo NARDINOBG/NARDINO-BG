@@ -1026,7 +1026,7 @@ function openLiveAppearance(board,opener){
  dialog.addEventListener('close',()=>{flushMenuDiceSelection();dialog.remove();document.dispatchEvent(new Event('visibilitychange'));opener.focus();},{once:true});
  dialog.showModal();title.focus({preventScroll:true});
 }
-function installPreviewSettings(board){
+function installPreviewSettings(board,{cpu=false}={}){
   const root=document.documentElement;
   const read=k=>{try{return localStorage.getItem('nardino-preview-setting:'+k)!=='off';}catch{return true;}};
   const prefs={sound:read('sound'),animations:read('animations'),cube:read('cube')};
@@ -1049,12 +1049,13 @@ function installPreviewSettings(board){
   const friends=document.createElement('a');friends.className='lab-setting';
   friends.textContent=root.lang==='fa'?'فهرست دوستان':'Friends List';
   friends.href=new URL('./contacts.html?lang='+(root.lang==='fa'?'fa':'en'),location.href).href;
-  panel.append(friends);
+  if(!cpu)panel.append(friends);
   const controls=[];
   for(const [key,en,fa] of [['sound','Game Sound','صدای بازی'],['animations','Animations','انیمیشن‌ها']]){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
     const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
     const state=document.createElement('span');state.className='lab-setting-state';state.setAttribute('aria-hidden','true');
+    if(cpu)state.classList.add('lab-gold-switch');
     button.append(label,state);panel.append(button);controls.push({key,button,state});
     button.onclick=()=>{
       prefs[key]=!prefs[key];
@@ -1063,7 +1064,9 @@ function installPreviewSettings(board){
       else document.dispatchEvent(new Event('nardino-preview-sound'));
     };
   }
-  for(const [key,en,fa] of [['roll','Auto Roll','تاس خودکار'],['cube','Double Cube','دابل کیوب']]){
+  const playSwitches=[['roll','Auto Roll','تاس خودکار']];
+  if(!cpu)playSwitches.push(['cube','Double Cube','دابل کیوب']);
+  for(const [key,en,fa] of playSwitches){
     const button=document.createElement('button');button.type='button';button.className='lab-setting';
     button.setAttribute('role','switch');button.setAttribute('aria-label',root.lang==='fa'?fa:en);
     const label=document.createElement('span');label.textContent=root.lang==='fa'?fa:en;
@@ -1081,7 +1084,7 @@ function installPreviewSettings(board){
     const modes=board.previewAutomation?.state();
     endMatch.hidden=!modes?.canEnd;
     root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
-    const cubeVisible=prefs.cube&&!modes?.locked;
+    const cubeVisible=!cpu&&prefs.cube&&!modes?.locked;
     board.dataset.labCubeVisible=cubeVisible?'on':'off';
     for(const {key,button,state} of controls){
       const isMode=key==='roll'||key==='play',on=key==='cube'?cubeVisible:isMode?!!modes?.[key]:prefs[key],
@@ -2023,7 +2026,7 @@ try {
   board.style.setProperty('--lab-dice-opening-left',100*(leftDiceCenter-.119*openingWidth)/W+'%');
   board.style.setProperty('--lab-dice-opening-width',100*openingWidth/W+'%');
   // The cube remains a visual preview when doubling is unavailable.
-  installPreviewSettings(board);
+  installPreviewSettings(board,{cpu:!onlineStage});
   if(onlineStage){const end=board.querySelector('#lab-settings-end-match');if(end)end.hidden=true;}
   const flagPanel=board.querySelector('#flag-panel');
   const overlay=document.createElement('div');
