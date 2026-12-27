@@ -3,112 +3,179 @@ import {reportSitePresence} from './site-presence.mjs';
 import {verifiedSession} from './portal-session.mjs';
 import {friendRPC,friendProfile,showPlayerProfile,local as l} from './player-friends.mjs';
 
-function element(tag,text=''){
- const node=document.createElement(tag);node.textContent=text;return node;
+function element(tag,text='',className=''){
+ const node=document.createElement(tag);node.textContent=text;node.className=className;return node;
 }
-function playerButton(item){
- const node=button(item.username,()=>showPlayerProfile({userId:item.user_id,name:item.username,game:'friends'}));
- node.className='friend-player';
- if(item.public_player_id)node.append(element('small',item.public_player_id));
- return node;
+function button(label,action,className=''){
+ const node=element('button',label,className);node.type='button';node.onclick=action;return node;
+}
+function avatar(name){
+ const mark=(Array.from(String(name).trim())[0]||'•').toUpperCase();
+ const node=element('span',mark,'nd-friend-avatar');node.setAttribute('aria-hidden','true');return node;
+}
+function paintAvatar(holder,url){
+ if(typeof url!=='string'||!url.startsWith('https://'))return;
+ const img=element('img');img.loading='lazy';img.decoding='async';img.alt='';img.referrerPolicy='no-referrer';
+ img.addEventListener('error',()=>img.remove(),{once:true});holder.append(img);img.src=url;
+}
+function person(item){
+ const name=item.username||'';
+ const portrait=avatar(name);paintAvatar(portrait,item.avatar_url);
+ const id=element('span','','nd-friend-name');
+ id.append(element('strong',name));
+ if(item.public_player_id||item.player_id){
+  const key=element('small',item.public_player_id||item.player_id);key.dir='ltr';id.append(key);
+ }
+ const open=button('',()=>showPlayerProfile({userId:item.user_id,name,game:'friends'}),'nd-friend-person');
+ open.append(portrait,id);
+ return {open,portrait};
 }
 function presenceLight(value){
- const dot=element('span');dot.className='friend-presence';
  const labels={online:l('Online','آنلاین'),playing:l('In game','در حال بازی'),offline:l('Offline','آفلاین')};
- dot.dataset.presence=value??'unknown';
- const label=labels[value]??l('Status unavailable','وضعیت در دسترس نیست');
- dot.title=label;dot.setAttribute('role','img');dot.setAttribute('aria-label',label);return dot;
-}
-function button(label,action){
- const node=element('button',label);node.type='button';node.onclick=action;return node;
+ if(!labels[value])return null;
+ const item=element('span',labels[value],'nd-friend-presence');
+ item.dataset.presence=value;return item;
 }
 export function renderFriends(root){
- const layout=element('div');layout.className='friends-columns';
- const lookup=element('form');lookup.className='friend-player-lookup';
- const idLabel=element('label',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'));idLabel.htmlFor='friend-lookup-player-id';
- const idInput=element('input');idInput.id=idLabel.htmlFor;idInput.type='text';idInput.dir='ltr';idInput.autocomplete='off';
- idInput.spellcheck=false;idInput.autocapitalize='none';idInput.enterKeyHint='search';idInput.maxLength=32;idInput.required=true;
- idInput.placeholder='mehrdad1';
- const search=element('button',l('Find player','پیدا کردن بازیکن'));search.type='submit';
- const field=element('div');field.className='friend-player-lookup-fields';field.append(idInput,search);
- const help=element('p',l('Use their exact username or 8-character Player ID.','نام کاربری دقیق یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));
- help.id='friend-lookup-help';idInput.setAttribute('aria-describedby',help.id);
- lookup.append(idLabel,field,help);
- idInput.addEventListener('input',()=>idInput.setCustomValidity(''));
- lookup.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const playerKey=playerLookupKey(idInput.value);
-  if(!playerKey){
-   idInput.setCustomValidity(l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));
-   idInput.reportValidity();return;
-  }
-  idInput.value=playerKey;search.disabled=true;
-  try{await showPlayerProfile({playerKey,game:'friends'});}
-  finally{search.disabled=false;}
- });
- const members=element('section');members.className='friends-members';
- const friends=element('ul');friends.className='friends-list';
- members.append(element('h2',l('Members','دوستان')),friends);
- const requests=element('section');requests.id='requests';requests.tabIndex=-1;
- const incoming=element('ul');incoming.className='friends-list';
- requests.append(element('h2',l('Requests','درخواست‌ها')),incoming);
- const status=element('p');status.setAttribute('role','status');
- layout.append(members,requests);root.replaceChildren(lookup,layout,status);
- if(location.hash==='#requests')requests.focus();
- let busy=false;
+ const view=element('div','','nd-friends-view');view.dir=document.documentElement.lang==='fa'?'rtl':'ltr';
+ const lookup=element('form','','nd-friend-lookup');
+ const label=element('label',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'),'nd-friend-label');
+ const input=element('input');input.id='friend-lookup-player-id';label.htmlFor=input.id;input.type='search';input.dir='ltr';
+ input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='search';input.maxLength=32;input.required=true;
+ input.placeholder=l('e.g. mehrdad1','مثلاً mehrdad1');
+ const search=element('button',l('Find player','جست‌وجو'),'nd-friend-action');search.type='submit';search.disabled=true;
+ const field=element('div','','nd-friend-search-field');field.append(input,search);
+ const result=element('div','','nd-friend-search-result');result.hidden=true;result.setAttribute('aria-live','polite');
+ lookup.append(label,field,result);
+ const heading=element('div','','nd-friend-heading');
+ const title=element('h2',l('Friends','دوستان'));
+ const requestsLink=element('a',l('Requests','درخواست‌ها'),'nd-friend-requests-link');requestsLink.href='#requests';
+ heading.append(title,requestsLink);
+ const members=element('section','','nd-friend-members');
+ const list=element('ul','','nd-friend-list');members.append(heading,list);
+ const requests=element('details','','nd-friend-requests');requests.id='requests';
+ const requestTitle=element('summary',l('Requests','درخواست‌ها'));const inbox=element('ul','','nd-friend-list');
+ requests.append(requestTitle,inbox);requests.open=location.hash==='#requests';
+ requestsLink.addEventListener('click',()=>{requests.open=true;});
+ const status=element('p','','nd-friend-status');status.setAttribute('role','status');
+ view.append(lookup,members,requests,status);root.replaceChildren(view);
+
+ let busy=false,searching=false,lookupVersion=0,revision='',avatarCount=0;
  const alphabet=new Intl.Collator(document.documentElement.lang,{sensitivity:'base',numeric:true});
- async function load(){
-  if(!root.contains(layout)||document.hidden||busy)return;
-  busy=true;
+ const profilePhotos=new Map(),photoQueue=[];
+ const alive=()=>view.isConnected;
+ function drainPhotos(){
+  while(alive()&&avatarCount<4&&photoQueue.length){
+   const {item,session,portrait}=photoQueue.shift();
+   if(!portrait.isConnected)continue;
+   const cached=profilePhotos.get(item.user_id);
+   if(cached!==undefined){paintAvatar(portrait,cached);continue;}
+   avatarCount++;
+   void friendProfile(session,item.user_id).then(p=>{
+    const url=p?.avatar_url||null;profilePhotos.set(item.user_id,url);
+    if(portrait.isConnected)paintAvatar(portrait,url);
+   }).catch(()=>{}).finally(()=>{avatarCount--;drainPhotos();});
+  }
+ }
+ const photoObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   const job=entry.target.__ndPhoto;photoObserver.unobserve(entry.target);if(job)photoQueue.push(job);
+  }
+  drainPhotos();
+ },{rootMargin:'240px'}):null;
+ function queuePhoto(item,session,portrait){
+  if(item.avatar_url)return;
+  if(profilePhotos.has(item.user_id)){paintAvatar(portrait,profilePhotos.get(item.user_id));return;}
+  const job={item,session,portrait};
+  if(photoObserver){portrait.__ndPhoto=job;photoObserver.observe(portrait);}else photoQueue.push(job);
+ }
+ function showSearch(profile,session){
+  const row=element('div','','nd-friend-row nd-friend-result-row'), p=person(profile);
+  row.append(p.open);const actions=element('span','','nd-friend-actions');row.append(actions);
+  function paintActions(){
+   actions.replaceChildren();
+   if(profile.self){actions.append(element('small',l('You','شما')));return;}
+   if(profile.status==='accepted'){actions.append(element('small',l('Friends','دوست هستید')));return;}
+   if(profile.status==='pending'&&!profile.incoming){actions.append(element('small',l('Request sent','درخواست فرستاده شد')));return;}
+   if(profile.status==='pending'){
+    add('accept',l('Accept','قبول'));add('decline',l('Decline','رد'));
+   }else add('request',l('Request','درخواست'));
+  }
+  function add(action,label){
+   actions.append(button(label,async()=>{
+    for(const n of actions.children)n.disabled=true;
+    try{
+     const ticket=await friendRPC(session,'nardino_friend_action',{p_action:action,p_target:profile.user_id});
+     profile.status=ticket?.status||(action==='request'?'pending':action==='accept'?'accepted':null);profile.incoming=false;
+     paintActions();dispatchEvent(new Event('nardino-notifications-change'));void load();
+    }catch{status.textContent=l('Could not update the friend request.','درخواست دوستی به‌روز نشد.');paintActions();}
+   },'nd-friend-action'));
+  }
+  paintActions();result.replaceChildren(row);
+ }
+ const syncSearch=()=>search.disabled=searching||!input.value.trim();
+ input.addEventListener('input',()=>{
+  input.setCustomValidity('');lookupVersion++;searching=false;result.hidden=true;result.replaceChildren();syncSearch();
+ });
+ lookup.addEventListener('submit',async e=>{
+  e.preventDefault();if(searching)return;
+  const key=playerLookupKey(input.value);
+  if(!key){input.setCustomValidity(l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));input.reportValidity();return;}
+  input.value=key;const version=++lookupVersion;searching=true;syncSearch();
+  result.hidden=false;result.textContent=l('Searching…','در حال جست‌وجو…');
   try{
-   const session=await verifiedSession();
-   if(!root.contains(layout))return;
-   if(!session){status.textContent=l('Friends are available in your signed-in session.','فهرست دوستان در نشست حساب کاربری‌ات در دسترس است.');return;}
-   await reportSitePresence(session).catch(()=>{});
-   const [rows,presence]=await Promise.all([
-    friendRPC(session,'nardino_friend_inbox'),
-    friendRPC(session,'nardino_friend_presence').catch(()=>[])
-   ]);
-   const present=new Map(presence.map(item=>[item.user_id,item.presence]));
-   if(!root.contains(layout))return;
-   status.textContent='';
-   const accepted=[...new Map(rows.filter(item=>item.status==='accepted').map(item=>[item.user_id,item])).values()]
-    .sort((a,b)=>alphabet.compare(a.username,b.username));
-   friends.replaceChildren(...accepted.map(item=>{
-    const row=element('li');
-    row.append(presenceLight(present.get(item.user_id)),playerButton(item));
-    const badges=element('span');badges.className='friend-game-labels';row.append(badges);
-    void friendProfile(session,item.user_id).then(profile=>{
-     if(profile?.backgammon)badges.append(element('small',l('Backgammon','تخته‌نرد')));
-     if(profile?.card_games)badges.append(element('small',l('Card Games','بازی‌های ورق')));
-    }).catch(()=>{});
-    return row;
+   const session=await verifiedSession();if(!session)throw Error('no session');
+   const profile=await friendProfile(session,null,key);if(!alive()||version!==lookupVersion)return;
+   if(!profile?.user_id||!profile.username){result.textContent=l('No matching player.','بازیکنی با این شناسه پیدا نشد.');return;}
+   showSearch(profile,session);
+  }catch{if(version===lookupVersion)result.textContent=l('Search unavailable. Try again.','جست‌وجو در دسترس نیست. دوباره امتحان کن.');}
+  finally{if(version===lookupVersion){searching=false;syncSearch();}}
+ });
+ async function load(){
+  if(!alive()||document.hidden||busy)return;busy=true;
+  try{
+   const session=await verifiedSession();if(!alive())return;
+   if(!session){status.textContent=l('Sign in to see your friends.','برای دیدن دوستان وارد شو.');return;}
+   void reportSitePresence(session).catch(()=>{});
+   const [response,presence]=await Promise.all([friendRPC(session,'nardino_friend_inbox'),friendRPC(session,'nardino_friend_presence').catch(()=>[])]);
+   if(!alive())return;
+   const rows=Array.isArray(response)?response:[];
+   const present=new Map((Array.isArray(presence)?presence:[]).map(item=>[item.user_id,item.presence]));
+   const accepted=[...new Map(rows.filter(item=>item.status==='accepted').map(item=>[item.user_id,item])).values()].sort((a,b)=>alphabet.compare(a.username,b.username));
+   const incoming=rows.filter(item=>item.status==='pending'&&!item.from_me);
+   const next=JSON.stringify([accepted,incoming,[...present]]);
+   if(revision===next)return;revision=next;status.textContent='';
+   photoObserver?.disconnect();photoQueue.length=0;
+   const photoJobs=[];
+   list.replaceChildren(...accepted.map(item=>{
+    const row=element('li','','nd-friend-row'), p=person(item);row.append(p.open);photoJobs.push([item,session,p.portrait]);
+    const light=presenceLight(present.get(item.user_id));if(light)row.append(light);return row;
    }));
-   if(!accepted.length)friends.append(element('li',l('No friends yet.','فهرست دوستان هنوز خالی است.')));
-   const pending=rows.filter(item=>item.status==='pending'&&!item.from_me);
-   incoming.replaceChildren(...pending.map(item=>{
-    const row=element('li');
-    row.append(playerButton(item));
-    const controls=element('span');controls.className='friend-request-actions';
-    for(const [action,label] of [['accept',l('Accept','قبول')],['decline',l('Decline','رد')]]){
-     controls.append(button(label,async()=>{
-      const buttons=[...controls.children];buttons.forEach(control=>control.disabled=true);
-      try{
-       await friendRPC(session,'nardino_friend_action',{p_action:action,p_target:item.user_id});
-       row.remove();dispatchEvent(new Event('nardino-notifications-change'));void load();
-      }catch{status.textContent=l('Could not update the request.','درخواست به‌روز نشد.');}
-      finally{buttons.forEach(control=>control.disabled=false);}
-     }));
-    }
+   if(!accepted.length)list.append(element('li',l('No friends yet.','هنوز دوستی اضافه نشده.')));
+   inbox.replaceChildren(...incoming.map(item=>{
+    const row=element('li','','nd-friend-row'),p=person(item);row.append(p.open);photoJobs.push([item,session,p.portrait]);
+    const controls=element('span','','nd-friend-actions');
+    for(const [kind,label] of [['accept',l('Accept','قبول')],['decline',l('Decline','رد')]])controls.append(button(label,async()=>{
+     for(const n of controls.children)n.disabled=true;
+     try{
+      await friendRPC(session,'nardino_friend_action',{p_action:kind,p_target:item.user_id});
+      revision='';dispatchEvent(new Event('nardino-notifications-change'));await load();
+     }catch{status.textContent=l('Could not update the request.','درخواست به‌روز نشد.');}
+     finally{for(const n of controls.children)n.disabled=false;}
+    },'nd-friend-action'));
     row.append(controls);return row;
    }));
+   if(!incoming.length)inbox.append(element('li',l('No new requests.','درخواست تازه‌ای نیست.')));
+   const caption=l('Requests','درخواست‌ها')+(incoming.length?' ('+incoming.length+')':'');requestsLink.textContent=requestTitle.textContent=caption;
+   photoJobs.forEach(job=>queuePhoto(...job));drainPhotos();
   }catch{status.textContent=l('Could not load friends.','فهرست دوستان بارگذاری نشد.');}
   finally{busy=false;}
  }
+ const handlers=new AbortController();
+ function clean(){clearInterval(timer);photoObserver?.disconnect();handlers.abort();}
+ function refresh(){if(alive()&&!document.hidden)void load();else if(!alive())clean();}
+ const timer=setInterval(refresh,8000);
+ window.addEventListener('focus',refresh,{signal:handlers.signal});document.addEventListener('visibilitychange',refresh,{signal:handlers.signal});
+ window.addEventListener('pagehide',e=>{if(!e.persisted)clean();},{signal:handlers.signal});
  void load();
- const timer=setInterval(()=>{if(!root.contains(layout))clearInterval(timer);else void load();},8000);
- function refreshVisible(){if(root.contains(layout)&&!document.hidden)void load();}
- addEventListener('focus',refreshVisible);
- document.addEventListener('visibilitychange',refreshVisible);
- addEventListener('pagehide',()=>clearInterval(timer),{once:true});
 }
