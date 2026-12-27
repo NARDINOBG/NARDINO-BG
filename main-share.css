@@ -36,10 +36,13 @@ dialog.nd-main-share {
 
 /* Share in the launcher follows the same fixed logo rail as its other panels. */
 html.board-lab-page dialog.nd-main-share{
- --nd-share-top:max(12px,var(--nd-fixed-content-top,12px));
+ --nd-share-top:max(12px,calc(var(--nd-fixed-content-top,12px) + var(--nd-share-gap,0px)));
  --nd-share-bottom:max(12px,env(safe-area-inset-bottom,0px));
  position:fixed;
  inset:var(--nd-share-top) 0 auto;
  margin:0 auto;
  max-height:calc(100dvh - var(--nd-share-top) - var(--nd-share-bottom));
 }
+
+@media(orientation:portrait) and (max-width:600px){html.board-lab-page dialog.nd-main-share{--nd-share-gap:clamp(8px,2.2svh,18px)}}
+@media(orientation:landscape){html.board-lab-page dialog.nd-main-share{--nd-share-gap:clamp(4px,1.4svh,10px)}}
