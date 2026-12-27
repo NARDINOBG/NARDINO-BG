@@ -1689,6 +1689,7 @@ function showEntryMenu(board,openAI){
   menuToggle.setAttribute('aria-expanded',String(open));
   if(open){
    shareTool.style.display=layout.hidden?'none':'';
+   mainMenu.style.display=layout.hidden?'':'none';
    toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
    mainMenu.focus({preventScroll:true});return;
   }
