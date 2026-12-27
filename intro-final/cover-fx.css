@@ -11,8 +11,7 @@ html[data-plain-launch] #awaken .awaken-archive b{animation:nd-water-light 1.95s
 }
 @media(prefers-reduced-motion:reduce){html[data-plain-launch] #awaken .awaken-archive b{animation:none}}
 
-.nd-lift-reveal{position:absolute;inset:0;pointer-events:none;
- background-image:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745),var(--nd-lift-image);
- background-position:var(--nd-board-position);background-size:cover;background-repeat:no-repeat}
 .nd-lift-shadow{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
  background:radial-gradient(ellipse,#100806c9 0%,#10080688 29%,#10080634 58%,transparent 74%)}
+
+html[data-plain-launch] body.waiting #emblem[data-nd-ground-die]{visibility:visible}

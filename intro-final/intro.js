@@ -93,8 +93,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const windowToSeat=Math.max(.5,flightStart+flight.travel-(takeoffAt??t));
   const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
   if(airborne||t>=flightStart+1.55){
-  const fade=clamp(elapsed/.26);
-  if(airborne)window.ndCoverFx.wakeAt(fade*fade*(3-2*fade),clamp((local-.18)/1.05));
+  if(airborne)window.ndCoverFx.wakeAt(1,clamp((local-.10)/1.05));
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
   if(local>=flight.total||!airborne){
@@ -102,7 +101,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    photoTarget.dataset.flightPhase='settled';
   }else{
    photoTarget.style.zIndex='-1';
-   photoTarget.style.opacity=String(fade*fade*(3-2*fade));
+   photoTarget.style.opacity='1';
    photoTarget.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
   }
   }
@@ -202,6 +201,26 @@ gate.addEventListener('click',async()=>{
  if(!plainLaunch)beginVisual();
  try{if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}}catch{}
 },{once:true});
+if(plainLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ window.ndIntroDiceStart=()=>0;
+ window.ndIntroGroundRoll=()=>0;
+ const syncGround=()=>{
+  if(!document.body.classList.contains('waiting')||!window.ndCoverFx)return;
+  const d=dieImage.closest('.dice');
+  if(!d?.classList.contains('metal-rendered')&&document.documentElement.dataset.introDieRenderer!=='fallback')return;
+  const rect=emblem.getBoundingClientRect(),origin=window.ndCoverFx.source();
+  const target={x:rect.left+rect.width*.50,y:rect.top+rect.height*.325,d:d.offsetWidth};
+  if(!target.d)return;
+  const pose=window.ndIntroDieFlight?.pose(0,{w:innerWidth,h:innerHeight},origin,target);
+  if(!pose)return;
+  emblem.dataset.ndGroundDie='';
+  d.style.opacity='1';d.style.zIndex='-1';
+  d.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
+  window.ndCoverFx.groundShadow();
+ };
+ document.addEventListener('nardino-intro-die-ready',syncGround,{once:true});
+ addEventListener('resize',syncGround,{passive:true});
+}
 if(plainLaunch){
  const wave=gate.querySelector('.awaken-archive');
  const fitWave=()=>{

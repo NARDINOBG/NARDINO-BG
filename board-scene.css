@@ -31,9 +31,3 @@ html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position
 @media(prefers-reduced-motion:reduce){
  html.board-lab-page body.board-lab >.lab-entry::before{animation:none!important}
 }
-
-/* The three-pip die only exists on the opening board, until it lifts. */
-html:is(.nd-board-entry,[data-plain-launch]):not(.nd-die-lifted){--nd-board-photo:url('./intro-final/assets/backgammon.webp')}
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
- html:is(.nd-board-entry,[data-plain-launch]):not(.nd-die-lifted){--nd-board-photo:url('./intro-final/assets/backgammon-portrait.webp')}
-}
