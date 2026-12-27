@@ -68,7 +68,7 @@
     vec2 tile=vec2(mod(waveFrame,10.),floor(waveFrame/10.));
     return texture2D(canva,(tile+clamp(at,.004,.996))/vec2(10.,6.));
    }
-   float relief(vec2 uv){vec4 t=water(uv);return (t.r>.5?1.:-1.)*t.a;}
+   float relief(vec2 uv){vec4 t=water(uv);return (2.*smoothstep(.16,.88,t.r)-1.)*t.a;}
    uniform vec4 dieRect;
    uniform float showDie;
    uniform vec2 dieFloor;
