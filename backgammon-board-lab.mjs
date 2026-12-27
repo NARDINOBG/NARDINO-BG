@@ -260,7 +260,7 @@ function scrollCarvedFaravahar(c){
   raisedWoodArt(motif)+'</g>';
 }
 
-const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395*previewCheckerGrowth,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
+const miniIranianSeatDepth=5.05,miniIranianCheckerScale=.7395*previewCheckerGrowth*1.12,miniIranianCheckerRadius=3.03*miniIranianCheckerScale;
 const miniOpeningRows=[[5,0,0,0,-3,0,-5,0,0,0,0,2],[-5,0,0,0,3,0,5,0,0,0,0,-2]];
 function brassHingeWing(x,y,side,scale=1){
  const mirror=side==='right'?-scale:scale;
