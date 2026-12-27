@@ -66,7 +66,7 @@
    vec4 water(vec2 at){
     if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return vec4(0.);
     vec2 tile=vec2(mod(waveFrame,10.),floor(waveFrame/10.));
-    return texture2D(canva,(tile+clamp(at,.004,.996))/vec2(10.,8.));
+    return texture2D(canva,(tile+clamp(at,.004,.996))/vec2(10.,6.));
    }
    float relief(vec2 uv){vec4 t=water(uv);return (t.r>.5?1.:-1.)*t.a;}
    uniform vec4 dieRect;
@@ -122,7 +122,7 @@
  const ring=gate.querySelector('.awaken-archive'),waterLayer=ring.querySelector('.nd-canva-water');let textureSource,raf=0,last=0,stopped=false,released=null,geom,releaseFrame=0,lastFrame=0;
  const fit=()=>{
   const d=layout(),r=ring.getBoundingClientRect(),x=r.width?r.left+r.width/2:(geom?.x??innerWidth*.5),y=r.height?r.top+r.height/2:(geom?.y??innerHeight*.46);
-  const scale=Math.min(1,960/Math.max(innerWidth,innerHeight));
+  const scale=Math.min(1,(matchMedia("(pointer:coarse)").matches?540:960)/Math.max(innerWidth,innerHeight));
   canvas.width=Math.max(1,Math.round(innerWidth*scale));canvas.height=Math.max(1,Math.round(innerHeight*scale));
   const die=bootDie?.getBoundingClientRect();
   const ground=window.ndCoverFx.source();
@@ -134,7 +134,7 @@
   if(stopped)return;
   if(released!==null&&now-released>=930){stop();return;}
   raf=requestAnimationFrame(draw);
-  if(now-last<23||document.hidden)return;last=now;
+  if(now-last<(released===null?40:23)||document.hidden)return;last=now;
   const {d,x,y,scale,reach,die,ground,waterWidth,waterHeight}=geom;
   const atlas=window.ndCanvaAtlas;
   if(!waterLoaded){
@@ -144,7 +144,7 @@
     waterLoaded=true;
   }
   const ms=waterLayer.getAnimations()[0]?.currentTime;
-  lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%5000)/62.5):lastFrame;
+  lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%5000)/(5000/60)):lastFrame;
   gl.uniform1f(slot.waveFrame,released===null?lastFrame:releaseFrame);
   gl.uniform2f(slot.waveSize,Math.max(1,waterWidth),Math.max(1,waterHeight));
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
@@ -164,5 +164,5 @@
  gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){releaseFrame=lastFrame;released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
  }
- requestAnimationFrame(()=>setTimeout(startWaves,90));
+ requestAnimationFrame(()=>{if("requestIdleCallback" in window)requestIdleCallback(startWaves,{timeout:230});else setTimeout(startWaves,140);});
 })();
