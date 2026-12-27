@@ -2204,7 +2204,7 @@ try {
    await import(root+'backgammon-play/game-v16.js?v=514');
   }else{
    const panel=route.searchParams.get('panel');
-   for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+   for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
    if(route.hash==='#match-notification-settings'||new URLSearchParams(route.hash.slice(1)).has('opponent'))menu.hash=route.hash;
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
    if(panel==='ai')syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute);
