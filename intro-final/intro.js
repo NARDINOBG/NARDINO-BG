@@ -52,7 +52,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+elapsed-untilSeat;
  };
  const settledColor=local=>{
-  const u=clamp((local-flight.travel)/.59);return u*u*(3-2*u);
+  const u=clamp((local-flight.total-.035)/.64);return u*u*(3-2*u);
  };
  if(lateDie){
   const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
@@ -105,10 +105,6 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   else document.documentElement.classList.add('nd-die-lifted');
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
-  if(airborne&&local<flight.travel+.59){
-   const e=settledColor(local);
-   photoTarget.style.filter=`saturate(${.77+.23*e}) contrast(${1.025-.025*e}) brightness(${.93+.07*e})`;
-  }else photoTarget.style.removeProperty('filter');
   if(local>=flight.total||!airborne){
    photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;
    photoTarget.dataset.flightPhase='settled';

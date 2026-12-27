@@ -505,9 +505,16 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
                                 : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
       // While resting on the photographed wood, use its warmer reflected light
       // and recessed dark pips. The standard logo finish returns during lift.
-      float woodBounce = smoothstep(-.08,.66,n.y);
-      vec3 warmGold = gold * mix(vec3(1.06,.94,.69),vec3(.98,.71,.39),woodBounce)
-        + vec3(.040,.008,.002);
+      // Use the reference die's sampled upper and vertical face tones, not the logo's yellow gold.
+      float upper = smoothstep(.11,.64,-n.y);
+      vec3 upperBrass = vec3(.894,.635,.312);
+      vec3 verticalBrass = vec3(.502,.212,.018);
+      float edge = band(n.y,-.20,.22) * smoothstep(.28,.73,n.z);
+      float reflection = .22 * shine + .18 * fill + .12 * brightPanel;
+      float falloff = .24 * darkReflection + .13 * (1.-max(0.,n.z));
+      vec3 warmGold = mix(verticalBrass,upperBrass,upper)
+        * (1.02 + reflection - falloff)
+        + vec3(.27,.18,.075)*edge + vec3(.012,.004,.002);
       vec3 warmPip = vec3(.055,.030,.012) + vec3(.11,.062,.025) * shine;
       gl_FragColor = vec4(mix(mix(gold, warmGold, groundedLook),
                              mix(pigment, warmPip, groundedLook), ink), 1.);

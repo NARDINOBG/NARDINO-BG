@@ -73,10 +73,12 @@
     float lightDir=.46+.54*pow(max(0.,dot(radial,vec2(-.52,-.85))),2.);
     for(int i=0;i<6;i++){
      float q=fract(time/7.2+.1014+float(i)/6.);
-     float ridge=reach*(.023+.977*q);
-     float k=(r-ridge)/15.5;
+     float angle=atan(radial.y,radial.x);
+     float surface=1.+.024*sin(angle*3.+q*6.28)+.013*sin(angle*7.-q*11.);
+     float ridge=reach*(.023+.977*q)*surface;
+     float k=(r-ridge)/17.0;
      float envelope=sin(q*3.14159);
-     bend+=3.5*k*exp(-k*k*.54)*envelope;
+     bend+=7.4*k*exp(-k*k*.54)*envelope;
      float rim=(k-.40)/.37;
      float shoulder=(k-.18)/.66;
      float well=(k+.53)/.54;
@@ -89,7 +91,7 @@
      float p=clamp(releasePhase,0.,1.);
      float k=(r-reach*(.025+.975*pow(p,.82)))/(13.+9.*p);
      float fade=1.-p;
-     bend+=6.5*k*exp(-k*k*.66)*fade;
+     bend+=11.2*k*exp(-k*k*.66)*fade;
      float rim=(k-.30)/.37, well=(k+.45)/.54;
      crest+=1.75*exp(-rim*rim)*fade;
      trough+=.92*exp(-well*well)*fade;
@@ -105,18 +107,18 @@
       vec2 contact=feet/(dieRect.zw*vec2(.27,.046));
       vec2 softShade=(feet-dieRect.zw*vec2(.039,.057))/(dieRect.zw*vec2(.35,.114));
       float shade=.86*exp(-dot(contact,contact)*1.8)+.56*exp(-dot(softShade,softShade)*1.65);
-      board.rgb*=1.-min(.961,shade);
+      board.rgb*=1.-min(.968,shade);
+      vec2 reflectedFoot=(feet-dieRect.zw*vec2(.032,.10))/(dieRect.zw*vec2(.103,.12));
+      board.rgb+=vec3(.052,.020,.004)*exp(-dot(reflectedFoot,reflectedFoot)*1.9);
       vec2 uv=(bent-dieRect.xy)/dieRect.zw;
       if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
         vec4 die=texture2D(three,uv);
-        float luma=dot(die.rgb,vec3(.213,.715,.072));
-        vec3 gold=clamp(((mix(vec3(luma),die.rgb,.77)-.5)*1.025+.5)*.93,0.,1.);
-        board.rgb=mix(board.rgb,gold,die.a);
+        board.rgb=mix(board.rgb,die.rgb,die.a);
       }
     }
     // Shade the board and both dice together; gold is a reflection, not a fill.
     float shadowDepth=clamp(trough*.32,0.,.49);
-    float goldLight=clamp(crest*(.23+.33*lightDir),0.,.58);
+    float goldLight=clamp(crest*(.25+.36*lightDir),0.,.60);
     board.rgb*=1.-shadowDepth;
     board.rgb=mix(board.rgb,vec3(1.,.80,.42),goldLight);
     gl_FragColor=board;
