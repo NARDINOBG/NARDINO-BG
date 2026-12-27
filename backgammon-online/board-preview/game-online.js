@@ -1,4 +1,4 @@
-import {installGameAudio,gameSoundInSync as gameSound,warmGameSounds} from '../../audio-settings.mjs?v=405-board-sync';
+import {installGameAudio,gameSoundInSync as gameSound,warmGameSounds} from '../../audio-settings.mjs?v=518';
 import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 warmGameSounds(['dice','checker','checkerHit','checkerBearOff']);

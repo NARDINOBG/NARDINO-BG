@@ -1728,7 +1728,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
  void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
- void import('./sound-menu.mjs?v=517').catch(()=>{});
+ void import('./sound-menu.mjs?v=518').catch(()=>{});
  void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;

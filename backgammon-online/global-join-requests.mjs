@@ -1,6 +1,6 @@
 import {origin,key} from '../nardino-auth-config.mjs';
 import {storedSession,verifiedSession,sessionKey} from '../portal-session.mjs';
-import {audioActive,prepareAudio,playCancellableGameSound,volumePercent} from '../audio-settings.mjs?v=audio-repair1';
+import {audioActive,prepareAudio,playCancellableGameSound,volumePercent} from '../audio-settings.mjs?v=518';
 import {createJoinMediaAlarm} from './join-media-alarm.mjs?v=1';
 import {createJoinAlert} from './join-alert.mjs?v=1';
 import './match-session.js?v=accepted-player';

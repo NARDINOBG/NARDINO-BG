@@ -1,6 +1,6 @@
 import {checkerFoley} from "./checker-audio.mjs?v=hit-tray1";
 export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','matchRequest'];
-export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,20])));
+export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,100])));
 const pref=k=>'nardino-sound-v1:'+k;
 const cache=new Map();
 const clamp=v=>Math.min(100,Math.max(0,Math.round(v)));
@@ -155,7 +155,7 @@ function playBuffer(b,v,key){
 }
 export function playCancellableGameSound(k,maxDelayMs=3000){
  const isLab=location.pathname.endsWith('/backgammon-board-lab.html');
- const soundVolume=()=>{const current=volumePercent(k);return isLab&&document.documentElement.dataset.labGameSound==='on'&&!current?(DEFAULTS[k]??20):current;};
+ const soundVolume=()=>volumePercent(k);
  const muted=()=>isLab&&document.documentElement.dataset.labGameSound==='off';
  if(document.hidden||muted()||!SOUND_KEYS.includes(k)||!soundVolume())return null;
  const slot=labNodes.get(k);

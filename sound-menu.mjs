@@ -1,5 +1,5 @@
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=1';
-import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=455';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=518';
 installGameAudio();
 
 const sounds={

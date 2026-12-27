@@ -1,4 +1,4 @@
-import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=hit-tray1';
+import {installGameAudio,gameSound} from '../../audio-settings.mjs?v=518';
 import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 

@@ -1,6 +1,6 @@
 import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
-import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=preview94';
+import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=518';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;

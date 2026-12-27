@@ -491,7 +491,7 @@ const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 document.getElementById('roomsPanel').append(soundButton);
 let joinSounds=null,joinMedia=null,joinAlert=null,popupRequest=null,popupKey='';
-const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=audio-repair1'),import('./join-alert.mjs?v=1'),import('./join-media-alarm.mjs?v=1')]).then(([audio,{createJoinAlert},{createJoinMediaAlarm}])=>{
+const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=518'),import('./join-alert.mjs?v=1'),import('./join-media-alarm.mjs?v=1')]).then(([audio,{createJoinAlert},{createJoinMediaAlarm}])=>{
  joinSounds=audio;
  joinMedia=createJoinMediaAlarm(()=>audio.volumePercent('matchRequest'));
  joinAlert=createJoinAlert({now:Date.now,play:()=>{
