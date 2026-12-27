@@ -9,3 +9,6 @@
 
 
 html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{visibility:hidden}
+
+/* The fast CSS waves hand over to the lit surface without adding a second set of hoops. */
+html[data-plain-launch] body:has(.nd-wave-canvas[data-ready]) #awaken .awaken-archive i{visibility:hidden}

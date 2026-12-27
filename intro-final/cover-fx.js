@@ -59,7 +59,7 @@
   gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`
    precision mediump float;
    uniform vec2 view,center,offset,photo;
-   uniform float time,reach,amp,px;
+   uniform float time,reach,amp,px,releasePhase;
    uniform sampler2D pic, three;
    uniform vec4 dieRect;
    uniform float showDie;
@@ -67,12 +67,32 @@
    void main(){
     vec2 point=vec2(gl_FragCoord.x,view.y-gl_FragCoord.y)/px;
     vec2 ray=point-center;
-    float r=length(ray), bend=0.0;
+    float r=length(ray), bend=0.0, crest=0.0, trough=0.0;
+    vec2 radial=ray/max(r,1.);
+    // Gold-water reflections are strongest on the light-facing edge of a crest.
+    float lightDir=.46+.54*pow(max(0.,dot(radial,vec2(-.52,-.85))),2.);
     for(int i=0;i<6;i++){
      float q=fract(time/7.2+.1014+float(i)/6.);
      float ridge=reach*(.023+.977*q);
-     float k=(r-ridge)/12.0;
-     bend+=3.5*k*exp(-k*k*.54)*sin(q*3.14159);
+     float k=(r-ridge)/15.5;
+     float envelope=sin(q*3.14159);
+     bend+=3.5*k*exp(-k*k*.54)*envelope;
+     float rim=(k-.40)/.37;
+     float shoulder=(k-.18)/.66;
+     float well=(k+.53)/.54;
+     crest+=(exp(-rim*rim)+.37*exp(-shoulder*shoulder))*envelope*(.62+.38*lightDir);
+     trough+=exp(-well*well)*envelope;
+
+    }
+    // One broader crest leaves the Tap center as the intro begins.
+    if(releasePhase>=0.){
+     float p=clamp(releasePhase,0.,1.);
+     float k=(r-reach*(.025+.975*pow(p,.82)))/(13.+9.*p);
+     float fade=1.-p;
+     bend+=6.5*k*exp(-k*k*.66)*fade;
+     float rim=(k-.30)/.37, well=(k+.45)/.54;
+     crest+=1.75*exp(-rim*rim)*fade;
+     trough+=.92*exp(-well*well)*fade;
     }
     // Refract both dice with the same displaced surface coordinates.
     vec2 bent=point+ray/max(r,1.)*bend*amp;
@@ -94,12 +114,17 @@
         board.rgb=mix(board.rgb,gold,die.a);
       }
     }
+    // Shade the board and both dice together; gold is a reflection, not a fill.
+    float shadowDepth=clamp(trough*.32,0.,.49);
+    float goldLight=clamp(crest*(.23+.33*lightDir),0.,.58);
+    board.rgb*=1.-shadowDepth;
+    board.rgb=mix(board.rgb,vec3(1.,.80,.42),goldLight);
     gl_FragColor=board;
    }`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;
   gl.useProgram(p);
  }catch{return;}
- const slot=Object.fromEntries(['view','center','offset','photo','time','reach','amp','px','pic','three','dieRect','showDie','dieFloor'].map(k=>[k,gl.getUniformLocation(p,k)]));
+ const slot=Object.fromEntries(['view','center','offset','photo','time','reach','amp','px','pic','three','dieRect','showDie','dieFloor','releasePhase'].map(k=>[k,gl.getUniformLocation(p,k)]));
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
  function makeTexture(unit){
@@ -110,9 +135,9 @@
  }
  const texture=makeTexture(0),dieTex=makeTexture(1);let dieLoaded=false;
  gl.uniform1i(slot.pic,0);gl.uniform1i(slot.three,1);
- const ring=gate.querySelector('.awaken-archive');let textureSource,raf=0,last=0,stopped=false,geom;
+ const ring=gate.querySelector('.awaken-archive');let textureSource,raf=0,last=0,stopped=false,released=null,geom;
  const fit=()=>{
-  const d=layout(),r=ring.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const d=layout(),r=ring.getBoundingClientRect(),x=r.width?r.left+r.width/2:(geom?.x??innerWidth*.5),y=r.height?r.top+r.height/2:(geom?.y??innerHeight*.46);
   const scale=Math.min(1,960/Math.max(innerWidth,innerHeight));
   canvas.width=Math.max(1,Math.round(innerWidth*scale));canvas.height=Math.max(1,Math.round(innerHeight*scale));
   const die=bootDie?.getBoundingClientRect();
@@ -121,23 +146,26 @@
  };
  function stop(){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);gl.getExtension('WEBGL_lose_context')?.loseContext();}
  function draw(now){
-  if(stopped)return;raf=requestAnimationFrame(draw);
+  if(stopped)return;
+  if(released!==null&&now-released>=930){stop();return;}
+  raf=requestAnimationFrame(draw);
   if(now-last<23||document.hidden)return;last=now;
   const {d,x,y,scale,reach,die,ground}=geom;
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
   if(textureSource!==d.a.after){textureSource=d.a.after;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
   if(!dieLoaded&&diePhoto.complete&&diePhoto.naturalWidth){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dieTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,diePhoto);dieLoaded=true;}
-  const includeDie=dieLoaded&&die?.width>0;
+  const includeDie=!lifted&&dieLoaded&&die?.width>0;
   gl.uniform1f(slot.showDie,includeDie?1:0);
   if(includeDie){gl.uniform4f(slot.dieRect,die.x,die.y,die.width,die.height);gl.uniform2f(slot.dieFloor,ground.floorX,ground.floor);}
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.uniform2f(slot.view,canvas.width,canvas.height);gl.uniform2f(slot.center,x,y);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
+  gl.uniform1f(slot.releasePhase,released===null?-1:Math.max(0,(now-released)/930));
   gl.uniform1f(slot.time,(now/1000)%7.2);gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';if(includeDie)canvas.dataset.groundRefracted='';
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';if(includeDie)canvas.dataset.groundRefracted='';else delete canvas.dataset.groundRefracted;
  }
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);
- gate.addEventListener('click',stop,{once:true});addEventListener('pagehide',stop,{once:true});
+ gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
  }
  requestAnimationFrame(()=>setTimeout(startWaves,90));
