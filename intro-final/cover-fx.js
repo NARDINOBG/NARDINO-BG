@@ -4,8 +4,8 @@
  const mobile=matchMedia('(orientation:portrait) and (max-width:600px) and (pointer:coarse)');
  const still=matchMedia('(prefers-reduced-motion:reduce)');
  const scenes={
-  wide:{file:'backgammon.webp',clean:'backgammon-five.webp',w:900,h:391,px:.59,box:[.856,.378,.109,.239]},
-  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-five.webp',w:860,h:1528,px:.50,box:[.791,.324,.150,.084]}
+  wide:{file:'backgammon.webp',clean:'backgammon-five.webp',w:900,h:391,px:.59,ground:[.882,.599,.101,.226]},
+  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-five.webp',w:860,h:1528,px:.50,ground:[.812,.407,.135,.077]}
  };
  function load(file){const i=new Image();i.src='assets/'+file;return i;}
  // Decode the replacement early so the original die is never covered by an unfinished download.
@@ -25,8 +25,9 @@
  }
  window.ndCoverFx={
   source(){
-   const d=layout(),[u,v,bw,bh]=d.a.box;
-   return {x:d.x+(u+bw/2)*d.w,y:d.y+(v+bh/2)*d.h,floor:d.y+(v+bh*.93)*d.h,d:Math.max(bw*d.w,bh*d.h)};
+   // Board-photo coordinates, independent of the moving logo's layout.
+   const d=layout(),[u,v,bw,bh]=d.a.ground;
+   return {x:d.x+u*d.w,y:d.y+v*d.h,floor:d.y+(v+bh*.46)*d.h,d:Math.max(bw*d.w,bh*d.h)};
   },
   ready(){const a=layout().a;return !still.matches&&a.after.complete&&a.after.naturalWidth>0;},
   groundShadow,

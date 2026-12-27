@@ -13,7 +13,8 @@
    const {w,h}=screen;const side=Math.min(w*.15,Math.max(24,target.d*.56)),top=Math.min(h*.19,Math.max(20,target.d*.50));
    const clipped=(x,y)=>[clamp(x,side,w-side),clamp(y,top,h-top)];
    const end=[target.x,target.y];
-   const initial=clamp(start.d/(target.d*.78),.48,1.04);
+   // The native mesh overhangs its layout box; match its visible footprint to the die in the photograph.
+   const initial=clamp(start.d/(target.d*1.19),.32,.72);
    const up=Math.min(32,Math.max(14,start.d*.37));
    const source=[start.x,start.y-up];
    if(t<rise){
