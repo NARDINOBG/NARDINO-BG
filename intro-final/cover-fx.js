@@ -65,8 +65,8 @@
    uniform float waveFrame;
    vec4 water(vec2 at){
     if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return vec4(0.);
-    vec2 tile=vec2(mod(waveFrame,10.),floor(waveFrame/10.));
-    return texture2D(canva,(tile+clamp(at,.004,.996))/vec2(10.,6.));
+    vec2 tile=vec2(mod(waveFrame,9.),floor(waveFrame/9.));
+    return texture2D(canva,(tile+clamp(at,.004,.996))/vec2(9.,5.));
    }
    float relief(vec2 uv){vec4 t=water(uv);return (2.*smoothstep(.16,.88,t.r)-1.)*t.a;}
    uniform vec4 dieRect;
@@ -144,7 +144,7 @@
     waterLoaded=true;
   }
   const ms=waterLayer.getAnimations()[0]?.currentTime;
-  lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%5000)/(5000/60)):lastFrame;
+  lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%3750)/(3750/45)):lastFrame;
   gl.uniform1f(slot.waveFrame,released===null?lastFrame:releaseFrame);
   gl.uniform2f(slot.waveSize,Math.max(1,waterWidth),Math.max(1,waterHeight));
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;

@@ -47,7 +47,17 @@
  function onMessage(e){
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
   if(e.data==='nardino-intro-cover-ready'){
-   ready=true;frame.dataset.ndReady='';clearTimeout(timeout);deliver();skip.hidden=true;
+   ready=true;clearTimeout(timeout);
+   const show=()=>{if(done||started)return;frame.dataset.ndReady='';skip.hidden=true;};
+   if(window.__ndEarlyTap){deliver();return;}
+   const child=frame.contentDocument?.querySelector('.nd-canva-water');
+   if(!child||child.hasAttribute('data-atlas-ready'))show();
+   else{
+    // Keep the same moving parent layer until the child can draw its exact phase.
+    frame.contentWindow?.addEventListener('nd-canva-atlas-ready',show,{once:true});
+    frame.contentWindow?.ndCanvaAtlas?.addEventListener('error',show,{once:true});
+    setTimeout(show,1800);
+   }
   }
   if(e.data==='nardino-intro-gate-pressed'&&!started){
    ready=true;frame.dataset.ndReady='';
@@ -74,6 +84,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=490';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=491';
  document.body.insertBefore(frame,skip);
 })();
