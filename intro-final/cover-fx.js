@@ -5,7 +5,7 @@
  const still=matchMedia('(prefers-reduced-motion:reduce)');
  const scenes={
   wide:{file:'backgammon.webp',clean:'backgammon-five.webp',w:900,h:391,px:.59,ground:[.882,.599,.101,.226]},
-  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-scatter.webp',w:860,h:1528,px:.50,ground:[.792,.453,.131,.0725]}
+  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-scatter.webp',w:860,h:1528,px:.50,ground:[.788,.384,.1265,.0703]}
  };
  function load(file){const i=new Image();i.src='assets/'+file;return i;}
  // Decode the replacement early so the original die is never covered by an unfinished download.
@@ -38,6 +38,10 @@
  };
  if(still.matches||!scene||!gate)return;
  // optional WebGL must never block the first paint or the real input gate.
+ const bootDie=document.querySelector('.nd-boot-three');
+ const diePhoto=new Image();
+ const dieSource=bootDie&&getComputedStyle(bootDie).backgroundImage.match(/url\(["']?(data:image\/webp;base64,[^"')]+)/);
+ if(dieSource)diePhoto.src=dieSource[1];
  function startWaves(){
  if(!gate.isConnected||gate.disabled)return;
  const canvas=document.createElement('canvas');canvas.className='nd-wave-canvas';canvas.setAttribute('aria-hidden','true');
@@ -53,7 +57,9 @@
    precision mediump float;
    uniform vec2 view,center,offset,photo;
    uniform float time,reach,amp,px;
-   uniform sampler2D pic;
+   uniform sampler2D pic, three;
+   uniform vec4 dieRect;
+   uniform float showDie, dieFloor;
    void main(){
     vec2 point=vec2(gl_FragCoord.x,view.y-gl_FragCoord.y)/px;
     vec2 ray=point-center;
@@ -64,37 +70,62 @@
      float k=(r-ridge)/12.0;
      bend+=3.5*k*exp(-k*k*.54)*sin(q*3.14159);
     }
-    vec2 xy=(point+ray/max(r,1.)*bend*amp-offset)/photo;
-    gl_FragColor=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
+    // Refract both dice with the same displaced surface coordinates.
+    vec2 bent=point+ray/max(r,1.)*bend*amp;
+    vec2 xy=(bent-offset)/photo;
+    vec4 board=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
+    if(showDie>.5){
+      vec2 centerDie=dieRect.xy+dieRect.zw*.5;
+      vec2 shadow=(bent-vec2(centerDie.x,dieFloor))/(dieRect.zw*vec2(.209,.053));
+      board.rgb*=1.-.62*exp(-dot(shadow,shadow)*2.5);
+      vec2 uv=(bent-dieRect.xy)/dieRect.zw;
+      if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
+        vec4 die=texture2D(three,uv);
+        float luma=dot(die.rgb,vec3(.213,.715,.072));
+        vec3 gold=((mix(vec3(luma),die.rgb,.93)-.5)*1.04+.5)*.94;
+        board.rgb=mix(board.rgb,gold,die.a);
+      }
+    }
+    gl_FragColor=board;
    }`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;
   gl.useProgram(p);
  }catch{return;}
- const slot=Object.fromEntries(['view','center','offset','photo','time','reach','amp','px'].map(k=>[k,gl.getUniformLocation(p,k)]));
+ const slot=Object.fromEntries(['view','center','offset','photo','time','reach','amp','px','pic','three','dieRect','showDie','dieFloor'].map(k=>[k,gl.getUniformLocation(p,k)]));
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
- const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
- for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
- for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+ function makeTexture(unit){
+  gl.activeTexture(gl.TEXTURE0+unit);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));return t;
+ }
+ const texture=makeTexture(0),dieTex=makeTexture(1);let dieLoaded=false;
+ gl.uniform1i(slot.pic,0);gl.uniform1i(slot.three,1);
  const ring=gate.querySelector('.awaken-archive');let textureSource,raf=0,last=0,stopped=false,geom;
  const fit=()=>{
   const d=layout(),r=ring.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   const scale=Math.min(1,960/Math.max(innerWidth,innerHeight));
   canvas.width=Math.max(1,Math.round(innerWidth*scale));canvas.height=Math.max(1,Math.round(innerHeight*scale));
-  geom={d,x,y,scale,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
+  const die=bootDie?.getBoundingClientRect();
+  geom={d,x,y,scale,die,dieFloor:window.ndCoverFx.source().floor,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
  };
  function stop(){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);gl.getExtension('WEBGL_lose_context')?.loseContext();}
  function draw(now){
   if(stopped)return;raf=requestAnimationFrame(draw);
   if(now-last<23||document.hidden)return;last=now;
-  const {d,x,y,scale,reach}=geom;
+  const {d,x,y,scale,reach,die,dieFloor}=geom;
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
-  if(textureSource!==d.a.after){textureSource=d.a.after;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
+  if(textureSource!==d.a.after){textureSource=d.a.after;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
+  if(!dieLoaded&&diePhoto.complete&&diePhoto.naturalWidth){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dieTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,diePhoto);dieLoaded=true;}
+  const includeDie=dieLoaded&&die?.width>0;
+  gl.uniform1f(slot.showDie,includeDie?1:0);
+  if(includeDie){gl.uniform4f(slot.dieRect,die.x,die.y,die.width,die.height);gl.uniform1f(slot.dieFloor,dieFloor);}
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.uniform2f(slot.view,canvas.width,canvas.height);gl.uniform2f(slot.center,x,y);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
   gl.uniform1f(slot.time,(now/1000)%7.2);gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';if(includeDie)canvas.dataset.groundRefracted='';
  }
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);
  gate.addEventListener('click',stop,{once:true});addEventListener('pagehide',stop,{once:true});

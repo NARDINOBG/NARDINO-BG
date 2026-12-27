@@ -505,7 +505,9 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
                                 : vec3(.039,.023,.014) + vec3(.12,.09,.06) * (.45 * shine + .204 * fill);
       // While resting on the photographed wood, use its warmer reflected light
       // and recessed dark pips. The standard logo finish returns during lift.
-      vec3 warmGold = gold * vec3(.95,.83,.60) + vec3(.032,.008,.002);
+      float woodBounce = smoothstep(-.08,.66,n.y);
+      vec3 warmGold = gold * mix(vec3(1.06,.94,.69),vec3(.98,.71,.39),woodBounce)
+        + vec3(.040,.008,.002);
       vec3 warmPip = vec3(.055,.030,.012) + vec3(.11,.062,.025) * shine;
       gl_FragColor = vec4(mix(mix(gold, warmGold, groundedLook),
                              mix(pigment, warmPip, groundedLook), ink), 1.);
@@ -597,7 +599,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       if(tilt)pose=pose.rotateAxisAngle(1,0,0,tilt[0]).rotateAxisAngle(0,0,1,tilt[1]);
       const blend=reduced?1:poseStart(realAge);
       if(blend<1){
-       const grounded=new Matrix().rotateAxisAngle(1,0,0,-34).rotateAxisAngle(0,1,0,31+groundRoll(realAge)).rotateAxisAngle(0,0,1,-12+groundRoll(realAge)*.21);
+       const grounded=new Matrix().rotateAxisAngle(1,0,0,-39).rotateAxisAngle(0,1,0,19+groundRoll(realAge)).rotateAxisAngle(0,0,1,3+groundRoll(realAge)*.21);
        pose=blendDiePose(Matrix,grounded,pose,blend);
       }
       const matrix=manual.multiply(pose);

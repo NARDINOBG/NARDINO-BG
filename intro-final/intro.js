@@ -100,7 +100,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   photoTarget.dataset.flightPhase=pose.phase;
   if(airborne&&local<2){
    const u=clamp((local-.14)/1.86),e=u*u*(3-2*u);
-   photoTarget.style.filter=`saturate(${.76+.24*e}) contrast(${.89+.11*e}) brightness(${.93+.07*e})`;
+   photoTarget.style.filter=`saturate(${.93+.07*e}) contrast(${1.04-.04*e}) brightness(${.94+.06*e})`;
   }else photoTarget.style.removeProperty('filter');
   if(local>=flight.total||!airborne){
    photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;

@@ -6,3 +6,5 @@
 .nd-lift-shadow{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
  background:radial-gradient(ellipse,#100806c9 0%,#10080688 29%,#10080634 58%,transparent 74%)}
 
+
+html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{visibility:hidden}
