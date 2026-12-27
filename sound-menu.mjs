@@ -35,7 +35,7 @@ function add(parent,k,words){
  };
  const change=(persist=false)=>{
   if(persist)saveVolume(k,range.value);
-  out.value=range.value+'%';range.setAttribute('aria-valuetext',out.value);
+  out.value=range.value+'%';range.setAttribute('aria-valuetext',out.value);range.style.setProperty('--sound-fill',out.value);
  };
  range.addEventListener('input',()=>{change(true);audition(false);});
  range.addEventListener('change',()=>{change(true);audition(true);});

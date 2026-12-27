@@ -9,3 +9,29 @@
 :is(#mainDrawer,#lab-entry-tools-menu) .sound-row output{font-variant-numeric:tabular-nums;justify-self:end}
 :is(#mainDrawer,#lab-entry-tools-menu) .sound-row input{grid-column:1/-1;width:100%;min-width:0;margin:0;accent-color:#e2b565;height:28px}
 :is(#mainDrawer,#lab-entry-tools-menu) .sound-hint{grid-column:1/-1;color:#e5d5bc;font-size:.78rem}
+/* The main-menu slider tracks remain visible even where native ranges are faint. */
+#lab-entry-tools-menu .sound-row input[type="range"]{
+ appearance:none;-webkit-appearance:none;display:block;position:static;
+ padding:0;border:0;background:transparent;cursor:pointer;
+}
+#lab-entry-tools-menu .sound-row input[type="range"]::-webkit-slider-runnable-track{
+ height:7px;border:1px solid #9c7b4b;border-radius:8px;
+ background:linear-gradient(to right,#dfb463 var(--sound-fill,0%),#233552 var(--sound-fill,0%));
+}
+#lab-entry-tools-menu .sound-row input[type="range"]::-webkit-slider-thumb{
+ appearance:none;-webkit-appearance:none;width:19px;height:19px;margin-top:-7px;
+ border:1px solid #ffdf96;border-radius:50%;background:#e2b565;box-shadow:0 1px 4px #080c19;
+}
+#lab-entry-tools-menu .sound-row input[type="range"]::-moz-range-track{
+ height:6px;border:1px solid #9c7b4b;border-radius:8px;background:#233552;
+}
+#lab-entry-tools-menu .sound-row input[type="range"]::-moz-range-progress{height:6px;border-radius:8px;background:#dfb463}
+#lab-entry-tools-menu .sound-row input[type="range"]::-moz-range-thumb{width:18px;height:18px;border:1px solid #ffdf96;border-radius:50%;background:#e2b565}
+#lab-entry-tools-menu .sound-row input[type="range"]:focus-visible{outline:2px solid #ffdf96;outline-offset:2px;border-radius:8px}
+@media (orientation:landscape) and (max-height:470px){
+ #lab-entry-tools-menu .sound-body{padding:3px 10px 8px}
+ #lab-entry-tools-menu .sound-row{grid-template-columns:minmax(0,1.25fr) minmax(52px,1fr) 3ch;gap:1px 5px;padding-block:4px}
+ #lab-entry-tools-menu .sound-row input[type="range"]{grid-area:1/2;min-height:27px}
+ #lab-entry-tools-menu .sound-row output{grid-area:1/3}
+ #lab-entry-tools-menu .sound-row .sound-hint{font-size:.68rem;line-height:1.15}
+}

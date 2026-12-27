@@ -1628,6 +1628,14 @@ function showEntryMenu(board,openAI){
  const soundSettings=document.createElement('details');soundSettings.id='soundSettings';
  const soundHeading=document.createElement('summary');soundHeading.textContent=fa?'صداها':'Sounds';
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
+ soundSettings.addEventListener('toggle',()=>{
+  if(!soundSettings.open)return;
+  requestAnimationFrame(()=>{
+   if(!soundSettings.open||toolsMenu.hidden)return;
+   const padding=6, menu=toolsMenu.getBoundingClientRect(), header=soundHeading.getBoundingClientRect();
+   toolsMenu.scrollTop+=header.top-menu.top-padding;
+  });
+ });
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html','Feedback','بازخورد'),
   menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
@@ -1730,7 +1738,7 @@ function showEntryMenu(board,openAI){
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
- void import('./sound-menu.mjs?v=518').catch(()=>{});
+ void import('./sound-menu.mjs?v=532').catch(()=>{});
  void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings')toolRow.querySelector('.site-notification-bell')?.click();}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
