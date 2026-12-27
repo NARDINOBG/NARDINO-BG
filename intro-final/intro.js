@@ -52,21 +52,16 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+(elapsed-untilSeat)*(flight.total-flight.travel)/landingSeconds;
  };
  if(lateDie){
-  const turn=age=>{
-   const begin=takeoffAt??flightStart;
-   return clamp((toFlightClock(Math.max(0,age+.6-begin),begin)-1.02)/(flight.travel-1.02));
-  };
+  // Blend gently from the grounded face into the same clock as the menu logo.
+  // No flight-only offset or wobble that would jump when the header takes over.
   window.ndIntroDiceStart=age=>{
    const elapsed=age+.6-(takeoffAt??flightStart);
-   const u=clamp((elapsed-.10)/1.44);
+   const u=clamp((elapsed-.10)/1.55);
    return u*u*(3-2*u);
   };
-  window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
-  window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
-  window.ndIntroDiceTilt=age=>{
-   const u=turn(age),envelope=Math.sin(Math.PI*u);
-   return [26*envelope*Math.sin(u*3*Math.PI),19*envelope*Math.sin(u*4*Math.PI)];
-  };
+  window.ndIntroGroundRoll=()=>0;
+  window.ndIntroDiceBonus=()=>0;
+  window.ndIntroDiceTilt=()=>null;
  }
  let takeoffAt,lateDone=false,settled=false,previousInterference=-1,docking=false,goal=null;
  const refreshGoal=()=>{goal=dockBridge()?.target(window)||null;};
@@ -104,7 +99,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   else document.documentElement.classList.add('nd-die-lifted');
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
-  if(local>=flight.total||!airborne){
+  if(pose.phase==='settled'||!airborne){
    photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;
    photoTarget.dataset.flightPhase='settled';
   }else{
