@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201522">
+<meta name="description" content="Get NARDINO, or play the web version on your device.">
+<link rel="manifest" href="./nardino.webmanifest?v=logo">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=logo">
+<title>NARDINO · Download App</title>
+<style>
+:root{color-scheme:dark;background:#201522;color:#fff0cd;font:500 16px/1.5 system-ui,sans-serif}
+body{box-sizing:border-box;margin:0;min-height:100svh;padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#43232f,#18111f 72%)}
+main{width:min(100%,27rem);text-align:center}
+img{width:min(51vw,36svh,155px);height:auto}
+h1{font-size:clamp(1.45rem,5vw,2.05rem);margin:.45em 0 .25em;color:#f6d48c}
+#intro{margin:.25em auto 1em;max-width:31ch;color:#e0ccb3}
+.actions{display:grid;gap:8px;margin:auto;width:min(100%,21rem)}
+.actions :is(a,button){display:grid;place-items:center;min-height:48px;box-sizing:border-box;border:1px solid #ab8356;border-radius:10px;background:#332134;color:#fff1d0;font:650 1rem system-ui;text-decoration:none;cursor:pointer}
+.actions [hidden]{display:none}
+.actions .primary{background:#e1b969;color:#251929}
+.actions :focus-visible{outline:2px solid #ffe5ae;outline-offset:3px}
+#install-note{text-align:start;margin:12px auto 0;width:min(100%,21rem);font-size:.89rem;color:#e0ccb3}
+#install-note:not(:empty){box-sizing:border-box;padding:10px 12px;border:1px solid #78563f;border-radius:9px;background:#211824}
+</style>
+<script type="module" src="./download.mjs?v=523"></script>
+</head><body>
+<main>
+<img src="./nardino-gold-transparent.png" alt="NARDINO">
+<h1>Download App</h1>
+<p id="intro">Get NARDINO on your device or play on the web.</p>
+<div class="actions"><button class="primary" id="app" type="button" hidden>App</button><a id="play" href="./index.html">Play on the web</a></div>
+<p id="install-note" role="status"></p>
+</main>
+</body></html>

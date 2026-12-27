@@ -1,4 +1,4 @@
-import {openMainShare} from './main-share.mjs?v=521';
+import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount} from './account-gate.mjs?v=511&document=1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
@@ -1613,6 +1613,7 @@ function showEntryMenu(board,openAI){
   u.searchParams.set('lang',fa?'fa':'en');a.href=u.href;a.textContent=fa?faText:en;return a;
  };
  const shareTool=makeToolsButton(fa?'اشتراک‌گذاری':'Share');
+ const shareMenuIcon=document.createElement('span');shareMenuIcon.className='nd-menu-share-icon';shareMenuIcon.innerHTML=shareGlyph;shareTool.prepend(shareMenuIcon);
  shareTool.setAttribute('aria-haspopup','dialog');
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
  const accountTool=menuLink('./account.html','Account','حساب کاربری');

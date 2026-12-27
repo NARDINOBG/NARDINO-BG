@@ -1,4 +1,7 @@
-export const NARDINO_SHARE_URL='https://nardino.games/';
+const host=new URL(import.meta.url).hostname;
+export const NARDINO_SHARE_URL=/^(?:www\.)?nardino\.games$/i.test(host)
+ ?'https://nardino.games/download.html':new URL('./download.html',import.meta.url).href;
+export const shareGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.1m-6.8 6.7 6.8 4.1"/></svg>';
 const glyph={
  email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
  whatsapp:'<path d="M20.5 11.7a8.4 8.4 0 0 1-12.2 7.5L4 20.4l1.1-4.1a8.4 8.4 0 1 1 15.4-4.6Z"/><path d="M9 8.2c-.3.1-.6.4-.7.8-.4 1.2.7 2.9 1.9 4 1.5 1.4 3.2 2.2 4.3 1.7.4-.2.7-.6.7-1l-1.6-.9-.7.7c-1.2-.5-2.2-1.5-2.7-2.7l.6-.7-.8-1.8z"/>',
@@ -13,14 +16,15 @@ export function openMainShare({fa=false,restoreFocus}={}){
  const l=(en,per)=>fa?per:en;
  const previous=document.querySelector('.nd-main-share');if(previous?.open)return;
  const url=NARDINO_SHARE_URL, encoded=encodeURIComponent(url), dialog=node('dialog','','nd-main-share');dialog.dir=fa?'rtl':'ltr';
- dialog.setAttribute('aria-labelledby','nd-main-share-title');
- const head=node('header'), title=node('h2',l('Share','اشتراک‌گذاری'));title.id='nd-main-share-title';
- const close=node('button','×','nd-main-share-close');close.type='button';close.setAttribute('aria-label',l('Close','بستن'));close.addEventListener('click',()=>dialog.close());head.append(title,close);
+ dialog.setAttribute('aria-label',l('Share','اشتراک‌گذاری'));
+ const head=node('header'), mark=node('span','','nd-main-share-mark');mark.innerHTML=shareGlyph;
+ const close=node('button','×','nd-main-share-close');close.type='button';close.setAttribute('aria-label',l('Close','بستن'));close.addEventListener('click',()=>dialog.close());head.append(mark,close);
  const buttons=node('div','','nd-main-share-actions'), status=node('p','','nd-main-share-status');status.setAttribute('role','status');
  const visibleLink=node('input','','nd-main-share-url');visibleLink.type='url';visibleLink.readOnly=true;visibleLink.dir='ltr';visibleLink.hidden=true;visibleLink.value=url;visibleLink.setAttribute('aria-label',l('NARDINO link','لینک ناردینو'));
  const add=(id,label,hrefOrClick)=>{
   const a=typeof hrefOrClick==='string', tile=node(a?'a':'button','','nd-main-share-tile');
   tile.dataset.shareAction=id;
+  tile.addEventListener('click',()=>{for(const other of buttons.children)other.classList.toggle('is-selected',other===tile);});
   if(a){tile.href=hrefOrClick;if(!tile.href.startsWith('mailto:')){tile.target='_blank';tile.rel='noopener noreferrer';}}
   else{tile.type='button';tile.addEventListener('click',hrefOrClick);}
   const icon=node('span','','nd-main-share-icon');
