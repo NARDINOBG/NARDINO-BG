@@ -44,6 +44,11 @@ async function score(target){
    :l('No ratings yet','هنوز امتیازی ثبت نشده');
  }catch{target.textContent=l('Rating temporarily unavailable','امتیاز موقتاً در دسترس نیست');}
 }
+const starIcon='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.6 2.9 5.9 6.5.96-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.96L12 2.6Z"/></svg>';
+function paintStars(group){
+ const rating=Number(group.querySelector('input:checked')?.value||0);
+ for(const star of group.querySelectorAll('.feedback-star'))star.toggleAttribute('data-filled',Number(star.firstElementChild.value)<=rating);
+}
 async function feedback(){
  const overall=notice();
  root.append(row('guide',element('h2',l('Overall site rating','امتیاز کلی سایت')),overall));
@@ -62,8 +67,11 @@ async function feedback(){
   const scale=row('feedback-stars');
   for(let value=1;value<=5;value++){
    const radio=input('rating'+index,'radio');radio.required=true;radio.value=value;
-   const option=field('★ '+value,radio);option.title=l(value+' out of 5',value+' از ۵');scale.append(option);
+   const option=element('label','','feedback-star');
+   radio.setAttribute('aria-label',l(value+' out of 5 stars',value+' از ۵ ستاره'));
+   option.append(radio);option.insertAdjacentHTML('beforeend',starIcon);scale.append(option);
   }
+  scale.addEventListener('change',()=>paintStars(group));
   group.append(scale);return group;
  });
  const send=submit(l('Submit survey and rating','ثبت نظرسنجی و امتیاز')), status=notice();
@@ -78,7 +86,7 @@ async function feedback(){
   if(!data)return;
   for(const box of boxes.querySelectorAll('input'))box.checked=data.areas.includes(box.value);
   reason.value=data.reason;
-  stars.forEach((group,i)=>{const radio=group.querySelector('[value="'+Number(data.ratings[i])+'"]');if(radio)radio.checked=true;});
+  stars.forEach((group,i)=>{const radio=group.querySelector('[value="'+Number(data.ratings[i])+'"]');if(radio)radio.checked=true;paintStars(group);});
  }
  try{
   const draft=JSON.parse(sessionStorage.getItem(draftKey)??'null');

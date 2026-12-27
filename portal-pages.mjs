@@ -93,7 +93,7 @@ function contacts(){void renderFriends(root);}
 function messageForm(){
  const isFeedback=page==='feedback';
  const key='nardino-draft:'+page;
- const singleSend=page==='contact';
+ const singleSend=page==='contact'||isFeedback;
  let draft={};
  try{draft=JSON.parse(localStorage.getItem(key)??'{}');}catch{}
  const form=element('form','','portal-fields');

@@ -1,0 +1,24 @@
+html body.nd-board-page.nd-feedback-page .portal-top{position:static}
+html body.nd-board-page.nd-feedback-page :is(.portal-top nardino-logo, nardino-logo.nd-portal-logo){position:absolute!important}
+body.nd-feedback-page button.nardino-toolbar-button{position:absolute;top:var(--feedback-toolbar-top,10px)}
+.nd-feedback-page .feedback-stars{display:flex;align-items:center;gap:6px;direction:ltr;flex-wrap:nowrap}
+.nd-feedback-page .feedback-stars .feedback-star{
+ position:relative;display:grid;place-items:center;flex:0 1 46px;
+ min-width:33px;min-height:44px;padding:3px;margin:0;
+ border:0;border-radius:7px;background:transparent;color:#e2ba73;cursor:pointer
+}
+.nd-feedback-page .feedback-stars .feedback-star:has(:checked){
+ border:0;background:transparent;color:#e2ba73
+}
+.nd-feedback-page .feedback-star input[type=radio]{
+ position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1;
+}
+.nd-feedback-page .feedback-star:focus-within{outline:2px solid #ffe0a0;outline-offset:1px}
+.nd-feedback-page .feedback-star svg{
+ width:clamp(24px,8vw,34px);height:auto;display:block;
+ fill:transparent;stroke:currentColor;stroke-width:1.55;pointer-events:none;
+}
+.nd-feedback-page .feedback-star[data-filled] svg{fill:#f1bd59;stroke:#ffdc8a}
+.nd-feedback-page #feedbackMessage .portal-fields > label{margin:0;padding:0;border:0}
+.nd-feedback-page #feedbackMessage .portal-fields :is(input,textarea){box-sizing:border-box}
+.nd-feedback-page #feedbackMessage .contact-actions{justify-content:flex-end;direction:ltr}
