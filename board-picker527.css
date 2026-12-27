@@ -70,3 +70,20 @@ html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-pic
   width:min(100%,var(--nd-fixed-logo-width,148px),clamp(96px,36svh,148px))!important;
  }
 }
+
+.board-lab-page .lab-cosmetics-picker>.lab-cosmetics-close[hidden]{display:none!important}
+.board-lab-page .lab-board-detail{
+ position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+ border:0;border-radius:0;overflow:auto;background:radial-gradient(ellipse at center,#182641,#090e1c);
+ color:#fff2db;text-align:center;
+ padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+}
+.board-lab-page .lab-board-detail[open]{display:grid;grid-template-rows:40px minmax(0,1fr);justify-items:center;align-items:center}
+.board-lab-page .lab-board-detail>h2{margin:0 48px;font-size:clamp(16px,4vw,24px);line-height:1.1}
+.board-lab-page .lab-board-detail>.lab-cosmetics-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));left:auto;z-index:1}
+.board-lab-page .lab-board-detail-art{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));direction:ltr;
+ width:min(100%,calc(100vh - 66px));width:min(100%,calc(100dvh - 66px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+ aspect-ratio:1;filter:drop-shadow(0 10px 25px #01040e99);pointer-events:none;
+}
+.board-lab-page .lab-board-detail-art svg{display:block;width:100%;height:100%;overflow:visible}
