@@ -46,3 +46,15 @@
 .nd-friend-query-hint{color:#e8d0a7;font-size:.83rem}
 
 .nd-friend-suggestion-label{margin:4px 0 7px;font-weight:650}
+
+.nd-friends-page .nd-friend-visually-hidden{
+ position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;
+ padding:0!important;border:0!important;clip-path:inset(50%);white-space:nowrap;overflow:hidden;
+}
+.nd-friends-page .nd-friend-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;direction:inherit}
+.nd-friend-tab{
+ box-sizing:border-box;display:grid;place-items:center;text-align:center;padding:6px 9px;min-height:45px;
+ border:1px solid #ad8653;border-radius:9px;color:#fff0cf;background:rgba(16,29,54,.74);
+ font:650 clamp(.76rem,2.8vw,.93rem)/1.18 system-ui;text-decoration:none;
+}
+.nd-friend-tab[aria-current="page"]{background:linear-gradient(160deg,#76292d,#481724);border-color:#d4a75e;color:#fff}

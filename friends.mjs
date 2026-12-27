@@ -36,31 +36,45 @@ function presenceLight(value){
  const item=element('span',labels[value],'nd-friend-presence');
  item.dataset.presence=value;return item;
 }
+const activeFriendsViews=new WeakMap();
 export function renderFriends(root){
+ activeFriendsViews.get(root)?.();
  const view=element('div','','nd-friends-view');view.dir=document.documentElement.lang==='fa'?'rtl':'ltr';
  const listPage=new URLSearchParams(location.search).get('view')==='friends';
  const pageTitle=document.querySelector('.nd-friends-page .portal-page > h1');
  if(pageTitle)pageTitle.textContent=listPage?l('Friends List','فهرست دوستان'):l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها');
  const navigation=element('nav','','nd-friend-nav');navigation.setAttribute('aria-label',l('Friends navigation','منوی دوستان'));
- const changePage=element('a',listPage?l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها'):l('Friends List','فهرست دوستان'),'nd-friend-action');
- changePage.href=listPage?'./contacts.html?v=545':'./contacts.html?v=545&view=friends';
- navigation.append(changePage);
+ for(const [showList,caption] of [[true,l('Friends List','فهرست دوستان')],[false,l('Find Players & Requests','پیدا کردن بازیکن و درخواست‌ها')]]){
+  const tab=element('a',caption,'nd-friend-tab'),target=new URL(location.href);
+  target.searchParams.set('v','552');target.hash='';
+  if(showList)target.searchParams.set('view','friends');else target.searchParams.delete('view');
+  tab.href=target.href;
+  if(showList===listPage)tab.setAttribute('aria-current','page');
+  tab.addEventListener('click',event=>{
+   if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();if(showList===listPage)return;
+   history.replaceState(history.state,'',target.href);
+   renderFriends(root);
+   root.querySelector('.nd-friend-tab[aria-current="page"]')?.focus({preventScroll:true});
+  });
+  navigation.append(tab);
+ }
  const lookup=element('div','','nd-friend-lookup');lookup.setAttribute('role','search');
- const label=element('span',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');label.id='nd-friend-query-label';
+ const label=element('span',l('Find a player','پیدا کردن بازیکن'),'nd-friend-visually-hidden');label.id='nd-friend-query-label';
  const input=element('div','','nd-friend-query');input.id='nd-friend-query';input.dir='ltr';
  input.setAttribute('contenteditable','plaintext-only');if(input.contentEditable!=='plaintext-only')input.contentEditable='true';
  input.setAttribute('role','searchbox');input.setAttribute('aria-labelledby',label.id);
  input.setAttribute('aria-describedby','nd-friend-query-hint');input.setAttribute('aria-multiline','false');
  input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='search';input.inputMode='search';
- const hint=element('small',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'),'nd-friend-query-hint');hint.id='nd-friend-query-hint';
- const search=button(l('Find player','جست‌وجو'),()=>void runSearch(),'nd-friend-action');search.disabled=true;
+ const hint=element('small',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'),'nd-friend-visually-hidden');hint.id='nd-friend-query-hint';
+ const search=button(l('Search','جست‌وجو'),()=>void runSearch(),'nd-friend-action');search.disabled=true;
  const field=element('div','','nd-friend-search-field');field.append(input,search);
  const result=element('div','','nd-friend-search-result');result.hidden=true;result.setAttribute('aria-live','polite');
  lookup.append(label,field,hint,result);
  const members=element('section','','nd-friend-members');
- const filterLabel=element('label',l('Search your friends','جست‌وجو در دوستان'),'nd-friend-label');
+ const filterLabel=element('label',l('Search your friends','جست‌وجو در دوستان'),'nd-friend-visually-hidden');
  const filter=element('input');filter.type='search';filter.id='nd-confirmed-friend-query';filterLabel.htmlFor=filter.id;filter.autocomplete='off';filter.spellcheck=false;filter.maxLength=32;
- filter.placeholder=l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن');
+ filter.placeholder=l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن');filter.dir='ltr';
  const filterField=element('div','','nd-friend-search-field');filterField.append(filter);
  const list=element('ul','','nd-friend-list nd-friend-scroll');list.tabIndex=0;list.setAttribute('aria-label',l('Confirmed friends','دوستان تأییدشده'));
  members.append(filterLabel,filterField,list);
@@ -244,5 +258,5 @@ export function renderFriends(root){
  const timer=setInterval(refresh,8000);
  window.addEventListener('focus',refresh,{signal:handlers.signal});document.addEventListener('visibilitychange',refresh,{signal:handlers.signal});
  window.addEventListener('pagehide',e=>{if(!e.persisted)clean();},{signal:handlers.signal});
- void load();
+ activeFriendsViews.set(root,clean);void load();return clean;
 }

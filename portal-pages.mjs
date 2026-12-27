@@ -1,4 +1,4 @@
-import {renderFriends} from './friends.mjs?v=545';
+import {renderFriends} from './friends.mjs?v=552';
 import {pageShareURL} from './brand-component.mjs?v=517';
 import {l,element,action,row} from './practice-ui.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
@@ -88,7 +88,8 @@ function field(form,label,tag,name){
  const input=element(tag);input.name=name;input.required=true;
  wrapper.append(element('span',label),input);form.append(wrapper);return input;
 }
-function contacts(){void renderFriends(root);}
+let disposeFriends;
+function contacts(){disposeFriends?.();disposeFriends=renderFriends(root);}
 
 function messageForm(){
  const isFeedback=page==='feedback';
