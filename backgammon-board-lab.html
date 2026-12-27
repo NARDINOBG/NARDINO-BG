@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="515">
+<meta name="board-preview-version" content="516">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=503">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
@@ -229,7 +229,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
  if(['ai','online'].includes(stage)){
   document.documentElement.dataset.labGameplayLoading='';
  }else{
-  window.nardinoLabMenuSource=fetch('/NARDINO-BG/backgammon-board.html',{credentials:'omit'})
+  window.nardinoLabMenuSource=fetch('/NARDINO-BG/backgammon-board.html?v=516',{credentials:'omit'})
     .then(response=>response.ok?response.text():null).catch(()=>null);
  }
 </script>
@@ -2280,6 +2280,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=515"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=516"></script>
 </body>
 </html>

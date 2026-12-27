@@ -1,3 +1,4 @@
+import {isReadableUsername,isStoredUsername} from './username-rules.mjs?v=516';
 import {profileCountry,profileFlag,suggestedProfileCountry} from './profile-flag.mjs?v=lobby-flags1';
 import {confirmationText,pendingConfirmationText,successConfirmationText,normalizeRegistrationLanguage,supportedLanguages} from './account-confirm-locales.mjs?v=149';
 import {cropPhoto} from './avatar-crop.mjs';
@@ -94,6 +95,21 @@ async function access(){
  return session.access_token;
 }
 let profile=null,user=null;
+function usernameHelp(){
+ return l('3–24 English letters and digits. Include a number, or put a dot or hyphen between letters or numbers. Examples: mehrdad1, mehrdad.m, mehrdad-m.',
+ '۳ تا ۲۴ کاراکتر با حروف انگلیسی. یک عدد داشته باشه، یا نقطه یا خط‌تیره را بین حروف یا اعداد بگذار. مثال: mehrdad1، mehrdad.m، mehrdad-m. بدون فاصله یا اسلش.');
+}
+function prepareUsername(item,{unchanged=null}={}){
+ const input=item.input;
+ input.maxLength=24;input.autocomplete='username';input.autocapitalize='none';input.spellcheck=false;input.dir='ltr';
+ input.placeholder='mehrdad1';
+ const label=item.wrapper.firstElementChild;label.id='readable-username-label';input.setAttribute('aria-labelledby',label.id);
+ const help=element('small',usernameHelp(),'account-hint');help.id='readable-username-help';
+ input.setAttribute('aria-describedby',help.id);item.wrapper.append(help);
+ const valid=()=>input.value===unchanged||isReadableUsername(input.value);
+ input.addEventListener('input',()=>input.setCustomValidity(valid()?'':usernameHelp()));
+ return ()=>{if(!valid()){input.setCustomValidity(usernameHelp());input.reportValidity();throw new Error(usernameHelp());}input.setCustomValidity('');};
+}
 async function loadProfile(create=false){
  const token=await access();
  user=await request('/auth/v1/user',{token});
@@ -104,7 +120,7 @@ async function loadProfile(create=false){
  const rows=await lookup();
  profile=rows[0]??null;
  const chosen=user.user_metadata?.nardino_username;
- if(!profile&&create&&/^[A-Za-z0-9_]{3,24}$/.test(chosen??'')){
+ if(!profile&&create&&isStoredUsername(chosen)){
   try{
    const rows=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token,data:{username:chosen},prefer:'return=representation'});
    profile=rows[0]??null;
@@ -391,8 +407,8 @@ function detailsForm(box,social){
   item.input.pattern="[A-Za-z]+(?:[ '\\-][A-Za-z]+)*";
   item.input.maxLength=60;
  }
- const username=field(l('Player name','نام بازیکن'),'text','username');
- username.input.pattern='[A-Za-z0-9_]{3,24}';username.input.maxLength=24;
+ const username=field(l('Username','نام کاربری'),'text','username');
+ const validateUsername=prepareUsername(username);
  const birth=field(l('Date of birth','تاریخ تولد'),'date','birth');
  birth.input.autocomplete='bday';birth.input.max=birthDateLimits().today;
  const signature=field(l('Type your full name to acknowledge','برای تأیید، نام و نام خانوادگی را تایپ کن'),'text','signature');
@@ -413,13 +429,14 @@ function detailsForm(box,social){
    const errors={invalid:l('Enter a valid date of birth.','تاریخ تولد معتبر وارد کن.'),future:l('Date of birth cannot be in the future.','تاریخ تولد نمی‌تواند در آینده باشد.')};
    throw new Error(errors[birthError]);
   }
+  validateUsername();
   if(!form.reportValidity())throw new Error(l('Check the highlighted fields.','فیلدهای مشخص‌شده را بررسی کن.'));
   if(!consent.accepted)throw new Error(l('Read and accept all ten policy documents.','هر ده سند قوانین را بخوان و بپذیر.'));
   const given=first.input.value.trim(),family=last.input.value.trim(),ack=signature.input.value.trim();
   if(ack.toLowerCase()!==(given+' '+family).toLowerCase()){
    signature.input.focus();throw new Error(l('Type your full name exactly as entered above.','نام و نام خانوادگی را دقیقاً مطابق فرم وارد کن.'));
   }
-  const data={nardino_username:username.input.value.trim(),first_name:given,last_name:family,birth_date:birth.input.value,signature:ack,
+  const data={nardino_username:username.input.value,nardino_username_format:'readable-v1',first_name:given,last_name:family,birth_date:birth.input.value,signature:ack,
    nardino_language:registrationLanguage(),nardino_return:safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return')),legal_version:version,legal_documents:documents.map(([id])=>id),legal_language:document.documentElement.lang==='fa'?'fa':'en'};
   if(social){
    await request('/rest/v1/rpc/nardino_finish_social_registration',{method:'POST',token:await access(),data:{p_details:data}});
@@ -799,12 +816,13 @@ function render(){
   photoArea.append(picture,actionWithClass(photoLabel,editCurrent,'account-avatar-link'),picker);
   if(profile.avatar_url){photoArea.append(actionWithClass(l('Replace Photo','تعویض عکس'),choose,'account-avatar-link'),actionWithClass(l('Remove Photo','حذف عکس'),async()=>{if(busy||!confirm(l('Remove your profile photo?','عکس پروفایل حذف شود؟')))return;busy=true;try{await updateProfile({avatar_url:null});}catch(e){status.textContent=e.message;}finally{busy=false;if(!panel.contains(status))render();}},'account-avatar-link'));}
   header.append(info,photoArea);box.append(header,status);
-  const username=field(l('Username','نام کاربری'),'text','username');username.input.pattern='[A-Za-z0-9_]{3,24}';username.input.maxLength=24;username.input.value=profile.username;
+  const username=field(l('Username','نام کاربری'),'text','username');username.input.value=profile.username;
+  const validateUsername=prepareUsername(username,{unchanged:profile.username});
   const country=profileCountry(profile.country_code||suggestedProfileCountry());country.input.required=true;
   const form=formWith(username,country);form.append(element('p',l('This flag is shown next to your name in online rooms.','این پرچم کنار نامت در اتاق‌های آنلاین دیده می‌شود.'),'account-message'));
   form.hidden=new URL(location.href).searchParams.get('country')!=='1';const editButton=actionWithClass(l('Edit Profile','ویرایش پروفایل'),()=>{form.hidden=!form.hidden;if(!form.hidden)username.input.focus();});
-  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{const name=username.input.value.trim();if(!/^[A-Za-z0-9_]{3,24}$/.test(name))throw new Error(l('Use 3–24 English letters, digits or underscores.','۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط وارد کن.'));if(name===profile.username&&country.input.value===profile.country_code){form.hidden=true;return false;}try{await updateProfile({username:name,country_code:country.input.value});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
-  form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));form.hidden=true;}));
+  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{validateUsername();const name=username.input.value;if(name===profile.username&&country.input.value===profile.country_code){form.hidden=true;return false;}try{await updateProfile({username:name,country_code:country.input.value});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
+  form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;username.input.setCustomValidity('');country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));form.hidden=true;}));
   box.append(editButton,form);
   const keep=field(l('Keep me signed in on this device','در این دستگاه وارد بمان'),'checkbox','keep-device-session');
   keep.input.required=false;keep.input.checked=resume;
@@ -837,11 +855,12 @@ function render(){
   }));
  }else if(screen==='profile'){
   const username=field(l('Username','نام کاربری'),'text','username');
-  username.input.pattern='[A-Za-z0-9_]{3,24}';username.input.maxLength=24;
-  username.input.autocomplete='username';username.input.value=user?.user_metadata?.nardino_username??'';
+  username.input.value=user?.user_metadata?.nardino_username??'';
+  const validateUsername=prepareUsername(username,{unchanged:isStoredUsername(username.input.value)&&user?.user_metadata?.nardino_username_format!=='readable-v1'?username.input.value:null});
   const country=profileCountry(suggestedProfileCountry());country.input.required=true;
   const form=formWith(username,country);
   submit(form,l('Create player ID','ساخت شناسهٔ بازیکن'),async()=>{
+   validateUsername();
    const data=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token:await access(),
     data:{username:username.input.value.trim(),country_code:country.input.value},prefer:'return=representation'});
    profile=data[0];if(profile)await claimRegistrationReferral(await access());screen='signed';continueToDestination();

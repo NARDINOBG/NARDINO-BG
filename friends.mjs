@@ -1,3 +1,4 @@
+import {playerLookupKey} from './username-rules.mjs?v=516';
 import {reportSitePresence} from './site-presence.mjs';
 import {verifiedSession} from './portal-session.mjs';
 import {friendRPC,friendProfile,showPlayerProfile,local as l} from './player-friends.mjs';
@@ -24,21 +25,21 @@ function button(label,action){
 export function renderFriends(root){
  const layout=element('div');layout.className='friends-columns';
  const lookup=element('form');lookup.className='friend-player-lookup';
- const idLabel=element('label',l('Player ID','شناسهٔ بازیکن'));idLabel.htmlFor='friend-lookup-player-id';
+ const idLabel=element('label',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'));idLabel.htmlFor='friend-lookup-player-id';
  const idInput=element('input');idInput.id=idLabel.htmlFor;idInput.type='text';idInput.dir='ltr';idInput.autocomplete='off';
- idInput.spellcheck=false;idInput.autocapitalize='characters';idInput.enterKeyHint='search';idInput.maxLength=18;idInput.required=true;
- idInput.placeholder='A2BCDE34';
+ idInput.spellcheck=false;idInput.autocapitalize='none';idInput.enterKeyHint='search';idInput.maxLength=32;idInput.required=true;
+ idInput.placeholder='mehrdad1';
  const search=element('button',l('Find player','پیدا کردن بازیکن'));search.type='submit';
  const field=element('div');field.className='friend-player-lookup-fields';field.append(idInput,search);
- const help=element('p',l('Enter the 8-character ID from their Nardino profile.','شناسهٔ هشت‌کاراکتری را از پروفایل ناردینوی بازیکن بگیر.'));
+ const help=element('p',l('Use their exact username or 8-character Player ID.','نام کاربری دقیق یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));
  help.id='friend-lookup-help';idInput.setAttribute('aria-describedby',help.id);
  lookup.append(idLabel,field,help);
  idInput.addEventListener('input',()=>idInput.setCustomValidity(''));
  lookup.addEventListener('submit',async event=>{
   event.preventDefault();
-  const playerKey=idInput.value.trim().toUpperCase();
-  if(!/^[A-Z0-9]{8}$/.test(playerKey)){
-   idInput.setCustomValidity(l('Use the 8-character Player ID.','شناسه باید هشت کاراکتر انگلیسی باشد.'));
+  const playerKey=playerLookupKey(idInput.value);
+  if(!playerKey){
+   idInput.setCustomValidity(l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));
    idInput.reportValidity();return;
   }
   idInput.value=playerKey;search.disabled=true;

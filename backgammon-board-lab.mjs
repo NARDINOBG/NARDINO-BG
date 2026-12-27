@@ -1877,7 +1877,7 @@ try {
   let sourceText=await window.nardinoLabMenuSource;
   delete window.nardinoLabMenuSource;
   if(!sourceText){
-   const response=await fetch(root+'backgammon-board.html',{credentials:'omit'});
+   const response=await fetch(root+'backgammon-board.html?v=516',{credentials:'omit'});
    if(!response.ok)throw new Error('Board source unavailable');
    sourceText=await response.text();
   }
