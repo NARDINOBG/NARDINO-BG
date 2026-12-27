@@ -1617,21 +1617,20 @@ function showEntryMenu(board,openAI){
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
  const accountTool=menuLink('./account.html','Account','حساب کاربری');
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
- const notificationSettings=document.createElement('details');notificationSettings.id='match-notification-settings';
- const notificationHeading=document.createElement('summary');notificationHeading.textContent=fa?'اعلان‌های بازی':'Match notifications';
- const notificationControls=document.createElement('div');notificationControls.id='match-notification-controls';
- notificationSettings.append(notificationHeading,notificationControls);
- const language=document.createElement('label');language.className='lab-menu-language';language.textContent=fa?'زبان':'Language';
- const selectLanguage=document.createElement('select');selectLanguage.className='language';
+ const language=document.createElement('details');language.id='lab-menu-language-settings';
+ const languageSummary=document.createElement('summary');languageSummary.textContent=fa?'زبان':'Language';
+ const selectLanguage=document.createElement('select');selectLanguage.className='lab-language-select';
+ selectLanguage.setAttribute('aria-label',fa?'زبان':'Language');
  for(const [value,text] of [['en','English'],['fa','فارسی']])selectLanguage.add(new Option(text,value,value===(fa?'fa':'en'),value===(fa?'fa':'en')));
  selectLanguage.onchange=()=>{try{localStorage.setItem('nardino-language',selectLanguage.value);}catch{}const u=new URL(location.href);u.searchParams.set('lang',selectLanguage.value);location.replace(u.href);};
- language.append(selectLanguage);
+ const languageBody=document.createElement('div');languageBody.className='lab-language-options';languageBody.append(selectLanguage);
+ language.append(languageSummary,languageBody);
  const soundSettings=document.createElement('details');soundSettings.id='soundSettings';
  const soundHeading=document.createElement('summary');soundHeading.textContent=fa?'صداها':'Sounds';
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html','Feedback','بازخورد'),
-  menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),notificationSettings,soundSettings,language);
+  menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
@@ -1730,10 +1729,9 @@ function showEntryMenu(board,openAI){
  }
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
- if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
- void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
+ void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=518').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings')toolRow.querySelector('.site-notification-bell')?.click();}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
