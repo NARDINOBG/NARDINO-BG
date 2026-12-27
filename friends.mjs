@@ -43,17 +43,20 @@ export function renderFriends(root){
  if(pageTitle)pageTitle.textContent=listPage?l('Friends List','فهرست دوستان'):l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها');
  const navigation=element('nav','','nd-friend-nav');navigation.setAttribute('aria-label',l('Friends navigation','منوی دوستان'));
  const changePage=element('a',listPage?l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها'):l('Friends List','فهرست دوستان'),'nd-friend-action');
- changePage.href=listPage?'./contacts.html?v=543':'./contacts.html?v=543&view=friends';
+ changePage.href=listPage?'./contacts.html?v=544':'./contacts.html?v=544&view=friends';
  navigation.append(changePage);
- const lookup=element('form','','nd-friend-lookup');lookup.setAttribute('role','search');lookup.autocomplete='off';
- const label=element('label',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');
- const input=element('input');input.id='nd-friend-query';input.name='nd-friend-query';label.htmlFor=input.id;input.type='search';input.dir='ltr';
- input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='search';input.maxLength=32;input.required=true;
- input.placeholder=l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن');
- const search=element('button',l('Find player','جست‌وجو'),'nd-friend-action');search.type='submit';search.disabled=true;
+ const lookup=element('div','','nd-friend-lookup');lookup.setAttribute('role','search');
+ const label=element('span',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');label.id='nd-friend-query-label';
+ const input=element('div','','nd-friend-query');input.id='nd-friend-query';input.dir='ltr';
+ input.setAttribute('contenteditable','plaintext-only');if(input.contentEditable!=='plaintext-only')input.contentEditable='true';
+ input.setAttribute('role','searchbox');input.setAttribute('aria-labelledby',label.id);
+ input.setAttribute('aria-describedby','nd-friend-query-hint');input.setAttribute('aria-multiline','false');
+ input.autocapitalize='none';input.spellcheck=false;input.enterKeyHint='search';input.inputMode='search';
+ const hint=element('small',l('Username or Player ID','نام کاربری یا شناسهٔ بازیکن'),'nd-friend-query-hint');hint.id='nd-friend-query-hint';
+ const search=button(l('Find player','جست‌وجو'),()=>void runSearch(),'nd-friend-action');search.disabled=true;
  const field=element('div','','nd-friend-search-field');field.append(input,search);
  const result=element('div','','nd-friend-search-result');result.hidden=true;result.setAttribute('aria-live','polite');
- lookup.append(label,field,result);
+ lookup.append(label,field,hint,result);
  const members=element('section','','nd-friend-members');
  const filterLabel=element('label',l('Search your friends','جست‌وجو در دوستان'),'nd-friend-label');
  const filter=element('input');filter.type='search';filter.id='nd-confirmed-friend-query';filterLabel.htmlFor=filter.id;filter.autocomplete='off';filter.spellcheck=false;filter.maxLength=32;
@@ -120,15 +123,34 @@ export function renderFriends(root){
   }
   paintActions();result.replaceChildren(row);
  }
- const syncSearch=()=>search.disabled=searching||!input.value.trim();
- input.addEventListener('input',()=>{
-  input.setCustomValidity('');lookupVersion++;searching=false;result.hidden=true;result.replaceChildren();syncSearch();
+ const queryText=()=>input.textContent.trim();
+ const syncSearch=()=>search.disabled=searching||!queryText();
+ label.addEventListener('click',()=>input.focus());
+ input.addEventListener('beforeinput',e=>{
+  if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'||e.inputType==='insertFromDrop')e.preventDefault();
  });
- lookup.addEventListener('submit',async e=>{
-  e.preventDefault();if(searching)return;
-  const key=playerLookupKey(input.value);
-  if(!key){input.setCustomValidity(l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.'));input.reportValidity();return;}
-  input.value=key;const version=++lookupVersion;searching=true;syncSearch();
+ input.addEventListener('drop',e=>e.preventDefault());
+ input.addEventListener('paste',e=>{
+  e.preventDefault();const plain=e.clipboardData?.getData('text/plain').replace(/[\r\n]+/g,' ').trim();if(!plain)return;
+  const selected=getSelection();
+  if(selected?.rangeCount&&input.contains(selected.anchorNode)&&input.contains(selected.focusNode)){
+   const range=selected.getRangeAt(0);range.deleteContents();const text=document.createTextNode(plain.slice(0,32));range.insertNode(text);
+   range.setStartAfter(text);range.collapse(true);selected.removeAllRanges();selected.addRange(range);
+  }else input.textContent=plain.slice(0,32);
+  input.dispatchEvent(new Event('input'));
+ });
+ input.addEventListener('input',e=>{
+  if(!e.isComposing&&input.textContent.length>32){input.textContent=input.textContent.slice(0,32);getSelection()?.collapse(input,input.childNodes.length);}
+  input.removeAttribute('aria-invalid');lookupVersion++;searching=false;result.hidden=true;result.replaceChildren();syncSearch();
+ });
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();void runSearch();}
+ });
+ async function runSearch(){
+  if(searching||!queryText())return;
+  const key=playerLookupKey(queryText());
+  if(!key){input.setAttribute('aria-invalid','true');result.hidden=false;result.textContent=l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.');input.focus();return;}
+  input.textContent=key;const version=++lookupVersion;searching=true;syncSearch();
   result.hidden=false;result.textContent=l('Searching…','در حال جست‌وجو…');
   try{
    const session=await verifiedSession();if(!session)throw Error('no session');
@@ -137,7 +159,7 @@ export function renderFriends(root){
    showSearch(profile,session);
   }catch{if(version===lookupVersion)result.textContent=l('Search unavailable. Try again.','جست‌وجو در دسترس نیست. دوباره امتحان کن.');}
   finally{if(version===lookupVersion){searching=false;syncSearch();}}
- });
+ }
  let renderMembers=()=>{};
  filter.addEventListener('input',()=>{list.scrollTop=0;renderMembers();});
  async function load(){
