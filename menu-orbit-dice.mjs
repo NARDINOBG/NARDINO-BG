@@ -124,7 +124,7 @@ export function keepOutsidePicker(d,b,w,h,R){
  return hit?1:0;
 }
 
-// Re-fit the contact path when the Mac logo finishes sizing after the entrance starts.
+// Re-fit the contact path when the logo finishes sizing after the entrance starts.
 export function fitMacArrivalContact(pair,arrival,R,height){
  const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,Math.max(0,height/2-R));
  const center=Math.min(height-R-Math.abs(offset),Math.max(R+Math.abs(offset),(pair[0].y+pair[1].y)/2));
@@ -194,6 +194,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  const actors=[cube(),cube()];stage.append(...actors.map(x=>x.mover));document.body.append(stage);
  const phone=matchMedia('(pointer:coarse) and (max-height:950px)');
  const desktopMac=!bounded&&document.documentElement.hasAttribute('data-nardino-desktop-mac');
+ const iphone=!bounded&&(document.documentElement.hasAttribute('data-nardino-iphone')||/iPhone|iPod/i.test(navigator.userAgent));
+ const protectFirstImpact=desktopMac||iphone;
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
@@ -553,13 +555,13 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
-   if(desktopMac)fitMacArrivalContact(pair,a,bodyRadius,height);
+   if(protectFirstImpact)fitMacArrivalContact(pair,a,bodyRadius,height);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;
    pair[1].x=width+bodyRadius-(width*.5-a.half+bodyRadius)*u;
    if(t===1){
-    if(desktopMac){
+    if(protectFirstImpact){
      const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
      scatter=kickMacArrival(pair,width,height,bodyRadius,travel,a.duration,drift);
      burstAge=0;spinKick=1.24;
