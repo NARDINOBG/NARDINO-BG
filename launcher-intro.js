@@ -27,8 +27,20 @@
   delete doc.dataset.ndIntro;doc.classList.remove('nd-board-entry','nd-die-lifted');
   const first=layout();
   if(motion&&first&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&doc.dataset.labAnimations!=='off'){
+   const buttons=[...first.querySelectorAll(':scope>.lab-entry-card>.lab-entry-modes>button')].slice(0,3);
+   buttons.forEach((button,i)=>{
+    const r=button.getBoundingClientRect(),vw=doc.clientWidth||innerWidth;
+    const right=Math.max(0,vw-r.right-5),left=Math.max(0,r.left-5);
+    const sign=i===1?-1:1,hit=sign===1?right:left,room=sign===1?left:right;
+    const rebound=Math.min(room*.88,10+hit*.55,100);
+    const values={hit:sign*hit,rebound:-sign*rebound,echo:sign*Math.min(hit*.42,39),taper:-sign*Math.min(rebound*.31,18),last:sign*Math.min(hit*.12,8)};
+    for(const [key,val] of Object.entries(values))button.style.setProperty('--nd-button-'+key,val+'px');
+   });
    first.dataset.ndArrive='';
-   setTimeout(()=>{if(first.hasAttribute('data-nd-arrive'))first.dataset.ndArrive='settled'},1370);
+   first.dataset.ndDiceArrive='';
+   // Restore the rotating dice independently of the third menu card's spring.
+   setTimeout(()=>delete first.dataset.ndDiceArrive,1790);
+   setTimeout(()=>delete first.dataset.ndArrive,3680);
   }
   frame.remove();skip.remove();
  }
@@ -60,6 +72,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=476';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=477';
  document.body.insertBefore(frame,skip);
 })();
