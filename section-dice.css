@@ -141,3 +141,9 @@ body>.nd-orbit-stage[data-running]{display:block;animation:nd-orbit-enter .45s e
 .nd-logo-gold-rendered>.nd-orbit-gold{display:block}
 
 .nd-orbit-insets{position:absolute;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+
+/* These decorative slots reserve layout space, but the moving pair is
+   never shown as a stationary poster before entering from outside. */
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lab-animations="off"]) .lab-entry :is(.nd-launcher-dice,.nd-launcher-dice-iphone,.lab-appearance-step .nd-section-dice){background-image:none!important}
+}

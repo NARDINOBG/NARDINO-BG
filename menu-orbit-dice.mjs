@@ -3,10 +3,8 @@
 const radius=.335, dt=1/120, speed=.155;
 export const approachProgress=t=>t*(.46+.54*t);
 export const impactSpeedFactor=(distance,duration,drift)=>Math.max(1,distance*1.54/(duration*drift));
-export const burstEnvelope=age=>{
- const t=Math.max(0,Math.min(1,(age-.52)/2.48));
- return 1-t*t*(3-2*t);
-};
+// Restitution here applies only to extra speed from the staged entrance.
+export const afterImpactSurplus=extra=>extra*.64<.09?0:extra*.64;
 const orbitKey='nd-decorative-orbit-session';
 let sharedPose=null,orbitOwner=null;
 try{
@@ -146,7 +144,7 @@ export function mountMenuOrbit(slot,section=slot){
  const isMain=section.classList.contains('lab-entry-first');
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,vis=true,arrival=null,spin=0,lastArt=-1;
- let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=4,burstPower=0;
+ let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
  function mapObstacles(){
@@ -221,7 +219,7 @@ export function mountMenuOrbit(slot,section=slot){
  }
  function record(){
   if(orbitOwner!==identity||!pair||!unit)return;
-  sharedPose={pair:pair.map(d=>({...d})),unit,x:originX,y:originY,landscape,spin,spinKick,scatter,burstAge,burstPower};
+  sharedPose={pair:pair.map(d=>({...d})),unit,x:originX,y:originY,landscape,spin,spinKick,scatter,burstAge};
  }
  function takePose(){
   const old=sharedPose;
@@ -230,7 +228,7 @@ export function mountMenuOrbit(slot,section=slot){
   const bound=(v,hi)=>Math.max(bodyRadius,Math.min(hi-bodyRadius,v));
   pair=old.pair.map(d=>({...d,x:bound((old.x+d.x*old.unit-originX)/unit,width),
    y:bound((old.y+d.y*old.unit-originY)/unit,height),vx:d.vx*ratio,vy:d.vy*ratio}));
-  spin=old.spin;spinKick=old.spinKick||0;scatter=old.scatter||0;burstAge=old.burstAge??4;burstPower=old.burstPower??0;arrival=null;
+  spin=old.spin;spinKick=old.spinKick||0;scatter=old.scatter||0;burstAge=old.burstAge??0;arrival=null;
   for(const d of pair){for(const block of blocks)bounceOrbitObstacle(d,block,bodyRadius);contain(d,width,height,bodyRadius);}
   return true;
  }
@@ -288,30 +286,33 @@ export function mountMenuOrbit(slot,section=slot){
      // Reflect the approach speed at contact before easing into cruising
      // speed; it must not visibly brake at the moment the dice touch.
      const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
-     burstPower=Math.max(.8,impactSpeedFactor(travel,a.duration,drift)*1.22-1);
-     burstAge=0;scatter=burstPower;
-     for(const d of pair){d.burstRetention=1;d.burstTarget=1;d.lastWall=-99;}
+     scatter=Math.max(.8,impactSpeedFactor(travel,a.duration,drift)*1.22-1);
+     burstAge=0;
+     for(const d of pair){d.extraTarget=d.extraSpeed=scatter;d.lastWall=-99;}
      spinKick=1.24;
     }
     arrival=null;
    }
   }else{
-   burstAge+=elapsed;
-   scatter=burstPower*burstEnvelope(burstAge);
+   burstAge+=elapsed;scatter=0;
    for(const d of pair){
-    const retention=d.burstRetention??1;
-    d.burstRetention=retention+((d.burstTarget??1)-retention)*Math.min(1,elapsed*8);
-    d.impactFactor=1+scatter*d.burstRetention;
+    const x=d.extraSpeed??0;
+    d.extraSpeed=x+((d.extraTarget??0)-x)*Math.min(1,elapsed*7);
+    if(d.extraSpeed<.004)d.extraSpeed=0;
+    d.impactFactor=1+d.extraSpeed;
+    scatter=Math.max(scatter,d.extraSpeed);
    }
    const contact=d=>{
-    if(scatter<=0||burstAge-(d.lastWall??-99)<.16)return;
-    d.lastWall=burstAge;
-    d.burstTarget=Math.max(.58,(d.burstTarget??1)*.88);
+    if(!(d.extraTarget>0)||burstAge-(d.lastWall??-99)<.15)return;
+    d.lastWall=burstAge;d.extraTarget=afterImpactSurplus(d.extraTarget);
    };
    bank+=elapsed;
    while(bank>=dt){
     const steps=Math.ceil(1+scatter);
-    for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)&&landscape)spinKick=Math.max(spinKick,.38);
+    for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)){
+     pair.forEach(contact);
+     if(landscape)spinKick=Math.max(spinKick,.38);
+    }
     bank-=dt;
    }
   }

@@ -23,12 +23,17 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){
 #nd-launch-fallback .nd-boot-waves{display:block;position:relative;width:76px;height:76px;pointer-events:none;--nd-ripple-reach:13;pointer-events:none}
 
 
-.nd-loading-mist{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .88s cubic-bezier(.23,.64,.26,1);z-index:450;background:
- radial-gradient(ellipse at 28% 34%,#e6d6cc68,transparent 69%),
- radial-gradient(ellipse at 71% 58%,#b5a6c65e,transparent 71%),
- linear-gradient(155deg,#8f839823,#987f9c3e 49%,#28233838)}
-html[data-nd-intro="waiting"]:not([data-nd-mist-ready]):not([data-nd-still-wave]) .nd-loading-mist{opacity:.9}
-@media(prefers-reduced-motion:reduce){.nd-loading-mist{transition:none}}
+
+#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:radial-gradient(ellipse at 50% 30%,#372139 0%,#221423 58%,#160f1a 100%);color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
+html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waiting] #nd-open-loader:not([hidden]){display:grid}
+html[data-nd-wave-fallback] .nd-canva-water{visibility:hidden}
+#nd-open-loader[data-fading]{opacity:0;pointer-events:none}
+.nd-open-dial{position:relative;display:grid;place-items:center;width:102px;height:102px;border-radius:50%;isolation:isolate;background:conic-gradient(#f4d08b var(--nd-load-angle,0deg),#5b4051 0)}
+.nd-open-dial::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(#3a263a,#231724);z-index:-1}
+.nd-open-name{font-size:12px;font-weight:650;letter-spacing:.32em;color:#fce3a6}
+.nd-open-value{font-size:21px;font-weight:650}
+@media(prefers-reduced-motion:reduce){#nd-open-loader{transition:none}}
+
 @keyframes ndCanvaX{to{background-position-x:112.5%}}
 @keyframes ndCanvaY{to{background-position-y:125%}}
 .nd-boot-waves>.nd-canva-water{
@@ -79,8 +84,8 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="498">
-<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=498">
+<meta name="board-preview-version" content="499">
+<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=499">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -102,15 +107,45 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=498" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=499" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
-<span class="nd-loading-mist" aria-hidden="true"></span>
+<div id="nd-open-loader" role="status" aria-label="Loading NARDINO"><span class="nd-open-dial"><span class="nd-open-value" aria-hidden="true">0%</span></span><span class="nd-open-name" aria-hidden="true">NARDINO</span></div>
 <button id="nd-launch-fallback" class="nd-entry-boot" type="button"><span class="nd-boot-waves" aria-hidden="true"><span class="nd-canva-water"></span></span><span>Tap to Go</span></button>
 <script>
 if(document.documentElement.dataset.ndIntro==='waiting'){
  const gate=document.getElementById('nd-launch-fallback');
+ const splash=document.getElementById('nd-open-loader');
+ const meter=splash.querySelector('.nd-open-value');
+ let epoch=performance.timeOrigin;
+ try{
+  const saved=Number(sessionStorage.getItem('nd-open-start'));sessionStorage.removeItem('nd-open-start');
+  if(saved>0&&Date.now()-saved<12000)epoch=saved;
+ }catch{}
+ const budget=2850;
+ let ready=false,failed=false,closed=false,timer=0;
+ gate.inert=true;
+ const close=()=>{
+  if(closed)return;closed=true;clearInterval(timer);
+  splash.dataset.fading='';gate.inert=false;
+  window.dispatchEvent(new Event('nd-entry-loader-done'));
+  setTimeout(()=>splash.hidden=true,300);
+ };
+ const tick=()=>{
+  if(closed)return;
+  const elapsed=Math.max(0,Date.now()-epoch);
+  const percent=ready&&elapsed>=budget?100:Math.min(94,Math.round(94*elapsed/budget));
+  splash.style.setProperty('--nd-load-angle',percent*3.6+'deg');meter.textContent=percent+'%';
+  if(percent===100||failed){clearInterval(timer);setTimeout(close,percent===100?100:0);}
+ };
+ window.__ndOpenLoader={
+  ready(){if(!closed){ready=true;tick();}},fail(){if(!closed){failed=true;tick();}},
+  pending(){return !closed;}
+ };
+ timer=setInterval(tick,65);tick();
+ setTimeout(()=>{window.__ndOpenLoader?.fail();},9400);
+
  const ring=gate.querySelector('.nd-boot-waves');
  requestAnimationFrame(()=>document.documentElement.dataset.ndCoverPainted="");
  const fit=()=>{if(!ring.isConnected||gate.hidden){removeEventListener('resize',fit);return;}
@@ -184,7 +219,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
  setTimeout(()=>{document.documentElement.dataset.ndMistReady='';},5500);
 })();
 </script>
-<script async src="/NARDINO-BG/launcher-intro.js?v=498"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=499"></script>
 
 <script>
  const stage=new URLSearchParams(location.search).get('stage');
@@ -1310,7 +1345,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 @keyframes lab-end-appear{from{opacity:0;transform:translateY(9px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes lab-end-mark{from{opacity:.2;transform:translateY(3px) scale(.92)}to{opacity:1;transform:none}}
 </style>
-<script defer src="/NARDINO-BG/pull-to-refresh.js?v=498"></script>
+<script defer src="/NARDINO-BG/pull-to-refresh.js?v=499"></script>
 <style id="lab-v224-room-layout">
 /* Keep the staircase; give each pictogram more of its existing button height. */
 .board-lab-page .lab-entry-first .lab-entry-modes{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(53px,15.3svh,73px))}
@@ -1568,10 +1603,10 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 </style>
 <!-- Board Lab test release 390 -->
 <style>html.board-lab-page body>.site-back-button{display:none!important}</style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/board-scene.css?v=498';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/board-scene.css?v=499';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=498"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=499"></noscript>
 <style>
 /* Logo above the three launcher actions. Do not change setup layouts. */
 html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
@@ -1610,10 +1645,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
 </style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=498';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=499';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=498"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=499"></noscript>
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=463';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -1690,10 +1725,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 .lab-entry-first .lab-entry-modes > button{touch-action:manipulation}
 </style>
 <script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/section-dice.css?v=498';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/section-dice.css?v=499';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=498"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/section-dice.css?v=499"></noscript>
 <style>
 /* Play Now CPU circuit: transparent art, never a rectangular tile or separate button. */
 .board-lab-page .lab-entry-first .lab-entry-ai .lab-cpu-circuit-art{
@@ -2242,6 +2277,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=498"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=499"></script>
 </body>
 </html>

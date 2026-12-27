@@ -59,7 +59,7 @@ if(introParams.get('launch')==='1')document.documentElement.dataset.plainLaunch=
   <path d="M320 394 322 398 327 399.5 322 401 320 405 319 401 314 399.5 319 398Z" fill="#fffbea"/>
    <path d="M320 373 321.4 394 341 399.5 321.4 401 320 416 318.6 401 300 399.5 318.6 394Z" fill="#fff1dc" opacity=".68"/>
  </g>
-</svg></span></main><div id="glitch" aria-hidden="true"></div><audio id="impact" preload="none" src="assets/impact.mp3"></audio><div id="status" role="status" style="position:fixed;bottom:65px;left:5%;right:5%;color:white;text-align:center;z-index:10"></div><span class="nd-loading-mist" aria-hidden="true"></span><button id="awaken" aria-label="Tap to go"><span class="awaken-ring" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-ring awaken-archive" aria-hidden="true"><span class="nd-canva-water"></span></span><span class="awaken-label">Tap to Go</span></button><style>
+</svg></span></main><div id="glitch" aria-hidden="true"></div><audio id="impact" preload="none" src="assets/impact.mp3"></audio><div id="status" role="status" style="position:fixed;bottom:65px;left:5%;right:5%;color:white;text-align:center;z-index:10"></div><button id="awaken" aria-label="Tap to go"><span class="awaken-ring" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span><span class="awaken-ring awaken-archive" aria-hidden="true"><span class="nd-canva-water"></span></span><span class="awaken-label">Tap to Go</span></button><style>
 .waiting #emblem,.waiting #games,.waiting #glitch{visibility:hidden}
 #awaken{position:fixed;inset:0;transform:none!important;translate:none!important;margin:0;padding:0;border-radius:0;max-width:none;max-height:none;width:100%;height:100%;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(15,10,21,.23);border:0;color:#f5d28b;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .awaken-ring{width:76px;height:76px;border:1.5px solid #f5d28b;border-radius:50%;box-shadow:0 0 25px #dba54d88,inset 0 0 18px #dba54d55;position:relative;animation:awakenPulse 3s ease-in-out infinite}
@@ -105,15 +105,11 @@ html[data-plain-launch] #awaken>.awaken-ring:not(.awaken-archive){display:none}
 html[data-plain-launch] #awaken .awaken-archive{display:block}
 #awaken:focus-visible{outline:2px solid #ffdf9c;outline-offset:-8px}
 .awaken-label{text-transform:uppercase}
+html[data-nd-wave-fallback] .nd-canva-water{visibility:hidden}
 html[data-plain-launch] #awaken.awakening{animation:awakenExit .24s ease-out forwards}
 
 
-.nd-loading-mist{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .88s cubic-bezier(.23,.64,.26,1);z-index:2;background:
- radial-gradient(ellipse at 28% 34%,#e6d6cc68,transparent 69%),
- radial-gradient(ellipse at 71% 58%,#b5a6c65e,transparent 71%),
- linear-gradient(155deg,#8f839823,#987f9c3e 49%,#28233838)}
-html[data-plain-launch]:not([data-nd-mist-ready]):not([data-nd-still-wave]) body.waiting .nd-loading-mist{opacity:.9}
-@media(prefers-reduced-motion:reduce){.nd-loading-mist{transition:none}}
+
 @keyframes ndCanvaX{to{background-position-x:112.5%}}
 @keyframes ndCanvaY{to{background-position-y:125%}}
 .awaken-archive>.nd-canva-water{
@@ -155,7 +151,15 @@ html[data-nd-still-wave] .nd-canva-water{animation:none!important}
   for(const anim of wave.getAnimations())anim.startTime=epoch-performance.timeOrigin;
   window.ndCanvaClock=()=>Math.max(0,performance.timeOrigin+performance.now()-epoch);
   let firstPaintScheduled=false;
-  const coverMoved=()=>{if(firstPaintScheduled)return;firstPaintScheduled=true;requestAnimationFrame(()=>window.dispatchEvent(new Event('nd-canva-first-motion')));};
+  const coverMoved=()=>{if(firstPaintScheduled)return;firstPaintScheduled=true;
+   requestAnimationFrame(()=>window.dispatchEvent(new Event('nd-canva-first-motion')));
+   let ticks=0,then=0;
+   function stabilize(now){ticks=now-then>130?1:ticks+1;then=now;
+    if(ticks<3){requestAnimationFrame(stabilize);return;}
+    window.__ndWaveStable=true;parent.postMessage('nardino-intro-wave-stable',location.origin);
+   }
+   requestAnimationFrame(stabilize);
+  };
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
    // Interpolate the same artwork on a bounded bitmap. The low-cost CSS
    // poster and the original sheet animation remain available as fallbacks.
@@ -188,7 +192,7 @@ html[data-nd-still-wave] .nd-canva-water{animation:none!important}
   window.dispatchEvent(new Event('nd-canva-atlas-ready'));
  }
  if(atlas.complete&&atlas.naturalWidth)start();else atlas.addEventListener('load',start,{once:true});
- atlas.addEventListener('error',()=>{document.documentElement.dataset.ndMistReady='';},{once:true});
+ atlas.addEventListener('error',()=>{document.documentElement.dataset.ndMistReady='';parent.postMessage('nardino-intro-wave-error',location.origin);},{once:true});
  setTimeout(()=>{document.documentElement.dataset.ndMistReady='';},5500);
 })();
 </script></body></html>
