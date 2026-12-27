@@ -1638,7 +1638,7 @@ function showEntryMenu(board,openAI){
  });
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
-  menuLink('./contact.html?v=536','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
+  menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
