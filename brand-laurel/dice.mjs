@@ -23,6 +23,10 @@ function logoPose(Matrix,age,reduced){
  const approach=Math.min(3,age);
  const shared=1000*(age+1.5*(approach-approach*approach/6));
  const phase=(reduced?0:shared%11200)/11200*Math.PI*2;
+ return logoPhasePose(Matrix,phase);
+}
+
+export function logoPhasePose(Matrix,phase){
  return new Matrix().rotateAxisAngle(1,0,0,-17+34*Math.sin(phase)+13*(1-Math.cos(phase)))
    .rotateAxisAngle(0,1,0,-20+phase*180/Math.PI)
    .rotateAxisAngle(0,0,1,-7+12*Math.sin(phase));
@@ -424,18 +428,17 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0,groundLook=()=>0,flightTone=()=>0}={}) {
-  const die = root.querySelector('.dice');
-  if (!die) return;
-  const cube = die.querySelector('.cube');
-  const shell = cube.parentElement;
-  const device=die.ownerDocument.defaultView.navigator;
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0,groundLook=()=>0,flightTone=()=>0,externalCanvas=null}={}) {
+  const die=root?.querySelector('.dice');
+  if(!die&&!externalCanvas)return;
+  const shell=die?.querySelector('.cube')?.parentElement;
+  const device=(die??externalCanvas).ownerDocument.defaultView.navigator;
   const desktopMac=/Macintosh|MacIntel/.test(device.userAgent+' '+device.platform)&&device.maxTouchPoints<2;
-  const canvas = document.createElement('canvas');
-  canvas.className = 'die-metal';
+  const canvas=externalCanvas??document.createElement('canvas');
+  if(!externalCanvas)canvas.className='die-metal';
   canvas.setAttribute('aria-hidden', 'true');
   // The logo is already oversampled on Mac; avoid a second multisample resolve each frame.
-  const gl = canvas.getContext('webgl', {antialias:!desktopMac, alpha:true});
+  const gl = canvas.getContext('webgl', {antialias:!externalCanvas&&!desktopMac, alpha:true});
   const Matrix = window.DOMMatrixReadOnly || window.WebKitCSSMatrix;
   if (!gl || !Matrix) return;
 
@@ -535,7 +538,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
   gl.useProgram(program);
 
-  const {vertices,indices}=menuMesh(desktopMac?29:53);
+  const {vertices,indices}=menuMesh(externalCanvas?19:desktopMac?29:53);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
@@ -555,6 +558,21 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
                   'm31','m32','m33','m34','m41','m42','m43','m44'];
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0,0,0,0);
+  if(externalCanvas){
+   let size=0;
+   const sample=new Float32Array(16);
+   return (matrix,cssWidth)=>{
+    if(gl.isContextLost())return false;
+    const next=Math.max(96,Math.min(192,Math.ceil(cssWidth*Math.min(2,window.devicePixelRatio||1)/32)*32));
+    if(size!==next){size=next;canvas.width=canvas.height=size;gl.viewport(0,0,size,size);}
+    for(let i=0;i<fields.length;i++)sample[i]=matrix[fields[i]];
+    gl.uniformMatrix4fv(rotation,false,sample);
+    gl.uniform1f(lift,0);gl.uniform1f(gemSparkUniform,0);gl.uniform1f(groundedLook,0);gl.uniform1f(flightToneUniform,0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    return true;
+   };
+  }
   die.append(canvas);
   const transformOf = element => {
     const value = getComputedStyle(element).transform;
@@ -706,3 +724,6 @@ export function mountDecorativeLogoDie(root,allowsMotion,{menu=false}={}){
  try{enableMetalDice(root,now=>Math.max(0,(now-start)/1320),{allowsMotion,minFrameMs:30,monitor:menu?menuVisibility(root.querySelector('.dice')??root):null});}
  catch{/* Keep the CSS die if the device has no WebGL. */}
 }
+
+// A menu die uses the logo's mesh/material but shares the menu's frame loop.
+export const createLogoDiePainter=canvas=>enableMetalDice(null,null,{externalCanvas:canvas});

@@ -1,3 +1,4 @@
+import {createLogoDiePainter,logoPhasePose} from './brand-laurel/dice.mjs?v=507';
 // The two decorative menu dice live in their existing slot, measured in
 // slot-height units. This simulation never touches the logo die or game dice.
 const radius=.335, dt=1/120, speed=.155;
@@ -17,6 +18,7 @@ try{
 }catch{}
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 let atlas;
+const Matrix=globalThis.DOMMatrixReadOnly??globalThis.WebKitCSSMatrix;
 const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 export function newOrbitPair(w,random=Math.random){
  const turn=(random()-.5)*.23;
@@ -133,9 +135,10 @@ function cube(){
   }
   die.append(face);
  });
+ const metal=document.createElement('canvas');metal.className='nd-orbit-metal';metal.hidden=true;
  const hit=document.createElement('span');hit.className='nd-orbit-grab';
- mover.append(canvas,hit);
- return {mover,die,canvas,ctx,hit,phase:0,roll:0,phaseVelocity:0,rollVelocity:0,held:null};
+ mover.append(canvas,metal,hit);
+ return {mover,die,canvas,ctx,metal,hit,pose:Matrix?new Matrix():null,vxSpin:0,vySpin:0,held:null};
 }
 export function mountMenuOrbit(routes){
  const first=routes[0];
@@ -187,7 +190,23 @@ export function mountMenuOrbit(routes){
  // screens use native touch IDs, like the logo; mouse and pen use pointers.
  const dragEvents=new AbortController();
  // Match the logo die's angular gain, flick limits, and damping.
- const degreesToAtlas=96/360, dragFriction=.430, logoIdle=.032, logoMax=2;
+ const dragFriction=.430, logoIdle=.032, logoMax=2;
+ function rotateGrab(a,dx,dy){
+  const degrees=Math.hypot(dx,dy);
+  if(degrees&&a.pose)a.pose=new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(a.pose);
+ }
+ function prepMetal(a){
+  if(!a.mover.isConnected||a.triedMetal||!Matrix)return;
+  a.triedMetal=true;
+  try{a.paintMetal=createLogoDiePainter(a.metal);}catch{}
+ }
+ function scheduleMetal(){
+  if(actors[0].queuedMetal)return;actors[0].queuedMetal=true;
+  for(const [i,a] of actors.entries())setTimeout(()=>{
+   if(window.requestIdleCallback)requestIdleCallback(()=>prepMetal(a),{timeout:1500});
+   else prepMetal(a);
+  },i?620:220);
+ }
  const capture={capture:true,signal:dragEvents.signal};
  const touchOptions={...capture,passive:false};
  function release(a,id,keepMomentum){
@@ -205,11 +224,11 @@ export function mountMenuOrbit(routes){
     const boost=aligned*.40*Math.exp(-(now-held.start)/125);
     const raw=length*held.gain/Math.max(12,last.at-first.at);
     const speed=Math.max(logoIdle,Math.min(logoMax,(raw*1.32+boost)*Math.exp(-Math.max(0,now-last.at-34)/76)));
-    a.phaseVelocity=x*(speed-logoIdle)*1000*degreesToAtlas;a.rollVelocity=y*(speed-logoIdle)*1000;
+    a.vxSpin=x*(speed-logoIdle)*1000;a.vySpin=y*(speed-logoIdle)*1000;
    }
   }else if(keepMomentum&&held.id.startsWith?.('touch:')&&now-held.start<320){
-   a.phase+=16*degreesToAtlas;a.roll-=7;
-   a.phaseVelocity=.098*1000*degreesToAtlas;a.rollVelocity=-.098*.35*1000;
+   rotateGrab(a,16,-7);a.touched=true;
+   a.vxSpin=98;a.vySpin=-34.3;
   }
   a.held=null;delete a.hit.dataset.grabbing;
  }
@@ -218,8 +237,8 @@ export function mountMenuOrbit(routes){
   if(a.held)release(a,a.held.id,false);
   const at=performance.now();
   a.held={id,x,y,start:at,gain:Math.min(1.35,115/Math.max(70,unit*.47)),samples:[{x,y,at}],
-   carryX:a.phaseVelocity/degreesToAtlas/1000,carryY:a.rollVelocity/1000};
-  a.phaseVelocity=a.rollVelocity=0;
+   carryX:a.vxSpin/1000,carryY:a.vySpin/1000};
+  a.vxSpin=a.vySpin=0;
   a.hit.dataset.grabbing='';
   return true;
  }
@@ -229,7 +248,7 @@ export function mountMenuOrbit(routes){
   const at=performance.now();
   held.samples.push({x,y,at});
   while(held.samples.length>2&&held.samples[1].at<at-82)held.samples.shift();
-  a.phase+=dx*held.gain*degreesToAtlas;a.roll+=dy*held.gain;
+  rotateGrab(a,dx*held.gain,dy*held.gain);a.touched=true;
   held.x=x;held.y=y;
   lastArt=-Infinity;
  }
@@ -398,7 +417,7 @@ export function mountMenuOrbit(routes){
     }
    }
   }
-  last=0;raf=requestAnimationFrame(draw);
+  scheduleMetal();last=0;raf=requestAnimationFrame(draw);
  }
  function renderGold(actor,phase){
   if(!actor.ctx||!atlas.complete||!atlas.naturalWidth)return;
@@ -458,19 +477,27 @@ export function mountMenuOrbit(routes){
   pair.forEach((d,i)=>{
    const n=i?-1:1;
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
-   const actor=actors[i],{mover,die,canvas}=actor;
-   if(!actor.held&&(Math.abs(actor.phaseVelocity)>.04||Math.abs(actor.rollVelocity)>.04)){
-    const decay=Math.exp(-elapsed/dragFriction);
-    actor.phase+=actor.phaseVelocity*(1-decay)*dragFriction;actor.roll+=actor.rollVelocity*(1-decay)*dragFriction;
-    actor.phaseVelocity*=decay;actor.rollVelocity*=decay;
+   const actor=actors[i],{mover,die,metal}=actor;
+   const coasting=Math.abs(actor.vxSpin)>.04||Math.abs(actor.vySpin)>.04;
+   if(!actor.held&&coasting){
+    const decay=Math.exp(-elapsed/dragFriction),distance=(1-decay)*dragFriction;
+    rotateGrab(actor,actor.vxSpin*distance,actor.vySpin*distance);
+    actor.vxSpin*=decay;actor.vySpin*=decay;
    }
    mover.style.transform='translate3d('+(d.x*unit).toFixed(2)+'px,'+(d.y*unit).toFixed(2)+'px,0)';
-   die.style.transform='translate(-50%,-50%) rotateX('+d.rx.toFixed(2)+'deg) rotateY('+(d.ry+actor.phase*3.75).toFixed(2)+'deg) rotateZ('+(d.rz+actor.roll).toFixed(2)+'deg)';
-   if(artwork||actor.held){
-    const phase=(i?58:20)+spin*(i?-2.9:3.2)+actor.phase;
-    renderGold(actor,((phase%96)+96)%96);
+   if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>220))){
+    const phase=(((i?58:20)+spin*(i?-2.9:3.2))%96+96)%96;
+    const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
+    const painted=!!(pose&&actor.paintMetal?.(pose,unit*.70*(landscape?1.5:1)));
+    if(metal.hidden===painted){metal.hidden=!painted;mover.classList.toggle('nd-orbit-metal-ready',painted);}
+    if(!painted){
+     if(!actor.touched)renderGold(actor,phase);
+     else{
+      mover.classList.remove('nd-logo-gold-rendered');
+      die.style.transform='translate(-50%,-50%) '+(pose?.toString()??'');
+     }
+    }
    }
-   if(actor.roll)canvas.style.transform='translate(-50%,-50%) rotate('+actor.roll.toFixed(2)+'deg)';
   });
   if(!slot.hasAttribute('data-nd-orbit-running'))slot.dataset.ndOrbitRunning='';
   if(!stage.hasAttribute('data-running'))stage.dataset.running='';

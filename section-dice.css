@@ -158,3 +158,6 @@ body>.nd-orbit-stage[data-running][data-orbit-continuing]{animation:none;opacity
  pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
 .nd-orbit-grab[data-grabbing]{cursor:grabbing}
+
+.nd-orbit-metal{position:absolute;left:0;top:0;width:var(--nd-orbit-render);height:var(--nd-orbit-render);transform:translate(-50%,-50%);pointer-events:none}
+.nd-orbit-metal[hidden],.nd-orbit-metal-ready>:is(.nd-orbit-gold,.nd-orbit-cube){display:none}
