@@ -20,17 +20,17 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){
 #nd-launch-fallback[data-nd-tapped] .nd-boot-waves{filter:brightness(1.23)}
 #nd-launch-fallback .nd-boot-waves{display:block;position:relative;width:76px;height:76px;pointer-events:none;--nd-ripple-reach:13;pointer-events:none}
 @keyframes nardinoArchiveRipple{
- 0%{transform:scale(.24);opacity:0}
- 9%{transform:scale(max(1,calc(var(--nd-ripple-reach,5) * .10)));opacity:.92}
- 46%{opacity:.49}
- 79%{opacity:.26}
- 94%{opacity:.18}
- 100%{transform:scale(var(--nd-ripple-reach,5));opacity:0}
+ 0%{transform:scale(calc(.023 * var(--nd-ripple-reach,13)));opacity:0}
+ 19%{opacity:.61}
+ 44%{opacity:.94}
+ 64%{opacity:.75}
+ 83%{opacity:.39}
+ 100%{transform:scale(var(--nd-ripple-reach,13));opacity:0}
 }
 #nd-launch-fallback .nd-boot-waves i{
  position:absolute;inset:0;border:0;border-radius:50%;
- background:radial-gradient(ellipse,transparent 63%,#3b1a0833 71%,#35190b82 77%,#5f331640 82%,#db9e4a78 86%,#ffdf91dd 91%,#fff0bcdd 93%,#bc7e35a6 95%,#6b341831 98%,transparent 100%);
- box-shadow:inset 0 1px 2px #fff1cb77,inset 0 -2px 3px #2b150caa,0 1px 3px #10090588;
+ background:radial-gradient(circle closest-side,transparent 69%,#160b0610 74%,#2d150b50 79%,#411e0d76 83%,#b8782c60 87%,#f0bd729b 90%,#ffe2a8c7 92%,#fff0c6b0 93.5%,#b8763f66 96.3%,transparent 100%);
+ box-shadow:none;
  animation:nardinoArchiveRipple 7.2s linear infinite;
 }
 #nd-launch-fallback .nd-boot-waves i:nth-child(1){animation-delay:-0.73s}
@@ -76,7 +76,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="482">
+<meta name="board-preview-version" content="483">
 <link rel="manifest" href="./nardino.webmanifest?v=455">
 <link rel="stylesheet" href="./sound-menu.css?v=455">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=302">
@@ -95,7 +95,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=482" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=483" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title>
 <script>
@@ -1479,7 +1479,7 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 
 </style>
 <!-- Board Lab test release 390 -->
-<style>html.board-lab-page body>.site-back-button{display:none!important}</style><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=482">
+<style>html.board-lab-page body>.site-back-button{display:none!important}</style><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=483">
 <style>
 /* Logo above the three launcher actions. Do not change setup layouts. */
 html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
@@ -1517,13 +1517,19 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){padding-top:28px!important;align-content:safe center}
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
-</style><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=482">
+</style><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=483">
 <link rel="stylesheet" href="/NARDINO-BG/logo-dock.css?v=463"></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
 <button id="nd-launch-fallback" class="nd-entry-boot" type="button"><span class="nd-boot-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Tap to Go</span></button>
 <script>
 if(document.documentElement.dataset.ndIntro==='waiting'){
  const gate=document.getElementById('nd-launch-fallback');
+ const ring=gate.querySelector('.nd-boot-waves');
+ const fit=()=>{if(!ring.isConnected||gate.hidden){removeEventListener('resize',fit);return;}
+  const b=ring.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+  if(b.width)ring.style.setProperty('--nd-ripple-reach',String(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07/(b.width*.46)));
+ };
+ fit();addEventListener('resize',fit,{passive:true});
  let lang=new URL(location.href).searchParams.get('lang');
  try{lang ||= localStorage.getItem('nardino-language')}catch{}
  if(lang==='fa')gate.querySelector('span:last-child').textContent='برای ورود بزن';
@@ -1537,7 +1543,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
  };
 }
 </script>
-<script async src="/NARDINO-BG/launcher-intro.js?v=482"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=483"></script>
 <main aria-label="Nardino backgammon board preview">
   <p id="lab-status" role="status">Loading board…</p>
 </main>
@@ -2153,6 +2159,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=482"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=483"></script>
 </body>
 </html>

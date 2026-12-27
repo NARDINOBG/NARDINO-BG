@@ -78,11 +78,7 @@
      float k=(r-ridge)/17.0;
      float envelope=sin(q*3.14159);
      bend+=7.4*k*exp(-k*k*.54)*envelope;
-     float rim=(k-.40)/.37;
-     float shoulder=(k-.18)/.66;
-     float well=(k+.53)/.54;
-     crest+=(exp(-rim*rim)+.37*exp(-shoulder*shoulder))*envelope*(.62+.38*lightDir);
-     trough+=exp(-well*well)*envelope;
+     
 
     }
     // One broader crest leaves the Tap center as the intro begins.
@@ -136,7 +132,7 @@
  }
  const texture=makeTexture(0),dieTex=makeTexture(1);let dieLoaded=false;
  gl.uniform1i(slot.pic,0);gl.uniform1i(slot.three,1);
- const ring=gate.querySelector('.awaken-archive');let textureSource,raf=0,last=0,stopped=false,released=null,geom;
+ const ring=gate.querySelector('.awaken-archive');let textureSource,raf=0,last=0,stopped=false,released=null,geom,lastRingTime=0,lastRingSample=performance.now();
  const fit=()=>{
   const d=layout(),r=ring.getBoundingClientRect(),x=r.width?r.left+r.width/2:(geom?.x??innerWidth*.5),y=r.height?r.top+r.height/2:(geom?.y??innerHeight*.46);
   const scale=Math.min(1,960/Math.max(innerWidth,innerHeight));
@@ -152,6 +148,9 @@
   raf=requestAnimationFrame(draw);
   if(now-last<23||document.hidden)return;last=now;
   const {d,x,y,scale,reach,die,ground}=geom;
+  const ringTime=ring.querySelector('i')?.getAnimations?.()[0]?.currentTime;
+  if(typeof ringTime==='number'){lastRingTime=ringTime;lastRingSample=now;}
+  const ringClock=(lastRingTime+Math.max(0,now-lastRingSample))/1000;
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
   if(textureSource!==d.a.after){textureSource=d.a.after;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
   if(!dieLoaded&&diePhoto.complete&&diePhoto.naturalWidth){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dieTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,diePhoto);dieLoaded=true;}
@@ -162,7 +161,7 @@
   gl.uniform2f(slot.view,canvas.width,canvas.height);gl.uniform2f(slot.center,x,y);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
   gl.uniform1f(slot.releasePhase,released===null?-1:Math.max(0,(now-released)/930));
-  gl.uniform1f(slot.time,(now/1000)%7.2);gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
+  gl.uniform1f(slot.time,ringClock%7.2);gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';if(includeDie)canvas.dataset.groundRefracted='';else delete canvas.dataset.groundRefracted;
  }
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);

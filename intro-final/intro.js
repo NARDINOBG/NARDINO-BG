@@ -238,7 +238,7 @@ if(plainLaunch){
   if(!b.width)return;
   const x=b.left+b.width/2,y=b.top+b.height/2;
   const farthest=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  wave.style.setProperty('--nd-ripple-reach',String(Math.max(4.15,farthest/(b.width*.46)*1.10)));
+  wave.style.setProperty('--nd-ripple-reach',String(farthest*1.07/(b.width*.46)));
  };
  fitWave();
  addEventListener('resize',fitWave,{passive:true});

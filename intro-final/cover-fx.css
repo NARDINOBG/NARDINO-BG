@@ -10,7 +10,6 @@
 
 html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{opacity:0}
 
-/* The fast CSS waves hand over to the lit surface without adding a second set of hoops. */
-html[data-plain-launch] body:has(.nd-wave-canvas[data-ready]) #awaken .awaken-archive{opacity:0}
 
-html[data-plain-launch] :is(.nd-boot-three,#awaken .awaken-archive){transition:opacity .42s ease}
+
+html[data-plain-launch] .nd-boot-three{transition:opacity .42s ease}
