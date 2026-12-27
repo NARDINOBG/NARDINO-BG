@@ -262,7 +262,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  const protectFirstImpact=desktopMac||iphone;
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
- let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
+ let pair,raf=0,frameBackup=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
  let landscape=false,visualEdge=0,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const logoGauge=document.createElement('span');
@@ -334,10 +334,22 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el);
   const logo=layer.querySelector('.lab-menu-brand');
   if(logo){
-   let shape;
-   if(!omitLogoMask)try{shape=logoSilhouette(logo,!desktopMac);}catch{omitLogoMask=true;}
-   if(shape)blocks.push(toBlock(shape.rect,shape.mask));
-   else if(!desktopMac)add(logo);
+   if(desktopMac){
+    // Protect only the foreground logo, never the decorative dice in the board photo.
+    // These visual zones avoid alpha reads and large per-contact mask scans on Mac.
+    const brand=logo.shadowRoot?.querySelector('.brand');
+    const r=(brand??logo).getBoundingClientRect();
+    if(r.width>1&&r.height>1){
+     for(const [x,y,w,h] of [[.24,.10,.52,.56],[.18,.65,.64,.18]]){
+      const l=r.left+r.width*x,t=r.top+r.height*y;
+      blocks.push({...toBlock({left:l,top:t,right:l+r.width*w,bottom:t+r.height*h}),picker:true,padding:.5/unit});
+     }
+    }
+   }else{
+    let shape;
+    if(!omitLogoMask)try{shape=logoSilhouette(logo,true);}catch{omitLogoMask=true;}
+    if(shape)blocks.push(toBlock(shape.rect,shape.mask));else add(logo);
+   }
   }
   // iOS exposes edge insets, not the sensor's exact contour. Preserve a
   // centered obstacle on each side for which it reports an unsafe inset.
@@ -564,7 +576,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   record();try{if(sharedPose)sessionStorage.setItem(orbitKey,JSON.stringify(sharedPose));}catch{}
   stop();
  }
- function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
+ function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);clearTimeout(frameBackup);cancelAnimationFrame(raf);frameBackup=timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
   clearInterval(watchdog);dragEvents.abort();stop();stage.remove();logoGauge.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('nardino-orbit-obstacles',refresh);
@@ -624,7 +636,15 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   actor.mover.classList.add('nd-logo-gold-rendered');
   return true;
  }
- function queueDraw(){frameQueuedAt=performance.now();raf=requestAnimationFrame(desktopMac?drawMacFrame:draw);}
+ function queueDraw(){
+  frameQueuedAt=performance.now();
+  raf=requestAnimationFrame(desktopMac?paintScheduledMac:draw);
+  if(desktopMac)frameBackup=setTimeout(()=>{
+   if(!raf)return;
+   cancelAnimationFrame(raf);paintScheduledMac(performance.now());
+  },125);
+ }
+ function paintScheduledMac(now){clearTimeout(frameBackup);frameBackup=0;drawMacFrame(now);}
  function drawMacFrame(now){
   try{draw(now);}catch(error){
    if(now-lastFrameRecovery<180){console.warn('Menu dice frame failed',error);return;}
@@ -676,7 +696,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
     d.lastWall=burstAge;d.extraTarget=afterImpactSurplus(d.extraTarget);
    };
    bank+=elapsed;
-   while(bank>=dt){
+   for(let limit=0;bank>=dt&&(!desktopMac||limit<6);limit++){
     const steps=desktopMac?Math.min(12,Math.ceil(1+scatter)):Math.ceil(1+scatter);
     for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)){
      pair.forEach(contact);
@@ -684,6 +704,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
     }
     bank-=dt;
    }
+   if(desktopMac)bank=Math.min(bank,dt);
   }
   if(desktopMac&&!arrival&&burstAge>.45){
    pair.forEach((d,i)=>{
@@ -752,7 +773,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  }
  const watchdog=setInterval(()=>{
   if(document.hidden)return;
-  if(raf&&performance.now()-frameQueuedAt>1250){cancelAnimationFrame(raf);raf=0;last=0;}
+  if(raf&&performance.now()-frameQueuedAt>1250){clearTimeout(frameBackup);frameBackup=0;cancelAnimationFrame(raf);raf=0;last=0;}
   if(!raf&&!timer)refresh();
  },1300);
  window.addEventListener('focus',refresh,{signal:dragEvents.signal});

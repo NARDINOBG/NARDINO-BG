@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=574';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=576';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){
@@ -10,12 +10,12 @@ export function findDiceArena(view, boxes, edge){
  let best=null;
  for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++){
   const a=xs[i],b=xs[j],w=b-a;
-  if(w<edge*3.25)continue;
+  if(w<edge*1.9)continue;
   let y=top;
   const strips=ob.filter(r=>r.left<b&&r.right>a).sort((a,b)=>a.top-b.top);
   for(const r of [...strips,{top:bottom,bottom}]){
    const h=r.top-y,score=w*h;
-   if(h>=edge*1.9&&(!best||score>best.score))best={left:a,top:y,width:w,height:h,score};
+   if(h>=edge*1.9&&Math.max(w,h)>=edge*3.25&&(!best||score>best.score))best={left:a,top:y,width:w,height:h,score};
    y=Math.max(y,r.bottom);
   }
  }
