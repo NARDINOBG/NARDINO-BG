@@ -1,0 +1,8 @@
+/* Single approved portrait photograph shared by boot, intro and menu.
+   Keep the wide image and its framing untouched. */
+@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ :root{--nd-portrait-board-photo:url('/NARDINO-BG/intro-final/assets/backgammon-portrait-five.webp');--nd-board-photo:var(--nd-portrait-board-photo)!important;--nd-board-position:50% center!important}
+}
+@media(orientation:portrait) and (max-width:600px){
+ :root[data-nardino-iphone]{--nd-portrait-board-photo:url('/NARDINO-BG/intro-final/assets/backgammon-portrait-five.webp');--nd-board-photo:var(--nd-portrait-board-photo)!important;--nd-board-position:50% center!important}
+}

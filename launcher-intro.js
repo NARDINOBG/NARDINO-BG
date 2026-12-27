@@ -118,6 +118,6 @@
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;basicCover();deliver();},{once:true});
  if(loader?.pending())frame.inert=true;
  setTimeout(basicCover,8800);
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=518'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=567'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
  document.body.insertBefore(frame,skip);
 })();
