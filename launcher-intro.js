@@ -38,8 +38,8 @@
    });
    first.dataset.ndArrive='';
    first.dataset.ndDiceArrive='';
-   // Restore the rotating dice independently of the third menu card's spring.
-   setTimeout(()=>delete first.dataset.ndDiceArrive,1790);
+   // Finish the third menu spring before letting the dice come in.
+   setTimeout(()=>delete first.dataset.ndDiceArrive,5130);
    setTimeout(()=>delete first.dataset.ndArrive,3680);
   }
   frame.remove();skip.remove();
@@ -80,6 +80,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=479';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=480';
  document.body.insertBefore(frame,skip);
 })();
