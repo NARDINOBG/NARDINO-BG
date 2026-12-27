@@ -1611,6 +1611,7 @@ function showEntryMenu(board,openAI){
   const a=document.createElement('a'),u=new URL(path,location.href);
   u.searchParams.set('lang',fa?'fa':'en');a.href=u.href;a.textContent=fa?faText:en;return a;
  };
+ const shareTool=menuLink('./share.html','Share','اشتراک‌گذاری');
  const accountTool=menuLink('./account.html','Account','حساب کاربری');
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
  const notificationSettings=document.createElement('details');notificationSettings.id='match-notification-settings';
@@ -1627,7 +1628,7 @@ function showEntryMenu(board,openAI){
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html','Feedback','بازخورد'),
-  menuLink('./contact.html','Contact Us','تماس با ما'),menuLink('./share.html','Share','اشتراک‌گذاری'),menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),notificationSettings,soundSettings,language);
+  menuLink('./contact.html','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html','Legal & Policies','قوانین و سیاست‌ها'),notificationSettings,soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
@@ -1649,6 +1650,7 @@ function showEntryMenu(board,openAI){
   clearTimeout(closeToolsTimer);
   menuToggle.setAttribute('aria-expanded',String(open));
   if(open){
+   shareTool.style.display=layout.hidden?'none':'';
    toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
    mainMenu.focus({preventScroll:true});return;
   }
@@ -1663,7 +1665,7 @@ function showEntryMenu(board,openAI){
  document.addEventListener('pointerdown',outsideTools,{capture:true,signal:toolsEvents.signal});
  document.addEventListener('click',outsideTools,{capture:true,signal:toolsEvents.signal});
  layer.addEventListener('keydown',event=>{if(event.key==='Escape'&&toolsOpen()){event.preventDefault();toggleTools(false);menuToggle.focus({preventScroll:true});}});
- toolsMenu.addEventListener('click',event=>{if(event.target.closest('button,a'))toggleTools(false);});
+ toolsMenu.addEventListener('click',event=>{const control=event.target.closest('button,a');if(control&&!soundSettings.contains(control))toggleTools(false);});
  help.addEventListener('click',()=>toggleTools(false));
  const watchTools=new MutationObserver(()=>{if(!layer.isConnected){toolsEvents.abort();watchTools.disconnect();clearTimeout(closeToolsTimer);}});
  watchTools.observe(document.body,{childList:true});
@@ -1726,7 +1728,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
  void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
- void import('./sound-menu.mjs?v=455').catch(()=>{});
+ void import('./sound-menu.mjs?v=517').catch(()=>{});
  void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
