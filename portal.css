@@ -99,3 +99,10 @@ html[dir=rtl] .game-nav .nav-links{direction:rtl}
 .friend-presence[data-presence=playing]{background:#ed5c66}
 [lang=fa] .friend-player{direction:rtl}
 @media(max-width:430px){#requests .friends-list li{flex-wrap:wrap}.friend-request-actions{gap:.15rem}}
+
+.friend-player-lookup{direction:inherit;text-align:start;display:grid;gap:.33rem;margin:0 0 1.15rem;font:inherit}
+.friend-player-lookup-fields{display:flex;gap:.4rem;align-items:stretch}
+.friend-player-lookup input,.friend-player-lookup button{min-height:42px;padding:.45rem .6rem;border:1px solid #a98542;border-radius:.55rem;background:#18273e;color:#fff0cf;font:inherit;box-sizing:border-box}
+.friend-player-lookup input{flex:1;min-width:0;max-width:260px}
+.friend-player-lookup button{cursor:pointer;font-weight:650}
+.friend-player-lookup p{margin:0;color:#dfc996;font-size:.8rem}

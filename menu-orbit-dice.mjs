@@ -151,7 +151,7 @@ export function mountMenuOrbit(routes){
  const phone=matchMedia('(pointer:coarse) and (max-height:950px)');
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
- let pair,raf=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
+ let pair,raf=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
  let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
@@ -299,7 +299,7 @@ export function mountMenuOrbit(routes){
   for(const a of actors)release(a,e.pointerId,name==='pointerup');
  },capture);
 
- const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&root.dataset.labAnimations!=='off'&&!root.hasAttribute('data-nd-intro')&&unit>0;
+ const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&!root.hasAttribute('data-nd-intro')&&unit>0;
  function fit(preserveScreen=false){
   const r=slot.getBoundingClientRect();
   if(!r.height){unit=0;return;}
@@ -309,8 +309,12 @@ export function mountMenuOrbit(routes){
   const xSpan=mobile?(viewport?.width??innerWidth):r.width;
   const bottom=mobile?((viewport?.offsetTop??0)+(viewport?.height??innerHeight)-2):r.bottom;
   const wide=mobile&&(viewport?.width??innerWidth)>(viewport?.height??innerHeight);
-  const top=wide?(viewport?.offsetTop??0):r.top;
-  const nextUnit=Math.min(r.height,Math.max(0,bottom-r.top));
+  let top=wide?(viewport?.offsetTop??0):r.top;
+  // On small portrait screens the search card can grow after loading player
+  // information. Keep the complete die and its touch area below that card.
+  const quick=mobile&&!wide?section.querySelector('.lab-quick-panel:not([hidden])'):null;
+  if(quick){const panel=quick.getBoundingClientRect();if(panel.height>0)top=Math.max(top,panel.bottom+8);}
+  const nextUnit=Math.min(r.height,Math.max(0,bottom-Math.max(r.top,top)));
   if(nextUnit<8){unit=0;return;}
   const w=Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
   bodyRadius=radius*(wide?1.5:1);
@@ -372,7 +376,7 @@ export function mountMenuOrbit(routes){
  }
  function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
-  dragEvents.abort();stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
+  clearInterval(watchdog);dragEvents.abort();stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
   window.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('resize',refresh);
@@ -416,16 +420,18 @@ export function mountMenuOrbit(routes){
     }
    }
   }
-  scheduleMetal();last=0;raf=requestAnimationFrame(draw);
+  scheduleMetal();last=0;queueDraw();
  }
  function renderGold(actor,phase){
-  if(!actor.ctx||!atlas.complete||!atlas.naturalWidth)return;
+  if(!actor.ctx||!atlas.complete||!atlas.naturalWidth)return false;
   const size=atlas.naturalWidth/12,n=actor.canvas.width,index=Math.floor(phase)%96,f=phase%1;
   const draw=(k,a)=>{actor.ctx.globalAlpha=a;actor.ctx.drawImage(atlas,k%12*size,Math.floor(k/12)*size,size,size,0,0,n,n);};
   actor.ctx.globalCompositeOperation='source-over';actor.ctx.globalAlpha=1;actor.ctx.clearRect(0,0,n,n);draw(index,1-f);
   actor.ctx.globalCompositeOperation='lighter';draw((index+1)%96,f);
   actor.mover.classList.add('nd-logo-gold-rendered');
+  return true;
  }
+ function queueDraw(){frameQueuedAt=performance.now();raf=requestAnimationFrame(draw);}
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
@@ -491,11 +497,14 @@ export function mountMenuOrbit(routes){
    if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>220))){
     const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
-    const painted=!!(pose&&actor.paintMetal?.(pose,unit*.70*(landscape?1.5:1)));
+    let painted=false;
+    try{painted=!!(pose&&actor.paintMetal?.(pose,unit*.70*(landscape?1.5:1)));}
+    catch{actor.paintMetal=null;}
     if(metal.hidden===painted){metal.hidden=!painted;mover.classList.toggle('nd-orbit-metal-ready',painted);}
     if(!painted){
-     if(!actor.touched)renderGold(actor,phase);
-     else{
+     let atlasPainted=false;
+     try{atlasPainted=!actor.touched&&renderGold(actor,phase);}catch{}
+     if(!atlasPainted){
       mover.classList.remove('nd-logo-gold-rendered');
       die.style.transform='translate(-50%,-50%) '+(pose?.toString()??'');
      }
@@ -506,19 +515,26 @@ export function mountMenuOrbit(routes){
   if(!stage.hasAttribute('data-running'))stage.dataset.running='';
   if(arrival)stage.dataset.arriving='';else delete stage.dataset.arriving;
   record();
-  raf=requestAnimationFrame(draw);
+  queueDraw();
  }
  // Pane changes reuse the same canvas layers, clock, and pending animation
  // frame. Read the new bounds once without reconstructing either die.
  const stateWatch=new MutationObserver(refresh);
- stateWatch.observe(root,{attributes:true,attributeFilter:['data-nd-intro','data-lab-animations']});
+ stateWatch.observe(root,{attributes:true,attributeFilter:['data-nd-intro']});
  stateWatch.observe(layer,{attributes:true,attributeFilter:['hidden']});
  const boxWatch=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
  for(const route of routes){
   stateWatch.observe(route.section,{attributes:true,attributeFilter:['hidden']});
   stateWatch.observe(route.slot,{attributes:true,attributeFilter:['hidden']});
   boxWatch?.observe(route.slot);
+  const card=route.section.querySelector('.lab-entry-card');if(card)boxWatch?.observe(card);
  }
+ const watchdog=setInterval(()=>{
+  if(document.hidden)return;
+  if(raf&&performance.now()-frameQueuedAt>1250){cancelAnimationFrame(raf);raf=0;last=0;}
+  if(!raf&&!timer)refresh();
+ },1300);
+ window.addEventListener('focus',refresh,{signal:dragEvents.signal});
  document.addEventListener('visibilitychange',refresh);window.addEventListener('pagehide',persist);
  window.addEventListener('pageshow',refresh);window.addEventListener('nardino-menu-revealed',refresh);
  window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});

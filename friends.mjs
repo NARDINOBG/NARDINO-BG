@@ -23,6 +23,28 @@ function button(label,action){
 }
 export function renderFriends(root){
  const layout=element('div');layout.className='friends-columns';
+ const lookup=element('form');lookup.className='friend-player-lookup';
+ const idLabel=element('label',l('Player ID','شناسهٔ بازیکن'));idLabel.htmlFor='friend-lookup-player-id';
+ const idInput=element('input');idInput.id=idLabel.htmlFor;idInput.type='text';idInput.dir='ltr';idInput.autocomplete='off';
+ idInput.spellcheck=false;idInput.autocapitalize='characters';idInput.enterKeyHint='search';idInput.maxLength=18;idInput.required=true;
+ idInput.placeholder='A2BCDE34';
+ const search=element('button',l('Find player','پیدا کردن بازیکن'));search.type='submit';
+ const field=element('div');field.className='friend-player-lookup-fields';field.append(idInput,search);
+ const help=element('p',l('Enter the 8-character ID from their Nardino profile.','شناسهٔ هشت‌کاراکتری را از پروفایل ناردینوی بازیکن بگیر.'));
+ help.id='friend-lookup-help';idInput.setAttribute('aria-describedby',help.id);
+ lookup.append(idLabel,field,help);
+ idInput.addEventListener('input',()=>idInput.setCustomValidity(''));
+ lookup.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const playerKey=idInput.value.trim().toUpperCase();
+  if(!/^[A-Z0-9]{8}$/.test(playerKey)){
+   idInput.setCustomValidity(l('Use the 8-character Player ID.','شناسه باید هشت کاراکتر انگلیسی باشد.'));
+   idInput.reportValidity();return;
+  }
+  idInput.value=playerKey;search.disabled=true;
+  try{await showPlayerProfile({playerKey,game:'friends'});}
+  finally{search.disabled=false;}
+ });
  const members=element('section');members.className='friends-members';
  const friends=element('ul');friends.className='friends-list';
  members.append(element('h2',l('Members','دوستان')),friends);
@@ -30,7 +52,7 @@ export function renderFriends(root){
  const incoming=element('ul');incoming.className='friends-list';
  requests.append(element('h2',l('Requests','درخواست‌ها')),incoming);
  const status=element('p');status.setAttribute('role','status');
- layout.append(members,requests);root.replaceChildren(layout,status);
+ layout.append(members,requests);root.replaceChildren(lookup,layout,status);
  if(location.hash==='#requests')requests.focus();
  let busy=false;
  const alphabet=new Intl.Collator(document.documentElement.lang,{sensitivity:'base',numeric:true});
