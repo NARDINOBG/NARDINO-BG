@@ -106,3 +106,26 @@ html.board-lab-page body.board-lab .lab-cosmetics-picker[data-main-cosmetics-pic
 }
 .board-lab-page .lab-board-detail-art svg{display:block;width:100%;height:100%;overflow:visible}
 
+
+/* Dice has its own content-sized glass tray, not the full modal surround. */
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"]{
+ --picker-die-size:clamp(21px,min(7.1vw,9.5svh),42px);
+ --picker-pair-width:calc(2.82 * var(--picker-die-size) + 10px);
+ --picker-pair-height:clamp(44px,calc(1.8 * var(--picker-die-size) + 4px),80px);
+}
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"] .lab-cosmetics-brand-header{
+ margin-block-end:clamp(6px,1.9svh,14px);
+}
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"] .lab-cosmetics-grid{
+ width:fit-content;max-width:100%;padding:clamp(5px,1.25svh,10px);
+}
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"] .lab-look-options{
+ grid-template-columns:repeat(3,minmax(0,var(--picker-pair-width)));
+ grid-template-rows:repeat(2,auto);gap:clamp(3px,1.2svh,8px);
+}
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"] .lab-look-dice .lab-choice-shell{
+ --picker-die-size:inherit;
+}
+.board-lab-page .lab-cosmetics-picker[data-cosmetics-kind="dice"] .lab-look-dice .lab-menu-die-pair{
+ height:var(--picker-pair-height);gap:clamp(4px,1.2svh,10px);
+}

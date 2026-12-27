@@ -2,7 +2,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount} from './account-gate.mjs?v=511&document=1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=559';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=560';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1749,7 +1749,8 @@ function showEntryMenu(board,openAI){
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   const kind=section==='board'||section==='dice'?section:'all';
   pickerGrid.dataset.section=kind;pickerClose.hidden=kind==='board'||kind==='dice';
-  picker.toggleAttribute('data-main-cosmetics-picker',kind!=='all'&&!layout.hidden);
+  picker.dataset.cosmeticsKind=kind;
+  picker.toggleAttribute('data-main-cosmetics-picker',kind==='dice'||(kind==='board'&&!layout.hidden));
   pickerTitle.textContent=kind==='board'?(fa?'تخته':'Board'):kind==='dice'?(fa?'تاس':'Dice'):(fa?'تخته و تاس':'Board & Dice');
   const choices=[];
   if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,kind==='board'?showBoardDetail:activatePicker));

@@ -175,12 +175,16 @@ export function mountMenuOrbit(routes){
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
  let pickerBlock=null,fullBoardPreview=false;
- const activeBoardPicker=()=>layer?.querySelector('.lab-cosmetics-picker[open]:has(.lab-cosmetics-grid[data-section="board"],.lab-cosmetics-grid[data-section="all"])');
+ const activePickerSurface=()=>{
+  const picker=layer?.querySelector('.lab-cosmetics-picker[open]');
+  if(!picker)return null;
+  return picker.hasAttribute('data-main-cosmetics-picker')?(picker.querySelector('.lab-cosmetics-grid')??picker):picker;
+ };
  function mapObstacles(){
   const toBlock=(r,mask)=>({l:(r.left-originX)/unit,t:(r.top-originY)/unit,r:(r.right-originX)/unit,z:(r.bottom-originY)/unit,mask});
   const add=element=>{const a=element.getBoundingClientRect();if(a.width>1&&a.height>1&&getComputedStyle(element).visibility==='visible')blocks.push(toBlock(a));};
   blocks=[];pickerBlock=null;
-  const picker=activeBoardPicker();
+  const picker=activePickerSurface();
   if(picker&&unit>0){
    const rect=picker.getBoundingClientRect();
    if(rect.width>1&&rect.height>1){
@@ -448,7 +452,7 @@ export function mountMenuOrbit(routes){
   }
   fit(switched);
   if(!ok()){stop();return;}
-  if(activeBoardPicker()){mapObstacles();arrival=null;}
+  if(activePickerSurface()){mapObstacles();arrival=null;}
   if(raf){
    if(switched&&stage.hasAttribute('data-running'))slot.dataset.ndOrbitRunning='';
    return;
