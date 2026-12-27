@@ -2192,7 +2192,7 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=513');
+   await import(root+'backgammon-play/game-v16.js?v=514');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

@@ -1400,13 +1400,13 @@ function showResult(withSound=true){
  el('winner-mark').hidden=!won||simpleResult;
  el('result-title').hidden=won&&!simpleResult;
  el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):
-  simpleResult?(won?(fa?'بردی':'You Win'):(fa?'باختی':'You Lost')):
+  simpleResult?(won?(fa?'بردی':'You Win'):(fa?'باختی':'Lost Game')):
   won?(fa?'برد':'WIN'):final?(fa?'باخت مسابقه':'MATCH LOST'):(fa?'باخت دست':'GAME LOST');
  el('result-score').textContent=computer&&!simpleResult?matchScore():'';
  el('result-score').hidden=simpleResult;
  el('result-close').setAttribute('aria-label',fa?'بستن نتیجه':'Close result');
- el('result-review').hidden=!computer||(simpleResult&&!!preview);
- el('result-analysis').hidden=!computer||(simpleResult&&!!preview);
+ el('result-review').hidden=!computer;
+ el('result-analysis').hidden=!computer;
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
  el('result-again').hidden=!!preview&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
