@@ -22,17 +22,64 @@
  .nd-friends-page .nd-friends-orbit-lane{order:2;margin-inline:auto;margin-block:10px 6px;flex:none}
  .nd-friends-page .nd-friend-scroll{max-height:min(32svh,270px)}
 }
+
+.nd-friends-page .nd-friends-orbit-lane[data-full-arena]{
+ position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ width:auto;height:auto;margin:0;transform:none;overflow:hidden;z-index:9;pointer-events:none
+}
+.nd-friends-page .nd-friends-orbit-lane[data-dialog-open]{visibility:hidden}
 </style><script type="module">
 const lane=document.querySelector('.nd-friends-dice-pair'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(lane&&!reduce.matches){
  const els=[...lane.querySelectorAll('span')],dice=els.map((el,i)=>({el,x:0,y:0,vx:i?-56:60,vy:i?-31:24,phase:i?49:17,spin:i?-13:15,held:null}));
- let w=0,h=0,size=0,r=0,raf=0,last=0;
+ let w=0,h=0,size=0,r=0,raf=0,last=0,blocks=[],seenAt=0;
+ const arena=lane.parentElement,portal=document.getElementById('portalPage');
  const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
  function wall(d,bounce=true){
   for(const [k,v,limit] of [['x','vx',w],['y','vy',h]]){
    if(bounce){if(d[k]<r&&d[v]<0)d[v]*=-1;if(d[k]>limit-r&&d[v]>0)d[v]*=-1;}
    d[k]=clamp(d[k],r,limit-r);
   }
+ }
+ function readBlocks(){
+  const a=lane.getBoundingClientRect();
+  const targets=document.querySelectorAll('.portal-top nardino-logo,.nd-friend-nav,.nd-friend-lookup,.nd-friend-heading,.nd-friend-scroll,.nd-friend-requests,.nd-friend-search-result,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,dialog[open]');
+  blocks=[];
+  for(const el of targets){
+   if(el.closest('[hidden]')||getComputedStyle(el).visibility!=='visible')continue;
+   const b=el.getBoundingClientRect();
+   if(b.width<2||b.height<2||b.right<a.left||b.left>a.right||b.bottom<a.top||b.top>a.bottom)continue;
+   blocks.push({l:b.left-a.left,t:b.top-a.top,x:b.right-a.left,y:b.bottom-a.top});
+  }
+ }
+ function avoid(d,bounce=true){
+  for(const b of blocks){
+   const qx=clamp(d.x,b.l,b.x),qy=clamp(d.y,b.t,b.y),ox=d.x-qx,oy=d.y-qy;
+   const distance=Math.hypot(ox,oy);
+   if(distance>=r)continue;
+   let nx,ny,push;
+   if(distance>.001){nx=ox/distance;ny=oy/distance;push=r-distance;}
+   else{
+    const sides=[[d.x-b.l,-1,0,b.l>=r],[b.x-d.x,1,0,b.x<=w-r],[d.y-b.t,0,-1,b.t>=r],[b.y-d.y,0,1,b.y<=h-r]];
+    const side=sides.filter(z=>z[3]).sort((a,b)=>a[0]-b[0])[0];
+    if(!side)continue;
+    push=side[0]+r;nx=side[1];ny=side[2];
+   }
+   d.x+=nx*(push+.05);d.y+=ny*(push+.05);
+   const v=d.vx*nx+d.vy*ny;
+   if(bounce&&v<0){d.vx-=2*v*nx;d.vy-=2*v*ny;}
+  }
+ }
+ function place(d,i){
+  const open=(x,y)=>blocks.every(b=>Math.hypot(x-clamp(x,b.l,b.x),y-clamp(y,b.t,b.y))>=r+1);
+  if(open(d.x,d.y))return;
+  const wantX=d.x,wantY=d.y;
+  let best=null,score=Infinity;
+  for(let y=r+2;y<h-r;y+=Math.max(8,r*.6))for(let x=r+2;x<w-r;x+=Math.max(8,r*.6)){
+   if(!open(x,y)||(i&&Math.hypot(x-dice[0].x,y-dice[0].y)<2*r))continue;
+   const q=(x-wantX)**2+(y-wantY)**2;if(q<score){score=q;best=[x,y];}
+  }
+  if(best)[d.x,d.y]=best;
  }
  function collide(){
   const [a,b]=dice,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
@@ -55,22 +102,25 @@ if(lane&&!reduce.matches){
   raf=0;
   if(document.hidden||reduce.matches||!w||!h){last=0;return;}
   const elapsed=last?Math.min(.04,(now-last)/1000):0;last=now;
+  if(now-seenAt>220){readBlocks();seenAt=now;}
+  const modal=document.querySelector('dialog[open]');arena.toggleAttribute('data-dialog-open',!!modal);
   for(let i=0;i<3;i++){
-   for(const d of dice)if(!d.held){d.x+=d.vx*elapsed/3;d.y+=d.vy*elapsed/3;wall(d);}
+   for(const d of dice)if(!d.held){d.x+=d.vx*elapsed/3;d.y+=d.vy*elapsed/3;wall(d);avoid(d);wall(d);}
    collide();
-   for(const d of dice)if(!d.held)wall(d);
+   for(const d of dice)if(!d.held){avoid(d);wall(d);}
   }
   for(const d of dice){if(!d.held)d.phase+=d.spin*elapsed;paint(d);}
   raf=requestAnimationFrame(update);
  }
  function start(){if(!raf&&!document.hidden&&!reduce.matches)raf=requestAnimationFrame(update);}
  function fit(){
-  const viewport=document.documentElement.clientWidth+'px';
-  if(lane.style.getPropertyValue('--nd-friends-viewport')!==viewport)lane.style.setProperty('--nd-friends-viewport',viewport);
+  arena.dataset.fullArena='';
   const b=lane.getBoundingClientRect(),width=b.width,height=b.height,s=els[0].offsetWidth;
   if(width<4||height<4||!s)return;
   const oldW=w,oldH=h;w=width;h=height;size=s;r=Math.min(s*.395,h*.44,w*.22);
-  for(const [i,d] of dice.entries()){d.x=oldW?d.x/oldW*w:w*(i?.72:.28);d.y=oldH?d.y/oldH*h:h*(i?.66:.36);wall(d,false);paint(d);}
+  readBlocks();
+  const portrait=h>w;
+  for(const [i,d] of dice.entries()){d.x=oldW?d.x/oldW*w:w*(i?.82:.18);d.y=oldH?d.y/oldH*h:h*(portrait?(i?.86:.76):(i?.64:.36));wall(d,false);place(d,i);paint(d);}
   lane.dataset.orbitReady='';start();
  }
  for(const d of dice){
@@ -83,21 +133,20 @@ if(lane&&!reduce.matches){
    const cur=d.held;if(cur?.id!==e.pointerId)return;
    e.preventDefault();
    const dx=e.clientX-cur.x,dy=e.clientY-cur.y,t=Math.max(10,e.timeStamp-cur.at);
-   d.x+=dx;d.y+=dy;wall(d,false);
    d.phase+=(dx+dy*.7)*96/Math.max(1,size*2.4);
-   Object.assign(cur,{x:e.clientX,y:e.clientY,at:e.timeStamp,vx:dx*1000/t,vy:dy*1000/t});paint(d);
+   Object.assign(cur,{x:e.clientX,y:e.clientY,at:e.timeStamp,spin:clamp((dx+dy*.7)*96/Math.max(1,size*2.4)*1000/t,-42,42)});paint(d);
   });
   const end=e=>{
    const cur=d.held;if(cur?.id!==e.pointerId)return;
    d.held=null;delete d.el.dataset.grabbed;
-   const v=Math.hypot(cur.vx,cur.vy);
-   if(v>12){const force=clamp(v*.44,45,180)/v;d.vx=cur.vx*force;d.vy=cur.vy*force;}
-   if(Math.abs(d.vy)<12)d.vy=(d.vy<0?-1:1)*18;
+   if(Math.abs(cur.spin||0)>4)d.spin=Math.sign(cur.spin)*clamp(Math.abs(cur.spin),12,24);
    start();
   };
   for(const event of ['pointerup','pointercancel','lostpointercapture'])d.el.addEventListener(event,end);
  }
- new ResizeObserver(fit).observe(lane);
+ const sizes=new ResizeObserver(fit);sizes.observe(lane);
+ if(portal)new ResizeObserver(()=>{readBlocks();}).observe(portal);
+ window.addEventListener('scroll',readBlocks,{passive:true,capture:true});
  document.addEventListener('visibilitychange',start);
  reduce.addEventListener('change',()=>{if(!reduce.matches)fit();});
  fit();
