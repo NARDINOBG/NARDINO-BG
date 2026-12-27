@@ -560,6 +560,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
     const value = getComputedStyle(element).transform;
     return value === 'none' ? new Matrix() : new Matrix(value);
   };
+  const persistentMenu=die.getRootNode().host?.classList.contains('lab-menu-brand');
   let pixelSize=0,lastPose=null,lastReduced=false;
   let width=die.clientWidth,zoom=window.visualViewport?.scale||1;
   const samples=new Float32Array(16);
@@ -624,7 +625,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       const cls=die.ownerDocument.documentElement.classList;
       // Keep the warmed framebuffer when the continuing intro is reduced into its dock.
       // It can still grow with a larger viewport or a deliberate zoom.
-      const size=(cls.contains('entry-docking')||cls.contains('entry-docked'))
+      const size=(persistentMenu||cls.contains('entry-docking')||cls.contains('entry-docked'))
         ? Math.max(pixelSize,requestedSize) : requestedSize;
       const resized = size !== pixelSize;
       if (size && (resized || !reduced || reduced!==lastReduced || manual!==lastPose)) {

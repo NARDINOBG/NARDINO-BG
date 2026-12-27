@@ -1,8 +1,8 @@
-import {bindMenuBack} from './menu-back-gesture.mjs?v=502';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=503';
+import {bindMenuBack} from './menu-back-gesture.mjs?v=504';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=504';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
-import './brand-laurel/component.mjs?v=463';
+import './brand-laurel/component.mjs?v=504';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=359';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
@@ -1415,7 +1415,7 @@ function showEntryMenu(board,openAI){
   layer.toggleAttribute('data-lab-tournament',mode==='tournament');
   if(mode==='tournament'){
    layout.hidden=true;setup.hidden=true;credit.hidden=true;back.hidden=false;back.disabled=false;
-   back.focus({preventScroll:true});stopBlink();return;
+   back.focus({preventScroll:true});return;
   }
   readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
@@ -1441,19 +1441,15 @@ function showEntryMenu(board,openAI){
   requestAnimationFrame(syncSetupAxis);
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
   else document.dispatchEvent(new Event('visibilitychange'));
-  if(!friendMode)start.focus({preventScroll:true});stopBlink();
+  if(!friendMode)start.focus({preventScroll:true});
  }
  function leaveAppearance(){
-  privateWait.stop();
+  const restoreFocus=!!document.activeElement?.matches(':focus-visible');
   setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
   // The menu uses its own photograph; don't rebuild the offscreen board on Back.
   const focusTarget=selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(layer.isConnected&&!layer.hidden&&!layout.hidden){
-    focusTarget?.focus({preventScroll:true});
-   }
-  }));
-  stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
+  if(restoreFocus)focusTarget?.focus({preventScroll:true});
+  privateWait.stop();startBlink();
  }
  const currentRoute=()=>new URL(location.href);
  let pendingLauncher=null;
@@ -1499,8 +1495,8 @@ function showEntryMenu(board,openAI){
   setup.classList.add('lab-invite-confirm');sectionDice.hidden=true;
   privateWait.show({booking,...metadata});requestAnimationFrame(syncSetupAxis);
  }
- back.onclick=()=>{
-  toggleTools(false);
+ function returnToPreviousMenu(){
+  if(toolsOpen())toggleTools(false);
   const p=selectedPanel();if(!p){if(!layout.hidden)openGameSelector();else leaveAppearance();return;}
   if(p==='quick'&&quickSearchOpen){quickFlow.cancel();return;}
   if(step()==='invite'||step()==='rooms'){
@@ -1509,7 +1505,8 @@ function showEntryMenu(board,openAI){
   }
   if(history.state?.labPanelBack||history.state?.nardinoAISetupBack){leaveAppearance();history.back();return;}
   const url=currentRoute();url.searchParams.delete('panel');url.searchParams.delete('sub');url.searchParams.delete('friend');history.replaceState(history.state,'',url);leaveAppearance();
- };
+ }
+ back.addEventListener('click',returnToPreviousMenu);
  function syncRoute(){
   back.disabled=false;
   if(history.state?.labCosmetics){openPicker(false);return;}else if(picker.open){closePicker();return;}
@@ -1527,7 +1524,7 @@ function showEntryMenu(board,openAI){
   safeLeft:()=>{const p=document.querySelector('#lab-edge-probe');return p?parseFloat(getComputedStyle(p).paddingLeft)||0:0;},
   canBack:()=>layer.isConnected&&!layer.hidden&&layout.hidden&&!back.hidden&&!back.disabled
    &&!picker.open&&!document.documentElement.hasAttribute('data-nd-intro'),
-  goBack:()=>back.click()
+  goBack:returnToPreviousMenu
  });
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
@@ -1713,7 +1710,7 @@ function showEntryMenu(board,openAI){
  if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
  void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
  void import('./sound-menu.mjs?v=455').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>{mountMenuOrbit(sectionDice,setup);if(launcherDice)mountMenuOrbit(launcherDice,layout);};
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -1802,7 +1799,8 @@ function showEntryMenu(board,openAI){
  window.addEventListener('pagehide',stopCpu);window.addEventListener('pageshow',resumeCpu);window.addEventListener('nardino-menu-revealed',refreshCpu,{once:true});refreshCpu();
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
- let stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});
+ const startBlink=()=>{blinkOff??=runEntryLights(title,play,chooseColor);};
+ let blinkOff;const stopBlink=()=>{blinkOff?.();blinkOff=null;};startBlink();layer.focus({preventScroll:true});
  const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
  if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
  if(initialPanel==='friend'&&step()==='invite'&&validKey(history.state?.labPrivateBooking))showInviteConfirmation(history.state.labPrivateBooking,false);

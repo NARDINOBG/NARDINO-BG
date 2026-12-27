@@ -1,4 +1,4 @@
-import {mountLaurelDice} from './dice.mjs?v=463';
+import {mountLaurelDice} from './dice.mjs?v=504';
 
 const sourceURL='/NARDINO-BG/brand-logo.html?v=313-logo-continuity';
 let templatePromise;

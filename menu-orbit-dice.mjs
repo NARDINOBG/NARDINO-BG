@@ -135,15 +135,18 @@ function cube(){
  });
  mover.append(canvas);return {mover,die,canvas,ctx};
 }
-export function mountMenuOrbit(slot,section=slot){
- if(!slot||slot.dataset.ndOrbitMounted)return;slot.dataset.ndOrbitMounted='';
+export function mountMenuOrbit(routes){
+ const first=routes[0];
+ if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
+ for(const route of routes)route.slot.dataset.ndOrbitMounted='';
+ let {slot,section,isMain}=first;
+ const activeRoute=()=>routes.find(r=>r.slot.isConnected&&!r.slot.hidden&&!r.section.hidden);
  const stage=document.createElement('span');stage.className='nd-orbit-stage';stage.setAttribute('aria-hidden','true');
  const actors=[cube(),cube()];stage.append(...actors.map(x=>x.mover));document.body.append(stage);
  const phone=matchMedia('(pointer:coarse) and (max-height:950px)');
  const identity={};
- const isMain=section.classList.contains('lab-entry-first');
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
- let pair,raf=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,vis=true,arrival=null,spin=0,lastArt=-1;
+ let pair,raf=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
  let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
@@ -178,8 +181,8 @@ export function mountMenuOrbit(slot,section=slot){
   if(right>0)blocks.push({l:width-right/unit,r:width+1,t:y,z:y+band});
  }
  const root=document.documentElement;
- const ok=()=>slot.isConnected&&vis&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&root.dataset.labAnimations!=='off'&&!root.hasAttribute('data-nd-intro')&&unit>0;
- function fit(){
+ const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&root.dataset.labAnimations!=='off'&&!root.hasAttribute('data-nd-intro')&&unit>0;
+ function fit(preserveScreen=false){
   const r=slot.getBoundingClientRect();
   if(!r.height){unit=0;return;}
   const viewport=window.visualViewport;
@@ -193,7 +196,16 @@ export function mountMenuOrbit(slot,section=slot){
   if(nextUnit<8){unit=0;return;}
   const w=Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
   bodyRadius=radius*(wide?1.5:1);
-  if(pair&&(Math.abs(w-width)>.02||Math.abs(h-height)>.02)){
+  if(pair&&preserveScreen&&unit>0){
+   const factor=unit/nextUnit;
+   for(const d of pair){
+    d.x=(originX+d.x*unit-left)/nextUnit;
+    d.y=(originY+d.y*unit-top)/nextUnit;
+    d.vx*=factor;d.vy*=factor;
+    if(!arrival)contain(d,w,h,bodyRadius);
+   }
+   if(arrival){arrival.offset*=factor;arrival.half*=factor;}
+  }else if(pair&&(Math.abs(w-width)>.02||Math.abs(h-height)>.02)){
    for(const d of pair){d.x*=w/width;d.y*=h/height;if(!arrival)contain(d,w,h,bodyRadius);}
   }
   if(landscape!==wide&&pair){
@@ -205,7 +217,11 @@ export function mountMenuOrbit(slot,section=slot){
   const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
   laneTop=wide&&panels?Math.max(0,(panels.getBoundingClientRect().bottom-top)/unit):0;
   lastMap=-Infinity;
-  stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px;--nd-orbit-edge:'+(unit*.47*(wide?1.5:1))+'px;--nd-orbit-render:'+(unit*.70*(wide?1.5:1))+'px';
+  const dimensions=[left,top,xSpan,bottom-top,unit,wide].join(':');
+  if(stage.dataset.orbitBounds!==dimensions){
+   stage.dataset.orbitBounds=dimensions;
+   stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px;--nd-orbit-edge:'+(unit*.47*(wide?1.5:1))+'px;--nd-orbit-render:'+(unit*.70*(wide?1.5:1))+'px';
+  }
  }
  function begin(){
   const offset=Math.min(bodyRadius*(.40+Math.random()*.21),Math.max(.01,(height-(landscape?laneTop:0)-2*bodyRadius)*.43))*(Math.random()<.5?-1:1);
@@ -238,17 +254,34 @@ export function mountMenuOrbit(slot,section=slot){
  }
  function stop(){clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
-  stop();stage.remove();visibleWatch?.disconnect();boxWatch?.disconnect();stateWatch.disconnect();
+  stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
   window.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('resize',refresh);
   window.removeEventListener('scroll',refresh,true);reduced?.removeEventListener?.('change',refresh);
  }
  function refresh(){
-  if(!slot.isConnected){dispose();return;}
-  fit();
+  if(!layer?.isConnected){dispose();return;}
+  const route=activeRoute();
+  if(!route){stop();return;}
+  const switched=route.slot!==slot;
+  if(switched){
+   delete slot.dataset.ndOrbitRunning;
+   clearTimeout(timer);timer=0;
+   ({slot,section,isMain}=route);
+  }
+  if(switched&&arrival){
+   const a=arrival,drift=impactSpeedFactor(width*.5-a.half+bodyRadius,a.duration,speed*(landscape?4:1));
+   for(const d of pair){d.extraSpeed=d.extraTarget=Math.max(0,drift*.48-1);d.lastWall=-99;}
+   arrival=null;burstAge=0;
+  }
+  fit(switched);
   if(!ok()){stop();return;}
-  if(raf||timer)return;
+  if(raf){
+   if(switched&&stage.hasAttribute('data-running'))slot.dataset.ndOrbitRunning='';
+   return;
+  }
+  if(timer)return;
   const wait=Number(section.dataset.ndDiceReadyAt||0)-performance.now();
   if(!sharedPose&&isMain&&wait>10){timer=setTimeout(()=>{timer=0;refresh();},wait);return;}
   if(orbitOwner!==identity){
@@ -336,16 +369,17 @@ export function mountMenuOrbit(slot,section=slot){
   record();
   raf=requestAnimationFrame(draw);
  }
- const stateWatch=new MutationObserver(records=>{
-  if(records.some(r=>r.attributeName==='hidden'&&(r.target===section||r.target===slot))&&!section.hidden&&!slot.hidden)vis=true;
-  refresh();
- });
+ // Pane changes reuse the same canvas layers, clock, and pending animation
+ // frame. Read the new bounds once without reconstructing either die.
+ const stateWatch=new MutationObserver(refresh);
  stateWatch.observe(root,{attributes:true,attributeFilter:['data-nd-intro','data-lab-animations']});
- stateWatch.observe(section,{attributes:true,attributeFilter:['hidden']});
- if(slot!==section)stateWatch.observe(slot,{attributes:true,attributeFilter:['hidden']});
- const visibleWatch=typeof IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{vis=entry.isIntersecting;refresh();}):null;
- visibleWatch?.observe(slot);
- const boxWatch=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;boxWatch?.observe(slot);
+ stateWatch.observe(layer,{attributes:true,attributeFilter:['hidden']});
+ const boxWatch=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
+ for(const route of routes){
+  stateWatch.observe(route.section,{attributes:true,attributeFilter:['hidden']});
+  stateWatch.observe(route.slot,{attributes:true,attributeFilter:['hidden']});
+  boxWatch?.observe(route.slot);
+ }
  document.addEventListener('visibilitychange',refresh);window.addEventListener('pagehide',persist);
  window.addEventListener('pageshow',refresh);window.addEventListener('nardino-menu-revealed',refresh);
  window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});

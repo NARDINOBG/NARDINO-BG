@@ -16,7 +16,7 @@ export function bindMenuBack({canBack,goBack,isLandscape,mac=false,safeLeft=()=>
  },{capture:true,passive:false});
  function recognized(t,g){
   const dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
-  return dx>=(g.wide?30:27)&&dx>dy*1.55;
+  return dx>=(g.wide?21:18)&&dx>dy*1.55;
  }
  window.addEventListener('touchmove',event=>{
   const g=touch;
