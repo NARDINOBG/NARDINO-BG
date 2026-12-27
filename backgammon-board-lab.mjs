@@ -1,4 +1,4 @@
-import {mountSectionDice} from './section-dice.mjs?v=321';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=494';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=463';
@@ -1728,7 +1728,7 @@ function showEntryMenu(board,openAI){
  if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
  void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
  void import('./sound-menu.mjs?v=455').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>{mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);};
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>{mountMenuOrbit(sectionDice,setup);if(launcherDice)mountMenuOrbit(launcherDice,layout);};
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};

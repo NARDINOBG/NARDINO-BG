@@ -2,7 +2,7 @@
   "id": "./",
   "name": "NARDINO",
   "short_name": "NARDINO",
-  "start_url": "./backgammon-board-lab.html?entry=1&menu=1&intro=1&v=493",
+  "start_url": "./backgammon-board-lab.html?entry=1&menu=1&intro=1&v=494",
   "scope": "./",
   "display": "standalone",
   "background_color": "#26112c",

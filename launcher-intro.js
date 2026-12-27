@@ -16,7 +16,7 @@
    const retry=new URL(location.href);
    retry.searchParams.set('entry','1');retry.searchParams.set('menu','1');retry.searchParams.set('intro','1');
    retry.searchParams.delete('stage');retry.searchParams.delete('panel');retry.searchParams.delete('sub');
-   retry.searchParams.set('v','493');location.replace(retry.href);return;
+   retry.searchParams.set('v','494');location.replace(retry.href);return;
   }
   if(ready&&typeof frame.contentWindow?.__ndIntroActivate==='function'){
    frame.contentWindow.__ndIntroActivate(input.ctx);skip.hidden=true;
@@ -56,9 +56,8 @@
     for(const [key,val] of Object.entries(values))button.style.setProperty('--nd-button-'+key,val+'px');
    });
    first.dataset.ndArrive='';
-   first.dataset.ndDiceArrive='';
+   first.dataset.ndDiceReadyAt=String(performance.now()+3680);
    // Finish the third menu spring before letting the dice come in.
-   setTimeout(()=>delete first.dataset.ndDiceArrive,5130);
    setTimeout(()=>delete first.dataset.ndArrive,3680);
   }
   frame.remove();skip.remove();window.dispatchEvent(new Event('nardino-menu-revealed'));
@@ -103,6 +102,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=493'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=494'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
  document.body.insertBefore(frame,skip);
 })();
