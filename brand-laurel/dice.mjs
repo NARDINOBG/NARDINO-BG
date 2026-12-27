@@ -424,7 +424,7 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0,groundLook=()=>0}={}) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1,groundRoll=()=>0,groundLook=()=>0,flightTone=()=>0}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -459,7 +459,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   `;
   const fragmentSource = `
     precision mediump float;
-    uniform float gemSpark, groundedLook;
+    uniform float gemSpark, groundedLook, flightTone;
     varying vec3 surface, position;
     varying vec2 mark;
     varying float number;
@@ -515,6 +515,9 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       vec3 warmGold = mix(verticalBrass,upperBrass,upper)
         * (1.02 + reflection - falloff)
         + vec3(.27,.18,.075)*edge + vec3(.012,.004,.002);
+      // Temper airborne reflections with brown-gold; neither the resting frame nor the logo finish changes.
+      vec3 bronze = warmGold * vec3(.925,.765,.75) + vec3(.016,.005,.007);
+      warmGold = mix(warmGold,bronze,flightTone);
       vec3 warmPip = vec3(.055,.030,.012) + vec3(.11,.062,.025) * shine;
       gl_FragColor = vec4(mix(mix(gold, warmGold, groundedLook),
                              mix(pigment, warmPip, groundedLook), ink), 1.);
@@ -546,6 +549,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
   const lift = gl.getUniformLocation(program, 'lift');
   const gemSparkUniform = gl.getUniformLocation(program, 'gemSpark');
   const groundedLook = gl.getUniformLocation(program, 'groundedLook');
+  const flightToneUniform = gl.getUniformLocation(program, 'flightTone');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const fields = ['m11','m12','m13','m14','m21','m22','m23','m24',
                   'm31','m32','m33','m34','m41','m42','m43','m44'];
@@ -635,6 +639,7 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
         gl.uniform1f(lift,hover);
         gl.uniform1f(gemSparkUniform,glint);
         gl.uniform1f(groundedLook,groundLook(realAge));
+        gl.uniform1f(flightToneUniform,flightTone(realAge));
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
         trace?.onFrame?.(performance.timeOrigin+now);
@@ -666,7 +671,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
   const monitor=menu?menuVisibility(die):null;
-  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1,groundLook:isHeader?()=>0:age=>view.ndIntroGroundLook?.(age)??0,groundRoll:isHeader?()=>0:age=>view.ndIntroGroundRoll?.(age)??0});
+  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1,groundLook:isHeader?()=>0:age=>view.ndIntroGroundLook?.(age)??0,flightTone:isHeader?()=>0:age=>view.ndIntroFlightTint?.(age)??0,groundRoll:isHeader?()=>0:age=>view.ndIntroGroundRoll?.(age)??0});
   if(!live){
    if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);

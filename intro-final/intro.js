@@ -62,6 +62,12 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    return u*u*(3-2*u);
   };
   window.ndIntroGroundLook=age=>{const begin=takeoffAt??flightStart;return 1-settledColor(toFlightClock(Math.max(0,age+.6-begin),begin));};
+  window.ndIntroFlightTint=age=>{
+   const begin=takeoffAt??flightStart;
+   const local=toFlightClock(Math.max(0,age+.6-begin),begin);
+   const u=clamp((local-.13)/.73);
+   return u*u*(3-2*u);
+  };
   window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
   window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
   window.ndIntroDiceTilt=age=>{
