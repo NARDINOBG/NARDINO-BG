@@ -166,6 +166,24 @@ export function keepOutsidePicker(d,b,w,h,R){
  return hit?1:0;
 }
 
+// The dice must keep moving when a logo corner and a wall trap their current path.
+function releasePinnedOrbit(d,w,h,blocks,R,drift){
+ let best=null,max=-Infinity;
+ for(let i=0;i<16;i++){
+  const angle=Math.PI*i/8,cx=Math.cos(angle),cy=Math.sin(angle);
+  const probe={x:d.x,y:d.y,vx:cx*drift,vy:cy*drift};
+  if(dieHulls.has(d))dieHulls.set(probe,dieHulls.get(d));
+  for(let j=0;j<12;j++){
+   probe.x+=probe.vx/22;probe.y+=probe.vy/22;
+   contain(probe,w,h,R);
+   for(const b of blocks)if(b.picker)keepOutsidePicker(probe,b,w,h,R);else bounceOrbitObstacle(probe,b,R);
+  }
+  const travel=Math.hypot(probe.x-d.x,probe.y-d.y);
+  if(travel>max){max=travel;best=[cx,cy];}
+ }
+ const v=Math.max(drift,Math.hypot(d.vx,d.vy));
+ d.vx=best[0]*v;d.vy=best[1]*v;
+}
 // Re-fit the contact path when the logo finishes sizing after the entrance starts.
 export function fitMacArrivalContact(pair,arrival,R,height){
  const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,Math.max(0,height/2-R));
@@ -252,6 +270,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  logoGauge.setAttribute('aria-hidden','true');document.body.append(logoGauge);
  const layer=bounded?section:section.closest('.lab-entry');
  let pickerBlock=null,fullBoardPreview=false,arenaExpanded=false,logoViewport='',cachedLogoEdge=0;
+ const stallSamples=new WeakMap();
+ let omitLogoMask=false,lastFrameRecovery=-Infinity;
  const activePickerSurface=()=>{
   const picker=layer?.querySelector('.lab-cosmetics-picker[open]');
   if(!picker)return null;
@@ -314,7 +334,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el);
   const logo=layer.querySelector('.lab-menu-brand');
   if(logo){
-   const shape=logoSilhouette(logo,!desktopMac);
+   let shape;
+   if(!omitLogoMask)try{shape=logoSilhouette(logo,!desktopMac);}catch{omitLogoMask=true;}
    if(shape)blocks.push(toBlock(shape.rect,shape.mask));
    else if(!desktopMac)add(logo);
   }
@@ -603,7 +624,16 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   actor.mover.classList.add('nd-logo-gold-rendered');
   return true;
  }
- function queueDraw(){frameQueuedAt=performance.now();raf=requestAnimationFrame(draw);}
+ function queueDraw(){frameQueuedAt=performance.now();raf=requestAnimationFrame(desktopMac?drawMacFrame:draw);}
+ function drawMacFrame(now){
+  try{draw(now);}catch(error){
+   if(now-lastFrameRecovery<180){console.warn('Menu dice frame failed',error);return;}
+   lastFrameRecovery=now;omitLogoMask=true;lastMap=-Infinity;
+   if(pair)for(const d of pair)dieHulls.delete(d);
+   for(const actor of actors)actor.paintMetal=null;
+   if(ok()&&orbitOwner===identity&&!raf)queueDraw();
+  }
+ }
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
@@ -647,13 +677,21 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    };
    bank+=elapsed;
    while(bank>=dt){
-    const steps=Math.ceil(1+scatter);
+    const steps=desktopMac?Math.min(12,Math.ceil(1+scatter)):Math.ceil(1+scatter);
     for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)){
      pair.forEach(contact);
      if(landscape)spinKick=Math.max(spinKick,.38);
     }
     bank-=dt;
    }
+  }
+  if(desktopMac&&!arrival&&burstAge>.45){
+   pair.forEach((d,i)=>{
+    if(actors[i].held){stallSamples.delete(d);return;}
+    const mark=stallSamples.get(d),threshold=Math.max(2/unit,bodyRadius*.10);
+    if(!mark||Math.hypot(d.x-mark.x,d.y-mark.y)>threshold){stallSamples.set(d,{x:d.x,y:d.y,at:now});return;}
+    if(now-mark.at>850){releasePinnedOrbit(d,width,height,blocks,bodyRadius,speed*(landscape?4:1));stallSamples.set(d,{x:d.x,y:d.y,at:now});}
+   });
   }
   const turnElapsed=elapsed*(landscape?2:1)*(1+spinKick);
   spin+=turnElapsed;spinKick*=Math.exp(-elapsed*2.7);
@@ -679,7 +717,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>(actor.mouseCoast?45:220)))){
     const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
-    if(pose&&unit>0&&visualEdge>0)dieHulls.set(d,visibleDieHull(pose,visualEdge/unit));
+    if(pose&&unit>0&&visualEdge>0)try{dieHulls.set(d,visibleDieHull(pose,visualEdge/unit));}catch{dieHulls.delete(d);}
     let painted=false;
     try{painted=!!(pose&&actor.paintMetal?.(pose,visualEdge*2/1.44));}
     catch{actor.paintMetal=null;}
