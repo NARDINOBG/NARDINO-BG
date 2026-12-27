@@ -183,36 +183,103 @@ export function mountMenuOrbit(routes){
   if(right>0)blocks.push({l:width-right/unit,r:width+1,t:y,z:y+band});
  }
  const root=document.documentElement;
- // Capture only a pointer that starts on the visible die. Rotation has its
- // own phase and momentum, independent of the existing collision simulation.
+ // WebKit can end a touch without releasing a captured pointer. On touch
+ // screens use native touch IDs, like the logo; mouse and pen use pointers.
+ const dragEvents=new AbortController();
+ // Match the logo die's angular gain, flick limits, and damping.
+ const degreesToAtlas=96/360, dragFriction=.430, logoIdle=.032, logoMax=2;
+ const capture={capture:true,signal:dragEvents.signal};
+ const touchOptions={...capture,passive:false};
  function release(a,id,keepMomentum){
   if(a.held?.id!==id)return;
-  if(!keepMomentum||performance.now()-a.held.at>110)a.phaseVelocity=a.rollVelocity=0;
+  const held=a.held,last=held.samples.at(-1),now=performance.now();
+  const recent=held.samples.find(t=>t.at>=last.at-35&&t!==last)||held.samples.at(-2);
+  const earlier=held.samples.find(t=>t.at>=last.at-82&&t!==last)||recent;
+  if(keepMomentum&&recent&&earlier){
+   const lx=last.x-recent.x,ly=last.y-recent.y;
+   const reverse=Math.hypot(lx,ly)>=3&&((last.x-earlier.x)*lx+(last.y-earlier.y)*ly<=0);
+   const first=reverse?recent:earlier,dx=last.x-first.x,dy=last.y-first.y,length=Math.hypot(dx,dy);
+   if(length){
+    const x=dx/length,y=dy/length;
+    const aligned=Math.max(0,x*held.carryX+y*held.carryY);
+    const boost=aligned*.40*Math.exp(-(now-held.start)/125);
+    const raw=length*held.gain/Math.max(12,last.at-first.at);
+    const speed=Math.max(logoIdle,Math.min(logoMax,(raw*1.32+boost)*Math.exp(-Math.max(0,now-last.at-34)/76)));
+    a.phaseVelocity=x*(speed-logoIdle)*1000*degreesToAtlas;a.rollVelocity=y*(speed-logoIdle)*1000;
+   }
+  }else if(keepMomentum&&held.id.startsWith?.('touch:')&&now-held.start<320){
+   a.phase+=16*degreesToAtlas;a.roll-=7;
+   a.phaseVelocity=.098*1000*degreesToAtlas;a.rollVelocity=-.098*.35*1000;
+  }
   a.held=null;delete a.hit.dataset.grabbing;
  }
- actors.forEach(a=>{
+ function beginGrab(a,id,x,y){
+  if(!ok()||!stage.hasAttribute('data-running'))return false;
+  if(a.held)release(a,a.held.id,false);
+  const at=performance.now();
+  a.held={id,x,y,start:at,gain:Math.min(1.35,115/Math.max(70,unit*.47)),samples:[{x,y,at}],
+   carryX:a.phaseVelocity/degreesToAtlas/1000,carryY:a.rollVelocity/1000};
+  a.phaseVelocity=a.rollVelocity=0;
+  a.hit.dataset.grabbing='';
+  return true;
+ }
+ function moveGrab(a,x,y){
+  const held=a.held,dx=x-held.x,dy=y-held.y;
+  if(Math.hypot(dx,dy)<(held.samples.length===1?2:.35))return;
+  const at=performance.now();
+  held.samples.push({x,y,at});
+  while(held.samples.length>2&&held.samples[1].at<at-82)held.samples.shift();
+  a.phase+=dx*held.gain*degreesToAtlas;a.roll+=dy*held.gain;
+  held.x=x;held.y=y;
+  lastArt=-Infinity;
+ }
+ const touchId=t=>'touch:'+t.identifier;
+ const clearGrips=()=>{for(const a of actors)if(a.held)release(a,a.held.id,false);};
+ window.addEventListener('blur',clearGrips,capture);
+ window.addEventListener('touchstart',e=>{
+  const active=new Set(Array.from(e.touches,touchId));
+  for(const a of actors){
+   const id=a.held?.id;
+   if(typeof id==='string'&&(!active.has(id)||e.touches.length===1))release(a,id,false);
+  }
+ },touchOptions);
+ for(const a of actors){
+  a.hit.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1)return;
+   const t=e.changedTouches[0];
+   if(t&&beginGrab(a,touchId(t),t.clientX,t.clientY)&&e.cancelable)e.preventDefault();
+  },{passive:false});
   a.hit.addEventListener('pointerdown',e=>{
-   if(a.held||e.button!==0||!ok()||!stage.hasAttribute('data-running'))return;
-   try{a.hit.setPointerCapture(e.pointerId);}catch{return;}
-   a.held={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
-   a.phaseVelocity=a.rollVelocity=0;
-   a.hit.dataset.grabbing='';e.preventDefault();
+   if(e.pointerType==='touch'||e.button!==0||!beginGrab(a,e.pointerId,e.clientX,e.clientY))return;
+   try{a.hit.setPointerCapture(e.pointerId);}catch{/* Window listeners also track the drag. */}
+   e.preventDefault();
   });
-  a.hit.addEventListener('pointermove',e=>{
-   const held=a.held;if(held?.id!==e.pointerId)return;
-   const now=performance.now(),ms=Math.max(8,now-held.at);
-   const sensitivity=Math.max(.4,65/Math.max(32,unit*.47));
-   const phase=(e.clientX-held.x)*.53*sensitivity,roll=(e.clientY-held.y)*.92*sensitivity;
-   a.phase+=phase;a.roll+=roll;
-   a.phaseVelocity=Math.max(-85,Math.min(85,phase/ms*1000));
-   a.rollVelocity=Math.max(-240,Math.min(240,roll/ms*1000));
-   held.x=e.clientX;held.y=e.clientY;held.at=now;
-   lastArt=-Infinity;
-  });
-  a.hit.addEventListener('pointerup',e=>release(a,e.pointerId,true));
-  a.hit.addEventListener('pointercancel',e=>release(a,e.pointerId,false));
   a.hit.addEventListener('lostpointercapture',e=>release(a,e.pointerId,false));
- });
+ }
+ window.addEventListener('touchmove',e=>{
+  for(const t of e.changedTouches){
+   const a=actors.find(a=>a.held?.id===touchId(t));if(!a)continue;
+   if(e.cancelable)e.preventDefault();
+   moveGrab(a,t.clientX,t.clientY);
+  }
+ },touchOptions);
+ for(const name of ['touchend','touchcancel'])window.addEventListener(name,e=>{
+  for(const a of actors)if(typeof a.held?.id==='string'){
+   const ended=Array.from(e.changedTouches).find(t=>touchId(t)===a.held.id);
+   if(ended||!Array.from(e.touches).some(t=>touchId(t)===a.held.id)){
+    if(name==='touchend'&&ended)moveGrab(a,ended.clientX,ended.clientY);
+    release(a,a.held.id,name==='touchend');
+   }
+  }
+ },capture);
+ window.addEventListener('pointermove',e=>{
+  const a=actors.find(a=>a.held?.id===e.pointerId);if(!a)return;
+  if(e.pointerType==='mouse'&&e.buttons===0){release(a,e.pointerId,false);return;}
+  moveGrab(a,e.clientX,e.clientY);
+ },capture);
+ for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{
+  for(const a of actors)release(a,e.pointerId,name==='pointerup');
+ },capture);
 
  const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&root.dataset.labAnimations!=='off'&&!root.hasAttribute('data-nd-intro')&&unit>0;
  function fit(preserveScreen=false){
@@ -287,7 +354,7 @@ export function mountMenuOrbit(routes){
  }
  function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
-  stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
+  dragEvents.abort();stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
   window.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('resize',refresh);
@@ -393,8 +460,8 @@ export function mountMenuOrbit(routes){
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
    const actor=actors[i],{mover,die,canvas}=actor;
    if(!actor.held&&(Math.abs(actor.phaseVelocity)>.04||Math.abs(actor.rollVelocity)>.04)){
-    const decay=Math.exp(-6*elapsed);
-    actor.phase+=actor.phaseVelocity*(1-decay)/6;actor.roll+=actor.rollVelocity*(1-decay)/6;
+    const decay=Math.exp(-elapsed/dragFriction);
+    actor.phase+=actor.phaseVelocity*(1-decay)*dragFriction;actor.roll+=actor.rollVelocity*(1-decay)*dragFriction;
     actor.phaseVelocity*=decay;actor.rollVelocity*=decay;
    }
    mover.style.transform='translate3d('+(d.x*unit).toFixed(2)+'px,'+(d.y*unit).toFixed(2)+'px,0)';
