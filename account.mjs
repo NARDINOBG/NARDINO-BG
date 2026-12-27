@@ -742,7 +742,13 @@ function accountDeletion(box){
  section.append(body);
  box.append(section);
 }
-let emailFitObserver;
+let emailFitObserver,overviewObserver;
+function syncSignedOverview(){
+ const signed=panel.querySelector('.account-signed-card');
+ const expanded=signed?.querySelector('#nardino-edit-profile:not([hidden]),.account-delete[open]');
+ document.documentElement.classList.toggle('nd-account-overview-fit',!!signed&&!expanded&&signed.getBoundingClientRect().bottom+6<=document.documentElement.clientHeight);
+}
+window.addEventListener('resize',syncSignedOverview,{passive:true});
 function closeSignedProfile(){
  if(dailySignInFrame){
   window.parent.postMessage({type:'nardino-daily-auth-dismiss'},location.origin);
@@ -758,7 +764,7 @@ document.addEventListener('click',event=>{
  closeSignedProfile();
 });
 function render(){
- emailFitObserver?.disconnect();
+ emailFitObserver?.disconnect();overviewObserver?.disconnect();
  const titles={
   signin:adminLogin?l('Admin sign-in','ورود مدیریت'):l('Sign in to NARDINO','ورود به ناردینو'),
   'signup-method':l('Create your NARDINO account','ساخت حساب ناردینو'),
@@ -813,16 +819,37 @@ function render(){
   const choose=()=>picker.click();
   const editCurrent=async()=>{if(!profile.avatar_url){choose();return;}if(busy)return;try{const response=await fetch(profile.avatar_url,{referrerPolicy:'no-referrer'});if(!response.ok)throw new Error();await editImage(await response.blob());}catch{choose();}};
   picture.onclick=editCurrent;
-  photoArea.append(picture,actionWithClass(photoLabel,editCurrent,'account-avatar-link'),picker);
-  if(profile.avatar_url){photoArea.append(actionWithClass(l('Replace Photo','تعویض عکس'),choose,'account-avatar-link'),actionWithClass(l('Remove Photo','حذف عکس'),async()=>{if(busy||!confirm(l('Remove your profile photo?','عکس پروفایل حذف شود؟')))return;busy=true;try{await updateProfile({avatar_url:null});}catch(e){status.textContent=e.message;}finally{busy=false;if(!panel.contains(status))render();}},'account-avatar-link'));}
+  photoArea.append(picture,picker);
   header.append(info,photoArea);box.append(header,status);
   const username=field(l('Username','نام کاربری'),'text','username');username.input.value=profile.username;
   const validateUsername=prepareUsername(username,{unchanged:profile.username});
   const country=profileCountry(profile.country_code||suggestedProfileCountry());country.input.required=true;
-  const form=formWith(username,country);form.append(element('p',l('This flag is shown next to your name in online rooms.','این پرچم کنار نامت در اتاق‌های آنلاین دیده می‌شود.'),'account-message'));
-  form.hidden=new URL(location.href).searchParams.get('country')!=='1';const editButton=actionWithClass(l('Edit Profile','ویرایش پروفایل'),()=>{form.hidden=!form.hidden;if(!form.hidden)username.input.focus();});
-  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{validateUsername();const name=username.input.value;if(name===profile.username&&country.input.value===profile.country_code){form.hidden=true;return false;}try{await updateProfile({username:name,country_code:country.input.value});}catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}},e=>{status.textContent=e;});
-  form.append(actionWithClass(l('Cancel','لغو'),()=>{username.input.value=profile.username;username.input.setCustomValidity('');country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));form.hidden=true;}));
+  const form=formWith(username,country);form.id='nardino-edit-profile';form.append(element('p',l('This flag is shown next to your name in online rooms.','این پرچم کنار نامت در اتاق‌های آنلاین دیده می‌شود.'),'account-message'));
+  form.hidden=new URL(location.href).searchParams.get('country')!=='1';
+  let removePhoto;
+  if(profile.avatar_url){
+   removePhoto=field(l('Remove profile photo','حذف عکس پروفایل'),'checkbox','remove-profile-photo');
+   removePhoto.input.required=false;form.append(removePhoto.wrapper);
+  }
+  const editButton=actionWithClass(l('Edit Profile','ویرایش پروفایل'),()=>{setExpanded(form.hidden);if(!form.hidden)username.input.focus();});
+  editButton.classList.add('account-open-profile');editButton.setAttribute('aria-controls',form.id);editButton.setAttribute('aria-expanded',String(!form.hidden));
+  function setExpanded(open){form.hidden=!open;editButton.setAttribute('aria-expanded',String(open));syncSignedOverview();}
+  submit(form,l('Save Changes','ذخیره تغییرات'),async()=>{
+   validateUsername();const name=username.input.value,countryCode=country.input.value;
+   const changes={};
+   if(name!==profile.username)changes.username=name;
+   if(countryCode!==profile.country_code)changes.country_code=countryCode;
+   if(removePhoto?.input.checked)changes.avatar_url=null;
+   if(!Object.keys(changes).length){setExpanded(false);editButton.focus();return false;}
+   try{await updateProfile(changes);}
+   catch(e){if(e.code==='23505')throw new Error(l('That username is already taken.','این نام کاربری قبلاً گرفته شده.'));throw e;}
+  },e=>{status.textContent=e;});
+  form.append(actionWithClass(l('Cancel','لغو'),()=>{
+   username.input.value=profile.username;username.input.setCustomValidity('');
+   country.input.value=profile.country_code||suggestedProfileCountry();country.input.dispatchEvent(new Event('change'));
+   if(removePhoto)removePhoto.input.checked=false;
+   setExpanded(false);editButton.focus();
+  }));
   box.append(editButton,form);
   const keep=field(l('Keep me signed in on this device','در این دستگاه وارد بمان'),'checkbox','keep-device-session');
   keep.input.required=false;keep.input.checked=resume;
@@ -869,6 +896,8 @@ function render(){
  }else renderAuth(box);
  if(screen==='signed'||screen==='profile')accountDeletion(box);
  panel.replaceChildren(box);
+ syncSignedOverview();
+ if(screen==='signed'&&typeof ResizeObserver!=='undefined'){overviewObserver=new ResizeObserver(syncSignedOverview);overviewObserver.observe(box);}
  const profileEmail=box.querySelector('.account-profile-email');
  if(profileEmail){
   const fit=()=>{
