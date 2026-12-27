@@ -10,7 +10,14 @@
  const deliver=()=>{
   const input=window.__ndEarlyTap;
   if(!input||started||done)return;
-  if(failed){reveal(false);return;}
+  if(failed){
+   if(layout()){reveal(false);return;}
+   // Retry through the same safe cover; never expose the raw board while it loads.
+   const retry=new URL(location.href);
+   retry.searchParams.set('entry','1');retry.searchParams.set('menu','1');retry.searchParams.set('intro','1');
+   retry.searchParams.delete('stage');retry.searchParams.delete('panel');retry.searchParams.delete('sub');
+   retry.searchParams.set('v','492');location.replace(retry.href);return;
+  }
   if(ready&&typeof frame.contentWindow?.__ndIntroActivate==='function'){
    frame.contentWindow.__ndIntroActivate(input.ctx);skip.hidden=true;
   }
@@ -18,7 +25,19 @@
  window.__ndDeliverEarlyTap=deliver;
  const timeout=setTimeout(()=>{if(ready||done)return;failed=true;skip.removeAttribute('aria-busy');deliver();},8500);
  function reveal(motion){
-  if(done)return;done=true;
+  if(done)return;
+  if(!layout()){
+   clearTimeout(timeout);clearTimeout(guard);
+   ready=false;started=false;failed=true;
+   delete window.__ndEarlyTap;
+   delete frame.dataset.ndReady;
+   doc.dataset.ndIntro='waiting';
+   skip.hidden=false;skip.removeAttribute('aria-busy');delete skip.dataset.ndTapped;
+   const label=skip.querySelector(':scope > span:last-child');
+   if(label)label.textContent=doc.lang==='fa'?'تلاش دوباره':'Try again';
+   return;
+  }
+  done=true;
   clearTimeout(timeout);clearTimeout(guard);
   delete window.__nardinoLogoDock;
   delete window.__ndDeliverEarlyTap;
@@ -42,7 +61,7 @@
    setTimeout(()=>delete first.dataset.ndDiceArrive,5130);
    setTimeout(()=>delete first.dataset.ndArrive,3680);
   }
-  frame.remove();skip.remove();
+  frame.remove();skip.remove();window.dispatchEvent(new Event('nardino-menu-revealed'));
  }
  function onMessage(e){
   if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
@@ -61,7 +80,7 @@
   }
   if(e.data==='nardino-intro-gate-pressed'&&!started){
    ready=true;frame.dataset.ndReady='';
-   started=true;skip.hidden=true;clearTimeout(timeout);
+   started=true;skip.hidden=true;clearTimeout(timeout);window.dispatchEvent(new Event('nardino-tap-accepted'));
    guard=setTimeout(()=>reveal(Boolean(layout())),15500);
   }
   if(e.data==='nardino-intro-finished'&&started)reveal(Boolean(layout()));
@@ -84,6 +103,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=491';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=492';
  document.body.insertBefore(frame,skip);
 })();

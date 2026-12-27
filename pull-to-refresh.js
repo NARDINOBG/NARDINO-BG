@@ -41,7 +41,7 @@
     if(badge){badge.hidden=true;badge.style.display='none';}
   }
   function start(event) {
-    if(reloading||root.hasAttribute('data-plain-launch')||root.classList.contains('nardino-tap-pending')||root.classList.contains('nardino-intro-docking')) return;
+    if(reloading||root.hasAttribute('data-nd-intro')||root.hasAttribute('data-plain-launch')||root.classList.contains('nardino-tap-pending')||root.classList.contains('nardino-intro-docking')) return;
     if(event.touches.length!==1){clear();return;}
     const path=event.composedPath();
     // A gesture here belongs to the draggable logo die, including downwards spins.

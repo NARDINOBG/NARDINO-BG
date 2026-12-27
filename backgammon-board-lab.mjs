@@ -1728,12 +1728,18 @@ function showEntryMenu(board,openAI){
  if(location.hash==='#match-notification-settings'){toggleTools(true);notificationSettings.open=true;}
  void import('./match-notification-onboarding.mjs?v=455').catch(()=>{});
  void import('./sound-menu.mjs?v=455').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true})).catch(()=>{});const mountMenuDice=()=>{mountSectionDice(sectionDice,setup);if(launcherDice)mountSectionDice(launcherDice,layout);};
+ if(document.documentElement.hasAttribute('data-nd-intro')){
+  let mounted=false;
+  const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
+  window.addEventListener('nardino-tap-accepted',warm,{once:true});
+  window.addEventListener('nardino-menu-revealed',warm,{once:true});
+ }else mountMenuDice();
  // Only decode the tiny pre-rendered globe while the Play Online tile is visible.
  const globeMotion=matchMedia('(prefers-reduced-motion: reduce)');
  const globeUrl=new URL('./menu-posters/play-online-globe.webp?v=315',import.meta.url).href;
  let globeTimer=0,globeFailed=false;
- const wantGlobe=()=>layer.isConnected&&!layout.hidden&&!layer.hidden&&!document.hidden&&!globeMotion.matches&&document.documentElement.dataset.labAnimations!=='off';
+ const wantGlobe=()=>!document.documentElement.hasAttribute('data-nd-intro')&&layer.isConnected&&!layout.hidden&&!layer.hidden&&!document.hidden&&!globeMotion.matches&&document.documentElement.dataset.labAnimations!=='off';
  const refreshGlobe=()=>{
   clearTimeout(globeTimer);globeTimer=0;
   if(!layer.isConnected){globeWatch.disconnect();document.removeEventListener('visibilitychange',refreshGlobe);globeMotion.removeEventListener?.('change',refreshGlobe);}
@@ -1750,7 +1756,7 @@ function showEntryMenu(board,openAI){
  globeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
  globeWatch.observe(document.body,{childList:true});
  globeMotion.addEventListener?.('change',refreshGlobe);
- document.addEventListener('visibilitychange',refreshGlobe);refreshGlobe();
+ document.addEventListener('visibilitychange',refreshGlobe);window.addEventListener('nardino-menu-revealed',refreshGlobe,{once:true});refreshGlobe();
  // Let the menu paint and accept taps before non-essential art and WebGL work.
  const afterMenuPaint=(work,delay=0)=>requestAnimationFrame(()=>setTimeout(work,delay));
  // Prepare both compositions after first paint, not during a rotation.
@@ -1803,7 +1809,7 @@ function showEntryMenu(board,openAI){
  cpuWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-lab-animations']});
  cpuWatch.observe(document.body,{childList:true});
  globeMotion.addEventListener?.('change',refreshCpu);document.addEventListener('visibilitychange',refreshCpu);
- window.addEventListener('pagehide',stopCpu);window.addEventListener('pageshow',resumeCpu);refreshCpu();
+ window.addEventListener('pagehide',stopCpu);window.addEventListener('pageshow',resumeCpu);window.addEventListener('nardino-menu-revealed',refreshCpu,{once:true});refreshCpu();
  window.addEventListener('pagehide',flushMenuDiceSelection);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMenuDiceSelection();});
  let stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});
@@ -2214,6 +2220,7 @@ try {
    if(route.hash==='#match-notification-settings'||new URLSearchParams(route.hash.slice(1)).has('opponent'))menu.hash=route.hash;
    if(['ai','quick','friend'].includes(panel))menu.searchParams.set('panel',panel);
    if(panel==='ai')syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute);
+   else if(document.documentElement.hasAttribute('data-nd-intro'))window.addEventListener('nardino-menu-revealed',()=>history.replaceState(history.state,'',menu.href),{once:true});
    else history.replaceState(history.state,'',menu.href);
    showEntryMenu(board,settings=>{
     const target=new URL(playRoute);target.searchParams.set('aiBoard',appearance.board);

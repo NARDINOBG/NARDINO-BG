@@ -143,7 +143,7 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
     waterLoaded=true;
   }
-  const ms=waterLayer.getAnimations()[0]?.currentTime;
+  const ms=window.ndCanvaClock?.()??waterLayer.getAnimations()[0]?.currentTime;
   lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%3750)/(3750/45)):lastFrame;
   gl.uniform1f(slot.waveFrame,released===null?lastFrame:releaseFrame);
   gl.uniform2f(slot.waveSize,Math.max(1,waterWidth),Math.max(1,waterHeight));

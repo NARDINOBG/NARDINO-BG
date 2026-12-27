@@ -32,6 +32,15 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){
  
 }
 .nd-boot-waves>.nd-canva-water[data-atlas-ready]{background-image:url('/NARDINO-BG/intro-final/assets/canva-wave-loop.webp');background-size:900% 500%;animation:ndCanvaX .75s steps(9,end) infinite,ndCanvaY 3.75s steps(5,end) infinite}
+
+@keyframes ndWaterFirstBreath{
+ 0%,100%{transform:translate(-50%,-50%) scale(1)}
+ 50%{transform:translate(-50%,-50%) scale(1.024)}
+}
+.nd-boot-waves>.nd-canva-water:not([data-atlas-ready]){animation:ndWaterFirstBreath 1.2s ease-in-out infinite}
+.nd-boot-waves>.nd-canva-water[data-interpolated]{background-image:none;animation:none}
+.nd-interpolated-water{display:block;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.nd-boot-waves>.nd-canva-water:not([data-atlas-ready]){animation:none}}
 @media(prefers-reduced-motion:reduce){.nd-boot-waves>.nd-canva-water[data-atlas-ready]{animation:none}}
 html[data-nd-intro] #nd-launch-intro{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:450;background:transparent}
 #nd-launch-intro:not([data-nd-ready]){visibility:hidden}
@@ -62,8 +71,8 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="491">
-<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=491">
+<meta name="board-preview-version" content="492">
+<link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=492">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=455';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -85,7 +94,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=491" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=492" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
@@ -101,7 +110,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
  fit();addEventListener('resize',fit,{passive:true});
  let lang=new URL(location.href).searchParams.get('lang');
  try{lang ||= localStorage.getItem('nardino-language')}catch{}
- if(lang==='fa')gate.querySelector('span:last-child').textContent='برای ورود بزن';
+ if(lang==='fa')gate.querySelector(':scope > span:last-child').textContent='برای ورود بزن';
  gate.onclick=()=>{
   if(window.__ndEarlyTap)return;
   let ctx;try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});}catch{}
@@ -127,11 +136,41 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
   try{if(window.parent!==window&&location.search.includes('launch=1')&&parent.location.origin===location.origin)host=parent;}catch{}
   const epoch=host.__ndCanvaEpoch??(host.__ndCanvaEpoch=now);
   for(const anim of wave.getAnimations())anim.startTime=epoch-performance.timeOrigin;
+  window.ndCanvaClock=()=>Math.max(0,performance.timeOrigin+performance.now()-epoch);
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   // Interpolate the same artwork on a bounded bitmap. The low-cost CSS
+   // poster and the original sheet animation remain available as fallbacks.
+   const canvas=document.createElement('canvas'),gate=wave.closest('button');
+   canvas.className='nd-interpolated-water';canvas.setAttribute('aria-hidden','true');
+   canvas.width=288;canvas.height=228;
+   let ctx;try{ctx=canvas.getContext('2d',{alpha:true});}catch{}
+   if(ctx&&gate&&atlas.naturalWidth%9===0){
+    const tile=atlas.naturalWidth/9,boxW=canvas.width,boxH=canvas.height;
+    let last=-Infinity,first=true;
+    const layer=(index,weight)=>{
+     ctx.globalAlpha=weight;
+     ctx.drawImage(atlas,index%9*tile,Math.floor(index/9)*tile,tile,tile,0,0,boxW,boxH);
+    };
+    function paint(now){
+     if(!wave.isConnected||gate.hidden||gate.disabled){return;}
+     requestAnimationFrame(paint);
+     if(document.hidden||now-last<24)return;
+     last=now;
+     const phase=(window.ndCanvaClock()%3750)*.012;
+     const frame=Math.floor(phase),mix=phase-frame;
+     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,boxW,boxH);
+     layer(frame,1-mix);
+     ctx.globalCompositeOperation='lighter';layer((frame+1)%45,mix);
+     if(first){wave.append(canvas);wave.dataset.interpolated='';first=false;}
+    }
+    requestAnimationFrame(paint);
+   }
+  }
  }
  if(atlas.complete)start();else atlas.addEventListener('load',start,{once:true});
 })();
 </script>
-<script async src="/NARDINO-BG/launcher-intro.js?v=491"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=492"></script>
 
 <script>
  const stage=new URLSearchParams(location.search).get('stage');
@@ -1257,7 +1296,7 @@ html[data-lab-animations="off"] .board-lab-page .lab-entry-mode-icon *{animation
 @keyframes lab-end-appear{from{opacity:0;transform:translateY(9px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes lab-end-mark{from{opacity:.2;transform:translateY(3px) scale(.92)}to{opacity:1;transform:none}}
 </style>
-<script defer src="/NARDINO-BG/pull-to-refresh.js?v=275-logo"></script>
+<script defer src="/NARDINO-BG/pull-to-refresh.js?v=492"></script>
 <style id="lab-v224-room-layout">
 /* Keep the staircase; give each pictogram more of its existing button height. */
 .board-lab-page .lab-entry-first .lab-entry-modes{--start-icon-size:min(calc(var(--mode-height) - 4px),clamp(53px,15.3svh,73px))}
@@ -1515,10 +1554,10 @@ body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
 </style>
 <!-- Board Lab test release 390 -->
 <style>html.board-lab-page body>.site-back-button{display:none!important}</style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/board-scene.css?v=491';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/board-scene.css?v=492';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=491"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/board-scene.css?v=492"></noscript>
 <style>
 /* Logo above the three launcher actions. Do not change setup layouts. */
 html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
@@ -1557,10 +1596,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
 </style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=491';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=492';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=491"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=492"></noscript>
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=463';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -2189,6 +2228,6 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=491"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=492"></script>
 </body>
 </html>
