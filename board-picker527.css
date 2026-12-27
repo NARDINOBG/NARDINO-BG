@@ -1,0 +1,58 @@
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker]{
+ width:min(calc(100vw - 28px),540px);max-height:calc(100svh - 18px);
+ background:transparent;border:0;box-shadow:none;padding:6px 8px 12px;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header{
+ flex-direction:column;gap:3px;margin:0 0 clamp(10px,2.7svh,22px);padding:0 52px;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{
+ width:clamp(74px,29svh,144px);max-width:100%;margin:0;flex:none;aspect-ratio:1.5;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] h2{
+ margin:0;padding:0;font-size:clamp(16px,3.8svh,22px);line-height:1.15;color:#fff2db;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-grid{
+ width:min(100%,500px);box-sizing:border-box;display:block;margin:0 auto;padding:clamp(7px,1.8svh,14px);
+ border:1px solid #cba55e;border-radius:14px;background:rgba(16,29,54,.74);box-shadow:0 8px 24px #060b1980;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-options{
+ grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:row;
+ gap:clamp(5px,1.65svh,13px) clamp(4px,2vw,16px);
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-board .lab-choice-shell{
+ width:min(100%,clamp(54px,22svh,126px));aspect-ratio:1.25;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker]>.lab-cosmetics-close{
+ background:rgba(16,29,54,.86);border-radius:9px;border-color:#cba55e;
+}
+@media(orientation:landscape) and (max-height:420px){
+ .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header{margin-block-end:8px}
+ .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-cosmetics-brand-header>.lab-menu-brand{width:clamp(62px,24svh,94px)}
+ .board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-board .lab-choice-shell{width:min(100%,clamp(50px,23svh,91px))}
+}
+.board-lab-page[data-lab-board-look="stone"][data-lab-board-family="modern"] .lab-material-stone{display:none}
+.board-lab-page[data-lab-board-look="stone"][data-lab-board-family="modern"] .lab-material-wood{display:block;opacity:.36;mix-blend-mode:soft-light}
+.board-lab-page[data-lab-board-look="stone"][data-lab-board-family="modern"]{
+ --lab-rim-1:#e7b577;--lab-rim-2:#764124;--lab-rim-3:#c68b4d;--lab-rim-4:#522912;--lab-rim-5:#dca76a;
+ --lab-seam-0:#90552b;--lab-seam-2:#4e2818;
+}
+.board-lab-page[data-lab-board-look="stone"][data-lab-board-family="modern"] :is(#board,#inspect-board) :is(.checker,.tray-checker):is(.w,.white){
+ background:radial-gradient(ellipse at 35% 20%,#fff4bd9c,transparent 52%),radial-gradient(circle at 49% 48%,#ddb04f 0%,#b57b25 50%,#704211 54%,#efbd55 61%,#ffe6a0 68%,#9d621b 74%,#f2bf52 86%,#764513 97%)!important;
+ border-color:#c58f41!important;color:#29170a;
+}
+.board-lab-page[data-lab-board-look="stone"][data-lab-board-family="modern"] :is(#board,#inspect-board) :is(.checker,.tray-checker):is(.b,.black){
+ background:radial-gradient(ellipse at 36% 22%,#ffd0a788,transparent 53%),radial-gradient(circle at 48% 47%,#a45d3d 0%,#75402b 50%,#452519 55%,#cb8861 63%,#e09b6e 69%,#633522 75%,#ab6849 86%,#381e15 98%)!important;
+ border-color:#975f41!important;color:#fff0dc;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice{
+ justify-self:stretch;width:100%;
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-choice-shell{
+ width:100%;--picker-die-size:clamp(21px,min(7.1vw,9.5svh),42px);
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-menu-die-pair{
+ height:clamp(54px,19svh,96px);gap:clamp(6px,2vw,17px);
+}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-menu-die-slot{--menu-die-size:var(--picker-die-size)}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-css-die{--die-size:var(--picker-die-size)}
+.board-lab-page .lab-cosmetics-picker[data-main-cosmetics-picker] .lab-look-dice .lab-choice-halo{inset:1px 2px}

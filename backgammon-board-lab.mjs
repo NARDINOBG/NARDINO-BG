@@ -69,7 +69,7 @@ const ns = 'http://www.w3.org/2000/svg';
 const boardLooks={
  original:{en:'Felt',fa:'جیر',family:'modern',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
  leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#614834','#3c2b20','#503a2a','#ead6ac','#c1a47a','#8a6343','#573d29','#6a4b34','#2d2118','#533925','#d3b185','#98704b','#493426']},
- stone:{en:'Black Stone',fa:'سنگ مشکی',family:'modern',colors:['#34373a','#222427','#2d3033','#d3d6d8','#a6aaad','#676b6e','#434649','#505457','#212325','#414447','#c4c7ca','#767b7f','#303336']},
+ stone:{en:'Gold & Bronze',fa:'طلایی و برنزی',family:'modern',colors:['#4a2a1d','#29160f','#3c2117','#d8ae76','#af784e','#772823','#481712','#63351f','#321910','#74442a','#d39a60','#a2683b','#3e2217']},
  walnut:{en:'Walnut',fa:'گردو',family:'iranian',colors:['#614735','#3f271c','#503728','#dfbb83','#bd8e54','#874c33','#582a1d','#7a4831','#3c2017','#57331f','#c49051','#6a4428','#2c201c']},
  beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
@@ -293,10 +293,10 @@ function boardMiniFace(id,look,side){
     brown:['#412719','#b98450','#472817','#9e6b3e','#794c2e','#bf9565'],
     gold:['#a7875c','#fff1cc','#9e7f52','#f6e3bd','#dfc69c','#fff7de'],
     bronze:['#39271b','#a88561','#4a3020','#977252','#63452f','#af8f6c'],
-    silver:['#8794a4','#e7f2fc','#6c7a8a','#eef5fd','#c8d4e0','#f1f8fd'],
-    metalGraphite:['#1c1e20','#777b7e','#282b2d','#66696c','#424548','#8b8e91']
+    introGold:['#764513','#ffe6a0','#9d621b','#efbd55','#ddb04f','#fff4bd'],
+    introBronze:['#381e15','#e09b6e','#633522','#cb8861','#a45d3d','#ffd0a7']
    };
-   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'metalGraphite':'silver'))];
+   const shades=palettes[iranian?(dark?(id==='walnut'?'brown':'charcoal'):'iranian'):(id==='leather'?(dark?'bronze':'gold'):(dark?'introBronze':'introGold'))];
    const scale=iranian?miniIranianCheckerScale:(2.925*previewCheckerGrowth/3.03);
    return '<g class="lab-iranian-checker-art" transform="translate('+x+' '+Number(y.toFixed(3))+') scale('+scale+')">'+
     '<circle cy=".26" r="3.05" fill="#190e09" opacity=".48"/>'+
@@ -312,8 +312,7 @@ function boardMiniFace(id,look,side){
    side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
  const seats=iranian?sharedCheckerRail(origin,7.1,span,miniIranianSeatDepth,miniIranianCheckerRadius,false,c[9],c[10],c[8],1,35.9,[c[5],c[3]])+
   sharedCheckerRail(origin,96.9,span,miniIranianSeatDepth,miniIranianCheckerRadius,true,c[9],c[10],c[8],1,35.9,[c[5],c[3]]):modernMiniStorage(side,c);
- const grain=(id==='stone'?'<path d="M2 55l10-10 13 3 10-13 15 9M2 73l14-7 12 8 12-11" fill="none" stroke="#d4d9e8" opacity=".24" stroke-width=".8"/>':
-  iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
+ const grain=(iranian||id==='stone'?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
  const hinges=iranian?[20,84].map(y=>brassHingeWing(side==='left'?51.9:.1,y,side,.30)).join(''):'';
  return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/>'+hinges+'</svg>';
@@ -353,7 +352,7 @@ function boardMiniBack(id,look){
   art='<title>'+attribution+'</title>'+floralBackTrim(c)+
    raisedWoodArt(motif);
  }else if(id==='stone'){
-  art='<path d="M1 35 13 39 22 24 39 26 51 18M1 66l14-6 13 13 23-16M2 91l15-7 16 11 18-8" fill="none" stroke="#c4cad7" stroke-width="1.2" opacity=".42"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
+  art='<path d="M1 35c12-9 28 3 50-9M1 66c18-9 31 6 50-8M2 91c14-7 31 4 49-5" fill="none" stroke="#b18257" stroke-width=".8" opacity=".36"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
  }else{
   art='<rect x="4" y="4" width="44" height="96" rx="3" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width=".8" '+(id==='leather'?'stroke-dasharray="1.4 1.7"':'')+'/><path d="M16 5v94m20-94v94" stroke="'+c[11]+'" opacity=".27" stroke-width="2"/><path d="M21 4q0 7 5 7t5-7" fill="none" stroke="'+c[10]+'" stroke-width="1.6"/>';
  }
@@ -1685,6 +1684,7 @@ function showEntryMenu(board,openAI){
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   const kind=section==='board'||section==='dice'?section:'all';
   pickerGrid.dataset.section=kind;
+  picker.toggleAttribute('data-main-cosmetics-picker',kind!=='all'&&!layout.hidden);
   pickerTitle.textContent=kind==='board'?(fa?'تخته':'Board'):kind==='dice'?(fa?'تاس':'Dice'):(fa?'تخته و تاس':'Board & Dice');
   const choices=[];
   if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,activatePicker));
