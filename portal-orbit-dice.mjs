@@ -1,10 +1,10 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=573';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=574';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){
  const {left,top,right,bottom}=view;
- const ob=boxes.map(b=>({left:Math.max(left,b.left-10),right:Math.min(right,b.right+10),
-  top:Math.max(top,b.top-10),bottom:Math.min(bottom,b.bottom+10)}))
+ const ob=boxes.map(b=>({left:Math.max(left,b.left-.5),right:Math.min(right,b.right+.5),
+  top:Math.max(top,b.top-.5),bottom:Math.min(bottom,b.bottom+.5)}))
   .filter(b=>b.left<b.right&&b.top<b.bottom);
  const xs=[...new Set([left,right,...ob.flatMap(b=>[b.left,b.right])])].sort((a,b)=>a-b);
  let best=null;
@@ -49,7 +49,7 @@ if(main&&body.classList.contains('nd-board-page')&&window.top===window.self){
   const size=orbitLogoEdge(undefined,b.width,b.height),die=brand.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect();
   const edge=die?.width>size*.65&&die.width<size*1.35?die.width:size;
   if(edge<12){slot.hidden=true;return;}
-  const pad=getComputedStyle(gauge),inset=k=>(parseFloat(pad[k])||0)+10;
+  const pad=getComputedStyle(gauge),inset=k=>(parseFloat(pad[k])||0)+.5;
   const view={left:x+inset('paddingLeft'),top:y+inset('paddingTop'),
     right:x+(viewport?.width??innerWidth)-inset('paddingRight'),bottom:y+(viewport?.height??innerHeight)-inset('paddingBottom')};
   const inner=[...main.children].flatMap(el=>el.matches('nav,.portal-top,[data-game-header]')?[]:

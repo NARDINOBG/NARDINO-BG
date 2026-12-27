@@ -30,13 +30,52 @@ export function orbitLogoEdge(measured,logoWidth,logoHeight){
  if(Number.isFinite(measured)&&measured>1)return measured;
  return Math.min(logoWidth*.96,logoHeight*1.06,760)*.267;
 }
+// Project the same rounded gold mesh as the renderer; ignore the transparent canvas.
+const dieHulls=new WeakMap();
+const meshTips=[];
+for(let axis=0;axis<3;axis++)for(const sign of [-1,1])for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+ const p=[0,0,0];p[axis]=sign*.5;p[(axis+1)%3]=i/6;p[(axis+2)%3]=j/6;
+ const scale=.5/Math.pow(p.reduce((a,v)=>a+v**6,0),1/6);
+ meshTips.push(p.map(v=>v*scale));
+}
+function visibleDieHull(pose,scale){
+ const pts=meshTips.map(([x,y,z])=>{
+  const depth=1-(x*pose.m13+y*pose.m23+z*pose.m33)/8.64;
+  return [(x*pose.m11+y*pose.m21+z*pose.m31)*scale/depth,
+          (x*pose.m12+y*pose.m22+z*pose.m32)*scale/depth];
+ }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const edge=list=>{const out=[];for(const p of list){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}out.pop();return out;};
+ const hull=edge(pts).concat(edge(pts.slice().reverse()));
+ const max=(x,y)=>Math.max(...hull.map(p=>p[0]*x+p[1]*y));
+ return {hull,left:max(-1,0),right:max(1,0),top:max(0,-1),bottom:max(0,1),reach:Math.max(...hull.map(([x,y])=>Math.hypot(x,y)))};
+}
+const footprint=(d,R)=>dieHulls.get(d)??{left:R,right:R,top:R,bottom:R,reach:R};
+function hullExit(a,b,dx,dy,nx,ny){
+ const A=dieHulls.get(a)?.hull,B=dieHulls.get(b)?.hull;
+ if(!A||!B)return null;
+ let lo=-Infinity,hi=Infinity;
+ for(const points of [A,B])for(let i=0;i<points.length;i++){
+  const p=points[i],q=points[(i+1)%points.length], x=p[1]-q[1],y=q[0]-p[0];
+  let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+  for(const point of A){const v=point[0]*x+point[1]*y;amin=Math.min(amin,v);amax=Math.max(amax,v);}
+  for(const point of B){const v=point[0]*x+point[1]*y;bmin=Math.min(bmin,v);bmax=Math.max(bmax,v);}
+  const rate=nx*x+ny*y,offset=dx*x+dy*y,l=amin-bmax-offset,r=amax-bmin-offset;
+  if(Math.abs(rate)<1e-9){if(l>0||r<0)return 0;continue;}
+  lo=Math.max(lo,Math.min(l/rate,r/rate));hi=Math.min(hi,Math.max(l/rate,r/rate));
+  if(hi<lo)return 0;
+ }
+ return Math.max(0,hi);
+}
 function contain(d,w,h=1,R=radius){
- const hit=d.x<R||d.x>w-R||d.y<R||d.y>h-R;
- if(d.x<R){d.x=R+(R-d.x);d.vx=Math.abs(d.vx);}
- if(d.x>w-R){d.x=w-R-(d.x-(w-R));d.vx=-Math.abs(d.vx);}
- if(d.y<R){d.y=R+(R-d.y);d.vy=Math.abs(d.vy);}
- if(d.y>h-R){d.y=h-R-(d.y-(h-R));d.vy=-Math.abs(d.vy);}
- d.x=Math.min(w-R,Math.max(R,d.x));d.y=Math.min(h-R,Math.max(R,d.y));
+ const f=footprint(d,R),left=f.left,right=w-f.right,top=f.top,bottom=h-f.bottom;
+ const hit=d.x<left||d.x>right||d.y<top||d.y>bottom;
+ if(d.x<left){d.x=left+(left-d.x);d.vx=Math.abs(d.vx);}
+ if(d.x>right){d.x=right-(d.x-right);d.vx=-Math.abs(d.vx);}
+ if(d.y<top){d.y=top+(top-d.y);d.vy=Math.abs(d.vy);}
+ if(d.y>bottom){d.y=bottom-(d.y-bottom);d.vy=-Math.abs(d.vy);}
+ d.x=Math.min(right,Math.max(left,d.x));
+ d.y=Math.min(bottom,Math.max(top,d.y));
  return hit;
 }
 export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarrier){
@@ -52,15 +91,17 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
   if(hit)onBarrier?.(d);
  }
  let nx=b.x-a.x,ny=b.y-a.y,dist=Math.hypot(nx,ny);
- if(dist>=R*2)return false;
+ if(dist>=footprint(a,R).reach+footprint(b,R).reach)return false;
  if(dist<1e-7){nx=1;ny=0;dist=1e-7;}else{nx/=dist;ny/=dist;}
- const separation=R*2-dist+2e-5;
+ const touch=hullExit(a,b,0,0,nx,ny)??R*2;
+ if(dist>=touch)return false;
+ const separation=touch-dist+2e-5;
  // Separate along the contact normal without reflecting a wall merely
  // because the separation correction touched it.
- const room=(d,x,y)=>Math.max(0,Math.min(
-  x>0?(w-R-d.x)/x:x<0?(R-d.x)/x:Infinity,
-  y>0?(h-R-d.y)/y:y<0?(R-d.y)/y:Infinity
- ));
+ const room=(d,x,y)=>{const f=footprint(d,R);return Math.max(0,Math.min(
+  x>0?(w-f.right-d.x)/x:x<0?(f.left-d.x)/x:Infinity,
+  y>0?(h-f.bottom-d.y)/y:y<0?(f.top-d.y)/y:Infinity
+ ));};
  const aa=room(a,-nx,-ny),bb=room(b,nx,ny);
  const sa=Math.min(aa,Math.max(separation*.5,separation-bb));
  const sb=Math.min(bb,separation-sa);
@@ -70,8 +111,9 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
  return v>0;
 }
 export function bounceOrbitObstacle(d,b,R=radius){
- const {l,t,r,z}=b;
- if(d.x<l-R||d.x>r+R||d.y<t-R||d.y>z+R)return false;
+ const {l,t,r,z}=b,f=footprint(d,R);
+ if(d.x<l-f.right||d.x>r+f.left||d.y<t-f.bottom||d.y>z+f.top)return false;
+ const reach=(x,y)=>f.hull?Math.max(...f.hull.map(p=>p[0]*x+p[1]*y)):R;
  let nx,ny,over;
  if(b.mask){
   const {cells,n}=b.mask,gx=n/(r-l),gy=n/(z-t);
@@ -89,17 +131,17 @@ export function bounceOrbitObstacle(d,b,R=radius){
   }
   if(best===Infinity)return false;
   const len=Math.sqrt(best),margin=.5*Math.hypot(1/gx,1/gy);
-  if(!inside&&len>=R+margin)return false;
   if(len<1e-7){nx=d.vx>0?-1:1;ny=0;}else{nx=(inside?-1:1)*ox/len;ny=(inside?-1:1)*oy/len;}
-  over=R+margin+(inside?len:-len);
+  const contact=reach(-nx,-ny)+margin;
+  if(!inside&&len>=contact)return false;
+  over=contact+(inside?len:-len);
  }else{
   const x=Math.max(l,Math.min(r,d.x)),y=Math.max(t,Math.min(z,d.y));
   const dx=d.x-x,dy=d.y-y,q=Math.hypot(dx,dy);
-  if(q>=R)return false;
-  if(q>1e-7){nx=dx/q;ny=dy/q;over=R-q;}
+  if(q>1e-7){nx=dx/q;ny=dy/q;over=reach(-nx,-ny)-q;if(over<=0)return false;}
   else{
    const edges=[[d.x-l,-1,0],[r-d.x,1,0],[d.y-t,0,-1],[z-d.y,0,1]].sort((a,b)=>a[0]-b[0]);
-   nx=edges[0][1];ny=edges[0][2];over=R+edges[0][0];
+   nx=edges[0][1];ny=edges[0][2];over=reach(-nx,-ny)+edges[0][0];
   }
  }
  d.x+=nx*(over+1e-5);d.y+=ny*(over+1e-5);
@@ -109,14 +151,14 @@ export function bounceOrbitObstacle(d,b,R=radius){
 }
 // Rectangular picker clearance with viewport-aware escape routes, including narrow phones.
 export function keepOutsidePicker(d,b,w,h,R){
- const margin=R+(b.padding??0);
- const l=b.l-margin,r=b.r+margin,t=b.t-margin,z=b.z+margin;
+ const f=footprint(d,R),p=b.padding??0;
+ const l=b.l-f.right-p,r=b.r+f.left+p,t=b.t-f.bottom-p,z=b.z+f.top+p;
  if(d.x<=l||d.x>=r||d.y<=t||d.y>=z)return 0;
  const choices=[];
- if(l>=R)choices.push([d.x-l,'x',l,-1]);
- if(r<=w-R)choices.push([r-d.x,'x',r,1]);
- if(t>=R)choices.push([d.y-t,'y',t,-1]);
- if(z<=h-R)choices.push([z-d.y,'y',z,1]);
+ if(l>=f.left)choices.push([d.x-l,'x',l,-1]);
+ if(r<=w-f.right)choices.push([r-d.x,'x',r,1]);
+ if(t>=f.top)choices.push([d.y-t,'y',t,-1]);
+ if(z<=h-f.bottom)choices.push([z-d.y,'y',z,1]);
  if(!choices.length)return -1; // No visible corridor wide enough for a whole die.
  const [,axis,edge,sign]=choices.sort((a,b)=>a[0]-b[0])[0];
  d[axis]=edge;const velocity=axis==='x'?'vx':'vy';
@@ -129,7 +171,8 @@ export function fitMacArrivalContact(pair,arrival,R,height){
  const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,Math.max(0,height/2-R));
  const center=Math.min(height-R-Math.abs(offset),Math.max(R+Math.abs(offset),(pair[0].y+pair[1].y)/2));
  pair[0].y=center-offset;pair[1].y=center+offset;
- arrival.half=Math.sqrt(R*R-offset*offset)*.9995;
+ const touch=hullExit(pair[0],pair[1],0,offset*2,1,0);
+ arrival.half=(touch?touch*.5:Math.sqrt(R*R-offset*offset))*.9995;
  return arrival.half;
 }
 export function kickMacArrival(pair,w,h,R,travel,duration,drift,portraitPhone=false){
@@ -244,7 +287,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(picker&&unit>0){
    const rect=picker.getBoundingClientRect();
    if(rect.width>1&&rect.height>1){
-    pickerBlock={...toBlock(rect),picker:true,padding:Math.max(.035*(landscape?1.5:1),2/unit)};
+    pickerBlock={...toBlock(rect),picker:true,padding:.5/unit};
     blocks.push(pickerBlock);
    }
   }
@@ -252,7 +295,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
    const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
-   if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:2/unit};blocks.push(roomBlock);}
+   if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:.5/unit};blocks.push(roomBlock);}
   }
   if(!landscape&&!isRoom()&&!arenaExpanded)return;
   if(card&&!isRoom()){
@@ -567,7 +610,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
-   if(protectFirstImpact)fitMacArrivalContact(pair,a,bodyRadius,height);
+   if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;
@@ -636,6 +679,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>(actor.mouseCoast?45:220)))){
     const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
+    if(pose&&unit>0&&visualEdge>0)dieHulls.set(d,visibleDieHull(pose,visualEdge/unit));
     let painted=false;
     try{painted=!!(pose&&actor.paintMetal?.(pose,visualEdge*2/1.44));}
     catch{actor.paintMetal=null;}
