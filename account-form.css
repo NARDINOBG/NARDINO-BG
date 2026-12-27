@@ -95,3 +95,10 @@ html[dir=rtl] .nd-account-page #account .account-signed-card h1{margin:0 0 8px 4
 
 html.nd-account-overview-fit{overflow-y:hidden!important}
 html.nd-account-overview-fit body.nd-account-page{overflow:clip}
+
+.avatar-dialog>.avatar-editor-close{
+ position:absolute;top:9px;inset-inline-end:9px;width:44px;height:44px;padding:0;border:1px solid #bd9458;border-radius:9px;
+ background:#321b27;color:#ffe1a0;font:600 25px/1 system-ui;cursor:pointer;
+}
+.avatar-dialog:has(>.avatar-editor-close)>h2{margin-inline:44px}
+.avatar-editor-status:empty,.avatar-dialog input[hidden]{display:none!important}
