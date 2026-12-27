@@ -73,9 +73,8 @@
     float lightDir=.46+.54*pow(max(0.,dot(radial,vec2(-.52,-.85))),2.);
     for(int i=0;i<6;i++){
      float q=fract(time/7.2+.1014+float(i)/6.);
-     float angle=atan(radial.y,radial.x);
-     float surface=1.+.024*sin(angle*3.+q*6.28)+.013*sin(angle*7.-q*11.);
-     float ridge=reach*(.023+.977*q)*surface;
+     // A circular front: angle affects reflected light, never the radius.
+     float ridge=reach*(.023+.977*q);
      float k=(r-ridge)/17.0;
      float envelope=sin(q*3.14159);
      bend+=7.4*k*exp(-k*k*.54)*envelope;
