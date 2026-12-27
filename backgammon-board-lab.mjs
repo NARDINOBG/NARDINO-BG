@@ -1,4 +1,4 @@
-import {bindMenuBack} from './menu-back-gesture.mjs?v=498';
+import {bindMenuBack} from './menu-back-gesture.mjs?v=502';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=499';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
@@ -1445,10 +1445,15 @@ function showEntryMenu(board,openAI){
  }
  function leaveAppearance(){
   privateWait.stop();
-  showOriginalBoard();
   setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;requestAnimationFrame(syncSetupAxis);
+  // Present the menu before rebuilding the decorative board (the menu owns its backdrop).
+  const focusTarget=selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(layer.isConnected&&!layer.hidden&&!layout.hidden){
+    focusTarget?.focus({preventScroll:true});showOriginalBoard();
+   }
+  }));
   stopBlink();stopBlink=runEntryLights(title,play,chooseColor);
-  (selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer).focus({preventScroll:true});
  }
  const currentRoute=()=>new URL(location.href);
  let pendingLauncher=null;
@@ -1499,10 +1504,10 @@ function showEntryMenu(board,openAI){
   const p=selectedPanel();if(!p){if(!layout.hidden)openGameSelector();else leaveAppearance();return;}
   if(p==='quick'&&quickSearchOpen){quickFlow.cancel();return;}
   if(step()==='invite'||step()==='rooms'){
-   if(history.state?.labSubBack){history.back();return;}
+   if(history.state?.labSubBack){showAppearance('friend',null);history.back();return;}
    const url=currentRoute();url.searchParams.delete('sub');history.replaceState(history.state,'',url);showAppearance('friend',null);return;
   }
-  if(history.state?.labPanelBack||history.state?.nardinoAISetupBack){back.disabled=true;history.back();return;}
+  if(history.state?.labPanelBack||history.state?.nardinoAISetupBack){leaveAppearance();history.back();return;}
   const url=currentRoute();url.searchParams.delete('panel');url.searchParams.delete('sub');url.searchParams.delete('friend');history.replaceState(history.state,'',url);leaveAppearance();
  };
  function syncRoute(){

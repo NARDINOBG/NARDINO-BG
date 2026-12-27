@@ -14,9 +14,9 @@ export function bindMenuBack({canBack,goBack,isLandscape,mac=false,safeLeft=()=>
   touch={id:t.identifier,x:t.clientX,y:t.clientY,route:location.href,wide};
   event.preventDefault();
  },{capture:true,passive:false});
- function recognized(t,g,early){
+ function recognized(t,g){
   const dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
-  return dx>=(early?36:56)&&dx>dy*1.55;
+  return dx>=(g.wide?30:27)&&dx>dy*1.55;
  }
  window.addEventListener('touchmove',event=>{
   const g=touch;
@@ -25,15 +25,15 @@ export function bindMenuBack({canBack,goBack,isLandscape,mac=false,safeLeft=()=>
   const t=event.touches[0];
   if(t.identifier!==g.id){touch=null;return;}
   const dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
-  if(g.wide&&(dx<-9||(dy>20&&dy>Math.abs(dx)*1.22))){touch=null;return;}
+  if(dx<-9||(dy>18&&dy>Math.abs(dx)*1.22)){touch=null;return;}
   if(event.cancelable)event.preventDefault();
-  if(g.wide&&recognized(t,g,true)){touch=null;invoke();}
+  if(recognized(t,g)){touch=null;invoke();}
  },{capture:true,passive:false});
  window.addEventListener('touchend',event=>{
   const g=touch;touch=null;
   if(!g||g.route!==location.href||!canBack())return;
   const t=Array.from(event.changedTouches).find(v=>v.identifier===g.id);
-  if(t&&recognized(t,g,false))invoke();
+  if(t&&recognized(t,g))invoke();
  },{capture:true,passive:true});
  window.addEventListener('touchcancel',()=>{touch=null;},{capture:true,passive:true});
  if(!mac)return;
