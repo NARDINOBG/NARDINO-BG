@@ -1,3 +1,4 @@
+@import url('./portrait-intro-scene.css?v=567');
 /* Shared board photograph and framing for the entrance and non-playing screens. */
 :root{--nd-board-scene:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745),var(--nd-board-photo);--nd-board-photo:url('./intro-final/assets/backgammon-logo-gold.webp');--nd-board-position:59% center}
 @media(orientation:portrait){:root{--nd-board-position:62% center}}
@@ -14,10 +15,6 @@ html.board-lab-page body.board-lab:has(>.lab-entry:not([hidden]))>.lab-entry{
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important
 }
 html body.nd-board-page{background:var(--nd-board-scene) var(--nd-board-position)/cover no-repeat fixed #201321!important}
-
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
- :root{--nd-board-photo:url('./intro-final/assets/backgammon-portrait-logo-gold.webp');--nd-board-position:50% center}
-}
 
 /* Subtle contrast only when the portrait launcher appears; no image blur. */
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
