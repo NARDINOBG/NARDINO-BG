@@ -44,3 +44,5 @@
 .nd-friends-view[dir=rtl] .nd-friend-query:empty::before{content:'mehrdad1'}
 .nd-friend-query{white-space:nowrap;overflow:hidden;line-height:26px}
 .nd-friend-query-hint{color:#e8d0a7;font-size:.83rem}
+
+.nd-friend-suggestion-label{margin:4px 0 7px;font-weight:650}

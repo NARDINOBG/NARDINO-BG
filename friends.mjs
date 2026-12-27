@@ -43,7 +43,7 @@ export function renderFriends(root){
  if(pageTitle)pageTitle.textContent=listPage?l('Friends List','فهرست دوستان'):l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها');
  const navigation=element('nav','','nd-friend-nav');navigation.setAttribute('aria-label',l('Friends navigation','منوی دوستان'));
  const changePage=element('a',listPage?l('Find Players & Requests','جست‌وجوی بازیکن و درخواست‌ها'):l('Friends List','فهرست دوستان'),'nd-friend-action');
- changePage.href=listPage?'./contacts.html?v=544':'./contacts.html?v=544&view=friends';
+ changePage.href=listPage?'./contacts.html?v=545':'./contacts.html?v=545&view=friends';
  navigation.append(changePage);
  const lookup=element('div','','nd-friend-lookup');lookup.setAttribute('role','search');
  const label=element('span',l('Find a player','پیدا کردن بازیکن'),'nd-friend-label');label.id='nd-friend-query-label';
@@ -70,7 +70,7 @@ export function renderFriends(root){
  const status=element('p','','nd-friend-status');status.setAttribute('role','status');
  view.append(navigation,...(listPage?[members]:[lookup,requests]),status);root.replaceChildren(view);
 
- let busy=false,searching=false,lookupVersion=0,revision='',avatarCount=0;
+ let busy=false,searching=false,lookupVersion=0,revision='',avatarCount=0,suggestionTimer;
  const alphabet=new Intl.Collator(document.documentElement.lang,{sensitivity:'base',numeric:true});
  const profilePhotos=new Map(),photoQueue=[];
  const alive=()=>view.isConnected;
@@ -123,6 +123,31 @@ export function renderFriends(root){
   }
   paintActions();result.replaceChildren(row);
  }
+ function suggest(key,version){
+  if(!/^[a-z0-9][a-z0-9_.-]{2,23}$/i.test(key))return;
+  suggestionTimer=setTimeout(async()=>{
+   try{
+    const session=await verifiedSession();if(!session||!alive()||version!==lookupVersion)return;
+    const candidates=await friendRPC(session,'nardino_player_suggestions_v1',{p_prefix:key});
+    if(!alive()||version!==lookupVersion||!Array.isArray(candidates)||!candidates.length)return;
+    const suggestions=element('ul','','nd-friend-list');
+    for(const candidate of candidates.slice(0,8)){
+     if(!candidate?.username)continue;
+     const row=element('li','','nd-friend-row');
+     const handle=candidate.public_player_id||candidate.username;
+     const pick=button('',()=>{input.textContent=handle;syncSearch();void runSearch();},'nd-friend-person');
+     const name=element('span','','nd-friend-name');name.append(element('strong',candidate.username));
+     if(candidate.public_player_id){const id=element('small',candidate.public_player_id);id.dir='ltr';name.append(id);}
+     pick.append(avatar(candidate.username),name);row.append(pick);suggestions.append(row);
+    }
+    if(suggestions.childElementCount){
+     result.hidden=false;result.replaceChildren(element('p',l('Matching usernames','نام‌های کاربری مشابه'),'nd-friend-suggestion-label'),suggestions);
+    }
+   }catch{
+    // Exact username and Player ID search still works when suggestions are unavailable.
+   }
+  },350);
+ }
  const queryText=()=>input.textContent.trim();
  const syncSearch=()=>search.disabled=searching||!queryText();
  label.addEventListener('click',()=>input.focus());
@@ -142,12 +167,13 @@ export function renderFriends(root){
  input.addEventListener('input',e=>{
   if(!e.isComposing&&input.textContent.length>32){input.textContent=input.textContent.slice(0,32);getSelection()?.collapse(input,input.childNodes.length);}
   input.removeAttribute('aria-invalid');lookupVersion++;searching=false;result.hidden=true;result.replaceChildren();syncSearch();
+  clearTimeout(suggestionTimer);if(!e.isComposing)suggest(queryText(),lookupVersion);
  });
  input.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();void runSearch();}
  });
  async function runSearch(){
-  if(searching||!queryText())return;
+  if(searching||!queryText())return;clearTimeout(suggestionTimer);
   const key=playerLookupKey(queryText());
   if(!key){input.setAttribute('aria-invalid','true');result.hidden=false;result.textContent=l('Enter a username or an 8-character Player ID.','نام کاربری یا شناسهٔ هشت‌کاراکتری بازیکن را وارد کن.');input.focus();return;}
   input.textContent=key;const version=++lookupVersion;searching=true;syncSearch();
@@ -155,7 +181,7 @@ export function renderFriends(root){
   try{
    const session=await verifiedSession();if(!session)throw Error('no session');
    const profile=await friendProfile(session,null,key);if(!alive()||version!==lookupVersion)return;
-   if(!profile?.user_id||!profile.username){result.textContent=l('No matching player.','بازیکنی با این شناسه پیدا نشد.');return;}
+   if(!profile?.user_id||!profile.username){result.textContent=l('No exact match.','نتیجهٔ دقیق پیدا نشد.');suggest(key,version);return;}
    showSearch(profile,session);
   }catch{if(version===lookupVersion)result.textContent=l('Search unavailable. Try again.','جست‌وجو در دسترس نیست. دوباره امتحان کن.');}
   finally{if(version===lookupVersion){searching=false;syncSearch();}}
@@ -213,7 +239,7 @@ export function renderFriends(root){
   finally{busy=false;}
  }
  const handlers=new AbortController();
- function clean(){clearInterval(timer);photoObserver?.disconnect();handlers.abort();}
+ function clean(){clearInterval(timer);clearTimeout(suggestionTimer);photoObserver?.disconnect();handlers.abort();}
  function refresh(){if(alive()&&!document.hidden)void load();else if(!alive())clean();}
  const timer=setInterval(refresh,8000);
  window.addEventListener('focus',refresh,{signal:handlers.signal});document.addEventListener('visibilitychange',refresh,{signal:handlers.signal});
