@@ -132,7 +132,7 @@ export function fitMacArrivalContact(pair,arrival,R,height){
  arrival.half=Math.sqrt(R*R-offset*offset)*.9995;
  return arrival.half;
 }
-export function kickMacArrival(pair,w,h,R,travel,duration,drift){
+export function kickMacArrival(pair,w,h,R,travel,duration,drift,portraitPhone=false){
  // Both dice are still arriving; use the current scale, not the prior lane's velocity.
  pair[0].vx=drift;pair[0].vy=0;pair[1].vx=-drift;pair[1].vy=0;
  const bounced=advanceOrbitPair(pair,w,0,h,[],R);
@@ -140,7 +140,10 @@ export function kickMacArrival(pair,w,h,R,travel,duration,drift){
   // Bounds can shift on the exact frame of impact; don't lose the visible launch.
   pair[0].vx=-drift;pair[1].vx=drift;
  }
- const factor=Math.max(1.8,impactSpeedFactor(travel,duration,drift)*1.22);
+ // Use a viewport-relative launch floor on portrait phones so the kick
+ // remains visible in their narrower orbit; impacts use the usual decay.
+ const portraitFloor=portraitPhone?Math.max(.64*w,travel*1.54/duration*1.75)/drift:0;
+ const factor=Math.max(1.8,impactSpeedFactor(travel,duration,drift)*1.22,portraitFloor);
  for(const d of pair){d.extraTarget=d.extraSpeed=factor-1;d.impactFactor=factor;d.lastWall=-99;}
  return factor-1;
 }
@@ -563,8 +566,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(t===1){
     if(protectFirstImpact){
      const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
-     scatter=kickMacArrival(pair,width,height,bodyRadius,travel,a.duration,drift);
-     burstAge=0;spinKick=1.24;
+     const portraitPhone=iphone&&!landscape;
+     scatter=kickMacArrival(pair,width,height,bodyRadius,travel,a.duration,drift,portraitPhone);
+     burstAge=0;spinKick=portraitPhone?2.1:1.24;
     }else if(advanceOrbitPair(pair,width,0,height,[],bodyRadius)){
      // Reflect the approach speed at contact before easing into cruising
      // speed; it must not visibly brake at the moment the dice touch.
