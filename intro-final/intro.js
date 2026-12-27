@@ -51,21 +51,11 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const untilSeat=Math.max(.5,seatEnd-(flight.total-flight.travel)-begin);
   return elapsed<untilSeat?elapsed*flight.travel/untilSeat:flight.travel+elapsed-untilSeat;
  };
- const settledColor=local=>{
-  const u=clamp((local-flight.total-.035)/.64);return u*u*(3-2*u);
- };
  if(lateDie){
   const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
   window.ndIntroDiceStart=age=>{
    const elapsed=age+.6-(takeoffAt??flightStart);
    const u=clamp((elapsed-.10)/1.44);
-   return u*u*(3-2*u);
-  };
-  window.ndIntroGroundLook=age=>{const begin=takeoffAt??flightStart;return 1-settledColor(toFlightClock(Math.max(0,age+.6-begin),begin));};
-  window.ndIntroFlightTint=age=>{
-   const begin=takeoffAt??flightStart;
-   const local=toFlightClock(Math.max(0,age+.6-begin),begin);
-   const u=clamp((local-.13)/.73);
    return u*u*(3-2*u);
   };
   window.ndIntroGroundRoll=age=>17*clamp((age+.6-(takeoffAt??flightStart)-.09)/.74);
@@ -220,7 +210,6 @@ gate.addEventListener('click',async()=>{
 if(plainLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  window.ndIntroDiceStart=()=>0;
  window.ndIntroGroundRoll=()=>0;
- window.ndIntroGroundLook=()=>1;
  const syncGround=()=>{
   if(!document.body.classList.contains('waiting')||!window.ndCoverFx)return;
   const d=dieImage.closest('.dice');

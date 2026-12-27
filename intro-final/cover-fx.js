@@ -4,8 +4,8 @@
  const mobile=matchMedia('(orientation:portrait) and (max-width:600px) and (pointer:coarse)');
  const still=matchMedia('(prefers-reduced-motion:reduce)');
  const scenes={
-  wide:{file:'backgammon.webp',clean:'backgammon-five.webp',w:900,h:391,px:.59,ground:[.882,.599,.101,.226]},
-  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-scatter.webp',w:860,h:1528,px:.50,ground:[.788,.384,.1265,.0703]}
+  wide:{file:'backgammon.webp',clean:'backgammon-logo-gold.webp',w:900,h:391,px:.59,ground:[.882,.599,.101,.226]},
+  tall:{file:'backgammon-portrait.webp',clean:'backgammon-portrait-logo-gold.webp',w:860,h:1528,px:.50,ground:[.788,.384,.1265,.0703]}
  };
  function load(file){const i=new Image();i.src='assets/'+file;return i;}
  // Decode the replacement early so the original die is never covered by an unfinished download.
