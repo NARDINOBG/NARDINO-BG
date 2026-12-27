@@ -1,19 +1,26 @@
 /* Perspective routing for the same native gold die from take-off through logo docking. */
 (() => {
- const travel=6.56,settle=.88,total=travel+settle;
+ const rise=.83,travel=6.56,settle=.88,total=travel+settle;
  const clamp=(a,lo=0,hi=1)=>Math.max(lo,Math.min(hi,a));
  const mix=(a,b,t)=>a+(b-a)*t;
  const curve=(a,b,c,d,t)=>{const j=1-t;return j*j*j*a+3*j*j*t*b+3*j*t*t*c+t*t*t*d;};
- const stops=[0,1.64,3.49,5.55,travel];
+ const stops=[rise,1.95,3.69,5.55,travel];
  const squash=stops.slice(1,-1);
  const hits=[.15,.38,.62];
  window.ndIntroDieFlight={
-  total,travel,
+  total,travel,rise,
   pose(t,screen,start,target){
    const {w,h}=screen;const side=Math.min(w*.15,Math.max(24,target.d*.56)),top=Math.min(h*.19,Math.max(20,target.d*.50));
    const clipped=(x,y)=>[clamp(x,side,w-side),clamp(y,top,h-top)];
    const end=[target.x,target.y];
-   const source=clipped(start.x,start.y),r=clipped(w*.97,h*.30),l=clipped(w*.035,h*.61),r2=clipped(w*.97,h*.025);
+   const initial=clamp(start.d/(target.d*.78),.48,1.04);
+   const up=Math.min(32,Math.max(14,start.d*.37));
+   const source=[start.x,start.y-up];
+   if(t<rise){
+    const v=clamp((t-.18)/(rise-.18)),e=v*v*(3-2*v);
+    return {x:start.x,y:start.y-up*e,sx:initial*(1+.10*e),sy:initial*(1+.10*e),phase:'rise'};
+   }
+   const r=clipped(w*.97,h*.30),l=clipped(w*.035,h*.61),r2=clipped(w*.97,h*.025);
    const legs=[
     [source,clipped(source[0]-.055*w,source[1]-.035*h),clipped(r[0]-.14*w,r[1]+.095*h),r],
     [r,clipped(r[0]-.20*w,r[1]+.14*h),clipped(l[0]+.19*w,l[1]+.05*h),l],
@@ -30,8 +37,7 @@
     const [a,b,c,d]=legs[i];
     x=curve(a[0],b[0],c[0],d[0],u);y=curve(a[1],b[1],c[1],d[1],u);
     // Project one virtual depth axis. Negative depth moves toward the camera.
-    const initial=clamp(start.d/(target.d*.78),.48,1.04);
-    const depths=[1/initial-1,-.205,.33,.89,0];
+    const depths=[1/(initial*1.10)-1,-.205,.33,.89,0];
     const du=clamp((t-stops[i])/(stops[i+1]-stops[i]));
     const z=mix(depths[i],depths[i+1],du*du*(3-2*du));
     base=1/(1+z);

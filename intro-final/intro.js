@@ -47,7 +47,8 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  const flightStart=.62,seatEnd=flightStart+(flight?.total??0);
  const dockStart=lateDie?seatEnd+.13:7.05;
  if(lateDie){
-  const turn=age=>clamp((age+.6-flightStart)/flight.travel);
+  const turn=age=>clamp((age+.6-(takeoffAt??flightStart)-1.02)/(flight.travel-1.02));
+  window.ndIntroDiceStart=age=>{const u=clamp((age+.6-(takeoffAt??flightStart)-.19)/1.44);return u*u*(3-2*u);};
   window.ndIntroDiceBonus=age=>{const u=turn(age);return 11.2*u*u*(3-2*u);};
   window.ndIntroDiceTilt=age=>{
    const u=turn(age),envelope=Math.sin(Math.PI*u);
@@ -81,12 +82,14 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   const target={x:rect.left+rect.width*.5,y:rect.top+rect.height*.325,d:photoTarget.offsetWidth};
   const origin=window.ndCoverFx.source();
   // The moving element is the logo's real metal mesh, not the photographed cut-out.
-  const airborne=window.ndCoverFx.takeOff();
+  const airborne=window.ndCoverFx.ready()&&(photoTarget.classList.contains('metal-rendered')||document.documentElement.dataset.introDieRenderer==='fallback');
   if(airborne&&takeoffAt===undefined)takeoffAt=t;
   const elapsed=Math.max(0,t-(takeoffAt??t));
   const windowToSeat=Math.max(.5,flightStart+flight.travel-(takeoffAt??t));
   const local=elapsed<windowToSeat?elapsed*flight.travel/windowToSeat:flight.travel+elapsed-windowToSeat;
   if(airborne||t>=flightStart+1.55){
+  const fade=clamp(elapsed/.34);
+  if(airborne)window.ndCoverFx.wakeAt(fade*fade*(3-2*fade),clamp((local-.18)/1.05));
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
   if(local>=flight.total||!airborne){
@@ -94,7 +97,7 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
    photoTarget.dataset.flightPhase='settled';
   }else{
    photoTarget.style.zIndex='-1';
-   photoTarget.style.opacity='1';
+   photoTarget.style.opacity=String(fade*fade*(3-2*fade));
    photoTarget.style.transform='translate(-50%,-50%) translate('+(pose.x-target.x)+'px,'+(pose.y-target.y)+'px) scale('+pose.sx+','+pose.sy+')';
   }
   }

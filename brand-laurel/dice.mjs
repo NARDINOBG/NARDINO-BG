@@ -28,6 +28,23 @@ function logoPose(Matrix,age,reduced){
    .rotateAxisAngle(0,0,1,-7+12*Math.sin(phase));
 }
 
+// Interpolate rigid orientations without shearing the rounded gold mesh.
+function blendDiePose(Matrix,a,b,t){
+ if(t<=0)return a;if(t>=1)return b;
+ const read=m=>{
+  let x,y,z,w;const r=m.m11+m.m22+m.m33;
+  if(r>0){const s=2*Math.sqrt(r+1);w=s/4;x=(m.m23-m.m32)/s;y=(m.m31-m.m13)/s;z=(m.m12-m.m21)/s;}
+  else if(m.m11>m.m22&&m.m11>m.m33){const s=2*Math.sqrt(1+m.m11-m.m22-m.m33);w=(m.m23-m.m32)/s;x=s/4;y=(m.m21+m.m12)/s;z=(m.m31+m.m13)/s;}
+  else if(m.m22>m.m33){const s=2*Math.sqrt(1+m.m22-m.m11-m.m33);w=(m.m31-m.m13)/s;x=(m.m21+m.m12)/s;y=s/4;z=(m.m32+m.m23)/s;}
+  else{const s=2*Math.sqrt(1+m.m33-m.m11-m.m22);w=(m.m12-m.m21)/s;x=(m.m31+m.m13)/s;y=(m.m32+m.m23)/s;z=s/4;}
+  return [x,y,z,w];
+ };
+ const p=read(a),q=read(b);
+ if(p.reduce((dot,v,j)=>dot+v*q[j],0)<0)for(let j=0;j<4;j++)q[j]=-q[j];
+ const lerped=p.map((v,j)=>v+(q[j]-v)*t),norm=Math.hypot(...lerped);
+ const [x,y,z,w]=lerped.map(v=>v/norm),u=Math.hypot(x,y,z);
+ return u<1e-6?new Matrix():new Matrix().rotateAxisAngle(x/u,y/u,z/u,Math.atan2(u,w)*360/Math.PI);
+}
 function enablePhaseFallback(die,ageAt,monitor=null){
  const view=die.ownerDocument.defaultView;
  const Matrix=view.DOMMatrix || view.WebKitCSSMatrix;
@@ -407,7 +424,7 @@ function steadyMacClock(){
   return phase;
  };
 }
-function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null}={}) {
+function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=null,poseBonus=()=>0,poseTilt=()=>null,poseStart=()=>1}={}) {
   const die = root.querySelector('.dice');
   if (!die) return;
   const cube = die.querySelector('.cube');
@@ -569,9 +586,15 @@ function enableMetalDice(root,ageAt,{allowsMotion=()=>true,minFrameMs=0,monitor=
       const age=steadyAge?steadyAge(realAge):realAge;
       // The touch handler already knows the pose; do not force computed style on every frame.
       const manual=liveShellPoses.get(shell)??transformOf(shell);
-      let matrix = manual.multiply(logoPose(Matrix,age+poseBonus(realAge),reduced));
+      let pose=logoPose(Matrix,age+poseBonus(realAge),reduced);
       const tilt=reduced?null:poseTilt(realAge);
-      if(tilt)matrix=matrix.rotateAxisAngle(1,0,0,tilt[0]).rotateAxisAngle(0,0,1,tilt[1]);
+      if(tilt)pose=pose.rotateAxisAngle(1,0,0,tilt[0]).rotateAxisAngle(0,0,1,tilt[1]);
+      const blend=reduced?1:poseStart(realAge);
+      if(blend<1){
+       const grounded=new Matrix().rotateAxisAngle(1,0,0,-34).rotateAxisAngle(0,1,0,31).rotateAxisAngle(0,0,1,-12);
+       pose=blendDiePose(Matrix,grounded,pose,blend);
+      }
+      const matrix=manual.multiply(pose);
       const hover = reduced ? 0 : .025 * Math.sin(age*1000 / 810);
       if(!reduced&&now>=nextGlint&&matrix.m33>.68&&!die.classList.contains('nd-dragging')){
         glintAt=now;glintMs=inRange(380,605);nextGlint=now+inRange(8400,19300);
@@ -627,7 +650,7 @@ export function mountLaurelDice(root,onTap,{menu=false}={}){
    return Math.max(0,(view.performance.timeOrigin+now-start)/1000-.6);
   };
   const monitor=menu?menuVisibility(die):null;
-  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null});
+  const live=enableMetalDice(root,ageAt,{monitor,poseBonus:isHeader?()=>0:age=>view.ndIntroDiceBonus?.(age)??0,poseTilt:isHeader?()=>null:age=>view.ndIntroDiceTilt?.(age)??null,poseStart:isHeader?()=>1:age=>view.ndIntroDiceStart?.(age)??1});
   if(!live){
    if(isHeader)enablePhaseFallback(die,ageAt,monitor);
    else sparkleFallback(die);
