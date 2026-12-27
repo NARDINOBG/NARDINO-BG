@@ -11,19 +11,19 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "./icons/nardino-raised-192.png",
+      "src": "./icons/nardino-floating-dice-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/nardino-raised-512.png",
+      "src": "./icons/nardino-floating-dice-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/nardino-raised-512.png",
+      "src": "./icons/nardino-floating-dice-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
