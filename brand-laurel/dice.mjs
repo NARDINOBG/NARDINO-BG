@@ -38,6 +38,25 @@ export function turnLogoDie(Matrix,pose,dx,dy){
  return degrees?new Matrix().rotateAxisAngle(-dy/degrees,dx/degrees,0,degrees).multiply(pose):pose;
 }
 
+export const logoDragGain=width=>Math.min(1.35,115/Math.max(70,width));
+export function logoFlick(samples,now,gain,carry,grabbedAt,idleSpeed=.032,maxSpeed=2){
+ if(samples.length<2)return null;
+ const last=samples.at(-1);
+ const recent=samples.find(sample=>sample.time>=last.time-35&&sample!==last)||samples.at(-2);
+ const earlier=samples.find(sample=>sample.time>=last.time-82&&sample!==last)||recent;
+ const latestX=last.x-recent.x,latestY=last.y-recent.y;
+ const reversing=Math.hypot(latestX,latestY)>=3&&
+  (last.x-earlier.x)*latestX+(last.y-earlier.y)*latestY<=0;
+ const first=reversing?recent:earlier;
+ const dx=last.x-first.x,dy=last.y-first.y,distance=Math.hypot(dx,dy);
+ if(!distance)return null;
+ const x=dx/distance,y=dy/distance,heldStill=Math.max(0,now-last.time-34);
+ const speed=distance*gain/Math.max(12,last.time-first.time);
+ const aligned=carry?Math.max(0,carry.x*x+carry.y*y):0;
+ const boost=aligned*Math.max(0,(carry?.speed||0)-idleSpeed)*.40*Math.exp(-(now-grabbedAt)/125);
+ return {x,y,speed:Math.max(idleSpeed,Math.min(maxSpeed,(speed*1.32+boost)*Math.exp(-heldStill/76)))};
+}
+
 // Interpolate rigid orientations without shearing the rounded gold mesh.
 function blendDiePose(Matrix,a,b,t){
  if(t<=0)return a;if(t>=1)return b;
@@ -184,23 +203,7 @@ function enableBrandDice(root,onTap){
    if(!frame)frame=view.requestAnimationFrame(coast);
   }
   function launch(now){
-   const last=samples.at(-1);
-   const recent=samples.find(sample=>sample.time>=last.time-35&&sample!==last)||samples.at(-2);
-   const earlier=samples.find(sample=>sample.time>=last.time-82&&sample!==last)||recent;
-   const latestX=last.x-recent.x,latestY=last.y-recent.y;
-   const reversing=Math.hypot(latestX,latestY)>=3&&
-     (last.x-earlier.x)*latestX+(last.y-earlier.y)*latestY<=0;
-   const first=reversing?recent:earlier;
-   const dx=last.x-first.x,dy=last.y-first.y;
-   const distance=Math.hypot(dx,dy);
-   if(!distance)return;
-   const x=dx/distance,y=dy/distance;
-   const heldStill=Math.max(0,now-last.time-34);
-   const speed=distance*Math.min(1.35,115/gripSize)/Math.max(12,last.time-first.time);
-   // Another flick in the same direction adds to the exposed die's remaining momentum.
-   const aligned=carry ? Math.max(0,carry.x*x+carry.y*y) : 0;
-   const boost=aligned*Math.max(0,(carry?.speed||0)-idleSpeed)*.40*Math.exp(-(now-grabbedAt)/125);
-   spin={x,y,speed:Math.max(idleSpeed,Math.min(maxSpeed,(speed*1.32+boost)*Math.exp(-heldStill/76)))};
+   spin=logoFlick(samples,now,logoDragGain(gripSize),carry,grabbedAt,idleSpeed,maxSpeed);
   }
   function release(allowTap=false){
    if(pointer===null)return;
@@ -244,7 +247,7 @@ function enableBrandDice(root,onTap){
    const time=view.performance.now();
    samples.push({x,y,time});
    while(samples.length>2&&samples[1].time<time-82)samples.shift();
-   const gain=Math.min(1.35,115/gripSize);
+   const gain=logoDragGain(gripSize);
    turn(dx*gain,dy*gain);
    lastX=x;
    lastY=y;

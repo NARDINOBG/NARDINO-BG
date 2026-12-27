@@ -1,4 +1,4 @@
-import {createLogoDiePainter,logoPhasePose,turnLogoDie} from './brand-laurel/dice.mjs?v=508';
+import {createLogoDiePainter,logoPhasePose,turnLogoDie,logoDragGain,logoFlick} from './brand-laurel/dice.mjs?v=533';
 // The two decorative menu dice live in their existing slot, measured in
 // slot-height units. This simulation never touches the logo die or game dice.
 const radius=.335, dt=1/120, speed=.155;
@@ -211,42 +211,36 @@ export function mountMenuOrbit(routes){
  function release(a,id,keepMomentum){
   if(a.held?.id!==id)return;
   const held=a.held,last=held.samples.at(-1),now=performance.now();
-  const recent=held.samples.find(t=>t.at>=last.at-35&&t!==last)||held.samples.at(-2);
-  const earlier=held.samples.find(t=>t.at>=last.at-82&&t!==last)||recent;
-  if(keepMomentum&&recent&&earlier){
-   const lx=last.x-recent.x,ly=last.y-recent.y;
-   const reverse=Math.hypot(lx,ly)>=3&&((last.x-earlier.x)*lx+(last.y-earlier.y)*ly<=0);
-   const first=reverse?recent:earlier,dx=last.x-first.x,dy=last.y-first.y,length=Math.hypot(dx,dy);
-   if(length){
-    const x=dx/length,y=dy/length;
-    const aligned=Math.max(0,x*held.carryX+y*held.carryY);
-    const boost=aligned*.40*Math.exp(-(now-held.start)/125);
-    const raw=length*held.gain/Math.max(12,last.at-first.at);
-    const speed=Math.max(logoIdle,Math.min(logoMax,(raw*1.32+boost)*Math.exp(-Math.max(0,now-last.at-34)/76)));
-    a.vxSpin=x*(speed-logoIdle)*1000;a.vySpin=y*(speed-logoIdle)*1000;
-   }
-  }else if(keepMomentum&&held.id.startsWith?.('touch:')&&now-held.start<320){
+  const carrySpeed=Math.hypot(held.carryX,held.carryY);
+  const carry=carrySpeed?{x:held.carryX/carrySpeed,y:held.carryY/carrySpeed,speed:carrySpeed+logoIdle}:null;
+  const flick=keepMomentum?logoFlick(held.samples,now,held.gain,carry,held.start,logoIdle,logoMax):null;
+  if(flick){
+   a.vxSpin=flick.x*(flick.speed-logoIdle)*1000;
+   a.vySpin=flick.y*(flick.speed-logoIdle)*1000;
+  }else if(keepMomentum&&held.samples.length===1&&held.id.startsWith?.('touch:')&&now-held.start<320){
    rotateGrab(a,16,-7);a.touched=true;
    a.vxSpin=98;a.vySpin=-34.3;
   }
+  a.mouseCoast=held.kind==='mouse'&&!!flick;
   a.held=null;delete a.hit.dataset.grabbing;
  }
- function beginGrab(a,id,x,y){
+ function beginGrab(a,id,x,y,kind){
   if(!ok()||!stage.hasAttribute('data-running'))return false;
-  if(a.held)release(a,a.held.id,false);
+  if(a.held||actors.some(actor=>actor.held?.id===id))return false;
   const at=performance.now();
-  a.held={id,x,y,start:at,gain:Math.min(1.35,115/Math.max(70,unit*.47)),samples:[{x,y,at}],
+  a.held={id,x,y,kind,start:at,gain:logoDragGain(kind==='mouse'?a.hit.getBoundingClientRect().width:unit*.47),samples:[{x,y,time:at}],
    carryX:a.vxSpin/1000,carryY:a.vySpin/1000};
   a.vxSpin=a.vySpin=0;
   a.hit.dataset.grabbing='';
   return true;
  }
- function moveGrab(a,x,y){
+ function moveGrab(a,x,y,stamp){
   const held=a.held,dx=x-held.x,dy=y-held.y;
-  if(Math.hypot(dx,dy)<(held.samples.length===1?2:.35))return;
-  const at=performance.now();
-  held.samples.push({x,y,at});
-  while(held.samples.length>2&&held.samples[1].at<at-82)held.samples.shift();
+  if(Math.hypot(dx,dy)<(held.samples.length===1?2:held.kind==='mouse'?.01:.35))return;
+  const now=performance.now(),previous=held.samples.at(-1).time;
+  const time=Number.isFinite(stamp)&&stamp>0&&stamp<=now+2?Math.max(previous,stamp):now;
+  held.samples.push({x,y,time});
+  while(held.samples.length>2&&held.samples[1].time<time-82)held.samples.shift();
   rotateGrab(a,dx*held.gain,dy*held.gain);a.touched=true;
   held.x=x;held.y=y;
   lastArt=-Infinity;
@@ -265,14 +259,15 @@ export function mountMenuOrbit(routes){
   a.hit.addEventListener('touchstart',e=>{
    if(e.touches.length!==1)return;
    const t=e.changedTouches[0];
-   if(t&&beginGrab(a,touchId(t),t.clientX,t.clientY)&&e.cancelable)e.preventDefault();
+   if(t&&beginGrab(a,touchId(t),t.clientX,t.clientY,'touch')&&e.cancelable)e.preventDefault();
   },{passive:false});
   a.hit.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='touch'||e.button!==0||!beginGrab(a,e.pointerId,e.clientX,e.clientY))return;
+   if(e.pointerType==='touch'||e.button!==0||!beginGrab(a,e.pointerId,e.clientX,e.clientY,e.pointerType||'mouse'))return;
    try{a.hit.setPointerCapture(e.pointerId);}catch{/* Window listeners also track the drag. */}
    e.preventDefault();
   });
-  a.hit.addEventListener('lostpointercapture',e=>release(a,e.pointerId,false));
+  // A mouse grip follows window events even if WebKit drops capture.
+  a.hit.addEventListener('lostpointercapture',e=>{if(a.held?.kind!=='mouse')release(a,e.pointerId,false);});
  }
  window.addEventListener('touchmove',e=>{
   for(const t of e.changedTouches){
@@ -290,14 +285,29 @@ export function mountMenuOrbit(routes){
    }
   }
  },capture);
+ function mouseRelease(a,e){
+  if(a.held?.id===undefined)return;
+  if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))moveGrab(a,e.clientX,e.clientY,e.timeStamp);
+  release(a,a.held.id,true);
+ }
  window.addEventListener('pointermove',e=>{
   const a=actors.find(a=>a.held?.id===e.pointerId);if(!a)return;
-  if(e.pointerType==='mouse'&&e.buttons===0){release(a,e.pointerId,false);return;}
-  moveGrab(a,e.clientX,e.clientY);
+  if(a.held.kind==='mouse'&&e.buttons===0){release(a,e.pointerId,true);return;}
+  const samples=e.getCoalescedEvents?.()||[];
+  for(const p of samples)moveGrab(a,p.clientX,p.clientY,p.timeStamp);
+  moveGrab(a,e.clientX,e.clientY,e.timeStamp);
  },capture);
- for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{
-  for(const a of actors)release(a,e.pointerId,name==='pointerup');
+ window.addEventListener('pointerup',e=>{
+  const a=actors.find(a=>a.held?.id===e.pointerId);if(a)mouseRelease(a,e);
  },capture);
+ window.addEventListener('pointercancel',e=>{
+  const a=actors.find(a=>a.held?.id===e.pointerId);if(a)release(a,e.pointerId,a.held.kind==='mouse');
+ },capture);
+ window.addEventListener('mouseup',e=>{
+  if(e.button!==0)return;
+  const a=actors.find(a=>a.held?.kind==='mouse');if(a)mouseRelease(a,e);
+ },capture);
+
 
  const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&!root.hasAttribute('data-nd-intro')&&unit>0;
  function fit(preserveScreen=false){
@@ -494,7 +504,7 @@ export function mountMenuOrbit(routes){
     actor.vxSpin*=decay;actor.vySpin*=decay;
    }
    mover.style.transform='translate3d('+(d.x*unit).toFixed(2)+'px,'+(d.y*unit).toFixed(2)+'px,0)';
-   if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>220))){
+   if(artwork||actor.held||(coasting&&(Math.abs(actor.vxSpin)+Math.abs(actor.vySpin)>(actor.mouseCoast?45:220)))){
     const phase=(((i?58:20)+actor.visualSpin*(i?-2.9:3.2))%96+96)%96;
     const pose=actor.pose?.multiply(logoPhasePose(Matrix,phase/96*Math.PI*2));
     let painted=false;
