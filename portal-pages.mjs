@@ -93,6 +93,7 @@ function contacts(){void renderFriends(root);}
 function messageForm(){
  const isFeedback=page==='feedback';
  const key='nardino-draft:'+page;
+ const singleSend=page==='contact';
  let draft={};
  try{draft=JSON.parse(localStorage.getItem(key)??'{}');}catch{}
  const form=element('form','','portal-fields');
@@ -101,20 +102,22 @@ function messageForm(){
  message.maxLength=3000;message.value=draft.message??'';
  const notice=status();
  const save=element('button',l('Save draft','ذخیرهٔ پیش‌نویس'),'portal-action');save.type='submit';
- const send=element('button',l('Send message','ارسال پیام'),'portal-action');send.type='submit';
- form.append(row('portal-actions',send,save,action(l('Copy message','کپی پیام'),()=>copy([subject.value,message.value].join('\n\n'),notice))));
+ const send=element('button',singleSend?l('Send','ارسال'):l('Send message','ارسال پیام'),'portal-action');send.type='submit';
+ const buttons=row(singleSend?'portal-actions contact-actions':'portal-actions',send);
+ if(!singleSend)buttons.append(save,action(l('Copy message','کپی پیام'),()=>copy([subject.value,message.value].join('\n\n'),notice)));
+ form.append(buttons);
  form.onsubmit=async event=>{
   event.preventDefault();
   if(send.disabled)return;
-  localStorage.setItem(key,JSON.stringify({subject:subject.value,message:message.value}));
+  if(!singleSend)try{localStorage.setItem(key,JSON.stringify({subject:subject.value,message:message.value}));}catch{}
   if(event.submitter===save){notice.textContent=l('Draft saved on this device.','پیش‌نویس روی این دستگاه ذخیره شد.');return;}
   send.disabled=true;
   try{
    const submitted=await sendSupport(page,subject.value.trim(),message.value.trim());
    if(!submitted){location.assign(accountURL(location.pathname));return;}
-   form.reset();subject.value='';message.value='';localStorage.removeItem(key);
+   form.reset();subject.value='';message.value='';try{localStorage.removeItem(key);}catch{}
    notice.textContent=l('Message received.','پیام دریافت شد.');
-  }catch{notice.textContent=l('Could not send. Your draft was saved.','ارسال انجام نشد. پیش‌نویس ذخیره شد.');}
+  }catch{notice.textContent=singleSend?l('Could not send. Your message is still here.','ارسال نشد. متن پیام هنوز اینجاست.'):l('Could not send. Your draft was saved.','ارسال انجام نشد. پیش‌نویس ذخیره شد.');}
   finally{send.disabled=false;}
  };
  root.append(form,notice);
