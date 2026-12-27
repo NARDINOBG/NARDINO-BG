@@ -60,6 +60,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=471';
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=472';
  document.body.insertBefore(frame,skip);
 })();

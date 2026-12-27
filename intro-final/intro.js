@@ -98,6 +98,10 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
   else document.documentElement.classList.add('nd-die-lifted');
   const pose=airborne?flight.pose(local,{w:vw,h:vh},origin,target):{x:target.x,y:target.y,sx:1,sy:1,phase:'settled'};
   photoTarget.dataset.flightPhase=pose.phase;
+  if(airborne&&local<2){
+   const u=clamp((local-.14)/1.86),e=u*u*(3-2*u);
+   photoTarget.style.filter=`saturate(${.76+.24*e}) contrast(${.89+.11*e}) brightness(${.93+.07*e})`;
+  }else photoTarget.style.removeProperty('filter');
   if(local>=flight.total||!airborne){
    photoTarget.style.transform='translate(-50%,-50%)';photoTarget.style.zIndex='';photoTarget.style.opacity='1';lateDone=true;
    photoTarget.dataset.flightPhase='settled';

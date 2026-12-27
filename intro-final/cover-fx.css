@@ -1,15 +1,7 @@
 .nd-wave-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden}
 .nd-wave-canvas[data-ready]{visibility:visible}
 .intro-sky:has(>.nd-wave-canvas[data-ready])::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
-html[data-plain-launch] #awaken .awaken-archive i{
- background:radial-gradient(ellipse,transparent 72%,#9c5c2720 76%,#47201096 81%,#ffe0a28c 85%,#fff3d2df 89%,#f6c678aa 92%,#ac6b396e 95%,transparent 100%);
-}
-html[data-plain-launch] #awaken .awaken-archive b{animation:nd-water-light 1.95s ease-in-out infinite alternate}
-@keyframes nd-water-light{
- from{box-shadow:0 0 8px #ffdf91,0 0 23px #ffaf4d83,0 0 43px #f0a54b4f;transform:scale(.82)}
- to{box-shadow:0 0 14px 2px #fff4c5,0 0 37px 5px #ffbc658f,0 0 59px #f0a54b71;transform:scale(1.18)}
-}
-@media(prefers-reduced-motion:reduce){html[data-plain-launch] #awaken .awaken-archive b{animation:none}}
+
 
 .nd-lift-shadow{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
  background:radial-gradient(ellipse,#100806c9 0%,#10080688 29%,#10080634 58%,transparent 74%)}
