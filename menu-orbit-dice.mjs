@@ -40,7 +40,9 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
   const step=elapsed*(d.impactFactor??1);
   d.x+=d.vx*step;d.y+=d.vy*step;
   let hit=contain(d,w,h,R);
-  for(const block of obstacles)if(bounceOrbitObstacle(d,block,R))hit=true;
+  for(const block of obstacles){
+   if(block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
+  }
   if(contain(d,w,h,R))hit=true;
   if(hit)onBarrier?.(d);
  }
@@ -100,6 +102,22 @@ export function bounceOrbitObstacle(d,b,R=radius){
  if(vn<0){d.vx-=2*vn*nx;d.vy-=2*vn*ny;return true;}
  return false;
 }
+// Rectangular picker clearance with viewport-aware escape routes, including narrow phones.
+export function keepOutsidePicker(d,b,w,h,R){
+ const margin=R+(b.padding??0);
+ const l=b.l-margin,r=b.r+margin,t=b.t-margin,z=b.z+margin;
+ if(d.x<=l||d.x>=r||d.y<=t||d.y>=z)return 0;
+ const choices=[];
+ if(l>=R)choices.push([d.x-l,'x',l,-1]);
+ if(r<=w-R)choices.push([r-d.x,'x',r,1]);
+ if(t>=R)choices.push([d.y-t,'y',t,-1]);
+ if(z<=h-R)choices.push([z-d.y,'y',z,1]);
+ if(!choices.length)return -1; // No visible corridor wide enough for a whole die.
+ const [,axis,edge,sign]=choices.sort((a,b)=>a[0]-b[0])[0];
+ d[axis]=edge;const velocity=axis==='x'?'vx':'vy';
+ const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;
+ return hit?1:0;
+}
 const logoCache=new WeakMap();
 function logoSilhouette(host){
  const brand=host.shadowRoot?.querySelector('.brand');
@@ -156,11 +174,21 @@ export function mountMenuOrbit(routes){
  let landscape=false,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const layer=section.closest('.lab-entry');
+ let pickerBlock=null,fullBoardPreview=false;
+ const activeBoardPicker=()=>layer?.querySelector('.lab-cosmetics-picker[open]:has(.lab-cosmetics-grid[data-section="board"],.lab-cosmetics-grid[data-section="all"])');
  function mapObstacles(){
-  if(!landscape||!layer){blocks=[];return;}
   const toBlock=(r,mask)=>({l:(r.left-originX)/unit,t:(r.top-originY)/unit,r:(r.right-originX)/unit,z:(r.bottom-originY)/unit,mask});
   const add=element=>{const a=element.getBoundingClientRect();if(a.width>1&&a.height>1&&getComputedStyle(element).visibility==='visible')blocks.push(toBlock(a));};
-  blocks=[];
+  blocks=[];pickerBlock=null;
+  const picker=activeBoardPicker();
+  if(picker&&unit>0){
+   const rect=picker.getBoundingClientRect();
+   if(rect.width>1&&rect.height>1){
+    pickerBlock={...toBlock(rect),picker:true,padding:Math.max(.035*(landscape?1.5:1),2/unit)};
+    blocks.push(pickerBlock);
+   }
+  }
+  if(!landscape||!layer)return;
   const card=section.querySelector('.lab-entry-card');
   if(card){
    const modes=section.querySelector('.lab-entry-modes');
@@ -310,7 +338,7 @@ export function mountMenuOrbit(routes){
  },capture);
 
 
- const ok=()=>slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&!root.hasAttribute('data-nd-intro')&&unit>0;
+ const ok=()=>!fullBoardPreview&&slot.isConnected&&!layer?.hidden&&!slot.hidden&&!section.hidden&&!document.hidden&&!reduced?.matches&&!root.hasAttribute('data-nd-intro')&&unit>0;
  function fit(preserveScreen=false){
   const r=slot.getBoundingClientRect();
   if(!r.height){unit=0;return;}
@@ -382,7 +410,11 @@ export function mountMenuOrbit(routes){
   pair=old.pair.map(d=>({...d,x:bound((old.x+d.x*old.unit-originX)/unit,width),
    y:bound((old.y+d.y*old.unit-originY)/unit,height),vx:d.vx*ratio,vy:d.vy*ratio}));
   spin=old.spin;spinKick=old.spinKick||0;scatter=old.scatter||0;burstAge=old.burstAge??0;arrival=null;
-  for(const d of pair){for(const block of blocks)bounceOrbitObstacle(d,block,bodyRadius);contain(d,width,height,bodyRadius);}
+  for(const d of pair){
+   for(const block of blocks)if(!block.picker)bounceOrbitObstacle(d,block,bodyRadius);
+   contain(d,width,height,bodyRadius);
+   if(pickerBlock)keepOutsidePicker(d,pickerBlock,width,height,bodyRadius);
+  }
   return true;
  }
  function persist(){
@@ -392,6 +424,7 @@ export function mountMenuOrbit(routes){
  function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);cancelAnimationFrame(raf);timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
   clearInterval(watchdog);dragEvents.abort();stop();stage.remove();boxWatch?.disconnect();stateWatch.disconnect();
+  document.removeEventListener('nardino-orbit-obstacles',refresh);
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
   window.removeEventListener('resize',refresh);window.visualViewport?.removeEventListener('resize',refresh);
@@ -400,7 +433,8 @@ export function mountMenuOrbit(routes){
  function refresh(){
   if(!layer?.isConnected){dispose();return;}
   const route=activeRoute();
-  if(!route){stop();return;}
+  fullBoardPreview=Boolean(document.querySelector('.lab-board-detail[open]'));
+  if(!route||fullBoardPreview){stop();return;}
   const switched=route.slot!==slot;
   if(switched){
    delete slot.dataset.ndOrbitRunning;
@@ -414,6 +448,7 @@ export function mountMenuOrbit(routes){
   }
   fit(switched);
   if(!ok()){stop();return;}
+  if(activeBoardPicker()){mapObstacles();arrival=null;}
   if(raf){
    if(switched&&stage.hasAttribute('data-running'))slot.dataset.ndOrbitRunning='';
    return;
@@ -450,6 +485,7 @@ export function mountMenuOrbit(routes){
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
+  if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
    // Accelerate without a braking segment before first contact.
@@ -498,6 +534,8 @@ export function mountMenuOrbit(routes){
    const n=i?-1:1;
    d.rx=(d.rx+turnElapsed*8*n)%360;d.ry=(d.ry+turnElapsed*(i?10:11)*n)%360;d.rz=(d.rz+turnElapsed*4*n)%360;
    const actor=actors[i],{mover,die,metal}=actor;
+   // A die/die collision can move a body back into the panel after the wall step.
+   mover.style.visibility=pickerBlock&&keepOutsidePicker(d,pickerBlock,width,height,bodyRadius)===-1?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.
    // Advance the same visual phase after release so there is no catch-up jump.
    if(actor.visualSpin===null)actor.visualSpin=spin;
@@ -550,6 +588,7 @@ export function mountMenuOrbit(routes){
   if(!raf&&!timer)refresh();
  },1300);
  window.addEventListener('focus',refresh,{signal:dragEvents.signal});
+ document.addEventListener('nardino-orbit-obstacles',refresh);
  document.addEventListener('visibilitychange',refresh);window.addEventListener('pagehide',persist);
  window.addEventListener('pageshow',refresh);window.addEventListener('nardino-menu-revealed',refresh);
  window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});
