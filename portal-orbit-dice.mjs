@@ -23,8 +23,9 @@ export function findDiceArena(view, boxes, edge){
 }
 
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
+const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-if(main&&body.classList.contains('nd-board-page')&&window.top===window.self){
+if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===window.self)){
  const slot=document.createElement('span'), gauge=document.createElement('span');
  slot.hidden=true;
  slot.setAttribute('aria-hidden','true');
@@ -39,10 +40,10 @@ if(main&&body.classList.contains('nd-board-page')&&window.top===window.self){
  const measure=()=>{
   raf=0;
   const viewport=window.visualViewport, x=viewport?.offsetLeft||0,y=viewport?.offsetTop||0;
-  const brand=main.querySelector('nardino-logo'), b=brand&&visible(brand);
+  const brand=main.querySelector('nardino-logo'), b=brand&&(friendsLane?brand.getBoundingClientRect():visible(brand));
   const denied=root.matches('[data-access="pending"],[data-access="error"]')||
    (main.matches('.portal-page')&&root.dataset.nardinoAccess&&root.dataset.nardinoAccess!=='granted');
-  const blocked=body.matches('[data-account-loading]')||denied||!b||reduce.matches||
+  const blocked=body.matches('[data-account-loading]')||denied||!b||b.width<2||reduce.matches||
    !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')||
    !!document.activeElement?.matches('input,select,textarea,[contenteditable="true"]');
   if(blocked){slot.hidden=true;return;}
@@ -56,7 +57,14 @@ if(main&&body.classList.contains('nd-board-page')&&window.top===window.self){
    el.matches('#account,#portalPage')&&el.children.length?[...el.children]:[el]);
   const boxes=[b,...[...inner,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
    .map(visible).filter(Boolean)];
-  const a=findDiceArena(view,boxes,edge);
+  let a;
+  if(friendsLane){
+   const lane=friendsLane.getBoundingClientRect();
+   const left=Math.max(view.left,lane.left),right=Math.min(view.right,lane.right);
+   const top=Math.max(view.top,lane.top,b.bottom+2),bottom=Math.min(view.bottom,lane.bottom);
+   // The Friends lane is reserved in the document: no form, tabs or list can use it.
+   if(right-left>=edge*2.6&&bottom-top>=edge*1.55)a={left,top,width:right-left,height:bottom-top};
+  }else a=findDiceArena(view,boxes,edge);
   if(!a){slot.hidden=true;return;}
   const next=[a.left,a.top,a.width,a.height].map(v=>v.toFixed(2)).join(':');
   const moved=next!==key;if(moved){key=next;slot.style.cssText=fixed+'left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';}
