@@ -1515,6 +1515,35 @@ function showEntryMenu(board,openAI){
   if(p==='friend'&&sub==='invite'&&!setup.classList.contains('lab-invite-confirm'))showInviteConfirmation(history.state?.labPrivateBooking||confirmingBooking,false);
  }
  window.addEventListener('popstate',syncRoute);
+ // An in-menu edge swipe takes the same path as the visible Back button.
+ // Claim only the left gutter of an active submenu, not game gestures.
+ const edgeBackWidth=24;
+ let edgeBack=null;
+ const canSwipeBack=()=>layer.isConnected&&!layer.hidden&&layout.hidden
+   &&!back.hidden&&!back.disabled&&!picker.open&&!document.documentElement.hasAttribute('data-nd-intro');
+ window.addEventListener('touchstart',event=>{
+  edgeBack=null;
+  if(!canSwipeBack()||event.touches.length!==1||!event.cancelable)return;
+  const touch=event.touches[0];
+  if(touch.clientX>edgeBackWidth||touch.clientX<0)return;
+  if(event.target instanceof Element&&event.target.closest('button,a,input,select,textarea,[role="button"],[contenteditable],nardino-logo'))return;
+  edgeBack={id:touch.identifier,x:touch.clientX,y:touch.clientY,route:location.href};
+  event.preventDefault();
+ },{capture:true,passive:false});
+ window.addEventListener('touchmove',event=>{
+  if(!edgeBack)return;
+  if(event.touches.length!==1){edgeBack=null;return;}
+  if(event.cancelable)event.preventDefault();
+ },{capture:true,passive:false});
+ window.addEventListener('touchend',event=>{
+  const gesture=edgeBack;edgeBack=null;
+  if(!gesture||!canSwipeBack()||gesture.route!==location.href)return;
+  const ended=Array.from(event.changedTouches).find(t=>t.identifier===gesture.id);
+  if(!ended)return;
+  const dx=ended.clientX-gesture.x,dy=Math.abs(ended.clientY-gesture.y);
+  if(dx>=56&&dx>dy*1.55)back.click();
+ },{capture:true,passive:true});
+ window.addEventListener('touchcancel',()=>{edgeBack=null;},{capture:true,passive:true});
  friends.addEventListener('click',()=>launchWithRing(friends,()=>goPanel('friend')));
  quick.addEventListener('click',()=>launchWithRing(quick,()=>{goPanel('quick');beginDirectSearch();}));
  tournaments?.addEventListener('click',()=>launchWithRing(tournaments,()=>goPanel('tournament')));
