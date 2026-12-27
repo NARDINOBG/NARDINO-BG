@@ -1,3 +1,4 @@
+import {openMainShare} from './main-share.mjs?v=521';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount} from './account-gate.mjs?v=511&document=1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
@@ -1611,7 +1612,9 @@ function showEntryMenu(board,openAI){
   const a=document.createElement('a'),u=new URL(path,location.href);
   u.searchParams.set('lang',fa?'fa':'en');a.href=u.href;a.textContent=fa?faText:en;return a;
  };
- const shareTool=menuLink('./share.html','Share','اشتراک‌گذاری');
+ const shareTool=makeToolsButton(fa?'اشتراک‌گذاری':'Share');
+ shareTool.setAttribute('aria-haspopup','dialog');
+ shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
  const accountTool=menuLink('./account.html','Account','حساب کاربری');
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
  const notificationSettings=document.createElement('details');notificationSettings.id='match-notification-settings';
@@ -1822,6 +1825,10 @@ function showEntryMenu(board,openAI){
  let blinkOff;const stopBlink=()=>{blinkOff?.();blinkOff=null;};startBlink();layer.focus({preventScroll:true});
  const routeParams=new URLSearchParams(location.search),initialPanel=selectedPanel();
  if(initialPanel)showAppearance(initialPanel,initialPanel==='friend'?null:'modern');
+ if(!initialPanel&&routeParams.get('share')==='1'&&!routeParams.has('friend')&&!routeParams.has('quick')&&!routeParams.has('look')){
+  const clean=new URL(location.href);clean.searchParams.delete('share');history.replaceState(history.state,'',clean);
+  openMainShare({fa,restoreFocus:menuToggle});
+ }
  if(initialPanel==='friend'&&step()==='invite'&&validKey(history.state?.labPrivateBooking))showInviteConfirmation(history.state.labPrivateBooking,false);
  if(routeParams.get('quick')==='start'){
   if(initialPanel!=='quick')showAppearance('quick');
