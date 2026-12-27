@@ -1,0 +1,33 @@
+/* One menu toolbar. This stylesheet is not loaded by playing boards. */
+:root{
+ --nd-menu-tools-top:max(7px,calc(env(safe-area-inset-top,0px) + 4px));
+ --nd-menu-tools-right:max(10px,calc(env(safe-area-inset-right,0px) + 4px));
+ --nd-menu-tools-size:44px;--nd-menu-tools-gap:8px;
+ --nd-menu-tools-fill:#321b27;--nd-menu-tools-border:#bd9458;--nd-menu-tools-ink:#fce1a7;
+}
+html:not(.board-lab-page) body{
+ --nardino-header-top:var(--nd-menu-tools-top);
+ --nardino-header-end:var(--nd-menu-tools-right);
+ --nardino-header-action-size:var(--nd-menu-tools-size);
+ --nardino-header-action-gap:var(--nd-menu-tools-gap);
+}
+html:not(.board-lab-page) body button.nardino-toolbar-button:is(.site-back-button,[data-nardino-help],.site-notification-bell):not(.board-toolbar-control),
+html.board-lab-page body.board-lab .lab-entry .lab-entry-tool-row > button:is(.lab-entry-back,.lab-entry-help,.lab-entry-hamburger,.site-notification-bell){
+ box-sizing:border-box;width:var(--nd-menu-tools-size);height:var(--nd-menu-tools-size);
+ min-width:var(--nd-menu-tools-size);min-height:var(--nd-menu-tools-size);
+ border:1px solid var(--nd-menu-tools-border);border-radius:9px!important;
+ background:var(--nd-menu-tools-fill);color:var(--nd-menu-tools-ink);box-shadow:none;
+}
+html:not(.board-lab-page) body button.nardino-toolbar-button:is(.site-back-button,[data-nardino-help],.site-notification-bell):not(.board-toolbar-control){
+ top:var(--nd-menu-tools-top);
+}
+html:not(.board-lab-page) body button.nardino-toolbar-button:is(.site-back-button,[data-nardino-help]):not(.board-toolbar-control) .site-back-label{display:none}
+html:not(.board-lab-page) body button.nardino-toolbar-button:is(.site-back-button,[data-nardino-help],.site-notification-bell):not(.board-toolbar-control) > :is(svg,.nardino-toolbar-icon),
+html.board-lab-page body.board-lab .lab-entry .lab-entry-tool-row > button:is(.lab-entry-back,.lab-entry-help,.lab-entry-hamburger,.site-notification-bell) > :is(svg,.nardino-toolbar-icon){
+ width:24px;height:24px;
+}
+html.board-lab-page body.board-lab .lab-entry .lab-entry-tools{
+ top:var(--nd-menu-tools-top);right:var(--nd-menu-tools-right);
+}
+html.board-lab-page body.board-lab .lab-entry .lab-entry-tool-row{gap:var(--nd-menu-tools-gap)}
+html body.nd-feedback-page button.nardino-toolbar-button:not(.board-toolbar-control){position:absolute;top:var(--nd-menu-tools-top)}

@@ -1,6 +1,6 @@
 html body.nd-board-page.nd-feedback-page .portal-top{position:static}
 html body.nd-board-page.nd-feedback-page :is(.portal-top nardino-logo, nardino-logo.nd-portal-logo){position:absolute!important}
-body.nd-feedback-page button.nardino-toolbar-button{position:absolute;top:var(--feedback-toolbar-top,10px)}
+body.nd-feedback-page button.nardino-toolbar-button{position:absolute}
 .nd-feedback-page .feedback-stars{display:flex;align-items:center;gap:6px;direction:ltr;flex-wrap:nowrap}
 .nd-feedback-page .feedback-stars .feedback-star{
  position:relative;display:grid;place-items:center;flex:0 1 46px;
