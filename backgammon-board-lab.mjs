@@ -301,7 +301,10 @@ function boardMiniFace(id,look,side){
  const stack=(i,n,fromTop,dark)=>{
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
-   const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):(fromTop?12+j*4:92-j*4);
+   // The modern mini stacks sit against the inner frame; preserve checker size and stack spacing.
+   const modernRadius=(intro?3.07:2.925)*previewCheckerGrowth;
+   const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):
+    (fromTop?7.4+modernRadius+j*4:96.6-modernRadius-j*4);
    if(intro){
     const metal=dark?'bronze':'gold',edge=dark?'#eba27a':'#ffcf69';
     return '<g class="lab-intro-metal-checker" data-metal="'+metal+'" transform="translate('+x+' '+y+') scale('+previewCheckerGrowth+')">'+
