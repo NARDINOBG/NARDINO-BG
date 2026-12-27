@@ -13,11 +13,21 @@ import {l,element,action,row} from './practice-ui.mjs';
 import {origin,key} from './nardino-auth-config.mjs';
 import {sessionKey,sessionExpiry,storedSession,refreshStoredSession} from './portal-session.mjs';
 const rememberKey=sessionKey+'-remember';
+const signupRememberKey=sessionKey+'-signup-remember';
+const normalizeEmail=value=>value.trim().toLowerCase();
+function pendingSignupRemember(){
+ try{
+  const pending=JSON.parse(localStorage.getItem(signupRememberKey)??'null');
+  if(pending?.until>Date.now()&&typeof pending.email==='string'&&typeof pending.keep==='boolean')return pending;
+  if(pending)localStorage.removeItem(signupRememberKey);
+ }catch{}
+ return null;
+}
 const panel=document.getElementById('account');
 const adminLogin=new URLSearchParams(location.search).get('admin')==='1';
 let accountReady=false;
 let screen='signin',message='',noticeKind='',busy=false,emailPassword='',emailRegistrationSubmitted=false;
-let duplicateEmail='';
+let duplicateEmail='',signupRemember=false;
 let recoverySession=null;
 const consent={accepted:false}, draft={};
 let providerPending=false;
@@ -343,11 +353,23 @@ function providerChoices(box){
 }
 function signInForm(box){
  const email=emailField(true),password=passwordField(false),remember=field(l('Keep me signed in on this device','در این دستگاه وارد بمان'),'checkbox','remember');
- remember.input.required=false;remember.input.checked=resume;
- remember.input.onchange=()=>{resume=remember.input.checked;};
+ remember.input.required=false;
+ const originalResume=resume;
+ let rememberChanged=false;
+ const updateRemember=()=>{
+  if(adminLogin||rememberChanged)return;
+  const pending=pendingSignupRemember();
+  remember.input.checked=pending?.email===normalizeEmail(email.input.value)?pending.keep:originalResume;
+ };
+ updateRemember();
+ email.input.addEventListener('input',updateRemember);
+ email.input.addEventListener('change',updateRemember);
+ remember.input.onchange=()=>{rememberChanged=true;resume=remember.input.checked;};
  const form=formWith(email,password,...(adminLogin?[]:[remember]));
  authSubmit(form,l('Sign in','ورود'),async()=>{
   draft.email=email.input.value.trim();
+  updateRemember();
+  const keepOnDevice=remember.input.checked;
   let next;
   try{
    next=await request('/auth/v1/token?grant_type=password',{method:'POST',data:{email:draft.email,password:password.input.value}});
@@ -365,9 +387,11 @@ function signInForm(box){
    location.replace('./admin.html');return;
   }
   session=next;
-  resume=remember.input.checked;
+  resume=keepOnDevice;
   await loadProfile(true);
-  save();localStorage.setItem(rememberKey,String(resume));emailPassword='';continueToDestination();
+  save();localStorage.setItem(rememberKey,String(resume));
+  if(pendingSignupRemember()?.email===normalizeEmail(draft.email)){try{localStorage.removeItem(signupRememberKey);}catch{}}
+  emailPassword='';continueToDestination();
  });
  box.append(form);
 }
@@ -375,6 +399,9 @@ function emailSignUpForm(box){
  const email=emailField(false),password=passwordField(true);
  password.input.value=emailPassword;
  password.input.addEventListener('input',()=>{emailPassword=password.input.value;});
+ const remember=field(l('Remember me','مرا به خاطر بسپار'),'checkbox','signup-remember');
+ remember.input.required=false;remember.input.checked=signupRemember;
+ remember.input.onchange=()=>{signupRemember=remember.input.checked;};
  const form=formWith(email,password),guide=passwordGuide(password.input,l);
  if(duplicateEmail){
   const error=element('p',duplicateEmail==='pending'
@@ -393,10 +420,10 @@ function emailSignUpForm(box){
    email.input.removeAttribute('aria-invalid');email.input.removeAttribute('aria-describedby');
   },{once:true});
  }
- form.append(guide.group);
+ form.append(guide.group,remember.wrapper);
  authSubmit(form,l('Continue','ادامه'),async()=>{
   const problem=guide.update();if(problem)throw new Error(problem);
-  draft.email=email.input.value.trim();emailPassword=password.input.value;
+  draft.email=email.input.value.trim();emailPassword=password.input.value;signupRemember=remember.input.checked;
   screen='signup-details';noticeKind='';
  });
  box.append(form,actionWithClass(l('Back to sign in','بازگشت به ورود'),()=>setScreen('signin')));
@@ -469,6 +496,8 @@ function detailsForm(box,social){
    screen='signin';message=l('Email verification was unavailable. Please contact support before continuing.','تأیید ایمیل برای این ثبت‌نام در دسترس نبود. پیش از ادامه با پشتیبانی تماس بگیر.');
    noticeKind='error';
   }else{
+   try{localStorage.setItem(signupRememberKey,JSON.stringify({email:normalizeEmail(draft.email),keep:signupRemember,until:Date.now()+7*86400000}));}catch{}
+   signupRemember=false;
    emailRegistrationSubmitted=true;
    screen='verify';
   }
@@ -726,7 +755,7 @@ function accountDeletion(box){
    session=null;profile=null;user=null;providerPending=false;emailPassword='';duplicateEmail='';
    emailRegistrationSubmitted=false;consent.accepted=false;
    for(const name of Object.keys(draft))delete draft[name];
-   for(const name of [verificationKey,recoveryKey,sessionKey+'-return'])localStorage.removeItem(name);
+   for(const name of [verificationKey,recoveryKey,signupRememberKey,sessionKey+'-return'])localStorage.removeItem(name);
    for(const name of [providerKey,'nardino-admin-unlock'])sessionStorage.removeItem(name);
    save();
    screen='signin';noticeKind='success';
