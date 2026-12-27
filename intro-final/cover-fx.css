@@ -3,9 +3,9 @@
 .intro-sky:has(>.nd-wave-canvas[data-ready])::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
 
 
-.nd-lift-shadow{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-42%) rotate(-7deg);border-radius:50%;
-   background:radial-gradient(ellipse at 50% 41%,#0d0502ce 0%,#0d05028c 18%,transparent 58%),
-              radial-gradient(ellipse at 58% 53%,#1307028a 5%,#13070258 26%,transparent 70%)}
+.nd-lift-shadow{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-33%) rotate(-7deg);border-radius:50%;
+   background:radial-gradient(ellipse at 50% 33%,#0d0502f2 0%,#0d0502bb 18%,#10060262 39%,transparent 63%),
+              radial-gradient(ellipse at 58% 53%,#110602ad 5%,#13070278 28%,transparent 73%)}
 
 
 html[data-plain-launch] body:has(.nd-wave-canvas[data-ground-refracted]) .nd-boot-three{visibility:hidden}

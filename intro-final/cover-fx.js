@@ -21,7 +21,7 @@
   if(rise>=1){shadow?.remove();shadow=null;return;}
   const s=window.ndCoverFx.source();
   if(!shadow){shadow=document.createElement('span');shadow.className='nd-lift-shadow';scene.append(shadow);}
-  shadow.style.cssText='left:'+s.floorX+'px;top:'+s.floor+'px;width:'+(s.size*(.72+.25*rise))+'px;height:'+(s.size*(.24+.08*rise))+'px;opacity:'+(1-rise)**1.6;
+  shadow.style.cssText='left:'+s.floorX+'px;top:'+s.floor+'px;width:'+(s.size*(.72+.25*rise))+'px;height:'+(s.size*(.33+.06*rise))+'px;opacity:'+(1-rise)**1.6;
  }
  window.ndCoverFx={
   source(){
@@ -82,15 +82,15 @@
       vec2 feet=bent-dieFloor;
       // A tight contact core and a softer cast shadow on the wood.
       feet=vec2(feet.x,feet.y+.12*feet.x);
-      vec2 contact=feet/(dieRect.zw*vec2(.24,.039));
-      vec2 softShade=(feet-dieRect.zw*vec2(.035,.036))/(dieRect.zw*vec2(.34,.088));
-      float shade=.76*exp(-dot(contact,contact)*1.8)+.44*exp(-dot(softShade,softShade)*1.65);
-      board.rgb*=1.-min(.91,shade);
+      vec2 contact=feet/(dieRect.zw*vec2(.27,.046));
+      vec2 softShade=(feet-dieRect.zw*vec2(.039,.057))/(dieRect.zw*vec2(.35,.114));
+      float shade=.86*exp(-dot(contact,contact)*1.8)+.56*exp(-dot(softShade,softShade)*1.65);
+      board.rgb*=1.-min(.961,shade);
       vec2 uv=(bent-dieRect.xy)/dieRect.zw;
       if(uv.x>=0.&&uv.x<=1.&&uv.y>=0.&&uv.y<=1.){
         vec4 die=texture2D(three,uv);
         float luma=dot(die.rgb,vec3(.213,.715,.072));
-        vec3 gold=((mix(vec3(luma),die.rgb,.93)-.5)*1.04+.5)*.94;
+        vec3 gold=clamp(((mix(vec3(luma),die.rgb,1.09)-.5)*1.17+.5)*.98,0.,1.);
         board.rgb=mix(board.rgb,gold,die.a);
       }
     }
@@ -140,5 +140,5 @@
  gate.addEventListener('click',stop,{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
  }
- requestAnimationFrame(()=>setTimeout(startWaves,160));
+ requestAnimationFrame(()=>setTimeout(startWaves,90));
 })();
