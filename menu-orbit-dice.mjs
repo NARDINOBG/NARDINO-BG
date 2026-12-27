@@ -123,6 +123,27 @@ export function keepOutsidePicker(d,b,w,h,R){
  const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;
  return hit?1:0;
 }
+
+// Re-fit the contact path when the Mac logo finishes sizing after the entrance starts.
+export function fitMacArrivalContact(pair,arrival,R,height){
+ const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,Math.max(0,height/2-R));
+ const center=Math.min(height-R-Math.abs(offset),Math.max(R+Math.abs(offset),(pair[0].y+pair[1].y)/2));
+ pair[0].y=center-offset;pair[1].y=center+offset;
+ arrival.half=Math.sqrt(R*R-offset*offset)*.9995;
+ return arrival.half;
+}
+export function kickMacArrival(pair,w,h,R,travel,duration,drift){
+ // Both dice are still arriving; use the current scale, not the prior lane's velocity.
+ pair[0].vx=drift;pair[0].vy=0;pair[1].vx=-drift;pair[1].vy=0;
+ const bounced=advanceOrbitPair(pair,w,0,h,[],R);
+ if(!bounced){
+  // Bounds can shift on the exact frame of impact; don't lose the visible launch.
+  pair[0].vx=-drift;pair[1].vx=drift;
+ }
+ const factor=Math.max(1.8,impactSpeedFactor(travel,duration,drift)*1.22);
+ for(const d of pair){d.extraTarget=d.extraSpeed=factor-1;d.impactFactor=factor;d.lastWall=-99;}
+ return factor-1;
+}
 const logoCache=new WeakMap();
 function logoSilhouette(host){
  const brand=host.shadowRoot?.querySelector('.brand');
@@ -532,12 +553,17 @@ export function mountMenuOrbit(routes){
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
+   if(desktopMac)fitMacArrivalContact(pair,a,bodyRadius,height);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;
    pair[1].x=width+bodyRadius-(width*.5-a.half+bodyRadius)*u;
    if(t===1){
-    if(advanceOrbitPair(pair,width,0,height,[],bodyRadius)){
+    if(desktopMac){
+     const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
+     scatter=kickMacArrival(pair,width,height,bodyRadius,travel,a.duration,drift);
+     burstAge=0;spinKick=1.24;
+    }else if(advanceOrbitPair(pair,width,0,height,[],bodyRadius)){
      // Reflect the approach speed at contact before easing into cruising
      // speed; it must not visibly brake at the moment the dice touch.
      const travel=width*.5-a.half+bodyRadius,drift=speed*(landscape?4:1);
