@@ -12,3 +12,7 @@
 .legal-dialog::backdrop{background:#060a13c7}
 .legal-scroll{max-height:min(50dvh,460px);overflow:auto;overscroll-behavior:contain;padding-inline:4px}
 .legal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* Keep the opening logo position, but anchor it to the document on this reading page. */
+html body.nd-board-page.nd-legal-page .portal-top{position:static}
+html body.nd-board-page.nd-legal-page .portal-top nardino-logo{position:absolute!important}
