@@ -69,7 +69,7 @@ const ns = 'http://www.w3.org/2000/svg';
 const boardLooks={
  original:{en:'Felt',fa:'جیر',family:'modern',colors:['#0a1b39','#05132e','#091934','#b3935b','#a58149','#650e17','#41040b','#641a20','#460911','#603121','#e0ab62','#82482b','#101b31']},
  leather:{en:'Leather',fa:'چرم',family:'modern',colors:['#614834','#3c2b20','#503a2a','#ead6ac','#c1a47a','#8a6343','#573d29','#6a4b34','#2d2118','#533925','#d3b185','#98704b','#493426']},
- stone:{en:'Gold & Bronze',fa:'طلایی و برنزی',family:'modern',colors:['#4a2a1d','#29160f','#3c2117','#d8ae76','#af784e','#772823','#481712','#63351f','#321910','#74442a','#d39a60','#a2683b','#3e2217']},
+ stone:{en:'Gold & Bronze',fa:'طلایی و برنزی',family:'modern',colors:['#32130d','#250a07','#35110a','#f3bc88','#c87b4c','#670918','#340407','#54210f','#290b06','#672712','#dba35a','#813713','#2f100b']},
  walnut:{en:'Walnut',fa:'گردو',family:'iranian',colors:['#614735','#3f271c','#503728','#dfbb83','#bd8e54','#874c33','#582a1d','#7a4831','#3c2017','#57331f','#c49051','#6a4428','#2c201c']},
  beech:{en:'Beech',fa:'راش',family:'iranian',colors:['#c69766','#93714c','#bc905d','#efd6aa','#d4af78','#886346','#573b30','#a17145','#654025','#745132','#e1ae70','#8d5a33','#473124']},
  inlay:{en:'Inlaid Wood',fa:'چوب معرق',family:'iranian',colors:['#624339','#432820','#573730','#edce93','#bb9862','#574669','#302440','#704538','#382019','#513021','#c59b5a','#6b432b','#292034']}
@@ -275,17 +275,41 @@ function brassHingeWing(x,y,side,scale=1){
   '<path d="M-1.45 -12v24" stroke="#edc98b" stroke-width=".8"/>'+
   '<path d="M-3.3 -4H0m-3.3 8H0" stroke="#66431e" stroke-width=".65"/></g>';
 }
+// Use real wood from the website's own NARDINO intro photograph.
+const introBoardPhoto='/NARDINO-BG/intro-final/assets/backgammon-logo-gold.webp';
+function introWood(x,y,w,h,{rail=false,live=false,opacity=.9,crop}={}){
+ const box=crop??(rail?'395 144 66 21':'757 202 92 34');
+ return '<svg class="'+(live?'lab-live-intro-wood ':'')+'lab-intro-grain" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+box+'" preserveAspectRatio="none" opacity="'+opacity+'" style="width:'+w+'px;height:'+h+'px;overflow:hidden;pointer-events:none" aria-hidden="true"><image href="'+introBoardPhoto+'" width="900" height="391"/></svg>';
+}
+let introCheckerSequence=0;
 function boardMiniFace(id,look,side){
- const c=look.colors,iranian=look.family==='iranian';
+ const c=look.colors,iranian=look.family==='iranian',intro=id==='stone';
+ const stem=intro?'lab-intro-metal-'+(++introCheckerSequence):'';
+ const metalDefs=intro?'<defs>'+
+  [['gold','#fff1ad','#f2b542','#8c4708','#482005','#f5bc5f'],['bronze','#ffd5b8','#d48456','#7c3921','#39130a','#ec9c6d']].map(([key,glint,mid,shade,deep,edge])=>
+   '<linearGradient id="'+stem+'-rim-'+key+'" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="'+deep+'"/><stop offset=".34" stop-color="'+mid+'"/><stop offset=".57" stop-color="'+shade+'"/><stop offset=".83" stop-color="'+glint+'"/><stop offset="1" stop-color="'+edge+'"/></linearGradient>'+
+   '<radialGradient id="'+stem+'-dish-'+key+'" cx="38%" cy="35%" r="67%"><stop stop-color="'+shade+'"/><stop offset=".43" stop-color="'+mid+'"/><stop offset=".63" stop-color="'+glint+'"/><stop offset=".82" stop-color="'+mid+'"/><stop offset="1" stop-color="'+shade+'"/></radialGradient>'
+  ).join('')+
+  '<linearGradient id="'+stem+'-wood-edge" x2="100%" y2="100%"><stop stop-color="#b4662e"/><stop offset=".42" stop-color="#efb16e"/><stop offset=".70" stop-color="#6d280c"/><stop offset="1" stop-color="#ca8144"/></linearGradient>'+
+  [['ivory','701 263 14 14'],['garnet','557 292 44 23']].map(([key,crop])=>'<pattern id="'+stem+'-point-'+key+'" width="1" height="1" patternContentUnits="objectBoundingBox">'+introWood(0,0,1,1,{crop,opacity:1})+'</pattern>').join('')+'</defs>':'';
  const origin=iranian?4:(side==='left'?9:4),span=iranian?44:40,lane=span/6;
+ const light=intro?'url(#'+stem+'-point-ivory)':c[3],dark=intro?'url(#'+stem+'-point-garnet)':c[5];
  const points=iranian?'':Array.from({length:6},(_,i)=>{
   const x=origin+i*lane,m=x+lane/2;
-  return '<path d="M'+x+' 8h'+lane+'L'+m+' 43Z" fill="'+(i%2?c[3]:c[5])+'"/><path d="M'+x+' 96h'+lane+'L'+m+' 61Z" fill="'+(i%2?c[5]:c[3])+'"/>';
+  return '<path d="M'+x+' 8h'+lane+'L'+m+' 43Z" fill="'+(i%2?light:dark)+'"/><path d="M'+x+' 96h'+lane+'L'+m+' 61Z" fill="'+(i%2?dark:light)+'"/>';
  }).join('');
  const stack=(i,n,fromTop,dark)=>{
   const x=origin+(i+.5)*lane;
   return Array.from({length:n},(_,j)=>{
    const y=iranian?(fromTop?7.1+miniIranianSeatDepth+j*2.98:96.9-miniIranianSeatDepth-j*2.98):(fromTop?12+j*4:92-j*4);
+   if(intro){
+    const metal=dark?'bronze':'gold',edge=dark?'#eba27a':'#ffcf69';
+    return '<g class="lab-intro-metal-checker" data-metal="'+metal+'" transform="translate('+x+' '+y+') scale('+previewCheckerGrowth+')">'+
+     '<ellipse cy=".7" rx="3.08" ry="2.85" fill="#120405" opacity=".69"/>'+
+     '<circle r="2.98" fill="url(#'+stem+'-rim-'+metal+')" stroke="'+(dark?'#693018':'#78410c')+'" stroke-width=".18"/>'+
+     '<circle r="2.3" fill="url(#'+stem+'-dish-'+metal+')" stroke="#41200a" stroke-width=".18"/>'+
+     '<path d="M-2.42 -.57A2.50 2.50 0 0 1 .67 -2.38M.79 2.24A2.40 2.40 0 0 0 2.4 .22" fill="none" stroke="'+edge+'" stroke-opacity=".91" stroke-width=".22" stroke-linecap="round"/></g>';
+   }
    if(id==='original')return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*previewCheckerGrowth)+'" fill="'+(dark?'#312633':'#efe2c6')+'" stroke="'+(dark?'#946e6d':'#faf0d0')+'" stroke-width="'+(.65*previewCheckerGrowth)+'"/>';
    const palettes={
     iranian:['#99754b','#f5e1b5','#b79a6f','#f9e8c2','#e3cda3','#a99068'],
@@ -312,11 +336,11 @@ function boardMiniFace(id,look,side){
    side==='left'?stack(0,5,true,true)+stack(4,3,true,false)+stack(0,5,false,false)+stack(4,3,false,true):stack(0,5,true,false)+stack(5,2,true,true)+stack(0,5,false,true)+stack(5,2,false,false);
  const seats=iranian?sharedCheckerRail(origin,7.1,span,miniIranianSeatDepth,miniIranianCheckerRadius,false,c[9],c[10],c[8],1,35.9,[c[5],c[3]])+
   sharedCheckerRail(origin,96.9,span,miniIranianSeatDepth,miniIranianCheckerRadius,true,c[9],c[10],c[8],1,35.9,[c[5],c[3]]):modernMiniStorage(side,c);
- const grain=(iranian||id==='stone'?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
+ const grain=(iranian?'<path d="M0 49c12-8 18 12 30 4s16-4 22 1M0 55c12-8 18 13 30 5s16-5 22 0" fill="none" stroke="'+c[10]+'" opacity=".24" stroke-width=".8"/>':'');
  const rounded=side==='left'?'M51 1H5Q1 1 1 5v94q0 4 4 4h46Z':'M1 1h46q4 0 4 4v94q0 4-4 4H1Z';
  // Keep the small brass hinge plates entirely inside the centre seam, clear of the checker rail.
  const hinges=iranian?[20,84].map(y=>brassHingeWing(side==='left'?51.9:.1,y,side,.135)).join(''):'';
- return '<svg viewBox="0 0 52 104" aria-hidden="true"><path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/><rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/>'+hinges+'</svg>';
+ return '<svg viewBox="0 0 52 104" aria-hidden="true">'+metalDefs+(intro?'<defs><clipPath id="'+stem+'-outline"><path d="'+rounded+'"/></clipPath></defs><g clip-path="url(#'+stem+'-outline)">'+introWood(0,0,52,104,{rail:true,opacity:1})+'</g><path d="'+rounded+'" fill="none" stroke="url(#'+stem+'-wood-edge)" stroke-width=".72"/>':'<path d="'+rounded+'" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width="1.6"/>')+'<rect x="'+origin+'" y="7" width="'+span+'" height="90" rx="1.5" fill="'+c[0]+'" stroke="'+c[11]+'" stroke-width=".8"/>'+(intro?introWood(origin,7,span,90)+introWood(side==='left'?48.5:.8,5,2.7,94,{rail:true,opacity:1}):'')+points+grain+(id==='walnut'?flatAchaemenidLotus(26,52,1.08,c[3]):id==='inlay'?flatInlayMedallion(26,52,1.07,c[3]):id==='beech'?flatBoardFaravahar(26,52,28):'')+seats+pieces+'<path d="M'+(side==='left'?50:2)+' 4v96" stroke="'+c[11]+'" opacity=".82"/>'+hinges+'</svg>';
 }
 function carvedTrim(c){
  const diamonds=Array.from({length:6},(_,i)=>{
@@ -353,7 +377,7 @@ function boardMiniBack(id,look){
   art='<title>'+attribution+'</title>'+floralBackTrim(c)+
    raisedWoodArt(motif);
  }else if(id==='stone'){
-  art='<path d="M1 35c12-9 28 3 50-9M1 66c18-9 31 6 50-8M2 91c14-7 31 4 49-5" fill="none" stroke="#b18257" stroke-width=".8" opacity=".36"/><path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="2"/>';
+  art=introWood(3,4,46,96,{rail:true,opacity:.58})+'<path d="M3 4h46v96H3Z" fill="none" stroke="'+c[11]+'" stroke-width="1.1"/>';
  }else{
   art='<rect x="4" y="4" width="44" height="96" rx="3" fill="'+c[7]+'" stroke="'+c[10]+'" stroke-width=".8" '+(id==='leather'?'stroke-dasharray="1.4 1.7"':'')+'/><path d="M16 5v94m20-94v94" stroke="'+c[11]+'" opacity=".27" stroke-width="2"/><path d="M21 4q0 7 5 7t5-7" fill="none" stroke="'+c[10]+'" stroke-width="1.6"/>';
  }
@@ -853,9 +877,10 @@ function drawField({playSurfaceOnly=false}={}) {
   svg.innerHTML = defs + `<defs><clipPath id="lab-velvet-clip">${base}</clipPath></defs>` + rim + `<g fill="url(#lab-tray-velvet)">${base}</g>
     <g clip-path="url(#lab-velvet-clip)"><g filter="url(#lab-nap)" opacity=".24" style="mix-blend-mode:soft-light">${base}</g></g>
     ${playSurfaceOnly?'':`<path style="fill:var(--lab-board-color-12,#101b31)" clip-path="url(#lab-main-clip)" d="M${leftTrayRailEdge} 17.5H${trayRailEdge}V90H${leftTrayRailEdge}Z"/>`}
-    <g clip-path="url(#lab-main-clip)">` + (playSurfaceOnly?'':rail) + bar + fields.map(([left,right]) => {
+    <g clip-path="url(#lab-main-clip)">` + (playSurfaceOnly?'':rail) + bar + introWood(barLeft+4,top+2,barRight-barLeft-8,bottom-top-4,{rail:true,live:true,opacity:.62}) + fields.map(([left,right]) => {
     const lane = widthOfLane([left,right]);
     let shapes = `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#lab-felt)"/>`;
+    shapes+=introWood(left,top,right-left,bottom-top,{live:true});
     const seats=fullSizeCheckerSeats(left,right);
     for (let i=0;i<6;i++) {
       const a=left+i*lane,b=a+lane,m=(a+b)/2;
