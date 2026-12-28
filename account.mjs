@@ -192,6 +192,27 @@ function submit(form,text,run,onError){
 function setScreen(next){
  screen=next;message='';noticeKind='';render();panel.querySelector('h1')?.focus();
 }
+// The visible site Back control goes back one registration step before leaving Account.
+const registrationBack = Object.freeze({
+ 'signup-method':'signin','signup-email':'signin','signup-details':'signup-email',
+ 'social-details':'signin','verify':'signin','confirm-link':'signin','welcome':'signin'
+});
+document.addEventListener('nardino:back',event=>{
+ const from=screen;
+ if(!accountReady||!Object.hasOwn(registrationBack,from)||event.defaultPrevented)return;
+ event.preventDefault();
+ if(busy)return;
+ if(from==='social-details'){session=null;providerPending=false;user=null;consent.accepted=false;}
+ if(from==='confirm-link')signupHash=null;
+ if(from==='verify'||from==='confirm-link'||from==='welcome'){
+  const u=new URL(location.href);
+  if(u.searchParams.has('verify')){
+   u.searchParams.delete('verify');history.replaceState(history.state,'',u.pathname+u.search);
+  }
+ }
+ setScreen(registrationBack[from]);
+ window.scrollTo(0,0);
+},true);
 function actionWithClass(label,run,kind='account-secondary'){
  const button=action(label,run);button.className=kind;return button;
 }
@@ -807,8 +828,8 @@ function render(){
  };
  const title=element('h1',titles[screen]??l('NARDINO account','حساب ناردینو'));title.tabIndex=-1;
  const box=row('account-box',title);
- if(['signup-method','signup-email','signup-details','social-details','verify','confirm-link','welcome'].includes(screen))box.classList.add('account-box--signup-flow');
- if(screen==='signup-details'||screen==='social-details')box.classList.add('account-box--signup-details');
+ if(['signin','signup-method','signup-email','verify','confirm-link','welcome','recovery','recovery-link','reset-password'].includes(screen))box.classList.add('account-box--compact');
+ if(['verify','confirm-link','welcome'].includes(screen))box.classList.add('account-box--verification');
  if(message){
   const notice=element('p',message,'account-message'+(noticeKind?' is-'+noticeKind:''));notice.setAttribute('role','status');box.append(notice);
  }
