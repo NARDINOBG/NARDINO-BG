@@ -807,6 +807,7 @@ function render(){
  };
  const title=element('h1',titles[screen]??l('NARDINO account','حساب ناردینو'));title.tabIndex=-1;
  const box=row('account-box',title);
+ if(['signup-method','signup-email','signup-details','social-details','verify','confirm-link','welcome'].includes(screen))box.classList.add('account-box--signup-flow');
  if(screen==='signup-details'||screen==='social-details')box.classList.add('account-box--signup-details');
  if(message){
   const notice=element('p',message,'account-message'+(noticeKind?' is-'+noticeKind:''));notice.setAttribute('role','status');box.append(notice);
