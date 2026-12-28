@@ -1,3 +1,5 @@
+import {verifiedSession,storedSession} from './portal-session.mjs';
+import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount} from './account-gate.mjs?v=511&document=1';
@@ -1645,6 +1647,22 @@ function showEntryMenu(board,openAI){
  shareTool.setAttribute('aria-haspopup','dialog');
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
  const accountTool=menuLink('./account.html','Account','حساب کاربری');
+ const adminTool=menuLink('./admin.html?v=582','Admin panel','پنل مدیریت');
+ let adminMenuCheck=0;
+ async function showAdminMenuItem(){
+  const check=++adminMenuCheck;
+  adminTool.remove();
+  try{
+   const auth=await verifiedSession();
+   if(!auth?.token||!auth.user?.id)return;
+   const q=new URLSearchParams({select:'role',user_id:'eq.'+auth.user.id,limit:'1'});
+   const resp=await fetch(authOrigin+'/rest/v1/nardino_admins?'+q,{headers:{apikey:publicAuthKey,Authorization:'Bearer '+auth.token},cache:'no-store',signal:AbortSignal.timeout(5000)});
+   if(!resp.ok)return;
+   const rows=await resp.json();
+   if(!['admin','super_admin'].includes(rows?.[0]?.role))return;
+   if(check===adminMenuCheck&&accountTool.isConnected&&toolsOpen()&&storedSession()?.session?.access_token===auth.token)accountTool.after(adminTool);
+  }catch{}
+ }
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
  const language=document.createElement('details');language.id='lab-menu-language-settings';
  const languageSummary=document.createElement('summary');languageSummary.textContent=fa?'زبان':'Language';
@@ -1720,6 +1738,7 @@ function showEntryMenu(board,openAI){
    shareTool.style.display=layout.hidden?'none':'';
    mainMenu.style.display=layout.hidden?'':'none';
    toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
+   void showAdminMenuItem();
    mainMenu.focus({preventScroll:true});return;
   }
   toolsMenu.inert=true;
