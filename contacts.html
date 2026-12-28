@@ -29,8 +29,10 @@
 }
 .nd-friends-page .nd-friends-orbit-lane[data-dialog-open]{visibility:hidden}
 </style><script type="module">
+import {bounceOrbitObstacle,logoCollisionParts,setOrbitSpriteFootprint} from "./menu-orbit-dice.mjs?v=587";
 const lane=document.querySelector('.nd-friends-dice-pair'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(lane&&!reduce.matches){
+ const atlas=new Image();atlas.src='./menu-posters/menu-logo-gold-orbit.webp?v=495';
  const els=[...lane.querySelectorAll('span')],dice=els.map((el,i)=>({el,x:0,y:0,vx:i?-56:60,vy:i?-31:24,phase:i?49:17,spin:i?-13:15,flick:0,held:null}));
  let w=0,h=0,size=0,r=0,raf=0,last=0,blocks=[],seenAt=0;
  const arena=lane.parentElement,portal=document.getElementById('portalPage');
@@ -47,6 +49,13 @@ if(lane&&!reduce.matches){
   blocks=[];
   for(const el of targets){
    if(el.closest('[hidden]')||getComputedStyle(el).visibility!=='visible')continue;
+   if(el.matches('nardino-logo')){
+    const parts=logoCollisionParts(el);
+    if(parts.length){
+     for(const {rect:b,mask} of parts)blocks.push({l:b.left-a.left,t:b.top-a.top,x:b.right-a.left,y:b.bottom-a.top,r:b.right-a.left,z:b.bottom-a.top,mask});
+     continue;
+    }
+   }
    const b=el.getBoundingClientRect();
    if(b.width<2||b.height<2||b.right<a.left||b.left>a.right||b.bottom<a.top||b.top>a.bottom)continue;
    blocks.push({l:b.left-a.left,t:b.top-a.top,x:b.right-a.left,y:b.bottom-a.top});
@@ -54,6 +63,7 @@ if(lane&&!reduce.matches){
  }
  function avoid(d,bounce=true){
   for(const b of blocks){
+   if(b.mask){bounceOrbitObstacle(d,b,r);continue;}
    const qx=clamp(d.x,b.l,b.x),qy=clamp(d.y,b.t,b.y),ox=d.x-qx,oy=d.y-qy;
    const distance=Math.hypot(ox,oy);
    if(distance>=r)continue;
@@ -95,6 +105,7 @@ if(lane&&!reduce.matches){
  }
  function paint(d){
   const frame=((Math.floor(d.phase)%96)+96)%96;
+  setOrbitSpriteFootprint(d,atlas,frame,size);
   if(d.frame!==frame){d.frame=frame;d.el.style.backgroundPosition=(frame%12/11*100)+'% '+(Math.floor(frame/12)/7*100)+'%';}
   d.el.style.transform='translate3d('+((d.x-size/2).toFixed(2))+'px,'+((d.y-size/2).toFixed(2))+'px,0)';
  }

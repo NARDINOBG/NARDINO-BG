@@ -2061,9 +2061,11 @@ html.board-lab-page .lab-entry:focus{outline:none}
  .board-lab-page .lab-friend-create .lab-friend-selected-portrait{width:22px;height:22px}
 }
 
-.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help){box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7}
+.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help,.lab-entry-share){box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;padding:8px;border:1px solid #bd9458;border-radius:9px;background:#321b27;color:#fce1a7}
 .board-lab-page .lab-entry-tool-row>.lab-entry-back[hidden]{display:none}
-.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help)>svg{width:24px;height:24px;pointer-events:none}
+.board-lab-page .lab-entry-tool-row>:is(.lab-entry-back,.lab-entry-help,.lab-entry-share)>svg{width:24px;height:24px;pointer-events:none}
+.board-lab-page .lab-entry:not(:has(>.lab-entry-first:not([hidden]))) .lab-entry-share{display:none}
+.board-lab-page .lab-entry-share{width:var(--nd-menu-tools-size,44px);height:var(--nd-menu-tools-size,44px);background:var(--nd-menu-tools-fill,#321b27);color:var(--nd-menu-tools-ink,#fce1a7);cursor:pointer}
 .board-lab-page .lab-entry-tool-row>:is(button,a):focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}
 .board-lab-page #lab-entry-tools-menu>:is(button,a){background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#fff0c8}
 .board-lab-page #lab-entry-tools-menu>:is(button,a):focus-visible{outline:2px solid #ffe4ad;outline-offset:-2px}
@@ -2329,6 +2331,6 @@ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(
  html.board-lab-page[data-nardino-iphone] body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=586"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=587"></script>
 </body>
 </html>

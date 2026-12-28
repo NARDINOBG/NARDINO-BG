@@ -43,7 +43,11 @@ function visibleDieHull(pose,scale){
   const depth=1-(x*pose.m13+y*pose.m23+z*pose.m33)/8.64;
   return [(x*pose.m11+y*pose.m21+z*pose.m31)*scale/depth,
           (x*pose.m12+y*pose.m22+z*pose.m32)*scale/depth];
- }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ });
+ return hullFootprint(pts);
+}
+function hullFootprint(pts){
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
  const edge=list=>{const out=[];for(const p of list){while(out.length>1&&cross(out.at(-2),out.at(-1),p)<=0)out.pop();out.push(p);}out.pop();return out;};
  const hull=edge(pts).concat(edge(pts.slice().reverse()));
@@ -119,11 +123,11 @@ export function bounceOrbitObstacle(d,b,R=radius){
   const {cells,n}=b.mask,gx=n/(r-l),gy=n/(z-t);
   const ix=Math.min(n-1,Math.max(0,Math.floor((d.x-l)*gx))),iy=Math.min(n-1,Math.max(0,Math.floor((d.y-t)*gy)));
   const inRect=d.x>=l&&d.x<=r&&d.y>=t&&d.y<=z,inside=inRect&&cells[iy*n+ix];
-  const reach=inside?Math.ceil(R*Math.max(gx,gy))*2+3:Math.ceil(R*Math.max(gx,gy))+2;
+  const scan=inside?Math.ceil(f.reach*Math.max(gx,gy))*2+3:Math.ceil(f.reach*Math.max(gx,gy))+2;
   let best=Infinity,ox=0,oy=0;
-  for(let y=Math.max(0,iy-reach);y<=Math.min(n-1,iy+reach);y++){
+  for(let y=Math.max(0,iy-scan);y<=Math.min(n-1,iy+scan);y++){
    const row=y*n,dy=d.y-(t+(y+.5)/gy);
-   for(let x=Math.max(0,ix-reach);x<=Math.min(n-1,ix+reach);x++){
+   for(let x=Math.max(0,ix-scan);x<=Math.min(n-1,ix+scan);x++){
     if(Boolean(cells[row+x])===Boolean(inside))continue;
     const dx=d.x-(l+(x+.5)/gx),ds=dx*dx+dy*dy;
     if(ds<best){best=ds;ox=dx;oy=dy;}
@@ -212,7 +216,7 @@ const logoCache=new WeakMap();
 function logoSilhouette(host,includeDecorativeDie=true){
  const brand=host.shadowRoot?.querySelector('.brand');
  if(!brand)return null;
- const r=brand.getBoundingClientRect(),art=[...brand.querySelectorAll('.art,.reference-crown')];
+ const r=brand.getBoundingClientRect(),art=[...brand.querySelectorAll('.art')];
  if(r.width<2||r.height<2||!art.length||art.some(img=>!img.complete||!img.naturalWidth))return null;
  const n=96;
  const sizes=art.map(img=>img.getBoundingClientRect());
@@ -229,6 +233,57 @@ function logoSilhouette(host,includeDecorativeDie=true){
  for(let i=0;i<cells.length;i++)cells[i]=corners[i*4+3]>60?1:0;
  const mask={n,cells};logoCache.set(host,{key,mask});
  return {rect:r,mask};
+}
+const crownMasks=new WeakMap();
+export function logoCollisionParts(host,includeDecorativeDie=true,allowBodyMask=true){
+ if(!host||getComputedStyle(host).visibility!=='visible')return [];
+ const parts=[],crown=host.shadowRoot?.querySelector('.reference-crown');
+ if(crown?.complete&&crown.naturalWidth){
+  const rect=crown.getBoundingClientRect();
+  const opacity=getComputedStyle(crown.parentElement).opacity;
+  if(rect.width>=2&&rect.height>=2&&Number(opacity)>.15){
+   try{
+    let mask=crownMasks.get(crown);
+    if(!mask){
+     const n=48,canvas=document.createElement('canvas');canvas.width=canvas.height=n;
+     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(crown,0,0,n,n);
+     const data=ctx.getImageData(0,0,n,n).data,cells=new Uint8Array(n*n);
+     for(let i=0;i<cells.length;i++)cells[i]=data[4*i+3]>60?1:0;
+     mask={n,cells};crownMasks.set(crown,mask);
+    }
+    parts.push({rect,mask});
+   }catch{}
+  }
+ }
+ if(allowBodyMask)try{const body=logoSilhouette(host,includeDecorativeDie);if(body)parts.push(body);}catch{}
+ return parts;
+}
+const spriteHullCache=new WeakMap();
+export function setOrbitSpriteFootprint(d,atlas,frame,size){
+ if(!atlas?.complete||!atlas.naturalWidth||!size)return;
+ if(d.orbitHullFrame===frame&&d.orbitHullSize===size)return;
+ d.orbitHullFrame=frame;d.orbitHullSize=size;
+ try{
+  let cache=spriteHullCache.get(atlas);
+  if(!cache){
+   const canvas=document.createElement('canvas');canvas.width=atlas.naturalWidth;canvas.height=atlas.naturalHeight;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(atlas,0,0);
+   cache={ctx,w:canvas.width/12,h:canvas.height/8,frames:new Map()};spriteHullCache.set(atlas,cache);
+  }
+  let hull=cache.frames.get(frame);
+  if(!hull){
+   const {w,h,ctx}=cache,data=ctx.getImageData((frame%12)*w,Math.floor(frame/12)*h,w,h).data;
+   const pts=[];
+   for(let y=0;y<h;y+=2){
+    let lo=w,hi=-1;
+    for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>95){lo=Math.min(lo,x);hi=x;}
+    if(hi>=lo){pts.push([(lo/w-.5),(y/h-.5)],[(hi/w-.5),(y/h-.5)]);}
+   }
+   if(pts.length<4)return;
+   hull=hullFootprint(pts).hull;cache.frames.set(frame,hull);
+  }
+  dieHulls.set(d,hullFootprint(hull.map(([x,y])=>[x*size,y*size])));
+ }catch{}
 }
 function cube(){
  const mover=document.createElement('span'), die=document.createElement('span');
@@ -311,6 +366,12 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
     blocks.push(pickerBlock);
    }
   }
+  const logo=bounded?section.querySelector('nardino-logo'):layer?.querySelector('.lab-menu-brand');
+  if(logo&&unit>0){
+   const parts=logoCollisionParts(logo,true,!omitLogoMask);
+   for(const part of parts)blocks.push(toBlock(part.rect,part.mask));
+   if(!parts.some(part=>part.mask.n===96))add(logo);
+  }
   if(bounded||!layer)return;
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
@@ -332,25 +393,6 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    }
   }
   for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el);
-  const logo=layer.querySelector('.lab-menu-brand');
-  if(logo){
-   if(desktopMac){
-    // Protect only the foreground logo, never the decorative dice in the board photo.
-    // These visual zones avoid alpha reads and large per-contact mask scans on Mac.
-    const brand=logo.shadowRoot?.querySelector('.brand');
-    const r=(brand??logo).getBoundingClientRect();
-    if(r.width>1&&r.height>1){
-     for(const [x,y,w,h] of [[.24,.10,.52,.56],[.18,.65,.64,.18]]){
-      const l=r.left+r.width*x,t=r.top+r.height*y;
-      blocks.push({...toBlock({left:l,top:t,right:l+r.width*w,bottom:t+r.height*h}),picker:true,padding:.5/unit});
-     }
-    }
-   }else{
-    let shape;
-    if(!omitLogoMask)try{shape=logoSilhouette(logo,true);}catch{omitLogoMask=true;}
-    if(shape)blocks.push(toBlock(shape.rect,shape.mask));else add(logo);
-   }
-  }
   // iOS exposes edge insets, not the sensor's exact contour. Preserve a
   // centered obstacle on each side for which it reports an unsafe inset.
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
