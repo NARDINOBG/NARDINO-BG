@@ -6,7 +6,7 @@ import {passwordGuide} from './registration-password.mjs?v=12-characters';
 import {birthDateLimits,checkBirthDate} from './account-birth-date.mjs?v=free-registration';
 import {recoveryTokenFromLink,signupTokenFromLink} from './email-confirmation.mjs?v=account-recovery';
 import {isDuplicateSignupEmail,signupEmailConflict} from './registration-email.mjs';
-import {registrationPolicies} from './legal.mjs?v=combined';
+import {registrationPolicies} from './legal.mjs?v=583';
 import {documents,version} from './legal-documents.mjs?v=room-age-access';
 import {l,element,action,row} from './practice-ui.mjs';
 
@@ -439,16 +439,14 @@ function detailsForm(box,social){
  const validateUsername=prepareUsername(username);
  const birth=field(l('Date of birth','تاریخ تولد'),'date','birth');
  birth.input.autocomplete='bday';birth.input.max=birthDateLimits().today;
- const signature=field(l('Type your full name to acknowledge','برای تأیید، نام و نام خانوادگی را تایپ کن'),'text','signature');
- signature.input.maxLength=121;signature.input.autocomplete='off';
- for(const item of [first,last,username,birth,signature]){
+ for(const item of [first,last,username,birth]){
   item.input.value=draft[item.input.name]??'';
   item.input.oninput=()=>{draft[item.input.name]=item.input.value;};
  }
  const form=formWith(first,last,username,birth);
  const ageHelp=element('small',l('Only paid sections are restricted to ages 18 and over.','محدودیت ۱۸ سال فقط برای بخش‌های مبلغ‌دار است.'),'account-hint account-birth-note');
  ageHelp.id='account-age-help';birth.input.setAttribute('aria-describedby',ageHelp.id);
- form.append(ageHelp,registrationPolicies(consent),signature.wrapper);
+ form.append(ageHelp,registrationPolicies(consent));
  form.noValidate=true;
  authSubmit(form,social?l('Finish registration','تکمیل ثبت‌نام'):l('Register and send verification email','ثبت‌نام و ارسال ایمیل تأیید'),async()=>{
   const birthError=checkBirthDate(birth.input.value);
@@ -459,11 +457,9 @@ function detailsForm(box,social){
   }
   validateUsername();
   if(!form.reportValidity())throw new Error(l('Check the highlighted fields.','فیلدهای مشخص‌شده را بررسی کن.'));
-  if(!consent.accepted)throw new Error(l('Read and accept all ten policy documents.','هر ده سند قوانین را بخوان و بپذیر.'));
-  const given=first.input.value.trim(),family=last.input.value.trim(),ack=signature.input.value.trim();
-  if(ack.toLowerCase()!==(given+' '+family).toLowerCase()){
-   signature.input.focus();throw new Error(l('Type your full name exactly as entered above.','نام و نام خانوادگی را دقیقاً مطابق فرم وارد کن.'));
-  }
+  if(!consent.accepted)throw new Error(l('Read and accept the Terms of Service and related policies.','شرایط استفاده و سیاست‌های مرتبط را بخوان و بپذیر.'));
+  const given=first.input.value.trim(),family=last.input.value.trim();
+  const ack=given+' '+family;
   const data={nardino_username:username.input.value,nardino_username_format:'readable-v1',first_name:given,last_name:family,birth_date:birth.input.value,signature:ack,
    nardino_language:registrationLanguage(),nardino_return:safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return')),legal_version:version,legal_documents:documents.map(([id])=>id),legal_language:document.documentElement.lang==='fa'?'fa':'en'};
   if(social){
@@ -720,7 +716,7 @@ function renderAuth(box){
  if(screen==='signup-details'||screen==='social-details'){
   const social=screen==='social-details';
   step(box,social?null:l('Step 2 of 3','مرحلهٔ ۲ از ۳'),
-   l('Enter your date of birth, read the policies and type your full name to confirm.','تاریخ تولد را وارد کن، قوانین را بخوان و برای تأیید نام کاملت را تایپ کن.'));
+   l('Enter your player information, then read and accept the policies.','اطلاعات بازیکن را وارد کن، سپس قوانین را بخوان و بپذیر.'));
   detailsForm(box,social);return;
  }
  signInForm(box);
@@ -811,6 +807,7 @@ function render(){
  };
  const title=element('h1',titles[screen]??l('NARDINO account','حساب ناردینو'));title.tabIndex=-1;
  const box=row('account-box',title);
+ if(screen==='signup-details'||screen==='social-details')box.classList.add('account-box--signup-details');
  if(message){
   const notice=element('p',message,'account-message'+(noticeKind?' is-'+noticeKind:''));notice.setAttribute('role','status');box.append(notice);
  }

@@ -57,7 +57,7 @@ export function registrationPolicies(consent){
   consent.accepted=checkbox.checked;
   updateStatus();
  });
- label.append(checkbox,node('span',t('I accept all ten documents','همهٔ ده سند را می‌پذیرم')));
+ label.append(checkbox,node('span',t('I have read and agree to the Terms of Service and related policies.','شرایط استفاده و سیاست‌های مرتبط را خوانده‌ام و می‌پذیرم.')));
  const hint=node('small',t('Scroll to the end to enable acceptance.','برای فعال شدن پذیرش، تا انتهای متن اسکرول کن.'));
  const close=node('button',t('Done','تمام'));
  close.type='button';
