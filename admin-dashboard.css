@@ -1,4 +1,5 @@
-body.nd-admin{color:#f9edda;background:#101525 radial-gradient(70rem 40rem at 65% -7rem,#322645 0,transparent 65%) fixed;min-height:100dvh}
+html:has(>body.nd-admin){background-color:#632821}
+body.nd-admin{color:#f9edda;background:#632821 radial-gradient(70rem 40rem at 65% -7rem,#964b38 0,transparent 65%) fixed;min-height:100dvh}
 .nd-admin .portal-page{width:min(100% - 2rem,62rem);margin-inline:auto;padding-block:1.25rem 4rem}
 .nd-admin h1{margin-block:1.25rem .6rem;font-size:clamp(1.7rem,4vw,2.75rem);color:#ffe3a3}
 .nd-admin .admin-session-label{font-weight:650;color:#edcb8b}
