@@ -41,9 +41,9 @@ export function mountWebInstall(anchor,fa){
     ['plus','Add to Home Screen',fa?'توی فهرست گزینه‌ها پایین برو و این گزینه را بزن.':'Scroll down the list and choose this option.'],
     ['check','Add',fa?'اگر Open as Web App را دیدی، روشنش کن؛ بعد Add را بزن.':'If you see Open as Web App, leave it on, then tap Add.']
    ]:[
-    ['file','File',fa?'از نوار منوی بالای مک، File را باز کن.':'In the Mac menu bar, open File.'],
-    ['dock','Add to Dock…',fa?'این گزینه را از داخل منوی File انتخاب کن.':'Choose this option from the File menu.'],
-    ['check','Add',fa?'نام NARDINO را نگه دار و Add را بزن. آیکون به داک اضافه می‌شود.':'Keep the name NARDINO and click Add. The icon appears in your Dock.']
+    ['share','Share',fa?'آیکون Share در نوار خودِ Safari را بزن.':'Click Share in the Safari toolbar.'],
+    ['dock','Add to Dock…',fa?'این گزینه را بزن؛ از منوی File هم می‌شود.':'Choose Add to Dock. It’s also in the File menu.'],
+    ['check','Add',fa?'روی Add بزن.':'Click Add.']
    ];
    if(!safari){
     const notice=document.createElement('p');notice.className='lab-install-guide-note';
