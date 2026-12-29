@@ -52,7 +52,8 @@
       document.querySelector('dialog[open]') || !atTop(path)) return;
     const t=event.touches[0];
     const below=(window.visualViewport?.height||window.innerHeight)-t.clientY;
-    const threshold=menu?Math.min(66,Math.max(28,below*.72)):76;
+    const minimum=menu?Number(document.body?.dataset.nardinoRefreshDistance):NaN;
+    const threshold=Number.isFinite(minimum)&&minimum>=90?Math.min(180,minimum):menu?Math.min(66,Math.max(28,below*.72)):76;
     state={id:t.identifier,x:t.clientX,y:t.clientY,path,menu,threshold,tracking:false,armed:false};
   }
   function move(event) {

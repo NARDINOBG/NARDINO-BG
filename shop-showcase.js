@@ -17,6 +17,16 @@ const groups={
 };
 const n=x=>new Intl.NumberFormat("fa-IR").format(x);
 const root=document.querySelector("#output"),count=document.querySelector("#bag-count"),notice=document.querySelector("#announce"),basket=new Map();
+const basketKey='nardino-showcase-test-bag-v1';
+try{
+ const saved=JSON.parse(sessionStorage.getItem(basketKey));
+ if(Array.isArray(saved))for(const entry of saved){
+  if(!Array.isArray(entry))continue;
+  const [id,qty]=entry;
+  if(items.some(product=>product[0]===id)&&Number.isInteger(qty)&&qty>0&&qty<=9)basket.set(id,qty);
+ }
+}catch{}
+function saveBasket(){try{sessionStorage.setItem(basketKey,JSON.stringify([...basket]));}catch{}}
 const image=(file)=>'<img alt="" src="./shop-media/'+file+'">';
 const btn=(href,label)=>'<a class="cta" href="#'+href+'">'+label+' <span aria-hidden="true">←</span></a>';
 const back=(to,label)=>'<a class="crumb" href="#'+to+'">بازگشت به '+label+'</a>';
@@ -26,5 +36,5 @@ function detail(k){const [id,g,art,title,desc]=k;return back(g,groups[g][0])+'<a
 function bag(){return back("home","ویترین")+'<section class="receipt"><h1>سبد آزمایشی</h1>'+(basket.size?[...basket].map(([id,qty])=>{const p=items.find(x=>x[0]===id);return '<div class="row"><span>'+p[3]+' · '+n(qty)+'</span><button data-remove="'+id+'" type="button">حذف</button></div>';}).join(""):'<p>سبد هنوز خالیه.</p>')+'<p class="note">هیچ سفارش یا پرداختی ثبت نمی‌شود.</p></section>';}
 function countIt(){count.textContent=n([...basket.values()].reduce((a,b)=>a+b,0));}
 function render(){const k=location.hash.slice(1);const item=items.find(i=>"item/"+i[0]===k);const g=Object.hasOwn(groups,k)?k: item?.[1];root.innerHTML=item?detail(item):g?section(g):k==="bag"?bag():front();document.querySelectorAll(".top nav a").forEach(a=>{if(a.hash==="#"+g)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});countIt();}
-root.addEventListener("click",e=>{const a=e.target.closest("button[data-add],button[data-remove]");if(!a)return;const id=a.dataset.add;if(id){basket.set(id,Math.min(9,1+(basket.get(id)||0)));countIt();notice.textContent="به سبد اضافه شد. مجموع: "+count.textContent;a.textContent="به سبد اضافه شد · افزودن دوباره";}else{basket.delete(a.dataset.remove);render();root.querySelector(".crumb").focus();}});
+root.addEventListener("click",e=>{const a=e.target.closest("button[data-add],button[data-remove]");if(!a)return;const id=a.dataset.add;if(id){basket.set(id,Math.min(9,1+(basket.get(id)||0)));saveBasket();countIt();notice.textContent="به سبد اضافه شد. مجموع: "+count.textContent;a.textContent="به سبد اضافه شد · افزودن دوباره";}else{basket.delete(a.dataset.remove);saveBasket();render();root.querySelector(".crumb").focus();}});
 addEventListener("hashchange",()=>{render();scrollTo(0,0);const h=root.querySelector("h1");h.tabIndex=-1;h.focus({preventScroll:true});});render();
