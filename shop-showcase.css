@@ -38,3 +38,10 @@
  .shop-tools{gap:4px}
  .shop-tools .bag{gap:4px;padding-inline:7px}
 }
+
+/* Only iOS portrait: keep the whole shop header below the system status bar. */
+@supports (-webkit-touch-callout: none){
+ @media (orientation: portrait) and (max-width: 600px){
+  .top{padding-top:calc(4px + env(safe-area-inset-top, 0px))}
+ }
+}
