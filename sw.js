@@ -9,7 +9,14 @@ self.addEventListener('fetch', e => {
  const r=e.request;
  if(r.method!=='GET' || new URL(r.url).origin!==self.location.origin) return;
  if(r.mode==='navigate') {
-   e.respondWith(fetch(r,{cache:'no-store'}).catch(async()=>{
+   const url=new URL(r.url);
+   let fresh=fetch;
+   if(self.location.hostname==='nardinobg.github.io'&&
+      /^\/NARDINO-BG\/(?:index\.html|backgammon-board-lab\.html)?$/.test(url.pathname)&&!url.searchParams.has('stage')){
+    url.searchParams.set('_ndnav',Date.now().toString(36));
+    fresh=(request,options)=>fetch(url.href,{...options,credentials:request.credentials,headers:request.headers});
+   }
+   e.respondWith(fresh(r,{cache:'no-store'}).catch(async()=>{
      const cached=await (await caches.open(CACHE)).match(OFFLINE);
      if(!cached)return Response.error();
      const safeTarget=encodeURIComponent(r.url).replace(/'/g,'%27');

@@ -1997,21 +1997,30 @@ function showEntryMenu(board,openAI){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus({preventScroll:true});
   }
  });
+ let menuVersionPending=false;
+ function refreshMenuVersion(){
+  if(menuVersionPending||document.hidden||selectedPanel()||picker.open||toolsOpen())return;
+  menuVersionPending=true;
+  const originalUrl=location.href,localVersion=document.querySelector('meta[name="board-preview-version"]')?.content;
+  const probe=new URL(location.pathname,location.origin);
+  probe.searchParams.set('menuVersionCheck',Date.now().toString(36));
+  fetch(probe.href,{cache:'no-store',credentials:'omit'}).then(reply=>reply.ok?reply.text():'').then(html=>{
+   const freshVersion=html.match(/<meta name="board-preview-version" content="(\d+)">/)?.[1];
+   if(!freshVersion||!(Number(freshVersion)>Number(localVersion))||location.href!==originalUrl||selectedPanel()||picker.open||toolsOpen())return;
+   const target=currentRoute();
+   target.searchParams.set('v',freshVersion);
+   target.searchParams.set('menuOpen',Date.now().toString(36));
+   location.replace(target.href);
+  }).catch(()=>{}).finally(()=>{menuVersionPending=false;});
+ }
+ const previewHost=location.hostname==='nardinobg.github.io';
+ if(previewHost){
+  refreshMenuVersion();
+  document.addEventListener('visibilitychange',refreshMenuVersion);
+ }
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
-  if(!selectedPanel()&&!picker.open){
-   const originalUrl=location.href,localVersion=document.querySelector('meta[name="board-preview-version"]')?.content;
-   const probe=new URL(location.pathname,location.origin);
-   probe.searchParams.set('menuVersionCheck',Date.now().toString(36));
-   fetch(probe.href,{cache:'no-store',credentials:'omit'}).then(reply=>reply.ok?reply.text():'').then(html=>{
-    const freshVersion=html.match(/<meta name="board-preview-version" content="(\d+)">/)?.[1];
-    if(!freshVersion||!(Number(freshVersion)>Number(localVersion))||location.href!==originalUrl||selectedPanel()||picker.open)return;
-    const target=currentRoute();
-    target.searchParams.set('v',freshVersion);
-    target.searchParams.set('menuOpen',Date.now().toString(36));
-    location.replace(target.href);
-   }).catch(()=>{});
-  }
+  refreshMenuVersion();
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
   if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});}
  });
@@ -2044,6 +2053,9 @@ const protectedMenuRoute=
 if(protectedMenuRoute){
  document.documentElement.dataset.nardinoProtectedRoute='';
  if(!await requireAccount())await new Promise(()=>{});
+}
+if(location.hostname==='nardinobg.github.io'&&'serviceWorker' in navigator&&!incomingParams.has('stage')){
+ void navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 const onlineStage=incomingParams.get('stage')==='online';
 const status = document.querySelector('#lab-status');
@@ -2400,7 +2412,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=cpu-end-match-loss');
+   await import(root+'backgammon-play/game-v16.js?v=guest-end-before-roll2');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

@@ -1990,7 +1990,7 @@ if(daily){
   }
   async function endPreviewMatch(){
    if(previewEndPending||!canEndPreviewMatch())return;
-   const started=previewHasPlayed(),fa=document.documentElement.lang==='fa';
+   const started=guestPreview||previewHasPlayed(),fa=document.documentElement.lang==='fa';
    if(started){
     previewEndPending=true;
     let confirmed=false;
