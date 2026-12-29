@@ -2404,8 +2404,8 @@ html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:non
   inset:0!important;height:100dvh;max-height:none;width:100%;
  }
  html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
-  position:fixed;top:max(7px,env(safe-area-inset-top,0px));left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
-  min-width:0;min-height:36px;padding-inline:11px;z-index:9;
+  position:fixed;box-sizing:border-box;top:calc(var(--nd-menu-tools-top,7px) + var(--nd-menu-tools-size,44px) - 36px);left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
+  min-width:0;height:36px;min-height:36px;padding-inline:11px;z-index:9;
  }
 }
 @media(orientation:portrait) and (max-width:600px){
@@ -2423,13 +2423,13 @@ html[data-nd-intro] .lab-launcher-shop{visibility:hidden}
 .lab-launcher-shop svg{transform-origin:center;flex:none}
 html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title,
 html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright="on"]{--nd-sun-gold:#f6d48a;color:var(--nd-sun-gold);text-shadow:none}
-.lab-launcher-shop-label{--nd-sun-gold:#ffe3a3}
+.lab-launcher-shop-label{--nd-sun-gold:#ffe3a3;--nd-sun-halo:drop-shadow(0 0 3px #fff9e8) drop-shadow(0 0 4px #ffd77acc);--nd-sun-white-from:48%;--nd-sun-white-to:52%}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .lab-launcher-shop svg{animation:nd-shop-basket 4.8s ease-in-out infinite}
  @supports ((background-clip:text) or (-webkit-background-clip:text)){
   html.board-lab-page:not([data-lab-animations="off"]) .lab-entry-first .lab-entry-ai #lab-entry-title,
   html.board-lab-page:not([data-lab-animations="off"]) .lab-launcher-shop-label{
-   background-image:linear-gradient(108deg,var(--nd-sun-gold) 40%,#ffefbd 47%,#fff 49.5% 50.5%,#ffefbd 53%,var(--nd-sun-gold) 60%);
+   background-image:linear-gradient(108deg,var(--nd-sun-gold) 40%,#ffefbd 47%,#fff var(--nd-sun-white-from,49.5%) var(--nd-sun-white-to,50.5%),#ffefbd 53%,var(--nd-sun-gold) 60%);
    background-size:240% 100%;background-repeat:no-repeat;background-position:100% 50%;
    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
    animation:nd-menu-sunline 4.4s ease-in-out infinite;
@@ -2439,7 +2439,7 @@ html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright=
 }
 @keyframes nd-menu-sunline{
  0%,57%{background-position:100% 50%;filter:none}
- 66%{background-position:50% 50%;filter:drop-shadow(0 0 3px #fff0b8a6)}
+ 66%{background-position:50% 50%;filter:var(--nd-sun-halo,drop-shadow(0 0 3px #fff0b8a6))}
  77%,100%{background-position:0% 50%;filter:none}
 }
 @keyframes nd-shop-basket{0%,63%{transform:perspective(52px) rotateY(0deg)}100%{transform:perspective(52px) rotateY(360deg)}}
