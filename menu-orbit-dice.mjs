@@ -348,7 +348,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  const identity={};
  if(!atlas){atlas=new Image();atlas.decoding='async';atlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;}
  let pair,raf=0,frameBackup=0,frameQueuedAt=0,timer=0,last=0,bank=0,unit=0,width=2,height=1,arrival=null,spin=0,lastArt=-1;
- let landscape=false,visualEdge=0,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
+ let landscape=false,portraitLane=false,orientationTimer=0,visualEdge=0,originX=0,originY=0,lane=.5,laneTop=0,bodyRadius=radius,blocks=[],lastMap=-Infinity,spinKick=0,scatter=0,burstAge=0;
  const safe=document.createElement('span');safe.className='nd-orbit-insets';stage.append(safe);
  const logoGauge=document.createElement('span');
  logoGauge.style.cssText='position:fixed;top:0;left:0;width:var(--nd-fixed-logo-width,0px);height:var(--nd-fixed-logo-height,0px);visibility:hidden;pointer-events:none';
@@ -378,7 +378,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(edge>1){
    // Very short Safari viewports can leave less than one die's height below the original menu.
    // Fit the dice to that available strip rather than shifting the approved menu/logo.
-   const strip=isMain&&landscape&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
+   const strip=isMain&&(landscape||portraitLane)&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
    visualEdge=Math.min(edge,Math.max(14,(strip-3)*.69));
   }
   if(unit>0&&visualEdge>1){
@@ -578,18 +578,23 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const xSpan=viewportArena?vw:r.width;
   const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
   let top=(wide||room||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
+  const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
+  const panelEnd=panels?.getBoundingClientRect().bottom??top;
+  const lowerPortrait=iphone&&isMain&&mobile&&!wide;
+  if(lowerPortrait)top=Math.max(top,panelEnd+5);
   // On small portrait screens the search card can grow after loading player
   // information. Keep the complete die and its touch area below that card.
   const quick=mobile&&!wide?section.querySelector('.lab-quick-panel:not([hidden])'):null;
   if(quick){const panel=quick.getBoundingClientRect();if(panel.height>0)top=Math.max(top,panel.bottom+8);}
   arenaExpanded=viewportArena&&!wide&&!room&&visualEdge>1&&bottom-top<visualEdge*1.65;
-  if(arenaExpanded)top=viewport?.offsetTop??0;
-  const nextUnit=Math.min(r.height,Math.max(0,bottom-(room?top:Math.max(r.top,top))));
+  if(arenaExpanded&&!lowerPortrait)top=viewport?.offsetTop??0;
+  const nextUnit=Math.min(r.height,Math.max(0,bottom-((room||lowerPortrait)?top:Math.max(r.top,top))));
   if(nextUnit<8){unit=0;return;}
   const w=bounded?xSpan/nextUnit:Math.max(1.6,xSpan/nextUnit),h=Math.max(1,(bottom-top)/nextUnit);
   if(!(visualEdge>1))visualEdge=nextUnit*.47*(wide?1.5:1);
   bodyRadius=(bounded?.84:radius/.47)*visualEdge/nextUnit;
-  if(pair&&preserveScreen&&unit>0){
+  if(pair&&(portraitLane!==lowerPortrait||landscape!==wide||Math.abs(unit-nextUnit)>.02))for(const d of pair)dieHulls.delete(d);
+  if(pair&&preserveScreen&&unit>0&&portraitLane===lowerPortrait){
    const factor=unit/nextUnit;
    for(const d of pair){
     d.x=(originX+d.x*unit-left)/nextUnit;
@@ -605,11 +610,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    const change=wide?4:.25;
    for(const d of pair){d.vx*=change;d.vy*=change;}
   }
-  landscape=wide;width=w;height=h;unit=nextUnit;originX=left;originY=top;
+  landscape=wide;portraitLane=lowerPortrait;width=w;height=h;unit=nextUnit;originX=left;originY=top;
   lane=(r.top-top+nextUnit*.5)/nextUnit;
-  const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
   const brand=isMain&&wide?layer?.querySelector('.lab-menu-brand'):null;
-  const panelEnd=panels?.getBoundingClientRect().bottom??top;
   const brandEnd=brand?.getBoundingClientRect().bottom??top;
   const shopEnd=isMain?section.querySelector('.lab-launcher-shop')?.getBoundingClientRect().bottom??top:top;
   laneTop=wide||isMain?Math.max(0,(Math.max(panelEnd,brandEnd,shopEnd)-top+(isMain?4:0))/unit):0;
@@ -620,6 +623,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px';
   }
   updateLogoSize();
+  if(portraitLane&&pair&&!arrival)for(const d of pair)contain(d,width,height,bodyRadius);
  }
  function begin(){
   const {floor,room}=arrivalClearance(height,bodyRadius,landscape||isMain?laneTop:0);
@@ -660,7 +664,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  }
  function stop(){for(const a of actors)if(a.held){const id=a.held.id;release(a,id,false);if(a.hit.hasPointerCapture(id))a.hit.releasePointerCapture(id);}clearTimeout(timer);clearTimeout(frameBackup);cancelAnimationFrame(raf);frameBackup=timer=raf=0;last=bank=0;delete slot.dataset.ndOrbitRunning;delete stage.dataset.running;if(orbitOwner===identity)orbitOwner=null;}
  function dispose(){
-  clearInterval(watchdog);dragEvents.abort();stop();stage.remove();logoGauge.remove();boxWatch?.disconnect();stateWatch.disconnect();
+  clearInterval(watchdog);clearTimeout(orientationTimer);dragEvents.abort();stop();stage.remove();logoGauge.remove();boxWatch?.disconnect();stateWatch.disconnect();
   document.removeEventListener('nardino-orbit-obstacles',refresh);
   document.removeEventListener('visibilitychange',refresh);window.removeEventListener('pagehide',persist);
   window.removeEventListener('pageshow',refresh);window.removeEventListener('nardino-menu-revealed',refresh);
@@ -863,6 +867,11 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  document.addEventListener('visibilitychange',refresh);window.addEventListener('pagehide',persist);
  window.addEventListener('pageshow',refresh);window.addEventListener('nardino-menu-revealed',refresh);
  window.addEventListener('resize',refresh,{passive:true});window.visualViewport?.addEventListener('resize',refresh,{passive:true});
+ if(iphone)window.addEventListener('orientationchange',()=>{
+  clearTimeout(orientationTimer);
+  // On iOS the orientation event can precede the updated viewport and menu box.
+  orientationTimer=setTimeout(refresh,180);
+ },{passive:true,signal:dragEvents.signal});
  window.addEventListener('scroll',refresh,{passive:true,capture:true});
  reduced?.addEventListener?.('change',refresh);refresh();
 }
