@@ -38,3 +38,5 @@ function countIt(){count.textContent=n([...basket.values()].reduce((a,b)=>a+b,0)
 function render(){const k=location.hash.slice(1);const item=items.find(i=>"item/"+i[0]===k);const g=Object.hasOwn(groups,k)?k: item?.[1];root.innerHTML=item?detail(item):g?section(g):k==="bag"?bag():front();document.querySelectorAll(".top nav a").forEach(a=>{if(a.hash==="#"+g)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});countIt();}
 root.addEventListener("click",e=>{const a=e.target.closest("button[data-add],button[data-remove]");if(!a)return;const id=a.dataset.add;if(id){basket.set(id,Math.min(9,1+(basket.get(id)||0)));saveBasket();countIt();notice.textContent="به سبد اضافه شد. مجموع: "+count.textContent;a.textContent="به سبد اضافه شد · افزودن دوباره";}else{basket.delete(a.dataset.remove);saveBasket();render();root.querySelector(".crumb").focus();}});
 addEventListener("hashchange",()=>{render();scrollTo(0,0);const h=root.querySelector("h1");h.tabIndex=-1;h.focus({preventScroll:true});});render();
+
+document.querySelector("[data-shop-refresh]")?.addEventListener("click",()=>location.reload());

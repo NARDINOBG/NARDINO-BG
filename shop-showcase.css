@@ -19,3 +19,5 @@
  .top nav{grid-column:1/-1;grid-row:2;justify-content:space-between}
  .top .bag{grid-column:2}
 }
+
+.shop-footer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}.shop-refresh{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--navy);color:var(--gold);font-weight:750}.shop-refresh svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
