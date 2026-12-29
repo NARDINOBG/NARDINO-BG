@@ -16,19 +16,53 @@ export function mountWebInstall(anchor,fa){
  }
  function showGuide(){
   const dialog=document.createElement('dialog');
-  dialog.className='lab-install-guide';dialog.dir=fa?'rtl':'ltr';dialog.setAttribute('aria-labelledby','nd-install-guide-title');
+  dialog.className='lab-install-guide';dialog.dir=fa?'rtl':'ltr';dialog.dataset.platform=state.kind;dialog.setAttribute('aria-labelledby','nd-install-guide-title');
   const h=document.createElement('h2');h.id='nd-install-guide-title';h.textContent=fa?'نصب ناردینو':'Install NARDINO';
-  const p=document.createElement('p');
-  const guide={
-   android:fa?'این صفحه را در Chrome باز کن. از منوی سه‌نقطه «Install app» یا «Add to Home screen» را بزن.':'Open this page in Chrome. From the three-dot menu, choose Install app or Add to Home screen.',
-   mac:fa?'این صفحه را در Safari باز کن. از نوار بالای مک File → Add to Dock را بزن، بعد Add را انتخاب کن.':'Open this page in Safari. In the Mac menu bar, choose File → Add to Dock, then click Add.',
-   ios:fa?'این صفحه را در Safari باز کن. از Share گزینهٔ Add to Home Screen را بزن. اگر Open as Web App را دیدی، روشنش کن؛ بعد Add را بزن.':'Open this page in Safari. From Share, choose Add to Home Screen. If you see Open as Web App, turn it on, then tap Add.'
-  };
-  p.textContent=guide[state.kind];
-  const close=document.createElement('button');close.type='button';close.textContent=fa?'بستن':'Close';close.onclick=()=>dialog.close();
+  const close=document.createElement('button');close.type='button';close.className='lab-install-guide-close';close.textContent=fa?'بستن':'Close';close.onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{dialog.remove();button.focus({preventScroll:true});},{once:true});
-  if(typeof dialog.showModal!=='function'){window.alert(p.textContent);return;}
-  dialog.append(h,p,close);document.body.append(dialog);dialog.showModal();close.focus();
+  if(typeof dialog.showModal!=='function'){window.alert(fa?'از منوی مرورگر گزینهٔ نصب را انتخاب کن.':'Choose the install option from your browser menu.');return;}
+  dialog.append(h);
+  if(state.kind==='android'){
+   const p=document.createElement('p');p.textContent=fa?'از منوی سه‌نقطهٔ Chrome، «Install app» یا «Add to Home screen» را بزن.':'In Chrome, open the three-dot menu and choose Install app or Add to Home screen.';
+   dialog.append(p);
+  }else{
+   const ua=navigator.userAgent;
+   const safari=/Version\/[\d.]+.*Safari\//i.test(ua)&&!/(CriOS|Chrome|FxiOS|Firefox|Edg|OPiOS|DuckDuckGo|GSA|Brave)/i.test(ua);
+   const glyphs={
+    share:'<path d="M12 15V2m-4 4 4-4 4 4M8 9H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/>',
+    plus:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+    dock:'<rect x="2.5" y="13" width="19" height="7" rx="3.5"/><path d="m9 8 3 3 3-3m-3-5v8M7 16.5h.1m4.9 0h.1m4.9 0h.1"/>',
+    check:'<path d="m5 12 4 4L19 6"/>'
+   };
+   const icon=kind=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+glyphs[kind]+'</svg>';
+   const steps=state.kind==='ios'?[
+    ['share','Share',fa?'آیکون اشتراک‌گذاری را بزن.':'Tap the Share icon.'],
+    ['plus','Add to Home Screen',fa?'توی فهرست گزینه‌ها پایین برو و این گزینه را بزن.':'Scroll down the list and choose this option.'],
+    ['check','Add',fa?'اگر Open as Web App را دیدی، روشنش کن؛ بعد Add را بزن.':'If you see Open as Web App, leave it on, then tap Add.']
+   ]:[
+    ['file','File',fa?'از نوار منوی بالای مک، File را باز کن.':'In the Mac menu bar, open File.'],
+    ['dock','Add to Dock…',fa?'این گزینه را از داخل منوی File انتخاب کن.':'Choose this option from the File menu.'],
+    ['check','Add',fa?'نام NARDINO را نگه دار و Add را بزن. آیکون به داک اضافه می‌شود.':'Keep the name NARDINO and click Add. The icon appears in your Dock.']
+   ];
+   if(!safari){
+    const notice=document.createElement('p');notice.className='lab-install-guide-note';
+    notice.textContent=state.kind==='mac'?(fa?'اول همین لینک را در Safari باز کن.':'First, open this link in Safari.'):(fa?'اگر گزینهٔ Add to Home Screen را ندیدی، لینک را در Safari باز کن.':'If Add to Home Screen is missing, open the link in Safari.');
+    dialog.append(notice);
+   }
+   const list=document.createElement('ol');list.className='lab-install-steps';
+   for(const [i,[symbol,label,detail]] of steps.entries()){
+    const row=document.createElement('li');
+    const step=document.createElement('span');step.className='lab-install-step-number';step.textContent=String(i+1);
+    const image=document.createElement('span');image.className='lab-install-step-icon';image.innerHTML=icon(symbol);
+    const body=document.createElement('span');body.className='lab-install-step-content';
+    const title=document.createElement('strong');title.dir='ltr';title.textContent=label;
+    const caption=document.createElement('span');caption.textContent=detail;body.append(title,caption);
+    row.append(step,image,body);list.append(row);
+   }
+   dialog.append(list);
+  }
+  dialog.append(close);document.body.append(dialog);dialog.showModal();close.focus();
  }
  button.onclick=async()=>{
   const event=state.event;

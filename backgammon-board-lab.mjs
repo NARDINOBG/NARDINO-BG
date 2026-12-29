@@ -1,4 +1,4 @@
-import {mountWebInstall} from './nardino-android-install.mjs?v=602';
+import {mountWebInstall} from './nardino-android-install.mjs?v=603';
 import {verifiedSession,storedSession} from './portal-session.mjs';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
