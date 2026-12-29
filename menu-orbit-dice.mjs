@@ -432,8 +432,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
   const insetL=parseFloat(cs.paddingLeft)||0,insetR=parseFloat(cs.paddingRight)||0;
   const fallback=ios&&!isMain?68:0;
-  const left=isMain?(landscape?insetL:0):Math.max(insetL,insetL>0||!insetR?fallback:0);
-  const right=isMain?(landscape?insetR:0):Math.max(insetR,insetR>0||!insetL?fallback:0);
+  const left=isMain?(landscape&&!iphone?insetL:0):Math.max(insetL,insetL>0||!insetR?fallback:0);
+  const right=isMain?(landscape&&!iphone?insetR:0):Math.max(insetR,insetR>0||!insetL?fallback:0);
   const band=Math.min(height*.75,148/unit),y=(height-band)*.5;
   if(left>0)blocks.push({l:-1,r:left/unit,t:y,z:y+band});
   if(right>0)blocks.push({l:width-right/unit,r:width+1,t:y,z:y+band});
@@ -574,8 +574,15 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const wide=(mobile||desktopMac)&&vw>vh;
   const room=isRoom()&&(mobile||desktopMac);
   const viewportArena=mobile||desktopMac;
-  const left=viewportArena?(viewport?.offsetLeft??0):r.left;
-  const xSpan=viewportArena?vw:r.width;
+  const rails=iphone&&isMain&&wide?getComputedStyle(safe):null;
+  const reportedLeft=rails?(parseFloat(rails.paddingLeft)||0):0,reportedRight=rails?(parseFloat(rails.paddingRight)||0):0;
+  // The upper and lower gaps beside the sensor are not playable corridors.
+  // Constrain the whole horizontal arena, including on an old restored pose.
+  const fallbackRail=rails&&!reportedLeft&&!reportedRight?36:0;
+  const leftRail=Math.min(vw*.15,reportedLeft||fallbackRail);
+  const rightRail=Math.min(vw*.15,reportedRight||fallbackRail);
+  const left=viewportArena?(viewport?.offsetLeft??0)+leftRail:r.left;
+  const xSpan=viewportArena?vw-leftRail-rightRail:r.width;
   const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
   let top=(wide||room||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
   const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
@@ -623,7 +630,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    stage.style.cssText='left:'+left+'px;top:'+top+'px;width:'+xSpan+'px;height:'+(bottom-top)+'px';
   }
   updateLogoSize();
-  if(portraitLane&&pair&&!arrival)for(const d of pair)contain(d,width,height,bodyRadius);
+  if((portraitLane||rails)&&pair&&!arrival)for(const d of pair)contain(d,width,height,bodyRadius);
  }
  function begin(){
   const {floor,room}=arrivalClearance(height,bodyRadius,landscape||isMain?laneTop:0);
@@ -792,7 +799,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    }
    if(desktopMac)bank=Math.min(bank,dt);
   }
-  if(desktopMac&&!arrival&&burstAge>.45){
+  if((desktopMac||(iphone&&isMain&&landscape))&&!arrival&&burstAge>.45){
    pair.forEach((d,i)=>{
     if(actors[i].held){stallSamples.delete(d);return;}
     const mark=stallSamples.get(d),threshold=Math.max(2/unit,bodyRadius*.10);
