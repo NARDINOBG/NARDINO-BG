@@ -913,7 +913,7 @@ function render(){
  el('name-right').textContent=name(opposite(view));
  el('off-white').textContent=view==='w'?game.offW:game.offB;
  el('off-black').textContent=view==='w'?game.offB:game.offW;
- el('chat').hidden=daily&&!preview;
+ el('chat').hidden=!!computer;
  const newGame=el('daily-new-game');
  if(newGame)newGame.disabled=!dailyLevel||!!rolling||!!flagStage||dailySettingsOpen();
  el('undo').disabled=traditional||computerTurn()||!!rolling||!undoStack.length||game.phase!=='move'||!!flagStage;
@@ -923,8 +923,8 @@ function render(){
  const tie=opening&&game.openingWhite!=null&&game.openingWhite===game.openingBlack;
  const openingRoller=rolling?.side||(game.openingWhite==null||tie?'w':game.openingBlack==null?'b':null);
  const turnSide=game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn;
- // In the practice preview, only the waiting player can use quick chat.
- el('chat').disabled=(!!computer&&!preview)||game.phase==='finished'||!!game.cubeOffer||!!flagStage||
+ // Computer games have no chat; preserve the turn rules in human games.
+ el('chat').disabled=!!computer||game.phase==='finished'||!!game.cubeOffer||!!flagStage||
    (!!preview&&(turnSide!==opposite(view)||dailySettingsOpen()));
  if(el('chat').disabled||chatMuted)el('quick-chat').hidden=true;
  showTurn(turnSide,view,fa);
@@ -1249,13 +1249,13 @@ el('flag-cancel').onclick=()=>{
  if(preview)el('flag').focus();
 };
 const phrases=['Good luck','Thanks','Well played','So lucky','Go...','😂','😭','😠',preview?'😡':'😬','👏','😴','😲','🤑'];
-el('chat-options').innerHTML=phrases.map((phrase,i)=>'<button class="'+(i<5?'word':'emoji')+'" data-phrase="'+i+'">'+phrase+'</button>').join('');
+el('chat-options').innerHTML=computer?'':phrases.map((phrase,i)=>'<button class="'+(i<5?'word':'emoji')+'" data-phrase="'+i+'">'+phrase+'</button>').join('');
 function closeChat(){el('quick-chat').hidden=true}
 function clearChat(){
  el('chat-white').textContent='';el('chat-black').textContent='';
 }
 el('chat').onclick=()=>{
- if(el('chat').disabled)return;
+ if(computer||el('chat').disabled)return;
  if(chatMuted){
   chatMuted=false;
   el('chat').setAttribute('aria-pressed','false');
@@ -1272,7 +1272,7 @@ el('chat-close').onclick=()=>{
  clearChat();closeChat();
 };
 function selectChatPhrase(choice){
- if(!choice||el('chat').disabled||chatMuted||el('quick-chat').hidden)return;
+ if(computer||!choice||el('chat').disabled||chatMuted||el('quick-chat').hidden)return;
  // Guest practice reactions belong to the human sender, regardless of whose turn it is.
  const target=el(preview?'chat-white':opposite(game.turn)===view?'chat-white':'chat-black');
  clearChat();

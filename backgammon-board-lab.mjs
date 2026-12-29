@@ -2339,6 +2339,9 @@ try {
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
    await import(root+'backgammon-play/lab-online-adapter.mjs?v=437-fixed-replay');
   }else if(route.searchParams.get('stage')==='ai'){
+   const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
+   cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;
+   cpuChatPanel.hidden=true;cpuChatPanel.inert=true;
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');
    const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
@@ -2373,7 +2376,7 @@ try {
      event.preventDefault();event.stopImmediatePropagation();location.assign(signInURL(aiSetupRoute).href);
     },true);
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-cpu-1');
+   await import(root+'backgammon-play/game-v16.js?v=cpu-no-chat-1');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
