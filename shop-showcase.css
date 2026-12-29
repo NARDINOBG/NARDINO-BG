@@ -83,3 +83,10 @@
  }
 }
 @media(prefers-reduced-motion:reduce){.shop-identity .shop-title{background:none;color:#ffe3a3}}
+
+/* Suppress touch flash and visual outline from programmatic heading focus. */
+body{-webkit-tap-highlight-color:transparent}
+#output h1[tabindex="-1"]:focus{outline:none}
+:lang(en) #output :is(h1,h2,p,.row span,.crumb){direction:ltr;text-align:right}
+:lang(en) .top nav a{padding-inline:3px}
+@media(max-width:370px){:lang(en) .top nav a{font-size:.79rem}}

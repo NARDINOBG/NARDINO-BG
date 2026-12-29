@@ -1,24 +1,24 @@
 "use strict";
 const items=[
- ["walnut","boards","persian.svg","تخته‌نرد نفیس ایرانی","بدنهٔ چوب گردو با تزیینات چوبی؛ طرح پیشنهادی برای سری ایرانی."],
- ["metal","boards","international.svg","تختهٔ اینترنشنال فلزی","قاب فلزی نقره‌ای با چیدمان اینترنشنال."],
- ["leather","boards","leather.svg","تختهٔ اینترنشنال چرمی","بدنهٔ چوب مرغوب و سطح بازی چرمی."],
- ["single","gifts","gift-single.svg","تاس کادویی تکی روی پایه","تاس فلزی کف‌دستی با آبکاری طلایی، ثابت روی پایهٔ چوبی."],
- ["twin","gifts","gift-pair.svg","جفت تاس کروم روی پایهٔ مشترک","دو تاس بزرگ با نصب زاویه‌دار روی یک کفه."],
- ["wood","gifts","gift-loose.svg","تاس چوبی بزرگِ آزاد","تاس تکی حدود یک کف دست، بی‌پایه و قابل پرتاب."],
- ["precision","dice","game-dice.svg","تاس بازی مرغوب","نمونهٔ تاس بازی در چند اندازه؛ جدا از تاس‌های کادویی."],
- ["accessories","extras","extras.svg","مهرهٔ یدکی و کیسه","ست مهره و کیسهٔ بنددار برای نگهداری و حمل."],
- ["game-clock","extras","game-clock.svg","ساعت دیجیتال تخته‌نرد","ساعت دوطرفه با زمان جدا برای هر بازیکن و مهلت قابل تنظیم در ابتدای هر نوبت."],
- ["dice-tower","extras","dice-tower.svg","تاس‌ریز رومیزی","تاس‌ها از بالا وارد می‌شوند، به شیب‌های ثابت داخل می‌خورند و در سینی پایین می‌افتند. بدون برق یا باتری."]
+ ["walnut","boards","persian.svg","Premium Persian Walnut Board","Walnut case with decorative wood inlay."],
+ ["metal","boards","international.svg","Metal Tournament Board","Silver-tone metal frame with a tournament layout."],
+ ["leather","boards","leather.svg","Leather Tournament Board","Wooden case with a leather playing surface."],
+ ["single","gifts","gift-single.svg","Single Display Die","Palm-sized gold-plated metal die mounted on a wooden stand."],
+ ["twin","gifts","gift-pair.svg","Chrome Display Dice Pair","Two large dice mounted at an angle on a shared base."],
+ ["wood","gifts","gift-loose.svg","Oversized Wooden Die","Palm-sized wooden die with no fixed stand."],
+ ["precision","dice","game-dice.svg","Playing Dice","Dice for play, in several sizes."],
+ ["accessories","extras","extras.svg","Spare Checkers and Pouch","A set of checkers with a drawstring pouch."],
+ ["game-clock","extras","game-clock.svg","Digital Backgammon Clock","Separate timers for both players, with an adjustable delay each turn."],
+ ["dice-tower","extras","dice-tower.svg","Tabletop Dice Tower","Dice drop through fixed ramps into a tray. No power or batteries needed."]
 ];
 const groups={
- boards:["تخته‌ها","همهٔ تخته‌نردها، از مدل‌های بازی روزمره تا تخته‌های نفیس."],
- premium:["تخته‌های نفیس","مدل‌های رده‌بالای مجموعه."],
- gifts:["تاس‌های کادویی","تاس تکی روی پایه، جفت نصب‌شده روی یک کفه، و تاس چوبی بزرگِ آزاد."],
- dice:["تاس‌های بازی","تاس کوچک و مرغوب در چند اندازه برای بازی روی تخته."],
- extras:["لوازم تخته‌نرد","مهرهٔ یدکی، کیسه، ساعت بازی و تاس‌ریز."]
+ boards:["Boards","Backgammon boards for everyday play and collectors."],
+ premium:["Premium Boards","The highest-end boards in the collection."],
+ gifts:["Gift Dice","Mounted display dice and oversized wooden dice."],
+ dice:["Playing Dice","Dice in several sizes for play."],
+ extras:["Accessories","Spare checkers, pouches, game clocks and dice towers."]
 };
-const n=x=>new Intl.NumberFormat("fa-IR").format(x);
+const n=x=>new Intl.NumberFormat("en-AU").format(x);
 const root=document.querySelector("#output"),count=document.querySelector("#bag-count"),notice=document.querySelector("#announce"),basket=new Map();
 const basketKey='nardino-showcase-test-bag-v1';
 try{
@@ -32,14 +32,14 @@ try{
 function saveBasket(){try{sessionStorage.setItem(basketKey,JSON.stringify([...basket]));}catch{}}
 const image=(file)=>'<img alt="" src="./shop-media/'+file+'">';
 const btn=(href,label)=>'<a class="cta" href="#'+href+'">'+label+' <span aria-hidden="true">←</span></a>';
-const back=(to,label)=>'<a class="crumb" href="#'+to+'">بازگشت به '+label+'</a>';
-function front(){return '<div class="spotlights"><section class="tile hero">'+image("board.webp")+'<div class="copy"><span class="eyebrow preview">پیش‌نمایش ویترین</span><h1>تخته‌ها</h1><p>از گردوی ایرانی تا تختهٔ اینترنشنال با چرم یا فلز.</p>'+btn("boards","دیدن تخته‌ها")+'</div></section><section class="tile">'+image("gift-pair.svg")+'<div class="copy"><h2>تاس‌های کادویی</h2><p>تکی، جفت روی پایه یا بزرگِ آزاد.</p><a class="more" href="#gifts">دیدن مجموعه ←</a></div></section><section class="tile">'+image("game-dice.svg")+'<div class="copy"><h2>تاس‌های بازی</h2><p>تاس‌های کوچک مرغوب در چند اندازه.</p><a class="more" href="#dice">دیدن تاس‌ها ←</a></div></section></div><section class="accessories"><div><h2>لوازم تخته‌نرد</h2><p>مهره، کیسه، ساعت بازی و تاس‌ریز</p></div>'+btn("extras","دیدن لوازم")+'</section>'}
-function section(g){return (g==="premium"?back("boards","تخته‌ها"):back("home","ویترین"))+'<section class="intro"><span class="eyebrow">مجموعهٔ ناردینو</span><h1>'+groups[g][0]+'</h1><p>'+groups[g][1]+'</p>'+(g==='boards'?btn('premium','تخته‌های نفیس'):'')+'</section><div class="cards">'+items.filter(x=>g==='premium'?x[0]==='walnut':x[1]===g).map(([id,,art,title,desc])=>'<article class="card">'+image(art)+'<div class="copy"><span class="eyebrow">طرح مفهومی</span><h2>'+title+'</h2><p>'+desc+'</p>'+btn("item/"+id,"جزئیات")+'</div></article>').join("")+'</div>';}
-function detail(k){const [id,g,art,title,desc]=k;return back(g,groups[g][0])+'<article class="detail">'+image(art)+'<div class="copy"><span class="eyebrow">طرح مفهومی · '+groups[g][0]+'</span><h1>'+title+'</h1><p>'+desc+'</p><button type="button" class="cta" data-add="'+id+'">افزودن به سبد آزمایشی</button><p class="note">قیمت، موجودی و مشخصات نهایی هنوز تعیین نشده‌اند.</p></div></article>';}
-function bag(){return back("home","ویترین")+'<section class="receipt"><h1>سبد آزمایشی</h1>'+(basket.size?[...basket].map(([id,qty])=>{const p=items.find(x=>x[0]===id);return '<div class="row"><span>'+p[3]+' · '+n(qty)+'</span><button data-remove="'+id+'" type="button">حذف</button></div>';}).join(""):'<p>سبد هنوز خالیه.</p>')+'<p class="note">هیچ سفارش یا پرداختی ثبت نمی‌شود.</p></section>';}
+const back=(to,label)=>'<a class="crumb" href="#'+to+'">Back to '+label+'</a>';
+function front(){return '<div class="spotlights"><section class="tile hero">'+image("board.webp")+'<div class="copy"><h1>Boards</h1>'+btn("boards","Browse boards")+'</div></section><section class="tile">'+image("gift-pair.svg")+'<div class="copy"><h2>Gift Dice</h2><p>Singles, pairs on stands and oversized dice.</p><a class="more" href="#gifts">Browse gift dice ←</a></div></section><section class="tile">'+image("game-dice.svg")+'<div class="copy"><h2>Playing Dice</h2><p>Playing dice in several sizes.</p><a class="more" href="#dice">Browse playing dice ←</a></div></section></div><section class="accessories"><div><h2>Accessories</h2><p>Checkers, pouches, game clocks and dice towers</p></div>'+btn("extras","Browse accessories")+'</section>'}
+function section(g){return (g==="premium"?back("boards","Boards"):back("home","Shop"))+'<section class="intro"><h1>'+groups[g][0]+'</h1><p>'+groups[g][1]+'</p>'+(g==='boards'?btn('premium','Premium Boards'):'')+'</section><div class="cards">'+items.filter(x=>g==='premium'?x[0]==='walnut':x[1]===g).map(([id,,art,title,desc])=>'<article class="card">'+image(art)+'<div class="copy"><h2>'+title+'</h2><p>'+desc+'</p>'+btn("item/"+id,"Details")+'</div></article>').join("")+'</div>';}
+function detail(k){const [id,g,art,title,desc]=k;return back(g,groups[g][0])+'<article class="detail">'+image(art)+'<div class="copy"><h1>'+title+'</h1><p>'+desc+'</p><button type="button" class="cta" data-add="'+id+'">Add to demo cart</button></div></article>';}
+function bag(){return back("home","Shop")+'<section class="receipt"><h1>Demo Cart</h1>'+(basket.size?[...basket].map(([id,qty])=>{const p=items.find(x=>x[0]===id);return '<div class="row"><span>'+p[3]+' · '+n(qty)+'</span><button data-remove="'+id+'" type="button">Remove</button></div>';}).join(""):'<p>Your cart is empty.</p>')+'<p class="note">No orders or payments are processed.</p></section>';}
 function countIt(){count.textContent=n([...basket.values()].reduce((a,b)=>a+b,0));}
 function render(){const k=location.hash.slice(1);const item=items.find(i=>"item/"+i[0]===k);const g=Object.hasOwn(groups,k)?k: item?.[1];root.innerHTML=item?detail(item):g?section(g):k==="bag"?bag():front();document.querySelectorAll(".top nav a").forEach(a=>{if(a.hash==="#"+(g==="premium"?"boards":g))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});countIt();}
-root.addEventListener("click",e=>{const a=e.target.closest("button[data-add],button[data-remove]");if(!a)return;const id=a.dataset.add;if(id){basket.set(id,Math.min(9,1+(basket.get(id)||0)));saveBasket();countIt();notice.textContent="به سبد اضافه شد. مجموع: "+count.textContent;a.textContent="به سبد اضافه شد · افزودن دوباره";}else{basket.delete(a.dataset.remove);saveBasket();render();root.querySelector(".crumb").focus();}});
+root.addEventListener("click",e=>{const a=e.target.closest("button[data-add],button[data-remove]");if(!a)return;const id=a.dataset.add;if(id){basket.set(id,Math.min(9,1+(basket.get(id)||0)));saveBasket();countIt();notice.textContent="Added to cart. Total: "+count.textContent;a.textContent="Added · Add another";}else{basket.delete(a.dataset.remove);saveBasket();render();root.querySelector(".crumb").focus();}});
 addEventListener("hashchange",()=>{render();scrollTo(0,0);const h=root.querySelector("h1");h.tabIndex=-1;h.focus({preventScroll:true});});render();
 
 document.querySelector("[data-shop-refresh]")?.addEventListener("click",()=>location.reload());
