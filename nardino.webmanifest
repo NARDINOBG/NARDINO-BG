@@ -9,22 +9,16 @@
   "theme_color": "#26112c",
   "icons": [
     {
-      "src": "./icons/nardino-floating-dice-192.png",
+      "src": "./icons/nardino-crown-654-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/nardino-floating-dice-512.png",
+      "src": "./icons/nardino-crown-654-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icons/nardino-floating-dice-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

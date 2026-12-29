@@ -1,8 +1,8 @@
 importScripts('./friendly-push-sw.js?v=onboarding1');
 /* NARDINO v87 - installable app shell; live match pages always fetched from network. */
-const CACHE = 'nardino-v562-static';
+const CACHE = 'nardino-v608-static';
 const OFFLINE = './offline.html?v=421-language';
-const ASSETS = ['./icons/nardino-floating-dice-192.png','./icons/nardino-floating-dice-512.png','./icons/nardino-floating-dice-maskable-512.png','./nardino-touch-floating-dice.png','./nardino-gold-transparent.png',OFFLINE];
+const ASSETS = ['./icons/nardino-crown-654-192.png','./icons/nardino-crown-654-512.png','./icons/nardino-crown-654-180.png','./nardino-gold-transparent.png',OFFLINE];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nardino-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', e => {
