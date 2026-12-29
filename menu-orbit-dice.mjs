@@ -189,9 +189,14 @@ function releasePinnedOrbit(d,w,h,blocks,R,drift){
  d.vx=best[0]*v;d.vy=best[1]*v;
 }
 // Re-fit the contact path when the logo finishes sizing after the entrance starts.
-export function fitMacArrivalContact(pair,arrival,R,height){
- const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,Math.max(0,height/2-R));
- const center=Math.min(height-R-Math.abs(offset),Math.max(R+Math.abs(offset),(pair[0].y+pair[1].y)/2));
+export function arrivalClearance(height,R,laneFloor=0){
+ const floor=Math.max(0,Math.min(laneFloor,height-2*R));
+ return {floor,room:Math.max(0,height-floor-2*R)};
+}
+export function fitMacArrivalContact(pair,arrival,R,height,laneFloor=0){
+ const {floor,room}=arrivalClearance(height,R,laneFloor);
+ const offset=Math.sign(arrival.offset||1)*Math.min(Math.abs(arrival.offset),R*.62,room*.5);
+ const center=Math.min(height-R-Math.abs(offset),Math.max(floor+R+Math.abs(offset),(pair[0].y+pair[1].y)/2));
  pair[0].y=center-offset;pair[1].y=center+offset;
  const touch=hullExit(pair[0],pair[1],0,offset*2,1,0);
  arrival.half=(touch?touch*.5:Math.sqrt(R*R-offset*offset))*.9995;
@@ -373,6 +378,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(!parts.some(part=>part.mask.n===96))add(logo);
   }
   if(bounded||!layer)return;
+  if(isMain){const shop=section.querySelector('.lab-launcher-shop');if(shop)add(shop);}
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
    const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
@@ -574,7 +580,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   landscape=wide;width=w;height=h;unit=nextUnit;originX=left;originY=top;
   lane=(r.top-top+nextUnit*.5)/nextUnit;
   const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
-  laneTop=wide&&panels?Math.max(0,(panels.getBoundingClientRect().bottom-top)/unit):0;
+  const brand=isMain&&wide?layer?.querySelector('.lab-menu-brand'):null;
+  const panelEnd=panels?.getBoundingClientRect().bottom??top;
+  const brandEnd=brand?.getBoundingClientRect().bottom??top;
+  laneTop=wide?Math.max(0,(Math.max(panelEnd,brandEnd)-top+(isMain?4:0))/unit):0;
   lastMap=-Infinity;
   const dimensions=[left,top,xSpan,bottom-top,unit,wide].join(':');
   if(stage.dataset.orbitBounds!==dimensions){
@@ -584,8 +593,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   updateLogoSize();
  }
  function begin(){
-  const offset=Math.min(bodyRadius*(.40+Math.random()*.21),Math.max(.01,(height-(landscape?laneTop:0)-2*bodyRadius)*.43))*(Math.random()<.5?-1:1);
-  const center=Math.min(height-bodyRadius-Math.abs(offset),Math.max(bodyRadius+Math.abs(offset)+(landscape?laneTop:0),landscape?lane:height*.48));
+  const {floor,room}=arrivalClearance(height,bodyRadius,landscape?laneTop:0);
+  const offset=Math.min(bodyRadius*(.40+Math.random()*.21),room*.43)*(Math.random()<.5?-1:1);
+  const target=landscape?(isMain?(height+floor)/2:lane):height*.48;
+  const center=Math.min(height-bodyRadius-Math.abs(offset),Math.max(floor+bodyRadius+Math.abs(offset),target));
   const half=Math.sqrt(bodyRadius*bodyRadius-offset*offset)*.999995;
   const ys=[center-offset,center+offset];
   const begins=[-bodyRadius,width+bodyRadius];
@@ -702,7 +713,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
-   if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height);
+   if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height,landscape&&isMain?laneTop:0);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;

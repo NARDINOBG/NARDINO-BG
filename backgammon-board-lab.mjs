@@ -4,7 +4,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=587';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=landscape-shop-lane-1';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1704,8 +1704,9 @@ function showEntryMenu(board,openAI){
  const shopTool=menuLink('./shop-showcase.html','Shop','فروشگاه');
  const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-launcher-shop';
  const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 24 24');shopIcon.setAttribute('aria-hidden','true');
- const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3');shopIcon.append(shopOutline);
- shopShortcut.prepend(shopIcon);modes.after(shopShortcut);
+ const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M3 9h18l-2.7 11H5.7L3 9Zm4.2 0 3-5m6.6 5-3-5M8.1 12l1 5m2.9-5v5m3.9-5-1 5');shopIcon.append(shopOutline);
+ const shopLabel=document.createElement('span');shopLabel.className='lab-launcher-shop-label';shopLabel.textContent=fa?'شاپ':'Shop';
+ shopShortcut.replaceChildren(shopLabel,shopIcon);modes.after(shopShortcut);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
   menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);

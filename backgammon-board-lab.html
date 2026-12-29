@@ -2398,6 +2398,40 @@ html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:non
  .board-lab-page .lab-inline-ai .lab-ai-options button{min-width:0}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=guest-replay-guard-1"></script>
+<style id="lab-landscape-shop-dice-lane">
+@media(orientation:landscape){
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
+  inset:0!important;height:100dvh;max-height:none;width:100%;align-content:start!important;
+  grid-template-rows:max-content max-content!important;gap:clamp(4px,1.3dvh,12px);
+  padding:max(36px,env(safe-area-inset-top,0px),clamp(37px,8dvh,64px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))!important;
+ }
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{
+  width:clamp(90px,31dvh,190px);max-height:22dvh;
+ }
+ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes{
+  --mode-height:clamp(36px,13dvh,72px);gap:clamp(4px,1.55dvh,12px);
+ }
+ html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
+  position:fixed;top:max(7px,env(safe-area-inset-top,0px));left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
+  min-width:0;min-height:36px;padding-inline:11px;z-index:9;
+ }
+}
+@media(orientation:landscape) and (max-height:340px){
+ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{
+  width:clamp(80px,29dvh,115px);max-height:19dvh;
+ }
+}
+html[data-nd-intro] .lab-launcher-shop{visibility:hidden}
+.lab-launcher-shop{direction:ltr;color:#ffe3a3}
+.lab-launcher-shop-label{white-space:nowrap}
+.lab-launcher-shop svg{transform-origin:center;flex:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lab-animations="off"]) .lab-launcher-shop-label{animation:nd-shop-wink 3.4s ease-in-out infinite}
+ html:not([data-lab-animations="off"]) .lab-launcher-shop svg{animation:nd-shop-basket 4.8s ease-in-out infinite}
+}
+@keyframes nd-shop-wink{0%,55%,100%{text-shadow:0 0 0 transparent}74%{text-shadow:0 0 8px #ffe3a3,0 0 14px #f4af53}}
+@keyframes nd-shop-basket{0%,63%{transform:perspective(52px) rotateY(0deg)}100%{transform:perspective(52px) rotateY(360deg)}}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=landscape-shop-lane-1"></script>
 </body>
 </html>
