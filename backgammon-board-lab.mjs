@@ -2380,12 +2380,12 @@ try {
      const next=board.querySelector('#result-again');
      if(next)next.textContent=document.documentElement.lang==='fa'?'ورود برای بازی بعدی':'Sign in to play again';
     },{once:true});
-    board.addEventListener('click',event=>{
-     if(!board.hasAttribute('data-guest-hand-complete')||!event.target.closest('#result-again,#daily-new-game'))return;
-     event.preventDefault();event.stopImmediatePropagation();location.assign(signInURL(aiSetupRoute).href);
-    },true);
+    board.previewGuardNewGame=()=>{
+     if(storedSession()||(!guestHandFinished()&&!board.hasAttribute('data-guest-hand-complete')))return false;
+     location.assign(signInURL(aiSetupRoute).href);return true;
+    };
    }
-   await import(root+'backgammon-play/game-v16.js?v=analysis-ten-1');
+   await import(root+'backgammon-play/game-v16.js?v=guest-replay-guard-1');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

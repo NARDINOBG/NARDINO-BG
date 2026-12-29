@@ -614,7 +614,11 @@ function closeResult(){
  el('result-reopen').hidden=!computer||game?.phase!=='finished';
  syncPreviewResultDock();
 }
+function guestReplayRequiresSignIn(){
+ return !!preview&&el('board').previewGuardNewGame?.()===true;
+}
 function advanceAfterResult(){
+ if(guestReplayRequiresSignIn())return;
  forgetPreviewAnalysis();
  if(previewAnalysisFromArchive&&!isFinal()){
   const resumable=readMatchSnapshot();
@@ -625,6 +629,7 @@ function advanceAfterResult(){
  else reset();
 }
 function reset(newMatch=game&&isFinal(),discardActive=false){
+ if(newMatch&&guestReplayRequiresSignIn())return;
  if(game&&game.phase!=='finished'&&handNumber&&!discardActive)return;
  if(newMatch){
   forgetPreviewAnalysis();previewAnalysisFromArchive=false;previewAbandoned=false;
@@ -1853,6 +1858,7 @@ function onPracticeAccount(api){
 }
 board.addEventListener('practice-account-ready',event=>onPracticeAccount(event.detail));
 function showDailySettings(replaceActive=false){
+ if(guestReplayRequiresSignIn())return;
  forgetPreviewAnalysis();
  dailyNewMatchPending=replaceActive;
  draftAutoRoll=autoRoll;
