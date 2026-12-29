@@ -63,3 +63,18 @@
  .top nav{grid-column:1/-1;grid-row:2}
  .shop-tools{grid-column:2}
 }
+
+/* Align SHOP to the baked wordmark in the logo art (x=85%, y≈73%). */
+.shop-identity{
+ --shop-logo-width:132px;--shop-logo-height:88px;
+ --shop-emblem:min(calc(var(--shop-logo-width) * .96),calc(var(--shop-logo-height) * 1.06))
+}
+.shop-identity nardino-logo{width:var(--shop-logo-width);height:var(--shop-logo-height)}
+.shop-identity .shop-title{
+ margin-inline-start:calc(var(--shop-logo-width) * -.5 + var(--shop-emblem) * .35 - 1px);
+ padding-top:0;translate:0 calc(var(--shop-emblem) * .298);
+ font-size:clamp(12px,1.35vw,15px);position:relative
+}
+.shop-identity .bag{translate:0 calc(var(--shop-emblem) * .14)}
+@media(max-width:680px){.shop-identity{--shop-logo-width:108px;--shop-logo-height:76px}}
+@media(max-width:370px){.shop-identity{--shop-logo-width:78px;--shop-logo-height:66px}}
