@@ -1,4 +1,4 @@
-import {mountAndroidInstall} from './nardino-android-install.mjs?v=601';
+import {mountWebInstall} from './nardino-android-install.mjs?v=602';
 import {verifiedSession,storedSession} from './portal-session.mjs';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
@@ -1714,7 +1714,7 @@ function showEntryMenu(board,openAI){
  const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 24 24');shopIcon.setAttribute('aria-hidden','true');
  const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M5 8h14l1.5 13H3.5L5 8Zm4 2V5.7a3 3 0 0 1 6 0V10');shopIcon.append(shopOutline);
  const shopLabel=document.createElement('span');shopLabel.className='lab-launcher-shop-label';shopLabel.textContent=fa?'شاپ':'Shop';
- shopShortcut.replaceChildren(shopLabel,shopIcon);modes.after(shopShortcut);mountAndroidInstall(shopShortcut,fa);
+ shopShortcut.replaceChildren(shopLabel,shopIcon);modes.after(shopShortcut);mountWebInstall(shopShortcut,fa);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
   menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
