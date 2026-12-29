@@ -2224,7 +2224,7 @@ try {
   cube.after(sampleCube);
   // Noto's actual frame-animated reactions, stored locally for portable deployment.
   const emojiCache = [];
-  if(new URLSearchParams(location.search).get('stage')==='ai'&&reactionMotion.matches)for(const phrase of ['😂','😭','😠','😡','👏']){
+  if(onlineStage&&reactionMotion.matches)for(const phrase of ['😂','😭','😠','😡','👏']){
     const img=new Image();img.src=reactionSource(phrase);emojiCache.push(img);
   }
   const credit=document.createElement('a');
@@ -2241,7 +2241,7 @@ try {
     slot.className = 'lab-chat-slot';
     slot.append(reaction);
     row.append(slot);
-    const bubble=(onlineStage||incomingParams.get('stage')==='ai')?document.createElement('span'):null;
+    const bubble=onlineStage?document.createElement('span'):null;
     if(bubble){
       bubble.className='lab-speech-bubble speech-'+side;
       bubble.hidden=true;bubble.dir='auto';bubble.setAttribute('aria-hidden','true');
@@ -2359,6 +2359,9 @@ try {
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
    await import(root+'backgammon-play/lab-online-adapter.mjs?v=analysis-ten-1');
   }else if(route.searchParams.get('stage')==='ai'){
+   const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
+   cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;
+   cpuChatPanel.hidden=true;cpuChatPanel.inert=true;
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');
    const rotate=source.content.querySelector('.board-rotate-guide')?.cloneNode(true);
@@ -2396,7 +2399,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-iphone-final-1');
+   await import(root+'backgammon-play/game-v16.js?v=no-cpu-chat-2');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
