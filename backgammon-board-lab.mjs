@@ -2,7 +2,7 @@ import {verifiedSession,storedSession} from './portal-session.mjs';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
-import {requireAccount} from './account-gate.mjs?v=511&document=1';
+import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=587';
 import './button-haptics.mjs?v=277';
@@ -1575,9 +1575,26 @@ function showEntryMenu(board,openAI){
    &&!picker.open&&!document.documentElement.hasAttribute('data-nd-intro'),
   goBack:returnToPreviousMenu
  });
- friends.addEventListener('click',()=>openLauncher(()=>goPanel('friend')));
- quick.addEventListener('click',()=>openLauncher(()=>{goPanel('quick');beginDirectSearch();}));
- tournaments?.addEventListener('click',()=>openLauncher(()=>goPanel('tournament')));
+ function protectedDestination(params){
+  const u=new URL('./backgammon-board-lab.html',location.href);
+  u.search=new URLSearchParams({entry:'1',menu:'1',lang:fa?'fa':'en',...params});
+  return u;
+ }
+ let menuGateBusy=false;
+ async function enterProtected(destination,onGranted){
+  if(menuGateBusy)return;
+  menuGateBusy=true;
+  try{
+   if(!storedSession()||!await boundedVerification()){location.assign(signInURL(destination).href);return;}
+   onGranted();
+  }catch{
+   error.textContent=fa?'ورود بررسی نشد. اینترنت رو چک کن و دوباره بزن.':'Could not verify your sign-in. Check your connection and try again.';
+   error.hidden=false;
+  }finally{menuGateBusy=false;}
+ }
+ friends.addEventListener('click',()=>enterProtected(protectedDestination({panel:'friend'}),()=>openLauncher(()=>goPanel('friend'))));
+ quick.addEventListener('click',()=>enterProtected(protectedDestination({panel:'quick'}),()=>openLauncher(()=>{goPanel('quick');beginDirectSearch();})));
+ tournaments?.addEventListener('click',()=>enterProtected(protectedDestination({panel:'tournament'}),()=>openLauncher(()=>goPanel('tournament'))));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
@@ -1684,7 +1701,12 @@ function showEntryMenu(board,openAI){
    toolsMenu.scrollTop+=header.top-menu.top-padding;
   });
  });
- toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),menuLink('./shop.html','Shop','فروشگاه'),boardTool,diceTool,historyTool,learningTool,
+ const shopTool=menuLink('./shop-showcase.html','Shop','فروشگاه');
+ const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-launcher-shop';
+ const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 24 24');shopIcon.setAttribute('aria-hidden','true');
+ const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M4 8h16l1 13H3L4 8Zm4 1V6a4 4 0 0 1 8 0v3');shopIcon.append(shopOutline);
+ shopShortcut.prepend(shopIcon);modes.after(shopShortcut);
+ toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
   menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
@@ -1819,11 +1841,36 @@ function showEntryMenu(board,openAI){
  if(typeof ResizeObserver==='function'&&(desktopMac||iphone)){
   const axisWatch=new ResizeObserver(syncSetupAxis);axisWatch.observe(setupCard);axisWatch.observe(modes);axisWatch.observe(board);
  }
+ const sectionControls=new Map([[boardTool,'board'],[diceTool,'dice'],[help,'help'],[shareTool,'share'],[shareShortcut,'share'],[soundHeading,'sound'],[languageSummary,'language']]);
+ let menuReplay=false;
+ menuTools.addEventListener('click',event=>{
+  if(menuReplay)return;
+  const control=event.target.closest('a[href],button,summary');
+  if(!control||control===accountTool||control===shopTool||control===mainMenu||control===back||control===menuToggle)return;
+  const section=sectionControls.get(control)||(control.matches('.site-notification-bell')?'notifications':null);
+  if(!section&&!control.matches('a[href]'))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  const dest=section?protectedDestination({guestSection:section}):control.href;
+  void enterProtected(dest,()=>{
+   if(control.matches('a[href]')){location.assign(control.href);return;}
+   menuReplay=true;try{control.click();}finally{menuReplay=false;}
+  });
+ },true);
  layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ const resumeSection=incomingParams.get('guestSection');
+ if(resumeSection&&protectedMenuRoute){
+  const target=currentRoute();target.searchParams.delete('guestSection');history.replaceState(history.state,'',target);
+  if(resumeSection!=='notifications')requestAnimationFrame(()=>{
+   const controls={board:boardTool,dice:diceTool,help,share:shareShortcut,sound:soundHeading,language:languageSummary};
+   if(!Object.hasOwn(controls,resumeSection))return;
+   if(['sound','language'].includes(resumeSection))toggleTools(true);
+   menuReplay=true;try{controls[resumeSection].click();}finally{menuReplay=false;}
+  });
+ }
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=534').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings')toolRow.querySelector('.site-notification-bell')?.click();}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=455').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -1966,11 +2013,30 @@ function showEntryMenu(board,openAI){
   stopBlink();play.disabled=false;start.disabled=false;back.disabled=false;error.hidden=true;
   if(selectedPanel())syncRoute();else {showOriginalBoard();stopBlink=runEntryLights(title,play,chooseColor);layer.focus({preventScroll:true});}
  });
- play.addEventListener('click',()=>openLauncher(()=>goPanel('ai')));
+ play.addEventListener('click',()=>{
+  const open=()=>openLauncher(()=>goPanel('ai'));
+  if(guestHandFinished())void enterProtected(protectedDestination({panel:'ai'}),open);
+  else open();
+ });
 }
 
-if(!await requireAccount())await new Promise(()=>{});
-const onlineStage=new URLSearchParams(location.search).get('stage')==='online';
+const incoming=new URL(location.href),incomingParams=incoming.searchParams;
+const trialKey='nardino-guest-cpu-hand-completed';
+function guestHandFinished(){
+ try{return localStorage.getItem(trialKey)==='1';}
+ catch{return false;}
+}
+const protectedMenuRoute=
+ (guestHandFinished()&&(incomingParams.get('panel')==='ai'||incomingParams.get('stage')==='ai'))||
+ (incomingParams.has('stage')&&incomingParams.get('stage')!=='ai')||
+ (incomingParams.has('panel')&&incomingParams.get('panel')!=='ai')||
+ ['quick','friend','look','setup','booking','room','gameInvite','gameLink','share','guestSection'].some(k=>incomingParams.has(k))||
+ !!incoming.hash;
+if(protectedMenuRoute){
+ document.documentElement.dataset.nardinoProtectedRoute='';
+ if(!await requireAccount())await new Promise(()=>{});
+}
+const onlineStage=incomingParams.get('stage')==='online';
 const status = document.querySelector('#lab-status');
 try {
   const root = '/NARDINO-BG/';
@@ -1990,6 +2056,8 @@ try {
   const layout = document.querySelector('#lab-layout');
   const sheets = new Set(['board-rails.css','match-result.css','level-shield.css','checker-layout.css','backgammon-landscape.css','turn-cue.css']);
   for (const style of source.content.querySelectorAll('style,link[rel=stylesheet]')) {
+     // The source board keeps its own account cover; don't import its document-wide mask.
+     if(style.tagName==='STYLE'&&style.textContent.includes('#nd-access-cover')&&style.textContent.includes('data-nardino-access'))continue;
     if(style.tagName==='STYLE' || sheets.has(new URL(style.getAttribute('href'),document.baseURI).pathname.split('/').pop())){
       layout.before(style.cloneNode(true));
     }
@@ -2292,7 +2360,20 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   await import(root+'backgammon-play/game-v16.js?v=514');
+   const guestHand=!storedSession();
+   if(guestHand){
+    board.addEventListener('nardino-preview-cpu-hand-complete',()=>{
+     try{localStorage.setItem(trialKey,'1');}catch{}
+     board.dataset.guestHandComplete='';
+     const next=board.querySelector('#result-again');
+     if(next)next.textContent=document.documentElement.lang==='fa'?'ورود برای بازی بعدی':'Sign in to play again';
+    },{once:true});
+    board.addEventListener('click',event=>{
+     if(!board.hasAttribute('data-guest-hand-complete')||!event.target.closest('#result-again,#daily-new-game'))return;
+     event.preventDefault();event.stopImmediatePropagation();location.assign(signInURL(aiSetupRoute).href);
+    },true);
+   }
+   await import(root+'backgammon-play/game-v16.js?v=guest-cpu-1');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

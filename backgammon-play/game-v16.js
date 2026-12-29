@@ -596,6 +596,7 @@ function finish(winner,multiplier=1,forfeit=false){
 
  render();
  showResult();
+ if(preview&&singleHandComputer&&isFinal())el('board').dispatchEvent(new Event('nardino-preview-cpu-hand-complete'));
 }
 let previewResultDock=null;
 function syncPreviewResultDock(){
@@ -1410,7 +1411,7 @@ function showResult(withSound=true){
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
  el('result-again').hidden=!!preview&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
- el('result-again').textContent=final?(preview?(fa?'بازی جدید':'New Game'):(fa?'بازی جدید':'New Game')):(fa?'دست بعدی':'Next Game');
+ el('result-again').textContent=el('board').hasAttribute('data-guest-hand-complete')?(fa?'ورود برای بازی بعدی':'Sign in to play again'):final?(preview?(fa?'بازی جدید':'New Game'):(fa?'بازی جدید':'New Game')):(fa?'دست بعدی':'Next Game');
  if(!simpleResult&&!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  el('result-close').focus();
  if(abandoned||!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;

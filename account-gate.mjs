@@ -4,7 +4,7 @@ const root=document.documentElement;
 const inPersian=()=>{
  try{return (localStorage.getItem('nardino-language')||root.lang)==='fa';}catch{return root.lang==='fa';}
 };
-function signInURL(destination){
+export function signInURL(destination){
  const account=new URL('./account.html',import.meta.url);
  const requested=new URL(destination,location.href);
  if(requested.origin!==location.origin)return account;
@@ -29,7 +29,7 @@ function cover(message,{retry=false}={}){
  };
  if(document.body)render();else document.addEventListener('DOMContentLoaded',render,{once:true});
 }
-function boundedVerification(){
+export function boundedVerification(){
  let timer;
  return Promise.race([verifiedSession(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" class="board-lab-page">
-<head><link rel="stylesheet" href="/NARDINO-BG/portrait-intro-scene.css?v=567"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script>
+<head><link rel="stylesheet" href="/NARDINO-BG/portrait-intro-scene.css?v=567"><style>html[data-nardino-protected-route]:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2369,6 +2369,13 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=591-shop-sync1"></script>
+<style id="lab-launcher-shop-preview">
+.lab-launcher-shop{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.5rem;width:max-content;max-width:100%;min-width:108px;min-height:40px;margin:clamp(6px,1.55svh,13px) auto 0;padding:3px 13px;border:1px solid #b78b55;border-radius:10px;background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#fff;font:700 14px/1.1 system-ui;text-decoration:none;touch-action:manipulation}
+.lab-launcher-shop :is(svg,path){width:17px;height:17px;fill:none;stroke:#ffe3a3;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.lab-launcher-shop:focus-visible{outline:2px solid #ffe3a3;outline-offset:3px}
+@media(orientation:landscape) and (max-height:440px){.lab-launcher-shop{margin-top:3px;min-height:36px;padding-inline:11px}}
+html[data-nd-intro] .lab-launcher-shop{pointer-events:none}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=guest-cpu-1"></script>
 </body>
 </html>

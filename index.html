@@ -63,11 +63,6 @@ html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waitin
  }
  const bypass=q.get('menu')==='1'||['return','gameInvite','gameLink','panel','stage'].some(key=>q.has(key))||hash.has('match-notification-settings')||hash.has('opponent');
  if(!bypass)target.searchParams.set('intro','1');
- const {storedSession}=await import('./portal-session.mjs');
- if(!storedSession()){
-  const {requireAccount}=await import('./account-gate.mjs?v=511');
-  await requireAccount(target.href);return;
- }
  if('serviceWorker' in navigator)void navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
  if(!bypass){
   document.documentElement.dataset.ndBootEntry='';
