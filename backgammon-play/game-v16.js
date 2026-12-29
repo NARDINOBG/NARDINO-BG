@@ -99,7 +99,7 @@ function readMatchSnapshot(){
  const key=computerKey();
  let stored=null;
  try{stored=matchStorage().getItem(key);}catch{}
- if(stored===null&&daily)try{stored=sessionStorage.getItem(key);}catch{}
+ if(stored===null&&(daily||preview))try{stored=sessionStorage.getItem(key);}catch{}
  try{return JSON.parse(stored);}catch{return null;}
 }
 function writeMatchSnapshot(data){

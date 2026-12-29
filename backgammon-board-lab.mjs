@@ -1605,13 +1605,19 @@ function showEntryMenu(board,openAI){
    goQuick.click();return;
   }
   if(selectedMode==='look'){finishAppearance();return;}
+  if(selectedMode==='ai'&&guestHandFinished()){
+   void enterProtected(protectedDestination({panel:'ai'}),()=>startCPU());return;
+  }
+  startCPU();
+ });
+ function startCPU(){
   start.disabled=true;
   try{readAppearance('board');chooseFamily('modern');openAI(aiSettings.settings());}catch{
    start.disabled=false;error.hidden=false;
    error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';
    leaveAppearance();error.hidden=false;
   }
- });
+ }
  function finishAppearance(){
   const params=new URLSearchParams(location.search);
   const kind=params.get('setup'),lang=fa?'fa':'en', booking=params.get('booking');
@@ -2033,16 +2039,25 @@ function showEntryMenu(board,openAI){
 
 const incoming=new URL(location.href),incomingParams=incoming.searchParams;
 const trialKey='nardino-guest-cpu-hand-completed';
+const guestSnapshotKey='nardino-board-preview-match:guest-intl-v1';
+const trialCookiePath=new URL('.',import.meta.url).pathname;
 let guestTrialConsumed=false;
 function guestHandFinished(){
  if(guestTrialConsumed)return true;
- try{if(localStorage.getItem(trialKey)==='1')return true;}catch{}
- try{return sessionStorage.getItem(trialKey)==='1';}catch{return false;}
+ try{if(document.cookie.split(';').some(value=>value.trim()===trialKey+'=1'))return true;}catch{}
+ for(const area of ['localStorage','sessionStorage'])try{
+  const storage=globalThis[area];
+  if(storage.getItem(trialKey)==='1')return true;
+  const snapshot=JSON.parse(storage.getItem(guestSnapshotKey)||'null');
+  if(snapshot?.guestTrial===true&&snapshot.game?.phase==='finished'&&['w','b'].includes(snapshot.game.winner))return true;
+ }catch{}
+ return false;
 }
 function rememberGuestHandFinished(){
  guestTrialConsumed=true;
  try{localStorage.setItem(trialKey,'1');}catch{}
  try{sessionStorage.setItem(trialKey,'1');}catch{}
+ try{document.cookie=trialKey+'=1; Path='+trialCookiePath+'; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch{}
 }
 const protectedMenuRoute=
  (guestHandFinished()&&(incomingParams.get('panel')==='ai'||incomingParams.get('stage')==='ai'))||
@@ -2055,7 +2070,7 @@ if(protectedMenuRoute){
  if(!await requireAccount())await new Promise(()=>{});
 }
 if(location.hostname==='nardinobg.github.io'&&'serviceWorker' in navigator&&!incomingParams.has('stage')){
- void navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+ void navigator.serviceWorker.register(new URL('./sw.js',import.meta.url),{updateViaCache:'none'}).catch(()=>{});
 }
 const onlineStage=incomingParams.get('stage')==='online';
 const status = document.querySelector('#lab-status');
@@ -2412,7 +2427,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-end-before-roll2');
+   await import(root+'backgammon-play/game-v16.js?v=guest-stable-v599');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
