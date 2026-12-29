@@ -1396,14 +1396,15 @@ function showEntryMenu(board,openAI){
  const iphone=/iPhone/.test(navigator.userAgent+' '+navigator.platform);
  if(iphone)document.documentElement.dataset.nardinoIphone='';
  if(desktopMac)document.documentElement.dataset.nardinoDesktopMac='';
- const launcherDice=(desktopMac||iphone)?document.createElement('span'):null;
+ const androidPhone=/Android.*Mobile|Mobile.*Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'&&navigator.userAgentData.mobile===true;
+ const launcherDice=(desktopMac||iphone||androidPhone)?document.createElement('span'):null;
  if(launcherDice){
-  launcherDice.className=desktopMac?'nd-section-dice nd-launcher-dice':'nd-section-dice nd-launcher-dice-iphone';
+  launcherDice.className='nd-section-dice '+(desktopMac?'nd-launcher-dice':iphone?'nd-launcher-dice-iphone':'nd-launcher-dice-android');
   launcherDice.setAttribute('aria-hidden','true');
  }
  if(desktopMac)card.append(launcherDice);
  card.append(modes,error);
- if(iphone)card.append(launcherDice);
+ if(!desktopMac&&launcherDice)card.append(launcherDice);
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
  const setup=document.createElement('div');setup.className='lab-entry-layout lab-appearance-step';setup.hidden=true;

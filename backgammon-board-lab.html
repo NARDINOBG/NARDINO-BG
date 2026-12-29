@@ -2331,6 +2331,44 @@ html.board-lab-page body.board-lab>.lab-entry.lab-entry.lab-entry.lab-entry:has(
  html.board-lab-page[data-nardino-iphone] body.board-lab:has(>.lab-entry:not([hidden]))>main{visibility:hidden}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=593-shop-test"></script>
+<style id="lab-portrait-toolbar-589">
+/* Split just the main launcher toolbar on portrait phones. Leave the crown
+   and its interactive layer reachable through the gap between the pairs. */
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden]))>.lab-entry-tools {
+  left:max(10px,calc(env(safe-area-inset-left,0px) + 4px));
+  pointer-events:none;
+ }
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row {
+  width:100%;
+ }
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row>button,
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) #lab-entry-tools-menu {
+  pointer-events:auto;
+ }
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row>.lab-entry-help {order:1}
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row>.lab-entry-share {order:2;margin-right:auto}
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row>.site-notification-bell {order:3}
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]):has(>.lab-entry-first:not([hidden])) .lab-entry-tool-row>.lab-entry-hamburger {order:4}
+}
+</style>
+<style id="lab-android-main-dice-591">
+/* Android phones use the same orbit engine, with a launch slot below the menu. */
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-android {
+ display:block;margin:5px auto 0;--nd-section-dice-width:clamp(52px,10svh,76px);
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-android[data-nd-orbit-mounted] {
+ background-image:none;
+}
+/* On short landscape screens the orbit uses the whole viewport. Keep its
+   reference slot in view without pushing the three launcher buttons down. */
+@media (orientation:landscape) and (max-height:500px){
+ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.nd-launcher-dice-android {
+  position:absolute;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);
+  --nd-section-dice-width:clamp(56px,18svh,80px);
+ }
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=591-shop-sync1"></script>
 </body>
 </html>
