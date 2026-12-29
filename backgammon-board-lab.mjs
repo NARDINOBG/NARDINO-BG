@@ -991,7 +991,7 @@ function installEndMatchDialog(board){
  badge.innerHTML='<svg viewBox="0 0 64 48" fill="none"><ellipse cx="23" cy="28" rx="13" ry="10" fill="#672139" stroke="#f1bd72" stroke-width="2"/><ellipse cx="23" cy="26" rx="11" ry="7" stroke="#dfa968"/><ellipse cx="40" cy="20" rx="13" ry="10" fill="#d6a456" stroke="#ffe6a4" stroke-width="2"/><ellipse cx="40" cy="18" rx="10" ry="6" stroke="#fff0c5"/></svg>';
  const title=document.createElement('h2');title.id='lab-end-title';title.textContent=text('End this match?','مسابقه رو می‌بندی؟');
  const detail=document.createElement('p');detail.id='lab-end-detail';
- detail.textContent=text("You can still review this game. No loss will be recorded.",'هنوز می‌تونی بازی رو مرور کنی و باختی ثبت نمی‌شه.');
+ detail.textContent=text("This counts as a loss. You can still review this game.",'این دست باخت حساب می‌شه. هنوز می‌تونی بازی رو مرور کنی.');
  const actions=document.createElement('div');actions.className='lab-end-actions';
  const keep=document.createElement('button');keep.type='button';keep.autofocus=true;keep.textContent=text('Keep Playing','ادامهٔ بازی');
  const end=document.createElement('button');end.type='button';end.className='lab-end-action';end.textContent=text('End Match','پایان مسابقه');
@@ -1142,6 +1142,7 @@ function installPreviewSettings(board,{cpu=false}={}){
     if(yes){const chat=board.querySelector('#quick-chat');if(chat)chat.hidden=true;controls[0]?.button.focus();}
     else entrance.focus();
   }
+  board.previewCloseSettings=()=>{if(!panel.hidden)open(false);};
   entrance.onclick=()=>open(panel.hidden);shade.onclick=()=>open(false);
   board.addEventListener('keydown',event=>{if(!panel.hidden&&event.key==='Escape'){event.stopPropagation();open(false);}});
   board.addEventListener('nardino-preview-automation',sync);
@@ -2399,7 +2400,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=no-cpu-chat-2');
+   await import(root+'backgammon-play/game-v16.js?v=cpu-end-match-loss');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

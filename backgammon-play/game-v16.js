@@ -1959,7 +1959,7 @@ if(daily){
  if(preview){
   board.previewAutomation={
    state:()=>({roll:traditional||autoRoll,play:previewAutoPlay,locked:traditional,canEnd:canEndPreviewMatch()}),
-   endMatch:abandonPreviewMatch,
+   endMatch:endPreviewMatch,
    toggle(key){
     if(game.phase==='finished'||dailySettingsOpen())return;
     if(key==='roll'&&!traditional){autoRoll=!autoRoll;draftAutoRoll=autoRoll;saveComputer();}
@@ -1988,7 +1988,7 @@ if(daily){
   function previewHasPlayed(){
    return !!(rolling||game.phase!=='opening'||game.openingWhite!=null||game.openingBlack!=null||handNumber>1);
   }
-  async function abandonPreviewMatch(){
+  async function endPreviewMatch(){
    if(previewEndPending||!canEndPreviewMatch())return;
    const started=previewHasPlayed(),fa=document.documentElement.lang==='fa';
    if(started){
@@ -1996,13 +1996,14 @@ if(daily){
     let confirmed=false;
     try{
      confirmed=board.confirmPreviewEndMatch?await board.confirmPreviewEndMatch():window.confirm(
-      fa?'مسابقه بسته شود؟ باختی ثبت نمی‌شود.':'End this match without recording a loss?');
+      fa?'مسابقه پایان یابد؟ این دست باخت حساب می‌شود.':'End this match? This counts as a loss.');
     }finally{previewEndPending=false;}
     if(!confirmed||!canEndPreviewMatch())return;
    }
-   if(!clearPreviewMatchSnapshot()){
+   if(!started&&!clearPreviewMatchSnapshot()){
     window.alert(fa?'پاک‌کردن بازی ذخیره‌شده ممکن نشد.':'Couldn’t clear the saved match.');return;
    }
+   board.previewCloseSettings?.();
    for(const timer of [computerTimer,openingTimer,forcedTimer,rollFinishTimer])clearTimeout(timer);
    clearInterval(rollFrameTimer);rolling=null;
    clearComputerHint();cancelCheckerDrag();
@@ -2010,13 +2011,9 @@ if(daily){
     previewLeaving=true;previewMatchStarted=false;board.inert=true;
     backToEntry();return;
    }
-   // This is a local stop, not a forfeit: keep the played positions for review
-   // without recording a win/loss, changing the score or saving a phantom match.
    closeLiveReview(false);
-   previewAbandoned=true;game.phase='finished';game.winner=null;game.cubeOffer=null;
-   flagStage=null;el('flag-panel').hidden=true;
-   render();
-   showResult(false);
+   game.cubeOffer=null;
+   finish(opposite(view),1,true);
   }
   window.addEventListener('pageshow',event=>{if(event.persisted&&previewLeaving)location.reload();});
   el('daily-close-settings').onclick=backToEntry;
