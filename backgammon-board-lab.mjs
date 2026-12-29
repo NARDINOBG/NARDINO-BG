@@ -2349,7 +2349,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=437-fixed-replay');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=analysis-ten-1');
   }else if(route.searchParams.get('stage')==='ai'){
    // Menus work in portrait; the orientation guides belong to actual gameplay.
    document.body.classList.add('backgammon-landscape-only');
@@ -2385,7 +2385,7 @@ try {
      event.preventDefault();event.stopImmediatePropagation();location.assign(signInURL(aiSetupRoute).href);
     },true);
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-cpu-1');
+   await import(root+'backgammon-play/game-v16.js?v=analysis-ten-1');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

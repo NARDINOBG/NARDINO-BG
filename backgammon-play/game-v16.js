@@ -1573,7 +1573,7 @@ function paintPreviewAnalysis(job){
  turns.forEach((turn,index)=>{if(turn.before.handNumber===job.hand)handRows.push({turn,index,result:results.get(index)});});
  const graph=handRows.filter(x=>Number.isFinite(x.result?.playedWin));
  const top=handRows.filter(x=>x.turn.before.turn===view&&x.result?.suggested&&x.result.bestWin-x.result.playedWin>=.02)
-  .sort((a,b)=>(b.result.bestWin-b.result.playedWin)-(a.result.bestWin-a.result.playedWin)).slice(0,3);
+  .sort((a,b)=>(b.result.bestWin-b.result.playedWin)-(a.result.bestWin-a.result.playedWin)).slice(0,10);
  const pick=top.find(x=>x.index===job.chosen)??top[0];
  const fallback=graph.at(-1);
  const chosen=pick??fallback;

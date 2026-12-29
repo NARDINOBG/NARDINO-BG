@@ -1,4 +1,4 @@
-import {mountArchivedAnalysis} from './online-match-analysis.mjs?v=436-point-labels';
+import {mountArchivedAnalysis} from './online-match-analysis.mjs?v=analysis-ten-1';
 const board=document.getElementById('board');
 if(!board?.previewGeometry)throw new Error('Reference board unavailable');
 const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./lab-online-adapter.css?v=418-surface',import.meta.url).href;document.head.append(link);
