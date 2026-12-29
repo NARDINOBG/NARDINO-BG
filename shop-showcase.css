@@ -45,3 +45,21 @@
   .top{padding-top:calc(4px + env(safe-area-inset-top, 0px))}
  }
 }
+
+/* The cart belongs to the shop brand, not the square navigation controls. */
+.top{grid-template-columns:minmax(245px,1fr) auto minmax(100px,1fr)}
+.shop-title{font-size:clamp(14px,1.65vw,18px);letter-spacing:.09em;color:#ff8479;padding-top:12px;text-shadow:0 1px 3px #241017}
+.shop-identity .bag{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;margin-inline-start:0;border:0;border-radius:50%;background:transparent;color:#fff1e9}
+.shop-identity .bag svg{width:25px;height:25px;stroke:var(--gold);filter:drop-shadow(0 2px 2px #361623)}
+.shop-identity .bag:hover{background:#ffffff12}
+.shop-identity .bag span{position:absolute;top:1px;right:0;min-width:17px;height:17px;display:grid;place-items:center;padding-inline:3px;border:1px solid #ffad8a;border-radius:99px;background:#8f292e;color:#fff3df;font:700 11px/1 system-ui,sans-serif}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .shop-title{background:linear-gradient(105deg,#ff8479 38%,#ffe5c9 49%,#ff8479 60%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shop-title-glint 5.4s ease-in-out infinite}
+ @keyframes shop-title-glint{0%,38%{background-position:100% center}68%,100%{background-position:0 center}}
+}
+@media(prefers-reduced-motion:reduce){.shop-title{animation:none;background:none;color:#ff8479}}
+@media(max-width:780px){
+ .top{grid-template-columns:minmax(0,1fr) auto}
+ .top nav{grid-column:1/-1;grid-row:2}
+ .shop-tools{grid-column:2}
+}
