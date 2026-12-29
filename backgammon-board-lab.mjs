@@ -2023,9 +2023,16 @@ function showEntryMenu(board,openAI){
 
 const incoming=new URL(location.href),incomingParams=incoming.searchParams;
 const trialKey='nardino-guest-cpu-hand-completed';
+let guestTrialConsumed=false;
 function guestHandFinished(){
- try{return localStorage.getItem(trialKey)==='1';}
- catch{return false;}
+ if(guestTrialConsumed)return true;
+ try{if(localStorage.getItem(trialKey)==='1')return true;}catch{}
+ try{return sessionStorage.getItem(trialKey)==='1';}catch{return false;}
+}
+function rememberGuestHandFinished(){
+ guestTrialConsumed=true;
+ try{localStorage.setItem(trialKey,'1');}catch{}
+ try{sessionStorage.setItem(trialKey,'1');}catch{}
 }
 const protectedMenuRoute=
  (guestHandFinished()&&(incomingParams.get('panel')==='ai'||incomingParams.get('stage')==='ai'))||
@@ -2373,20 +2380,23 @@ try {
    window.addEventListener('popstate',()=>{
     if(new URL(location.href).searchParams.get('stage')!=='ai')location.reload();
    });
-   const guestHand=!storedSession();
-   if(guestHand){
+   let signedCpu=document.documentElement.dataset.nardinoAccess==='granted';
+   if(!signedCpu&&storedSession())try{signedCpu=!!await boundedVerification();}catch{}
+   board.previewGuestMode=!signedCpu;
+   if(!signedCpu){
     board.addEventListener('nardino-preview-cpu-hand-complete',()=>{
-     try{localStorage.setItem(trialKey,'1');}catch{}
+     rememberGuestHandFinished();
      board.dataset.guestHandComplete='';
      const next=board.querySelector('#result-again');
      if(next)next.textContent=document.documentElement.lang==='fa'?'ورود برای بازی بعدی':'Sign in to play again';
     },{once:true});
+    board.previewGuestHandConsumed=guestHandFinished;
     board.previewGuardNewGame=()=>{
-     if(storedSession()||(!guestHandFinished()&&!board.hasAttribute('data-guest-hand-complete')))return false;
+     if(!guestHandFinished()&&!board.hasAttribute('data-guest-hand-complete'))return false;
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-replay-guard-1');
+   await import(root+'backgammon-play/game-v16.js?v=guest-iphone-final-1');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
