@@ -308,6 +308,31 @@ function cube(){
  mover.append(canvas,metal,hit);
  return {mover,die,canvas,ctx,metal,hit,pose:Matrix?new Matrix():null,visualSpin:null,vxSpin:0,vySpin:0,held:null};
 }
+const launcherMaskCache=new WeakMap();
+export function roundedLauncherMask(w,h,radii){
+ const n=56,cells=new Uint8Array(n*n);
+ const radiiXY=radii.map(r=>r.trim().split(/\s+/)).map(([a,b=a])=>{
+  const size=(v,length)=>Math.max(0,(parseFloat(v)||0)*(v.endsWith('%')?length/100:1));
+  return [size(a,w),size(b,h)];
+ });
+ const [[lx,ly],[rx,ry],[bx,by],[ax,ay]]=radiiXY;
+ const scale=Math.min(1,w/(lx+rx||w),w/(ax+bx||w),h/(ly+ay||h),h/(ry+by||h));
+ const corners=radiiXY.map(([x,y])=>[x*scale,y*scale]);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i+.5)*w/n,y=(j+.5)*h/n;
+  const dx=x<w/2?x:w-x,dy=y<h/2?y:h-y;
+  const [cx,cy]=corners[y<h/2?(x<w/2?0:1):(x<w/2?3:2)];
+  cells[j*n+i]=!(dx<cx&&dy<cy&&((dx-cx)/cx)**2+((dy-cy)/cy)**2>1);
+ }
+ return {n,cells};
+}
+function visibleLauncherOutline(element,rect,cs){
+ const radii=[cs.borderTopLeftRadius,cs.borderTopRightRadius,cs.borderBottomRightRadius,cs.borderBottomLeftRadius];
+ if(!radii.some(r=>parseFloat(r)>0))return;
+ const key=[rect.width,rect.height,...radii].join(':');let item=launcherMaskCache.get(element);
+ if(item?.key!==key){item={key,mask:roundedLauncherMask(rect.width,rect.height,radii)};launcherMaskCache.set(element,item);}
+ return item.mask;
+}
 export function mountMenuOrbit(routes,{bounded=false}={}){
  const first=routes[0];
  if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
@@ -350,7 +375,12 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   // The shadow DOM may briefly contain a natural-size unstyled mark.
   if((isMain||bounded)&&die?.width>expected*.65&&die.width<expected*1.35)cachedLogoEdge=die.width;
   const edge=cachedLogoEdge||expected;
-  if(edge>1)visualEdge=edge;
+  if(edge>1){
+   // Very short Safari viewports can leave less than one die's height below the original menu.
+   // Fit the dice to that available strip rather than shifting the approved menu/logo.
+   const strip=isMain&&landscape&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
+   visualEdge=Math.min(edge,Math.max(14,(strip-3)*.69));
+  }
   if(unit>0&&visualEdge>1){
    bodyRadius=(bounded?.84:radius/.47)*visualEdge/unit;
    stage.style.setProperty('--nd-orbit-edge',visualEdge+'px');
@@ -361,7 +391,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  function mapObstacles(){
   updateLogoSize();
   const toBlock=(r,mask)=>({l:(r.left-originX)/unit,t:(r.top-originY)/unit,r:(r.right-originX)/unit,z:(r.bottom-originY)/unit,mask});
-  const add=element=>{const a=element.getBoundingClientRect();if(a.width>1&&a.height>1&&getComputedStyle(element).visibility==='visible')blocks.push(toBlock(a));};
+  const add=(element,outline=false)=>{
+   const a=element.getBoundingClientRect(),cs=getComputedStyle(element);
+   if(a.width>1&&a.height>1&&cs.visibility==='visible')blocks.push(toBlock(a,outline?visibleLauncherOutline(element,a,cs):undefined));
+  };
   blocks=[];pickerBlock=null;roomBlock=null;
   const picker=activePickerSurface();
   if(picker&&unit>0){
@@ -378,34 +411,29 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(!parts.some(part=>part.mask.n===96))add(logo);
   }
   if(bounded||!layer)return;
-  if(isMain){const shop=section.querySelector('.lab-launcher-shop');if(shop)add(shop);}
+  if(isMain){
+   // Each control owns its visible rounded border; gaps and the grid are not walls.
+   for(const button of section.querySelectorAll('.lab-entry-modes button,.lab-entry-modes a,.lab-launcher-shop'))add(button,true);
+  }
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
    const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
    if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:.5/unit};blocks.push(roomBlock);}
   }
-  if(!landscape&&!isRoom()&&!arenaExpanded)return;
-  if(card&&!isRoom()){
-   const modes=section.querySelector('.lab-entry-modes');
-   if(isMain&&modes&&!modes.hidden){
-    if(desktopMac){ for(const el of modes.querySelectorAll('button,a'))add(el); }
-    else add(modes);
-   }
-   else{
-    // All setup panes use the entire card as their barrier. In Private Match
-    // the mode-buttons node itself is hidden and is not the Create Room form.
-    add(card);
-    for(const row of card.children)if(!row.hidden&&getComputedStyle(row).display!=='none')add(row);
-   }
+  if(!isMain&&!landscape&&!isRoom()&&!arenaExpanded)return;
+  if(card&&!isMain&&!isRoom()){
+   // Setup form cards retain their existing bounds; only the launcher has separate controls.
+   add(card);
+   for(const row of card.children)if(!row.hidden&&getComputedStyle(row).display!=='none')add(row);
   }
-  for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el);
+  for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el,isMain&&el.matches('button,a'));
   // iOS exposes edge insets, not the sensor's exact contour. Preserve a
   // centered obstacle on each side for which it reports an unsafe inset.
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
   const insetL=parseFloat(cs.paddingLeft)||0,insetR=parseFloat(cs.paddingRight)||0;
-  const fallback=ios?68:0;
-  const left=Math.max(insetL,insetL>0||!insetR?fallback:0);
-  const right=Math.max(insetR,insetR>0||!insetL?fallback:0);
+  const fallback=ios&&!isMain?68:0;
+  const left=isMain?(landscape?insetL:0):Math.max(insetL,insetL>0||!insetR?fallback:0);
+  const right=isMain?(landscape?insetR:0):Math.max(insetR,insetR>0||!insetL?fallback:0);
   const band=Math.min(height*.75,148/unit),y=(height-band)*.5;
   if(left>0)blocks.push({l:-1,r:left/unit,t:y,z:y+band});
   if(right>0)blocks.push({l:width-right/unit,r:width+1,t:y,z:y+band});
@@ -549,7 +577,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const left=viewportArena?(viewport?.offsetLeft??0):r.left;
   const xSpan=viewportArena?vw:r.width;
   const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
-  let top=(wide||room)?(viewport?.offsetTop??0):r.top;
+  let top=(wide||room||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
   // On small portrait screens the search card can grow after loading player
   // information. Keep the complete die and its touch area below that card.
   const quick=mobile&&!wide?section.querySelector('.lab-quick-panel:not([hidden])'):null;
@@ -583,7 +611,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const brand=isMain&&wide?layer?.querySelector('.lab-menu-brand'):null;
   const panelEnd=panels?.getBoundingClientRect().bottom??top;
   const brandEnd=brand?.getBoundingClientRect().bottom??top;
-  laneTop=wide?Math.max(0,(Math.max(panelEnd,brandEnd)-top+(isMain?4:0))/unit):0;
+  const shopEnd=isMain?section.querySelector('.lab-launcher-shop')?.getBoundingClientRect().bottom??top:top;
+  laneTop=wide||isMain?Math.max(0,(Math.max(panelEnd,brandEnd,shopEnd)-top+(isMain?4:0))/unit):0;
   lastMap=-Infinity;
   const dimensions=[left,top,xSpan,bottom-top,unit,wide].join(':');
   if(stage.dataset.orbitBounds!==dimensions){
@@ -593,9 +622,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   updateLogoSize();
  }
  function begin(){
-  const {floor,room}=arrivalClearance(height,bodyRadius,landscape?laneTop:0);
+  const {floor,room}=arrivalClearance(height,bodyRadius,landscape||isMain?laneTop:0);
   const offset=Math.min(bodyRadius*(.40+Math.random()*.21),room*.43)*(Math.random()<.5?-1:1);
-  const target=landscape?(isMain?(height+floor)/2:lane):height*.48;
+  const target=isMain?(height+floor)/2:landscape?lane:height*.48;
   const center=Math.min(height-bodyRadius-Math.abs(offset),Math.max(floor+bodyRadius+Math.abs(offset),target));
   const half=Math.sqrt(bodyRadius*bodyRadius-offset*offset)*.999995;
   const ys=[center-offset,center+offset];
@@ -713,7 +742,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
-   if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height,landscape&&isMain?laneTop:0);
+   if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height,isMain?laneTop:0);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
    pair[0].x=-bodyRadius+(width*.5-a.half+bodyRadius)*u;

@@ -2401,37 +2401,49 @@ html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:non
 <style id="lab-landscape-shop-dice-lane">
 @media(orientation:landscape){
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
-  inset:0!important;height:100dvh;max-height:none;width:100%;align-content:start!important;
-  grid-template-rows:max-content max-content!important;gap:clamp(4px,1.3dvh,12px);
-  padding:max(36px,env(safe-area-inset-top,0px),clamp(37px,8dvh,64px)) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))!important;
- }
- html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{
-  width:clamp(90px,31dvh,190px);max-height:22dvh;
- }
- html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes{
-  --mode-height:clamp(36px,13dvh,72px);gap:clamp(4px,1.55dvh,12px);
+  inset:0!important;height:100dvh;max-height:none;width:100%;
  }
  html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
   position:fixed;top:max(7px,env(safe-area-inset-top,0px));left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
   min-width:0;min-height:36px;padding-inline:11px;z-index:9;
  }
 }
-@media(orientation:landscape) and (max-height:340px){
- html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{
-  width:clamp(80px,29dvh,115px);max-height:19dvh;
+@media(orientation:portrait) and (max-width:600px){
+ html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
+  position:fixed;z-index:9;box-sizing:border-box;
+  left:max(10px,calc(env(safe-area-inset-left,0px) + 4px));
+  top:calc(var(--nd-menu-tools-top,7px) + var(--nd-menu-tools-size,44px) + 6px);
+  width:calc(2 * var(--nd-menu-tools-size,44px) + var(--nd-menu-tools-gap,8px));
+  min-width:0;height:var(--nd-menu-tools-size,44px);min-height:0;margin:0;padding-inline:7px;
  }
 }
 html[data-nd-intro] .lab-launcher-shop{visibility:hidden}
 .lab-launcher-shop{direction:ltr;color:#ffe3a3}
 .lab-launcher-shop-label{white-space:nowrap}
 .lab-launcher-shop svg{transform-origin:center;flex:none}
+html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title,
+html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright="on"]{--nd-sun-gold:#f6d48a;color:var(--nd-sun-gold);text-shadow:none}
+.lab-launcher-shop-label{--nd-sun-gold:#ffe3a3}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-lab-animations="off"]) .lab-launcher-shop-label{animation:nd-shop-wink 3.4s ease-in-out infinite}
  html:not([data-lab-animations="off"]) .lab-launcher-shop svg{animation:nd-shop-basket 4.8s ease-in-out infinite}
+ @supports ((background-clip:text) or (-webkit-background-clip:text)){
+  html.board-lab-page:not([data-lab-animations="off"]) .lab-entry-first .lab-entry-ai #lab-entry-title,
+  html.board-lab-page:not([data-lab-animations="off"]) .lab-launcher-shop-label{
+   background-image:linear-gradient(108deg,var(--nd-sun-gold) 40%,#ffefbd 47%,#fff 49.5% 50.5%,#ffefbd 53%,var(--nd-sun-gold) 60%);
+   background-size:240% 100%;background-repeat:no-repeat;background-position:100% 50%;
+   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+   animation:nd-menu-sunline 4.4s ease-in-out infinite;
+  }
+  html.board-lab-page:not([data-lab-animations="off"]) .lab-launcher-shop-label{animation-delay:.9s}
+ }
 }
-@keyframes nd-shop-wink{0%,55%,100%{text-shadow:0 0 0 transparent}74%{text-shadow:0 0 8px #ffe3a3,0 0 14px #f4af53}}
+@keyframes nd-menu-sunline{
+ 0%,57%{background-position:100% 50%;filter:none}
+ 66%{background-position:50% 50%;filter:drop-shadow(0 0 3px #fff0b8a6)}
+ 77%,100%{background-position:0% 50%;filter:none}
+}
 @keyframes nd-shop-basket{0%,63%{transform:perspective(52px) rotateY(0deg)}100%{transform:perspective(52px) rotateY(360deg)}}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=shop-bag-1"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=visible-edges-1"></script>
 </body>
 </html>
