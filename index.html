@@ -46,6 +46,20 @@ html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waitin
 .nd-open-value{font-size:21px;font-weight:650}
 @media(prefers-reduced-motion:reduce){#nd-open-loader{transition:none}}
 </style>
+<style id="nd-portrait-loading-full-bleed">
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){
+  min-block-size:100vh;min-block-size:100lvh;
+  background:#160f1a radial-gradient(ellipse at 50% 30%,#372139 0%,#221423 58%,#160f1a 100%) center top/100% 100% no-repeat;
+ }
+ html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) body{
+  background:transparent;
+ }
+ html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([data-fading]){
+  background:transparent;
+ }
+}
+</style>
 </head>
 <body><div id="nd-open-loader" role="status" aria-label="Loading NARDINO"><span class="nd-open-dial"><span class="nd-open-value" aria-hidden="true">0%</span></span><span class="nd-open-name" aria-hidden="true">NARDINO</span></div><span class="nd-boot-three" aria-hidden="true"></span>
 <noscript><a href="./backgammon-board-lab.html?entry=1&amp;menu=1&amp;v=551">Open NARDINO</a></noscript>
