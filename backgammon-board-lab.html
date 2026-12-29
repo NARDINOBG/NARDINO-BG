@@ -2404,9 +2404,10 @@ html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:non
   inset:0!important;height:100dvh;max-height:none;width:100%;
  }
  html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
-  position:fixed;box-sizing:border-box;top:calc(var(--nd-menu-tools-top,7px) + var(--nd-menu-tools-size,44px) - 36px);left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
-  min-width:0;height:36px;min-height:36px;padding-inline:11px;z-index:9;
+  position:fixed;box-sizing:border-box;top:var(--nd-menu-tools-top,7px);left:max(12px,calc(env(safe-area-inset-left,0px) + 4px));margin:0;
+  width:clamp(150px,24vw,168px);min-width:0;height:var(--nd-menu-tools-size,44px);min-height:0;padding-inline:13px;z-index:9;font-size:16px;
  }
+ .board-lab-page .lab-entry-first .lab-launcher-shop svg{width:22px;height:22px}
 }
 @media(orientation:portrait) and (max-width:600px){
  html.board-lab-page body.board-lab>.lab-entry .lab-entry-first .lab-launcher-shop{
