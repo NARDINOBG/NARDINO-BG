@@ -1683,7 +1683,7 @@ function showEntryMenu(board,openAI){
    toolsMenu.scrollTop+=header.top-menu.top-padding;
   });
  });
- toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),boardTool,diceTool,historyTool,learningTool,
+ toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),menuLink('./shop.html','Shop','فروشگاه'),boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
   menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
