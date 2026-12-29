@@ -54,6 +54,26 @@ export function mountWebInstall(anchor,fa){
    for(const [i,[symbol,label,detail]] of steps.entries()){
     const row=document.createElement('li');
     const step=document.createElement('span');step.className='lab-install-step-number';step.textContent=String(i+1);
+    if(state.kind==='mac'&&i===0){
+     row.className='lab-install-branch';
+     const body=document.createElement('span');body.className='lab-install-step-content';
+     const paths=document.createElement('span');paths.className='lab-install-paths';
+     const choice=(symbol,label)=>{
+      const option=document.createElement('span');option.className='lab-install-path';option.innerHTML=icon(symbol);
+      const name=document.createElement('span');name.textContent=label;option.append(name);return option;
+     };
+     const or=document.createElement('span');or.className='lab-install-or';or.textContent=fa?'یا':'or';
+     paths.append(choice('share','Share'),or,choice('file','File'));
+     const hint=document.createElement('span');hint.textContent=fa?'Share در نوار Safari، یا File در منوی بالای مک.':'Share in the Safari toolbar, or File in the Mac menu bar.';
+     body.append(paths,hint);row.append(step,body);list.append(row);continue;
+    }
+    if(state.kind==='mac'&&i===1){
+     row.className='lab-install-dock-step';
+     const target=document.createElement('span');target.className='lab-install-dock-target';
+     const pointer=document.createElement('span');pointer.className='lab-install-point';pointer.setAttribute('aria-hidden','true');pointer.textContent='→';
+     const name=document.createElement('strong');name.textContent=label;
+     target.append(pointer,name);row.append(step,target);list.append(row);continue;
+    }
     const image=document.createElement('span');image.className='lab-install-step-icon';image.innerHTML=icon(symbol);
     const body=document.createElement('span');body.className='lab-install-step-content';
     const title=document.createElement('strong');title.dir='ltr';title.textContent=label;

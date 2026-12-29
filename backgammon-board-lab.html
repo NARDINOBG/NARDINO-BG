@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="604">
+<meta name="board-preview-version" content="605">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=562">
 <script>
@@ -2541,12 +2541,21 @@ html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright=
 .lab-install-step-content strong{color:#ffe3a3;justify-self:start;font:800 14px/1.2 system-ui}
 .lab-install-step-content>span{font:500 12px/1.35 system-ui;color:#f4f7ff}
 .lab-install-guide .lab-install-guide-close{display:block;margin-inline-start:auto}
+.lab-install-steps li.lab-install-branch,.lab-install-steps li.lab-install-dock-step{grid-template-columns:20px minmax(0,1fr)}
+.lab-install-paths{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;align-items:center;direction:ltr}
+.lab-install-path{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:1px solid #e3bd7470;border-radius:7px;background:#0a1429;color:#ffe3a3;font:750 13px/1.2 system-ui}
+.lab-install-path svg{width:20px;height:20px;flex:none}
+.lab-install-or{color:#f4f7ff;font:600 12px/1 system-ui}
+.lab-install-dock-target{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e3bd7470;border-radius:7px;background:#0a1429;color:#ffe3a3;font:750 14px/1.2 system-ui;direction:ltr}
+.lab-install-point{font-size:17px;color:#ffdd91}
+.lab-install-dock-step .lab-install-step-content{gap:5px}
+
 @media (max-height:400px){
  .lab-install-guide[data-platform=ios],.lab-install-guide[data-platform=mac]{padding:12px}
  .lab-install-steps{gap:5px;margin-bottom:9px}
  .lab-install-steps li{min-block-size:49px;padding-block:4px}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=visual-install-v604"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=visual-install-v605"></script>
 </body>
 </html>
