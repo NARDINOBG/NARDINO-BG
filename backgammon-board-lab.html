@@ -2445,6 +2445,23 @@ html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright=
 }
 @keyframes nd-shop-basket{0%,63%{transform:perspective(52px) rotateY(0deg)}100%{transform:perspective(52px) rotateY(360deg)}}
 </style>
+<style id="lab-play-now-bright-glint">
+@media(prefers-reduced-motion:no-preference){
+ @supports ((background-clip:text) or (-webkit-background-clip:text)){
+  html.board-lab-page:not([data-lab-animations="off"]) .lab-entry-first .lab-entry-ai #lab-entry-title{
+   background-image:linear-gradient(108deg,var(--nd-sun-gold) 33%,#ffe9ad 40%,#fff 44% 56%,#ffe9ad 60%,var(--nd-sun-gold) 67%);
+   animation:nd-playnow-bright-glint 4.4s ease-in-out infinite;
+  }
+ }
+}
+@keyframes nd-playnow-bright-glint{
+ 0%,45%{background-position:100% 50%;filter:none}
+ 56%{background-position:72% 50%;filter:brightness(1.12) drop-shadow(0 0 2px #fff4cb92)}
+ 64%{background-position:56% 50%;filter:brightness(1.24) drop-shadow(0 0 2px #fffef4) drop-shadow(0 0 6px #ffdc7d)}
+ 70%{background-position:44% 50%;filter:brightness(1.24) drop-shadow(0 0 2px #fffef4) drop-shadow(0 0 6px #ffdc7d)}
+ 85%,100%{background-position:0% 50%;filter:none}
+}
+</style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=visible-edges-1"></script>
 </body>
 </html>
