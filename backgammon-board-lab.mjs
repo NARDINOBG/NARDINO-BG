@@ -1704,7 +1704,7 @@ function showEntryMenu(board,openAI){
  const shopTool=menuLink('./shop-showcase.html','Shop','فروشگاه');
  const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-launcher-shop';
  const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 24 24');shopIcon.setAttribute('aria-hidden','true');
- const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M3 9h18l-2.7 11H5.7L3 9Zm4.2 0 3-5m6.6 5-3-5M8.1 12l1 5m2.9-5v5m3.9-5-1 5');shopIcon.append(shopOutline);
+ const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M5 8h14l1.5 13H3.5L5 8Zm4 2V5.7a3 3 0 0 1 6 0V10');shopIcon.append(shopOutline);
  const shopLabel=document.createElement('span');shopLabel.className='lab-launcher-shop-label';shopLabel.textContent=fa?'شاپ':'Shop';
  shopShortcut.replaceChildren(shopLabel,shopIcon);modes.after(shopShortcut);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
