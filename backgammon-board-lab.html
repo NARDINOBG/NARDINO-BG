@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="600">
+<meta name="board-preview-version" content="601">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=562">
 <script>
@@ -131,6 +131,14 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  }
 }
 </style>
+<script>
+(()=>{if(!/Android/i.test(navigator.userAgent)&&navigator.userAgentData?.platform!=='Android')return;
+const install=window.nardinoAndroidInstall={event:null,installed:false};
+const changed=()=>window.dispatchEvent(new Event('nardino-android-install-change'));
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();install.event=event;changed();});
+window.addEventListener('appinstalled',()=>{install.installed=true;install.event=null;try{localStorage.setItem('nardino-android-webapp-installed','1');}catch{}changed();});
+})();
+</script>
 </head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
 <div id="nd-open-loader" role="status" aria-label="Loading NARDINO"><span class="nd-open-dial"><span class="nd-open-value" aria-hidden="true">0%</span></span><span class="nd-open-name" aria-hidden="true">NARDINO</span></div>
@@ -2490,6 +2498,22 @@ html.board-lab-page .lab-entry-first .lab-entry-ai #lab-entry-title[data-bright=
  body.board-lab:has(>.lab-entry:not([hidden])) .lab-portrait-board-face{top:calc(-1 * var(--portrait-bleed-height) * var(--portrait-cover-inset))}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=guest-stable-v599"></script>
+<style id="lab-android-install">
+.lab-launcher-install[hidden],html[data-nd-intro] .lab-launcher-install{display:none!important}
+.board-lab-page .lab-entry-first .lab-launcher-install{
+ position:fixed;z-index:9;right:max(10px,calc(env(safe-area-inset-right,0px) + 4px));
+ top:calc(var(--nd-menu-tools-top,7px) + var(--nd-menu-tools-size,44px) + 6px);
+ display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;min-height:44px;min-width:72px;padding:0 8px;
+ border:1px solid #bc9756;border-radius:9px;background:#101d36ed;color:#ffe3a3;font:700 13px/1 system-ui;cursor:pointer;
+}
+.lab-launcher-install svg{width:19px;height:19px;flex:none}
+.lab-launcher-install:focus-visible,.lab-install-guide button:focus-visible{outline:2px solid #ffe3a3;outline-offset:3px}
+.lab-install-guide{box-sizing:border-box;width:min(360px,calc(100% - 32px));padding:20px;border:1px solid #bc9756;border-radius:14px;background:#101d36;color:#fff}
+.lab-install-guide::backdrop{background:#070c17a8}
+.lab-install-guide h2{color:#ffe3a3;margin:0 0 12px;font-size:21px}
+.lab-install-guide p{margin:0 0 16px;line-height:1.45}
+.lab-install-guide button{border:1px solid #bc9756;border-radius:7px;min-height:44px;padding:6px 18px;background:#76292d;color:white;cursor:pointer}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=android-install-v601"></script>
 </body>
 </html>

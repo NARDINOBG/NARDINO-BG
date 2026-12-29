@@ -413,7 +413,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(bounded||!layer)return;
   if(isMain){
    // Each control owns its visible rounded border; gaps and the grid are not walls.
-   for(const button of section.querySelectorAll('.lab-entry-modes button,.lab-entry-modes a,.lab-launcher-shop'))add(button,true);
+   for(const button of section.querySelectorAll('.lab-entry-modes button,.lab-entry-modes a,.lab-launcher-shop,.lab-launcher-install'))add(button,true);
   }
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
