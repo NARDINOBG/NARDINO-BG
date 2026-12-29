@@ -11,8 +11,6 @@
 .shop-title{font:700 clamp(17px,2.1vw,23px)/1 Georgia,serif;letter-spacing:.1em;color:var(--gold);padding-top:12px}
 .top nav{direction:rtl;grid-column:2;grid-row:1;justify-content:center}
 .top .bag{grid-column:3;grid-row:1;direction:rtl}
-.shop-return{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--red);font-weight:750}
-.shop-return svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:680px){
  .top{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding-block:4px 3px}
  .shop-identity nardino-logo{width:108px;height:76px}
@@ -20,4 +18,23 @@
  .top .bag{grid-column:2}
 }
 
-.shop-footer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}.shop-refresh{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--navy);color:var(--gold);font-weight:750}.shop-refresh svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Same fixed, physical corner in both display languages. */
+.top{grid-template-columns:minmax(185px,1fr) auto minmax(168px,1fr)}
+.shop-tools{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;grid-column:3;grid-row:1;justify-self:end}
+.shop-tools .bag{margin:0;min-height:44px;flex:none}
+.shop-tool{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:9px;background:linear-gradient(145deg,#39212f,#201b29);color:var(--gold);box-shadow:inset 0 0 0 1px #e7bd7433}
+.shop-tool:hover{background:#492b39}
+.shop-tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#output{padding-bottom:20px}
+@media(max-width:760px){
+ .top{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+ .top nav{grid-column:1/-1;grid-row:2}
+ .shop-tools{grid-column:2}
+}
+@media(max-width:370px){
+ .shop-identity nardino-logo{width:78px;height:66px}
+ .shop-title{font-size:15px;letter-spacing:.06em}
+ .shop-tools{gap:4px}
+ .shop-tools .bag{gap:4px;padding-inline:7px}
+}
