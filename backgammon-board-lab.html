@@ -2376,6 +2376,18 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 @media(orientation:landscape) and (max-height:440px){.lab-launcher-shop{margin-top:3px;min-height:36px;padding-inline:11px}}
 html[data-nd-intro] .lab-launcher-shop{pointer-events:none}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=guest-cpu-1"></script>
+<style id="lab-comic-chat-preview">
+.board-lab #board .lab-chat-slot.lab-has-speech > .chat-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;animation:none}
+.board-lab #board .lab-speech-bubble[hidden]{display:none!important}
+.board-lab #board .lab-speech-bubble{position:absolute;top:calc(1.8% + min(6.5197cqw,13.55cqh) + 8px);z-index:10;max-width:38%;width:max-content;padding:.42em .72em;color:#fff;background:#101d36;border:1px solid #e5bb6b;border-radius:16px 19px 17px 13px;box-shadow:0 3px 12px #080d1b65;font:800 clamp(11px,3.4cqh,18px)/1.14 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;pointer-events:none;transform-origin:18px 0}
+.board-lab #board .speech-white{left:calc(var(--lab-profile-left) - 15px)}
+.board-lab #board .speech-black{right:calc(100% - var(--lab-profile-right) - 15px);transform-origin:calc(100% - 15px) 0}
+.board-lab #board .lab-speech-bubble::before{content:"";position:absolute;top:-6px;left:9px;width:10px;height:10px;background:#101d36;border-top:1px solid #e5bb6b;border-left:1px solid #e5bb6b;transform:rotate(45deg)}
+.board-lab #board .speech-black::before{right:9px;left:auto}
+@media(prefers-reduced-motion:no-preference){.board-lab #board .lab-speech-open{animation:nd-speech-drop .2s ease-out both}}
+html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:none}
+@keyframes nd-speech-drop{from{opacity:0;transform:translateY(-6px) scale(.94,.74)}to{opacity:1;transform:none}}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=speech-preview-1"></script>
 </body>
 </html>

@@ -2233,6 +2233,12 @@ try {
     slot.className = 'lab-chat-slot';
     slot.append(reaction);
     row.append(slot);
+    const bubble=(onlineStage||incomingParams.get('stage')==='ai')?document.createElement('span'):null;
+    if(bubble){
+      bubble.className='lab-speech-bubble speech-'+side;
+      bubble.hidden=true;bubble.dir='auto';bubble.setAttribute('aria-hidden','true');
+      board.append(bubble);
+    }
     const art=document.createElement('span');
     art.className='lab-emoji-art';art.hidden=true;art.setAttribute('aria-hidden','true');
     slot.append(art);
@@ -2255,7 +2261,13 @@ try {
       art.classList.remove('lab-emoji-pop');art.hidden=true;art.replaceChildren();
       slot.classList.remove('lab-has-art');
       const message=reaction.textContent.trim(),src=reactionSource(message);
-      if(!message)return;
+      const spoken=!!(bubble&&message&&!/\p{Extended_Pictographic}/u.test(message));
+      slot.classList.toggle('lab-has-speech',spoken);
+      if(bubble){
+        bubble.hidden=!spoken;bubble.textContent=spoken?message:'';
+        if(spoken){bubble.classList.remove('lab-speech-open');void bubble.offsetWidth;bubble.classList.add('lab-speech-open');}
+      }
+      if(!message||spoken)return;
       if(src&&reactionMotion.matches){
         const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
         img.onerror=()=>{if(img.parentElement===art){

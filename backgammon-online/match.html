@@ -238,6 +238,11 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .scorebar .remote-player .pip{margin-right:auto;margin-left:0;flex-direction:row-reverse}
 .quick-chat-bubble.local-player{left:8px;right:auto}
 .quick-chat-bubble.remote-player{right:8px;left:auto}
+.quick-chat-bubble[data-chat-kind="text"]{background:#101d36;color:#fff;border:1px solid #e5bb6b;pointer-events:none;margin-top:6px}
+.quick-chat-bubble[data-chat-kind="text"]::before{content:"";position:absolute;top:-5px;left:10px;width:8px;height:8px;transform:rotate(45deg);background:#101d36;border-top:1px solid #e5bb6b;border-left:1px solid #e5bb6b}
+.quick-chat-bubble:is(.remote-player,.black:not(.local-player))[data-chat-kind="text"]::before{right:10px;left:auto}
+@media(prefers-reduced-motion:no-preference){html:not([data-lab-animations="off"]) .quick-chat-bubble[data-chat-kind="text"]:not([hidden]){animation:nd-header-speech .2s ease-out both}}
+@keyframes nd-header-speech{from{opacity:0;transform:translateY(-6px) scaleY(.8)}to{opacity:1;transform:none}}
 .quick-chat-grid.emoji button{font-size:28px;min-height:40px}
 @media(orientation:landscape) and (max-height:600px){.quick-chat-grid.emoji button{font-size:25px;min-height:34px}}
 </style><style>
@@ -613,7 +618,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function showQuickChatBubble(side,phrase){
    if(!CHAT_PHRASES.includes(phrase))return;
    const el=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');
-   clearTimeout(chatBubbleTimeouts[side]);el.textContent=phrase;el.hidden=false;
+   clearTimeout(chatBubbleTimeouts[side]);el.dataset.chatKind=CHAT_WORDS.includes(phrase)?'text':'emoji';el.textContent=phrase;el.hidden=false;
    chatBubbleTimeouts[side]=setTimeout(()=>{el.hidden=true},5000);
  }
  function setQuickChatMenu(open){
