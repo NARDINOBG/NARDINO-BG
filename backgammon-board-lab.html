@@ -2218,7 +2218,7 @@ html[data-lab-animations="off"] .lab-result-choice-dock button{animation:none}
  }
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-entry-card{padding:7px 10px}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-inline-ai-fields{
-  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"style style toggle" "speed level level";gap:4px 8px;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"speed speed style" "level level toggle";gap:clamp(5px,1.6svh,9px) 10px;align-items:end;
  }
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-style{grid-area:style}
  html.board-lab-page[data-nardino-iphone] .lab-inline-ai .lab-ai-speed{grid-area:speed}
@@ -2387,6 +2387,16 @@ html[data-nd-intro] .lab-launcher-shop{pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.board-lab #board .lab-speech-open{animation:nd-speech-drop .2s ease-out both}}
 html[data-lab-animations="off"] .board-lab #board .lab-speech-open{animation:none}
 @keyframes nd-speech-drop{from{opacity:0;transform:translateY(-6px) scale(.94,.74)}to{opacity:1;transform:none}}
+</style>
+<style id="lab-cpu-settings-two-rows">
+@media(orientation:landscape){
+ .board-lab-page .lab-inline-ai .lab-inline-ai-fields{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"speed style" "level toggle";gap:clamp(5px,1.6svh,9px) 10px;align-items:end}
+ .board-lab-page .lab-inline-ai .lab-ai-style{grid-area:style}
+ .board-lab-page .lab-inline-ai .lab-ai-speed{grid-area:speed}
+ .board-lab-page .lab-inline-ai .lab-ai-level{grid-area:level}
+ .board-lab-page .lab-inline-ai .lab-ai-toggle{grid-area:toggle}
+ .board-lab-page .lab-inline-ai .lab-ai-options button{min-width:0}
+}
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=analysis-ten-1"></script>
 </body>
