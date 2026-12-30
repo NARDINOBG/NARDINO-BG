@@ -105,21 +105,25 @@ async function access(){
  if(!providerPending)save();
  return session.access_token;
 }
-let profile=null,user=null;
+let profile=null,user=null,adminNameAllowed=false;
+const isReservedUsername=name=>/admin|nardino/i.test(String(name??'').replace(/[^A-Za-z0-9]/g,''));
 function usernameHelp(){
  return l('3–24 English letters and digits. Include a number, or put a dot or hyphen between letters or numbers. Examples: mehrdad1, mehrdad.m, mehrdad-m.',
  '۳ تا ۲۴ کاراکتر با حروف انگلیسی. یک عدد داشته باشه، یا نقطه یا خط‌تیره را بین حروف یا اعداد بگذار. مثال: mehrdad1، mehrdad.m، mehrdad-m. بدون فاصله یا اسلش.');
 }
-function prepareUsername(item,{unchanged=null}={}){
+function prepareUsername(item,{unchanged=null,allowReserved=false}={}){
  const input=item.input;
  input.maxLength=24;input.autocomplete='username';input.autocapitalize='none';input.spellcheck=false;input.dir='ltr';
  input.placeholder='mehrdad1';
  const label=item.wrapper.firstElementChild;label.id='readable-username-label';input.setAttribute('aria-labelledby',label.id);
- const help=element('small',usernameHelp(),'account-hint');help.id='readable-username-help';
+ const help=element('small',usernameHelp()+(allowReserved?' '+l('Admin accounts can use admin or nardino without a number.','حساب مدیریت می‌تواند admin یا nardino را بدون عدد انتخاب کند.'):''),'account-hint');help.id='readable-username-help';
  input.setAttribute('aria-describedby',help.id);item.wrapper.append(help);
- const valid=()=>input.value===unchanged||isReadableUsername(input.value);
- input.addEventListener('input',()=>input.setCustomValidity(valid()?'':usernameHelp()));
- return ()=>{if(!valid()){input.setCustomValidity(usernameHelp());input.reportValidity();throw new Error(usernameHelp());}input.setCustomValidity('');};
+ const reservedMessage=()=>l('This username is reserved for NARDINO administrators.','این نام فقط برای مدیریت ناردینو مجاز است.');
+ const reservedDenied=()=>isReservedUsername(input.value)&&!allowReserved&&!(profile?.username===input.value&&unchanged===input.value);
+ const valid=()=>!reservedDenied()&&(input.value===unchanged||isReadableUsername(input.value)||(allowReserved&&/^(admin|nardino)$/i.test(input.value)));
+ const errorText=()=>reservedDenied()?reservedMessage():usernameHelp();
+ input.addEventListener('input',()=>input.setCustomValidity(valid()?'':errorText()));
+ return ()=>{if(!valid()){const message=errorText();input.setCustomValidity(message);input.reportValidity();throw new Error(message);}input.setCustomValidity('');};
 }
 async function loadProfile(create=false){
  const token=await access();
@@ -128,10 +132,11 @@ async function loadProfile(create=false){
   throw new Error(l('Confirm your email before continuing.','ابتدا ایمیلت را تأیید کن.'));
  }
  const lookup=()=>request('/rest/v1/nardino_card_player_profiles?select=public_player_id,username,avatar_url,country_code&user_id=eq.'+encodeURIComponent(user.id),{token});
- const rows=await lookup();
+ const [rows,nameAllowed]=await Promise.all([lookup(),request('/rest/v1/rpc/nardino_profile_can_use_reserved_name',{method:'POST',token,data:{}}).catch(()=>false)]);
+ adminNameAllowed=nameAllowed===true;
  profile=rows[0]??null;
  const chosen=user.user_metadata?.nardino_username;
- if(!profile&&create&&isStoredUsername(chosen)){
+ if(!profile&&create&&isStoredUsername(chosen)&&(!isReservedUsername(chosen)||adminNameAllowed)){
   try{
    const rows=await request('/rest/v1/nardino_card_player_profiles',{method:'POST',token,data:{username:chosen},prefer:'return=representation'});
    profile=rows[0]??null;
@@ -872,7 +877,7 @@ function render(){
   photoArea.append(picture,picker);
   header.append(info,photoArea);box.append(header,status);
   const username=field(l('Username','نام کاربری'),'text','username');username.input.value=profile.username;
-  const validateUsername=prepareUsername(username,{unchanged:profile.username});
+  const validateUsername=prepareUsername(username,{unchanged:profile.username,allowReserved:adminNameAllowed});
   const country=profileCountry(profile.country_code||suggestedProfileCountry());country.input.required=true;
   const form=formWith(username,country);form.id='nardino-edit-profile';form.append(element('p',l('This flag is shown next to your name in online rooms.','این پرچم کنار نامت در اتاق‌های آنلاین دیده می‌شود.'),'account-message'));
   form.hidden=new URL(location.href).searchParams.get('country')!=='1';
@@ -928,12 +933,12 @@ function render(){
   }
   box.append(action(l('Sign out','خروج'),async()=>{
    try{await request('/auth/v1/logout?scope=local',{method:'POST',token:await access()});}catch{}
-   sessionStorage.removeItem('nardino-admin-unlock');session=null;profile=null;user=null;message='';save();screen='signin';render();
+   sessionStorage.removeItem('nardino-admin-unlock');session=null;profile=null;user=null;adminNameAllowed=false;message='';save();screen='signin';render();
   }));
  }else if(screen==='profile'){
   const username=field(l('Username','نام کاربری'),'text','username');
   username.input.value=user?.user_metadata?.nardino_username??'';
-  const validateUsername=prepareUsername(username,{unchanged:isStoredUsername(username.input.value)&&user?.user_metadata?.nardino_username_format!=='readable-v1'?username.input.value:null});
+  const validateUsername=prepareUsername(username,{unchanged:isStoredUsername(username.input.value)&&user?.user_metadata?.nardino_username_format!=='readable-v1'?username.input.value:null,allowReserved:adminNameAllowed});
   const country=profileCountry(suggestedProfileCountry());country.input.required=true;
   const form=formWith(username,country);
   submit(form,l('Create player ID','ساخت شناسهٔ بازیکن'),async()=>{
