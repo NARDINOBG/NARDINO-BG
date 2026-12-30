@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="647">
+<meta name="board-preview-version" content="648">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -146,7 +146,7 @@ window.addEventListener('appinstalled',()=>{install.installed=true;install.event
 html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{--launcher-count:5;--launcher-bottom-count:3;grid-template-rows:repeat(5,var(--mode-height));grid-auto-rows:var(--mode-height);min-height:0;height:auto}
 html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]> :is(.lab-entry-ai,.lab-entry-mode){grid-row:auto;grid-column:1;width:100%;min-width:0;justify-self:center;margin:0;align-items:center;box-sizing:border-box}
 .board-lab-page .lab-entry-first .lab-entry-modes>.lab-entry-mode-shop,.board-lab-page .lab-entry-first .lab-entry-modes>.lab-entry-mode-tournaments{background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);color:#ffe3a3;border:1px solid #bd9458}
-.board-lab-page .lab-entry-mode-shop .lab-nardino-shop-art{display:grid;place-items:center;width:var(--start-icon-size,48px);height:var(--start-icon-size,48px);filter:none;pointer-events:none}.board-lab-page .lab-entry-mode-shop .lab-nardino-shop-art svg{display:block;width:100%;height:100%;overflow:visible}
+.board-lab-page .lab-entry-mode-shop .lab-nardino-shop-art{display:grid;place-items:center;width:var(--start-icon-size,48px);height:var(--start-icon-size,48px);filter:none;pointer-events:none}.board-lab-page .lab-entry-mode-shop .lab-nardino-shop-art>svg{display:block;width:100%;height:100%;overflow:visible}
 .board-lab-page .lab-tournament-placeholder:not([hidden]){border:1px solid #bd9458;border-radius:12px;background:#101d36c9;color:#ffdfa0;padding:22px;text-align:center}
 @media(orientation:landscape) and (min-height:501px){
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){padding-block-start:max(24px,env(safe-area-inset-top,0px))!important;padding-block-end:36px!important;align-content:safe center;gap:clamp(7px,1.3svh,16px)}
@@ -2666,6 +2666,6 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=navy-art-v647"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=shop-one-die-v648"></script>
 </body>
 </html>

@@ -1751,17 +1751,37 @@ function showEntryMenu(board,openAI){
  const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-entry-mode lab-entry-mode-shop';
  const shopArt=document.createElement('span');shopArt.className='lab-entry-mode-icon lab-nardino-shop-art';shopArt.setAttribute('aria-hidden','true');
  const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 64 64');shopIcon.setAttribute('aria-hidden','true');
- shopIcon.innerHTML='<defs><linearGradient id="nd-menu-shop-gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#354862"/><stop offset=".48" stop-color="#172b46"/><stop offset="1" stop-color="#0b1628"/></linearGradient><linearGradient id="nd-menu-shop-side"><stop stop-color="#af7029"/><stop offset="1" stop-color="#f4d38a"/></linearGradient><linearGradient id="nd-menu-die-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c2"/><stop offset="1" stop-color="#cf9438"/></linearGradient></defs><path d="M14 28 20 23H46L50 28 55 56H9Z" fill="url(#nd-menu-shop-side)" stroke="#f9d98e" stroke-width="1.4" stroke-linejoin="round"/><g class="nd-shop-mouth"><ellipse cx="32" cy="28" rx="18" ry="5.4" fill="#5d301d" stroke="#ffe3a0" stroke-width="1.6"/><path d="M22 26V20a10 10 0 0 1 20 0v6" fill="none" stroke="#e4b761" stroke-width="3.7" stroke-linecap="round"/></g><g class="nd-shop-die"><svg x="20.5" y="25" width="23" height="23" viewBox="768 672 96 96" overflow="hidden"><image href="/NARDINO-BG/menu-posters/menu-logo-gold-orbit.webp?v=495" x="0" y="0" width="1152" height="768"/></svg></g><g class="nd-shop-front"><path d="M14 29Q32 32 50 29L54 57H10Z" fill="url(#nd-menu-shop-gold)" stroke="#ffe4a0" stroke-width="1.7" stroke-linejoin="round"/><path d="M22 34c0 9 20 9 20 0" fill="none" stroke="#fff2bc" stroke-opacity=".88" stroke-width="2.2" stroke-linecap="round"/><path d="M29 46h6v6h-6z" fill="#d9ae63" opacity=".9"/></g>';
+ shopIcon.innerHTML='<defs><linearGradient id="nd-menu-shop-gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#354862"/><stop offset=".48" stop-color="#172b46"/><stop offset="1" stop-color="#0b1628"/></linearGradient><linearGradient id="nd-menu-shop-side"><stop stop-color="#af7029"/><stop offset="1" stop-color="#f4d38a"/></linearGradient><linearGradient id="nd-menu-die-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c2"/><stop offset="1" stop-color="#cf9438"/></linearGradient></defs><path d="M14 28 20 23H46L50 28 55 56H9Z" fill="url(#nd-menu-shop-side)" stroke="#f9d98e" stroke-width="1.4" stroke-linejoin="round"/><g class="nd-shop-mouth"><ellipse cx="32" cy="28" rx="18" ry="5.4" fill="#5d301d" stroke="#ffe3a0" stroke-width="1.6"/><path d="M22 26V20a10 10 0 0 1 20 0v6" fill="none" stroke="#e4b761" stroke-width="3.7" stroke-linecap="round"/></g><g class="nd-shop-die"><image x="20.5" y="25" width="23" height="23" preserveAspectRatio="xMidYMid meet"/></g><g class="nd-shop-front"><path d="M14 29Q32 32 50 29L54 57H10Z" fill="url(#nd-menu-shop-gold)" stroke="#ffe4a0" stroke-width="1.7" stroke-linejoin="round"/><path d="M22 34c0 9 20 9 20 0" fill="none" stroke="#fff2bc" stroke-opacity=".88" stroke-width="2.2" stroke-linecap="round"/><path d="M29 46h6v6h-6z" fill="#d9ae63" opacity=".9"/></g>';
  // Show a different authentic three-face gold die pose every bag jump.
- const shopDie=shopIcon.querySelector('.nd-shop-die'),shopDieView=shopDie?.querySelector('svg');
+ const shopDie=shopIcon.querySelector('.nd-shop-die'),shopDieView=shopDie?.querySelector('image');
  const shopDiceFrames=[0,17,24,37,60,64,85,91];
  let shopDiceFrame=-1;
+ const shopDiePictures=new Map();
  const changeShopDieFace=()=>{
-  const choices=shopDiceFrames.filter(frame=>frame!==shopDiceFrame);
+  const choices=shopDiceFrames.filter(frame=>frame!==shopDiceFrame&&shopDiePictures.has(frame));
+  if(!choices.length)return;
   shopDiceFrame=choices[Math.floor(Math.random()*choices.length)];
-  shopDieView?.setAttribute('viewBox',((shopDiceFrame%12)*96)+' '+(Math.floor(shopDiceFrame/12)*96)+' 96 96');
+  const pic=shopDiePictures.get(shopDiceFrame);
+  shopDieView?.setAttribute('href',pic);
+  shopDieView?.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',pic);
  };
- changeShopDieFace();
+ // Crop the sprite in an offscreen canvas. Only individual die pictures ever
+ // enter the visible SVG: CSS cannot accidentally expose the entire sheet.
+ const shopAtlas=new Image();
+ shopAtlas.onload=()=>{
+  try{
+   const w=shopAtlas.naturalWidth/12,h=shopAtlas.naturalHeight/8;
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');if(!ctx||!w||!h)return;
+   for(const frame of shopDiceFrames){
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(shopAtlas,(frame%12)*w,Math.floor(frame/12)*h,w,h,0,0,w,h);
+    shopDiePictures.set(frame,canvas.toDataURL('image/png'));
+   }
+   changeShopDieFace();
+  }catch{/* a missing image never reveals the full atlas */}
+ };
+ shopAtlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;
  shopDie?.addEventListener('animationiteration',changeShopDieFace);
  shopArt.append(shopIcon);
  const shopLabel=document.createElement('span');shopLabel.className='lab-quick-copy';const shopTitle=document.createElement('span');shopTitle.className='lab-quick-title';shopTitle.textContent=fa?'فروشگاه ناردینو':'NARDINO Shop';const shopCaption=document.createElement('span');shopCaption.className='lab-quick-caption';shopCaption.textContent=fa?'تخته‌ها و لوازم':'Boards & Accessories';shopLabel.append(shopTitle,shopCaption);
