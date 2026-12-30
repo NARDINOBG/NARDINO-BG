@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=699-opponent-portraits';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=707';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=708';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1448,7 +1448,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'707'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'708'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1669,7 +1669,7 @@ function showEntryMenu(board,openAI){
   const active=await response.json();
   if(active?.kind==='backgammon'&&validKey(active.room)){
    const route=new URL('./backgammon-online/match.html',location.href);
-   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'707'});
+   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'708'});
    location.assign(route.href);return;
   }
   if(active?.room){
@@ -1997,7 +1997,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=534').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=707').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=708').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -2192,6 +2192,23 @@ if(location.hostname==='nardinobg.github.io'&&'serviceWorker' in navigator&&!inc
  void navigator.serviceWorker.register(new URL('./sw.js',import.meta.url),{updateViaCache:'none'}).catch(()=>{});
 }
 const onlineStage=incomingParams.get('stage')==='online';
+if(onlineStage&&location.hostname==='nardinobg.github.io'&&window.parent!==window){
+ try{
+  const outer=new URL(window.parent.location.href);
+  const localVersion=Number(document.querySelector('meta[name="board-preview-version"]')?.content||0);
+  const parentVersion=Number(window.parent.document.querySelector('meta[name="nardino-match-version"]')?.content||0);
+  if(outer.origin===location.origin&&outer.pathname==='/NARDINO-BG/backgammon-online/match.html'&&localVersion>parentVersion){
+   const key='nd-parent-refresh:'+outer.searchParams.get('room')+':'+localVersion;
+   let attempted=outer.searchParams.get('v')===String(localVersion)&&!!outer.searchParams.get('_refresh');try{attempted=attempted||Number(sessionStorage.getItem(key)||0)>Date.now()-20000;}catch{}
+   if(!attempted){
+    try{sessionStorage.setItem(key,String(Date.now()));}catch{}
+    outer.searchParams.set('v',String(localVersion));outer.searchParams.set('_refresh',Date.now().toString(36));
+    window.parent.location.replace(outer.href);
+    await new Promise(()=>{});
+   }
+  }
+ }catch{}
+}
 const status = document.querySelector('#lab-status');
 try {
   const root = '/NARDINO-BG/';

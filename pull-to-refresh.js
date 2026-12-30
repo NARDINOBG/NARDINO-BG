@@ -83,6 +83,20 @@
     if(refresh){
      reloading=true;show(2);
      requestAnimationFrame(()=>setTimeout(()=>{
+      // The live board is an iframe. Refresh the owning match, not just its
+      // visual child, so the controller and board cannot run different releases.
+      if(location.hostname==='nardinobg.github.io'){
+       try{
+        let target=window,url=new URL(location.href);
+        if(window.parent!==window){
+         const outer=new URL(window.parent.location.href);
+         if(outer.origin===url.origin&&outer.pathname==='/NARDINO-BG/backgammon-online/match.html'){target=window.parent;url=outer;}
+        }
+        if(/^\/NARDINO-BG\/(?:backgammon-board-lab\.html|backgammon-online\/match\.html|index\.html)?$/.test(url.pathname)){
+         url.searchParams.set('_refresh',Date.now().toString(36));target.location.replace(url.href);return;
+        }
+       }catch{}
+      }
       if(!menu||document.body?.hasAttribute('data-nardino-reload-in-place')){location.reload();return;}
       const url=new URL(location.href);
       url.searchParams.set('_refresh',Date.now().toString(36));
