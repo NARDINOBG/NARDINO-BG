@@ -100,7 +100,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="701">
+<meta name="board-preview-version" content="702">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -818,7 +818,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #undo svg{top:51.5%}
 .board-lab #board #flag svg{top:63%}
 .board-lab #board :is(#chat,#undo,#flag){height:8.7%!important;bottom:auto!important}
-.board-lab #board #chat{top:13.35%!important}
+.board-lab #board #chat{top:13.35%!important;touch-action:manipulation;pointer-events:auto;z-index:7}
 .board-lab #board #undo,.board-lab #board .undo-cover{top:23%!important;height:8.7%}
 .board-lab #board #flag{top:32.15%!important;height:8.5%!important}
 .board-lab #board #go{top:52%!important}
@@ -2714,6 +2714,6 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 .board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
 .board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=submenus-dice-speed-v701"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=chat-touch-v702"></script>
 </body>
 </html>

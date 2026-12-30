@@ -339,6 +339,8 @@ board.addEventListener('lostpointercapture',releaseChecker);
 board.addEventListener('click',event=>{
  if(!suppressDragClick)return;
  suppressDragClick=false;
+ // Never consume a tap on a rail control after releasing a checker.
+ if(!event.target.closest('.spot[data-point],[data-destination]'))return;
  event.preventDefault();event.stopImmediatePropagation();
 },true);
 el('targets').onclick=event=>{
@@ -390,9 +392,11 @@ function explainRule(id){
 el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional&&!snapshot.temporaryTraditionalUndo){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
 el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
-const chatOptions=el('chat-options');
-el('chat').onclick=()=>{
- if(el('chat').disabled)return;
+const chatOptions=el('chat-options'),chatButton=el('chat');
+let chatTouch=null,lastChatTap=-Infinity;
+function toggleQuickChat(){
+ if(chatButton.disabled)return;
+ const opening=el('quick-chat').hidden;
  if(mute){mute=false;api()?.setChatMuted?.(false);el('chat').setAttribute('aria-label','Quick chat');}
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
@@ -413,8 +417,20 @@ el('chat').onclick=()=>{
   },{passive:false});
   chatOptions.append(option);
  }
- chatOpen=!chatOpen;el('quick-chat').hidden=!chatOpen;
-};
+ chatOpen=opening;el('quick-chat').hidden=!chatOpen;
+}
+chatButton.addEventListener('pointerdown',event=>{
+ if(event.pointerType!=='touch'||!event.isPrimary||chatButton.disabled)return;
+ event.preventDefault();chatTouch={id:event.pointerId,x:event.clientX,y:event.clientY};
+ try{chatButton.setPointerCapture(event.pointerId)}catch{}
+});
+chatButton.addEventListener('pointerup',event=>{
+ const tap=chatTouch;if(!tap||tap.id!==event.pointerId)return;chatTouch=null;
+ if(Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>10)return;
+ event.preventDefault();lastChatTap=performance.now();toggleQuickChat();
+});
+chatButton.addEventListener('pointercancel',()=>{chatTouch=null});
+chatButton.onclick=event=>{if(event.detail===0||performance.now()-lastChatTap>800)toggleQuickChat()};
 el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true;api()?.setChatMuted?.(true);text('chat-black','');text('chat-white','');el('chat').setAttribute('aria-label','Unmute quick chat')};
 const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
 let profiles,portraits,portraitRole;
