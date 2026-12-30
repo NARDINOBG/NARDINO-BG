@@ -216,7 +216,7 @@ function update(){
  const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay,!!flight].join('|');
  snapshot=data;
  if(typeof data.chatMuted==='boolean'&&mute!==data.chatMuted){mute=data.chatMuted;if(mute){chatOpen=false;el('quick-chat').hidden=true;}paintChatMute();}
- if(peerMute!==!!data.peerChatMuted){peerMute=!!data.peerChatMuted;paintChatMute();}
+ if(typeof data.peerChatMuted==='boolean'&&!data.readOnly&&!data.game.matchFinished&&peerMute!==data.peerChatMuted){peerMute=data.peerChatMuted;paintChatMute();showPeerChatState(peerMute,data.fa);}
  syncProfiles(data);
  if(key!==previous){previous=key;render(data)}
  time(data);
@@ -395,7 +395,27 @@ el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){e
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
 const chatOptions=el('chat-options'),chatButton=el('chat'),chatClose=el('chat-close');
 let chatTouch=null,closeTouch=null,lastChatTap=-Infinity,lastCloseTap=-Infinity;
-function paintChatMute(){const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);const label=mute?(fa?'چت؛ ارسال پیام برای باز کردن':'Quick chat; send a message to unmute'):(fa?'چت':'Quick chat');const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Enable quick chat'):(fa?'بستن چت':'Mute quick chat'));chatClose.title=chatClose.getAttribute('aria-label');}
+let peerChatNotice,peerChatNoticeTimer;
+function showPeerChatState(blocked,fa){
+ if(!peerChatNotice){peerChatNotice=document.createElement('span');peerChatNotice.className='lab-peer-chat-status';peerChatNotice.setAttribute('role','status');peerChatNotice.setAttribute('aria-live','polite');surface.append(peerChatNotice);}
+ clearTimeout(peerChatNoticeTimer);
+ peerChatNotice.dataset.blocked=String(blocked);peerChatNotice.dir=fa?'rtl':'ltr';
+ peerChatNotice.textContent=blocked?(fa?'حریف چت را بست':'Message blocked'):(fa?'چت حریف باز شد':'Chat enabled');
+ peerChatNotice.hidden=false;peerChatNoticeTimer=setTimeout(()=>{peerChatNotice.hidden=true},3200);
+}
+function paintChatMute(){
+ const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);
+ const label=mute?(fa?'چت؛ ارسال پیام یا دکمه سبز برای باز کردن':'Quick chat; send a message or use the green button to unmute'):(fa?'چت':'Quick chat');
+ const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';
+ chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;
+ chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Enable quick chat'):(fa?'بستن چت':'Mute quick chat'));chatClose.title=chatClose.getAttribute('aria-label');
+ const action=mute?'enable':'block';
+ if(chatClose.dataset.action!==action){
+  chatClose.dataset.action=action;
+  const mark=mute?'<path d="m8.5 11.5 2.2 2.2 4.5-4.5" stroke-width="2.2"/>':'<path d="m9 8.5 6 6m0-6-6 6" stroke-width="2.2"/>';
+  chatClose.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4-3.8 7-8.4 7-1 0-1.9-.1-2.8-.4L5 20l1-3.9a6.1 6.1 0 0 1-2.5-4.9c0-4 3.8-7 8.5-7s8.5 3 8.5 7Z"/>'+mark+'</svg>';
+ }
+}
 function toggleQuickChat(){
  if(chatButton.disabled)return;
  const opening=el('quick-chat').hidden;
