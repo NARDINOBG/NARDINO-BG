@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=629',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=630',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
@@ -89,7 +89,12 @@ function install(inlineTrigger=null){
   login.href=accountURL(location.pathname);
   form.append(fieldLabel,entry,actions);
   const supportFrame=node('section');supportFrame.className='nardino-help-frame help-support-frame';const supportHeader=node('header');const supportHeading=node('div');supportHeading.className='help-heading';const supportAvatar=node('span');supportAvatar.className='help-heading-avatar';const supportPicture=node('img');supportPicture.className='help-headset-icon';supportPicture.src=iconURL('nardino-contact-support-color.svg');supportPicture.alt='';supportAvatar.append(supportPicture);const supportTitle=node('h2');supportHeading.append(supportAvatar,supportTitle);supportHeader.append(supportHeading);supportFrame.append(supportHeader,review,ticketStatus,ticketLogin);frame.append(header,intro,contextChip,question,prompts,thread,rules,form,privacy,message,login);dialog.append(frame,supportFrame);document.body.append(dialog);
-  dialog.addEventListener('close',()=>{trigger.focus();document.dispatchEvent(new Event('nardino-orbit-obstacles'));});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close();}});dialog.addEventListener('scroll',()=>document.dispatchEvent(new Event('nardino-orbit-obstacles')),{passive:true});if(typeof ResizeObserver==='function'){const watch=new ResizeObserver(()=>document.dispatchEvent(new Event('nardino-orbit-obstacles')));watch.observe(frame);watch.observe(supportFrame);}
+  dialog.addEventListener('close',()=>{trigger.focus();document.dispatchEvent(new Event('nardino-orbit-obstacles'));});dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close();}});dialog.addEventListener('scroll',()=>document.dispatchEvent(new Event('nardino-orbit-obstacles')),{passive:true});
+  // iPhone portrait: a swipe on panel content scrolls the stack, not just the scrollbar.
+  const portraitTouch=()=>matchMedia('(orientation:portrait) and (max-width:620px) and (any-pointer:coarse)').matches;let helpSwipe=null;
+  dialog.addEventListener('touchstart',e=>{if(!portraitTouch()||e.touches.length!==1||e.target.closest('canvas,input,textarea,select,[contenteditable]')){helpSwipe=null;return;}const t=e.touches[0];helpSwipe={id:t.identifier,x:t.clientX,y:t.clientY,lastY:t.clientY,active:false};},{passive:true});
+  dialog.addEventListener('touchmove',e=>{if(!helpSwipe||!portraitTouch())return;const t=Array.from(e.touches).find(p=>p.identifier===helpSwipe.id);if(!t)return;const dy=t.clientY-helpSwipe.y,dx=t.clientX-helpSwipe.x;if(!helpSwipe.active){if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;helpSwipe.active=true;}const delta=helpSwipe.lastY-t.clientY;helpSwipe.lastY=t.clientY;if(e.cancelable)e.preventDefault();dialog.scrollTop+=delta;},{passive:false});
+  for(const event of ['touchend','touchcancel'])dialog.addEventListener(event,()=>{helpSwipe=null;},{passive:true});if(typeof ResizeObserver==='function'){const watch=new ResizeObserver(()=>document.dispatchEvent(new Event('nardino-orbit-obstacles')));watch.observe(frame);watch.observe(supportFrame);}
   document.addEventListener('languagechange',()=>{if(dialog.open)render();});
   const context=()=>({...(inlineTrigger?{game:'backgammon',view:inlineView}:supportPage(location.pathname,location.search)),online:navigator.onLine});
   const gameLabels={chess:['Chess','شطرنج'],backgammon:['Backgammon','تخته‌نرد'],nardino:['Nardino','ناردینو'],poker:['Poker','پوکر'],blackjack:['Blackjack','بلک‌جک'],hokm:['Hokm','حکم'],shalam:['Shalam','شلم'],'card-games':['Card Games','بازی‌های ورق']};
