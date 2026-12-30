@@ -124,12 +124,19 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   select.onchange=()=>{notice('');closeList();button.focus({preventScroll:true});render();};
   function showRows(contacts){
    list.replaceChildren();
-   function addRow(value,name){
-    const item=el('button','lab-friend-contact-row',name);item.type='button';item.setAttribute('role','option');item.setAttribute('aria-selected',String(select.value===value));
+   function addRow(value,name,contact){
+    const item=el('button','lab-friend-contact-row');item.type='button';item.setAttribute('role','option');item.setAttribute('aria-selected',String(select.value===value));
+    if(contact){
+     const face=el('span','lab-friend-selected-portrait lab-friend-row-portrait'),letter=el('span','',Array.from((contact.username||name).trim())[0]?.toLocaleUpperCase()||'?'),img=el('img');
+     face.setAttribute('aria-hidden','true');img.alt='';img.loading='lazy';img.hidden=true;
+     face.append(letter,img);item.append(face);
+     try{if(contact.avatar_url){const url=new URL(contact.avatar_url,document.baseURI);if(url.protocol==='https:'&&!url.username&&!url.password){img.addEventListener('error',()=>{img.hidden=true;letter.hidden=false;});img.src=url.href;img.hidden=false;letter.hidden=true;}}}catch{}
+    }
+    item.append(el('span','lab-friend-contact-name',name));
     item.onclick=()=>{if(busy||created)return;select.value=value;select.onchange();};list.append(item);
    }
    if(select.value)addRow('',loc('Clear selection','پاک کردن انتخاب'));
-   for(const row of contacts){const name=row.username||loc('Friend','دوست'),same=contacts.filter(c=>c.username===name).length>1||name===ownName;const badge=same?String(row.public_player_id||row.player_id||row.user_id.slice(-6)):'';addRow(row.user_id,badge?name+' · '+badge:name);}
+   for(const row of contacts){const name=row.username||loc('Friend','دوست'),same=contacts.filter(c=>c.username===name).length>1||name===ownName;const badge=same?String(row.public_player_id||row.player_id||row.user_id.slice(-6)):'';addRow(row.user_id,badge?name+' · '+badge:name,row);}
    if(!contacts.length)list.append(el('p','lab-friend-contact-empty',loc('No accepted friends yet.','هنوز دوست تأییدشده‌ای نیست.')));
   }
   list.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList();button.focus({preventScroll:true});}else if(['ArrowDown','ArrowUp'].includes(e.key)){const rows=[...list.querySelectorAll('button')];if(!rows.length)return;e.preventDefault();rows[(rows.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:rows.length-1)+rows.length)%rows.length].focus();}});
