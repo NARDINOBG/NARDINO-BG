@@ -299,6 +299,7 @@ html.iphone-online-match.approved-online,html.iphone-online-match.approved-onlin
 html.quick-result-modal #matchResultOverlay{background:#02091570;-webkit-backdrop-filter:none;backdrop-filter:none;place-items:center;place-content:center}
 html.quick-result-modal #resultClose,html.quick-result-modal #resultWinner,html.quick-result-modal #resultGoodGame,html.quick-result-modal #resultMenuDock,html.quick-result-modal #reviewExit{display:none!important}
 #quickResultCard{z-index:2;box-sizing:border-box;width:min(88vw,610px);max-height:min(82dvh,450px);overflow:auto;display:grid;justify-items:center;gap:clamp(9px,3dvh,20px);padding:clamp(14px,4dvh,26px) clamp(14px,3vw,30px);color:#ffe1a0;background:linear-gradient(155deg,#1b3048dc,#091628e9);border:1.5px solid #d5ad68;border-radius:17px;box-shadow:0 14px 46px #0009,inset 0 1px 0 #fff2;-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+#quickResultReason{margin:0;color:#ffedba;font:700 clamp(13px,3.3dvh,19px) system-ui;text-align:center}
 #quickResultTitle{margin:0;font:900 clamp(27px,7dvh,45px)/1.05 Georgia,serif;color:#ffe2a4;text-align:center;text-shadow:0 3px 8px #0008}
 #quickResultCard #resultScore{font-size:clamp(17px,4.2dvh,27px);animation:none;background:#071728a0}
 #quickResultNoticeSlot:has(#resultOverlayAgainNotice[hidden]){display:none}
@@ -415,7 +416,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
  <div id="resultGoodGame" class="result-goodgame-title" hidden>WELL PLAYED</div>
  <div id="resultScore" class="result-score"></div>
  <div class="match-review-actions"><button type="button" id="reviewOpen">Review</button><button type="button" id="analysisOpen">Analysis</button><a id="reviewBack" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></div>
- <div id="resultOverlayAgainNotice" role="status" hidden></div><div class="match-review-actions" id="resultOverlayAgainActions" hidden><button id="resultOverlayAgain" type="button" disabled>Accept</button></div><section id="quickResultCard" role="group" aria-labelledby="quickResultTitle" hidden><h2 id="quickResultTitle"></h2><div id="quickResultScoreSlot"></div><div id="quickResultNoticeSlot"></div><nav id="quickResultButtons" aria-label="Match result actions"><a id="quickResultNew" href="../backgammon-board-lab.html?entry=1&amp;panel=quick">New Game</a><a id="quickResultExit" href="../backgammon-board-lab.html?entry=1">Exit</a></nav></section><div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
+ <div id="resultOverlayAgainNotice" role="status" hidden></div><div class="match-review-actions" id="resultOverlayAgainActions" hidden><button id="resultOverlayAgain" type="button" disabled>Accept</button></div><section id="quickResultCard" role="group" aria-labelledby="quickResultTitle" hidden><h2 id="quickResultTitle"></h2><p id="quickResultReason" hidden></p><div id="quickResultScoreSlot"></div><div id="quickResultNoticeSlot"></div><nav id="quickResultButtons" aria-label="Match result actions"><a id="quickResultNew" href="../backgammon-board-lab.html?entry=1&amp;panel=quick">New Game</a><a id="quickResultExit" href="../backgammon-board-lab.html?entry=1">Exit</a></nav></section><div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
 </div>
 <div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><div id="connectionBudget" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="connectionBudgetLabel"></span><strong id="connectionBudgetTime" dir="ltr"></strong></div><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
@@ -605,7 +606,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'679'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'680'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -865,10 +866,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let againState='checking',againBusy=false,againTimer,againStarted=false,againDeparting=false;
  const againEligible=()=>!fromHistory&&!bookingId&&!tournamentMatch&&params.get('quick')==='1'&&game?.matchFinished&&room&&!room.friendly_private;
  const quickResultMode=()=>!!againEligible();
+ const openingDeparture=()=>/Opponent left before opening/i.test(game?.last||'');
  function prepareQuickResult(won,ownScore,opponentScore){
   if(!quickResultMode())return;
   document.documentElement.classList.add('quick-result-modal');
   $('quickResultCard').hidden=false;
+  $('quickResultReason').hidden=!openingDeparture();if(openingDeparture())set('quickResultReason',won?reviewText('Your opponent left','حریف بازی را ترک کرد'):reviewText('You left the match','بازی را ترک کردید'));
   set('quickResultTitle',won?reviewText('You win','شما برنده شدید'):reviewText('You lost','این مسابقه را باختید'));
   $('resultScore').firstElementChild.textContent=(ownScore??0)+' – '+(opponentScore??0);
   $('quickResultScoreSlot').append($('resultScore'));
@@ -888,7 +891,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   overlayButton.textContent=reviewText(incoming?'Accept':'Play Again',incoming?'پذیرش':'بازی دوباره');
   const notice=againState==='incoming'?reviewText("Opponent has requested to play again.",'حریف درخواست بازی دوباره داده.'):
    againState==='waiting'?reviewText('Waiting for opponent…','منتظر تأیید حریف…'):
-   againState==='closed'?reviewText('Opponent left','حریف رفت'):
+   againState==='closed'&&!openingDeparture()?reviewText('Opponent left','حریف رفت'):
    againState==='error'?reviewText('Checking opponent…','در حال بررسی حریف…'):'';
   for(const id of ['resultAgainNotice','resultOverlayAgainNotice']){
    set(id,notice);$(id).hidden=!live||!notice;
@@ -906,7 +909,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'679'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'680'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -943,7 +946,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function startAgain(){
   if(!againEligible()||againStarted)return;
-  againStarted=true;paintAgain();void updateAgain('poll');
+  againStarted=true;if(openingDeparture()){againState='closed';paintAgain();return;}
+  paintAgain();void updateAgain('poll');
  }
  $('resultAgain').onclick=$('resultOverlayAgain').onclick=()=>void updateAgain(againState==='incoming'?'accept':'request');
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&againStarted&&!againDeparting)void updateAgain('poll');});
@@ -1015,6 +1019,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const clockSecs=()=>Math.max(0,12-clockElapsed());
  const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(matchTarget()*120)));
  const openingClockEnabled=()=>!!room&&!room.friendly_private&&!tournamentMatch&&room.board_style==='modern'&&String(room.match_length).split(':')[0]==='1';
+ const openingGrace=()=>openingClockEnabled()&&game?.phase==='opening';
  const clockOwner=()=>{
   if(game?.phase!=='opening')return game?.turn;
   if(!openingClockEnabled()||!game.turnStartedAt)return null;
@@ -1411,7 +1416,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'679',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'680',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1594,7 +1599,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
+    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;
@@ -1665,7 +1670,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const serverForThisSide=Number.isFinite(serverDeadline)&&(!local||game?.webDisconnectSide===role);
   const saved=window.nardinoMatchResume?.current?.();
   const knownBudget=ownReconnectMs??(saved?.room===roomId&&Number.isFinite(saved.reconnectMs)?saved.reconnectMs:null);
-  const cap=knownBudget===null?NaN:Math.min(180000,Math.max(0,knownBudget));
+  const cap=knownBudget===null?NaN:Math.min(openingGrace()?30000:180000,Math.max(0,knownBudget));
   const estimate=Number.isFinite(cap)&&localOfflineAt?cap-(Date.now()-localOfflineAt):NaN;
   const predicted=ownPresenceDeadline&&Number.isFinite(cap)?Math.min(cap,ownPresenceDeadline-Date.now()):estimate;
   const remainingMs=serverForThisSide?serverDeadline-serverOffsetMs-Date.now()
@@ -1737,7 +1742,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    fetchBusy=true;
    const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
-   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
+   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_v2_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
      // A slow poll must never overwrite a more recent successful move.
      if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
      if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
@@ -1785,7 +1790,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       const request=sb.rpc(name,{p_room_id:roomId,p_background:background});
       return await (presenceAbort&&typeof request.abortSignal==='function'?request.abortSignal(presenceAbort.signal):request);
      };
-     let reply=await requestPresence(presenceFastSupported?'nardino_web_match_presence_v3_preview':'nardino_web_match_presence_v2');
+     const presenceName=presenceFastSupported?(openingGrace()?'nardino_web_opening_presence_preview':'nardino_web_match_presence_v3_preview'):'nardino_web_match_presence_v2';
+     let reply=await requestPresence(presenceName);
+     if(presenceName==='nardino_web_opening_presence_preview'&&(reply.error?.code==='PGRST202'||reply.error?.code==='42883'))reply=await requestPresence('nardino_web_match_presence_v3_preview');
      if(presenceFastSupported&&(reply.error?.code==='PGRST202'||reply.error?.code==='42883')){
       presenceFastSupported=false;reply=await requestPresence('nardino_web_match_presence_v2');
      }else if(reply.data?.retryAuthoritative===true){
@@ -1801,13 +1808,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(Number.isFinite(data?.ownRemainingMs)){
       ownReconnectMs=data.ownRemainingMs;
       ownPresenceDeadline=Number.isFinite(serverStamp)
-       ?serverStamp+(background?75000:12000)+ownReconnectMs-serverOffsetMs
-       :reconnectDeadline(requestStart,responseEnd,ownReconnectMs,background);
+       ?serverStamp+(background?75000:12000)+(openingGrace()?Math.min(30000,ownReconnectMs):ownReconnectMs)-serverOffsetMs
+       :reconnectDeadline(requestStart,responseEnd,openingGrace()?Math.min(30000,ownReconnectMs):ownReconnectMs,background);
       window.nardinoMatchResume?.budget?.(roomId,data.ownRemainingMs);
      }
      const deadline=Date.parse(data?.disconnectDeadline),now=Date.parse(data?.serverTime),loss=Date.parse(data?.disconnectedAt);
      if(Number.isFinite(now)&&now>=peerReconnectedAt){
-      opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(loss)&&loss>peerReconnectedAt?deadline-serverOffsetMs:0;
+      opponentDeadline=Number.isFinite(deadline)&&Number.isFinite(loss)&&loss>peerReconnectedAt?(openingGrace()?Math.min(deadline,loss+30000):deadline)-serverOffsetMs:0;
       opponentConnectionCheck=!opponentDeadline&&data.opponentConnectionCheck===true;
      }
      sentBackground=background;
