@@ -272,7 +272,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
 /* No legacy preview while authentication and the actual board are booting. */
 html:not(.approved-online) .stage>#board>svg,html:not(.approved-online) .stage>.scorebar,html:not(.approved-online) .desktop-top{visibility:hidden!important;pointer-events:none!important}
-</style><script src="./resume.js?v=reconnect-budget1"></script><style>
+</style><script src="./resume.js?v=697"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -608,7 +608,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'696'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'697'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -911,7 +911,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'696'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'697'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1256,7 +1256,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  let forcedCheckerMove,forcedWholeRoll,runningForcedTurn=false;
  const FORCED_ROLL_SETTLE_MS=1450,FORCED_CHECKER_PAUSE_MS=720;
  const forcedPause=()=>new Promise(resolve=>setTimeout(resolve,FORCED_CHECKER_PAUSE_MS));
- const strictForcedTurns=new URLSearchParams(location.search).get('appearance')==='1';
+ const strictForcedTurns=true; // Keep the test rules identical on every match entry route.
  import('../backgammon-play/forced-play.mjs?v=219').then(module=>{
   forcedCheckerMove=module.forcedCheckerMove;forcedWholeRoll=module.forcedWholeRoll;scheduleForcedMove();
  }).catch(()=>{});
@@ -1426,7 +1426,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'696',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'697',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
