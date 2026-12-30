@@ -357,6 +357,23 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  let pickerBlock=null,fullBoardPreview=false,arenaExpanded=false,logoViewport='',cachedLogoEdge=0;
  const stallSamples=new WeakMap();
  let omitLogoMask=false,lastFrameRecovery=-Infinity;
+ // Mobile pinch zoom changes the *visual* viewport, not the page layout.
+ // Keep decorative actors in document CSS pixels so pinching/panning cannot
+ // relocate their arena. A genuine orientation/layout change still refits it.
+ let unzoomedOrbitViewport=null;
+ function orbitViewport(){
+  const v=window.visualViewport;
+  if(!v||bounded||!phone.matches)return v;
+  const layoutWidth=document.documentElement.clientWidth||innerWidth;
+  const orientation=screen.orientation?.type??String(window.orientation??'');
+  const key=layoutWidth+':'+orientation;
+  if(Math.abs((v.scale||1)-1)>.015){
+   if(unzoomedOrbitViewport?.key===key)return unzoomedOrbitViewport;
+   return {width:layoutWidth,height:document.documentElement.clientHeight||innerHeight,offsetLeft:0,offsetTop:0,key};
+  }
+  return unzoomedOrbitViewport={width:v.width,height:v.height,offsetLeft:v.offsetLeft,offsetTop:v.offsetTop,key};
+ }
+
  const activePickerSurface=()=>{
   const picker=layer?.querySelector('.lab-cosmetics-picker[open]');
   if(!picker)return null;
@@ -368,7 +385,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
   const die=(isMain||bounded)?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
   const frame=logoGauge.getBoundingClientRect();
-  const viewport=window.visualViewport;
+  const viewport=orbitViewport();
   const viewportKey=[Math.round(viewport?.width??innerWidth),Math.round(viewport?.height??innerHeight)].join('x');
   if(logoViewport!==viewportKey){logoViewport=viewportKey;cachedLogoEdge=0;}
   const expected=orbitLogoEdge(undefined,frame.width||live?.width||0,frame.height||live?.height||0);
@@ -569,7 +586,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  function fit(preserveScreen=false){
   const r=slot.getBoundingClientRect();
   if(!r.height){unit=0;return;}
-  const viewport=window.visualViewport;
+  const viewport=orbitViewport();
   const vw=viewport?.width??innerWidth,vh=viewport?.height??innerHeight;
   const mobile=!bounded&&phone.matches;
   // Mac menu artwork had been supplying the small desktop die-slot as the
