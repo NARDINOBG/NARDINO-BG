@@ -1855,7 +1855,7 @@ function showEntryMenu(board,openAI){
  menuTools.addEventListener('click',event=>{
   if(menuReplay)return;
   const control=event.target.closest('a[href],button,summary');
-  if(!control||control===accountTool||control===shopTool||control===mainMenu||control===back||control===menuToggle)return;
+  if(!control||control===accountTool||control===shopTool||control===mainMenu||control===back||control===menuToggle||control===help)return;
   const section=sectionControls.get(control)||(control.matches('.site-notification-bell')?'notifications':null);
   if(!section&&!control.matches('a[href]'))return;
   event.preventDefault();event.stopImmediatePropagation();
@@ -2374,7 +2374,7 @@ try {
   const release=document.querySelector('meta[name="board-preview-version"]').content;
   const menu=new URL(route.pathname,route.origin);
   menu.searchParams.set('v',release);menu.searchParams.set('entry','1');
-  for(const key of ['lang','controls','shape','quick','look','rules','room','setup','booking','friend','all'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
+  for(const key of ['lang','controls','shape','quick','look','rules','room','setup','booking','friend','all','help-preview'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
   const aiLauncherRoute=new URL(menu);
   for(const key of ['panel','sub','friend','quick','look'])aiLauncherRoute.searchParams.delete(key);
   const aiSetupRoute=new URL(aiLauncherRoute);aiSetupRoute.searchParams.set('panel','ai');
