@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="638">
+<meta name="board-preview-version" content="639">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2619,6 +2619,19 @@ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-invite-setup[data-room-f
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=room-v636"></script>
+<style id="nardino-shop-animation-639">
+.lab-nardino-shop-art svg .nd-shop-die{opacity:0;transform:translateY(0);transform-box:fill-box;transform-origin:center}
+.lab-nardino-shop-art svg .nd-shop-mouth{transform-box:fill-box;transform-origin:center bottom}
+.lab-nardino-shop-art svg .nd-shop-front{transform-box:fill-box;transform-origin:center bottom}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-lab-animations="off"]) .lab-nardino-shop-art svg .nd-shop-die{animation:nd-shop-die-jump 6s ease-in-out infinite}
+ html:not([data-lab-animations="off"]) .lab-nardino-shop-art svg .nd-shop-mouth{animation:nd-shop-open 6s ease-in-out infinite}
+ html:not([data-lab-animations="off"]) .lab-nardino-shop-art svg .nd-shop-front{animation:nd-shop-settle 6s ease-in-out infinite}
+}
+@keyframes nd-shop-die-jump{0%,23%,55%,100%{opacity:0;transform:translateY(0) rotate(0deg)} 26%{opacity:1;transform:translateY(-5px) rotate(-8deg)} 37%{opacity:1;transform:translateY(-25px) rotate(25deg)} 47%{opacity:1;transform:translateY(-13px) rotate(-12deg)} 51%{opacity:1;transform:translateY(0) rotate(0deg)} 54%{opacity:0;transform:translateY(2px)}}
+@keyframes nd-shop-open{0%,16%,58%,100%{transform:scaleY(.68)} 25%,49%{transform:scaleY(1.14)}}
+@keyframes nd-shop-settle{0%,45%,60%,100%{transform:none} 51%{transform:scale(1.04,.94)} 55%{transform:scale(.99,1.025)}}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=shop-v639"></script>
 </body>
 </html>
