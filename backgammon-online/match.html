@@ -295,6 +295,21 @@ html.iphone-online-match.approved-online,html.iphone-online-match.approved-onlin
 #resultMenuDock #resultAgain,#resultOverlayAgain{--choice-glow:#6dafff8c;border-color:#91b8ef;background:linear-gradient(155deg,#294b76,#101f3a);color:#eef6ff}
 #resultMenuDock #resultAgain:disabled,#resultOverlayAgain:disabled{opacity:.42;animation:none;cursor:default}
 #resultAgainNotice{grid-column:1/-1;text-align:center;color:#ffe1a0;font:700 clamp(12px,2.9dvh,16px)/1.2 system-ui}
+#quickResultCard[hidden]{display:none!important}
+html.quick-result-modal #matchResultOverlay{background:#02091570;-webkit-backdrop-filter:none;backdrop-filter:none;place-items:center;place-content:center}
+html.quick-result-modal #resultClose,html.quick-result-modal #resultWinner,html.quick-result-modal #resultGoodGame,html.quick-result-modal #resultMenuDock,html.quick-result-modal #reviewExit{display:none!important}
+#quickResultCard{z-index:2;box-sizing:border-box;width:min(88vw,610px);max-height:min(82dvh,450px);overflow:auto;display:grid;justify-items:center;gap:clamp(9px,3dvh,20px);padding:clamp(14px,4dvh,26px) clamp(14px,3vw,30px);color:#ffe1a0;background:linear-gradient(155deg,#1b3048dc,#091628e9);border:1.5px solid #d5ad68;border-radius:17px;box-shadow:0 14px 46px #0009,inset 0 1px 0 #fff2;-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+#quickResultTitle{margin:0;font:900 clamp(27px,7dvh,45px)/1.05 Georgia,serif;color:#ffe2a4;text-align:center;text-shadow:0 3px 8px #0008}
+#quickResultCard #resultScore{font-size:clamp(17px,4.2dvh,27px);animation:none;background:#071728a0}
+#quickResultNoticeSlot:has(#resultOverlayAgainNotice[hidden]){display:none}
+#quickResultButtons{width:100%;display:flex;flex-wrap:wrap;flex-direction:row-reverse;justify-content:center;gap:clamp(5px,1.3vw,10px);direction:ltr}
+#quickResultButtons :is(button,a){box-sizing:border-box;display:grid;place-items:center;min-height:42px;padding:.48em .67em;border:1px solid #dbae65;border-radius:7px;background:linear-gradient(155deg,#71363b,#321a24);color:#ffe8b8;font:750 clamp(12px,2.9dvh,17px)/1.15 system-ui;text-decoration:none;white-space:nowrap;cursor:pointer}
+#quickResultButtons #resultOverlayAgain{background:linear-gradient(155deg,#294b76,#101f3a);border-color:#91b8ef;color:#eef6ff}
+#quickResultButtons #quickResultNew{background:linear-gradient(155deg,#22564f,#122d35);border-color:#76c9bc;color:#e0fff6}
+#quickResultButtons #quickResultExit{background:linear-gradient(155deg,#812f47,#40162d);border-color:#ee9999;color:#fff0ef}
+#quickResultButtons #resultOverlayAgain:disabled{opacity:.38;filter:grayscale(1);cursor:default;box-shadow:none}
+#quickResultButtons :is(button,a):focus-visible{outline:2px solid white;outline-offset:2px}
+@media(orientation:landscape) and (max-height:480px){#quickResultCard{gap:9px;padding:13px 18px}#quickResultButtons :is(button,a){min-height:39px}}
 #resultOverlayAgainNotice{color:#ffe1a0;font:700 clamp(13px,3.3dvh,18px) system-ui;text-align:center}
 #resultMenuDock #resultNew{--choice-glow:#6fe0da66;border-color:#76c9bc;background:linear-gradient(155deg,#1b534f,#112b42);color:#e0fff6;animation-delay:.7s}
 #resultMenuDock :is(a,button):focus-visible{outline:2px solid white;outline-offset:2px}
@@ -400,7 +415,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
  <div id="resultGoodGame" class="result-goodgame-title" hidden>WELL PLAYED</div>
  <div id="resultScore" class="result-score"></div>
  <div class="match-review-actions"><button type="button" id="reviewOpen">Review</button><button type="button" id="analysisOpen">Analysis</button><a id="reviewBack" href="./play.html?lobby=1&amp;view=rooms">Back to rooms</a></div>
- <div id="resultOverlayAgainNotice" role="status" hidden></div><div class="match-review-actions" id="resultOverlayAgainActions" hidden><button id="resultOverlayAgain" type="button" disabled>Accept</button></div><div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
+ <div id="resultOverlayAgainNotice" role="status" hidden></div><div class="match-review-actions" id="resultOverlayAgainActions" hidden><button id="resultOverlayAgain" type="button" disabled>Accept</button></div><section id="quickResultCard" role="group" aria-labelledby="quickResultTitle" hidden><h2 id="quickResultTitle"></h2><div id="quickResultScoreSlot"></div><div id="quickResultNoticeSlot"></div><nav id="quickResultButtons" aria-label="Match result actions"><a id="quickResultNew" href="../backgammon-board-lab.html?entry=1&amp;panel=quick">New Game</a><a id="quickResultExit" href="../backgammon-board-lab.html?entry=1">Exit</a></nav></section><div id="resultConfetti" class="result-confetti" aria-hidden="true"></div>
 </div>
 <div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><div id="connectionBudget" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="connectionBudgetLabel"></span><strong id="connectionBudgetTime" dir="ltr"></strong></div><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
@@ -590,14 +605,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'666'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'667'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
- for(const id of ['resultExit','resultNew','reviewExit','reviewBack']){
+ for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
   const link=$(id);
-  link.href=id==='resultNew'?resultNewMenu.href:resultExitMenu.href;
+  link.href=['resultNew','quickResultNew'].includes(id)?resultNewMenu.href:resultExitMenu.href;
   if(id==='reviewBack')link.hidden=true;
-  link.textContent=id==='resultNew'?(fa?'بازی جدید':'New Game'):(fa?'خروج':'Exit');
+  link.textContent=['resultNew','quickResultNew'].includes(id)?(fa?'بازی جدید':'New Game'):(fa?'خروج':'Exit');
   link.onclick=async event=>{
    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
    event.preventDefault();
@@ -769,12 +784,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   }catch{}
  }
  function closeResult(remember=true){
+  if(quickResultMode()&&remember)return;
   if(remember&&game?.matchFinished)markResultDock(true);
   $('matchResultOverlay').classList.add('hidden');
   $('resultConfetti').replaceChildren();
-  $('resultMenuDock').hidden=false;
+  $('resultMenuDock').hidden=quickResultMode();
   const frame=$('approved-online-board');if(frame)frame.inert=false;
-  $('reopenResult').focus({preventScroll:true});
+  if(!quickResultMode())$('reopenResult').focus({preventScroll:true});
  }
  function openResult(confetti=true){
   if(game?.matchFinished)markResultDock(false);
@@ -787,8 +803,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const overlay=$('matchResultOverlay');
   overlay.classList.remove('hidden');
   const frame=$('approved-online-board');if(frame)frame.inert=true;
-  $('resultClose').focus({preventScroll:true});
-  if(confetti&&game.winner===role)void celebration.then(({celebrate})=>{
+  if(quickResultMode())$('quickResultNew').focus({preventScroll:true});else $('resultClose').focus({preventScroll:true});
+  if(!quickResultMode()&&confetti&&game.winner===role)void celebration.then(({celebrate})=>{
    if(!overlay.classList.contains('hidden'))celebrate($('resultConfetti'),true);
   });
  }
@@ -848,13 +864,27 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  // Play Again is only for the live Quick Play result.
  let againState='checking',againBusy=false,againTimer,againStarted=false,againDeparting=false;
  const againEligible=()=>!fromHistory&&!bookingId&&!tournamentMatch&&params.get('quick')==='1'&&game?.matchFinished&&room&&!room.friendly_private;
+ const quickResultMode=()=>!!againEligible();
+ function prepareQuickResult(won,ownScore,opponentScore){
+  if(!quickResultMode())return;
+  document.documentElement.classList.add('quick-result-modal');
+  $('quickResultCard').hidden=false;
+  set('quickResultTitle',won?reviewText('You win','شما برنده شدید'):reviewText('You lost','این مسابقه را باختید'));
+  $('resultScore').firstElementChild.textContent=(ownScore??0)+' – '+(opponentScore??0);
+  $('quickResultScoreSlot').append($('resultScore'));
+  $('quickResultNoticeSlot').append($('resultOverlayAgainNotice'));
+  // Right to left: Play Again, New Game, Analysis, Review, Exit.
+  $('quickResultButtons').replaceChildren($('resultOverlayAgain'),$('quickResultNew'),$('analysisOpen'),$('reviewOpen'),$('quickResultExit'));
+  $('resultOverlayAgainActions').hidden=true;$('resultClose').hidden=true;$('reviewExit').hidden=true;
+  paintAgain();
+ }
  function paintAgain(){
   const live=againEligible(), incoming=againState==='incoming';
   const button=$('resultAgain'),overlayButton=$('resultOverlayAgain');
   button.hidden=!live;button.disabled=!live||(againBusy&&againBusy!=='poll')||!['ready','incoming'].includes(againState);
   button.textContent=reviewText(incoming?'Accept':'Play Again',incoming?'پذیرش':'بازی دوباره');
   overlayButton.disabled=button.disabled;
-  overlayButton.textContent=reviewText('Accept','پذیرش');
+  overlayButton.textContent=reviewText(incoming?'Accept':'Play Again',incoming?'پذیرش':'بازی دوباره');
   const notice=againState==='incoming'?reviewText("Opponent has requested to play again.",'حریف درخواست بازی دوباره داده.'):
    againState==='waiting'?reviewText('Waiting for opponent…','منتظر تأیید حریف…'):
    againState==='closed'?reviewText('Opponent left','حریف رفت'):
@@ -862,7 +892,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   for(const id of ['resultAgainNotice','resultOverlayAgainNotice']){
    set(id,notice);$(id).hidden=!live||!notice;
   }
-  $('resultOverlayAgainActions').hidden=!live||!incoming;
+  $('resultOverlayAgainActions').hidden=quickResultMode()||!live||!incoming;
  }
  async function againRPC(action){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),action==='poll'?3500:5500);
@@ -875,7 +905,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'666'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'667'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -886,7 +916,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function scheduleAgain(){
   clearTimeout(againTimer);
   if(againDeparting||!againEligible()||againState==='closed')return;
-  againTimer=setTimeout(()=>void updateAgain('poll'),document.hidden?12000:2400);
+  againTimer=setTimeout(()=>void updateAgain('poll'),document.hidden?6000:2400);
  }
  async function updateAgain(action){
   if(againDeparting||!againEligible())return;
@@ -941,11 +971,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const head=document.createElement('span');head.textContent=title+' · '+(ownScore??0)+' – '+(opponentScore??0);
   const detail=document.createElement('small');detail.textContent=(fa?'برنده مسابقه: ':'Match winner: ')+(game.winner==='w'?white:black);
   $('resultScore').append(head,detail);
+  prepareQuickResult(won,ownScore,opponentScore);
   loadMatchProgress();
   startAgain();
   if(fromHistory&&serverFramesLoaded&&params.get('analysis')==='1')void openAnalysis();
   else if(params.get('review')==='1')openReview(false);
-  else if(history.state?.nardinoResultDock===roomId)closeResult();
+  else if(!quickResultMode()&&history.state?.nardinoResultDock===roomId)closeResult();
   else if(firstPresentation){
    openResult();
    if(won)void celebration.then(({playVictory})=>playVictory(matchAudio,key));
@@ -1347,7 +1378,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'666',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'667',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1886,6 +1917,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     window.addEventListener('pagehide',()=>{
      matchPageDeparting=true;clearTimeout(visibilityPresenceTimer);presenceAbort?.abort();
      try{localStorage.removeItem('nardino_match_tab:'+roomId)}catch{}
+     if(game?.matchFinished&&againEligible()&&!againDeparting&&againState!=='closed'){
+      againDeparting=true;clearTimeout(againTimer);
+      if(presenceToken)fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_backgammon_rematch_preview_v1',{method:'POST',keepalive:true,
+        headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+presenceToken,'Content-Type':'application/json'},
+        body:JSON.stringify({p_room_id:roomId,p_action:'leave'})}).catch(()=>{});
+     }
      if(!game?.matchFinished){
       const token=presenceToken;
       if(!token)return;
