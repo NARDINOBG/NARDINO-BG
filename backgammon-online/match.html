@@ -634,7 +634,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    chatSupported=false;setQuickChatMenu(false);$('board').querySelector('[data-ui=chat]')?.remove();
  }
  async function pollQuickChat(){
-   if(!room||!uid||!chatSupported||chatFetchBusy||document.hidden||navigator.onLine===false)return;
+   if(!room||!uid||!chatSupported||chatFetchBusy||document.hidden||matchPageDeparting||game?.matchFinished||navigator.onLine===false)return;
    chatFetchBusy=true;
    try{
      const {data,error}=await sb.rpc('nardino_quick_chat_recent',{p_room_id:roomId,p_after_id:chatCursor});
@@ -1267,7 +1267,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'664',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'665',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1583,18 +1583,23 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function refreshGame(){
    // Background tabs must not hammer the authoritative game RPC. Safari
    // resumes with an immediate refresh on visibilitychange/pageshow.
-   if(document.hidden||fetchBusy||!uid||!room||busy)return;
+   if(document.hidden||matchPageDeparting||fetchBusy||!uid||!room||busy||game?.matchFinished)return;
+   // Routine sync reads the RLS-protected row without taking a write lock.
+   // The authoritative RPC is reserved for initialization, expiry and actual disconnect adjudication.
+   const due=!!game&&!game.pendingOffer&&!game.webDisconnectAt&&game.phase!=='finished'&&['w','b'].includes(game.turn)&&clockElapsed()>=12+bankAvailable(game.turn);
+   const authoritative=!game||!!game.webDisconnectAt||opponentDeadline>0||due||game.phase==='finished'&&!game.matchFinished;
+   if(authoritative&&presenceHeartbeatBusy)return;
    fetchBusy=true;
    const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
-   try{const {data,error}=await sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:'open'});if(error)throw error;
+   try{const {data,error}=await (authoritative?sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
      // A slow poll must never overwrite a more recent successful move.
      if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
      if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
      const responseReceivedAt=Date.now();
      lastServerSuccessAt=responseReceivedAt;
      consecutivePollFailures=0;
-     syncServerClock(data.serverTimeMs,requestStartedAt,responseReceivedAt);
+     if(authoritative)syncServerClock(data.serverTimeMs,requestStartedAt,responseReceivedAt);
      const wasDisconnected=connectionLost;
      connectionRestored();
      if(wasDisconnected)void sendPresenceHeartbeat();
@@ -1622,6 +1627,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function sendPresenceHeartbeat(){
    if(matchPageDeparting||!room||!uid||navigator.onLine===false||game?.matchFinished||!presenceHeartbeatSupported)return Promise.resolve();
    if(presenceHeartbeatBusy)return presenceHeartbeatBusy;
+   // Don't queue a foreground presence write behind a user action. The
+   // heartbeat scheduler will retry shortly after the action completes.
+   if(busy&&!document.hidden)return Promise.resolve();
    const background=document.hidden;
    presenceHeartbeatBusy=(async()=>{
     try{
@@ -1810,7 +1818,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // through direct SELECT or a public Realtime publication.
     pollQuickChat();
     const scheduleChatPoll=()=>{
-      if(!chatSupported)return;
+      if(!chatSupported||matchPageDeparting||game?.matchFinished)return;
       setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},900);
     };
     scheduleChatPoll();
@@ -1827,13 +1835,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       }
       // This is the same server-owned state the RPC reads. Use it immediately
       // when authorised Realtime delivered the whole row; never predict a move.
-      if(!busy&&!connectionLost&&row?.room_id===roomId&&Number.isSafeInteger(receivedVersion)&&receivedVersion>version&&
+      if(!busy&&navigator.onLine!==false&&row?.room_id===roomId&&Number.isSafeInteger(receivedVersion)&&receivedVersion>version&&
          incoming&&Array.isArray(incoming.points)&&incoming.points.length===24&&incoming.points.every(Number.isInteger)&&
          ['opening','roll','move','ready_end','finished'].includes(incoming.phase)&&['w','b'].includes(incoming.turn)){
         const oldTurn=game?.turn,oldPhase=game?.phase;
         authoritativeActionRevision++;version=receivedVersion;game=incoming;applyPeerReconnect(game);source=null;chosenDie=null;
         if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;
-        lastServerSuccessAt=Date.now();render();return;
+        lastServerSuccessAt=Date.now();consecutivePollFailures=0;if(connectionLost)connectionRestored();render();return;
       }
       // Leading-edge coalescing: unlike debounce, a continuous event stream
       // cannot postpone refresh indefinitely.
@@ -1850,14 +1858,15 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // players enter matches together. Realtime still refreshes immediately.
     // Keep a modest fallback cadence for dropped websocket notifications.
     const scheduleMatchPoll=()=>{
+      if(matchPageDeparting||game?.matchFinished)return;
       // On outages, exponential backoff prevents every client from repeatedly
       // hammering PostgREST. Full jitter avoids a reconnect stampede.
       const base=consecutivePollFailures
         ?Math.min(30000,3000*Math.pow(2,consecutivePollFailures))
-        :2800;
+        :(game?.turn!==role?1200:2800);
       const delay=consecutivePollFailures
         ?Math.max(1500,Math.floor(base*(.5+Math.random())))
-        :base+Math.floor(Math.random()*1400);
+        :base+Math.floor(Math.random()*(game?.turn!==role?450:1000));
       setTimeout(async()=>{
         if(!document.hidden){
          if(connectionLost||sentBackground===true)await sendPresenceHeartbeat();
@@ -1871,8 +1880,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // across hundreds of clients. Failed pings slow down temporarily, while
     // the authoritative match poll controls reconnection state.
     const scheduleHeartbeat=()=>{
-      if(!presenceHeartbeatSupported)return;
-      const delay=heartbeatFailureCount
+      if(!presenceHeartbeatSupported||matchPageDeparting||game?.matchFinished)return;
+      const delay=busy&&!document.hidden?400:heartbeatFailureCount
         ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
         :(document.hidden?18000:4500)+Math.floor(Math.random()*1000);
       setTimeout(async()=>{
