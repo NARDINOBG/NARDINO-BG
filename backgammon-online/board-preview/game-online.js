@@ -36,9 +36,32 @@ forcedAuto.addEventListener('click',()=>{
 });
 function canRoll(data){const {game:g,role}=data;return g.phase==='opening'?g[role==='w'?'openingWhite':'openingBlack']==null:g.phase==='roll'&&g.turn===role}
 function active(data){return !data.readOnly&&!data.openingDisplay&&!data.busy&&!data.connectionLost&&!data.game.pendingOffer&&data.game.phase!=='finished'}
+// The remote bank is a read-only overlay on the opponent's portrait. Both
+// players derive it from the same authoritative server clock; never run a
+// second independent timer or cover the photo during a disconnect.
+function updateOpponentBank(data,now){
+ const photo=el('profile-right');if(!photo)return;
+ let badge=photo.querySelector('.nd-opponent-bank');
+ const g=data.game,show=!!now&&!data.readOnly&&!data.connectionLost&&!data.openingDisplay&&!g.pendingOffer&&!g.webDisconnectAt&&!g.matchFinished&&['roll','move','ready_end'].includes(g.phase)&&now.owner!==data.role&&['w','b'].includes(now.owner)&&now.seconds<=0;
+ if(!show){if(badge)badge.hidden=true;return;}
+ if(!badge){
+  badge=document.createElement('span');badge.className='nd-opponent-bank';badge.setAttribute('aria-live','off');
+  const header=document.createElement('small');header.className='nd-opponent-bank-label';
+  const value=document.createElement('strong');value.className='nd-opponent-bank-value';
+  badge.append(header,value);photo.append(badge);
+ }
+ badge.hidden=false;
+ const label=data.fa?'بانک':'BANK';
+ const value=String(now.bankLabel);
+ if(badge.firstChild.textContent!==label)badge.firstChild.textContent=label;
+ if(badge.lastChild.textContent!==value)badge.lastChild.textContent=value;
+ badge.setAttribute('aria-label',(data.fa?'بانک زمان حریف ':'Opponent time bank ')+value);
+ badge.classList.toggle('critical',now.bank<=10);
+}
 function time(data){
- if(data.readOnly)return;
+ if(data.readOnly){updateOpponentBank(data,null);return;}
  const now=data.clock(),running=now.owner===data.role&&!['opening','finished'].includes(data.game.phase);
+ updateOpponentBank(data,now);
  const secs=running?now.seconds:12,bank=el('bank'),show=running&&secs<=0;
  el('go').style.setProperty('--clock',Math.max(0,Math.min(12,secs))*30+'deg');
  el('go').classList.toggle('banking',show);
