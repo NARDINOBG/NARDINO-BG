@@ -619,9 +619,10 @@ function guestResultRequiresSignIn(){
  return guestPreview&&(el('board').hasAttribute('data-guest-hand-complete')||el('board').previewGuestHandConsumed?.()===true);
 }
 let previewResultDock=null,cpuResultExit=null;
-const simpleCPUResult=()=>!!preview&&singleHandComputer&&!previewAnalysisFromArchive;
+const simpleCPUResult=()=>!!preview&&singleHandComputer;
 function syncPreviewResultDock(){
  if(!previewResultDock)return;
+ if(simpleCPUResult()){previewResultDock.hidden=true;el('result-reopen').hidden=true;el('preview-result-new').hidden=true;return;}
  const show=!simpleCPUResult()&&game?.phase==='finished'&&el('result').hidden&&el('match-inspect').hidden&&el('daily-level').hidden;
  previewResultDock.hidden=!show;
  el('result-reopen').hidden=false;
@@ -632,7 +633,7 @@ function syncPreviewResultDock(){
 function closeResult(){
  el('result').hidden=true;
  el('confetti').replaceChildren();
- el('result-reopen').hidden=!computer||game?.phase!=='finished';
+ el('result-reopen').hidden=simpleCPUResult()||!computer||game?.phase!=='finished';
  syncPreviewResultDock();
 }
 function guestReplayRequiresSignIn(){
@@ -641,6 +642,11 @@ function guestReplayRequiresSignIn(){
 function advanceAfterResult(){
  if(guestReplayRequiresSignIn())return;
  forgetPreviewAnalysis();
+ if(simpleCPUResult()){
+  previewAnalysisFromArchive=false;target=1;dailyNewMatchPending=false;
+  el('daily-level').hidden=true;el('board').inert=false;previewMatchStarted=true;previewLeaving=false;
+  reset(true);return;
+ }
  if(previewAnalysisFromArchive&&!isFinal()){
   const resumable=readMatchSnapshot();
   if(resumable?.practiceMatch!==practiceMatch){showDailySettings();return;}
@@ -999,7 +1005,7 @@ function render(){
   const label=fa?target+' امتیاز · دست '+hand:target+' PT · GAME '+hand;
   if(matchInfo&&matchInfo.textContent!==label)matchInfo.textContent=label;
  }
- el('result-reopen').hidden=!computer||game.phase!=='finished'||!el('result').hidden;
+ el('result-reopen').hidden=simpleCPUResult()||!computer||game.phase!=='finished'||!el('result').hidden;
  syncPreviewResultDock();
  if(!previewAbandoned)captureReview(null,blocked&&!undoStack.length);
  syncLiveReview();
@@ -1423,7 +1429,7 @@ function showResult(withSound=true){
  recordGuestTrialResult();
  closeProfile();
  const abandoned=previewAbandoned,won=!abandoned&&game.winner===view,final=isFinal();
- const simpleResult=singleHandComputer&&!previewAnalysisFromArchive;
+ const simpleResult=singleHandComputer&&(!previewAnalysisFromArchive||simpleCPUResult());
  const fa=document.documentElement.lang==='fa',result=el('result');
  result.hidden=false;result.classList.toggle('is-win',won&&!simpleResult);
  rememberPreviewAnalysis('result');
@@ -1443,7 +1449,7 @@ function showResult(withSound=true){
  el('result-analysis').hidden=!computer;
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
- el('result-again').hidden=!!preview&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
+ el('result-again').hidden=!!preview&&!simpleCPUResult()&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
  el('result-again').textContent=guestResultRequiresSignIn()?(fa?'ورود برای بازی بعدی':'Sign in to play again'):simpleResult?(fa?'بازی دوباره':'Play Again'):final?(fa?'بازی جدید':'New Game'):(fa?'دست بعدی':'Next Game');
  if(!simpleResult&&!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  (el('result-close').hidden?el('result-again'):el('result-close')).focus();
@@ -1746,7 +1752,7 @@ if(preview){
   cpuResultExit=document.createElement('button');cpuResultExit.id='cpu-result-exit';cpuResultExit.type='button';cpuResultExit.hidden=true;cpuResultExit.textContent='Exit';
   cpuResultExit.onclick=()=>{forgetPreviewAnalysis();if(el('board').previewExitUrl)location.replace(el('board').previewExitUrl);};
   const controls=el('result').querySelector('.result-controls');controls.dir='ltr';controls.prepend(cpuResultExit);
-  const css=document.createElement('style');css.textContent=`#board #result[data-cpu-simple-actions] #result-close[hidden],#board #result #cpu-result-exit[hidden]{display:none!important}#board #result[data-cpu-simple-actions] #result-again{background:linear-gradient(155deg,#207b4a,#10452a)!important;border-color:#7be3a0!important;color:#f1fff3!important}#board #result[data-cpu-simple-actions] #cpu-result-exit{background:linear-gradient(155deg,#a73742,#5c1826)!important;border-color:#ff9393!important;color:#fff0ef!important}`;document.head.append(css);
+  const css=document.createElement('style');css.textContent=`#board #result[data-cpu-simple-actions] #result-close[hidden],#board #result #cpu-result-exit[hidden]{display:none!important}#board[data-cpu-no-clock] .lab-result-choice-dock,#board[data-cpu-no-clock] #result-reopen,#board[data-cpu-no-clock] #daily-new-game{display:none!important}#board #result[data-cpu-simple-actions] #result-again{background:linear-gradient(155deg,#f5d477,#c28b28)!important;border-color:#fff0b2!important;color:#2b1b08!important}#board #result[data-cpu-simple-actions] #cpu-result-exit{background:linear-gradient(155deg,#a73742,#5c1826)!important;border-color:#ff9393!important;color:#fff0ef!important}`;document.head.append(css);
  }
  previewResultDock=document.createElement('nav');
  previewResultDock.className='lab-result-choice-dock';previewResultDock.hidden=true;previewResultDock.dir='ltr';
