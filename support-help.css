@@ -63,3 +63,5 @@ body:has([data-nardino-help]:not([hidden],.board-toolbar-control)) button:is([da
 #nardino-help-panel[data-help-view="ticket"] .nardino-help-frame > a:not([hidden])[href*="account"]{display:inline-flex!important}
 #nardino-help-panel[data-help-view="ticket"] .help-review [hidden]{display:none!important}
 #nardino-help-panel .help-review .help-photo{padding:8px;border:1px solid #bd94586b;border-radius:8px}
+
+#nardino-help-panel .help-header-tools .help-support-button{width:var(--nardino-header-action-size,38px);height:var(--nardino-header-action-size,38px);min-height:0;min-width:0;padding:0;justify-content:center;border-radius:9px;background:#632821;flex:none}#nardino-help-panel .help-header-tools .help-support-button img{width:26px;height:26px}#nardino-help-panel[data-help-view="ticket"] .help-header-tools .help-support-button{display:none!important}

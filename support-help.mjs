@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=625',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=626',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
@@ -65,7 +65,7 @@ function install(inlineTrigger=null){
   const entry=node('textarea');entry.id=fieldLabel.htmlFor;entry.rows=3;entry.maxLength=1200;entry.required=true;
   const actions=node('div');actions.className='help-actions';
   const ask=node('button');ask.type='submit';
-  const report=button('',prepareReport);report.className='help-support-button';actions.append(ask,report);
+  const report=button('',prepareReport);report.className='help-support-button';actions.append(ask);headerTools.prepend(report);
   const message=node('p');message.setAttribute('role','status');message.className='help-status';
   const privacy=node('p');privacy.className='help-privacy';
   const review=node('section');review.className='help-review';review.hidden=true;
@@ -108,7 +108,7 @@ function install(inlineTrigger=null){
    rules.textContent=l('Open Nardino Rules','باز کردن قوانین ناردینو');
    fieldLabel.textContent=l('Chat with NARDINO','چت با ناردینو');
    entry.placeholder=l('Write what you saw…','بنویس چه چیزی دیدی…');
-   ask.textContent=l('Send','ارسال');report.replaceChildren();const supportIcon=node('img');supportIcon.src=iconURL('nardino-contact-support.svg');supportIcon.alt='';supportIcon.width=22;supportIcon.height=22;report.append(supportIcon,document.createTextNode(l('Contact Support','تماس با پشتیبانی')));photoLabel.textContent=l('Attach photo or screenshot · mark the issue in red','ضمیمه عکس یا اسکرین‌شات · محل ایراد را قرمز علامت بزن');undo.textContent=l('Undo','برگرداندن');clear.textContent=l('Clear marks','پاک کردن علامت‌ها');remove.textContent=l('Remove photo','حذف عکس');[...kind.options].forEach((o,i)=>o.textContent=l(kinds[i][1],kinds[i][2]));
+   ask.textContent=l('Send','ارسال');report.replaceChildren();const supportIcon=node('img');supportIcon.src=iconURL('nardino-contact-support.svg');supportIcon.alt='';supportIcon.width=22;supportIcon.height=22;report.append(supportIcon);report.setAttribute('aria-label',l('Contact Support','تماس با پشتیبانی'));report.title=l('Contact Support','تماس با پشتیبانی');photoLabel.textContent=l('Attach photo or screenshot · mark the issue in red','ضمیمه عکس یا اسکرین‌شات · محل ایراد را قرمز علامت بزن');undo.textContent=l('Undo','برگرداندن');clear.textContent=l('Clear marks','پاک کردن علامت‌ها');remove.textContent=l('Remove photo','حذف عکس');[...kind.options].forEach((o,i)=>o.textContent=l(kinds[i][1],kinds[i][2]));
    privacy.textContent=l('If an answer needs AI, the text and game section go to the AI provider when enabled. Do not include passwords or private links.','اگر پاسخ به AI نیاز داشته باشه و سرویس فعال باشه، متن گفتگو و نام بخش بازی به اون سرویس فرستاده می‌شه. رمز یا لینک خصوصی وارد نکن.');
    reviewTitle.textContent=l('New support ticket','تیکت پشتیبانی جدید');reviewBody.textContent=previewOnly?l('Preview only. Nothing is sent to support.','فقط پیش‌نمایش؛ چیزی برای پشتیبانی ارسال نمی‌شود.'):l('Describe the issue and optionally attach a photo. Support replies later.','مشکل را توضیح بده و در صورت نیاز عکس بفرست. پشتیبانی بعداً پاسخ می‌دهد.');ticketLabel.textContent=l('Describe your issue','مشکل را توضیح بده');ticketEntry.placeholder=l('What happened?','چه اتفاقی افتاد؟');
    submitReport.textContent=l('Submit ticket','ثبت تیکت');keep.textContent=l('Cancel','انصراف');login.textContent=l('Sign in to Nardino','ورود به ناردینو');
