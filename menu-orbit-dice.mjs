@@ -378,7 +378,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   if(edge>1){
    // Very short Safari viewports can leave less than one die's height below the original menu.
    // Fit the dice to that available strip rather than shifting the approved menu/logo.
-   const strip=isMain&&(landscape||portraitLane)&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
+   const strip=((isMain&&(landscape||portraitLane))||(isRoom()&&portraitLane))&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
    visualEdge=Math.min(edge,Math.max(14,(strip-3)*.69));
   }
   if(unit>0&&visualEdge>1){
@@ -588,7 +588,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   let top=(wide||room||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
   const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
   const panelEnd=panels?.getBoundingClientRect().bottom??top;
-  const lowerPortrait=iphone&&isMain&&mobile&&!wide;
+  const lowerPortrait=mobile&&!wide&&((iphone&&isMain)||room); // portrait Create Room dice stay below its form on iPhone and Android
   if(lowerPortrait)top=Math.max(top,panelEnd+5);
   // On small portrait screens the search card can grow after loading player
   // information. Keep the complete die and its touch area below that card.
