@@ -1272,7 +1272,7 @@ function makeEntryMode(kind){
   const art=document.createElement('span');art.className='lab-entry-mode-icon lab-tourney-art';art.setAttribute('aria-hidden','true');
   const poster=document.createElement('img'),spin=document.createElement('img');
   for(const img of [poster,spin]){img.alt='';img.draggable=false;img.decoding='async';}
-  poster.src=new URL('./menu-posters/tournament-cup-navy-base-still-v647.webp',import.meta.url).href;
+  poster.src=new URL('./menu-posters/tournament-cup-navy-medals-still-v651.webp',import.meta.url).href;
   spin.fetchPriority='low';art.append(poster,spin);button.append(label,art);return button;
  }
  const art=document.createElement('span');art.className='lab-entry-mode-icon lab-private-icon';art.setAttribute('aria-hidden','true');
@@ -2004,7 +2004,7 @@ function showEntryMenu(board,openAI){
  // One pre-rendered alpha animation; no separate WebGL loop for the CPU tile.
  const cpuUrl=new URL('./menu-posters/play-now-cpu-loop-v352.webp',import.meta.url).href;
  const tourArt=tournaments?.querySelector('.lab-tourney-art'),tourSpin=tourArt?.lastElementChild;
- const tourUrl=new URL('./menu-posters/tournament-cup-navy-base-loop-v647.webp',import.meta.url).href;
+ const tourUrl=new URL('./menu-posters/tournament-cup-navy-medals-loop-v651.webp',import.meta.url).href;
  let cpuTimer=0,cpuFailed=false,leaving=false,tourTimer=0,tourFailed=false;
  const refreshTour=()=>{
   if(!tourSpin)return;
