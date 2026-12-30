@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=help-v622';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=help-v628';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){

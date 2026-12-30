@@ -5,7 +5,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=help-v622';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=help-v628';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1722,7 +1722,7 @@ function showEntryMenu(board,openAI){
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
   toggleTools(false);
-  void import('./support-help.mjs?v=627').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+  void import('./support-help.mjs?v=628').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
  });
  help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
  help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';
