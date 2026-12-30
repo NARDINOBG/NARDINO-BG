@@ -304,9 +304,23 @@ board.addEventListener('pointermove',event=>{
  const hovered=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
  for(const marker of drag.markers)marker.style.background=marker===hovered?'#ffd36b88':'#ffd36b35';
 });
+function tapOnlineChecker(from){
+ if(!snapshot||!active(snapshot))return;
+ const options=snapshot.moves.filter(m=>m[0]===from);
+ const preferred=dice.at(-1);
+ const selected=options.find(m=>m[2]===preferred)||options.sort((a,b)=>b[2]-a[2])[0];
+ if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
+}
 function releaseChecker(event){
  const drag=checkerDrag;
  if(!drag||drag.id!==event.pointerId)return;
+ // Pointer capture on the bar can swallow Safari's synthesized click. Resolve
+ // an actual stationary tap here; the capture-phase handler consumes any later click.
+ if(event.type==='pointerup'&&!drag.ghost&&drag.from===0&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7){
+  clearCheckerDrag();suppressDragClick=true;
+  if(snapshot&&snapshot.version===drag.version&&active(snapshot))tapOnlineChecker(0);
+  return;
+ }
  const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
@@ -328,12 +342,7 @@ board.addEventListener('click',event=>{
  event.preventDefault();event.stopImmediatePropagation();
 },true);
 el('targets').onclick=event=>{
- const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
- const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
- const preferred=dice.at(-1);
- const preferredPlayable=options.some(m=>m[2]===preferred);
- const selected=preferredPlayable?options.find(m=>m[2]===preferred):options.sort((a,b)=>b[2]-a[2])[0];
- if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
+ const point=event.target.closest('[data-point]');if(point)tapOnlineChecker(Number(point.dataset.point));
 };
 el('dice').onclick=event=>{if(snapshot&&active(snapshot)&&snapshot.game.turn===snapshot.role&&event.target.closest('[data-die]:not(:disabled)')){dice.reverse();render(snapshot)}};
 function setRuleControl(id,traditional,disabled){
