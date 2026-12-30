@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="654">
+<meta name="board-preview-version" content="655">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2674,6 +2674,18 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 @media(prefers-reduced-motion:reduce){.nd-globe-beacons{display:none}}
 html[data-lab-animations="off"] .nd-globe-beacons{display:none}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=help-panels-v654"></script>
+<style id="tournament-coming-soon-center-655">
+html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tournament-placeholder:not([hidden]){
+ position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 40px);
+ margin:0;padding:0;border:0;background:none;box-shadow:none;color:#f7d590;text-align:center;
+}
+html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tournament-placeholder>p{
+ margin:0;font:850 clamp(36px,8vw,100px)/1.08 system-ui,sans-serif;letter-spacing:0;text-shadow:0 3px 16px #1b0d0b;
+}
+@media(orientation:landscape) and (max-height:500px){
+ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tournament-placeholder>p{font-size:clamp(36px,12svh,68px)}
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=tournament-center-v655"></script>
 </body>
 </html>

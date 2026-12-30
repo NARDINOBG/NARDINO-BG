@@ -1494,7 +1494,7 @@ function showEntryMenu(board,openAI){
   event.preventDefault();
  },{passive:false});
 
- const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'تورنومنت‌ها به‌زودی':'Tournaments · Coming Soon';tournamentPage.append(tournamentComing);
+ const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'به‌زودی':'Coming Soon';tournamentPage.append(tournamentComing);
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
