@@ -6,7 +6,7 @@ installGameAudio();
 const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;
 if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{if(document.documentElement.dataset.labGameSound==='off')stopPreviewGameSounds();else void prepareAudio(true);});
 import {showPlayerProfile} from '../player-friends.mjs?v=511';
-import {celebrate,playVictory,replayPlayer} from './match-result.mjs?v=concert-cheer';
+import {celebrate,playVictory,playDefeat,replayPlayer} from './match-result.mjs?v=result-effects-v670';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-player-choice';
@@ -1445,7 +1445,9 @@ function showResult(withSound=true){
  if(!simpleResult&&!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
  el('result-close').focus();
  if(abandoned||!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
- if(won)playVictory(audio,(account?.user.id||'local')+':'+practiceMatch+':'+handNumber);
+ const resultSoundKey=(account?.user.id||'local')+':'+practiceMatch+':'+handNumber;
+ if(won)playVictory(audio,resultSoundKey);
+ else if(simpleResult)playDefeat(audio,resultSoundKey);
  else sound(false);
 }
 function drawPreviewReviewDice(board,frame){
