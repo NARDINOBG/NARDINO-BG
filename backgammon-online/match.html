@@ -605,7 +605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'675'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'676'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -906,7 +906,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'675'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'676'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1139,6 +1139,22 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   });
  }
  function moves(){return legalMoves(game,role,room?.board_style==='traditional');}
+ function doubleDragPaths(from){
+  if(!game||game.phase!=='move'||game.turn!==role||room?.board_style!=='modern')return [];
+  const remaining=(game.remaining||[]).map(Number);
+  if(remaining.length<2||remaining.some(d=>d!==remaining[0]))return [];
+  const paths=[];
+  function follow(position,point,steps){
+   for(const move of legalMoves(position,role,false).filter(m=>m[0]===point)){
+    const chain=[...steps,move];paths.push({to:move[1],moves:chain});
+    if(move[1]!==25&&chain.length<remaining.length){
+     const next=advanceForcedPosition(position,move);
+     if(next.remaining.length)follow(next,move[1],chain);
+    }
+   }
+  }
+  follow(game,from,[]);return paths;
+ }
  function preferredDie(){
    const dice=[...new Set((game?.remaining||[]).map(Number))].sort((a,b)=>a-b);
    return preferLowDie?dice[0]:dice[dice.length-1];
@@ -1364,6 +1380,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       clock:()=>{const owner=game.turn;const bank=bankLeft(owner);return {seconds:clockSecs(),bank,bankLabel:fmtTime(bank),owner};}};
     },
     action,
+    doubleDragPaths,
     ready(){onlineSurfaceResolve(true);},
     get analysis(){return onlineAnalysis;},
     analysisReady(){if(onlineAnalysis)$('onlineAnalysisStatus').hidden=true;},
@@ -1388,7 +1405,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'675',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'676',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1560,17 +1577,18 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function action(kind,more={}){
    if(busy||!room)return;
+   if(kind==='move_path'&&(room.board_style!=='modern'||game?.phase!=='move'||game.turn!==role||!Array.isArray(more.moves)||more.moves.length<2||more.moves.length>4))return;
    if((kind==='offer_resign'||kind==='forfeit_match')&&!canResign())return;
    if(kind!=='open'&&openingDisplayActive())return;
    if(kind==='undo'&&room.board_style==='traditional')return;
    if(kind==='undo')forcedMoveSuppressed=true;
-   if(['roll','opening_roll','move','end_turn'].includes(kind))forcedMoveSuppressed=false;
+   if(['roll','opening_roll','move','move_path','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
    if(kind==='offer_double'&&cubeLockReason()){toast(fa?'داو در این دست قفل است.':'Doubling is locked for this game.');return}
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null});
+    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_double_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;
@@ -1588,7 +1606,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     }
     authoritativeActionRevision++;
     game=data.state;version=actionVersion;applyPeerReconnect(game);source=null;chosenDie=null;if(['roll','opening_roll','end_turn'].includes(kind))preferLowDie=false;
-    if(kind==='move')movedThisTurn=true;
+    if(kind==='move'||kind==='move_path')movedThisTurn=true;
     if(kind==='roll'||kind==='opening_roll'||kind==='end_turn')movedThisTurn=false;
     render();return true;
    }catch(e){

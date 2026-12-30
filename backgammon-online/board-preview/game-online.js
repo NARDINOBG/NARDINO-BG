@@ -224,7 +224,7 @@ function update(){
 }
 function act(kind,params){
  if(!snapshot||!active(snapshot)||surface.hasAttribute('data-online-pending'))return;
- if(flight&&kind==='move')settleFlightOnMove();
+ if(flight&&(kind==='move'||kind==='move_path'))settleFlightOnMove();
  const bridge=api();if(!bridge?.action)return;
  surface.dataset.onlinePending=kind;
  void Promise.resolve(bridge.action(kind,params)).finally(()=>{
@@ -271,7 +271,8 @@ board.addEventListener('pointerdown',event=>{
  const from=Number(source.dataset.point),moves=snapshot.moves.filter(move=>move[0]===from);
  if(!moves.length||(snapshot.traditional&&lockedSource!==null&&from!==lockedSource))return;
  const barChecker=from===0?el('pieces').querySelector('.checker.'+snapshot.role+'[data-bar-end]'):null;
- checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,markers:[],ghost:null,barChecker};
+ const paths=api()?.doubleDragPaths?.(from)||[];
+ checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,paths,version:snapshot.version,markers:[],ghost:null,barChecker};
  if(from===0)source.setPointerCapture(event.pointerId);
 });
 board.addEventListener('pointermove',event=>{
@@ -290,7 +291,7 @@ board.addEventListener('pointermove',event=>{
   drag.barChecker?.classList.add('checker-lifted');
   ghost.style.cssText='position:absolute;z-index:12;pointer-events:none;width:'+(geometry?100*geometry.diameter*geometry.checkerVisualScale/boardWidth:3.68)+'%;left:'+((drag.x-origin.left)/origin.width*100)+'%;top:'+((drag.y-origin.top)/origin.height*100)+'%;transform:translate(-50%,-50%);opacity:.88';
   board.append(ghost);drag.ghost=ghost;
-  for(const target of new Set(drag.moves.map(move=>move[1]))){
+  for(const target of new Set([...drag.moves.map(move=>move[1]),...drag.paths.map(path=>path.to)])){
    const visualPoint=target===25||snapshot.role==='w'?target:25-target;
    const rect=pointRect(visualPoint),marker=document.createElement('button');
    marker.type='button';marker.setAttribute('aria-label','Drop checker on point '+target);
@@ -311,7 +312,9 @@ function releaseChecker(event){
  const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
- if(target===false||target==null||!snapshot||!active(snapshot)){if(snapshot?.traditional&&lockedSource!==null)render(snapshot);return;}
+ if(target===false||target==null||!snapshot||snapshot.version!==drag.version||!active(snapshot)){if(snapshot?.traditional&&lockedSource!==null)render(snapshot);return;}
+ const path=drag.paths.find(p=>p.to===target&&p.moves.length>1);
+ if(path){act('move_path',{moves:path.moves});return;}
  const choices=drag.moves.filter(move=>move[1]===target);
  const preferred=dice.at(-1),preferredPlayable=choices.some(move=>move[2]===preferred);
  const selected=preferredPlayable?choices.find(move=>move[2]===preferred):choices.sort((a,b)=>b[2]-a[2])[0];
