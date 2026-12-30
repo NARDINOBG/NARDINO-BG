@@ -848,8 +848,6 @@ function render(){
   const picture=element('button','','account-avatar-circle');picture.type='button';
   const photoLabel=profile.avatar_url?l('Edit Profile Photo','ویرایش عکس پروفایل'):l('Add Profile Photo','افزودن عکس پروفایل');picture.setAttribute('aria-label',photoLabel);
   if(profile.avatar_url){const img=element('img');img.src=profile.avatar_url;img.alt='';img.referrerPolicy='no-referrer';picture.append(img);}else{picture.textContent='＋';}
-  // The approved Admin emblem is previewed only on the independent GitHub test site, after verifying the signed-in user's role. No profile data is changed.
-  if(location.hostname==='nardinobg.github.io')void (async()=>{try{const id=user.id,rows=await request('/rest/v1/nardino_admins?select=role&user_id=eq.'+encodeURIComponent(id),{token:await access()});if(user?.id!==id||!picture.isConnected||!rows?.some(r=>r.role==='super_admin'))return;const img=element('img');img.src=new URL('./assets/nardino-admin-avatar-final.jpg',location.href).href;img.alt='';img.referrerPolicy='no-referrer';img.onload=()=>{if(picture.isConnected&&user?.id===id)picture.replaceChildren(img);};}catch{}})();
   const picker=element('input');picker.type='file';picker.accept='image/*';picker.hidden=true;
   const status=element('p','','account-message');status.setAttribute('role','status');
   async function updateProfile(changes){
