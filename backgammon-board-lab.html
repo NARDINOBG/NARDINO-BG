@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="640">
+<meta name="board-preview-version" content="641">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2651,6 +2651,12 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 }
 @media(orientation:landscape) and (max-height:500px){
  html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{--nd-menu-icon-axis:48px}
+}
+</style>
+<style id="nardino-shop-gold-641">
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]>.lab-entry-mode-shop .lab-nardino-shop-art,
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]>.lab-entry-mode-shop .lab-nardino-shop-art svg{
+ filter:none!important;-webkit-filter:none!important;opacity:1;
 }
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=shop-v639"></script>
