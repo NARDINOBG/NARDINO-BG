@@ -405,10 +405,11 @@ function showPeerChatState(blocked,fa){
 }
 function paintChatMute(){
  const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);
- const label=mute?(fa?'چت؛ ارسال پیام یا دکمه سبز برای باز کردن':'Quick chat; send a message or use the green button to unmute'):(fa?'چت':'Quick chat');
+ const label=mute?(fa?'چت؛ برای باز کردن دکمه سبز را بزنید':'Quick chat; use the green button to unmute'):(fa?'چت':'Quick chat');
  const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';
  chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;
  chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Enable quick chat'):(fa?'بستن چت':'Mute quick chat'));chatClose.title=chatClose.getAttribute('aria-label');
+ for(const option of chatOptions.children)option.disabled=mute;
  const action=mute?'enable':'block';
  if(chatClose.dataset.action!==action){
   chatClose.dataset.action=action;
@@ -421,12 +422,12 @@ function toggleQuickChat(){
  const opening=el('quick-chat').hidden;
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
-  option.type='button';option.textContent=phrase;
+  option.type='button';option.textContent=phrase;option.disabled=mute;
   option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
   const send=()=>{
-   if(!chatOpen||el('chat').disabled)return;
+   if(!chatOpen||mute||el('chat').disabled)return;
    chatOpen=false;el('quick-chat').hidden=true;
-   api()?.chat(phrase,true);
+   api()?.chat(phrase);
   };
   option.addEventListener('click',send);
   option.addEventListener('touchend',event=>{
