@@ -408,13 +408,13 @@ function paintChatMute(){
  const label=mute?(fa?'چت؛ برای باز کردن دکمه سبز را بزنید':'Quick chat; use the green button to unmute'):(fa?'چت':'Quick chat');
  const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';
  chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;
- chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Enable quick chat'):(fa?'بستن چت':'Mute quick chat'));chatClose.title=chatClose.getAttribute('aria-label');
+ chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Unblock chat'):(fa?'بستن چت':'Block chat'));chatClose.title=chatClose.getAttribute('aria-label');
  for(const option of chatOptions.children)option.disabled=mute||peerMute;
  const action=mute?'enable':'block';
  if(chatClose.dataset.action!==action){
   chatClose.dataset.action=action;
   const mark=mute?'<path d="m8.5 11.5 2.2 2.2 4.5-4.5" stroke-width="2.2"/>':'<path d="m9 8.5 6 6m0-6-6 6" stroke-width="2.2"/>';
-  chatClose.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4-3.8 7-8.4 7-1 0-1.9-.1-2.8-.4L5 20l1-3.9a6.1 6.1 0 0 1-2.5-4.9c0-4 3.8-7 8.5-7s8.5 3 8.5 7Z"/>'+mark+'</svg>';
+  chatClose.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2c0 4-3.8 7-8.4 7-1 0-1.9-.1-2.8-.4L5 20l1-3.9a6.1 6.1 0 0 1-2.5-4.9c0-4 3.8-7 8.5-7s8.5 3 8.5 7Z"/>'+mark+'</svg><span class="lab-chat-action-label">'+(mute?(fa?'باز کردن چت':'Unblock chat'):(fa?'بستن چت':'Block chat'))+'</span>';
  }
 }
 function toggleQuickChat(){
