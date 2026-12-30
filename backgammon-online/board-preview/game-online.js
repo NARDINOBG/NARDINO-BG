@@ -215,7 +215,7 @@ function update(){
  syncForcedAuto(data.readOnly?null:api(),data);
  const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay,!!flight].join('|');
  snapshot=data;
- if(typeof data.chatMuted==='boolean'&&mute!==data.chatMuted){mute=data.chatMuted;if(mute){chatOpen=false;el('quick-chat').hidden=true;}el('chat').setAttribute('aria-label',mute?'Unmute quick chat':'Quick chat');}
+ if(typeof data.chatMuted==='boolean'&&mute!==data.chatMuted){mute=data.chatMuted;if(mute){chatOpen=false;el('quick-chat').hidden=true;}paintChatMute();}
  syncProfiles(data);
  if(key!==previous){previous=key;render(data)}
  time(data);
@@ -392,18 +392,19 @@ function explainRule(id){
 el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional&&!snapshot.temporaryTraditionalUndo){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
 el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
-const chatOptions=el('chat-options'),chatButton=el('chat');
-let chatTouch=null,lastChatTap=-Infinity;
+const chatOptions=el('chat-options'),chatButton=el('chat'),chatClose=el('chat-close');
+let chatTouch=null,closeTouch=null,lastChatTap=-Infinity;
+function paintChatMute(){chatButton.setAttribute('aria-pressed',String(mute));chatButton.setAttribute('aria-label',mute?'Unmute quick chat':'Quick chat');}
 function toggleQuickChat(){
  if(chatButton.disabled)return;
  const opening=el('quick-chat').hidden;
- if(mute){mute=false;api()?.setChatMuted?.(false);el('chat').setAttribute('aria-label','Quick chat');}
+ if(mute){mute=false;api()?.setChatMuted?.(false);paintChatMute();}
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
   option.type='button';option.textContent=phrase;
   option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
   const send=()=>{
-   if(!chatOpen||el('chat').disabled)return;
+   if(!chatOpen||mute||el('chat').disabled)return;
    chatOpen=false;el('quick-chat').hidden=true;
    api()?.chat(phrase);
   };
@@ -431,7 +432,23 @@ chatButton.addEventListener('pointerup',event=>{
 });
 chatButton.addEventListener('pointercancel',()=>{chatTouch=null});
 chatButton.onclick=event=>{if(event.detail===0||performance.now()-lastChatTap>800)toggleQuickChat()};
-el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true;api()?.setChatMuted?.(true);text('chat-black','');text('chat-white','');el('chat').setAttribute('aria-label','Unmute quick chat')};
+function muteQuickChat(){
+ mute=true;chatOpen=false;el('quick-chat').hidden=true;api()?.setChatMuted?.(true);
+ text('chat-black','');text('chat-white','');paintChatMute();
+}
+chatClose.addEventListener('pointerdown',event=>{
+ if(event.pointerType!=='touch'||!event.isPrimary||!chatOpen)return;
+ event.preventDefault();event.stopPropagation();closeTouch={id:event.pointerId,x:event.clientX,y:event.clientY};
+ try{chatClose.setPointerCapture(event.pointerId)}catch{}
+});
+chatClose.addEventListener('pointerup',event=>{
+ const tap=closeTouch;if(!tap||tap.id!==event.pointerId)return;closeTouch=null;
+ if(Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>10)return;
+ event.preventDefault();event.stopPropagation();lastChatTap=performance.now();muteQuickChat();
+});
+chatClose.addEventListener('pointercancel',()=>{closeTouch=null});
+chatClose.onclick=event=>{event.stopPropagation();muteQuickChat()};
+paintChatMute();
 const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
 let profiles,portraits,portraitRole;
 function renderPortraits(data,bridge){
