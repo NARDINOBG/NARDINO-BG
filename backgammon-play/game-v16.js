@@ -1431,7 +1431,7 @@ function showResult(withSound=true){
  el('winner-mark').hidden=!won||simpleResult;
  el('result-title').hidden=won&&!simpleResult;
  el('result-title').textContent=abandoned?(fa?'مسابقه پایان یافت':'MATCH ENDED'):
-  simpleResult?(won?(fa?'بردی':'You Win'):(fa?'باختی':'Lost Game')):
+  simpleResult?(won?(fa?'بردی':'You win'):(fa?'باختی':'You lost')):
   won?(fa?'برد':'WIN'):final?(fa?'باخت مسابقه':'MATCH LOST'):(fa?'باخت دست':'GAME LOST');
  el('result-score').textContent=computer&&!simpleResult?matchScore():'';
  el('result-score').hidden=simpleResult;

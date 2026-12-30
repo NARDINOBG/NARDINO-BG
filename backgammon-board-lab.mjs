@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=682';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=683';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1448,7 +1448,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'682'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'683'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1669,7 +1669,7 @@ function showEntryMenu(board,openAI){
   const active=await response.json();
   if(active?.kind==='backgammon'&&validKey(active.room)){
    const route=new URL('./backgammon-online/match.html',location.href);
-   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'682'});
+   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'683'});
    location.assign(route.href);return;
   }
   if(active?.room){
@@ -2504,7 +2504,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=682-turn-checkers');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=683-turn-checkers');
   }else if(route.searchParams.get('stage')==='ai'){
    const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
    cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;
@@ -2546,7 +2546,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=682-cpu-turn-light');
+   await import(root+'backgammon-play/game-v16.js?v=683-cpu-turn-light');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));
