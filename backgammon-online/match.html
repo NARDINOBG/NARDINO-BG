@@ -605,7 +605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'671'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'672'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -906,7 +906,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'671'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'672'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1388,7 +1388,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'671',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'672',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1742,6 +1742,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  // A hidden tab still has a connection. Send lightweight presence, not game/chat polling.
  let presenceHeartbeatSupported=true;
+ let presenceFastSupported=true;
  let presenceHeartbeatBusy=null;
  let sentBackground=null;
  let heartbeatFailureCount=0;
@@ -1750,14 +1751,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(presenceHeartbeatBusy)return presenceHeartbeatBusy;
    // Don't queue a foreground presence write behind a user action. The
    // heartbeat scheduler will retry shortly after the action completes.
-   if(busy&&!document.hidden)return Promise.resolve();
+   if(busy&&!document.hidden&&!presenceFastSupported)return Promise.resolve();
    const background=document.hidden;
    presenceHeartbeatBusy=(async()=>{
     try{
      const requestStart=Date.now();
-     const request=sb.rpc('nardino_web_match_presence_v2',{p_room_id:roomId,p_background:background});
      presenceAbort=typeof AbortController==='function'?new AbortController():null;
-     const {data,error}=await (presenceAbort&&typeof request.abortSignal==='function'?request.abortSignal(presenceAbort.signal):request);
+     const requestPresence=async name=>{
+      const request=sb.rpc(name,{p_room_id:roomId,p_background:background});
+      return await (presenceAbort&&typeof request.abortSignal==='function'?request.abortSignal(presenceAbort.signal):request);
+     };
+     let reply=await requestPresence(presenceFastSupported?'nardino_web_match_presence_v3_preview':'nardino_web_match_presence_v2');
+     if(presenceFastSupported&&(reply.error?.code==='PGRST202'||reply.error?.code==='42883')){
+      presenceFastSupported=false;reply=await requestPresence('nardino_web_match_presence_v2');
+     }else if(reply.data?.retryAuthoritative===true){
+      // This is a separate transaction: never acquire the match lock after locking presence.
+      reply=await requestPresence('nardino_web_match_presence_v2');
+     }
+     const {data,error}=reply;
      if(matchPageDeparting)return;
      const responseEnd=Date.now();
      if(error)throw error;
@@ -2008,7 +2019,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // the authoritative match poll controls reconnection state.
     const scheduleHeartbeat=()=>{
       if(!presenceHeartbeatSupported||matchPageDeparting||game?.matchFinished)return;
-      const delay=busy&&!document.hidden?400:heartbeatFailureCount
+      const delay=busy&&!document.hidden&&!presenceFastSupported?400:heartbeatFailureCount
         ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
         :(document.hidden?18000:4500)+Math.floor(Math.random()*1000);
       setTimeout(async()=>{
