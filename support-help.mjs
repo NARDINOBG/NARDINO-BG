@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=622',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=625',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
@@ -48,13 +48,13 @@ function install(inlineTrigger=null){
  }
  function build(){
   dialog=node('dialog');dialog.id='nardino-help-panel';dialog.setAttribute('aria-labelledby','nardino-help-title');
-  const frame=node('section');frame.className='nardino-help-frame';
+  const frame=node('section');frame.className='nardino-help-frame';dialog.dataset.helpView='main';
   const header=node('header');const title=node('h2');title.id='nardino-help-title';
   const heading=node('div');heading.className='help-heading';
   const avatar=node('span');avatar.className='help-heading-avatar';avatar.setAttribute('aria-hidden','true');avatar.innerHTML=headsetSvg;
   heading.append(avatar,title);
-  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';const back=button('‹',()=>{if(!review.hidden){review.hidden=true;photoBox.hidden=true;entry.focus();}else dialog.close();});back.dataset.backHelp='';const headerTools=node('div');headerTools.className='help-header-tools';headerTools.append(back,close);header.append(heading,headerTools);
-  const intro=node('p');const contextChip=node('p');contextChip.className='help-context';
+  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';const back=button('‹',()=>{if(dialog.dataset.helpView==='ticket')closeTicket();else dialog.close();});back.dataset.backHelp='';const headerTools=node('div');headerTools.className='help-header-tools';headerTools.append(back,close);header.append(heading,headerTools);
+  const intro=node('p');intro.className='help-main-intro';const contextChip=node('p');contextChip.className='help-context';
   const question=node('h3');question.id='nardino-help-question';
   const prompts=node('div');prompts.className='help-actions help-options';
   prompts.setAttribute('role','group');prompts.setAttribute('aria-labelledby',question.id);
@@ -65,14 +65,14 @@ function install(inlineTrigger=null){
   const entry=node('textarea');entry.id=fieldLabel.htmlFor;entry.rows=3;entry.maxLength=1200;entry.required=true;
   const actions=node('div');actions.className='help-actions';
   const ask=node('button');ask.type='submit';
-  const report=button('',()=>{photoBox.hidden=false;prepareReport();});report.className='help-support-button';actions.append(ask,report);
+  const report=button('',prepareReport);report.className='help-support-button';actions.append(ask,report);
   const message=node('p');message.setAttribute('role','status');message.className='help-status';
   const privacy=node('p');privacy.className='help-privacy';
   const review=node('section');review.className='help-review';review.hidden=true;
-  const reviewTitle=node('strong');const reviewBody=node('p');
+  const reviewTitle=node('h3');const reviewBody=node('p');const ticketLabel=node('label');ticketLabel.htmlFor='nardino-ticket-description';const ticketEntry=node('textarea');ticketEntry.id=ticketLabel.htmlFor;ticketEntry.rows=4;ticketEntry.maxLength=1200;ticketEntry.required=true;
   const reviewActions=node('div');reviewActions.className='help-actions';
-  const submitReport=button('',reportToManagement),keep=button('',()=>{review.hidden=true;photoBox.hidden=true;entry.focus();});
-  reviewActions.append(submitReport,keep);review.append(reviewTitle,reviewBody,reviewActions);
+  const submitReport=button('',reportToManagement),keep=button('',closeTicket);
+  reviewActions.append(submitReport,keep);review.append(reviewTitle,reviewBody,ticketLabel,ticketEntry,reviewActions);
   const photoBox=node('section');photoBox.className='help-photo';photoBox.hidden=true;
   const photoLabel=node('label');photoLabel.htmlFor='nd-help-photo';const file=node('input');file.id=photoLabel.htmlFor;file.type='file';file.accept='image/png,image/jpeg,image/webp';
   const canvas=node('canvas');canvas.className='help-markup';canvas.hidden=true;const ctx=canvas.getContext('2d');let image=null,original=null,strokes=[],active=false;
@@ -97,7 +97,7 @@ function install(inlineTrigger=null){
   render=()=>{
    const {game,view}=context();dialog.dir=fa()?'rtl':'ltr';
    contextChip.textContent=l(...gameLabels[game])+' · '+l(...viewLabels[view]);
-   title.textContent=l('Nardino Help','راهنمای ناردینو');close.setAttribute('aria-label',l('Close help','بستن راهنما'));
+   title.textContent=dialog.dataset.helpView==='ticket'?l('Contact Support','تماس با پشتیبانی'):l('Nardino Help','راهنمای ناردینو');close.setAttribute('aria-label',l('Close help','بستن راهنما'));
    intro.textContent=l('How can we help?','چطور می‌تونیم کمکت کنیم؟');back.setAttribute('aria-label',l('Back','برگشت'));
    question.textContent=l('What’s the problem?','چه مشکلی پیش اومده؟');
    prompts.replaceChildren(...helpOptions(context()).map(kind=>{
@@ -110,7 +110,7 @@ function install(inlineTrigger=null){
    entry.placeholder=l('Write what you saw…','بنویس چه چیزی دیدی…');
    ask.textContent=l('Send','ارسال');report.replaceChildren();const supportIcon=node('img');supportIcon.src=iconURL('nardino-contact-support.svg');supportIcon.alt='';supportIcon.width=22;supportIcon.height=22;report.append(supportIcon,document.createTextNode(l('Contact Support','تماس با پشتیبانی')));photoLabel.textContent=l('Attach photo or screenshot · mark the issue in red','ضمیمه عکس یا اسکرین‌شات · محل ایراد را قرمز علامت بزن');undo.textContent=l('Undo','برگرداندن');clear.textContent=l('Clear marks','پاک کردن علامت‌ها');remove.textContent=l('Remove photo','حذف عکس');[...kind.options].forEach((o,i)=>o.textContent=l(kinds[i][1],kinds[i][2]));
    privacy.textContent=l('If an answer needs AI, the text and game section go to the AI provider when enabled. Do not include passwords or private links.','اگر پاسخ به AI نیاز داشته باشه و سرویس فعال باشه، متن گفتگو و نام بخش بازی به اون سرویس فرستاده می‌شه. رمز یا لینک خصوصی وارد نکن.');
-   reviewTitle.textContent=l('Only this report and the game section go to management.','فقط همین گزارش و نام بخش بازی برای مدیریت می‌رود.');
+   reviewTitle.textContent=l('New support ticket','تیکت پشتیبانی جدید');reviewBody.textContent=previewOnly?l('Preview only. Nothing is sent to support.','فقط پیش‌نمایش؛ چیزی برای پشتیبانی ارسال نمی‌شود.'):l('Describe the issue and optionally attach a photo. Support replies later.','مشکل را توضیح بده و در صورت نیاز عکس بفرست. پشتیبانی بعداً پاسخ می‌دهد.');ticketLabel.textContent=l('Describe your issue','مشکل را توضیح بده');ticketEntry.placeholder=l('What happened?','چه اتفاقی افتاد؟');
    submitReport.textContent=l('Submit ticket','ثبت تیکت');keep.textContent=l('Cancel','انصراف');login.textContent=l('Sign in to Nardino','ورود به ناردینو');
   };
   function add(text,own=false){
@@ -127,11 +127,11 @@ function install(inlineTrigger=null){
    if(kind==='myRooms'){void checkMyRooms();return;}
    add(topicAnswer(kind,context(),fa()));
   }
-  function setBusy(state){busy=state;prompts.querySelectorAll('button').forEach(b=>{b.disabled=state;});ask.disabled=report.disabled=submitReport.disabled=state;entry.readOnly=state;}
+  function setBusy(state){busy=state;prompts.querySelectorAll('button').forEach(b=>{b.disabled=state;});ask.disabled=report.disabled=submitReport.disabled=state;entry.readOnly=ticketEntry.readOnly=state;}
   function note(en,f){message.textContent=l(en,f);}
   function cleanInput(){return entry.value.trim();}
-  function validate(draft){
-   if(!draft){note('Describe the problem first.','اول مشکل را بنویس.');entry.focus();return false;}
+  function validate(draft,field=entry){
+   if(!draft){note('Describe the problem first.','اول مشکل را بنویس.');field.focus();return false;}
    if(/(?:https?:\/\/\S+[?&#](?:token|code|t|key|invite|opponent|spectator|viewer|watch|token_hash|password|session|access_token|refresh_token)=|\b(?:sk-[\w-]{12,}|sb_secret_[\w-]+)\b)/i.test(draft)){
     note('Remove private links and keys before sending.','قبل از ارسال، لینک خصوصی یا کلید دسترسی را بردار.');return false;
    }return true;
@@ -167,23 +167,25 @@ function install(inlineTrigger=null){
    }catch{note('Could not verify your rooms right now. No room was changed.','فعلاً وضعیت اتاق‌ها تأیید نشد. هیچ اتاقی تغییر نکرد.');}
    finally{setBusy(false);}
   }
+  function closeTicket(){if(busy)return;dialog.dataset.helpView='main';review.hidden=true;photoBox.hidden=true;avatar.innerHTML=headsetSvg;message.textContent='';login.hidden=true;render();dialog.scrollTop=0;report.focus({preventScroll:true});document.dispatchEvent(new Event('nardino-orbit-obstacles'));}
   function prepareReport(){
    if(busy)return;
-   if(!cleanInput()&&lastQuestion)entry.value=lastQuestion;
-   if(!validate(cleanInput()))return;
-   reviewBody.textContent=cleanInput();review.hidden=false;message.textContent='';submitReport.focus();
+   if(!ticketEntry.value.trim())ticketEntry.value=cleanInput()||lastQuestion||'';
+   dialog.dataset.helpView='ticket';review.hidden=false;photoBox.hidden=false;message.textContent='';login.hidden=true;
+   avatar.replaceChildren();const icon=node('img');icon.className='help-headset-icon';icon.src=iconURL('nardino-contact-support.svg');icon.alt='';avatar.append(icon);
+   render();dialog.scrollTop=0;ticketEntry.focus({preventScroll:true});document.dispatchEvent(new Event('nardino-orbit-obstacles'));
   }
   async function reportToManagement(){
-   if(busy||review.hidden||reviewBody.textContent!==cleanInput()||!validate(cleanInput()))return;
+   const draft=ticketEntry.value.trim();if(busy||review.hidden||!validate(draft,ticketEntry))return;
    const {game,view,online}=context();
    setBusy(true);login.hidden=true;note('Sending…','در حال ارسال…');
    try{
     const number='ND-'+crypto.randomUUID().slice(0,8).toUpperCase();
     if(previewOnly){note('Preview only · ticket '+number+' (not sent to management).','پیش‌نمایش تیکت '+number+' (برای مدیریت ارسال نشد).');return;}
     if(original){note('Photo attachment storage is not activated yet. Your photo stays on this device.','فضای امن ذخیره عکس هنوز فعال نشده؛ عکس روی دستگاه شما می‌ماند.');return;}
-    const sent=await sendSupport('contact',number+' · '+kind.value+' · '+game+' / '+view,cleanInput()+'\n\nDevice reports network: '+(online?'connected':'offline'));
+    const sent=await sendSupport('contact',number+' · '+kind.value+' · '+game+' / '+view,draft+'\n\nDevice reports network: '+(online?'connected':'offline'));
     if(!sent){login.hidden=false;note('Sign in, then come back and send the report.','اول وارد حساب شو، بعد برگرد و گزارش را بفرست.');return;}
-    review.hidden=true;photoBox.hidden=true;entry.value='';note('Ticket '+number+' sent to Nardino support.','تیکت '+number+' برای پشتیبانی ناردینو ارسال شد.');
+    ticketEntry.value='';dialog.dataset.helpView='main';review.hidden=true;photoBox.hidden=true;avatar.innerHTML=headsetSvg;render();dialog.scrollTop=0;note('Ticket '+number+' sent to Nardino support.','تیکت '+number+' برای پشتیبانی ناردینو ارسال شد.');
    }catch{note('Could not send. Your report is still here.','ارسال نشد. متن گزارش هنوز اینجاست.');}
    finally{setBusy(false);}
   }
