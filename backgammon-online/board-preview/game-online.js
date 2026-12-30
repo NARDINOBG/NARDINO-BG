@@ -394,8 +394,8 @@ el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional&&!
 el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
 const chatOptions=el('chat-options'),chatButton=el('chat'),chatClose=el('chat-close');
-let chatTouch=null,closeTouch=null,lastChatTap=-Infinity;
-function paintChatMute(){const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);const label=mute?(fa?'چت؛ ارسال پیام برای باز کردن':'Quick chat; send a message to unmute'):(fa?'چت':'Quick chat');const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;}
+let chatTouch=null,closeTouch=null,lastChatTap=-Infinity,lastCloseTap=-Infinity;
+function paintChatMute(){const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);const label=mute?(fa?'چت؛ ارسال پیام برای باز کردن':'Quick chat; send a message to unmute'):(fa?'چت':'Quick chat');const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Enable quick chat'):(fa?'بستن چت':'Mute quick chat'));chatClose.title=chatClose.getAttribute('aria-label');}
 function toggleQuickChat(){
  if(chatButton.disabled)return;
  const opening=el('quick-chat').hidden;
@@ -432,9 +432,11 @@ chatButton.addEventListener('pointerup',event=>{
 });
 chatButton.addEventListener('pointercancel',()=>{chatTouch=null});
 chatButton.onclick=event=>{if(event.detail===0||performance.now()-lastChatTap>800)toggleQuickChat()};
-function muteQuickChat(){
- mute=true;chatOpen=false;el('quick-chat').hidden=true;api()?.setChatMuted?.(true);
- text('chat-black','');text('chat-white','');paintChatMute();
+function toggleChatMute(){
+ mute=!mute;api()?.setChatMuted?.(mute);
+ if(mute){chatOpen=false;el('quick-chat').hidden=true;text('chat-black','');text('chat-white','');}
+ else{chatOpen=true;el('quick-chat').hidden=false;}
+ paintChatMute();
 }
 chatClose.addEventListener('pointerdown',event=>{
  if(event.pointerType!=='touch'||!event.isPrimary||!chatOpen)return;
@@ -444,10 +446,10 @@ chatClose.addEventListener('pointerdown',event=>{
 chatClose.addEventListener('pointerup',event=>{
  const tap=closeTouch;if(!tap||tap.id!==event.pointerId)return;closeTouch=null;
  if(Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>10)return;
- event.preventDefault();event.stopPropagation();lastChatTap=performance.now();muteQuickChat();
+ event.preventDefault();event.stopPropagation();lastChatTap=lastCloseTap=performance.now();toggleChatMute();
 });
 chatClose.addEventListener('pointercancel',()=>{closeTouch=null});
-chatClose.onclick=event=>{event.stopPropagation();muteQuickChat()};
+chatClose.onclick=event=>{event.stopPropagation();if(event.detail===0||performance.now()-lastCloseTap>800)toggleChatMute()};
 paintChatMute();
 const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
 let profiles,portraits,portraitRole;

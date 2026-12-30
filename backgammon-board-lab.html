@@ -100,7 +100,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="712">
+<meta name="board-preview-version" content="713">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -109,7 +109,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="./sound-menu.css?v=532"></noscript>
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
-<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=712"></script>
+<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=713"></script>
 <style>
 .board-lab-page #lab-entry-tools-menu{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start}
 .board-lab-page .lab-entry:has(.lab-appearance-step:not([hidden])) .site-notification-bell{display:none!important}
@@ -823,7 +823,7 @@ body.board-lab { --lab-side-gutter:max(10px,env(safe-area-inset-left),env(safe-a
 .board-lab #board #flag{top:32.15%!important;height:8.5%!important}
 .board-lab #board #go{top:52%!important}
 .board-lab #board #quick-chat{top:14%;max-height:66%}
-.board-lab #board #chat-close{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.board-lab #board #chat-close{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer}.board-lab #board #chat-close[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e8bc6b}
 .board-lab #board #lab-settings-button{position:absolute;left:calc(var(--lab-control-center) + .35cqw);top:3.35%;transform:translateX(-50%);z-index:6;width:min(5cqw,11.5cqh);height:9.5%;display:grid;place-items:center;padding:0;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;box-shadow:none;color:#f6cf87;touch-action:manipulation}
 .board-lab #board #lab-settings-button svg{width:58%;height:58%;pointer-events:none}
 .board-lab #board #lab-settings-button[aria-expanded="true"]{z-index:32}
@@ -2715,6 +2715,6 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 .board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
 .board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=chat-test-quota-v712"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=mute-toggle-v713"></script>
 </body>
 </html>
