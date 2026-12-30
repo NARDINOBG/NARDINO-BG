@@ -30,7 +30,17 @@ const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const singleHandComputer=!!computer;
-if(computer)el('board')?.setAttribute('data-cpu-no-clock','');
+if(computer){
+ el('board')?.setAttribute('data-cpu-no-clock','');
+ const turnLight=document.createElement('style');
+ turnLight.textContent=`
+ #board[data-cpu-checker-turn="w"] #pieces .checker.w,#board[data-cpu-checker-turn="b"] #pieces .checker.b{filter:brightness(1.22)}
+ #board[data-cpu-checker-turn="w"] #pieces .checker.b,#board[data-cpu-checker-turn="b"] #pieces .checker.w{filter:brightness(.60)}
+ #board[data-cpu-no-clock] #pieces .checker{transition:filter .18s ease}
+ @media(prefers-reduced-motion:reduce){#board[data-cpu-no-clock] #pieces .checker{transition:none}}
+ `;
+ document.head.append(turnLight);
+}
 const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
 let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false,previewAbandoned=false;
@@ -938,6 +948,11 @@ function render(){
  const tie=opening&&game.openingWhite!=null&&game.openingWhite===game.openingBlack;
  const openingRoller=rolling?.side||(game.openingWhite==null||tie?'w':game.openingBlack==null?'b':null);
  const turnSide=game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn;
+ if(computer){
+  const lightSide=!flagStage&&!game.cubeOffer&&['roll','move','ready_end'].includes(game.phase)&&['w','b'].includes(game.turn)?game.turn:null;
+  if(lightSide)el('board').dataset.cpuCheckerTurn=lightSide;
+  else delete el('board').dataset.cpuCheckerTurn;
+ }
  // Computer games have no quick chat.
  el('chat').disabled=!!computer||game.phase==='finished'||!!game.cubeOffer||!!flagStage||
    (!!preview&&dailySettingsOpen());
