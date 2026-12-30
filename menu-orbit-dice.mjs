@@ -379,7 +379,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    // Very short Safari viewports can leave less than one die's height below the original menu.
    // Fit the dice to that available strip rather than shifting the approved menu/logo.
    const strip=((isMain&&(landscape||portraitLane))||(isRoom()&&portraitLane))&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
-   visualEdge=Math.min(edge,Math.max(14,(strip-3)*.69));
+   // Resize only the two decorative launcher dice on phones, not the logo die or desktop.
+   const launcherScale=!bounded&&isMain&&phone.matches?(landscape?1.18:.82):1;
+   visualEdge=Math.min(edge*launcherScale,Math.max(14,(strip-3)*.69));
   }
   if(unit>0&&visualEdge>1){
    bodyRadius=(bounded?.84:radius/.47)*visualEdge/unit;
