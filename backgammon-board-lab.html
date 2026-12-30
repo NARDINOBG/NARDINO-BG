@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="651">
+<meta name="board-preview-version" content="652">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2666,6 +2666,14 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=trophy-medals-v651"></script>
+<style id="nd-globe-beacons-652">
+.nd-globe-beacons{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:2}
+.nd-globe-beacon{opacity:0;animation:nd-globe-beacon 4.6s ease-in-out var(--nd-beacon-delay,0s) infinite}
+.nd-globe-halo{filter:drop-shadow(0 0 1.4px #ffd68e)}
+@keyframes nd-globe-beacon{0%,12%,70%,100%{opacity:0}25%{opacity:.78}34%{opacity:1}44%{opacity:.45}60%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.nd-globe-beacons{display:none}}
+html[data-lab-animations="off"] .nd-globe-beacons{display:none}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=globe-beacons-v652"></script>
 </body>
 </html>

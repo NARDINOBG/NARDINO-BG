@@ -1392,6 +1392,23 @@ function showEntryMenu(board,openAI){
  const quickGlobe=document.createElement('span');quickGlobe.className='lab-entry-mode-icon lab-online-globe';quickGlobe.setAttribute('aria-hidden','true');
  const quickSpin=document.createElement('img');quickSpin.className='lab-online-globe-spin';quickSpin.alt='';quickSpin.decoding='async';quickSpin.fetchPriority='low';quickSpin.draggable=false;
  quickGlobe.append(quickMark,quickSpin);
+ // Golden network beacons in a separate surface layer, so the continents'
+ // colors and original rotation remain untouched.
+ const quickSpark=document.createElementNS(ns,'svg');
+ quickSpark.classList.add('nd-globe-beacons');quickSpark.setAttribute('viewBox','0 0 72 72');quickSpark.setAttribute('aria-hidden','true');
+ for(let i=0;i<2;i++){
+  const g=document.createElementNS(ns,'g');g.classList.add('nd-globe-beacon');
+  g.style.setProperty('--nd-beacon-delay',(i*2.1+.25)+'s');
+  const halo=document.createElementNS(ns,'circle');halo.classList.add('nd-globe-halo');halo.setAttribute('r','2.8');halo.setAttribute('fill','none');halo.setAttribute('stroke','#ffc96c');halo.setAttribute('stroke-width','.85');
+  const dot=document.createElementNS(ns,'circle');dot.setAttribute('r','1.25');dot.setAttribute('fill','#fff3c4');
+  const move=()=>{
+   const ang=Math.random()*Math.PI*2,rad=Math.sqrt(Math.random())*18;
+   const x=32.5+Math.cos(ang)*rad,y=37.5+Math.sin(ang)*rad;
+   for(const el of [halo,dot]){el.setAttribute('cx',x.toFixed(2));el.setAttribute('cy',y.toFixed(2));}
+  };
+  move();g.append(halo,dot);g.addEventListener('animationiteration',move);quickSpark.append(g);
+ }
+ quickGlobe.append(quickSpark);
  quick.append(quickCopy,quickGlobe);
  const launchers=[play,quick,friends];
  if(tournaments)launchers.push(tournaments);
