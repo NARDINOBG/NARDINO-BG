@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=699-opponent-portraits';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=708';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=709';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1428,7 +1428,10 @@ function showEntryMenu(board,openAI){
  card.append(modes,error);
  if(!desktopMac&&launcherDice)card.append(launcherDice);
 
- const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
+ const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';
+ const activeMatchReturn=document.createElement('button');activeMatchReturn.type='button';activeMatchReturn.className='lab-active-match-return';activeMatchReturn.hidden=true;
+ activeMatchReturn.textContent=fa?'مسابقه فعال است · برگشت به بازی':'Match in progress · Back to your match';
+ layout.append(card,activeMatchReturn);
  // The five-button phone home menu is a fixed composition. Disable only
  // two-finger zoom there, not single-finger die grabs or any other page.
  if(iphone||androidPhone){
@@ -1448,7 +1451,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'708'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'709'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1554,7 +1557,7 @@ function showEntryMenu(board,openAI){
  function leaveAppearance(){
   root.removeAttribute('data-nd-search-shell');
   const restoreFocus=!!document.activeElement?.matches(':focus-visible');
-  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;
+  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;queueMicrotask(refreshActiveMatchNotice);
   // The menu uses its own photograph; don't rebuild the offscreen board on Back.
   const focusTarget=selectedMode==='shop'?shopShortcut:selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
   requestAnimationFrame(()=>setTimeout(()=>{
@@ -1656,28 +1659,66 @@ function showEntryMenu(board,openAI){
    error.hidden=false;
   }finally{menuGateBusy=false;}
  }
- // Starting a second online match is forbidden while an existing one is
- // active. Re-enter that authoritative match through the ordinary play button
- // instead of drawing a Resume banner over the board or the main menu.
- async function reopenActiveBeforeNewMatch(onNoActive){
-  const session=storedSession()?.session,token=session?.access_token;
-  if(!token)throw new Error('Missing verified session');
+ // A match is considered resumable only when the server confirms it.
+ async function lookupActiveMatch(token){
   const response=await fetch(authOrigin+'/rest/v1/rpc/nardino_online_match',{
    method:'POST',headers:{apikey:publicAuthKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store'
   });
   if(!response.ok)throw new Error('Active match lookup unavailable');
-  const active=await response.json();
-  if(active?.kind==='backgammon'&&validKey(active.room)){
-   const route=new URL('./backgammon-online/match.html',location.href);
-   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'708'});
-   location.assign(route.href);return;
-  }
+  return response.json();
+ }
+ function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
+ async function openActiveMatch(active,token){
+  const route=new URL('./backgammon-online/match.html',location.href);
+  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'709'});
+  const saved=window.nardinoMatchResume?.current?.();
+  if(saved?.room===active.room)try{
+   const savedRoute=new URL(saved.path,location.origin);
+   if(savedRoute.searchParams.get('private')==='1'||savedRoute.searchParams.has('booking'))route.searchParams.set('private','1');
+   if(savedRoute.searchParams.get('quick')==='1')route.searchParams.set('quick','1');
+   if(validKey(savedRoute.searchParams.get('tournament')))route.searchParams.set('tournament',savedRoute.searchParams.get('tournament'));
+  }catch{}
+  try{
+   const query=new URLSearchParams({select:'friendly_private,tournament_match_id,app_friendly,match_length',id:'eq.'+active.room,limit:'1'});
+   const response=await fetch(authOrigin+'/rest/v1/nardino_lobby_rooms?'+query,{headers:{apikey:publicAuthKey,Authorization:'Bearer '+token},cache:'no-store'});
+   if(response.ok){
+    const info=(await response.json())?.[0];
+    if(info?.friendly_private){route.searchParams.set('private','1');route.searchParams.delete('quick');}
+    else if(validKey(info?.tournament_match_id)){route.searchParams.set('tournament',info.tournament_match_id);route.searchParams.delete('quick');route.searchParams.delete('private');}
+    else if(info&&!info.app_friendly&&String(info.match_length).split(':')[0]==='1')route.searchParams.set('quick','1');
+   }
+  }catch{}
+  location.assign(route.href);
+ }
+ async function reopenActiveBeforeNewMatch(onNoActive){
+  const token=storedSession()?.session?.access_token;
+  if(!token)throw new Error('Missing verified session');
+  const active=await lookupActiveMatch(token);
+  if(activeBackgammon(active)){await openActiveMatch(active,token);return;}
   if(active?.room){
    error.textContent=fa?'اول مسابقهٔ فعال قبلی را تعیین تکلیف کن.':'Finish the existing active match before starting another.';
    error.hidden=false;return;
   }
   openLauncher(onNoActive);
  }
+ let activeNoticeBusy=false;
+ function activeNoticeVisible(){return layer.isConnected&&!layer.hidden&&!layout.hidden&&!document.hidden&&!picker.open&&!toolsOpen()&&!selectedPanel()&&!root.hasAttribute('data-nd-intro');}
+ async function refreshActiveMatchNotice(){
+  if(!activeNoticeVisible()){activeMatchReturn.hidden=true;return;}
+  const token=storedSession()?.session?.access_token;
+  if(!token){activeMatchReturn.hidden=true;return;}
+  if(activeNoticeBusy)return;activeNoticeBusy=true;
+  try{
+   const active=await lookupActiveMatch(token);
+   activeMatchReturn.hidden=!(activeNoticeVisible()&&storedSession()?.session?.access_token===token&&activeBackgammon(active));
+  }catch{activeMatchReturn.hidden=true;}finally{activeNoticeBusy=false;}
+ }
+ activeMatchReturn.addEventListener('click',()=>enterProtected(protectedDestination({}),async()=>{
+  const token=storedSession()?.session?.access_token;
+  const active=await lookupActiveMatch(token);
+  if(activeBackgammon(active)){await openActiveMatch(active,token);return;}
+  activeMatchReturn.hidden=true;
+ }));
  friends.addEventListener('click',()=>enterProtected(protectedDestination({panel:'friend'}),()=>reopenActiveBeforeNewMatch(()=>goPanel('friend'))));
  quick.addEventListener('click',()=>enterProtected(protectedDestination({panel:'quick'}),()=>reopenActiveBeforeNewMatch(()=>{goPanel('quick');beginDirectSearch();})));
  tournaments?.addEventListener('click',()=>openLauncher(()=>goPanel('tournament')));
@@ -1997,7 +2038,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=534').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=708').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=709').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -2142,6 +2183,14 @@ function showEntryMenu(board,openAI){
  if(previewHost){
   refreshMenuVersion();
   document.addEventListener('visibilitychange',refreshMenuVersion);
+  refreshActiveMatchNotice();
+  document.addEventListener('visibilitychange',refreshActiveMatchNotice);
+  window.addEventListener('pageshow',refreshActiveMatchNotice);
+  window.addEventListener('nardino-menu-revealed',refreshActiveMatchNotice);
+  const activeNoticeTimer=setInterval(()=>{
+   if(!layer.isConnected){clearInterval(activeNoticeTimer);return;}
+   void refreshActiveMatchNotice();
+  },10000);
  }
  window.addEventListener('pageshow',event=>{
   if(!event.persisted)return;
