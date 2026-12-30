@@ -81,3 +81,6 @@ body:has([data-nardino-help]:not([hidden],.board-toolbar-control)) button:is([da
 @media(max-width:870px){#nardino-help-panel{width:calc(100vw - 48px);gap:10px}}
 @media(max-width:620px) and (orientation:portrait){#nardino-help-panel{width:calc(100vw - 28px);grid-template-columns:1fr;max-height:calc(100dvh - 44px);overflow:auto;gap:12px}#nardino-help-panel .nardino-help-frame{max-height:none;overflow:visible}}
 #nardino-help-panel:not([open]){display:none!important}
+
+/* v629: keep the entire Help/support shell below the mobile landscape toolbar */
+@media(orientation:landscape) and (max-height:580px){#nardino-help-panel{--nd-help-top:max(60px,calc(env(safe-area-inset-top,0px) + 56px));--nd-help-bottom:max(8px,env(safe-area-inset-bottom,0px));top:var(--nd-help-top);bottom:var(--nd-help-bottom);margin:0 auto;height:fit-content;max-height:calc(100dvh - var(--nd-help-top) - var(--nd-help-bottom));width:min(970px,calc(100vw - max(48px,calc(env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px) + 24px))))}#nardino-help-panel .nardino-help-frame{max-height:calc(100dvh - var(--nd-help-top) - var(--nd-help-bottom) - 4px);overflow:auto}}
