@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=673';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=674';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1448,7 +1448,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'673'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'674'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1505,6 +1505,7 @@ function showEntryMenu(board,openAI){
   }
  }
  function showAppearance(mode,family='modern'){
+  root.toggleAttribute('data-nd-search-shell',mode==='quick');
   const restoreFocus=!!document.activeElement?.matches(':focus-visible');
   if(!privateWait.box.hidden)privateWait.stop();
   if(toolsOpen())toggleTools(false);
@@ -1551,6 +1552,7 @@ function showEntryMenu(board,openAI){
   if(mode==='look'&&!setup.dataset.animated){setup.dataset.animated='1';animateBoardLids(setup);animateMenuDice(setup);}
  }
  function leaveAppearance(){
+  root.removeAttribute('data-nd-search-shell');
   const restoreFocus=!!document.activeElement?.matches(':focus-visible');
   setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;
   // The menu uses its own photograph; don't rebuild the offscreen board on Back.
@@ -1667,7 +1669,7 @@ function showEntryMenu(board,openAI){
   const active=await response.json();
   if(active?.kind==='backgammon'&&validKey(active.room)){
    const route=new URL('./backgammon-online/match.html',location.href);
-   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'673'});
+   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'674'});
    location.assign(route.href);return;
   }
   if(active?.room){
@@ -1680,7 +1682,7 @@ function showEntryMenu(board,openAI){
  quick.addEventListener('click',()=>enterProtected(protectedDestination({panel:'quick'}),()=>reopenActiveBeforeNewMatch(()=>{goPanel('quick');beginDirectSearch();})));
  tournaments?.addEventListener('click',()=>openLauncher(()=>goPanel('tournament')));
  const goQuick=document.createElement('button');
- function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
+ function beginDirectSearch(){root.setAttribute('data-nd-search-shell','');if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
  start.addEventListener('click',()=>{
   flushMenuDiceSelection();
   if(selectedMode==='quick'){
@@ -2502,7 +2504,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=673-turn-checkers');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=674-turn-checkers');
   }else if(route.searchParams.get('stage')==='ai'){
    const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
    cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;
