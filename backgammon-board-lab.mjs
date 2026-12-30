@@ -1436,6 +1436,32 @@ function showEntryMenu(board,openAI){
  sectionDice.setAttribute('aria-hidden','true');
  if(desktopMac)setup.append(sectionDice);else if(!iphone)setupCard.prepend(sectionDice);
  setup.append(setupCard);
+ // Lock pan on Create Room whenever the full form fits the available box.
+ // Keep the short-screen / enlarged-text fallback and nested controls accessible.
+ const roomFits=()=>{
+  const active=!layer.hidden&&!setup.hidden&&setup.matches('.lab-invite-setup.lab-setup-compact:not(.lab-invite-confirm)');
+  if(!active){setup.removeAttribute('data-room-fit-lock');return;}
+  const form=invite.form;
+  const roomRect=setup.getBoundingClientRect(),formRect=form.getBoundingClientRect();
+  const fit=roomRect.height>0&&formRect.height>0&&formRect.height<=roomRect.height+2;
+  if(fit&&setup.scrollTop)setup.scrollTop=0;
+  setup.toggleAttribute('data-room-fit-lock',fit);
+ };
+ const roomFitWatch=new MutationObserver(roomFits);
+ roomFitWatch.observe(setup,{attributes:true,attributeFilter:['hidden','class']});
+ roomFitWatch.observe(layer,{attributes:true,attributeFilter:['hidden']});
+ if(typeof ResizeObserver==='function'){
+  const fitResize=new ResizeObserver(roomFits);fitResize.observe(setup);fitResize.observe(invite.form);
+ }
+ window.addEventListener('resize',roomFits,{passive:true});
+ layer.addEventListener('touchmove',event=>{
+  if(event.touches.length!==1||!setup.hasAttribute('data-room-fit-lock')||setup.hidden||!event.cancelable)return;
+  if(document.querySelector('dialog[open]'))return;
+  const target=event.target instanceof Element?event.target:null;
+  if(target?.closest('input,textarea,select,[contenteditable],.nd-orbit-grab,#lab-entry-tools-menu,.lab-friend-setup-contact'))return;
+  event.preventDefault();
+ },{passive:false});
+
  const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'تورنومنت‌ها به‌زودی':'Tournaments · Coming Soon';tournamentPage.append(tournamentComing);
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
