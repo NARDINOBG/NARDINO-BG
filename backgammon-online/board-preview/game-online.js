@@ -271,7 +271,7 @@ board.addEventListener('pointerdown',event=>{
  const from=Number(source.dataset.point),moves=snapshot.moves.filter(move=>move[0]===from);
  if(!moves.length||(snapshot.traditional&&lockedSource!==null&&from!==lockedSource))return;
  const barChecker=from===0?el('pieces').querySelector('.checker.'+snapshot.role+'[data-bar-end]'):null;
- const paths=api()?.doubleDragPaths?.(from)||[];
+ const paths=api()?.checkerDragPaths?.(from)||[];
  checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,paths,version:snapshot.version,markers:[],ghost:null,barChecker};
  if(from===0)source.setPointerCapture(event.pointerId);
 });
@@ -313,10 +313,11 @@ function releaseChecker(event){
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
  if(target===false||target==null||!snapshot||snapshot.version!==drag.version||!active(snapshot)){if(snapshot?.traditional&&lockedSource!==null)render(snapshot);return;}
- const path=drag.paths.find(p=>p.to===target&&p.moves.length>1);
+ const combined=drag.paths.filter(p=>p.to===target&&p.moves.length>1),preferred=dice.at(-1);
+ const path=combined.find(p=>p.moves[0][2]===preferred)||combined[0];
  if(path){act('move_path',{moves:path.moves});return;}
  const choices=drag.moves.filter(move=>move[1]===target);
- const preferred=dice.at(-1),preferredPlayable=choices.some(move=>move[2]===preferred);
+ const preferredPlayable=choices.some(move=>move[2]===preferred);
  const selected=preferredPlayable?choices.find(move=>move[2]===preferred):choices.sort((a,b)=>b[2]-a[2])[0];
  if(selected)act('move',{from:selected[0],to:selected[1],die:selected[2]});
 }
