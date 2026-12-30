@@ -37,3 +37,11 @@ html.lab-online-board #board #profile-right .nd-opponent-bank[hidden]{display:no
 html.lab-online-board #board #profile-right .nd-opponent-bank-label{font:750 clamp(6px,1.3cqh,10px)/1 system-ui;letter-spacing:.025em}
 html.lab-online-board #board #profile-right .nd-opponent-bank-value{font:850 clamp(10px,2.9cqh,23px)/1 system-ui;white-space:nowrap}
 html.lab-online-board #board #profile-right .nd-opponent-bank.critical{color:#ff6663;text-shadow:0 0 5px #ff3b3b88;box-shadow:inset 0 0 0 1px #ff666399}
+
+/* Subtle turn illumination, preserves each approved board material and colour. */
+html.lab-online-board #board[data-online-checker-turn="w"] #pieces .checker.w,
+html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.b{filter:brightness(1.13)}
+html.lab-online-board #board[data-online-checker-turn="w"] #pieces .checker.b,
+html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.w{filter:brightness(.88)}
+html.lab-online-board #board #pieces .checker{transition:filter .18s ease}
+@media(prefers-reduced-motion:reduce){html.lab-online-board #board #pieces .checker{transition:none}}

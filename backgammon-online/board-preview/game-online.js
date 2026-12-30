@@ -71,6 +71,11 @@ function time(data){
 }
 function render(data){
  const {game:g,role,moves}=data,other=opposite(role),enabled=active(data);
+ // Highlight the authoritative turn only; both clients see the same colour.
+ // Do not recolour historical/review positions or a paused/finished match.
+ const lightSide=!data.readOnly&&!data.openingDisplay&&!data.connectionLost&&!g.pendingOffer&&!g.webDisconnectAt&&!g.matchFinished&&['roll','move','ready_end'].includes(g.phase)&&['w','b'].includes(g.turn)?g.turn:null;
+ if(lightSide)surface.dataset.onlineCheckerTurn=lightSide;
+ else delete surface.dataset.onlineCheckerTurn;
  if(geometry){
   const reviewing=Boolean(data.readOnly||api()?.analysis);
   surface.previewSetReplayAppearance?.(reviewing);
