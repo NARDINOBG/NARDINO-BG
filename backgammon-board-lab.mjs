@@ -1409,6 +1409,18 @@ function showEntryMenu(board,openAI){
  if(!desktopMac&&launcherDice)card.append(launcherDice);
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';layout.append(card);
+ // The five-button phone home menu is a fixed composition. Disable only
+ // two-finger zoom there, not single-finger die grabs or any other page.
+ if(iphone||androidPhone){
+  const menuZoomLocked=()=>layer.isConnected&&!layer.hidden&&!layout.hidden&&!layer.hasAttribute('data-lab-picker')&&!document.querySelector('dialog[open]');
+  const guardMenuZoom=event=>{
+   if(menuZoomLocked()&&event.cancelable&&(!event.touches||event.touches.length>1))event.preventDefault();
+  };
+  for(const type of ['gesturestart','gesturechange','touchmove']){
+   document.addEventListener(type,guardMenuZoom,{capture:true,passive:false});
+  }
+ }
+
  const setup=document.createElement('div');setup.className='lab-entry-layout lab-appearance-step';setup.hidden=true;
  const setupCard=document.createElement('section');setupCard.className='lab-entry-card';
  const validKey=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');

@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="643">
+<meta name="board-preview-version" content="644">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2659,6 +2659,13 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  filter:none!important;-webkit-filter:none!important;opacity:1;
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=zoom-stable-v643"></script>
+<style id="nardino-main-phone-no-pinch-644">
+@media(pointer:coarse){
+ html.board-lab-page:not(:has(dialog[open])) body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker]){
+  touch-action:pan-x pan-y;
+ }
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=menu-zoom-v644"></script>
 </body>
 </html>
