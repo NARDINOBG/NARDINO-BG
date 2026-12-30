@@ -18,7 +18,7 @@
  const routeFor=saved=>{try{
   const url=new URL(saved.path,location.origin);
   if(roomFor(url)!==saved.room)return null;
-  if(url.pathname===boardPath){url.searchParams.set('v','662');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
+  if(url.pathname===boardPath){url.searchParams.set('v','663');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
   return url;
  }catch{return null}};
  const releaseTab=room=>{try{localStorage.removeItem('nardino_match_tab:'+room)}catch{}};
@@ -47,6 +47,11 @@
  };
  if(!script.hasAttribute('data-restore-match'))return;
  const home=new URL(location.href);
+ // The approved online board is itself an iframe. A resume prompt in that
+ // embedded board would navigate it into another match page, recursively
+ // mounting live boards and issuing duplicate server requests. Resume is
+ // strictly a top-level menu feature, never an in-game feature.
+ if(window.self!==window.top||home.searchParams.has('stage')||home.pathname===boardPath)return;
  // Explicit navigation into the menu never auto-enters a game.
  const browserBack=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
  const intentionalEntry=home.searchParams.get('menu')==='1'||home.searchParams.get('entry')==='1'||browserBack;
@@ -98,7 +103,7 @@
    if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
     const match=new URL(boardPath,location.origin);
     match.searchParams.set('room',room);
-    match.searchParams.set('v','662');match.searchParams.set('appearance','1');
+    match.searchParams.set('v','663');match.searchParams.set('appearance','1');
     match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
     // A server-only recovery can't tell why you left. Offer the link.
     write({room,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});
