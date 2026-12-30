@@ -29,10 +29,14 @@ export function forcedWholeRoll(position,getMoves,advance){
  let first=null,signature=null,budget=220;
  function walk(state,line){
   if(--budget<0)return false;
-  const choices=line.length===count?[]:getMoves(state);
+  const won=Number(state[state.turn==='w'?'offW':'offB'])>=15;
+  const choices=line.length===count||won?[]:getMoves(state);
   if(!choices.length){
-   if(line.length!==count)return false;
-   const key=line.map(move=>move.join(':')).sort().join('|');
+   if(line.length!==count&&!won)return false;
+   // Removal-only lines may assign the dice differently to the same checkers.
+   // After the last checker is off, unused dice cannot change the result.
+   const removalOnly=line.every(move=>move[1]===25);
+   const key=(won?'win:':'play:')+line.map(move=>removalOnly?move.slice(0,2).join(':'):move.join(':')).sort().join('|');
    if(!first){first=line;signature=key;}
    return key===signature;
   }

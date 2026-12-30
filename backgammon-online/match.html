@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','698');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','700');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'698'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'700'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -914,7 +914,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'698'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'700'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1260,7 +1260,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const FORCED_ROLL_SETTLE_MS=1450,FORCED_CHECKER_PAUSE_MS=720;
  const forcedPause=()=>new Promise(resolve=>setTimeout(resolve,FORCED_CHECKER_PAUSE_MS));
  const strictForcedTurns=true; // Keep the test rules identical on every match entry route.
- import('../backgammon-play/forced-play.mjs?v=219').then(module=>{
+ import('../backgammon-play/forced-play.mjs?v=700-terminal-bearoff').then(module=>{
   forcedCheckerMove=module.forcedCheckerMove;forcedWholeRoll=module.forcedWholeRoll;scheduleForcedMove();
  }).catch(()=>{});
  let forcedMoveTimer=null;
@@ -1286,8 +1286,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
  }
  function sameForcedPosition(actual,expected){
-   return actual.turn===expected.turn&&['phase','barW','barB','offW','offB'].every(k=>actual[k]===expected[k])&&
-    actual.points.join(',')===expected.points.join(',')&&actual.remaining.join(',')===expected.remaining.join(',');
+   return !!actual&&!!expected&&actual.turn===expected.turn&&actual.phase===expected.phase&&
+    ['gameNumber','barW','barB','offW','offB'].every(k=>Number(actual[k]??0)===Number(expected[k]??0))&&
+    (actual.dice||[]).join(',')===(expected.dice||[]).join(',')&&
+    actual.points.join(',')===expected.points.join(',')&&(actual.remaining||[]).join(',')===(expected.remaining||[]).join(',')&&
+    (room?.board_style!=='traditional'||hitMarkers(actual).sort((a,b)=>a-b).join(',')===hitMarkers(expected).sort((a,b)=>a-b).join(','));
  }
  function advanceForcedPosition(state,[from,to,die]){
    const next=localSimulate(state,state.turn,from,to);
@@ -1295,20 +1298,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    return next;
  }
  async function playForcedTurn(plan,original,stamp){
-   if(runningForcedTurn||busy||game!==original||version!==stamp||forcedMoveSuppressed)return;
+   if(runningForcedTurn||busy||version<stamp||!sameForcedPosition(game,original)||forcedMoveSuppressed)return;
    runningForcedTurn=true;
    try{
     for(const [from,to,die] of plan){
      if(!autoForcedMove.checked||busy||connectionLost||document.hidden||game.turn!==role||game.pendingOffer||source!==null||
        !moves().some(m=>m[0]===from&&m[1]===to&&m[2]===die))return;
      const before=version,expected=advanceForcedPosition(game,[from,to,die]);
-     if(!await action('move',{from,to,die})||version!==before+1||game.matchFinished)return;
+     await action('move',{from,to,die});
+     if(version<=before||game.matchFinished)return;
      if(!game.remaining?.length)expected.phase='ready_end';
      if(!sameForcedPosition(game,expected))return;
      // Let each authoritative checker position be visible on both screens.
-     const visibleVersion=version;
      await forcedPause();
-     if(version!==visibleVersion||!autoForcedMove.checked||connectionLost||document.hidden||game.turn!==role||game.pendingOffer||game.webDisconnectAt||forcedMoveSuppressed)return;
+     if(!sameForcedPosition(game,expected)||busy||source!==null||!autoForcedMove.checked||connectionLost||document.hidden||game.turn!==role||game.pendingOffer||game.webDisconnectAt||forcedMoveSuppressed)return;
     }
     if(autoForcedMove.checked&&!busy&&!connectionLost&&!document.hidden&&game.turn===role&&game.phase==='ready_end'&&!game.pendingOffer)await action('end_turn');
    }finally{runningForcedTurn=false;scheduleForcedMove();}
@@ -1429,7 +1432,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'698',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'700',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
