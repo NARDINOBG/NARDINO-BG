@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="636">
+<meta name="board-preview-version" content="637">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2582,6 +2582,24 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compac
 }
 html.board-lab-page body.board-lab>.lab-entry:has(>.lab-invite-setup[data-room-fit-lock]:not([hidden],.lab-invite-confirm)){
  overscroll-behavior:none;overflow:hidden!important;
+}
+</style>
+<style id="nardino-five-landscape-637">
+/* The earlier iPhone-only launcher rule followed v635 and overrode its compact height.
+   Last, narrow, device-scoped rule; no change to width or portrait geometry. */
+@media(orientation:landscape) and (max-height:500px){
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{
+  --mode-height:clamp(31px,9.4svh,40px)!important;
+  gap:clamp(3px,.9svh,4px)!important;
+  grid-template-rows:repeat(5,var(--mode-height))!important;
+  grid-auto-rows:var(--mode-height)!important;
+  min-height:0!important;height:auto!important;align-content:start;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]>:is(.lab-entry-ai,.lab-entry-mode){
+  min-block-size:var(--mode-height)!important;block-size:var(--mode-height)!important;max-block-size:var(--mode-height)!important;
+  height:var(--mode-height)!important;min-height:var(--mode-height)!important;
+  padding-block:1px!important;align-content:center;
+ }
 }
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=room-v636"></script>
