@@ -30,6 +30,7 @@ const computerNames=['Nardino Training','Nardino Training','Nardino Master'];
 const computerIndex=preview?'1':params.get('computer');
 const computer=computerIndex!==null?computerNames[Number(computerIndex)]:null;
 const singleHandComputer=!!computer;
+if(computer)el('board')?.setAttribute('data-cpu-no-clock','');
 const daily=!!computer&&(!!preview||params.get('daily')==='1');
 let dailyLevel=null, dailyNewMatchPending=false, draftAutoRoll=false;
 let previewMatchStarted=!preview||params.get('entry')!=='1',previewLeaving=false,previewEndPending=false,previewAbandoned=false;
@@ -535,9 +536,9 @@ let chatTimeout,audio,chatMuted=false;
 const opposite=side=>side==='w'?'b':'w';
 const name=side=>side==='w'?(computer?(el('board').dataset.profileName||'Player 1'):'Player 1'):(computer?(difficulty()==='master'?'Nardino Master':'Nardino Training'):'Player 2');
 const PREVIEW_BANK_MS=120000;
-function startClock(){deadline=performance.now()+12000}
+function startClock(){deadline=performance.now()+(computer?0:12000)}
 function bankLeft(now=performance.now()){
- if(computer&&!preview)return banks[game.turn];
+ if(computer)return banks[game.turn];
  if(preview&&(game.phase==='finished'||(game.phase==='opening'&&game.openingWhite!=null&&game.openingWhite!==game.openingBlack)))return banks[game.turn];
  return Math.max(0,banks[game.turn]-Math.max(0,now-deadline));
 }
@@ -567,11 +568,11 @@ function updatePreviewClock(){
  el('bank').hidden=true;
 }
 function updateClock(){
- if(preview){if(previewMatchStarted&&!previewLeaving)updatePreviewClock();return;}
  if(computer){
-  el('bank').hidden=true;el('go-time').hidden=true;el('go').classList.remove('banking');
-  el('go').style.setProperty('--clock','360deg');return;
+  el('bank').hidden=true;el('go-time').hidden=true;el('go-time').textContent='';el('go').classList.remove('banking');
+  el('go').style.removeProperty('--clock');return;
  }
+ if(preview){if(previewMatchStarted&&!previewLeaving)updatePreviewClock();return;}
  const now=performance.now(),finished=['finished','opening'].includes(game.phase);
  const fraction=finished?0:Math.max(0,Math.min(1,(deadline-now)/12000));
  const bank=el('bank'),showBank=!finished&&fraction===0;
@@ -950,7 +951,7 @@ function render(){
   const playing=action==='done'&&moves.length>0;
   go.dataset.labAction=playing?'playing':action;
   label.hidden=playing;
-  if(playing)go.setAttribute('aria-label',fa?'زمان باقی‌ماندهٔ حرکت':'Time remaining for moves');
+  if(playing&&!computer)go.setAttribute('aria-label',fa?'زمان باقی‌ماندهٔ حرکت':'Time remaining for moves');
   else go.removeAttribute('aria-label');
  }
  const cube=el('cube');
@@ -2110,4 +2111,4 @@ if(persistentComputer){
  if(!isFinal())window.nardinoMatchResume?.remember(location.href);
  setInterval(touchComputerTab,4000);
 }
-if(!computer||preview)setInterval(updateClock,80);
+if(!computer)setInterval(updateClock,80);

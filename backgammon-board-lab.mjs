@@ -2522,7 +2522,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=guest-stable-v599');
+   await import(root+'backgammon-play/game-v16.js?v=cpu-no-clock-v657');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="656">
+<meta name="board-preview-version" content="657">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2686,6 +2686,13 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
  html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tournament-placeholder>p{font-size:clamp(36px,12svh,68px)}
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=release-coming-soon-v656"></script>
+<style id="cpu-only-no-clock-657">
+/* Untimed practice: keep Roll and Done, not a decorative countdown.
+   Online boards never receive data-cpu-no-clock. */
+.board-lab #board[data-cpu-no-clock] :is(#go-time,#bank){display:none!important}
+.board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
+.board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=cpu-no-clock-v657"></script>
 </body>
 </html>
