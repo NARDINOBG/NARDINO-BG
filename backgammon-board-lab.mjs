@@ -1722,7 +1722,7 @@ function showEntryMenu(board,openAI){
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
   toggleTools(false);
-  void import('./support-help.mjs?v=622').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+  void import('./support-help.mjs?v=624').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
  });
  help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
  help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';

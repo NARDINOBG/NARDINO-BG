@@ -53,7 +53,7 @@ function install(inlineTrigger=null){
   const heading=node('div');heading.className='help-heading';
   const avatar=node('span');avatar.className='help-heading-avatar';avatar.setAttribute('aria-hidden','true');avatar.innerHTML=headsetSvg;
   heading.append(avatar,title);
-  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';const back=button('‹',()=>{if(!review.hidden){review.hidden=true;entry.focus();}else if(!photoBox.hidden){photoBox.hidden=true;entry.focus();}else dialog.close();});back.dataset.backHelp='';const headerTools=node('div');headerTools.className='help-header-tools';headerTools.append(back,close);header.append(heading,headerTools);
+  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';const back=button('‹',()=>{if(!review.hidden){review.hidden=true;photoBox.hidden=true;entry.focus();}else dialog.close();});back.dataset.backHelp='';const headerTools=node('div');headerTools.className='help-header-tools';headerTools.append(back,close);header.append(heading,headerTools);
   const intro=node('p');const contextChip=node('p');contextChip.className='help-context';
   const question=node('h3');question.id='nardino-help-question';
   const prompts=node('div');prompts.className='help-actions help-options';
@@ -71,7 +71,7 @@ function install(inlineTrigger=null){
   const review=node('section');review.className='help-review';review.hidden=true;
   const reviewTitle=node('strong');const reviewBody=node('p');
   const reviewActions=node('div');reviewActions.className='help-actions';
-  const submitReport=button('',reportToManagement),keep=button('',()=>{review.hidden=true;entry.focus();});
+  const submitReport=button('',reportToManagement),keep=button('',()=>{review.hidden=true;photoBox.hidden=true;entry.focus();});
   reviewActions.append(submitReport,keep);review.append(reviewTitle,reviewBody,reviewActions);
   const photoBox=node('section');photoBox.className='help-photo';photoBox.hidden=true;
   const photoLabel=node('label');photoLabel.htmlFor='nd-help-photo';const file=node('input');file.id=photoLabel.htmlFor;file.type='file';file.accept='image/png,image/jpeg,image/webp';
@@ -183,7 +183,7 @@ function install(inlineTrigger=null){
     if(original){note('Photo attachment storage is not activated yet. Your photo stays on this device.','فضای امن ذخیره عکس هنوز فعال نشده؛ عکس روی دستگاه شما می‌ماند.');return;}
     const sent=await sendSupport('contact',number+' · '+kind.value+' · '+game+' / '+view,cleanInput()+'\n\nDevice reports network: '+(online?'connected':'offline'));
     if(!sent){login.hidden=false;note('Sign in, then come back and send the report.','اول وارد حساب شو، بعد برگرد و گزارش را بفرست.');return;}
-    review.hidden=true;entry.value='';note('Ticket '+number+' sent to Nardino support.','تیکت '+number+' برای پشتیبانی ناردینو ارسال شد.');
+    review.hidden=true;photoBox.hidden=true;entry.value='';note('Ticket '+number+' sent to Nardino support.','تیکت '+number+' برای پشتیبانی ناردینو ارسال شد.');
    }catch{note('Could not send. Your report is still here.','ارسال نشد. متن گزارش هنوز اینجاست.');}
    finally{setBusy(false);}
   }
