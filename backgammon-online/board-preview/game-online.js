@@ -42,7 +42,7 @@ function active(data){return !data.readOnly&&!data.openingDisplay&&!data.busy&&!
 function updateOpponentBank(data,now){
  const photo=el('profile-right');if(!photo)return;
  let badge=photo.querySelector('.nd-opponent-bank');
- const g=data.game,show=!!now&&!data.readOnly&&!data.connectionLost&&!data.openingDisplay&&!g.pendingOffer&&!g.webDisconnectAt&&!g.matchFinished&&['roll','move','ready_end'].includes(g.phase)&&now.owner!==data.role&&['w','b'].includes(now.owner)&&now.seconds<=0;
+ const g=data.game,show=!!now&&!data.readOnly&&!data.connectionLost&&!data.openingDisplay&&!g.pendingOffer&&!g.webDisconnectAt&&!g.matchFinished&&['opening','roll','move','ready_end'].includes(g.phase)&&now.owner!==data.role&&['w','b'].includes(now.owner)&&now.seconds<=0;
  if(!show){if(badge)badge.hidden=true;return;}
  if(!badge){
   badge=document.createElement('span');badge.className='nd-opponent-bank';badge.setAttribute('aria-live','off');
@@ -60,7 +60,7 @@ function updateOpponentBank(data,now){
 }
 function time(data){
  if(data.readOnly){updateOpponentBank(data,null);return;}
- const now=data.clock(),running=now.owner===data.role&&!['opening','finished'].includes(data.game.phase);
+ const now=data.clock(),running=now.owner===data.role&&data.game.phase!=='finished';
  updateOpponentBank(data,now);
  const secs=running?now.seconds:12,bank=el('bank'),show=running&&secs<=0;
  el('go').style.setProperty('--clock',Math.max(0,Math.min(12,secs))*30+'deg');

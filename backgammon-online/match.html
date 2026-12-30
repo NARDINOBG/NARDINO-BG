@@ -552,7 +552,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const active=ui.active!==false,rolled=ui.rolled===true,remaining=Math.max(0,Math.min(12,Number(ui.seconds??12))),cx=trayCenter,cy=mid-8,rad=compact?29:36;
   const ring=active?(ui.bankCritical?'#ff334d':ui.bankMode?'#ffbd39':'#5aff2e'):'#52636d';
   const dash=2*Math.PI*(rad-3),progress=active?(ui.bankMode?ui.bankProgress:remaining/12):0;
-  controls+=`<g data-ui="timer" role="button" tabindex="0" aria-label="${active?(rolled?'Finish turn':'Roll dice'):'Waiting for opponent'}" style="cursor:${active?'pointer':'default'}"><circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#050d13" fill-opacity="${active?'.24':'.84'}" stroke="#1b2c38" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${rad-3}" fill="#5e202b" stroke="${active?'#7dfd84':'#364e59'}" stroke-opacity=".65" stroke-width="3"/><circle id="timerArc" cx="${cx}" cy="${cy}" r="${rad+1}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash*(1-progress)}" transform="rotate(-90 ${cx} ${cy})" ${active?'filter="url(#glow)"':''}/><text id="timerText" x="${cx}" y="${cy+(rolled?11:4)}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ui.bankMode?rad*.45:(rolled?rad*.78:rad*.45)}" fill="${active?'#fff':'#6b7b81'}">${active?(ui.bankMode?ui.bankLabel:(rolled?Math.ceil(remaining):'ROLL')):'—'}</text>${active&&!rolled?`<text id="timerSmall" x="${cx}" y="${cy+rad*.52}" text-anchor="middle" font-family="Arial" font-size="${rad*.35}" font-weight="900" fill="#fff">${Math.ceil(remaining)}</text>`:''}</g>`;
+  controls+=`<g data-ui="timer" role="button" tabindex="0" aria-label="${active?(rolled?'Finish turn':'Roll dice'):'Waiting for opponent'}" style="cursor:${active?'pointer':'default'}"><circle cx="${cx}" cy="${cy}" r="${rad+2}" fill="#050d13" fill-opacity="${active?'.24':'.84'}" stroke="#1b2c38" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="${rad-3}" fill="#5e202b" stroke="${active?'#7dfd84':'#364e59'}" stroke-opacity=".65" stroke-width="3"/><circle id="timerArc" cx="${cx}" cy="${cy}" r="${rad+1}" fill="none" stroke="${ring}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${dash*(1-progress)}" transform="rotate(-90 ${cx} ${cy})" ${active?'filter="url(#glow)"':''}/><text id="timerText" x="${cx}" y="${cy+(rolled?11:4)}" text-anchor="middle" font-family="Arial" font-weight="900" font-size="${ui.bankMode?rad*.45:(rolled?rad*.78:rad*.45)}" fill="${active?'#fff':'#6b7b81'}">${active?(ui.bankMode?ui.bankLabel:(rolled?Math.ceil(remaining):'ROLL')):'—'}</text>${active&&!rolled&&ui.clockRunning?`<text id="timerSmall" x="${cx}" y="${cy+rad*.52}" text-anchor="middle" font-family="Arial" font-size="${rad*.35}" font-weight="900" fill="#fff">${Math.ceil(remaining)}</text>`:''}</g>`;
   if(ui.showChat){
    const chatY=mid-64;
    controls+=`<g data-ui="chat" role="button" tabindex="0" aria-label="Quick chat" aria-controls="quickChatMenu" aria-expanded="${ui.chatOpen}" style="cursor:pointer"><circle cx="${cx}" cy="${chatY}" r="23" fill="transparent"/><circle cx="${cx}" cy="${chatY}" r="17" fill="#5e202b" stroke="#ffe18a" stroke-width="2"/><path d="M${cx-8} ${chatY-6}h16v11h-8l-5 4v-4h-3z" fill="#f7e7ba"/></g>`;
@@ -605,7 +605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'678'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'679'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -906,7 +906,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'678'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'679'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1014,14 +1014,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const clockElapsed=()=>{const start=game?.turnStartedAt?parseServerTime(game.turnStartedAt):NaN;const pending=game?.pendingOffer&&game?.offerPausedAt?parseServerTime(game.offerPausedAt):NaN;const disconnected=parseServerTime(game?.webDisconnectAt);const now=Number.isFinite(pending)?pending:Number.isFinite(disconnected)?disconnected:Date.now()+serverOffsetMs;return Math.max(0,(now-(Number.isFinite(start)?start:turnStartedAt))/1000)};
  const clockSecs=()=>Math.max(0,12-clockElapsed());
  const bankAvailable=(side)=>Math.max(0,Number(game?.[side==='w'?'bankW':'bankB']??(matchTarget()*120)));
- const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(game?.turn===side?Math.max(0,clockElapsed()-12):0));
+ const openingClockEnabled=()=>!!room&&!room.friendly_private&&!tournamentMatch&&room.board_style==='modern'&&String(room.match_length).split(':')[0]==='1';
+ const clockOwner=()=>{
+  if(game?.phase!=='opening')return game?.turn;
+  if(!openingClockEnabled()||!game.turnStartedAt)return null;
+  return game.openingWhite==null&&game.openingBlack!=null?'w':game.openingBlack==null&&game.openingWhite!=null?'b':null;
+ };
+ const bankLeft=(side)=>Math.max(0,bankAvailable(side)-(clockOwner()===side?Math.max(0,clockElapsed()-12):0));
  const fmtTime=(n)=>{const sec=Math.max(0,Math.ceil(n));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
  const matchTarget=()=>Math.max(1,Number.parseInt(String(room?.match_length||'1:1').split(':')[0],10)||1);
  // Test-site match cap requested by NARDINO: 3-point -> max 2, 5-point -> max 4, 9-point -> max 8.
  // The live Supabase RPC also needs this same cap to enforce it for every client.
  const cubeMaxForMatch=()=>{const target=matchTarget();return target<=1?1:Math.min(64,2**Math.floor(Math.log2(target)))};
  const cubeLockReason=()=>{if(room?.board_style!=='modern')return 'traditional';if(room?.doubling_enabled===false)return 'room-disabled';if(matchTarget()<=1)return 'single';if(game?.crawfordThisGame)return 'crawford';if(!game||game.phase==='finished'||game.matchFinished)return 'finished';if(game.pendingOffer)return 'pending';if(game.phase!=='roll'||game.turn!==role)return 'not-turn';if(game.cubeOwner&&game.cubeOwner!==role)return 'not-owner';if(Number(game.cubeValue||1)>=64)return 'max';if(Number(game.cubeValue||1)>=cubeMaxForMatch())return 'match-limit';return null;};
- const uiState=()=>{const active=!!game&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,rolled:['move','ready_end'].includes(game?.phase),seconds:clockSecs(),bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,canResign:isResignationTurn(),showChat:chatSupported,chatOpen:!$('quickChatMenu').hidden,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
+ const uiState=()=>{const active=!!game&&!game.pendingOffer&&(game.phase==='opening'?(game[role==='w'?'openingWhite':'openingBlack']===null):game.phase!=='finished'&&game.turn===role),elapsed=clockElapsed(),bankMode=active&&clockOwner()===role&&elapsed>=12,bank=bankLeft(role),bankCritical=bankMode&&bank<=30;return {active,clockRunning:clockOwner()===role,rolled:['move','ready_end'].includes(game?.phase),seconds:clockOwner()?clockSecs():12,bankMode,bankCritical,bankLabel:fmtTime(bank),bankProgress:bank/Math.max(1,bankAvailable(role)),showUndo:active&&(game?.undoStack?.length>0||movedThisTurn),showFlag:!!game&&game.phase!=='finished'&&!game.matchFinished,canResign:isResignationTurn(),showChat:chatSupported,chatOpen:!$('quickChatMenu').hidden,cubeValue:game?.cubeValue||1,cubeOwner:game?.cubeOwner||null,cubeLocked:!!cubeLockReason(),cubeLockReason:cubeLockReason()}};
  // The final 30 seconds refer only to the MATCH BANK, not the 12-second turn allowance.
  const criticalTimerStyles=document.createElement('style');
  criticalTimerStyles.textContent=`@keyframes nardino-bank-heartbeat{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ff334d)}45%{opacity:.48;filter:drop-shadow(0 0 10px #ff334d)}} #board .bank-critical-pulse{animation:nardino-bank-heartbeat 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center} @media(prefers-reduced-motion:reduce){#board .bank-critical-pulse{animation:none}}`;
@@ -1042,7 +1048,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt<CONNECTION_STALE_MS&&u.active&&u.bankCritical&&u.bankLabel!=='0:00'){
      const key=String(game?.turnStartedAt)+'|'+role+'|'+Math.ceil(bankLeft(role));
      if(key!==lastCriticalBeepKey){lastCriticalBeepKey=key;playCriticalTimeBeep()}
-   }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);t.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);a.style.opacity=connectionLost?'.25':'1';t.setAttribute('fill',u.bankCritical?'#ff334d':u.active?'#fff':'#6b7b81');t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',game.turn===side&&clockElapsed()>12)}};
+   }else lastCriticalBeepKey='';a.setAttribute('stroke-dashoffset',String(dash*(1-(u.active?(u.bankMode?u.bankProgress:u.seconds/12):0))));a.setAttribute('stroke',u.bankCritical?'#ff334d':u.bankMode?'#ffbd39':u.active?'#5aff2e':'#52636d');a.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);t.classList.toggle('bank-critical-pulse',u.active&&u.bankCritical&&!connectionLost);a.style.opacity=connectionLost?'.25':'1';t.setAttribute('fill',u.bankCritical?'#ff334d':u.active?'#fff':'#6b7b81');t.textContent=connectionLost?'—':u.active?(u.bankMode?u.bankLabel:u.rolled?Math.ceil(u.seconds):'ROLL'):'—';if(sm)sm.textContent=Math.ceil(u.seconds);for(const [side,id] of [['w','whiteBank'],['b','blackBank']]){set(id,fmtTime(bankLeft(side)));$(id).classList.toggle('is-spending',clockOwner()===side&&clockElapsed()>12)}};
  setInterval(updateClock,250);setInterval(()=>{if(game?.openingAnnouncementAt&&openingNoticeUntil&&Date.now()>openingNoticeUntil)$('openingAnnouncement').classList.add('hidden')},300);
  for(const el of ['whiteBars','blackBars'])$(el).innerHTML='<i></i>'.repeat(10);
  function syncHeaderWidth(){const svg=$('board').querySelector('svg');if(svg){const w=svg.getBoundingClientRect().width;if(w>100)document.querySelector('.scorebar').style.width=Math.max(0,w*(IS_COMPACT()?.94:.90))+'px'}}
@@ -1377,7 +1383,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
       messages:{w:chatText('quickChatBubbleW'),b:chatText('quickChatBubbleB')},
-      clock:()=>{const owner=game.turn;const bank=bankLeft(owner);return {seconds:clockSecs(),bank,bankLabel:fmtTime(bank),owner};}};
+      clock:()=>{const owner=clockOwner();const bank=bankLeft(owner);return {seconds:owner?clockSecs():12,bank,bankLabel:fmtTime(bank),owner};}};
     },
     action,
     checkerDragPaths,
@@ -1405,7 +1411,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'678',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'679',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1588,7 +1594,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
+    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;
@@ -1725,13 +1731,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(document.hidden||matchPageDeparting||fetchBusy||!uid||!room||busy||game?.matchFinished)return;
    // Routine sync reads the RLS-protected row without taking a write lock.
    // The authoritative RPC is reserved for initialization, expiry and actual disconnect adjudication.
-   const due=!!game&&!game.pendingOffer&&!game.webDisconnectAt&&game.phase!=='finished'&&['w','b'].includes(game.turn)&&clockElapsed()>=12+bankAvailable(game.turn);
+   const due=!!game&&!game.pendingOffer&&!game.webDisconnectAt&&game.phase!=='finished'&&['w','b'].includes(clockOwner())&&clockElapsed()>=12+bankAvailable(clockOwner());
    const authoritative=!game||!!game.webDisconnectAt||opponentDeadline>0||due||game.phase==='finished'&&!game.matchFinished;
    if(authoritative&&presenceHeartbeatBusy)return;
    fetchBusy=true;
    const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
-   try{const {data,error}=await (authoritative?sb.rpc('nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
+   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
      // A slow poll must never overwrite a more recent successful move.
      if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
      if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
@@ -1993,7 +1999,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       // when authorised Realtime delivered the whole row; never predict a move.
       if(!busy&&navigator.onLine!==false&&row?.room_id===roomId&&Number.isSafeInteger(receivedVersion)&&receivedVersion>version&&
          incoming&&Array.isArray(incoming.points)&&incoming.points.length===24&&incoming.points.every(Number.isInteger)&&
-         ['opening','roll','move','ready_end','finished'].includes(incoming.phase)&&['w','b'].includes(incoming.turn)){
+         ['opening','roll','move','ready_end','finished'].includes(incoming.phase)&&(['w','b'].includes(incoming.turn)||incoming.phase==='opening'&&incoming.turn==null)){
         const oldTurn=game?.turn,oldPhase=game?.phase;
         authoritativeActionRevision++;version=receivedVersion;game=incoming;applyPeerReconnect(game);source=null;chosenDie=null;
         if(oldTurn!==game.turn||(oldPhase==='roll'&&game.phase==='move'))preferLowDie=false;
