@@ -47,7 +47,7 @@ button,a{touch-action:manipulation}main{height:100dvh;max-height:100dvh;width:10
 .offer-dialog{width:min(95vw,420px);max-height:95dvh;overflow:auto;border:2px solid #bd9143;border-radius:17px;background:linear-gradient(145deg,#152e44,#071525);box-shadow:0 15px 65px #000c;padding:clamp(12px,3vw,22px);text-align:center;direction:rtl}
 .offer-dialog h2{font-size:clamp(16px,2vw,21px);margin:0 0 8px;color:#ffe0a1}.offer-dialog p{font-size:clamp(12px,1.4vw,15px);line-height:1.6;margin:0 0 12px;color:#f2e1bd}
 .offer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.offer-actions button,.offer-close{font:750 13px system-ui;min-height:39px;padding:9px 13px;border:1px solid #d5a74e;border-radius:10px;color:#f8dfaa;background:#142c41;cursor:pointer;touch-action:manipulation}
-.offer-actions .accept{background:#1d754f;border-color:#7cdd97;color:#fff}.offer-actions .reject{background:#7a2431;border-color:#f8a2a4;color:#fff}.offer-close{margin-top:12px;background:transparent;font-size:12px}
+.offer-actions .accept{background:#1d754f;border-color:#7cdd97;color:#fff}.offer-actions .reject{background:#7a2431;border-color:#f8a2a4;color:#fff}.offer-close{margin-top:12px;background:transparent;font-size:12px}#offerClose[hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:600px){.offer-dialog{max-width:380px;padding:10px 14px}.offer-dialog p{margin-bottom:6px}.offer-actions button,.offer-close{min-height:33px;padding:6px 9px}}
 .connection-panel{position:fixed;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,470px);padding:22px;border:2px solid #dba344;border-radius:17px;background:#0b1a2bf2;color:#f6e5c2;box-shadow:0 20px 60px #000b;text-align:center}
 .connection-panel p{line-height:1.5;overflow-wrap:anywhere}
@@ -605,7 +605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'670'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'671'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -906,7 +906,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'670'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'671'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1149,7 +1149,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const actions=$('offerActions');actions.replaceChildren();
    for(const b of buttons){const el=document.createElement('button');el.type='button';el.textContent=b.label;if(b.style)el.classList.add(b.style);
     el.addEventListener('click',()=>{if(b.close!==false)closeOfferDialog();b.run?.()});actions.append(el)}
-   $('offerClose').hidden=mode==='pending';
+   $('offerClose').hidden=mode==='pending'||(mode==='resign'&&buttons.some(b=>b.label==='Cancel'||b.label==='انصراف'));
  }
  function openCubeDialog(){
    if(!game||!room||busy||game.phase==='finished')return;
@@ -1388,7 +1388,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'670',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'671',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
