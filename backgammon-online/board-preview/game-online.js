@@ -163,7 +163,7 @@ function render(data){
  if(geometry)el('cube').hidden=!!data.traditional;
  el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
  setRuleControl('cube',data.traditional,!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked);
- setRuleControl('undo',data.traditional,!enabled||!turn||!rolled||!g.undoStack?.length);
+ setRuleControl('undo',data.traditional&&!data.temporaryTraditionalUndo,!enabled||!turn||!rolled||!g.undoStack?.length);
  // Quick chat is available for either active player, regardless of whose turn it is.
  const chatAvailable=!data.readOnly&&!data.connectionLost&&data.chatSupported&&g.matchFinished!==true;
  el('chat').disabled=!chatAvailable;
@@ -378,7 +378,7 @@ function explainRule(id){
   else ruleAudio.resume().then(play).catch(()=>{});
  }catch{}
 }
-el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
+el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional&&!snapshot.temporaryTraditionalUndo){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
 el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
 const chatOptions=el('chat-options');

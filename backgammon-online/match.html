@@ -608,7 +608,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'694'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'695'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -911,7 +911,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'694'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'695'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1393,7 +1393,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      }
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
      return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,chatMuted,fa,canResign:canResign(),traditional:room.board_style==='traditional',
-      cubeLocked:cubeLockReason(),moves:cachedMoves,legalDice:cachedLegalDice,openingDisplay:openingDisplayActive(),
+      temporaryTraditionalUndo:strictForcedTurns&&room.board_style==='traditional',cubeLocked:cubeLockReason(),moves:cachedMoves,legalDice:cachedLegalDice,openingDisplay:openingDisplayActive(),
       autoRoll:autoRollEnabled(),matchLength:(parseInt(room.match_length,10)||1)+(fa?' امتیاز':' PT'),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
       pips:{w:pipCount(game,'w'),b:pipCount(game,'b')},
@@ -1426,7 +1426,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'694',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'695',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1601,7 +1601,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(kind==='move_path'&&(room.board_style!=='modern'||game?.phase!=='move'||game.turn!==role||!Array.isArray(more.moves)||more.moves.length<2||more.moves.length>4))return;
    if((kind==='offer_resign'||kind==='forfeit_match')&&!canResign())return;
    if(kind!=='open'&&openingDisplayActive())return;
-   if(kind==='undo'&&room.board_style==='traditional')return;
+   if(kind==='undo'&&room.board_style==='traditional'&&!strictForcedTurns)return;
    if(kind==='undo')forcedMoveSuppressed=true;
    if(['roll','opening_roll','move','move_path','end_turn'].includes(kind))forcedMoveSuppressed=false;
    if(connectionLost&&kind!=='open'){toast(fa?'ارتباط قطع است؛ پس از اتصال مجدد حرکت کنید.':'Connection lost. Wait for reconnection before moving.');return;}
@@ -1609,7 +1609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc(strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_hit_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
+    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc(strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;
@@ -1752,7 +1752,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    fetchBusy=true;
    const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
-   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_v2_preview':strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_hit_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
+   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_v2_preview':strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
      // A slow poll must never overwrite a more recent successful move.
      if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
      if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
