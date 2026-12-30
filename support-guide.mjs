@@ -1,6 +1,8 @@
 export function supportPage(path, search='') {
  const p=path.toLowerCase().replace(/^\/nardino-bg(?=\/|$)/,'');
  const q=new URLSearchParams(search);
+ if(p.includes('shop'))return {game:'nardino',view:'shop'};
+ if(p.includes('history'))return {game:p.includes('backgammon')?'backgammon':'nardino',view:'history'};
  if(p.startsWith('/chess/')) return {game:'chess',view:p.includes('tournaments')?'tournament':p.includes('history')?'history':p.includes('guide')?'rules':(q.has('invite')||q.get('view')==='invite')?'invitation':q.has('room')||q.get('view')==='match'?'match':q.get('view')==='play'?'daily':q.get('view')==='rooms'?'lobby':'menu'};
  if(p.startsWith('/backgammon-online/')) return {game:'backgammon',view:p.includes('watch')?'spectator':p.includes('tournament')?'tournament':p.includes('match')?'match':p.includes('join-pending')?'request':p.includes('invitations')||p.includes('friendly-room')?'invitation':'lobby'};
  if(p.includes('backgammon'))return {game:'backgammon',view:p.includes('board')?'daily':p.includes('history')?'history':'menu'};
@@ -24,6 +26,14 @@ export function quickAnswer(kind,context,fa) {
 }
 
 const topics={
+ start:['How do I start a game?','چطور بازی را شروع کنم؟','Choose Play Now for a practice game, Play Online for online play, or Private Match for a friend.','Play Now را برای تمرین، Play Online برای بازی آنلاین یا Private Match برای دعوت دوست انتخاب کن.'],
+ dice:['Why can’t I roll the dice?','چرا نمی‌توانم تاس بریزم؟','Check that it is your turn and all required moves from the previous roll are complete.','بررسی کن نوبت توست و حرکت‌های تاس قبلی تمام شده‌اند.'],
+ settings:['How do I change game settings?','چطور تنظیمات بازی را عوض کنم؟','Open the game settings before starting a new match.','قبل از شروع مسابقه جدید تنظیمات بازی را باز کن.'],
+ score:['How does the score work?','امتیاز بازی چطور حساب می‌شود؟','Open Nardino Rules for the scoring rules for the selected game.','قوانین ناردینو را برای امتیازدهی همین بازی باز کن.'],
+ history:['Where is my match history?','تاریخچه بازی‌ها کجاست؟','Open your account and match history. Finished eligible matches have review options.','از بخش حساب و تاریخچه مسابقات، بازی‌های پایان‌یافته را ببین.'],
+ report:['How do I report a problem?','چطور مشکل را گزارش کنم؟','Use Contact Support. Describe the issue and attach a screenshot if available.','Contact Support را باز کن، مشکل را توضیح بده و اگر داری اسکرین‌شات ضمیمه کن.'],
+ shop:['How do I browse the shop?','چطور فروشگاه را ببینم؟','Choose a product category to browse physical items.','برای دیدن محصولات فیزیکی، دسته مورد نظر را انتخاب کن.'],
+
  startHokm:['The game won’t start','بازی شروع نمی‌شه','For a practice game, tap Play the system on the table. If you’re in a private room, check whether the other seats are filled and the host has started the game.','برای تمرین، روی میز «بازی با سیستم» رو بزن. اگر توی اتاق خصوصی هستی، ببین صندلی‌های لازم پر شده و میزبان بازی رو شروع کرده یا نه.'],
  playHokm:['I can’t play a card','نمی‌تونم ورق بندازم','First check whose turn it is and whether trump has been chosen. If you have a card of the suit that was led, you have to follow that suit. If a legal card still won’t play on your turn, report it.','اول ببین نوبت کیه و حکم انتخاب شده یا نه. اگه از خالِ شروع‌شده کارت داری، باید همون خال رو بازی کنی. اگه نوبت توئه و کارت مجاز هم بازی نمی‌شه، گزارشش کن.'],
  trump:['I can’t choose trump','نمی‌تونم حکم رو انتخاب کنم','Only the Hakem chooses trump. If you’re the Hakem, wait for the initial cards to be dealt and the suit picker to appear.','فقط حاکم خال حکم رو انتخاب می‌کنه. اگه حاکمی، صبر کن کارت‌های اول پخش بشن و گزینهٔ انتخاب خال بیاد.'],
@@ -49,7 +59,9 @@ const topics={
 };
 export function helpOptions({game,view}) {
  const options=
-  view==='account'?['account','connection','rules']:
+  view==='shop'?['shop','account','connection','report','rules']:
+  view==='history'?['history','score','account','connection','report']:
+  view==='account'?['account','history','connection','report','rules']:
   view==='tournament'?['tournament','account','connection']:
   view==='invitation'?['invite','timer','connection']:
   view==='spectator'?['watch','connection','rules']:
@@ -60,18 +72,25 @@ export function helpOptions({game,view}) {
   game==='poker'?['pokerTurn','connection','rules']:
   game==='chess'&&view==='daily'?['chessMove','boardSize','connection','rules']:
   game==='chess'&&view==='match'?['chessMove','reconnect','connection']:
-  game==='backgammon'&&view==='daily'?['checker','connection','rules']:
-  game==='backgammon'&&view==='match'?['checker','reconnect','connection','rules']:
+  game==='backgammon'&&view==='daily'?['checker','dice','settings','score','connection']:
+  game==='backgammon'&&view==='match'?['checker','dice','reconnect','score','connection']:
   view==='rules'?['rules','connection','account']:
-  game==='chess'||game==='backgammon'?['invite','connection','rules']:
+  game==='chess'||game==='backgammon'?['start','invite','settings','connection','rules']:
   ['account','connection','rules'];
- return options;
+ return [...new Set([...options,'report','connection','rules','account','settings','score','start'])].slice(0,5);
 }
 export function topicTitle(kind,fa){return topics[kind]?.[fa?1:0]??'';}
 export function topicAnswer(kind,context,fa){return topics[kind]?.[fa?3:2]??quickAnswer(kind,context,fa);}
 export function matchQuickTopic(text,context){
  const x=text.toLowerCase().normalize('NFKC').replace(/[\u200c\u200d]/g,' ').replace(/[كي]/g,c=>c==='ك'?'ک':'ی');
  const phrases={
+  start:/start (a )?game|شروع بازی/,
+  dice:/\broll\b|تاس.*(نمی|نمیشه)/,
+  settings:/settings|تنظیمات/,
+  score:/scor(e|ing)|امتیاز/,
+  history:/history|تاریخچه/,
+  report:/report (a )?(problem|bug)|گزارش (مشکل|ایراد)/,
+  shop:/shop|فروشگاه/,
   startHokm:/won.t start|play the system|شروع نم|شروع نشد/,
   playHokm:/play (a |my )?card|ورق (نمی|نمیر)|کارت (نمی|نمیر)/,
   trump:/choose trump|select trump|انتخاب حکم|حکم رو انتخاب/,

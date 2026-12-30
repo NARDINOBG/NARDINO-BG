@@ -396,6 +396,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(a.width>1&&a.height>1&&cs.visibility==='visible')blocks.push(toBlock(a,outline?visibleLauncherOutline(element,a,cs):undefined));
   };
   blocks=[];pickerBlock=null;roomBlock=null;
+  const helpPanel=document.querySelector('#nardino-help-panel[open]');if(helpPanel&&unit>0)add(helpPanel);
   const picker=activePickerSurface();
   if(picker&&unit>0){
    const rect=picker.getBoundingClientRect();

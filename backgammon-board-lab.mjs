@@ -5,7 +5,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=iphone-safe-edges-v607';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=help-v622';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1722,10 +1722,10 @@ function showEntryMenu(board,openAI){
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
   toggleTools(false);
-  void import('./support-help.mjs?v=405-inline-lab-help').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+  void import('./support-help.mjs?v=622').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
  });
  help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
- help.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a2.9 2.9 0 1 1 4.9 2.1c-1.1 1-2 1.3-2 2.9m0 2.9h.01"/></svg>';
+ help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';
  const shareShortcut=makeToolsButton(fa?'اشتراک‌گذاری':'Share');
  shareShortcut.className='lab-entry-share';shareShortcut.innerHTML=shareGlyph;
  shareShortcut.setAttribute('aria-label',fa?'اشتراک‌گذاری':'Share');

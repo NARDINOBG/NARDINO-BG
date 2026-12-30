@@ -1,14 +1,16 @@
 import {placeBoardControl} from './site-toolbar.mjs?v=392-no-duplicate-back';
 import {origin,key} from './nardino-auth-config.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
-import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=2';
+import {helpOptions,matchQuickTopic,quickAnswer,supportPage,topicAnswer,topicTitle} from './support-guide.mjs?v=622';
 
-const svg='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.6 2.2c-1 .75-1.8 1.3-1.8 2.8m0 2.8h.01"/></svg>';
-const headsetSvg='<svg class="help-headset-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 10c2-3 7-4 10-1.5 2.5 2 3.4 5 3.4 8l3.1 4.7h-3.6v2.4c0 3-1.6 4.6-4.2 4.6H21v3.6M14 27v4.8m-8.5 5c.5-3 3.5-4.8 8.5-5l3.5 3 3.5-3c5.4.3 8.6 2.2 9 5"/><path d="M8 18v-2a10 10 0 0 1 17-7.1"/><rect x="6.5" y="17" width="6" height="10" rx="2.6"/><path d="M12 24.5c1.3 1.8 3.2 2.4 5.4 2l3.4-.6"/><path d="m20.8 25.9 2.8-.45" stroke-width="2.7"/></svg>';
+const iconURL=(name)=>new URL(name,import.meta.url).href;
+const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-events:none" src="'+iconURL('nardino-help-gold-v5.svg')+'">';
+const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=5',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=622',import.meta.url).href;
 const base=new URL('./',import.meta.url);
+const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
 const inlineHelp=new WeakMap();
@@ -40,7 +42,7 @@ function install(inlineTrigger=null){
   if(['menu','invitation','lobby','tournament','daily'].includes(view))inlineView=view;
   if(!dialog)build();
   render();
-  if(!dialog.open)dialog.showModal();
+  if(!dialog.open){dialog.showModal();document.dispatchEvent(new Event('nardino-orbit-obstacles'));}
   dialog.querySelector('[data-close-help]').focus();
   return true;
  }
@@ -51,7 +53,7 @@ function install(inlineTrigger=null){
   const heading=node('div');heading.className='help-heading';
   const avatar=node('span');avatar.className='help-heading-avatar';avatar.setAttribute('aria-hidden','true');avatar.innerHTML=headsetSvg;
   heading.append(avatar,title);
-  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';header.append(heading,close);
+  const close=button('×',()=>dialog.close());close.dataset.closeHelp='';const back=button('‹',()=>{if(!review.hidden){review.hidden=true;entry.focus();}else if(!photoBox.hidden){photoBox.hidden=true;entry.focus();}else dialog.close();});back.dataset.backHelp='';const headerTools=node('div');headerTools.className='help-header-tools';headerTools.append(back,close);header.append(heading,headerTools);
   const intro=node('p');const contextChip=node('p');contextChip.className='help-context';
   const question=node('h3');question.id='nardino-help-question';
   const prompts=node('div');prompts.className='help-actions help-options';
@@ -63,7 +65,7 @@ function install(inlineTrigger=null){
   const entry=node('textarea');entry.id=fieldLabel.htmlFor;entry.rows=3;entry.maxLength=1200;entry.required=true;
   const actions=node('div');actions.className='help-actions';
   const ask=node('button');ask.type='submit';
-  const report=button('',prepareReport);actions.append(ask,report);
+  const report=button('',()=>{photoBox.hidden=false;prepareReport();});report.className='help-support-button';actions.append(ask,report);
   const message=node('p');message.setAttribute('role','status');message.className='help-status';
   const privacy=node('p');privacy.className='help-privacy';
   const review=node('section');review.className='help-review';review.hidden=true;
@@ -71,20 +73,32 @@ function install(inlineTrigger=null){
   const reviewActions=node('div');reviewActions.className='help-actions';
   const submitReport=button('',reportToManagement),keep=button('',()=>{review.hidden=true;entry.focus();});
   reviewActions.append(submitReport,keep);review.append(reviewTitle,reviewBody,reviewActions);
+  const photoBox=node('section');photoBox.className='help-photo';photoBox.hidden=true;
+  const photoLabel=node('label');photoLabel.htmlFor='nd-help-photo';const file=node('input');file.id=photoLabel.htmlFor;file.type='file';file.accept='image/png,image/jpeg,image/webp';
+  const canvas=node('canvas');canvas.className='help-markup';canvas.hidden=true;const ctx=canvas.getContext('2d');let image=null,original=null,strokes=[],active=false;
+  const redraw=()=>{if(!image)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.strokeStyle='#ff2846';ctx.lineWidth=Math.max(4,canvas.width/170);ctx.lineCap='round';ctx.lineJoin='round';for(const s of strokes){if(!s.length)continue;ctx.beginPath();ctx.moveTo(...s[0]);for(const point of s.slice(1))ctx.lineTo(...point);if(s.length===1)ctx.lineTo(s[0][0]+1,s[0][1]+1);ctx.stroke();}};
+  const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];};
+  canvas.onpointerdown=e=>{if(!image)return;active=true;canvas.setPointerCapture(e.pointerId);strokes.push([point(e)]);redraw();};
+  canvas.onpointermove=e=>{if(active){strokes.at(-1).push(point(e));redraw();}};canvas.onpointerup=canvas.onpointercancel=()=>{active=false;};
+  const undo=button('',()=>{strokes.pop();redraw();});const clear=button('',()=>{strokes=[];redraw();});const remove=button('',()=>{file.value='';image=original=null;strokes=[];canvas.hidden=true;photoActions.hidden=true;});
+  const photoActions=node('div');photoActions.className='help-actions';photoActions.hidden=true;photoActions.append(undo,clear,remove);
+  file.onchange=async()=>{const f=file.files?.[0];if(!f)return;if(f.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type)){note('Choose a PNG, JPEG or WebP image under 8 MB.','عکس PNG، JPEG یا WebP زیر ۸ مگابایت انتخاب کن.');file.value='';return;}try{const bmp=await createImageBitmap(f);image=original=bmp;const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale);strokes=[];canvas.hidden=false;photoActions.hidden=false;redraw();}catch{note('Image could not be opened.','عکس باز نشد.');}};
+  photoBox.append(photoLabel,file,canvas,photoActions);review.insertBefore(photoBox,reviewActions);
+  const kind=node('select');kind.className='help-ticket-kind';const kinds=[['bug','Report a Bug','گزارش ایراد'],['player','Report a Player','گزارش بازیکن'],['suggestion','Suggestion','پیشنهاد'],['account','Account / Other','حساب / موارد دیگر']];for(const [v,en,fa] of kinds){const opt=node('option',en);opt.value=v;kind.append(opt);}review.insertBefore(kind,photoBox);
   const login=node('a');login.hidden=true;login.target='_blank';login.rel='noopener noreferrer';
   login.href=accountURL(location.pathname);
   form.append(fieldLabel,entry,actions);
   frame.append(header,intro,contextChip,question,prompts,thread,rules,form,privacy,review,message,login);dialog.append(frame);document.body.append(dialog);
-  dialog.addEventListener('close',()=>trigger.focus());
+  dialog.addEventListener('close',()=>{trigger.focus();document.dispatchEvent(new Event('nardino-orbit-obstacles'));});
   document.addEventListener('languagechange',()=>{if(dialog.open)render();});
   const context=()=>({...(inlineTrigger?{game:'backgammon',view:inlineView}:supportPage(location.pathname,location.search)),online:navigator.onLine});
   const gameLabels={chess:['Chess','شطرنج'],backgammon:['Backgammon','تخته‌نرد'],nardino:['Nardino','ناردینو'],poker:['Poker','پوکر'],blackjack:['Blackjack','بلک‌جک'],hokm:['Hokm','حکم'],shalam:['Shalam','شلم'],'card-games':['Card Games','بازی‌های ورق']};
-  const viewLabels={lobby:['Online lobby','لابی آنلاین'],menu:['Menu','منو'],daily:['Daily Game','بازی روزانه'],tournament:['Tournaments','تورنمنت‌ها'],rules:['Rules','قوانین'],account:['Account','حساب'],history:['History','تاریخچه'],cards:['Card game','بازی ورق'],invitation:['Invitation','دعوت'],request:['Join request','درخواست ورود'],match:['Match','مسابقه'],spectator:['Spectator','تماشا']};
+  const viewLabels={shop:['Shop','فروشگاه'],lobby:['Online lobby','لابی آنلاین'],menu:['Menu','منو'],daily:['Daily Game','بازی روزانه'],tournament:['Tournaments','تورنمنت‌ها'],rules:['Rules','قوانین'],account:['Account','حساب'],history:['History','تاریخچه'],cards:['Card game','بازی ورق'],invitation:['Invitation','دعوت'],request:['Join request','درخواست ورود'],match:['Match','مسابقه'],spectator:['Spectator','تماشا']};
   render=()=>{
    const {game,view}=context();dialog.dir=fa()?'rtl':'ltr';
    contextChip.textContent=l(...gameLabels[game])+' · '+l(...viewLabels[view]);
    title.textContent=l('Nardino Help','راهنمای ناردینو');close.setAttribute('aria-label',l('Close help','بستن راهنما'));
-   intro.textContent=l('Get help without leaving this page. An online match keeps running.','بدون خروج از صفحه راهنمایی بگیر. بازی آنلاین همچنان ادامه دارد.');
+   intro.textContent=l('How can we help?','چطور می‌تونیم کمکت کنیم؟');back.setAttribute('aria-label',l('Back','برگشت'));
    question.textContent=l('What’s the problem?','چه مشکلی پیش اومده؟');
    prompts.replaceChildren(...helpOptions(context()).map(kind=>{
     const opt=button(topicTitle(kind,fa()),()=>selectTopic(kind));
@@ -92,12 +106,12 @@ function install(inlineTrigger=null){
     return opt;
    }));
    rules.textContent=l('Open Nardino Rules','باز کردن قوانین ناردینو');
-   fieldLabel.textContent=l('Or describe a different problem','یا مشکل دیگه‌ای رو بنویس');
+   fieldLabel.textContent=l('Chat with NARDINO','چت با ناردینو');
    entry.placeholder=l('Write what you saw…','بنویس چه چیزی دیدی…');
-   ask.textContent=l('Ask Help','از راهنما بپرس');report.textContent=l('Report to management','گزارش به مدیریت');
+   ask.textContent=l('Send','ارسال');report.replaceChildren();const supportIcon=node('img');supportIcon.src=iconURL('nardino-contact-support.svg');supportIcon.alt='';supportIcon.width=22;supportIcon.height=22;report.append(supportIcon,document.createTextNode(l('Contact Support','تماس با پشتیبانی')));photoLabel.textContent=l('Attach photo or screenshot · mark the issue in red','ضمیمه عکس یا اسکرین‌شات · محل ایراد را قرمز علامت بزن');undo.textContent=l('Undo','برگرداندن');clear.textContent=l('Clear marks','پاک کردن علامت‌ها');remove.textContent=l('Remove photo','حذف عکس');[...kind.options].forEach((o,i)=>o.textContent=l(kinds[i][1],kinds[i][2]));
    privacy.textContent=l('If an answer needs AI, the text and game section go to the AI provider when enabled. Do not include passwords or private links.','اگر پاسخ به AI نیاز داشته باشه و سرویس فعال باشه، متن گفتگو و نام بخش بازی به اون سرویس فرستاده می‌شه. رمز یا لینک خصوصی وارد نکن.');
    reviewTitle.textContent=l('Only this report and the game section go to management.','فقط همین گزارش و نام بخش بازی برای مدیریت می‌رود.');
-   submitReport.textContent=l('Send report','ارسال گزارش');keep.textContent=l('Cancel','انصراف');login.textContent=l('Sign in to Nardino','ورود به ناردینو');
+   submitReport.textContent=l('Submit ticket','ثبت تیکت');keep.textContent=l('Cancel','انصراف');login.textContent=l('Sign in to Nardino','ورود به ناردینو');
   };
   function add(text,own=false){
    const item=node('div');item.className=own?'help-line own':'help-line';item.append(node('strong',own?l('You','شما'):l('Nardino Help','راهنمای ناردینو')),node('div',text));thread.append(item);
@@ -164,9 +178,12 @@ function install(inlineTrigger=null){
    const {game,view,online}=context();
    setBusy(true);login.hidden=true;note('Sending…','در حال ارسال…');
    try{
-    const sent=await sendSupport('contact','Game Help · '+game+' / '+view,cleanInput()+'\n\nDevice reports network: '+(online?'connected':'offline'));
+    const number='ND-'+crypto.randomUUID().slice(0,8).toUpperCase();
+    if(previewOnly){note('Preview only · ticket '+number+' (not sent to management).','پیش‌نمایش تیکت '+number+' (برای مدیریت ارسال نشد).');return;}
+    if(original){note('Photo attachment storage is not activated yet. Your photo stays on this device.','فضای امن ذخیره عکس هنوز فعال نشده؛ عکس روی دستگاه شما می‌ماند.');return;}
+    const sent=await sendSupport('contact',number+' · '+kind.value+' · '+game+' / '+view,cleanInput()+'\n\nDevice reports network: '+(online?'connected':'offline'));
     if(!sent){login.hidden=false;note('Sign in, then come back and send the report.','اول وارد حساب شو، بعد برگرد و گزارش را بفرست.');return;}
-    review.hidden=true;entry.value='';note('Report sent to Nardino management.','گزارش برای مدیریت ناردینو ارسال شد.');
+    review.hidden=true;entry.value='';note('Ticket '+number+' sent to Nardino support.','تیکت '+number+' برای پشتیبانی ناردینو ارسال شد.');
    }catch{note('Could not send. Your report is still here.','ارسال نشد. متن گزارش هنوز اینجاست.');}
    finally{setBusy(false);}
   }
@@ -179,6 +196,7 @@ function install(inlineTrigger=null){
    review.hidden=true;rules.hidden=true;setBusy(true);login.hidden=true;note('Checking…','در حال بررسی…');
    try{
     if(!navigator.onLine){answerQuick('connection');message.textContent='';return;}
+    if(previewOnly){note('AI is not connected in this preview. Quick help still works.','اتصال AI در این پیش‌نمایش فعال نیست؛ راهنمای فوری کار می‌کند.');return;}
     const account=await verifiedSession();
     if(!account){login.hidden=false;note('Sign in to use AI chat. Quick help still works.','برای گفت‌وگو با AI وارد حساب شو. راهنمای فوری بدون ورود هم کار می‌کند.');return;}
     const messages=[...history,{role:'user',content:draft}];
