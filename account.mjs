@@ -1,5 +1,5 @@
 import {isReadableUsername,isStoredUsername} from './username-rules.mjs?v=516';
-import {profileCountry,profileFlag,suggestedProfileCountry} from './profile-flag.mjs?v=lobby-flags1';
+import {profileCountry,profileFlag,suggestedProfileCountry} from './profile-flag.mjs?v=687-country-picker';
 import {confirmationText,pendingConfirmationText,successConfirmationText,normalizeRegistrationLanguage,supportedLanguages} from './account-confirm-locales.mjs?v=149';
 import {cropPhoto} from './avatar-crop.mjs?v=548';
 import {passwordGuide} from './registration-password.mjs?v=12-characters';
