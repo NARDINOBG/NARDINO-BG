@@ -98,7 +98,7 @@ async function backgammonLearning(){
   wrap.append(choices,picture('backgammon'));
   return;
  }
- const response=await fetch('./backgammon-learning.json?v=348');
+ const response=await fetch('./backgammon-learning.json?v=693');
  if(!response.ok)throw new Error('Could not load the rules');
  const data=await response.json();
  const chapters=[data.common[0],data[format][0],...data.common.slice(1),...data[format].slice(1)];

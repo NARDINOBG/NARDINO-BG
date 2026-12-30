@@ -494,17 +494,17 @@
     {
       "id": "touch-move",
       "title": [
-        "Touch-move and finishing a turn",
-        "مهرهٔ لمس‌شده و پایان نوبت"
+        "Completing a move and finishing a turn",
+        "قطعی‌شدن حرکت و پایان نوبت"
       ],
       "paragraphs": [
         [
-          "At a traditional in-person table, play a touched checker if it has a legal continuation. If it cannot legally move, restore it and select a different checker. A completed legal move stands. At an agreed shared-dice table, the next player may pick up the shared dice once the final legal move has been played.",
-          "در بازی سنتی حضوری، اگر مهرهٔ لمس‌شده حرکت قانونی دارد، همان مهره را بازی کن. اگر حرکت مجاز ندارد، آن را سر جایش بگذار و مهرهٔ دیگری انتخاب کن. حرکت قانونی انجام‌شده به قوت خود می‌ماند. اگر دو طرف با یک جفت تاس مشترک بازی می‌کنند، بعد از اجرای آخرین حرکت مجاز، حریف می‌تواند تاس‌ها را بردارد و نوبتش را شروع کند."
+          "In NARDINO’s Traditional Iranian game, touching or dragging a checker without completing a legal move does not commit the player to that checker. The player may choose another legal checker. A completed legal move stands and cannot be undone.",
+          "در بازی سنتی ایرانی ناردینو، لمس یا کشیدن مهره بدون انجام حرکت قانونی، بازیکن را ملزم به بازی‌کردن همان مهره نمی‌کند. می‌توان مهرهٔ قانونی دیگری را انتخاب کرد. حرکت قانونیِ انجام‌شده قطعی است و برگشت ندارد."
         ],
         [
-          "Make clear when your move is final. If a move is illegal, restore the position and use the same roll. Do not treat a correction of an illegal move as permission to take back a legal, completed turn. If your table uses a different touch convention, agree on it before play.",
-          "روشن کنید حرکت چه موقع قطعی است. اگر حرکت غیرقانونی بود، مهره‌ها را به جای قبل برگردانید و همان تاس را بازی کنید. اصلاح حرکت غیرقانونی به معنی اجازهٔ پس‌گرفتن نوبتِ قانونی و کامل‌شده نیست. اگر برای لمس مهره رسم دیگری دارید، پیش از بازی بر سرش توافق کنید."
+          "A move is final when the checker is placed on a legal destination. An invalid drop restores the checker without consuming a die. Once all legal moves are played, the turn ends under NARDINO’s Iranian rules.",
+          "وقتی مهره روی مقصد قانونی گذاشته شد، حرکت قطعی است. رهاکردن مهره در مقصد غیرمجاز، آن را بدون مصرف تاس به جای قبلی برمی‌گرداند. پس از انجام تمام حرکت‌های مجاز، نوبت طبق قوانین ایرانی ناردینو پایان می‌یابد."
         ]
       ]
     }

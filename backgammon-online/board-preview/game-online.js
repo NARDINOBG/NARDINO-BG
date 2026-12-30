@@ -16,7 +16,7 @@ const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const position=(x,y)=>'left:'+(100*x/boardWidth)+'%;top:'+(typeof y==='string'?y:y/8.52+'%');
 const pointKey=(number,index)=>number*5+index;
 const checker=(side,x,y,id,label='',barEnd=false)=>'<span '+(barEnd?'data-bar-end ':'')+'class="checker '+side+'" style="'+position(x,y)+';width:'+(geometry?100*geometry.diameter*geometry.checkerVisualScale/boardWidth:68/18.46)+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
-let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, lockedSource=null, lockVersion=null,mute=false;
+let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, mute=false;
 const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
 const forcedAuto=el('forced-auto');
 forcedAuto.hidden=!api()?.setAutoForcedMove;
@@ -81,8 +81,7 @@ function render(data){
   surface.previewSetReplayAppearance?.(reviewing);
   if(!reviewing)surface.previewBoardForStyle?.(data.traditional);
  }
- if(lockVersion!==data.version){lockedSource=null;lockVersion=data.version;}
- const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.filter(m=>!data.traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]):[]);
+ const turn=g.turn===role,rolled=['move','ready_end'].includes(g.phase),targets=new Set(enabled?moves.map(m=>m[0]):[]);
  // A blocked roll can pass the turn in the same server update as the actual roll.
  const passedRoll=!data.readOnly&&g.phase==='roll'&&/^No legal moves\. Turn passed\.$/i.test(g.last||'')&&
   ['w','b'].includes(g.turn)&&Array.isArray(g.dice)&&g.dice.length===2&&g.dice.every(d=>Number.isInteger(d)&&d>=1&&d<=6);
@@ -269,7 +268,7 @@ board.addEventListener('pointerdown',event=>{
  const source=event.target.closest('.spot[data-point]');
  if(!source)return;
  const from=Number(source.dataset.point),moves=snapshot.moves.filter(move=>move[0]===from);
- if(!moves.length||(snapshot.traditional&&lockedSource!==null&&from!==lockedSource))return;
+ if(!moves.length)return;
  const barChecker=from===0?el('pieces').querySelector('.checker.'+snapshot.role+'[data-bar-end]'):null;
  const paths=api()?.checkerDragPaths?.(from)||[];
  checkerDrag={id:event.pointerId,x:event.clientX,y:event.clientY,from,moves,paths,version:snapshot.version,markers:[],ghost:null,barChecker};
@@ -281,7 +280,6 @@ board.addEventListener('pointermove',event=>{
  if(!drag.ghost){
   if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7)return;
   suppressDragClick=true;
-  if(snapshot.traditional){lockedSource=drag.from;lockVersion=snapshot.version;}
   if(!event.target.hasPointerCapture(event.pointerId))board.setPointerCapture(event.pointerId);
   board.classList.add('dragging-checker');
   const origin=board.getBoundingClientRect();
@@ -312,7 +310,7 @@ function releaseChecker(event){
  const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
- if(target===false||target==null||!snapshot||snapshot.version!==drag.version||!active(snapshot)){if(snapshot?.traditional&&lockedSource!==null)render(snapshot);return;}
+ if(target===false||target==null||!snapshot||snapshot.version!==drag.version||!active(snapshot))return;
  const combined=drag.paths.filter(p=>p.to===target&&p.moves.length>1),preferred=dice.at(-1);
  const path=combined.find(p=>p.moves[0][2]===preferred)||combined[0];
  if(path){act('move_path',{moves:path.moves});return;}
@@ -330,7 +328,7 @@ board.addEventListener('click',event=>{
  event.preventDefault();event.stopImmediatePropagation();
 },true);
 el('targets').onclick=event=>{
- const point=event.target.closest('[data-point]');if(!point||!snapshot||(snapshot.traditional&&lockedSource!==null&&Number(point.dataset.point)!==lockedSource))return;
+ const point=event.target.closest('[data-point]');if(!point||!snapshot)return;
  const options=snapshot.moves.filter(m=>m[0]===Number(point.dataset.point));
  const preferred=dice.at(-1);
  const preferredPlayable=options.some(m=>m[2]===preferred);
