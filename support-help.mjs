@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=634',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=654',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');

@@ -93,3 +93,14 @@ body:has([data-nardino-help]:not([hidden],.board-toolbar-control)) button:is([da
 /* v634: bring chosen image into view and leave gutters to swipe */
 #nardino-help-panel .help-photo{overflow:visible;min-width:0}#nardino-help-panel .help-markup{width:auto;height:auto;max-width:calc(100% - 16px);max-height:min(40dvh,340px);margin:4px auto 5px;object-fit:contain;touch-action:none}#nardino-help-panel .help-photo-actions{touch-action:pan-y}
 @media(orientation:portrait) and (max-width:620px){#nardino-help-panel .help-markup{max-width:calc(100% - 24px);max-height:38dvh;margin-inline:auto}#nardino-help-panel .help-photo{padding-inline:14px;touch-action:pan-y}#nardino-help-panel .help-markup{touch-action:none}}
+
+/* v654: side-by-side panels share the same top and bottom. Stretch the
+   support description, not the photo controls; portrait keeps natural scrolling. */
+@media(min-width:621px), (orientation:landscape){
+ #nardino-help-panel[open]{align-items:stretch}
+ #nardino-help-panel .nardino-help-frame{align-self:stretch;box-sizing:border-box;min-height:0}
+ #nardino-help-panel .help-support-frame{display:flex;flex-direction:column;align-items:stretch}
+ #nardino-help-panel .help-support-frame .help-review{display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+ #nardino-help-panel .help-support-frame .help-review> :not(textarea){flex-shrink:0}
+ #nardino-help-panel .help-support-frame .help-review textarea{flex:1 0 92px;min-height:92px;max-height:none;resize:vertical}
+}
