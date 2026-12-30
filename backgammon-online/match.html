@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','703');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','704');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'703'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'704'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -914,7 +914,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'703'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'704'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1432,7 +1432,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'703',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'704',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1695,7 +1695,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const hasClock=Number.isFinite(remainingMs)&&!game?.matchFinished;
   const checking=!local&&!hasClock&&opponentConnectionCheck&&!game?.matchFinished;
   clock.hidden=(!hasClock&&!checking)||connectionLost;
-  const budget=$('connectionBudget');budget.hidden=!connectionLost||!!game?.matchFinished;
+  const budget=$('connectionBudget');budget.hidden=!connectionLost||!!game?.matchFinished||(recentPresence()&&game?.webDisconnectSide!==role);
   function paintText(label,output,title){
    const text=hasClock?fmtTime(Math.max(0,remainingMs/1000)):'';
    if(label.textContent!==title)label.textContent=title;
@@ -1707,8 +1707,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
 
  }
  setInterval(renderDisconnectClock,250);
- let lastServerSuccessAt=Date.now();
+ let lastServerSuccessAt=Date.now(),lastPresenceSuccessAt=0;
  const CONNECTION_STALE_MS=12000;
+ const recentPresence=()=>navigator.onLine!==false&&Date.now()-lastPresenceSuccessAt<10000;
  const conflictMessage=fa?'یکی از بازیکنان هنوز در مسابقهٔ آنلاین دیگری است. پس از پایان آن مسابقه دوباره وارد شوید.':'A player is already in another online match. Try again after that match ends.';
  function showMatchConflict(){
    window.nardinoMatchResume?.clear(roomId);
@@ -1721,8 +1722,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    if(!room||game?.matchFinished)return;
    if(!connectionLost)localOfflineAt=Date.now();
    connectionLost=true;renderDisconnectClock();
-   $('connectionTitle').textContent=fa?'ارتباط با مسابقه قطع شده':'Match connection lost';
-   $('connectionMessage').textContent=message||(fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.');
+   const reachable=recentPresence();
+   $('connectionTitle').textContent=reachable?(fa?'پاسخ مسابقه با تأخیر است':'Match response delayed'):(fa?'ارتباط با مسابقه قطع شده':'Match connection lost');
+   $('connectionMessage').textContent=message||(reachable?(fa?'منتظر پاسخ سرور بمانید.':'Waiting for the game server.'): (fa?'در حال تلاش برای اتصال مجدد هستیم. مسابقه را ترک نکنید.':'Trying to reconnect. Please keep this match open.'));
    $('connectionPanel').classList.remove('hidden');
    set('serverState',fa?'در حال اتصال مجدد…':'Reconnecting…');
  }
@@ -1736,7 +1738,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  window.addEventListener('offline',()=>{clearTimeout(visibilityPresenceTimer);showConnectionLost();});
  function reconnectToBoard(){
-   if(room)void sendPresenceHeartbeat().then(()=>{refreshGame();pollQuickChat()});
+   if(room){void sendPresenceHeartbeat();void refreshGame();void pollQuickChat();}
  }
  window.addEventListener('pageshow',e=>{matchPageDeparting=false;if(e.persisted)reconnectToBoard()});
  window.addEventListener('online',reconnectToBoard);
@@ -1753,12 +1755,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // Routine sync reads the RLS-protected row without taking a write lock.
    // The authoritative RPC is reserved for initialization, expiry and actual disconnect adjudication.
    const due=!!game&&!game.pendingOffer&&!game.webDisconnectAt&&game.phase!=='finished'&&['w','b'].includes(clockOwner())&&clockElapsed()>=12+bankAvailable(clockOwner());
-   const authoritative=!game||!!game.webDisconnectAt||opponentDeadline>0||due||game.phase==='finished'&&!game.matchFinished;
-   if(authoritative&&presenceHeartbeatBusy)return;
+   const needsAuthority=!game||!!game.webDisconnectAt||opponentDeadline>0||due||game.phase==='finished'&&!game.matchFinished;
+   // A delayed heartbeat must never prevent a fresh read of the game.
+   const authoritative=needsAuthority&&!presenceHeartbeatBusy;
    fetchBusy=true;
    const requestRevision=authoritativeActionRevision;
    const requestStartedAt=Date.now();
-   try{const {data,error}=await (authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_v2_preview':strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());if(error)throw error;
+   const controller=typeof AbortController==='function'?new AbortController():null;
+   const timeout=controller?setTimeout(()=>controller.abort(),9000):null;
+   try{const request=(authoritative?sb.rpc(openingClockEnabled()&&(!game||game.phase==='opening')?'nardino_web_opening_clock_v2_preview':strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:'open'}):sb.from('nardino_live_matches').select('state,version').eq('room_id',roomId).single());
+     const {data,error}=await (controller&&typeof request.abortSignal==='function'?request.abortSignal(controller.signal):request);if(error)throw error;
      // A slow poll must never overwrite a more recent successful move.
      if(!data?.state||!Number.isFinite(Number(data.version)))throw new Error('Invalid match response');
      if(requestRevision!==authoritativeActionRevision||Number(data.version)<version)return;
@@ -1783,7 +1789,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        $('serverState').classList.add('error');
      }
    }
-   finally{fetchBusy=false}
+   finally{clearTimeout(timeout);fetchBusy=false}
  }
  // A hidden tab still has a connection. Send lightweight presence, not game/chat polling.
  let presenceHeartbeatSupported=true;
@@ -1819,6 +1825,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(matchPageDeparting)return;
      const responseEnd=Date.now();
      if(error)throw error;
+     lastPresenceSuccessAt=responseEnd;
+     if(connectionLost)showConnectionLost();
      const serverStamp=Date.parse(data?.serverTime);
      if(Number.isFinite(serverStamp))syncServerClock(serverStamp,requestStart,responseEnd);
      if(Number.isFinite(data?.ownRemainingMs)){
@@ -1948,7 +1956,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     loadMatchProgress();
     if(room.friendly_private){
      // Friendly matches support the same quick messages and stickers as Play Online.
-     import('./friendly-voice.mjs').then(m=>m.attachFriendlyVoice(roomId)).catch(()=>{});
+     import('./friendly-voice.mjs?v=704-idle-poll').then(m=>m.attachFriendlyVoice(roomId)).catch(()=>{});
     }
     void import('../player-friends.mjs').then(({bindPlayerProfile,recordPlayerGame})=>{
      void recordPlayerGame('backgammon',roomId).catch(()=>{});
@@ -2054,8 +2062,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
         :base+Math.floor(Math.random()*(game?.turn!==role?450:1000));
       setTimeout(async()=>{
         if(!document.hidden){
-         if(connectionLost||sentBackground===true)await sendPresenceHeartbeat();
-         refreshGame();
+         if(connectionLost||sentBackground===true)void sendPresenceHeartbeat();
+         void refreshGame();
         }
         scheduleMatchPoll();
       },delay);

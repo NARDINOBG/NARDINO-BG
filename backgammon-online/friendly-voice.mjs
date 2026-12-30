@@ -91,9 +91,13 @@ export async function attachFriendlyVoice(room){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  addEventListener('pagehide',()=>{stop();player.pause();});
  setInterval(status,180);
+ let lastVoicePollAt=0;
  setInterval(async()=>{
   if(polling||document.hidden)return;
-  polling=true;
+  const usingVoice=allowedToPlay||pressed||requesting||playing||!!occupied;
+  const now=Date.now();
+  if(!usingVoice&&now-lastVoicePollAt<2100)return;
+  lastVoicePollAt=now;polling=true;
   try{
    const state=await api.rpc('voice_state',{...args,p_after:cursor});panel.hidden=!state;
    if(!state){stop();player.pause();queue=[];return;}
