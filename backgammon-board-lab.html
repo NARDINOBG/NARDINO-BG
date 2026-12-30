@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="637">
+<meta name="board-preview-version" content="638">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2599,6 +2599,23 @@ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-invite-setup[data-room-f
   min-block-size:var(--mode-height)!important;block-size:var(--mode-height)!important;max-block-size:var(--mode-height)!important;
   height:var(--mode-height)!important;min-height:var(--mode-height)!important;
   padding-block:1px!important;align-content:center;
+ }
+}
+/* Anchor the menu under the fixed logo and budget room for all 5 rows and the dice. */
+@media(orientation:landscape) and (max-height:500px){
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]):not([data-lab-picker]){
+  padding-block-start:var(--nd-fixed-content-top)!important;
+  padding-block-end:max(5px,env(safe-area-inset-bottom,0px))!important;
+  grid-template-rows:max-content!important;align-content:start!important;overflow:hidden!important;overscroll-behavior:none;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{
+  --mode-height:clamp(28px,calc((100svh - var(--nd-fixed-content-top) - max(5px,env(safe-area-inset-bottom,0px)) - 68px)/5),40px)!important;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"] :is(#lab-entry-title,.lab-quick-title){
+  font-size:clamp(13px,4.2svh,17px)!important;line-height:1!important;
+ }
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"] :is(#lab-entry-ai-label,.lab-quick-caption){
+  font-size:clamp(9px,2.65svh,11px)!important;line-height:1!important;
  }
 }
 </style>
