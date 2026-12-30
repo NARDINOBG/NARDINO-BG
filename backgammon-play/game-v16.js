@@ -618,10 +618,11 @@ function recordGuestTrialResult(){
 function guestResultRequiresSignIn(){
  return guestPreview&&(el('board').hasAttribute('data-guest-hand-complete')||el('board').previewGuestHandConsumed?.()===true);
 }
-let previewResultDock=null;
+let previewResultDock=null,cpuResultExit=null;
+const simpleCPUResult=()=>!!preview&&singleHandComputer&&!previewAnalysisFromArchive;
 function syncPreviewResultDock(){
  if(!previewResultDock)return;
- const show=game?.phase==='finished'&&el('result').hidden&&el('match-inspect').hidden&&el('daily-level').hidden;
+ const show=!simpleCPUResult()&&game?.phase==='finished'&&el('result').hidden&&el('match-inspect').hidden&&el('daily-level').hidden;
  previewResultDock.hidden=!show;
  el('result-reopen').hidden=false;
  const next=el('preview-result-new'),fa=document.documentElement.lang==='fa';
@@ -1436,14 +1437,16 @@ function showResult(withSound=true){
  el('result-score').textContent=computer&&!simpleResult?matchScore():'';
  el('result-score').hidden=simpleResult;
  el('result-close').setAttribute('aria-label',fa?'بستن نتیجه':'Close result');
+ el('result-close').hidden=!!cpuResultExit&&simpleResult;
+ if(cpuResultExit){cpuResultExit.hidden=!simpleResult;cpuResultExit.textContent=fa?'خروج':'Exit';result.toggleAttribute('data-cpu-simple-actions',simpleResult);}
  el('result-review').hidden=!computer;
  el('result-analysis').hidden=!computer;
  el('result-review').textContent=fa?'مرور بازی':'Review';
  el('result-analysis').textContent=fa?'تحلیل بازی':'Analysis';
  el('result-again').hidden=!!preview&&!(singleHandComputer&&final&&!previewAnalysisFromArchive);
- el('result-again').textContent=guestResultRequiresSignIn()?(fa?'ورود برای بازی بعدی':'Sign in to play again'):final?(preview?(fa?'بازی جدید':'New Game'):(fa?'بازی جدید':'New Game')):(fa?'دست بعدی':'Next Game');
+ el('result-again').textContent=guestResultRequiresSignIn()?(fa?'ورود برای بازی بعدی':'Sign in to play again'):simpleResult?(fa?'بازی دوباره':'Play Again'):final?(fa?'بازی جدید':'New Game'):(fa?'دست بعدی':'Next Game');
  if(!simpleResult&&!abandoned&&(!preview||!reducedMotion()))celebrate(el('confetti'),won);
- el('result-close').focus();
+ (el('result-close').hidden?el('result-again'):el('result-close')).focus();
  if(abandoned||!withSound||(preview&&document.documentElement.dataset.labGameSound==='off'))return;
  const resultSoundKey=(account?.user.id||'local')+':'+practiceMatch+':'+handNumber;
  if(won)playVictory(audio,resultSoundKey);
@@ -1736,9 +1739,15 @@ function returnToResult(){
 el('result-again').onclick=advanceAfterResult;
 el('result-review').onclick=()=>openInspect('review');
 el('result-analysis').onclick=()=>openInspect('analysis');
-el('result-close').onclick=()=>{closeResult();rememberPreviewAnalysis('dock');(previewResultDock&&!previewResultDock.hidden?el('result-reopen'):el('go')).focus();};
+el('result-close').onclick=()=>{if(el('result-close').hidden)return;closeResult();rememberPreviewAnalysis('dock');(previewResultDock&&!previewResultDock.hidden?el('result-reopen'):el('go')).focus();};
 el('result-reopen').onclick=()=>showResult(false);
 if(preview){
+ if(computer){
+  cpuResultExit=document.createElement('button');cpuResultExit.id='cpu-result-exit';cpuResultExit.type='button';cpuResultExit.hidden=true;cpuResultExit.textContent='Exit';
+  cpuResultExit.onclick=()=>{forgetPreviewAnalysis();if(el('board').previewExitUrl)location.replace(el('board').previewExitUrl);};
+  const controls=el('result').querySelector('.result-controls');controls.dir='ltr';controls.prepend(cpuResultExit);
+  const css=document.createElement('style');css.textContent=`#board #result[data-cpu-simple-actions] #result-close[hidden],#board #result #cpu-result-exit[hidden]{display:none!important}#board #result[data-cpu-simple-actions] #result-again{background:linear-gradient(155deg,#207b4a,#10452a)!important;border-color:#7be3a0!important;color:#f1fff3!important}#board #result[data-cpu-simple-actions] #cpu-result-exit{background:linear-gradient(155deg,#a73742,#5c1826)!important;border-color:#ff9393!important;color:#fff0ef!important}`;document.head.append(css);
+ }
  previewResultDock=document.createElement('nav');
  previewResultDock.className='lab-result-choice-dock';previewResultDock.hidden=true;previewResultDock.dir='ltr';
  const exit=document.createElement('button');exit.id='preview-result-exit';exit.type='button';
@@ -1825,7 +1834,7 @@ function closeLiveReview(refocus=true){
  liveReviewInert.clear();
  refreshLiveReviewNav();
  if(refocus){
-  if(!el('result').hidden)el('result-close').focus();
+  if(!el('result').hidden)(el('result-close').hidden?el('result-again'):el('result-close')).focus();
   else el('live-review-prev').focus();
  }
 }
@@ -1857,7 +1866,7 @@ document.addEventListener('keydown',event=>{
  }
  if(event.key!=='Escape')return;
  if(!el('match-inspect').hidden)returnToResult();
- else if(!el('result').hidden)el('result-close').click();
+ else if(!el('result').hidden&&!el('result-close').hidden)el('result-close').click();
 });
 document.addEventListener?.('click',()=>{
  const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -2045,7 +2054,7 @@ if(daily){
   recordGuestTrialResult();
   if(!restored){dailyLevel='expert';reset();}
   if(analysisRestored){
-   if(endView==='dock')closeResult();
+   if(endView==='dock'&&!simpleCPUResult())closeResult();
    else if((endView==='analysis'||endView==='review')&&reviewFrames.length)openInspect(endView);
    else showResult(false);
   }
