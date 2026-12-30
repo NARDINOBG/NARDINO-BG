@@ -40,8 +40,8 @@ html.lab-online-board #board #profile-right .nd-opponent-bank.critical{color:#ff
 
 /* Subtle turn illumination, preserves each approved board material and colour. */
 html.lab-online-board #board[data-online-checker-turn="w"] #pieces .checker.w,
-html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.b{filter:brightness(1.13)}
+html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.b{filter:brightness(1.22)}
 html.lab-online-board #board[data-online-checker-turn="w"] #pieces .checker.b,
-html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.w{filter:brightness(.88)}
+html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.w{filter:brightness(.60)}
 html.lab-online-board #board #pieces .checker{transition:filter .18s ease}
 @media(prefers-reduced-motion:reduce){html.lab-online-board #board #pieces .checker{transition:none}}
