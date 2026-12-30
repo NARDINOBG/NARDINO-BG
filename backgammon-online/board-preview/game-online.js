@@ -137,8 +137,10 @@ function render(data){
  el('cube').dataset.owner=g.cubeOwner?(g.cubeOwner===role?'w':'b'):'center';
  setRuleControl('cube',data.traditional,!enabled||!turn||g.phase!=='roll'||!!data.cubeLocked);
  setRuleControl('undo',data.traditional,!enabled||!turn||!rolled||!g.undoStack?.length);
- el('chat').disabled=!!data.readOnly||!!data.connectionLost||!data.chatSupported||g.matchFinished===true;
- if(el('chat').disabled)chatOpen=false;
+ // Quick chat is available for either active player, regardless of whose turn it is.
+ const chatAvailable=!data.readOnly&&!data.connectionLost&&data.chatSupported&&g.matchFinished!==true;
+ el('chat').disabled=!chatAvailable;
+ if(!chatAvailable)chatOpen=false;
  el('quick-chat').hidden=!chatOpen;
  el('flag').disabled=!enabled||!data.canResign;
  const message=data.readOnly?'':data.connectionLost?'Reconnecting…':passedRoll||noMoves?

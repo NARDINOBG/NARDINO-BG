@@ -940,7 +940,7 @@ function render(){
  const turnSide=game.phase==='finished'||game.cubeOffer?null:opening?openingRoller:game.turn;
  // Computer games have no quick chat.
  el('chat').disabled=!!computer||game.phase==='finished'||!!game.cubeOffer||!!flagStage||
-   (!!preview&&(turnSide!==opposite(view)||dailySettingsOpen()));
+   (!!preview&&dailySettingsOpen());
  if(el('chat').disabled||chatMuted)el('quick-chat').hidden=true;
  showTurn(turnSide,view,fa);
  el('go-label').textContent=rolling?(fa?'تاس…':'ROLLING'):computerTurn()?'CPU':game.phase==='finished'?(isFinal()?(fa?'بازی دوباره':'PLAY AGAIN'):(fa?'دست بعدی':'NEXT GAME')):
@@ -1044,7 +1044,7 @@ function activateGo(byComputer=false){
   game.blockedBarSide=skip?next:null;
   game.turn=skip?previous:next;
   lockedSource=null;game.phase='roll';game.remaining=[];if(!computer)diceOrder=[];undoStack=[];computerPlan=[];game.traditionalHitPoint=0;game.traditionalHitPoints=[];
-  startClock();el('quick-chat').hidden=true;el('flag-panel').hidden=true;flagStage=null;
+  startClock();if(computer)el('quick-chat').hidden=true;el('flag-panel').hidden=true;flagStage=null;
   if(skip)rollForTurn(rollDie(),rollDie());
  }
  render();
