@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
    const url=new URL(r.url);
    let fresh=fetch;
    if(self.location.hostname==='nardinobg.github.io'&&
-      /^\/NARDINO-BG\/(?:index\.html|backgammon-board-lab\.html)?$/.test(url.pathname)&&[null,'ai'].includes(url.searchParams.get('stage'))){
+      /^\/NARDINO-BG\/(?:index\.html|backgammon-board-lab\.html|backgammon-online\/match\.html)?$/.test(url.pathname)&&[null,'ai','online'].includes(url.searchParams.get('stage'))){
     url.searchParams.set('_ndnav',Date.now().toString(36));
     fresh=(request,options)=>fetch(url.href,{...options,credentials:request.credentials,headers:request.headers});
    }
