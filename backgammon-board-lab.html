@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="639">
+<meta name="board-preview-version" content="640">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=609">
 <script>
@@ -2631,6 +2631,27 @@ html.board-lab-page body.board-lab>.lab-entry:has(>.lab-invite-setup[data-room-f
 @keyframes nd-shop-die-jump{0%,23%,55%,100%{opacity:0;transform:translateY(0) rotate(0deg)} 26%{opacity:1;transform:translateY(-5px) rotate(-8deg)} 37%{opacity:1;transform:translateY(-25px) rotate(25deg)} 47%{opacity:1;transform:translateY(-13px) rotate(-12deg)} 51%{opacity:1;transform:translateY(0) rotate(0deg)} 54%{opacity:0;transform:translateY(2px)}}
 @keyframes nd-shop-open{0%,16%,58%,100%{transform:scaleY(.68)} 25%,49%{transform:scaleY(1.14)}}
 @keyframes nd-shop-settle{0%,45%,60%,100%{transform:none} 51%{transform:scale(1.04,.94)} 55%{transform:scale(.99,1.025)}}
+</style>
+<style id="nardino-menu-icon-axis-640">
+/* The five cards share a physical right-side pictogram center; the wide CPU
+   artwork has decorative roots so its bounding-box edge is not the anchor. */
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{
+ --nd-menu-icon-axis:clamp(44px,12.8vw,64px);
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]>:is(.lab-entry-ai,.lab-entry-mode){
+ position:relative;box-sizing:border-box;padding-right:calc(var(--nd-menu-icon-axis) + 30px);
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"] .lab-entry-ai-action{position:static}
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"] :is(.lab-entry-mode-icon,.lab-cpu-circuit-art){
+ position:absolute!important;right:var(--nd-menu-icon-axis)!important;left:auto!important;top:50%!important;bottom:auto!important;
+ transform:translate(50%,-50%)!important;margin:0!important;pointer-events:none;
+}
+html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"] .lab-nardino-shop-art{
+ width:min(calc(var(--mode-height) - 4px),clamp(52px,14.2svh,72px));height:min(calc(var(--mode-height) - 4px),clamp(52px,14.2svh,72px));
+}
+@media(orientation:landscape) and (max-height:500px){
+ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.lab-entry-card>.lab-entry-modes[data-launcher-count="5"]{--nd-menu-icon-axis:48px}
+}
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=shop-v639"></script>
 </body>
