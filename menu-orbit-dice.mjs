@@ -780,11 +780,14 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const desktopMenu=isMain&&!bounded&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
-  const tempo=desktopMenu ? .60 : 1;
+  const tempo=desktopMenu ? .28 : 1;
   const elapsed=(last?Math.max(0,Math.min(.05,(now-last)/1000)):0)*tempo;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
-   const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
+   const a=arrival;
+   // Limit the visible approach in real screen pixels on desktop only.
+   const approachStep=desktopMenu?Math.min(elapsed,((elapsed/tempo)*230*a.duration)/(Math.max(1,(width*.5-a.half+bodyRadius)*unit)*1.54)):elapsed;
+   a.t+=approachStep;const t=Math.min(1,a.t/a.duration);
    if(protectFirstImpact||pair.every(d=>dieHulls.has(d)))fitMacArrivalContact(pair,a,bodyRadius,height,isMain?laneTop:0);
    // Accelerate without a braking segment before first contact.
    const u=approachProgress(t);
@@ -823,9 +826,15 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    bank+=elapsed;
    for(let limit=0;bank>=dt&&(!desktopMac||limit<6);limit++){
     const steps=desktopMac?Math.min(12,Math.ceil(1+scatter)):Math.ceil(1+scatter);
-    for(let i=0;i<steps;i++)if(advanceOrbitPair(pair,width,dt/steps,height,blocks,bodyRadius,contact)){
+    for(let i=0;i<steps;i++){
+     // A restored pose or collision may carry a large impact multiplier.
+     // Cap the actual screen-space velocity, without changing the stored pose.
+     const fastest=desktopMenu?Math.max(...pair.map(d=>Math.hypot(d.vx,d.vy)*(d.impactFactor??1)*unit*tempo)):0;
+     const movementScale=desktopMenu?Math.min(1,65/Math.max(1,fastest)):1;
+     if(advanceOrbitPair(pair,width,dt/steps*movementScale,height,blocks,bodyRadius,contact)){
      pair.forEach(contact);
      if(landscape)spinKick=Math.max(spinKick,.38);
+     }
     }
     bank-=dt;
    }
@@ -839,7 +848,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
     if(now-mark.at>850){releasePinnedOrbit(d,width,height,blocks,bodyRadius,speed*(landscape?4:1));stallSamples.set(d,{x:d.x,y:d.y,at:now});}
    });
   }
-  const turnElapsed=elapsed*(landscape?2:1)*(1+spinKick);
+  const turnElapsed=elapsed*(landscape?2:1)*(1+(desktopMenu?Math.min(spinKick,.35):spinKick));
   spin+=turnElapsed;spinKick*=Math.exp(-elapsed*2.7);
   const artwork=now-lastArt>30;if(artwork)lastArt=now;
   pair.forEach((d,i)=>{
