@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','704');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','705');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'704'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'705'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -914,7 +914,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'704'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'705'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1158,12 +1158,13 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  function moves(){return legalMoves(game,role,room?.board_style==='traditional');}
  function checkerDragPaths(from){
-  if(!game||game.phase!=='move'||game.turn!==role||room?.board_style!=='modern')return [];
+  if(!game||game.phase!=='move'||game.turn!==role||!['modern','traditional'].includes(room?.board_style))return [];
+  const traditional=room.board_style==='traditional';
   const remaining=(game.remaining||[]).map(Number);
   if(remaining.length<2)return [];
   const paths=[];
   function follow(position,point,steps){
-   for(const move of legalMoves(position,role,false).filter(m=>m[0]===point)){
+   for(const move of legalMoves(position,role,traditional).filter(m=>m[0]===point)){
     const chain=[...steps,move];paths.push({to:move[1],moves:chain});
     if(move[1]!==25&&chain.length<remaining.length){
      const next=advanceForcedPosition(position,move);
@@ -1432,7 +1433,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'704',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'705',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1604,7 +1605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function action(kind,more={}){
    if(busy||!room)return;
-   if(kind==='move_path'&&(room.board_style!=='modern'||game?.phase!=='move'||game.turn!==role||!Array.isArray(more.moves)||more.moves.length<2||more.moves.length>4))return;
+   if(kind==='move_path'&&(!['modern','traditional'].includes(room.board_style)||game?.phase!=='move'||game.turn!==role||!Array.isArray(more.moves)||more.moves.length<2||more.moves.length>4))return;
    if((kind==='offer_resign'||kind==='forfeit_match')&&!canResign())return;
    if(kind!=='open'&&openingDisplayActive())return;
    if(kind==='undo'&&room.board_style==='traditional'&&!strictForcedTurns)return;
@@ -1615,7 +1616,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    busy=true;set('serverState',I.waiting);$('rollButton').disabled=true;
    const actionRequestStartedAt=Date.now();
    try{
-    const {data,error}=await (kind==='move_path'?sb.rpc('nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc(strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
+    const {data,error}=await (kind==='move_path'?sb.rpc(room.board_style==='traditional'?'nardino_web_traditional_chain_drag_preview_v705':'nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc(strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
     lastServerSuccessAt=actionResponseReceivedAt;
