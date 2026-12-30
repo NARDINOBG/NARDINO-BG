@@ -398,7 +398,17 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    const strip=((isMain&&(landscape||portraitLane))||(isRoom()&&portraitLane))&&unit>0?Math.max(0,(height-laneTop)*unit):Infinity;
    // Resize only the two decorative launcher dice on phones, not the logo die or desktop.
    const launcherScale=!bounded&&isMain&&phone.matches?(landscape?1.18:.82):1;
-   visualEdge=Math.min(edge*launcherScale,Math.max(14,(strip-3)*.69));
+   const priorEdge=Math.min(edge*launcherScale,Math.max(14,(strip-3)*.69));
+   if(!bounded&&isMain&&phone.matches){
+    if(landscape){
+     // On a wide phone the two side corridors are also available; don't
+     // unnecessarily cap the enlarged dice to the thin strip under the menu.
+     const menuBox=section.querySelector('.lab-entry-modes')?.getBoundingClientRect();
+     const side=menuBox&&unit>0?Math.max(0,menuBox.left-originX,originX+width*unit-menuBox.right):0;
+     const safeStrip=Math.max(strip,side);
+     visualEdge=Math.min(priorEdge*1.30,Math.max(14,(safeStrip-3)*.69));
+    }else visualEdge=priorEdge*.80;
+   }else visualEdge=priorEdge;
   }
   if(unit>0&&visualEdge>1){
    bodyRadius=(bounded?.84:radius/.47)*visualEdge/unit;
