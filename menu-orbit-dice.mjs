@@ -779,7 +779,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  }
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
-  const elapsed=last?Math.min(.05,(now-last)/1000):0;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
+  const desktopMenu=isMain&&!bounded&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
+  const tempo=desktopMenu ? .60 : 1;
+  const elapsed=(last?Math.max(0,Math.min(.05,(now-last)/1000)):0)*tempo;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
   if(pickerBlock&&arrival)arrival=null;
   if(arrival){
    const a=arrival;a.t+=elapsed;const t=Math.min(1,a.t/a.duration);
