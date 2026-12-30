@@ -1275,7 +1275,6 @@ el('chat').onclick=()=>{
   chatMuted=false;
   el('chat').setAttribute('aria-pressed','false');
   el('chat').setAttribute('aria-label','Quick chat');
-  return;
  }
  el('quick-chat').hidden=!el('quick-chat').hidden;
  if(preview&&!el('quick-chat').hidden)for(const button of el('chat-options').querySelectorAll('button.emoji'))reactionPickerArt(button,phrases[Number(button.dataset.phrase)]);

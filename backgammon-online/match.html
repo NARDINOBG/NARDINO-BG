@@ -615,8 +615,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   void reactionPicker.then(({reactionPickerArt})=>{for(const [button,phrase] of stickerButtons)reactionPickerArt(button,phrase);}).catch(()=>{});
  }
  let chatSupported=true,chatCursor=0,chatFetchBusy=false,chatSendBusy=false,chatBubbleTimeouts={w:null,b:null},chatLastSentAt=0,chatSentHand=0,chatSentCount=0;
+ let chatMuted=false,chatMuteCutoff=0;
+ const chatMuteKey=()=>uid&&roomId?'nardino-chat-mute:'+uid+':'+roomId:null;
+ function loadChatMute(){try{const key=chatMuteKey(),state=key?JSON.parse(localStorage.getItem(key)||'{}'):{};chatMuted=state.muted===true;chatMuteCutoff=Number(state.cutoff)||0;}catch{}}
+ function setChatMuted(value){chatMuted=!!value;if(!chatMuted)chatMuteCutoff=Date.now();try{const key=chatMuteKey();if(key)localStorage.setItem(key,JSON.stringify({muted:chatMuted,cutoff:chatMuteCutoff}));}catch{}for(const side of ['w','b']){clearTimeout(chatBubbleTimeouts[side]);const bubble=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');bubble.hidden=true;bubble.textContent='';}if(chatMuted)setQuickChatMenu(false);}
  function showQuickChatBubble(side,phrase){
-   if(!CHAT_PHRASES.includes(phrase))return;
+   if(chatMuted||!CHAT_PHRASES.includes(phrase))return;
    const el=$(side==='w'?'quickChatBubbleW':'quickChatBubbleB');
    clearTimeout(chatBubbleTimeouts[side]);el.dataset.chatKind=CHAT_WORDS.includes(phrase)?'text':'emoji';el.textContent=phrase;el.hidden=false;
    chatBubbleTimeouts[side]=setTimeout(()=>{el.hidden=true},5000);
@@ -643,14 +647,14 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        const id=Number(msg.id);
        if(!Number.isSafeInteger(id)||id<=chatCursor)continue;
        chatCursor=id;
-       if(msg.sender_id===uid)continue;
+       if(msg.sender_id===uid||chatMuted||(chatMuteCutoff&&Date.parse(msg.created_at)<=chatMuteCutoff))continue;
        if(msg.sender_id===room.host_id)showQuickChatBubble('w',msg.phrase);
        else if(msg.sender_id===room.guest_id)showQuickChatBubble('b',msg.phrase);
      }
    }catch(_e){}finally{chatFetchBusy=false}
  }
  async function sendQuickChat(phrase){
-   if(!room||!chatSupported||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
+   if(!room||!chatSupported||chatMuted||chatSendBusy||!CHAT_PHRASES.includes(phrase))return;
    const hand=Math.max(1,Number(game?.gameNumber)||1);
    if(chatSentHand!==hand){chatSentHand=hand;chatSentCount=0}
    if(chatSentCount>=10){toast(fa?'سهمیه ۱۰ پیام این دست تمام شده؛ دست بعد دوباره فعال می‌شود.':'10 quick chats used this game. Available again next game.');return}
@@ -1230,7 +1234,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       cachedLegalDice=[...new Set(turnMoves.map(move=>move[2]))];
      }
      const chatText=id=>{const node=$(id);return node.hidden?'':node.textContent};
-     return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,fa,canResign:canResign(),traditional:room.board_style==='traditional',
+     return {game,role,version,busy:busy||!!game.webDisconnectAt,connectionLost,chatSupported,chatMuted,fa,canResign:canResign(),traditional:room.board_style==='traditional',
       cubeLocked:cubeLockReason(),moves:cachedMoves,legalDice:cachedLegalDice,openingDisplay:openingDisplayActive(),
       autoRoll:autoRollEnabled(),matchLength:(parseInt(room.match_length,10)||1)+(fa?' امتیاز':' PT'),
       names:{w:room.host_name||'Host',b:room.guest_name||'Guest'},
@@ -1252,6 +1256,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     },
     resign:openResignDialog,
     chat:sendQuickChat,
+    setChatMuted,
     phrases:CHAT_PHRASES.slice()
    };
    const frame=document.createElement('iframe');
@@ -1262,7 +1267,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'658',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'660',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1718,6 +1723,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     }
     uid=data.session?.user?.id;
     if(!uid)throw new Error(I.deny);
+    loadChatMute();
     const archived=await loadServerReplay().catch(()=>null);
    if(archived&&useServerReplay(archived)){
     room={id:roomId,host_name:archived.host_name,guest_name:archived.guest_name,

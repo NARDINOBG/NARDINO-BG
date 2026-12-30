@@ -16,7 +16,7 @@ const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const position=(x,y)=>'left:'+(100*x/boardWidth)+'%;top:'+(typeof y==='string'?y:y/8.52+'%');
 const pointKey=(number,index)=>number*5+index;
 const checker=(side,x,y,id,label='',barEnd=false)=>'<span '+(barEnd?'data-bar-end ':'')+'class="checker '+side+'" style="'+position(x,y)+';width:'+(geometry?100*geometry.diameter*geometry.checkerVisualScale/boardWidth:68/18.46)+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
-let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, lockedSource=null, lockVersion=null;
+let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, lockedSource=null, lockVersion=null,mute=false;
 const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
 const forcedAuto=el('forced-auto');
 forcedAuto.hidden=!api()?.setAutoForcedMove;
@@ -188,10 +188,11 @@ function update(){
  syncForcedAuto(data.readOnly?null:api(),data);
  const key=[data.version,data.busy,data.connectionLost,data.chatSupported,data.openingDisplay,!!flight].join('|');
  snapshot=data;
+ if(typeof data.chatMuted==='boolean'&&mute!==data.chatMuted){mute=data.chatMuted;if(mute){chatOpen=false;el('quick-chat').hidden=true;}el('chat').setAttribute('aria-label',mute?'Unmute quick chat':'Quick chat');}
  syncProfiles(data);
  if(key!==previous){previous=key;render(data)}
  time(data);
- for(const [id,value] of [['chat-white',data.messages[data.role]],['chat-black',data.messages[opposite(data.role)]]])text(id,value);
+ for(const [id,value] of [['chat-white',mute?'':data.messages[data.role]],['chat-black',mute?'':data.messages[opposite(data.role)]]])text(id,value);
 }
 function act(kind,params){
  if(!snapshot||!active(snapshot)||surface.hasAttribute('data-online-pending'))return;
@@ -350,11 +351,10 @@ function explainRule(id){
 el('undo').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('undo');return}if(!el('undo').disabled)act('undo')};
 el('cube').onclick=()=>{if(snapshot?.readOnly)return;if(snapshot?.traditional){explainRule('cube');return}if(!el('cube').disabled)act('offer_double')};
 el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
-let mute=false;
 const chatOptions=el('chat-options');
 el('chat').onclick=()=>{
  if(el('chat').disabled)return;
- if(mute){mute=false;return}
+ if(mute){mute=false;api()?.setChatMuted?.(false);el('chat').setAttribute('aria-label','Quick chat');}
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
   option.type='button';option.textContent=phrase;
@@ -376,7 +376,7 @@ el('chat').onclick=()=>{
  }
  chatOpen=!chatOpen;el('quick-chat').hidden=!chatOpen;
 };
-el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true};
+el('chat-close').onclick=()=>{mute=true;chatOpen=false;el('quick-chat').hidden=true;api()?.setChatMuted?.(true);text('chat-black','');text('chat-white','');el('chat').setAttribute('aria-label','Unmute quick chat')};
 const playerProfiles=import('../../backgammon-play/progress.mjs?v=135');
 let profiles,portraits,portraitRole;
 function renderPortraits(data,bridge){
