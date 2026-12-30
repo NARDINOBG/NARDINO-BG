@@ -17,7 +17,9 @@
  }
  const routeFor=saved=>{try{
   const url=new URL(saved.path,location.origin);
-  return roomFor(url)===saved.room?url:null;
+  if(roomFor(url)!==saved.room)return null;
+  if(url.pathname===boardPath){url.searchParams.set('v','662');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
+  return url;
  }catch{return null}};
  const releaseTab=room=>{try{localStorage.removeItem('nardino_match_tab:'+room)}catch{}};
  window.nardinoMatchResume={
@@ -47,7 +49,7 @@
  const home=new URL(location.href);
  // Explicit navigation into the menu never auto-enters a game.
  const browserBack=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
- const intentionalEntry=home.searchParams.get('menu')==='1'||browserBack;
+ const intentionalEntry=home.searchParams.get('menu')==='1'||home.searchParams.get('entry')==='1'||browserBack;
  let link,labels,checking=false,again=false,validated=null;
  function render(){
   if(!link)return;
@@ -96,6 +98,7 @@
    if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
     const match=new URL(boardPath,location.origin);
     match.searchParams.set('room',room);
+    match.searchParams.set('v','662');match.searchParams.set('appearance','1');
     match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
     // A server-only recovery can't tell why you left. Offer the link.
     write({room,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});
