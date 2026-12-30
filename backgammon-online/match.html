@@ -605,7 +605,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'669'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'670'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -720,7 +720,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  let flushRemoteAfterAction;
  let resultPresentationKey=null,matchAudio=null;
- const celebration=import('../backgammon-play/match-result.mjs?v=concert-cheer');
+ const celebration=import('../backgammon-play/match-result.mjs?v=result-effects-v670');
  let replay;
  void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
  let matchProgress;
@@ -792,7 +792,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const frame=$('approved-online-board');if(frame)frame.inert=false;
   if(!quickResultMode())$('reopenResult').focus({preventScroll:true});
  }
- function openResult(confetti=true){
+ function openResult(confetti=!quickResultMode()){
   if(game?.matchFinished)markResultDock(false);
   replay?.stop();
   reviewIndex=null;onlineAnalysis=null;
@@ -804,8 +804,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   overlay.classList.remove('hidden');
   const frame=$('approved-online-board');if(frame)frame.inert=true;
   if(quickResultMode())$('quickResultNew').focus({preventScroll:true});else $('resultClose').focus({preventScroll:true});
-  if(!quickResultMode()&&confetti&&game.winner===role)void celebration.then(({celebrate})=>{
-   if(!overlay.classList.contains('hidden'))celebrate($('resultConfetti'),true);
+  if(confetti&&game.winner===role)void celebration.then(({celebrate})=>{
+   if(!overlay.classList.contains('hidden')){celebrate($('resultConfetti'),true);if(quickResultMode())setTimeout(()=>$('resultConfetti').replaceChildren(),7200);}
   });
  }
  function openReview(){
@@ -906,7 +906,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'669'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'670'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -979,8 +979,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   else if(params.get('review')==='1')openReview(false);
   else if(!quickResultMode()&&history.state?.nardinoResultDock===roomId)closeResult();
   else if(firstPresentation){
-   openResult();
+   openResult(true);
    if(won)void celebration.then(({playVictory})=>playVictory(matchAudio,key));
+   else if(quickResultMode())void celebration.then(({playDefeat})=>playDefeat(matchAudio,key));
   }else openResult(false);
   void loadServerReplay().then(useServerReplay).catch(()=>{});
  }
@@ -1387,7 +1388,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'669',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'670',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;

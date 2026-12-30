@@ -1,4 +1,4 @@
-const soundPath='/audio/nardino-crowd-win.mp3?v=concert-cheer';
+const soundPath=new URL('../audio/nardino-crowd-win.mp3?v=concert-cheer',import.meta.url).href;
 let soundBytes;
 const heard=new Set();
 
@@ -24,6 +24,27 @@ export function playVictory(context,matchKey){
   }
   try{localStorage.setItem(key,'1');}catch{}
  }).catch(()=>{});
+}
+
+
+export function playDefeat(context,matchKey){
+ const key='nardino-defeat:'+matchKey;
+ try{if(localStorage.getItem(key))return;}catch{}
+ if(heard.has(key)||!context||context.state!=='running')return;
+ heard.add(key);
+ // Original signal: five short, softened downward tones, not a song.
+ const base=context.currentTime+.025;
+ const frequencies=[361,329,289,251,196];
+ frequencies.forEach((frequency,index)=>{
+  const t=base+index*.145,duration=index===4?.24:.116;
+  const tone=context.createOscillator(),gain=context.createGain();
+  tone.type='triangle';tone.frequency.setValueAtTime(frequency,t);
+  tone.frequency.exponentialRampToValueAtTime(frequency*.90,t+duration);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.014);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  tone.connect(gain);gain.connect(context.destination);tone.start(t);tone.stop(t+duration+.01);
+ });
+ try{localStorage.setItem(key,'1');}catch{}
 }
 
 const palettes=[
