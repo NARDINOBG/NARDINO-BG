@@ -1267,7 +1267,7 @@ function makeEntryMode(kind){
   const title=document.createElement('span');title.className='lab-quick-title';title.textContent=fa?'بازی خصوصی':'Private Match';
   const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=fa?'دعوت دوست':'Invite Friend';
   label.append(title,subtitle);
- }else label.textContent=fa?'تورنومنت‌ها':'Tournaments';
+ }else{label.className='lab-quick-copy';const t=document.createElement('span');t.className='lab-quick-title';t.textContent=fa?'تورنومنت':'Tournament';const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=fa?'به‌زودی':'Coming Soon';label.append(t,subtitle);}
  if(!friend){
   const art=document.createElement('span');art.className='lab-entry-mode-icon lab-tourney-art';art.setAttribute('aria-hidden','true');
   const poster=document.createElement('img'),spin=document.createElement('img');
@@ -1375,9 +1375,9 @@ function showEntryMenu(board,openAI){
  const error=document.createElement('p');error.className='lab-entry-error';error.hidden=true;error.setAttribute('role','status');
  const modes=document.createElement('div');modes.className='lab-entry-modes';
  // Keep the tournament assets and screen for a future release.
- const showTournament=false;
+ const showTournament=true;
  const friends=makeEntryMode('friends'),tournaments=showTournament?makeEntryMode('tournaments'):null;
- modes.dataset.launcherCount=showTournament?'4':'3';
+ modes.dataset.launcherCount=showTournament?'5':'4';
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
  const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
  const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
@@ -1436,7 +1436,7 @@ function showEntryMenu(board,openAI){
  sectionDice.setAttribute('aria-hidden','true');
  if(desktopMac)setup.append(sectionDice);else if(!iphone)setupCard.prepend(sectionDice);
  setup.append(setupCard);
- const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;
+ const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'تورنومنت‌ها به‌زودی':'Tournaments · Coming Soon';tournamentPage.append(tournamentComing);
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1710,11 +1710,13 @@ function showEntryMenu(board,openAI){
   });
  });
  const shopTool=menuLink('./shop-showcase.html','Shop','فروشگاه');
- const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-launcher-shop';
- const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 24 24');shopIcon.setAttribute('aria-hidden','true');
- const shopOutline=document.createElementNS(ns,'path');shopOutline.setAttribute('d','M5 8h14l1.5 13H3.5L5 8Zm4 2V5.7a3 3 0 0 1 6 0V10');shopIcon.append(shopOutline);
- const shopLabel=document.createElement('span');shopLabel.className='lab-launcher-shop-label';shopLabel.textContent=fa?'شاپ':'Shop';
- shopShortcut.replaceChildren(shopLabel,shopIcon);modes.after(shopShortcut);mountWebInstall(shopShortcut,fa);
+ const shopShortcut=shopTool.cloneNode(true);shopShortcut.className='lab-entry-mode lab-entry-mode-shop';
+ const shopArt=document.createElement('span');shopArt.className='lab-entry-mode-icon lab-nardino-shop-art';shopArt.setAttribute('aria-hidden','true');
+ const shopIcon=document.createElementNS(ns,'svg');shopIcon.setAttribute('viewBox','0 0 64 64');shopIcon.setAttribute('aria-hidden','true');
+ shopIcon.innerHTML='<defs><linearGradient id="nd-menu-shop-gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff1bc"/><stop offset=".55" stop-color="#d9ac55"/><stop offset="1" stop-color="#9c662b"/></linearGradient></defs><path d="M15 21H49L54 57H10Z" fill="url(#nd-menu-shop-gold)" stroke="#ffe4a0" stroke-width="2" stroke-linejoin="round"/><path d="M23 24V16a9 9 0 0 1 18 0v8" fill="none" stroke="#f4d381" stroke-width="4" stroke-linecap="round"/><path d="M21 29H43" stroke="#fff4bf" stroke-opacity=".65" stroke-width="1.5"/><path d="M29 35h6v10h-6z" fill="#78332c" opacity=".75"/>';
+ shopArt.append(shopIcon);
+ const shopLabel=document.createElement('span');shopLabel.className='lab-quick-copy';const shopTitle=document.createElement('span');shopTitle.className='lab-quick-title';shopTitle.textContent=fa?'فروشگاه ناردینو':'NARDINO Shop';const shopCaption=document.createElement('span');shopCaption.className='lab-quick-caption';shopCaption.textContent=fa?'تخته‌ها و لوازم':'Boards & Accessories';shopLabel.append(shopTitle,shopCaption);
+ shopShortcut.replaceChildren(shopLabel,shopArt);modes.append(shopShortcut);mountWebInstall(modes,fa);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
   menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
   menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
