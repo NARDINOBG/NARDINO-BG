@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=401-cooldown';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=663';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=664';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1448,7 +1448,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'663'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'664'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1648,14 +1648,36 @@ function showEntryMenu(board,openAI){
   menuGateBusy=true;
   try{
    if(!storedSession()||!await boundedVerification()){location.assign(signInURL(destination).href);return;}
-   onGranted();
+   await onGranted();
   }catch{
    error.textContent=fa?'ورود بررسی نشد. اینترنت رو چک کن و دوباره بزن.':'Could not verify your sign-in. Check your connection and try again.';
    error.hidden=false;
   }finally{menuGateBusy=false;}
  }
- friends.addEventListener('click',()=>enterProtected(protectedDestination({panel:'friend'}),()=>openLauncher(()=>goPanel('friend'))));
- quick.addEventListener('click',()=>enterProtected(protectedDestination({panel:'quick'}),()=>openLauncher(()=>{goPanel('quick');beginDirectSearch();})));
+ // Starting a second online match is forbidden while an existing one is
+ // active. Re-enter that authoritative match through the ordinary play button
+ // instead of drawing a Resume banner over the board or the main menu.
+ async function reopenActiveBeforeNewMatch(onNoActive){
+  const session=storedSession()?.session,token=session?.access_token;
+  if(!token)throw new Error('Missing verified session');
+  const response=await fetch(authOrigin+'/rest/v1/rpc/nardino_online_match',{
+   method:'POST',headers:{apikey:publicAuthKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store'
+  });
+  if(!response.ok)throw new Error('Active match lookup unavailable');
+  const active=await response.json();
+  if(active?.kind==='backgammon'&&validKey(active.room)){
+   const route=new URL('./backgammon-online/match.html',location.href);
+   route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'664'});
+   location.assign(route.href);return;
+  }
+  if(active?.room){
+   error.textContent=fa?'اول مسابقهٔ فعال قبلی را تعیین تکلیف کن.':'Finish the existing active match before starting another.';
+   error.hidden=false;return;
+  }
+  openLauncher(onNoActive);
+ }
+ friends.addEventListener('click',()=>enterProtected(protectedDestination({panel:'friend'}),()=>reopenActiveBeforeNewMatch(()=>goPanel('friend'))));
+ quick.addEventListener('click',()=>enterProtected(protectedDestination({panel:'quick'}),()=>reopenActiveBeforeNewMatch(()=>{goPanel('quick');beginDirectSearch();})));
  tournaments?.addEventListener('click',()=>openLauncher(()=>goPanel('tournament')));
  const goQuick=document.createElement('button');
  function beginDirectSearch(){if(quickSearchOpen)return;quickSearchOpen=true;setup.classList.add('lab-search-active');goQuick.click();}
