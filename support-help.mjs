@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=630',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=632',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
@@ -74,16 +74,28 @@ function install(inlineTrigger=null){
   const submitReport=button('',reportToManagement),keep=button('',closeTicket);
   reviewActions.append(submitReport);review.append(reviewBody,ticketLabel,ticketEntry,reviewActions);
   const photoBox=node('section');photoBox.className='help-photo';photoBox.hidden=false;
-  const photoLabel=node('label');photoLabel.htmlFor='nd-help-photo';const file=node('input');file.id=photoLabel.htmlFor;file.type='file';file.accept='image/png,image/jpeg,image/webp';file.className='help-photo-input';const choosePhoto=button('',()=>file.click());choosePhoto.className='help-choose-photo';const fileName=node('span');fileName.className='help-photo-name';const photoRow=node('div');photoRow.className='help-photo-row';photoRow.append(file,choosePhoto,fileName);
-  const canvas=node('canvas');canvas.className='help-markup';canvas.hidden=true;const ctx=canvas.getContext('2d');let image=null,original=null,strokes=[],active=false;
+  const photoLabel=node('label');photoLabel.htmlFor='nd-help-photo';const file=node('input');file.id=photoLabel.htmlFor;file.type='file';file.accept='image/*';file.className='help-photo-input';const choosePhoto=button('',()=>file.click());choosePhoto.className='help-choose-photo';const fileName=node('span');fileName.className='help-photo-name';const photoRow=node('div');photoRow.className='help-photo-row';photoRow.append(file,choosePhoto,fileName);const photoStatus=node('p');photoStatus.className='help-photo-status';photoStatus.setAttribute('role','status');
+  const canvas=node('canvas');canvas.className='help-markup';canvas.hidden=true;const ctx=canvas.getContext('2d');let image=null,original=null,strokes=[],active=false,photoLoad=0;
   const redraw=()=>{if(!image)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.strokeStyle='#ff2846';ctx.lineWidth=Math.max(4,canvas.width/170);ctx.lineCap='round';ctx.lineJoin='round';for(const s of strokes){if(!s.length)continue;ctx.beginPath();ctx.moveTo(...s[0]);for(const point of s.slice(1))ctx.lineTo(...point);if(s.length===1)ctx.lineTo(s[0][0]+1,s[0][1]+1);ctx.stroke();}};
   const point=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];};
   canvas.onpointerdown=e=>{if(!image)return;active=true;canvas.setPointerCapture(e.pointerId);strokes.push([point(e)]);redraw();};
   canvas.onpointermove=e=>{if(active){strokes.at(-1).push(point(e));redraw();}};canvas.onpointerup=canvas.onpointercancel=()=>{active=false;};
-  const undo=button('',()=>{strokes.pop();redraw();});const clear=button('',()=>{strokes=[];redraw();});const remove=button('',()=>{file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');image=original=null;strokes=[];canvas.hidden=true;photoActions.hidden=true;});
+  const undo=button('',()=>{strokes.pop();redraw();});const clear=button('',()=>{strokes=[];redraw();});const remove=button('',()=>{photoLoad++;file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');image?.close?.();image=original=null;strokes=[];canvas.hidden=true;photoActions.hidden=true;photoStatus.textContent='';});
   const photoActions=node('div');photoActions.className='help-actions';photoActions.hidden=true;photoActions.append(undo,clear,remove);
-  file.onchange=async()=>{ticketMode=true;const f=file.files?.[0];if(!f)return;if(f.size>8*1024*1024||!['image/png','image/jpeg','image/webp'].includes(f.type)){note('Choose a PNG, JPEG or WebP image under 8 MB.','عکس PNG، JPEG یا WebP زیر ۸ مگابایت انتخاب کن.');file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');return;}try{const bmp=await createImageBitmap(f);fileName.textContent=f.name;image=original=bmp;const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale);strokes=[];canvas.hidden=false;photoActions.hidden=false;redraw();}catch{note('Image could not be opened.','عکس باز نشد.');}};
-  photoBox.append(photoLabel,photoRow,canvas,photoActions);review.insertBefore(photoBox,reviewActions);
+  const decodePhoto=async f=>{
+   if(typeof createImageBitmap==='function')try{return await createImageBitmap(f,{imageOrientation:'from-image'});}catch{}
+   const url=URL.createObjectURL(f);try{return await new Promise((resolve,reject)=>{const img=new Image();const timeout=setTimeout(()=>reject(new Error('Image decode timeout')),12000);img.onload=()=>{clearTimeout(timeout);resolve(img);};img.onerror=()=>{clearTimeout(timeout);reject(new Error('Image decode failed'));};img.src=url;});}finally{URL.revokeObjectURL(url);}
+  };
+  file.onchange=async()=>{ticketMode=true;const f=file.files?.[0];if(!f)return;const token=++photoLoad;
+   const type=(f.type||'').toLowerCase(),ext=f.name.toLowerCase().split('.').pop();
+   const allowed=/^image\/(?:jpeg|jpg|pjpeg|png|x-png|webp|avif|heic|heif|heic-sequence|heif-sequence|gif|bmp|x-ms-bmp|tiff|x-tiff)$/.test(type)||(!type&&/^(?:jpe?g|png|webp|avif|heic|heif|gif|bmp|tiff?)$/.test(ext));
+   image?.close?.();image=original=null;strokes=[];active=false;canvas.hidden=true;photoActions.hidden=true;
+   if(f.size>24*1024*1024||!allowed){photoStatus.textContent=l('Choose a supported image under 24 MB.','یک عکس با فرمت پشتیبانی‌شده زیر ۲۴ مگابایت انتخاب کن.');file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');return;}
+   fileName.textContent=f.name;photoStatus.textContent=l('Opening photo…','در حال باز کردن عکس…');
+   try{const bmp=await decodePhoto(f);if(token!==photoLoad){bmp.close?.();return;}const w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height;if(!w||!h)throw new Error('Empty image');image=original=bmp;const scale=Math.min(1,1600/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.hidden=false;photoActions.hidden=false;redraw();photoStatus.textContent=l('Draw on the photo with your finger or mouse.','با انگشت یا ماوس روی عکس علامت بزن.');}
+   catch{if(token!==photoLoad)return;image=original=null;photoStatus.textContent=l('This image format could not be opened by your browser. Try a screenshot or JPEG.','مرورگر نتوانست این فرمت عکس را باز کند؛ اسکرین‌شات یا JPEG را امتحان کن.');file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');}
+  };
+  photoBox.append(photoLabel,photoRow,photoStatus,canvas,photoActions);review.insertBefore(photoBox,reviewActions);
   const kind=node('select');kind.className='help-ticket-kind';const kinds=[['bug','Report a Bug','گزارش ایراد'],['player','Report a Player','گزارش بازیکن'],['suggestion','Suggestion','پیشنهاد'],['account','Account / Other','حساب / موارد دیگر']];for(const [v,en,fa] of kinds){const opt=node('option',en);opt.value=v;kind.append(opt);}kind.hidden=true;
   const login=node('a');login.hidden=true;login.target='_blank';login.rel='noopener noreferrer';const ticketLogin=node('a');ticketLogin.hidden=true;ticketLogin.target='_blank';ticketLogin.rel='noopener noreferrer';ticketLogin.href=accountURL(location.pathname);const ticketStatus=node('p');ticketStatus.className='help-status';ticketStatus.setAttribute('role','status');let ticketMode=false;
   login.href=accountURL(location.pathname);
