@@ -8,7 +8,7 @@ const svg='<img width="26" height="26" aria-hidden="true" alt="" style="pointer-
 const headsetSvg='<img class="help-headset-icon" width="34" height="34" aria-hidden="true" alt="" src="'+iconURL('nardino-help-color-v5.svg')+'">';
 const node=(name,text)=>Object.assign(document.createElement(name),{textContent:text??''});
 const button=(text,fn)=>{const b=node('button',text);b.type='button';b.onclick=fn;return b;};
-const dialogCss=new URL('./support-help.css?v=632',import.meta.url).href;
+const dialogCss=new URL('./support-help.css?v=634',import.meta.url).href;
 const base=new URL('./',import.meta.url);
 const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
@@ -92,7 +92,8 @@ function install(inlineTrigger=null){
    image?.close?.();image=original=null;strokes=[];active=false;canvas.hidden=true;photoActions.hidden=true;
    if(f.size>24*1024*1024||!allowed){photoStatus.textContent=l('Choose a supported image under 24 MB.','یک عکس با فرمت پشتیبانی‌شده زیر ۲۴ مگابایت انتخاب کن.');file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');return;}
    fileName.textContent=f.name;photoStatus.textContent=l('Opening photo…','در حال باز کردن عکس…');
-   try{const bmp=await decodePhoto(f);if(token!==photoLoad){bmp.close?.();return;}const w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height;if(!w||!h)throw new Error('Empty image');image=original=bmp;const scale=Math.min(1,1600/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.hidden=false;photoActions.hidden=false;redraw();photoStatus.textContent=l('Draw on the photo with your finger or mouse.','با انگشت یا ماوس روی عکس علامت بزن.');}
+   try{const bmp=await decodePhoto(f);if(token!==photoLoad){bmp.close?.();return;}const w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height;if(!w||!h)throw new Error('Empty image');image=original=bmp;const scale=Math.min(1,1600/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.hidden=false;photoActions.hidden=false;redraw();photoStatus.textContent=l('Draw on the photo with your finger or mouse.','با انگشت یا ماوس روی عکس علامت بزن.');
+    requestAnimationFrame(()=>{if(canvas.hidden||!canvas.isConnected)return;const stacked=matchMedia('(max-width:620px) and (orientation:portrait)').matches;const scroller=stacked?dialog:supportFrame;const box=photoBox.getBoundingClientRect(),viewport=scroller.getBoundingClientRect();const bottom=photoActions.getBoundingClientRect().bottom;const top=box.top;if(top<viewport.top+8||bottom>viewport.bottom-8){const target=Math.max(0,scroller.scrollTop+top-viewport.top-8);scroller.scrollTo({top:target,behavior:'smooth'});}});}
    catch{if(token!==photoLoad)return;image=original=null;photoStatus.textContent=l('This image format could not be opened by your browser. Try a screenshot or JPEG.','مرورگر نتوانست این فرمت عکس را باز کند؛ اسکرین‌شات یا JPEG را امتحان کن.');file.value='';fileName.textContent=l('No file selected','هنوز عکسی انتخاب نشده');}
   };
   photoBox.append(photoLabel,photoRow,photoStatus,canvas,photoActions);review.insertBefore(photoBox,reviewActions);
