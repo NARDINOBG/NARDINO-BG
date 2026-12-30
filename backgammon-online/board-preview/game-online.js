@@ -455,8 +455,8 @@ chatButton.addEventListener('pointercancel',()=>{chatTouch=null});
 chatButton.onclick=event=>{if(event.detail===0||performance.now()-lastChatTap>800)toggleQuickChat()};
 function toggleChatMute(){
  mute=!mute;api()?.setChatMuted?.(mute);
- if(mute){chatOpen=false;el('quick-chat').hidden=true;text('chat-black','');text('chat-white','');}
- else{chatOpen=true;el('quick-chat').hidden=false;}
+ chatOpen=false;el('quick-chat').hidden=true;
+ if(mute){text('chat-black','');text('chat-white','');}
  paintChatMute();
 }
 chatClose.addEventListener('pointerdown',event=>{
