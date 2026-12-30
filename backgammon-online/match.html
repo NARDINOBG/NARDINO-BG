@@ -598,8 +598,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const tournamentId=params.get('tournament');
  const tournamentMatch=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tournamentId||'');
  const bookingId=params.get('booking');
- const back=new URL(bookingId?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(bookingId){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','404');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ const privateEntry=!!bookingId||params.get('private')==='1';
+ const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','698');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -608,9 +609,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'697'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'698'});
  const resultNewMenu=new URL(resultExitMenu.href);
- resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':bookingId?'friend':'quick');
+ resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
   const link=$(id);
   link.href=['resultNew','quickResultNew'].includes(id)?resultNewMenu.href:resultExitMenu.href;
@@ -806,7 +807,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   const overlay=$('matchResultOverlay');
   overlay.classList.remove('hidden');
   const frame=$('approved-online-board');if(frame)frame.inert=true;
-  if(quickResultMode())$('quickResultNew').focus({preventScroll:true});else $('resultClose').focus({preventScroll:true});
+  if(quickResultMode())$(privateAgainEligible()?'quickResultExit':'quickResultNew').focus({preventScroll:true});else $('resultClose').focus({preventScroll:true});
   if(confetti&&game.winner===role)void celebration.then(({celebrate})=>{
    if(!overlay.classList.contains('hidden')){celebrate($('resultConfetti'),true);if(quickResultMode())setTimeout(()=>$('resultConfetti').replaceChildren(),7200);}
   });
@@ -864,9 +865,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   if(onlineAnalysis||reviewIndex!==null)openResult();
   else if(!$('matchResultOverlay').classList.contains('hidden'))closeResult();
  });
- // Play Again is only for the live Quick Play result.
+ // Play Again is available for live Quick Play and free private results.
  let againState='checking',againBusy=false,againTimer,againStarted=false,againDeparting=false;
- const againEligible=()=>!fromHistory&&!bookingId&&!tournamentMatch&&params.get('quick')==='1'&&game?.matchFinished&&room&&!room.friendly_private;
+ const privateAgainEligible=()=>!fromHistory&&!tournamentMatch&&!!game?.matchFinished&&!!room?.friendly_private&&Number(room.friendly_amount??0)===0;
+ const againEligible=()=>privateAgainEligible()||(!fromHistory&&!bookingId&&!tournamentMatch&&params.get('quick')==='1'&&game?.matchFinished&&room&&!room.friendly_private);
+ const againRPCName=()=>privateAgainEligible()?'nardino_private_backgammon_rematch_preview_v1':'nardino_backgammon_rematch_preview_v1';
  const quickResultMode=()=>!!againEligible();
  const openingDeparture=()=>/Opponent left before opening/i.test(game?.last||'');
  function prepareQuickResult(won,ownScore,opponentScore){
@@ -880,7 +883,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   if(matchTarget()===1){$('quickResultScoreSlot').hidden=true;$('resultScore').hidden=true;}
   $('quickResultNoticeSlot').append($('resultOverlayAgainNotice'));
   // Right to left: Play Again, New Game, Analysis, Review, Exit.
-  $('quickResultButtons').replaceChildren($('resultOverlayAgain'),$('quickResultNew'),$('analysisOpen'),$('reviewOpen'),$('quickResultExit'));
+  $('quickResultButtons').replaceChildren($('resultOverlayAgain'),...(privateAgainEligible()?[]:[$('quickResultNew')]),$('analysisOpen'),$('reviewOpen'),$('quickResultExit'));
   $('resultOverlayAgainActions').hidden=true;$('resultClose').hidden=true;$('reviewExit').hidden=true;
   paintAgain();
  }
@@ -902,7 +905,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  async function againRPC(action){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),action==='poll'?3500:5500);
-  let data,error;try{({data,error}=await sb.rpc('nardino_backgammon_rematch_preview_v1',{p_room_id:roomId,p_action:action}).abortSignal(ctl.signal));}finally{clearTimeout(timer);}
+  let data,error;try{({data,error}=await sb.rpc(againRPCName(),{p_room_id:roomId,p_action:action}).abortSignal(ctl.signal));}finally{clearTimeout(timer);}
   if(error)throw error;
   return data;
  }
@@ -911,7 +914,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'697'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'698'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1426,7 +1429,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'697',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'698',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1928,7 +1931,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     }
     let r;
     for(let attempt=0;attempt<4;attempt++){
-     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private,iranian_auto_roll_optional').eq('id',roomId).maybeSingle();
+     r=await sb.from('nardino_lobby_rooms').select('id,host_id,host_name,guest_id,guest_name,board_style,match_length,doubling_enabled,auto_roll,status,friendly_private,friendly_amount,iranian_auto_roll_optional').eq('id',roomId).maybeSingle();
      if(r.error)throw r.error;
      if(r.data?.status==='active'&&[r.data.host_id,r.data.guest_id].includes(uid))break;
      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,650));
@@ -1981,7 +1984,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      try{localStorage.removeItem('nardino_match_tab:'+roomId)}catch{}
      if(game?.matchFinished&&againEligible()&&!againDeparting&&againState!=='closed'){
       againDeparting=true;clearTimeout(againTimer);
-      if(presenceToken)fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_backgammon_rematch_preview_v1',{method:'POST',keepalive:true,
+      if(presenceToken)fetch(sb.supabaseUrl+'/rest/v1/rpc/'+againRPCName(),{method:'POST',keepalive:true,
         headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+presenceToken,'Content-Type':'application/json'},
         body:JSON.stringify({p_room_id:roomId,p_action:'leave'})}).catch(()=>{});
      }
