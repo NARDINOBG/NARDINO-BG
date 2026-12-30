@@ -83,7 +83,8 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   return contactsPending;
  }
  for(const [role,label] of [['opponent',loc('Invite Opponent','دعوت حریف')]]){
-  const wrap=el('div','lab-friend-setup-role'),button=choice(''),select=el('select','lab-friend-setup-contact');
+  const wrap=el('div','lab-friend-setup-role'),button=choice(''),select=el('select','lab-friend-setup-contact'),list=el('div','lab-friend-setup-contact lab-friend-contact-list');
+  list.hidden=true;list.setAttribute('role','listbox');list.setAttribute('aria-label',label);list.id='lab-create-contact-list-'+role;
   const selected=el('span','lab-friend-selected'),portrait=el('span','lab-friend-selected-portrait'),photo=el('img'),initial=el('span'),personName=el('span','lab-friend-selected-name'),playerID=el('small','lab-friend-selected-id'),identity=el('span','lab-friend-selected-identity');
   selected.hidden=true;photo.hidden=true;photo.alt='';portrait.setAttribute('aria-hidden','true');
   portrait.append(initial,photo);identity.append(personName,playerID);selected.append(portrait,identity);button.append(el('span','',loc('Opponent','حریف')),selected);
@@ -116,21 +117,35 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
    }
   }
   select.id='lab-create-contact-'+role;select.setAttribute('aria-label',label);select.hidden=true;select.disabled=true;
-  button.setAttribute('aria-controls',select.id);button.setAttribute('aria-expanded','false');
+  button.setAttribute('aria-controls',list.id);button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');
   const empty=el('option','',chooseFriend);empty.value='';select.append(empty);
   let ready=false;
-  select.onchange=()=>{notice('');select.hidden=true;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});render();};
+  function closeList(){list.hidden=true;button.setAttribute('aria-expanded','false');}
+  select.onchange=()=>{notice('');closeList();button.focus({preventScroll:true});render();};
+  function showRows(contacts){
+   list.replaceChildren();
+   function addRow(value,name){
+    const item=el('button','lab-friend-contact-row',name);item.type='button';item.setAttribute('role','option');item.setAttribute('aria-selected',String(select.value===value));
+    item.onclick=()=>{if(busy||created)return;select.value=value;select.onchange();};list.append(item);
+   }
+   if(select.value)addRow('',loc('Clear selection','پاک کردن انتخاب'));
+   for(const row of contacts){const name=row.username||loc('Friend','دوست'),same=contacts.filter(c=>c.username===name).length>1||name===ownName;const badge=same?String(row.public_player_id||row.player_id||row.user_id.slice(-6)):'';addRow(row.user_id,badge?name+' · '+badge:name);}
+   if(!contacts.length)list.append(el('p','lab-friend-contact-empty',loc('No accepted friends yet.','هنوز دوست تأییدشده‌ای نیست.')));
+  }
+  list.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeList();button.focus({preventScroll:true});}else if(['ArrowDown','ArrowUp'].includes(e.key)){const rows=[...list.querySelectorAll('button')];if(!rows.length)return;e.preventDefault();rows[(rows.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:rows.length-1)+rows.length)%rows.length].focus();}});
   button.onclick=async()=>{
    if(!api||busy)return;
-   select.hidden=!select.hidden;button.setAttribute('aria-expanded',String(!select.hidden));
-   if(select.hidden||ready)return;
-   try{const contacts=await getContacts();if(ready)return;
-    for(const row of contacts){const name=row.username||loc('Friend','دوست'),same=contacts.filter(c=>c.username===name).length>1||name===ownName;const badge=same?String(row.public_player_id||row.player_id||row.user_id.slice(-6)):'';const opt=el('option','',badge?name+' · '+badge:name);opt.value=row.user_id;select.append(opt);}
-    ready=true;select.disabled=busy||!contacts.length;
-    if(!contacts.length)notice(loc('No accepted friends yet. You can use invite links after creating the room.','هنوز دوست تأییدشده‌ای نیست. بعد از ساخت اتاق می‌توانی لینک دعوت بگیری.'));
-   }catch{notice(loc('Could not load your friends. Close and reopen the list to retry.','فهرست دوستان باز نشد. فهرست را ببند و دوباره باز کن.'));}
+   if(!list.hidden){closeList();return;}
+   list.hidden=false;button.setAttribute('aria-expanded','true');
+   if(ready){showRows(contactRows||[]);return;}
+   list.replaceChildren(el('p','lab-friend-contact-empty',loc('Loading friends…','در حال بارگیری دوستان…')));
+   try{const contacts=await getContacts();
+    if(!ready){for(const row of contacts){const opt=el('option','',row.username||loc('Friend','دوست'));opt.value=row.user_id;select.append(opt);}ready=true;}
+    select.disabled=busy||!contacts.length;
+    if(!list.hidden)showRows(contacts);
+   }catch{if(!list.hidden)list.replaceChildren(el('p','lab-friend-contact-empty',loc('Could not load friends. Reopen to retry.','فهرست دوستان باز نشد. دوباره تلاش کن.')));}
   };
-  inviteRoles.push({role,select,button,paintSelection,available:()=>ready&&select.options.length>1});wrap.append(button,select);setupInvites.append(wrap);
+  inviteRoles.push({role,select,button,closeList,paintSelection,available:()=>ready&&select.options.length>1});wrap.append(button,select,list);setupInvites.append(wrap);
  }
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
  const right=el('div','lab-friend-right');right.append(timing,setupInvites,status,actions);
@@ -140,7 +155,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  setInterval(()=>{if(!form.hidden&&mode==='now'&&active())clock();},1000);
  function render(){
   for(const p of [length,rules,doubles,rolls])p.render();
-  for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();role.paintSelection();}
+  for(const role of inviteRoles){role.button.disabled=busy||state!=='ready'||created;role.select.disabled=busy||created||!role.available();if(busy||created)role.closeList();role.paintSelection();}
   dateButton.setAttribute('aria-pressed',String(mode==='schedule'));dateButton.disabled=busy;
   clock();
   submit.disabled=busy||state==='checking'||created||(state==='ready'&&mode==='now'&&!UUID.test(opponentChoice()))||(state==='ready'&&mode==='schedule'&&!input.value);
@@ -188,5 +203,5 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
    }else notice(error.message==='NARDINO_PRIVATE_OPPONENT_PLAYING'?loc('This player is in a match. Try again after they finish.','بازیکن در حال بازی است. بعد از پایان بازی دوباره امتحان کن.'):error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
   finally{busy=false;render();}
  };
- return {form,actions,open(){if(pendingBooking){const {id,failed,player,config}=pendingBooking;pendingBooking=null;onCreated(id,failed,player,config);return;}if(created){created=false;for(const {select,button} of inviteRoles){select.value='';select.hidden=true;button.setAttribute('aria-expanded','false');}mode='now';input.value='';}notice('');render();if(!api)void load();}};
+ return {form,actions,open(){if(pendingBooking){const {id,failed,player,config}=pendingBooking;pendingBooking=null;onCreated(id,failed,player,config);return;}if(created){created=false;for(const {select,closeList} of inviteRoles){select.value='';closeList();}mode='now';input.value='';}notice('');render();if(!api)void load();}};
 }
