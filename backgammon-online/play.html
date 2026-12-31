@@ -605,7 +605,7 @@ const lobbyOnly=roomParams.has('lobby')||roomParams.has('view');
 function matchUrl(id){
  const u=new URL('./match.html',location.href);
  u.searchParams.set('room',id);
- u.searchParams.set('appearance','1');u.searchParams.set('v','723');
+ u.searchParams.set('appearance','1');u.searchParams.set('v','724');
  const lang=document.documentElement.lang || 'en';
  u.searchParams.set('lang',lang.slice(0,2));
  return u.href;
@@ -1323,7 +1323,7 @@ function render(){
    if(booking.room){
     const link=document.createElement('a');link.className='secondary nardino-enter-match';
     link.textContent=fa?'ورود به بازی':'Join match';
-    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'723',lang:currentLang()});
+    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'724',lang:currentLang()});
     actions.append(link);
    }
    card.append(detail,actions);
