@@ -5,6 +5,7 @@ export function createMacSoundPreview(){
  if(typeof globalThis.Audio!=='function')return null;
  const assets={
   intro:new URL('./intro-final/assets/impact.mp3',import.meta.url).href,
+  victory:new URL('./audio/nardino-crowd-win.mp3',import.meta.url).href,
   matchRequest:joinAlarmPreviewSource(100),
   dice:'data:audio/mpeg;base64,'+rollRecording,
   checker:new URL('./audio/foley/checker.mp3',import.meta.url).href,
@@ -24,7 +25,7 @@ export function createMacSoundPreview(){
  }
  function play(key,percent,fallback){
   const clip=clips.get(key),volume=Math.max(0,Math.min(100,percent))/100;
-  if(!clip||!volume){stop();return;}
+  if(!volume){stop();return;}if(!clip){stop();fallback?.();return;}
   // While the slider is moving, adjust the already playing sample instead of
   // repeatedly restarting it. When it finishes the next deliberate change plays it again.
   if(current===clip&&!clip.paused&&!clip.ended){clip.volume=volume;return;}

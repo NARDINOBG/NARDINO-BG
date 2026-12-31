@@ -27,7 +27,7 @@ const audio=document.querySelector("#impact"),glitch=document.querySelector("#gl
 
 // Decode the stationary logo pieces during the existing entrance, before the landing frame.
 for(const img of emblem.querySelectorAll('img'))img.decode?.().catch(()=>{});
-const MUSIC_GAIN=1;
+const MUSIC_GAIN=.50;
 function introGain(){
  try{const saved=localStorage.getItem('nardino-sound-v1:intro');
   if(saved!==null&&saved.trim()!==''&&Number.isFinite(+saved))return Math.max(0,Math.min(100,+saved))/100;

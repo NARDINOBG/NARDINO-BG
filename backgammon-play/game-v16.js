@@ -1,12 +1,12 @@
 import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
-import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia} from '../audio-settings.mjs?v=518';
+import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia,volumePercent,volumeGain} from '../audio-settings.mjs?v=734';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;
 if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{if(document.documentElement.dataset.labGameSound==='off')stopPreviewGameSounds();else void prepareAudio(true);});
 import {showPlayerProfile} from '../player-friends.mjs?v=511';
-import {celebrate,playVictory,playDefeat,replayPlayer} from './match-result.mjs?v=result-effects-v670';
+import {celebrate,playVictory,playDefeat,replayPlayer} from './match-result.mjs?v=734';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-player-choice';
@@ -1328,13 +1328,13 @@ el('chat-options').addEventListener('touchend',event=>{
  selectChatPhrase(choice);
 },{passive:false});
 function sound(won){
- if(!audio||audio.state!=='running')return;
+ const volume=volumeGain(volumePercent(won?'victory':'defeat'));if(!volume||!audio||audio.state!=='running')return;
  const notes=won?[392,494,587,784,659,784]:[392,349,294];
  const interval=won?.32:.5;
  notes.forEach((frequency,i)=>{
   const osc=audio.createOscillator(),gain=audio.createGain(),at=audio.currentTime+i*interval;
   osc.type=won?'triangle':'sine';osc.frequency.value=frequency;
-  gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(.12,at+.04);
+  gain.gain.setValueAtTime(.001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.001,.12*volume),at+.04);
   gain.gain.exponentialRampToValueAtTime(.001,at+interval*.98);
   osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+interval);
  });

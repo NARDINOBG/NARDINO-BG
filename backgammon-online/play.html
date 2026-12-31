@@ -492,7 +492,7 @@ const soundButton=document.createElement('button');
 soundButton.type='button';soundButton.className='secondary';soundButton.id='enableJoinSound';soundButton.hidden=true;
 document.getElementById('roomsPanel').append(soundButton);
 let joinSounds=null,joinMedia=null,joinAlert=null,popupRequest=null,popupKey='';
-const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=518'),import('./join-alert.mjs?v=1'),import('./join-media-alarm.mjs?v=1')]).then(([audio,{createJoinAlert},{createJoinMediaAlarm}])=>{
+const joinSoundModule=Promise.all([import('../audio-settings.mjs?v=734'),import('./join-alert.mjs?v=1'),import('./join-media-alarm.mjs?v=1')]).then(([audio,{createJoinAlert},{createJoinMediaAlarm}])=>{
  joinSounds=audio;
  joinMedia=createJoinMediaAlarm(()=>audio.volumePercent('matchRequest'));
  joinAlert=createJoinAlert({now:Date.now,play:()=>{
@@ -605,7 +605,7 @@ const lobbyOnly=roomParams.has('lobby')||roomParams.has('view');
 function matchUrl(id){
  const u=new URL('./match.html',location.href);
  u.searchParams.set('room',id);
- u.searchParams.set('appearance','1');u.searchParams.set('v','733');
+ u.searchParams.set('appearance','1');u.searchParams.set('v','734');
  const lang=document.documentElement.lang || 'en';
  u.searchParams.set('lang',lang.slice(0,2));
  return u.href;
@@ -1323,7 +1323,7 @@ function render(){
    if(booking.room){
     const link=document.createElement('a');link.className='secondary nardino-enter-match';
     link.textContent=fa?'ورود به بازی':'Join match';
-    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'733',lang:currentLang()});
+    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'734',lang:currentLang()});
     actions.append(link);
    }
    card.append(detail,actions);

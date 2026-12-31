@@ -1,13 +1,14 @@
-import {createMacSoundPreview} from './sound-preview-mac.mjs?v=534';
+import {createMacSoundPreview} from './sound-preview-mac.mjs?v=734';
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=534';
-import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=518';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=734';
 installGameAudio();
 
 const sounds={
   matchRequest:['Game request','درخواست بازی','When someone asks to join your online room.','وقتی کسی درخواست ورود به اتاق آنلاین تو می‌دهد.'],
   dice:['Dice roll','ریختن تاس'],checker:['Checker movement','حرکت مهره'],
   checkerHit:['Hitting a checker','زدن مهره','When an opposing checker is sent to the bar.','وقتی مهرهٔ حریف زده می‌شود و به وسط تخته می‌رود.'],
-  checkerBearOff:['Bearing off','جمع‌کردن مهره','When a checker drops into the tray.','وقتی مهره از تخته خارج می‌شود و توی سینی می‌افتد.']
+  checkerBearOff:['Bearing off','جمع‌کردن مهره','When a checker drops into the tray.','وقتی مهره از تخته خارج می‌شود و توی سینی می‌افتد.'],
+  victory:['Winning sound','صدای برد'],defeat:['Losing sound','صدای باخت'],timerWarning:['Timer warning','هشدار زمان']
 };
 const drawer=document.getElementById('mainDrawer'),panel=document.getElementById('soundSettings');
 const body=panel.querySelector('.sound-body');

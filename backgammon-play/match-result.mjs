@@ -1,8 +1,10 @@
+import {volumePercent,volumeGain,pcmScaledURL} from '../audio-settings.mjs?v=734';
 const soundPath=new URL('../audio/nardino-crowd-win.mp3?v=concert-cheer',import.meta.url).href;
 let soundBytes;
 const heard=new Set();
 
 export function playVictory(context,matchKey){
+ const volume=volumePercent('victory');if(!volume)return;
  const key='nardino-crowd-victory:'+matchKey;
  try{if(localStorage.getItem(key))return;}catch{}
  if(heard.has(key))return;
@@ -17,10 +19,15 @@ export function playVictory(context,matchKey){
    const buffer=await context.decodeAudioData(bytes.slice(0));
    const clip=context.createBufferSource();
    clip.buffer=buffer;
-   clip.connect(context.destination);
+   const out=context.createGain();out.gain.value=volumeGain(volume);clip.connect(out);out.connect(context.destination);
    clip.start();
   }else{
-   await new Audio(soundPath).play();
+   const AudioCtx=globalThis.AudioContext||globalThis.webkitAudioContext;
+   const decodeContext=context|| (AudioCtx?new AudioCtx():null);
+   if(!decodeContext)return;
+   const buffer=await decodeContext.decodeAudioData(bytes.slice(0)),url=pcmScaledURL(buffer,volume);
+   const player=new globalThis.Audio(url);player.onended=player.onerror=()=>URL.revokeObjectURL(url);
+   try{await player.play();}catch{URL.revokeObjectURL(url);}
   }
   try{localStorage.setItem(key,'1');}catch{}
  }).catch(()=>{});
@@ -28,6 +35,7 @@ export function playVictory(context,matchKey){
 
 
 export function playDefeat(context,matchKey){
+ const volume=volumeGain(volumePercent('defeat'));if(!volume)return;
  const key='nardino-defeat:'+matchKey;
  try{if(localStorage.getItem(key))return;}catch{}
  if(heard.has(key)||!context||context.state!=='running')return;
@@ -40,7 +48,7 @@ export function playDefeat(context,matchKey){
   const tone=context.createOscillator(),gain=context.createGain();
   tone.type='triangle';tone.frequency.setValueAtTime(frequency,t);
   tone.frequency.exponentialRampToValueAtTime(frequency*.90,t+duration);
-  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.014);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,.055*volume),t+.014);
   gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
   tone.connect(gain);gain.connect(context.destination);tone.start(t);tone.stop(t+duration+.01);
  });
