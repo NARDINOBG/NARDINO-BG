@@ -1,6 +1,6 @@
 import {createMacSoundPreview} from './sound-preview-mac.mjs?v=734';
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=534';
-import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=734';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=749';
 installGameAudio();
 
 const sounds={

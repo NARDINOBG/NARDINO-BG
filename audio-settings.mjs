@@ -1,3 +1,4 @@
+import {renderDefeatSignal} from './defeat-signal.mjs?v=749';
 import {checkerFoley} from "./checker-audio.mjs?v=hit-tray1";
 export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','matchRequest','victory','defeat','timerWarning'];
 export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,50])));
@@ -133,21 +134,23 @@ function playLabEffect(slot,volume,onBlocked){
  return ()=>{if(slot.token===token){++slot.token;node.pause();}};
 }
 function warningSample(key){
- const rate=engine.ctx.sampleRate,defeat=key==='defeat',frequencies=defeat?[361,329,289,251,196]:[740];
- const duration=defeat?.85:.20,buffer=engine.ctx.createBuffer(1,Math.ceil(rate*duration),rate),data=buffer.getChannelData(0);
- frequencies.forEach((hz,j)=>{
-  const onset=defeat?j*.145:0,len=defeat?(j===4?.24:.116):.19,attack=defeat?.014:.018,peak=defeat?.055:.018;
-  let phase=0;
-  for(let i=0;i<Math.ceil(len*rate);i++){
-   const t=i/rate,index=Math.round(onset*rate)+i;if(index>=data.length)break;
-   const freq=defeat?hz*Math.pow(.90,t/len):hz;phase+=2*Math.PI*freq/rate;
-   const env=t<attack?.0001*Math.pow(peak/.0001,t/attack):peak*Math.pow(.0001/peak,(t-attack)/(len-attack));
-   data[index]+=(defeat?2*Math.asin(Math.sin(phase))/Math.PI:Math.sin(phase))*env;
-  }
- });
+ const rate=engine.ctx.sampleRate;
+ if(key==='defeat'){
+  const samples=renderDefeatSignal(rate),buffer=engine.ctx.createBuffer(1,samples.length,rate);
+  buffer.getChannelData(0).set(samples);return buffer;
+ }
+ const len=.19,attack=.018,peak=.018,buffer=engine.ctx.createBuffer(1,Math.ceil(rate*.2),rate),data=buffer.getChannelData(0);
+ for(let i=0;i<Math.ceil(len*rate);i++){
+  const t=i/rate,env=t<attack?.0001*Math.pow(peak/.0001,t/attack):peak*Math.pow(.0001/peak,(t-attack)/(len-attack));
+  data[i]=Math.sin(2*Math.PI*740*(i+1)/rate)*env;
+ }
  return buffer;
 }
 function loadSample(k){
+ if(k==='defeat'&&engine.ctx){
+  const sample=engine.defeatCue749??=warningSample(k);
+  ready.set(k,sample);return Promise.resolve(sample);
+ }
  if(ready.has(k))return Promise.resolve(ready.get(k));
  if(pending.has(k))return pending.get(k);
  if(!SOUND_KEYS.includes(k)||k==='chessMove'||!engine.ctx)return Promise.resolve(null);
@@ -239,6 +242,62 @@ function playThroughContext(k,soundVolume,muted,maxDelayMs){
   if(ok&&performance.now()-started<maxDelayMs)start(clip);
  });
  return stop;
+}
+// Result sounds must use the same frame/context that was unlocked by trusted
+// game touches. Keep a media fallback for browsers that interrupt WebAudio.
+function primeResultMedia(){
+ if(typeof globalThis.Audio!=='function'||engine.resultMediaArmed||engine.resultMediaPriming||engine.resultMediaURL)return;
+ const node=engine.resultMedia??=new globalThis.Audio();
+ engine.resultMediaPriming=true;
+ const generation=engine.resultMediaGeneration??0;
+ node.src='data:audio/wav;base64,'+btoa('RIFF'+String.fromCharCode(196,0,0,0)+'WAVEfmt '+String.fromCharCode(16,0,0,0,1,0,1,0,64,31,0,0,128,62,0,0,2,0,16,0)+'data'+String.fromCharCode(160,0,0,0)+'\0'.repeat(160));
+ const finish=ok=>{engine.resultMediaPriming=false;if((engine.resultMediaGeneration??0)!==generation)return;node.pause();engine.resultMediaArmed=ok;};
+ try{Promise.resolve(node.play()).then(()=>finish(true),()=>finish(false));}catch{finish(false);}
+}
+export function installResultAudio(){
+ if(engine.resultGestures||!Audio)return;
+ engine.resultGestures=true;
+ const prime=event=>{if(event.isTrusted){void prepareAudio(false);warmGameSounds(['victory','defeat']);primeResultMedia();}};
+ for(const type of ['pointerdown','pointerup','touchend','keydown','click'])document.addEventListener(type,prime,{capture:true,passive:true});
+ // Fetch/decode the original cheer before the result appears; no duplicate fetch.
+ warmGameSounds(['victory','defeat']);
+}
+export async function playResultClip(key,preferredContext){
+ const percent=volumePercent(key);
+ if(!percent)return true; // intentional silent setting
+ if(document.hidden||!['victory','defeat'].includes(key))return false;
+ try{
+  if(!engine.ctx&&Audio)engine.ctx=preferredContext||new Audio();
+  const resume=prepareAudio(false);
+  let loadTimer;
+  const clip=await Promise.race([loadSample(key),new Promise(resolve=>{loadTimer=setTimeout(()=>resolve(null),2200);})]).finally(()=>clearTimeout(loadTimer));
+  if(!clip||document.hidden)return false;
+  await Promise.race([resume,new Promise(resolve=>setTimeout(resolve,650))]);
+  const context=engine.ctx?.state==='running'?engine.ctx:preferredContext?.state==='running'?preferredContext:null;
+  if(context){
+   try{
+    const source=context.createBufferSource(),gain=context.createGain();
+    source.buffer=clip;gain.gain.value=volumeGain(percent);
+    source.connect(gain);gain.connect(context.destination);
+    source.onended=()=>{source.disconnect();gain.disconnect();};
+    source.start();return true;
+   }catch{}
+  }
+  if(typeof globalThis.Audio!=='function')return false;
+  const player=engine.resultMedia??=new globalThis.Audio();
+  engine.resultMediaGeneration=(engine.resultMediaGeneration??0)+1;
+  if(engine.resultMediaURL)URL.revokeObjectURL(engine.resultMediaURL);
+  const url=pcmScaledURL(clip,percent);engine.resultMediaURL=url;
+  const release=()=>{if(engine.resultMediaURL===url){URL.revokeObjectURL(url);engine.resultMediaURL=null;}};
+  player.onended=release;player.onerror=release;
+  player.src=url;player.volume=1;player.currentTime=0;
+  let mediaTimer;
+  try{
+   await Promise.race([Promise.resolve(player.play()),new Promise((_,reject)=>{mediaTimer=setTimeout(()=>reject(new Error('audio start timeout')),1000);})]);
+   engine.resultMediaArmed=true;return true;
+  }catch{try{player.pause();}catch{}release();return false;}
+  finally{clearTimeout(mediaTimer);}
+ }catch{return false;}
 }
 export function gameSound(k){void playCancellableGameSound(k);}
 export function gameSoundInSync(k){void playCancellableGameSound(k,120);}

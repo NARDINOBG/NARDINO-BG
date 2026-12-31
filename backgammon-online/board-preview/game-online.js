@@ -1,5 +1,5 @@
 import {checkerDropZones,checkerDropHit} from '../../backgammon-play/checker-drop-target.mjs?v=745';
-import {installGameAudio,gameSoundInSync as gameSound,warmGameSounds} from '../../audio-settings.mjs?v=518';
+import {installGameAudio,gameSoundInSync as gameSound,warmGameSounds} from '../../audio-settings.mjs?v=749';
 import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 warmGameSounds(['dice','checker','checkerHit','checkerBearOff']);

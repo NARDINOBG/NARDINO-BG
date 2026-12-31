@@ -1,13 +1,13 @@
 import {checkerDropZones,checkerDropHit} from './checker-drop-target.mjs?v=745';
 import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
-import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia,volumePercent,volumeGain} from '../audio-settings.mjs?v=734';
+import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia,volumePercent,volumeGain} from '../audio-settings.mjs?v=749';
 import {checkerSoundKeys} from '../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
 const previewMediaReady=waitForPreviewMedia();if(previewMediaReady)await previewMediaReady;
 if(location.pathname.endsWith('/backgammon-board-lab.html'))document.addEventListener('nardino-preview-sound',()=>{if(document.documentElement.dataset.labGameSound==='off')stopPreviewGameSounds();else void prepareAudio(true);});
 import {showPlayerProfile} from '../player-friends.mjs?v=511';
-import {celebrate,playVictory,playDefeat,replayPlayer} from './match-result.mjs?v=734';
+import {celebrate,playVictory,playDefeat,replayPlayer} from './match-result.mjs?v=749';
 import {levelFor} from './progress.mjs?v=135';
 import {hasReviewHistory,reviewTimeline,seekReview} from './live-review.mjs?v=313';
 import {hitMarkers,localSimulate,legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-player-choice';
