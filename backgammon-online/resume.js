@@ -18,7 +18,7 @@
  const routeFor=saved=>{try{
   const url=new URL(saved.path,location.origin);
   if(roomFor(url)!==saved.room)return null;
-  if(url.pathname===boardPath){url.searchParams.set('v','720');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
+  if(url.pathname===boardPath){url.searchParams.set('v','721');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
   return url;
  }catch{return null}};
  const releaseTab=room=>{try{localStorage.removeItem('nardino_match_tab:'+room)}catch{}};
@@ -103,7 +103,7 @@
    if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
     const match=new URL(boardPath,location.origin);
     match.searchParams.set('room',room);
-    match.searchParams.set('v','720');match.searchParams.set('appearance','1');
+    match.searchParams.set('v','721');match.searchParams.set('appearance','1');
     match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
     // A server-only recovery can't tell why you left. Offer the link.
     write({room,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});

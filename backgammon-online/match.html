@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="720"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Private match boot v388 -->
+<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="721"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><!-- Private match boot v388 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -272,7 +272,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
 /* No legacy preview while authentication and the actual board are booting. */
 html:not(.approved-online) .stage>#board>svg,html:not(.approved-online) .stage>.scorebar,html:not(.approved-online) .desktop-top{visibility:hidden!important;pointer-events:none!important}
-</style><script src="./resume.js?v=720"></script><style>
+</style><script src="./resume.js?v=721"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','720');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','721');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'720'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'721'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -938,7 +938,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'720'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'721'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1457,7 +1457,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'720',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'721',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;

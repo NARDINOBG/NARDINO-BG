@@ -7,7 +7,7 @@ html[data-nd-intro] .lab-entry::before{animation:none!important;opacity:0}
 #nd-launch-fallback[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .lab-entry-first[data-nd-arrive=""]>.lab-entry-card>.lab-entry-modes>:is(.lab-entry-ai,.lab-entry-mode){
-  animation:nd-launch-button var(--nd-slide-duration,940ms) linear var(--nd-slide-delay,0ms) both;
+  animation:nd-launch-button var(--nd-slide-duration,1600ms) cubic-bezier(.20,.65,.35,1) var(--nd-slide-delay,0ms) both;
  }
  html:not([data-lab-animations="off"]) .lab-entry-first[data-nd-dice-arrive]:not([hidden]) .nd-section-dice{
   --nd-flying-dice:url('./menu-posters/section-dice-still.webp?v=316');background:none!important;
@@ -19,20 +19,15 @@ html[data-nd-intro] .lab-entry::before{animation:none!important;opacity:0}
   content:"";position:absolute;top:0;bottom:0;width:50%;left:0;--nd-die-from:-100vw;
   --nd-die-hit:34%;--nd-die-bump:-13%;--nd-die-turn:-32deg;
   background:var(--nd-flying-dice) left center/200% 100% no-repeat;
-  pointer-events:none;animation:nd-launch-dice 1.44s linear 3.66s both;
+  pointer-events:none;animation:nd-launch-dice 1.44s linear 4s both;
  }
  html:not([data-lab-animations="off"]) .lab-entry-first[data-nd-dice-arrive]:not([hidden]) .nd-section-dice::after{
   left:50%;--nd-die-from:100vw;--nd-die-hit:-34%;--nd-die-bump:13%;--nd-die-turn:32deg;background-position:right center;
  }
 }
 @keyframes nd-launch-button{
- 0%{transform:translateX(var(--nd-slide-from));opacity:0;animation-timing-function:cubic-bezier(.25,.10,.62,.83)}
- 12%{opacity:1}
- 46%{transform:translateX(var(--nd-button-hit,0px)) scaleX(.985);opacity:1;animation-timing-function:cubic-bezier(.16,.64,.29,1)}
- 62%{transform:translateX(var(--nd-button-rebound,0px));animation-timing-function:ease-in-out}
- 75%{transform:translateX(var(--nd-button-echo,0px));animation-timing-function:ease-in-out}
- 85%{transform:translateX(var(--nd-button-taper,0px));animation-timing-function:ease-in-out}
- 93%{transform:translateX(var(--nd-button-last,0px));animation-timing-function:ease-out}
+ 0%{transform:translateX(var(--nd-slide-from));opacity:0}
+ 14%{opacity:1}
  100%{transform:translateX(0);opacity:1}
 }
 @keyframes nd-launch-dice{

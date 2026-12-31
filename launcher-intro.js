@@ -59,23 +59,16 @@
   const first=layout();
   if(motion&&first&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&doc.dataset.labAnimations!=='off'){
    const buttons=[...first.querySelectorAll(':scope>.lab-entry-card>.lab-entry-modes>:is(.lab-entry-ai,.lab-entry-mode)')].filter(button=>!button.hidden);
-   const duration=940,stagger=220;
+   const duration=1600,stagger=600;
    buttons.forEach((button,i)=>{
-    const r=button.getBoundingClientRect(),vw=doc.clientWidth||innerWidth;
-    const right=Math.max(0,vw-r.right-5),left=Math.max(0,r.left-5);
-    const sign=i%2===0?1:-1,space=sign===1?right:left,room=sign===1?left:right;
-    const hit=Math.min(space,42,Math.max(12,r.width*.12));
-    const rebound=Math.min(room*.88,Math.max(5,hit*.48),22);
-    button.style.setProperty('--nd-slide-from',sign===1?'-100vw':'100vw');
+    button.style.setProperty('--nd-slide-from',i%2===0?'-100vw':'100vw');
     button.style.setProperty('--nd-slide-delay',i*stagger+'ms');
     button.style.setProperty('--nd-slide-duration',duration+'ms');
-    const values={hit:sign*hit,rebound:-sign*rebound,echo:sign*Math.min(hit*.32,14),taper:-sign*Math.min(rebound*.31,6),last:sign*Math.min(hit*.12,4)};
-    for(const [key,val] of Object.entries(values))button.style.setProperty('--nd-button-'+key,val+'px');
    });
    first.dataset.ndArrive='';
-   const finish=duration+Math.max(0,buttons.length-1)*stagger+40;
+   const finish=duration+Math.max(0,buttons.length-1)*stagger;
    first.dataset.ndDiceReadyAt=String(performance.now()+finish);
-   // The next control starts mid-flight; the dice follow the last spring.
+   // Each button comes to rest smoothly; the five arrivals fit four seconds.
    setTimeout(()=>delete first.dataset.ndArrive,finish);
   }
   frame.remove();skip.remove();window.dispatchEvent(new Event('nardino-menu-revealed'));
