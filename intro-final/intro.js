@@ -163,18 +163,40 @@ function replay(startOffset=0){cancelAnimationFrame(raf);glitch.style.opacity=0;
  raf=requestAnimationFrame(frame);
 }
 
-// Two soft strikes from the supplied intro recording, which already repeats
-// its first piano note at one-second intervals. Keep the master gain and the
-// original nine-second score unchanged; the entire existing animation follows.
-const PICKUP_BEAT=1,PICKUP_LENGTH=2*PICKUP_BEAT;
+// Sustain the provided first note like a piano pedal. Extend only its
+// recorded tail with short crossfades; no additional melody or recording.
+const PICKUP_BEAT=1,PICKUP_LENGTH=3*PICKUP_BEAT;
+function makeSustainedPickup(context,buffer){
+ const rate=buffer.sampleRate,initial=Math.min(buffer.length,Math.round(.96*rate));
+ const tailStart=Math.round(.65*rate),overlap=Math.round(.08*rate),length=Math.round(1.58*rate);
+ if(initial<=tailStart+overlap)return buffer;
+ const sustained=context.createBuffer(buffer.numberOfChannels,length,rate);
+ const tailLength=initial-tailStart;
+ for(let channel=0;channel<buffer.numberOfChannels;channel++){
+  const input=buffer.getChannelData(channel),out=sustained.getChannelData(channel);
+  out.set(input.subarray(0,initial));
+  let cursor=initial,pass=0;
+  while(cursor<length){
+   const at=cursor-overlap,count=Math.min(tailLength,length-at),decay=Math.pow(.84,++pass);
+   for(let i=0;i<count;i++){
+    const sample=input[tailStart+i]*decay;
+    if(i<overlap){const blend=i/overlap;out[at+i]=out[at+i]*(1-blend)+sample*blend;}
+    else out[at+i]=sample;
+   }
+   cursor=at+count;
+  }
+ }
+ return sustained;
+}
 function scheduleIntroPickup(context,buffer,time,master,level,cutoff){
  const voice=context.createBufferSource(),tone=context.createBiquadFilter(),envelope=context.createGain();
  voice.buffer=buffer;tone.type='lowpass';tone.frequency.value=cutoff;tone.Q.value=.62;
  voice.connect(tone);tone.connect(envelope);envelope.connect(context.destination);
- const duration=Math.min(.96,buffer.duration);
+ const duration=Math.min(1.58,buffer.duration),peak=master*level;
  envelope.gain.setValueAtTime(0,time);
- envelope.gain.linearRampToValueAtTime(master*level,time+.032);
- envelope.gain.setValueAtTime(master*level,time+.58);
+ envelope.gain.linearRampToValueAtTime(peak,time+.032);
+ envelope.gain.setValueAtTime(peak,time+.54);
+ envelope.gain.linearRampToValueAtTime(peak*.72,time+Math.min(1,duration-.1));
  envelope.gain.linearRampToValueAtTime(0,time+duration);
  voice.start(time,0,duration);
 }
@@ -210,7 +232,7 @@ gate.addEventListener('click',async()=>{
  gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
  // Unlock only Web Audio, never play the native audio element in parallel.
- // In the plain launch, the grounded die waits during the two quiet strikes.
+ // In the plain launch, the grounded die waits during the three sustained strikes.
  try{audio.pause();audio.muted=true;}catch{}
  let source,gain;
  try{
@@ -230,8 +252,10 @@ gate.addEventListener('click',async()=>{
  if(!source){beginVisual();return;}
  try{
   const t=ctx.currentTime+.025,mainAt=t+PICKUP_LENGTH,master=introGain();
-  scheduleIntroPickup(ctx,source.buffer,t,master,.16,1650);
-  scheduleIntroPickup(ctx,source.buffer,t+PICKUP_BEAT,master,.34,2400);
+  const sustained=makeSustainedPickup(ctx,source.buffer);
+  scheduleIntroPickup(ctx,sustained,t,master,.10,1450);
+  scheduleIntroPickup(ctx,sustained,t+PICKUP_BEAT,master,.20,1850);
+  scheduleIntroPickup(ctx,sustained,t+2*PICKUP_BEAT,master,.34,2400);
   gain.gain.setValueAtTime(0,mainAt);
   gain.gain.linearRampToValueAtTime(master,mainAt+.85);
   source.start(mainAt);
