@@ -40,37 +40,8 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){
 
 
 
-#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:linear-gradient(180deg,#101d36 0%,#101d36 33%,#432739 50%,#76292d 67%,#76292d 100%);color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
-html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waiting] #nd-open-loader:not([hidden]){display:grid}
 html[data-nd-wave-fallback] .nd-canva-water{visibility:hidden}
-#nd-open-loader[data-fading]{opacity:0;pointer-events:none}
-.nd-open-dial{position:relative;display:grid;place-items:center;width:102px;height:102px;border-radius:50%;isolation:isolate;background:conic-gradient(#f4d08b var(--nd-load-angle,0deg),#5b4051 0)}
-.nd-open-dial::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(#3a263a,#231724);z-index:-1}
-.nd-open-name{font-size:12px;font-weight:650;letter-spacing:.32em;color:#fce3a6}
-.nd-open-value{font-size:21px;font-weight:650}
-@media(prefers-reduced-motion:reduce){#nd-open-loader{transition:none}}
 
-@keyframes ndCanvaX{to{background-position-x:112.5%}}
-@keyframes ndCanvaY{to{background-position-y:125%}}
-.nd-boot-waves>.nd-canva-water{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- width:max(102vw,108vh);height:max(80.58vw,85.32vh);pointer-events:none;
- background-image:url('data:image/webp;base64,UklGRp4YAABXRUJQVlA4WAoAAAAQAAAAdwAAdwAAQUxQSI0KAAARb2CmbdvQ7sWNiLhgwxdDQds2Us0f9r47BhExAVnSEEMrmqAIigyaPMlPurZt25GTvW8NiPe+fqW6R7bjLl1hUtpSQ+qXbIj9+gGPUaRk/S98Jirrqpp3FNF/hm3bhpE1eHE/8TMAYNu22rbvDQBl+xoBUHJWFNrOSAKQk2sTCVApkyUWJ1d1EcnkmlJsUlevbudsV7PszNd1Us549eTaT92v+m/STkT/FbZt2zC7/QT/CiOf5Q6wbQKAbfOyyCbkiMg2dNkfIiDgShAAAMAlTNkXg1PAtc+0lkIIEVQYupScAiWZ85l1zhmZFVnBC8kptp7tJ4WBXAgKNPQKFuICrj7fRdUgKXxuDQUlMOSSLqIytr6ZlHEtj58/f35x2r3tlRXK3X4VsL7Z39xb/9XnX7yYF3l1cnv77p4YyoXizo3XPbO3eTD42xdPrjHrnATDx9Pn78SiVKidWxjYnRsHw7+/unv8eDqdPn9anM+ywhBo0bsmTLAd2fLR+t9fbExPt7+ePn369KkuDEoKA2nJ2DERGMulavfKR5fLs5Pb0+dlmZelKguD4kKSkHZMmLDATde2f3u5NDuZf357M9ZaJ1cU6WsJYM9BYBLr4eHeYnW/mzfL2GfbIbR1zqBozgDULCast2Z3V46vjdquSftMAAAmQjsnYekJwK0PGCZbqtfsbnuzrkmlAdsmAIAo6ySUATYXYb0gebDaFVHbpBJCJSLCBAJAhNYJItRaGEax9JpH9erstXJERLZtrwwR7UWAb6Kd9aaL2zKAr71mAtDaEiwAhCYEQ9Xz693jlVk9pJiLIQyYAM7MSACollNAJeF0ub43qscScCGDGqa5BgGbkO0OgJvK2Our/cnR8qw0CAsheJzeLMsy9wZWZZOAmoos9nub2TYrUgm4EGCY5nke57n2GTgrAjC2EUQSTgeztVFhKOYCqmnsqaCGlQRkFwFqOA0UJHthIZNUQsxhpHuWOo+1Z6k1Yx1lQlTDHXm94dT17Jghd7WHAmGuDRJL7XnmMbedXRyZJbcvXW8IQ08BAcBK6ywea0/IILp7bLiFrCcjFZShCQJdTQMESsNI0pLFoc+AbTMIbTdy3yXxdNXqIDT0VwegEFZaQpnuahh2yb5qgSr+wJd70uoAHKzgo7ZJfQgAKZXI1qoS1HBeqb7vpZHRGSj5eE+jxdmYzkoUIjpFBEXTbsHDSES8p7UklD2Wex9dXhudf/bqjvMxgSUiAwAE5U0YCeMh14IC5nU//fb8+qOL02cvP3imVKFVrW3hXnXSMRcDQKBVS0/v71wOkqI4Phuw0Aevkw0pNl+c7tEImgAQZrIHF8uffDMpjaQH9xC1EPLIhEoQHLhFlw/unAAADEMZ/O77j768NhtDCODhgId9yMMAypDAuo2TSlECIABK6cWdP/1IlWFVGh2lGFnKMiGU2oNT2kRE+HiAIARCPThdfnoVJ1Xb1WXPIjEyJAMldUMVnh+2Hiwg0pQgAqEQB41dLGd1e3La1GuJx5nzDEevoZqvtgGUYybECKS0Hu+crY/qdnGxXQeRxND2hRIVpdKv7rdQjjeABYckLPqPT8cPN2cn82HeZxLCJIAiKh30ywfbYMxHaxjCCPJqTl+6pTbIq9KLh1hCEEmMtdYIcPrFky1EDKLJgEOSgyjVH0rVkLgaE+6QgCAKGLVGQIBZXjzdxBiIaU9AoAAcemO2xiMnbdXTHoEgDKLeLIUYQpQXz1rwM09CgIBpTTI2u4vPPz4bKIoBjPvTzcMx5JCie/H9JhljP6MaYt6DCVUa+vH5//7/4RqjAMPpYP/O8TbXSKL74adNEsG9TBgYHe65EArKEE8+/WcqCQWMzpYP7v/+Tug83QjrZcrA7Jt7pZAqFEOCNSMCEsJ5u3xw/493R6nn2F034WWRIbNv+yjJNgUA4MMGYoi5GM37+d2/3h0VPWcdW4j8JDL8cEVrSjklBID37wwAVnL3Xqhv/fVWXHjOOv7YSni8og0VTFICwKunBoBr/1dXrH/l6fXXuAWq/CiSYbuiHFXC+QAEkQBwzU+GqRcsriQpcmbZhjSRjIvwcAk7qXp5QADsBMy1/+j7W6U36ZaUIaZL5aYJTEhY9EAklZmUSUaXM5Qz4unVWaPbkirJZDMQgMghRoRyqnuiwut+KlWz+fMXg8M7D+77jBAmr5KbCCDAKsDM58r1f/Wzh3hT5+n8bPlfPyJH1/9wnQgIOD0ePG4B0thQwG0QIQ2VkVu3TzpOX54Ox/P9/93xf7/xbNVIQARqJDICRm4t7id+GBCWt2UrDtYzxH738enG4uEHcepzIeDzgx9vAhIZicJ8GBumkQaYsLzEAu2V3i+fPL969+j6fukpQeHzg1pgWlKWj8MUcRsiArkO4K+/HlVLR89e7K8Wsio9KwmYUtc3oQWelWHqg3hAGVGSAgy5hqO/fSPnKM4L6iiBU+ruNYCVlnBaCicFr3sYKRfg2Ro7HO9831OUaFtyQzGpqcstCC3hqO5ZqfxpHQhsU2R703qpIH5iKErGowCS94SxUJqyaqCE0jBpyyHJvayf9RPjkDIAT9YtApzXJDYhNIXZkFGuKWSzxcVVJ+30H0/uIab63J/1DQCKj22gxJBZcgS5gETJradf3Fb7n726T73Dia/oeIQgtuFIt5EjKOUDJjHBB+PR+eX4sBuyfHJTMxH3Ag5ZGo80WuJcgsBKQM2yNO7WWO6cl1Sbe30KsJwKjeJ1+5hoioqLAXAShP705MZuM6QAJFU7cERIGq9nBu0vu74V2wYmLO8pejxfmtVFOy/rkvuJ8yeNKgxvg/cGFxtA0Lj2xKQOwqI6OW2KADCKp4vlWRlszUdpOw4Dcu1PmiAuPK7ztiudJGFVP701rUvv4GZmMhpjl6DANg/2m6q7gVTWNqmE08X8/AdbbZNG5yvF+5MdKUJRXg+yoj3dloBAgA8WZydn066r+3sXtjCN9/rsQ4PzuluLXFWXRVFU7WlXd8lJ16Tkd9+bvvfP+qwo78dV1w2ZzeuTxcVZ16RmdHzalf3J068V6fve63OQkzHKuq5OkcrbxcW8lNi2p/NmSI4uk6/ws3LQtBqyqqsLIyFTmgJuq5PTJkXTp7dnxVe4AbjoYK/pR1VdOC0oBICovO2alLKjF8M69b8SFWVFu42iokidFoRwlVd1nVI8+/vt/fIr3QCsrNmdjxG37rUw1hVFSkH29Imu0692A+LaeUfzIcJKay2E0NZpCqfnvz96s4x5F+ty6vxeALHQLk+dFpTA6fnLX14uN713fWeVbi3uBRBzZY2khIDs6csfDMv+XlduthbfTxEgQggC2MGzlx/23yzz/gbAXDkXbC0umiEFABB7/Ozl5XK2zHV3CwAQrp0z4cnFWVcWedEuLr4/SIqbMfa/EwBAhHbOwOzk9HTe1HU9Rkmejv2+NgAYvJ7WGR9ndV0YibB1ztTYt9kAxDPrPPaUDZX6x7d300pj7VBrrWG7RK217twA2D4rwCWGWiOyS8RQI+/rNQS8Vi4REdl2xP7vTOhM+OshdkfryQCArR/tZXsCAABagd05Exu52PKVCQCACy84E3cX/1W948e7FzLxv08AAFZQOCDqDQAAUDUAnQEqeAB4AD55NpNHpKMhoSubGoiQDwlAzgzWLwB+tzKAFeZI1CIcXRc8/9+Xn2vfpX28PPXecdv0m9JYCh/L/ol8i/654R/iXyf9v/KH0tv53pMc0/2n/X/3fz67wfi3qF/i/8u/y39g/GvhbdY8wL28+uf7f8yPNV1LO/3sAfy/+h/9P1D/0ngp/c/+P7AH80/uP/M9kr+I/83+M/z/7Seyb80/v3/r/xnwCfzT+n/9D+/fvN8Vnsa/bb2Vf2WaFQmel94qS6KXw3WvnIEILXgoRWXhForcVrbd5QXz3WQAbzh6cAg3BXbrhxdEkB14vDH4p/C2FiRz616f3v2G7eS8wihhguyr0fn6hzzYSAnaPYQ/c99GZDRUT74baXQt99dltwrL+l1vFB2SQGZU4gUmlcVcqQQ9euxT3idcsXbDI6iK7nYme/j+Kag3CkOTHz/tfff3Z4o/q3W8VpQ6kcyuVMc/sn/zj9Wv9e7mPhRX/6NTOuBMAuuvt8OT9WxQ+7vZkxlFdtwk6Q4V/jdu8BZ5WPaZyqwhdVvASbn+gvX2tcIVSZlEkzwgYDr59ccAAP79Nz5GrTNOAxvp5/niocf8p6+F4zwNVEWo+OwNFwdy5S2S9hKPnTlvzDglTJBDccv5/kjhsfL8wcvsF4W5RF8QPeoZTC0N5jcoapTM7i21pismccP87+XyPH7btqMn1mVq5/I9ypl61Tt2FTc/heLBMySkNlO3rMSb8s/PNgXiVZg2/st46znGnbU+8A02du3+u42/Tu4kiw3iKfDy3EJbqh8w2eytsOf5suUJ2XFa83PNm408SyTrSDbCa1jpLIj1804Es+Rlqto/x+lCKWpZCYjmsNqIanf/9HfnMBSZMzKqcVi6jIBIbcCv3ZXNTXn5v8ZxQJ3R9/GHDSm3fw7Mim+tZmGy76pihKOmnLpzgOkr/QCjnXKWp/ebqXnwSM1kAvs7UdFWc0L//+pUheM3pc70kvTvH//piZ+ZA+60dYQ/tNejXnVslnmQLBPu6UigJNIOg6mp2x4brTavuH11ubEfz99udDyrzt41oIMnYlpGgDr8OUfg1ryKm3PIsX6G0YY8/MJyLPdgb8SdWZ5zMnPZcV9Da/CXcg26CEx40Ta+Og14Qa1E6X5+1ziajCuDdDrcb2o4dsHxlO7bdWoka5jzNHMQ0JPSiS4XDwUvrl543MhmlGw2ba3IMFnEA2wIiReYlSsGfRqRvsaPMeHdpSnbktQkbt9KRuslISWmkkfziIQXgN/TwphvZ9ITIZkG40IyQr+7ujCzYKOPRO7fBkUSD2gd2+7eYFxgCbU7nQIU7eF1DsypCr+Jr0RiciOV9hWRKr5tJq4V4KBxsaxWrAeT8af6mOJ0D+7E/12SfCGDbesuTQMq/fPF5U6OiWENZqNreyxLXcJfbFQHH2FlNXPXOGdd6pQZjS+X4wa5MlStdoZlgHCIfIm4NWBVrqQN7q4JCkFlBikNBjdvrWwxyTYng0Bny0TB9aYYCUa9UQ7O8J3RcizKV0dIXva9yqV3fplPs2gXb0JXBS2Qzea/cPgibYvIG3F5bXb7E4Xx6MD7HV1qHLF3qzqS3YTvb1LH+xQT65SMWDEQse1OS7hlsbC9NsKNCbFQo0R8s8JaP4butoLR0cmyFEpul8k+jm0149yTuVJUvbNMOBg7mVuG8gZlbHnz+49jBBLOoVSUnMzUFk9eJkVM4oOXLR2emu279Jqf+1YTwuDEu5w33iZl2lQf10HoZwE9q3fCGYE9GXM5kS08kqr2DQGMHS+W5HxKLxb/ONLD9bcsml9NkxS3X2T24bOT3IPY0aJmq1P6MDMhcJQcfDr1SePTp91lVCLU0NAjF+5A7Zy+f0Gd+GczHl4iaEYIvprHYHbE5C7Ukc7iKOGbTDzyua0aOorPh9g+4ddEo+6gK01mbsZnlTi+uWX2KTyHPW7suN3DjE6QyK3stm/RirUvDFepGZT3pRWxob+3sOm/3KIdyhFhyAv22ipK+2zMLCD4mIof8ixeYDT1uA55Pxwgds3Po5cglkgzWzYDC32W4WCTyFHmL1VyS2Cpt/NGCu79rfDujo2L8+XueorY8WbRNKVovD3dMKXPgoGTF98Vu80GjLBqf2ypLIdLuP3LuXOXf9T+vyL5UYh3EMaNQxu8fHYEOfp1rzH1RvzQHViBKMnhRMdxZBrifnmUkomqwTcw//hT2ux4iPADQcZP4oFY8aorPC6TU32UPsMTkbW6wBFBMAnDd/JEoz3RrE2Jseq184LxE4/uNGpbSPrveIOXKTWZCDdD59HoaFweUGUI4fq2wThdzN0WLksYVNEDqLD8pez4JDZGi+TDaGsfhcDtkQBu4R/eMgreoOMt6maRm1FQuK3MRuyRn89JW9zXp0taeI6uCSo8ZG+bMEijp1SecWeUQUBi0EXWrDi3gO0gC5FOPu44AzQWUOFYUN5UW2cWM9U+DZmJbVAes2H/N0B+LmIegoXsNuVzMMXhrmqAShnTJCMSpfxHyl0ftDNfb4rPEjoXHyPueZWYgKYUlk2Fu7VZN7R9VyN9g/7dujL1Hun//as//7E9//9fEPOlcgzTreW/4kgNnn+MjdcsA2va7Lf/oM0NCnSymWlFWOs6P9o8ypEAofQlvQnmLcQRPgwNtq3fbecEcTVZ9hX2JRHtXfktOpG7JcZzNt0TQglAyQusEnI2110M+iRJ5nGJR6wmOa5UwftD+vkn1JLfTRxtdEffr7nnxXRyQnhyI/hWfy82Udd+IWtT8nyUwyFqd1ghX48b8fmkO9KEXHzaxeZwQw7FWPGxBf2A1a3DnR649s0T6/qnrT4nKMFw4d3ujIL19cN0haeAeK6djCENgvOYvkM+wSl3rIaJONzDB//B6nSNWO8vZujHyQxmU94SJvbhk09ci+rDnI30bsws0nJ+nIxEnwZ9XCn6YiWUfcIO96kactb5W56kn+7kZaQW0ObwqTxsIrT2rFpdZXUtZHnNileQYqIaSaAilCKe/IwOTSC+RnTTdhhUbw9+rE3Hp5gesT6MIj+JpaDg2rPpzMk6Ya1MOrOSslW2j/+KK+bR+1u8nJh/IUhjXwBgAT4+Ht7VVekrMLsgrixamKOWnn85RYjCmfNnRKcVj2LYfIiGJYhnBgEz01UUXvQ251+dzYrb5aypWDjIyApRD1OqzGopUzhurqDmhivXRG2Oe+pBInrkR8ngY1Y6t9a3l04b4CEeaUlocf1KcwAPB11mpa6B4D6gJf2MndsXkdCnuhgSW8RzdFCdebSgt5IImDjBkRUyX3DlXzjS9ifej2a8zhJtpsXbvPxXaqyu+cv6kJufApBBXpdnt04v3YaRf///UGK+bVI9CRsoYllYoiSnGMZs7QIGvyyPYbIZ/1iffUYqOYx9EnnlG5YqZcO6Z39/6cS/WXzhTXVLFO4kX3BK0CLWuzEehdiq26ZUyKoYWfjrUpywZent5JmeK2xUlyED45YN8vYy5H7pXjlLpp5yvlw5ILO6dfSF1WYoVK1CqTVAWm/To7Ym3F4YyyP1ZLNDojoDusKkZkyI/+JKSlYL7JQDYI45/wRpIZUdfYM25/kUZnfJr6LwfDY0+BTnT8oTE7eJA2Z/uzMiCYsnqTr4NlvHDRaeUN+JAQJyI73YH9iNJe0gOIKhMxh+yjfONwVI7ZnGfpyMm2PQ9upjaJmIS7JJ8c7bw224H0Jk7YwaXIX3L8I7IYuTMZ+gsiDTYNKg9etIzUHbZYACa6G/TFVfGW5Zju+BKjY3ZHEP4AFBwi9PBPAnrjDZH5Vwy3Qn/B4k9LvBspAC+ublkk1umfl4B8O9yklwld0KcAw9Mt1uw/b5z6WEdMVY33r1kEdviVHdbd/KBDXjtUgEXUxjOf+dlZ9m3Z6vm7Dv158sue0UWf31PIIeTLGL0sHPA0BS7e3ZSaLXWJm1BpQex8qW4w/0fy5pvBv5edv+9v5ufZPFzzbEQf3JK79ADBMUiB3yclf725Z2T5J3DFbP7g50ffbsOtP6SkOgAmsLhcqJe+wMbCZPk95qJIA2CNY+qK4+DJhsmfHlqGLeQ2UoCMbn515QgEKPBHQTyHyBcryKy6nq6tHH21038/7BWs6MyaMuZBWF56iYzjn/ljpyJxjj0UgqXQ8gFTzkkmyNZKZ7VZCIF4jn+fyHjUHKBKg/8fyRBAZPSHcxM9ONDS6vYjvwmHyRux9+QiiMVc2gpJNwuxqk7kDRdSzQQ8XM22MHzF73SPgdGhbJOdGhutmoJs+mfOmVgY7Hcv3IQjGc6wMaAx2KlfHaWuX0HEciYwv6ZXn8/TNmB/5ht4GNuzHqWgMa+/sn4adPj6yVkyw2h/Nm+0qCQqcNjYnOb/STS7D2X3SyJxlaDloaGVcGe1UZAO8yu7DHGawb/R4LsEIaaKCC8IyT8XjVhz9t7Bs3aVMZmSjol/Lz2zUg6EPvsW+66wIwyUw345+zenMXyPPpnZtLhLd1NbQA+2nG2l3JPIYbGol83dWe+7lPlyqaiTKxwgOntoo0+VccRvTP/7Hj+gT//2rnkGmJPSvf/hu1nlU1U1/7zZA26pkLZiGKu1UvRGBBhrQe3OZvjF5Kd4iUZPaSlcFPslzuao6/vyBiu5Hw7Q8rlxfyCGiyrGUZxQT9FjjUFJzxiG9bZ2SCRHvEwipJ18kLNIGaeNcBr6TNu66o/MOtzjg1sD+R3M7ze9wB3qE2U3AwaU2yHbVeg4AAAAAAAAAAAA==');
- background-size:100% 100%;background-repeat:no-repeat;background-position:0 0;
- 
-}
-.nd-boot-waves>.nd-canva-water[data-atlas-ready]{background-image:url('/NARDINO-BG/intro-final/assets/canva-wave-loop.webp');background-size:900% 500%;animation:ndCanvaX .75s steps(9,end) infinite,ndCanvaY 3.75s steps(5,end) infinite}
-
-html[data-nd-still-wave] .nd-canva-water{animation:none!important}
-@keyframes ndWaterFirstBreath{
- 0%,100%{transform:translate(-50%,-50%) scale(1)}
- 50%{transform:translate(-50%,-50%) scale(1.024)}
-}
-.nd-boot-waves>.nd-canva-water:not([data-atlas-ready]){animation:ndWaterFirstBreath 1.2s ease-in-out infinite}
-.nd-boot-waves>.nd-canva-water[data-interpolated]{background-image:none;animation:none}
-.nd-interpolated-water{display:block;width:100%;height:100%;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.nd-boot-waves>.nd-canva-water:not([data-atlas-ready]){animation:none}}
-@media(prefers-reduced-motion:reduce){.nd-boot-waves>.nd-canva-water[data-atlas-ready]{animation:none}}
 html[data-nd-intro] #nd-launch-intro{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:450;background:transparent}
 #nd-launch-intro:not([data-nd-ready]){visibility:hidden}
 /* One paint-only render of the very same grounded mesh, embedded in the first document. */
@@ -100,7 +71,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="728">
+<meta name="board-preview-version" content="729">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -109,7 +80,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="./sound-menu.css?v=532"></noscript>
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
-<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=728"></script>
+<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=729"></script>
 <style>
 .board-lab-page #lab-entry-tools-menu{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start}
 .board-lab-page .lab-entry:has(.lab-appearance-step:not([hidden])) .site-notification-bell{display:none!important}
@@ -127,24 +98,11 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=728" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=729" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title><link rel="stylesheet" href="/NARDINO-BG/board-picker527.css?v=560">
 <link rel="stylesheet" href="/NARDINO-BG/menu-toolbar539.css?v=539">
-<style id="nd-portrait-loading-full-bleed">
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
- html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){
-  min-block-size:100vh;min-block-size:100lvh;
-  background:linear-gradient(180deg,#101d36 0%,#101d36 33%,#432739 50%,#76292d 67%,#76292d 100%)!important;
- }
- html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) body{
-  background:transparent;
- }
- html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([data-fading]){
-  background:linear-gradient(180deg,#101d36 0%,#101d36 33%,#432739 50%,#76292d 67%,#76292d 100%);
- }
-}
-</style>
+
 <script>
 (()=>{const ua=navigator.userAgent,platform=navigator.userAgentData?.platform||navigator.platform||'';
 const kind=/Android/i.test(ua)||platform==='Android'?'android':/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(platform)&&navigator.maxTouchPoints>1)?'ios':/Mac/i.test(ua)||/Mac/i.test(platform)?'mac':null;
@@ -182,64 +140,30 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 .board-lab-page .lab-friend-contact-list>.lab-friend-contact-row:is(:hover,:focus-visible,[aria-selected=true]){border-color:#ffce75;background:#243653}
 .board-lab-page .lab-friend-contact-empty{margin:4px;padding:5px;color:#fff2d1;font:500 13px/1.3 system-ui}
 </style>
-<style>.board-lab-page .lab-active-match-return{position:fixed;z-index:19;left:50%;bottom:max(5px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;max-width:calc(100vw - 52px);padding:5px 13px;min-height:30px;border:1px solid #ddbd78;border-radius:16px;color:#fff1c4;background:linear-gradient(145deg,#1c4550,#102b38);box-shadow:0 3px 12px #03081399;font:750 clamp(11px,2.8svh,15px)/1.1 system-ui;white-space:normal;touch-action:manipulation;text-align:center}.board-lab-page .lab-active-match-return[hidden],.board-lab-page .lab-entry-first[hidden] .lab-active-match-return{display:none!important}.board-lab-page .lab-active-match-return:focus-visible{outline:2px solid #ffdf91;outline-offset:2px}html[data-nd-intro] .lab-active-match-return{display:none!important}</style><style>html.lab-online-board #board #chat[aria-pressed=true]:not([data-peer-muted=true])::after{content:none}html.lab-online-board #board #chat[data-peer-muted=true]::after{content:"⛔";color:#ff6868;font-size:clamp(9px,1.9cqw,24px);position:absolute;right:0;bottom:0;pointer-events:none}</style><style>html.lab-online-board #board #chat-close[data-action]{display:flex;align-items:center;justify-content:center;gap:3px;min-height:0;padding:0 3px;line-height:1;white-space:nowrap}html.lab-online-board #board #chat-close .lab-chat-action-label{font:750 clamp(8px,1.7cqh,12px)/1.1 system-ui;white-space:nowrap;pointer-events:none}html.lab-online-board #board #chat-close[data-action=block]{color:#ff5964}html.lab-online-board #board #chat-close[data-action=enable]{color:#54ed81}html.lab-online-board #board #chat-close[data-action] svg{display:block;width:min(18px,4.4cqh);height:min(18px,4.4cqh);min-width:12px;min-height:12px;flex:none;pointer-events:none}html.lab-online-board #board .lab-peer-chat-status{position:absolute;z-index:15;top:14.1%;right:calc(100% - var(--lab-control-center) + var(--lab-key-width) / 2 + 4px);max-width:38%;padding:.38em .65em;border:1px solid #5ee595;border-radius:8px;color:#c3ffd8;background:#102c2bed;font:750 clamp(9px,2.4cqh,13px)/1.1 system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 8px #080c14a0}html.lab-online-board #board .lab-peer-chat-status[data-blocked=true]{color:#ffd1d4;background:#3c2029ed;border-color:#ff747d}html.lab-online-board #board .lab-peer-chat-status[hidden]{display:none!important}</style><style>.board-lab-page .lab-entry>.lab-coming-dice:not([hidden]){position:absolute;left:50%;top:calc(50% + clamp(44px,11svh,90px));transform:translate(-50%,-50%);width:clamp(100px,27svh,166px);height:clamp(50px,19svh,90px);margin:0;pointer-events:none}.board-lab-page .lab-entry>.lab-coming-dice[hidden]{display:none!important}</style><style id="nd-solid-loading-722">
-html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){background:linear-gradient(180deg,#101d36 0%,#101d36 33%,#432739 50%,#76292d 67%,#76292d 100%)!important;min-height:100vh;min-height:100dvh}
-html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([hidden]){background:linear-gradient(180deg,#101d36 0%,#101d36 33%,#432739 50%,#76292d 67%,#76292d 100%)!important;inset:0;min-height:100vh;min-height:100dvh;isolation:isolate}
-html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) :is(.nd-boot-three,#nd-launch-fallback){visibility:hidden!important}
-html[data-nd-intro=waiting]:has(#nd-open-loader:not([hidden]):not([data-fading])) #nd-launch-intro{visibility:visible!important;pointer-events:none}
-</style><style id="nd-iphone-portrait-full-bleed-722">
+<style>.board-lab-page .lab-active-match-return{position:fixed;z-index:19;left:50%;bottom:max(5px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;max-width:calc(100vw - 52px);padding:5px 13px;min-height:30px;border:1px solid #ddbd78;border-radius:16px;color:#fff1c4;background:linear-gradient(145deg,#1c4550,#102b38);box-shadow:0 3px 12px #03081399;font:750 clamp(11px,2.8svh,15px)/1.1 system-ui;white-space:normal;touch-action:manipulation;text-align:center}.board-lab-page .lab-active-match-return[hidden],.board-lab-page .lab-entry-first[hidden] .lab-active-match-return{display:none!important}.board-lab-page .lab-active-match-return:focus-visible{outline:2px solid #ffdf91;outline-offset:2px}html[data-nd-intro] .lab-active-match-return{display:none!important}</style><style>html.lab-online-board #board #chat[aria-pressed=true]:not([data-peer-muted=true])::after{content:none}html.lab-online-board #board #chat[data-peer-muted=true]::after{content:"⛔";color:#ff6868;font-size:clamp(9px,1.9cqw,24px);position:absolute;right:0;bottom:0;pointer-events:none}</style><style>html.lab-online-board #board #chat-close[data-action]{display:flex;align-items:center;justify-content:center;gap:3px;min-height:0;padding:0 3px;line-height:1;white-space:nowrap}html.lab-online-board #board #chat-close .lab-chat-action-label{font:750 clamp(8px,1.7cqh,12px)/1.1 system-ui;white-space:nowrap;pointer-events:none}html.lab-online-board #board #chat-close[data-action=block]{color:#ff5964}html.lab-online-board #board #chat-close[data-action=enable]{color:#54ed81}html.lab-online-board #board #chat-close[data-action] svg{display:block;width:min(18px,4.4cqh);height:min(18px,4.4cqh);min-width:12px;min-height:12px;flex:none;pointer-events:none}html.lab-online-board #board .lab-peer-chat-status{position:absolute;z-index:15;top:14.1%;right:calc(100% - var(--lab-control-center) + var(--lab-key-width) / 2 + 4px);max-width:38%;padding:.38em .65em;border:1px solid #5ee595;border-radius:8px;color:#c3ffd8;background:#102c2bed;font:750 clamp(9px,2.4cqh,13px)/1.1 system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 8px #080c14a0}html.lab-online-board #board .lab-peer-chat-status[data-blocked=true]{color:#ffd1d4;background:#3c2029ed;border-color:#ff747d}html.lab-online-board #board .lab-peer-chat-status[hidden]{display:none!important}</style><style>.board-lab-page .lab-entry>.lab-coming-dice:not([hidden]){position:absolute;left:50%;top:calc(50% + clamp(44px,11svh,90px));transform:translate(-50%,-50%);width:clamp(100px,27svh,166px);height:clamp(50px,19svh,90px);margin:0;pointer-events:none}.board-lab-page .lab-entry>.lab-coming-dice[hidden]{display:none!important}</style><style id="nd-iphone-portrait-full-bleed-722">
 @media(orientation:portrait) and (max-width:600px) and (pointer:coarse){
  html.board-lab-page,html.board-lab-page body.board-lab{margin:0;min-height:100vh;min-height:100dvh;box-sizing:border-box}
  html.board-lab-page:is([data-nd-menu-shell],[data-nd-search-shell]):not([data-nd-intro]){background-attachment:scroll!important;min-height:100lvh}
  html.board-lab-page body.board-lab>.lab-entry:not([hidden]){inset:0!important;min-height:100dvh;max-height:none;box-sizing:border-box}
  html.board-lab-page body.board-lab>.lab-portrait-board-art{inset:0!important;min-height:100lvh}
  html[data-nd-intro] #nd-launch-intro{height:100dvh;min-height:100dvh!important}
- html[data-nd-intro] #nd-open-loader{height:100dvh;min-height:100dvh}
+}
+</style><style id="nd-direct-intro-full-bleed-729">
+html[data-nd-intro],html[data-nd-intro] body.board-lab{margin:0;min-height:100vh;min-height:100dvh;overflow:hidden}
+html[data-nd-intro] #nd-launch-intro{position:fixed;inset:0;width:100%;height:100%;min-height:100dvh;border:0;display:block}
+html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){gap:0}
+@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ html[data-nd-intro]{min-height:100lvh;background-attachment:scroll}
+ html[data-nd-intro] #nd-launch-intro{height:100%;min-height:100dvh!important}
 }
 </style></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
-<div id="nd-open-loader" role="status" aria-label="Loading NARDINO"><span class="nd-open-dial"><span class="nd-open-value" aria-hidden="true">0%</span></span><span class="nd-open-name" aria-hidden="true">NARDINO</span></div>
-<button id="nd-launch-fallback" class="nd-entry-boot" type="button"><span class="nd-boot-waves" aria-hidden="true"><span class="nd-canva-water"></span></span><span>Tap to Go</span></button>
+
+<button id="nd-launch-fallback" class="nd-entry-boot" type="button"><span>Tap to Go</span></button>
 <script>
 if(document.documentElement.dataset.ndIntro==='waiting'){
  const gate=document.getElementById('nd-launch-fallback');
- const splash=document.getElementById('nd-open-loader');
- const meter=splash.querySelector('.nd-open-value');
- let epoch=performance.timeOrigin;
- try{
-  const saved=Number(sessionStorage.getItem('nd-open-start'));sessionStorage.removeItem('nd-open-start');
-  if(saved>0&&Date.now()-saved<12000)epoch=saved;
- }catch{}
- const budget=2850;
- let ready=false,failed=false,closed=false,timer=0;
- gate.inert=true;
- const close=()=>{
-  if(closed)return;closed=true;clearInterval(timer);
-  splash.dataset.fading='';gate.inert=false;
-  window.dispatchEvent(new Event('nd-entry-loader-done'));
-  setTimeout(()=>splash.hidden=true,300);
- };
- const tick=()=>{
-  if(closed)return;
-  const elapsed=Math.max(0,Date.now()-epoch);
-  const percent=ready&&elapsed>=budget?100:Math.min(94,Math.round(94*elapsed/budget));
-  splash.style.setProperty('--nd-load-angle',percent*3.6+'deg');meter.textContent=percent+'%';
-  if(percent===100||failed){clearInterval(timer);setTimeout(close,percent===100?100:0);}
- };
- window.__ndOpenLoader={
-  ready(){if(!closed){ready=true;tick();}},fail(){if(!closed){failed=true;tick();}},
-  pending(){return !closed;}
- };
- timer=setInterval(tick,65);tick();
- setTimeout(()=>{window.__ndOpenLoader?.fail();},16500);
-
- const ring=gate.querySelector('.nd-boot-waves');
  requestAnimationFrame(()=>document.documentElement.dataset.ndCoverPainted="");
- const fit=()=>{if(!ring.isConnected||gate.hidden){removeEventListener('resize',fit);return;}
-  const b=ring.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
-  if(b.width)ring.style.setProperty('--nd-ripple-reach',String(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07/(b.width*.46)));
- };
- fit();addEventListener('resize',fit,{passive:true});
  let lang=new URL(location.href).searchParams.get('lang');
  try{lang ||= localStorage.getItem('nardino-language')}catch{}
  if(lang==='fa')gate.querySelector(':scope > span:last-child').textContent='برای ورود بزن';
@@ -254,7 +178,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
 }
 </script>
 
-<script async src="/NARDINO-BG/launcher-intro.js?v=728"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=729"></script>
 
 <script>
  const stage=new URLSearchParams(location.search).get('stage');
@@ -1683,10 +1607,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
 </style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=728';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=729';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=728"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=729"></noscript>
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=563';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -2677,6 +2601,6 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 .board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
 .board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=spring-mesh-728"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=direct-intro-729"></script>
 </body>
 </html>
