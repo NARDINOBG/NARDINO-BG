@@ -183,11 +183,11 @@ export function makeMaster(net,deps){
  }
  // Post-game only, for the uncubed international practice board. Rank legal
  // complete turns by the same neural estimate, never by the next recorded roll.
- function analyseTurn(before,played,role,maxMs=350){
+ function analyseTurn(before,played,role,maxMs=350,traditional=false){
   const deadline=ttl()+maxMs,roller=other(role);
   const gameWin=pos=>off(pos,role)===15?1:off(pos,roller)===15?0:1-probabilities(pos,roller)[0];
   const playedWin=gameWin(played);
-  const candidates=finals(before,role,false,deadline);
+  const candidates=finals(before,role,traditional,deadline);
   if(!candidates)return {playedWin};
   // A truncated/reloaded recording must not be represented as a complete turn.
   if(!candidates.some(c=>c.key===boardKey(played)))return null;

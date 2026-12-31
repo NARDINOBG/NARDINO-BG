@@ -2,7 +2,7 @@ import {mountWebInstall} from './nardino-android-install.mjs?v=605';
 import {verifiedSession,storedSession} from './portal-session.mjs';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
-import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=745';
+import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=746';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=coming-soon-v719';
@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=699-opponent-portraits';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=745';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=746';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1459,7 +1459,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'745'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'746'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1679,7 +1679,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'745'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'746'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
@@ -2046,8 +2046,8 @@ function showEntryMenu(board,openAI){
  }
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
- void import('./sound-menu.mjs?v=745').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=745').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./sound-menu.mjs?v=746').catch(()=>{});
+ void import('./board-preview-notifications.mjs?v=746').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -2579,7 +2579,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=745-checker-drop');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=746-checker-drop');
   }else if(route.searchParams.get('stage')==='ai'){
    const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
    cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;
@@ -2621,7 +2621,7 @@ try {
      location.assign(signInURL(aiSetupRoute).href);return true;
     };
    }
-   await import(root+'backgammon-play/game-v16.js?v=745-volume-default');
+   await import(root+'backgammon-play/game-v16.js?v=746-volume-default');
   }else{
    const panel=route.searchParams.get('panel');
    for(const key of ['menu','sub','gameInvite','gameLink','share'])if(route.searchParams.has(key))menu.searchParams.set(key,route.searchParams.get(key));

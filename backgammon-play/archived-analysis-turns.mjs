@@ -1,4 +1,4 @@
-import {legalMoves,simulateDie} from './solo-rules.mjs?v=313-player-choice';
+import {legalMoves,simulateDie} from './solo-rules.mjs?v=746-iranian-analysis';
 
 const pip=n=>Number.isInteger(n)&&n>=1&&n<=6;
 const fields=['barW','barB','offW','offB'];
@@ -22,10 +22,31 @@ function frame(raw){
  return {points:raw.points.slice(),barW:w,barB:b,offW:ow,offB:ob,turn,phase,dice:dice.slice(),remaining:remaining.slice(),handNumber:number};
 }
 const rollStart=f=>f.phase==='move'&&f.dice.length===2&&sorted(f.remaining)===sorted(f.dice[0]===f.dice[1]?Array(4).fill(f.dice[0]):f.dice);
-const guidance=f=>legalMoves({...f,phase:'move'},f.turn,false);
+const guidance=f=>legalMoves({...f,phase:'move'},f.turn,!!f.ndTraditionalSingleHit);
+const markState=(f,source)=>({...f,ndTraditionalSingleHit:true,traditionalHitPoints:(source?.traditionalHitPoints||[]).slice(),traditionalHitPoint:source?.traditionalHitPoint||0});
+// The archive exposes board snapshots, not private hit flags. Reconstruct those
+// flags only from a verified legal step, including an atomic same-checker drag.
+function traditionalTransition(prev,target,boundary=false){
+ const results=[],starts=guidance(prev);let visits=0;
+ const done=p=>p[p.turn==='w'?'offW':'offB']===15||!p.remaining.length||!guidance(p).length;
+ function visit(p,steps){
+  if(++visits>4000)return;
+  if(steps.length&&sameBoard(p,target)&&(boundary?done(p):sameRemaining(p,target))){results.push({steps,state:p});return;}
+  if(steps.length>=prev.remaining.length||!p.remaining.length||(!boundary&&p.remaining.length<=target.remaining.length))return;
+  const from=steps.at(-1)?.move[1];
+  for(const move of (steps.length?guidance(p).filter(m=>m[0]===from&&from!==25):starts)){
+   const state=simulateDie({...p,phase:'move'},move);visit(state,[...steps,{state,move}]);
+  }
+ }
+ visit(prev,[]);
+ if(!results.length||visits>4000)return null;
+ const markers=p=>sorted(p.traditionalHitPoints||[]);
+ if(results.some(r=>markers(r.state)!==markers(results[0].state)))return null;
+ return results[0];
+}
 
 /** Turn reconstruction uses archived server snapshots, not inferred roll outcomes. */
-export function archivedAnalysisTurns(input){
+export function archivedAnalysisTurns(input,{traditional=false}={}){
  const turns=[],hands=new Set();
  let stack=null, invalid=!Array.isArray(input), skipped=0;
  const finish=(boundary=false)=>{
@@ -41,6 +62,7 @@ export function archivedAnalysisTurns(input){
  };
  for(const raw of Array.isArray(input)?input.slice(-8000):[]){
   let f=frame(raw);
+  if(f&&traditional)f=markState(f,null);
   if(!f){invalid=true;if(stack)skipped++;stack=null;continue;}
   hands.add(f.handNumber);
   if(!stack){if(rollStart(f))stack=[{state:f}];continue;}
@@ -49,6 +71,13 @@ export function archivedAnalysisTurns(input){
   // Recover only when the old roll is still present and one legal die proves the position.
   if(f.phase==='roll'&&f.turn!==before.turn&&f.handNumber===before.handNumber&&
      f.dice.length===2&&sorted(f.dice)===sorted(before.dice)&&!f.remaining.length&&!sameBoard(prev,f)){
+   if(traditional){
+    const match=traditionalTransition(prev,f,true);
+    if(match){const promoted=markState({...f,turn:before.turn,phase:'ready_end',remaining:match.state.remaining},match.state);
+      for(const step of match.steps.slice(0,-1))stack.push(step);
+      stack.push({state:promoted,move:match.steps.at(-1).move});finish(true);continue;}
+    finish(true);continue;
+   }
    const candidates=guidance(prev).map(move=>simulateDie({...prev,phase:'move'},move))
      .filter(applied=>sameBoard(applied,f)&&(!applied.remaining.length||!guidance(applied).length));
    if(candidates.length===1)f={...f,turn:before.turn,phase:'ready_end',remaining:candidates[0].remaining};
@@ -61,6 +90,13 @@ export function archivedAnalysisTurns(input){
   if(sameBoard(prev,f)&&sameRemaining(prev,f))continue;
   const undoIndex=stack.findLastIndex(row=>sameBoard(row.state,f)&&sameRemaining(row.state,f));
   if(undoIndex>=0){stack=stack.slice(0,undoIndex+1);continue;}
+  if(traditional){
+   const transition=traditionalTransition(prev,f,terminal&&f.remaining.length===0);
+   if(!transition){skipped++;stack=null;if(rollStart(f))stack=[{state:f}];continue;}
+   const actual=markState(terminal&&!f.remaining.length?{...f,remaining:transition.state.remaining}:f,transition.state);
+   for(const step of transition.steps.slice(0,-1))stack.push(step);
+   stack.push({state:actual,move:transition.steps.at(-1).move});if(terminal)finish(true);continue;
+  }
   const moves=guidance(prev).filter(move=>{
    const applied=simulateDie({...prev,phase:'move'},move);
    return sameBoard(applied,f)&&(sameRemaining(applied,f)||terminal&&f.remaining.length===0);

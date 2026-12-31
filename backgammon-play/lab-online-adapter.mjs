@@ -1,4 +1,4 @@
-import {mountArchivedAnalysis} from './online-match-analysis.mjs?v=analysis-ten-1';
+import {mountArchivedAnalysis} from './online-match-analysis.mjs?v=746-iranian-analysis';
 const board=document.getElementById('board');
 if(!board?.previewGeometry)throw new Error('Reference board unavailable');
 const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./lab-online-adapter.css?v=737-chat-countdown',import.meta.url).href;document.head.append(link);

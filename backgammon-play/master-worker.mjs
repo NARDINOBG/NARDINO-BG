@@ -1,5 +1,5 @@
-import {loadNet,makeMaster} from './master-nn.mjs?v=board-analysis1';
-import {legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=313-player-choice';
+import {loadNet,makeMaster} from './master-nn.mjs?v=746-iranian-analysis';
+import {legalMoves,simulateDie,computerPositionKey} from './solo-rules.mjs?v=746-iranian-analysis';
 
 const url=new URL('./master-net.json?v=nn2',import.meta.url);
 const engine=fetch(url).then(response=>{
@@ -16,7 +16,7 @@ self.onmessage=async ({data})=>{
    if(!Array.isArray(turns)||turns.length>600)throw Error('Invalid analysis batch');
    for(let index=0;index<turns.length;index++){
     const {before,played}=turns[index];
-    const result=ai.analyseTurn(before,played,before.turn);
+    const result=ai.analyseTurn(before,played,before.turn,350,traditional===true);
     postMessage({type:'preview-analysis-turn',id,index,result});
    }
    postMessage({type:'preview-analysis-done',id});return;

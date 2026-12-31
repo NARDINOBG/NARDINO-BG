@@ -1,4 +1,4 @@
-import {archivedAnalysisTurns} from './archived-analysis-turns.mjs?v=422-analysis';
+import {archivedAnalysisTurns} from './archived-analysis-turns.mjs?v=746-iranian-analysis';
 const el=id=>document.getElementById(id);
 const opposite=s=>s==='w'?'b':'w';
 const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
@@ -53,7 +53,7 @@ function selectPreviewAnalysisGame(job,hand){
 }
 function requestPreviewAnalysisBatch(job){
  const current=job.turns.slice(job.offset,job.offset+32);
- job.worker.postMessage({id:job.seq,type:'preview-analysis',turns:current.map(({before,played})=>({before,played}))});
+ job.worker.postMessage({id:job.seq,type:'preview-analysis',traditional:job.traditional,turns:current.map(({before,played})=>({before,played}))});
 }
 function drawAnalysisArrows(board,moves=[],suggested=false){
  const analysisHeight=boardWidth*2/3,yMap=y=>y*analysisHeight/852;
@@ -119,6 +119,7 @@ function paintPreviewAnalysis(job){
   toolbar.append(select);
  }
  box.replaceChildren(toolbar);
+ if(job.traditional)box.append(make('small',fa?'حرکت‌ها طبق قوانین ایرانی‌اند؛ درصدها تخمینِ موتور فعلی هستند و هنوز مخصوص این سبک آموزش ندیده‌اند.':'Moves follow Iranian rules; probabilities are approximate estimates from the existing engine, not a model trained specifically for Iranian play.'));
  if(job.loading){box.append(make('p',fa?'در حال تحلیل این دست…':'Analysing this game…'));return;}
  if(!graph.length&&job.error){box.append(make('p',fa?'آنالیز در دسترس نیست.':'Analysis is unavailable.'));return;}
  if(!graph.length){box.append(make('p',fa?'برای این دست تخمین قابل نمایش نیست.':'No estimate is available for this game.'));return;}
@@ -214,16 +215,15 @@ function paintPreviewAnalysis(job){
   el('inspect-pieces').replaceChildren();board.querySelector('.lab-analysis-map')?.remove();
   if(board.querySelector('.lab-review-dice'))board.querySelector('.lab-review-dice').hidden=true;
  };
- if(state.traditional){box.textContent=fa?'تخمین شانس برد فعلاً فقط برای قوانین بین‌المللی آماده است.':'Win estimates are currently available for international rules only.';return clean;}
  if(state.loading){box.textContent=fa?'در حال بارگذاری سابقهٔ بازی…':'Loading the match history…';return clean;}
- const {turns,handIds}=archivedAnalysisTurns(state.frames);
+ const {turns,handIds}=archivedAnalysisTurns(state.frames,{traditional:!!state.traditional});
  if(!turns.length){box.textContent=fa?'حرکت کامل و قابل‌تأیید برای تحلیل در سابقه نیست.':'No complete, verifiable turns are available to analyse in this replay.';return clean;}
  const byHand=new Map(handIds.map(id=>[id,[]]));
  for(const turn of turns)byHand.get(turn.before.handNumber)?.push(turn);
- const job={byHand,handIds,cache:new Map(),turns:[],results:new Map(),hand:null,chosen:null,worker:null,fa,seq:0,offset:0,loading:false,error:false};
+ const job={traditional:!!state.traditional,byHand,handIds,cache:new Map(),turns:[],results:new Map(),hand:null,chosen:null,worker:null,fa,seq:0,offset:0,loading:false,error:false};
  previewAnalysis=job;
  try{
-  const worker=job.worker=new Worker(new URL('./master-worker.mjs?v=board-analysis1',import.meta.url),{type:'module'});
+  const worker=job.worker=new Worker(new URL('./master-worker.mjs?v=746-iranian-analysis',import.meta.url),{type:'module'});
   const fail=()=>{if(previewAnalysis===job){worker.terminate();job.worker=null;job.loading=false;job.error=true;paintPreviewAnalysis(job);}};
   worker.onerror=fail;
   worker.onmessage=({data})=>{

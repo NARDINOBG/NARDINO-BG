@@ -50,6 +50,11 @@ function candidateMoves(s,side,dice,traditional){
  // The hitter can hit again or land on an empty point, but cannot move
  // onto its own checker this turn. A different checker may cover the hitter.
  const allowed=markers.length?choices.filter(([from,to])=>{
+  if(s.ndTraditionalSingleHit===true){
+   if(from===0)return true;
+   const marked=markers.filter(point=>point===from).length;
+   return s.points[from-1]*sign>marked||(to>=1&&to<=24&&s.points[to-1]*sign<=0);
+  }
   if(to===25||s.points[to-1]*sign<=0)return true;
   if(from===0)return true;
   const marked=markers.filter(point=>point===from).length;
