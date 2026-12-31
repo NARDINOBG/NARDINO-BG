@@ -80,7 +80,16 @@
     float fade=releasePhase<0.?1.:pow(max(0.,1.-travel),1.25);
     vec2 slope=vec2(relief(uvWave+vec2(.012,0.))-relief(uvWave-vec2(.012,0.)),
                     relief(uvWave+vec2(0.,.012))-relief(uvWave-vec2(0.,.012)));
-    vec2 bent=point+slope*(releasePhase<0.?12.:21.)*fade;
+    // Slow, overlapping swells refract the full photograph; the original
+    // center ripple remains a soft accent instead of a hard wave front.
+    vec2 screen=point/(view/px);
+    float swellA=6.283185*(screen.y*.78+screen.x*.30)-time*.92;
+    float swellB=6.283185*(screen.x*.72-screen.y*.34)+time*.73;
+    float edge=smoothstep(0.,.06,screen.x)*smoothstep(0.,.06,1.-screen.x)*
+               smoothstep(0.,.06,screen.y)*smoothstep(0.,.06,1.-screen.y);
+    vec2 broad=vec2(7.6*sin(swellA)+3.2*cos(swellB),
+                    5.8*cos(swellA)+3.4*sin(swellB));
+    vec2 bent=point+(broad*edge+slope*(releasePhase<0.?4.8:9.0))*fade;
     vec2 xy=(bent-offset)/photo;
     vec4 board=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
     if(showDie>.5){
@@ -101,7 +110,7 @@
     }
     if(releasePhase>=0.){
       vec4 waterLight=water(uvWave);
-      board.rgb=mix(board.rgb,waterLight.rgb,waterLight.a*fade);
+      board.rgb=mix(board.rgb,waterLight.rgb,waterLight.a*fade*.50);
     }
     gl_FragColor=board;
    }`));
@@ -146,6 +155,7 @@
   const ms=window.ndCanvaClock?.()??waterLayer.getAnimations()[0]?.currentTime;
   lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%3750)/(3750/45)):lastFrame;
   gl.uniform1f(slot.waveFrame,released===null?lastFrame:releaseFrame);
+  gl.uniform1f(slot.time,now*.001);
   gl.uniform2f(slot.waveSize,Math.max(1,waterWidth),Math.max(1,waterHeight));
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
   if(textureSource!==d.a.after){textureSource=d.a.after;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,textureSource);}
