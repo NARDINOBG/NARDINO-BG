@@ -50,7 +50,7 @@
  const canvas=document.createElement('canvas');canvas.className='nd-wave-canvas';canvas.setAttribute('aria-hidden','true');
  let gl;
  try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});}catch{}
- if(!gl)return;
+ if(!gl){window.__ndRefractionReady=true;return;}
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  let p;
  try{
@@ -105,9 +105,9 @@
     }
     gl_FragColor=board;
    }`));
-  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){window.__ndRefractionReady=true;return;}
   gl.useProgram(p);
- }catch{return;}
+ }catch{window.__ndRefractionReady=true;return;}
  const slot=Object.fromEntries(['view','center','offset','photo','time','reach','amp','px','pic','three','dieRect','showDie','dieFloor','releasePhase','canva','waveSize','waveFrame'].map(k=>[k,gl.getUniformLocation(p,k)]));
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  const a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
@@ -119,7 +119,7 @@
  }
  const texture=makeTexture(0),dieTex=makeTexture(1),waterTex=makeTexture(2);let dieLoaded=false,waterLoaded=false;
  gl.uniform1i(slot.pic,0);gl.uniform1i(slot.three,1);gl.uniform1i(slot.canva,2);
- const ring=gate.querySelector('.awaken-archive'),waterLayer=ring.querySelector('.nd-canva-water');let textureSource,raf=0,last=0,stopped=false,released=null,geom,releaseFrame=0,lastFrame=0;
+ const ring=gate.querySelector('.awaken-archive'),waterLayer=ring.querySelector('.nd-canva-water');let textureSource,raf=0,last=0,stopped=false,released=null,geom,releaseFrame=0,lastFrame=0,warmFrames=0,warmLast=0;
  const fit=()=>{
   const d=layout(),r=ring.getBoundingClientRect(),x=r.width?r.left+r.width/2:(geom?.x??innerWidth*.5),y=r.height?r.top+r.height/2:(geom?.y??innerHeight*.46);
   const scale=Math.min(1,(matchMedia("(pointer:coarse)").matches?540:960)/Math.max(innerWidth,innerHeight));
@@ -158,11 +158,11 @@
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
   gl.uniform1f(slot.releasePhase,released===null?-1:Math.max(0,(now-released)/930));
   gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
-  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';if(includeDie)canvas.dataset.groundRefracted='';else delete canvas.dataset.groundRefracted;
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';warmFrames=now-warmLast>130?1:warmFrames+1;warmLast=now;if(warmFrames>=8)window.__ndRefractionReady=true;if(includeDie)canvas.dataset.groundRefracted='';else delete canvas.dataset.groundRefracted;
  }
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);
  gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){releaseFrame=lastFrame;released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
- canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);}});
+ canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);window.__ndRefractionReady=true;}});
  }
  let queued=false;
  function queue(){if(queued)return;queued=true;

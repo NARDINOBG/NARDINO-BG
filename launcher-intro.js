@@ -10,13 +10,13 @@
  const loader=window.__ndOpenLoader;
  const finishLoader=()=>{
   if(!ready)return;
-  if(doc.hasAttribute('data-nd-still-wave')||frame.contentWindow?.__ndWaveStable)loader?.ready();
+  if(doc.hasAttribute('data-nd-still-wave')||frame.contentWindow?.__ndWaveStable){frame.dataset.ndReady='';skip.hidden=true;loader?.ready();}
  };
  const basicCover=()=>{
   if(!loader?.pending())return;
   doc.setAttribute('data-nd-wave-fallback','');
   frame.contentDocument?.documentElement.setAttribute('data-nd-wave-fallback','');
-  loader.fail();
+  if(ready){frame.dataset.ndReady='';skip.hidden=true;}loader.fail();
  };
  window.addEventListener('nd-entry-loader-done',()=>{frame.inert=false;deliver();},{once:true});
  const deliver=()=>{
@@ -28,14 +28,14 @@
    const retry=new URL(location.href);
    retry.searchParams.set('entry','1');retry.searchParams.set('menu','1');retry.searchParams.set('intro','1');
    retry.searchParams.delete('stage');retry.searchParams.delete('panel');retry.searchParams.delete('sub');
-   retry.searchParams.set('v','499');location.replace(retry.href);return;
+   retry.searchParams.set('v','722');location.replace(retry.href);return;
   }
   if(ready&&typeof frame.contentWindow?.__ndIntroActivate==='function'){
    frame.contentWindow.__ndIntroActivate(input.ctx);skip.hidden=true;
   }
  };
  window.__ndDeliverEarlyTap=deliver;
- const timeout=setTimeout(()=>{if(ready||done)return;failed=true;skip.removeAttribute('aria-busy');basicCover();deliver();},8500);
+ const timeout=setTimeout(()=>{if(ready||done)return;failed=true;skip.removeAttribute('aria-busy');basicCover();deliver();},15500);
  function reveal(motion){
   if(done)return;
   if(!layout()){
@@ -59,16 +59,17 @@
   const first=layout();
   if(motion&&first&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&doc.dataset.labAnimations!=='off'){
    const buttons=[...first.querySelectorAll(':scope>.lab-entry-card>.lab-entry-modes>:is(.lab-entry-ai,.lab-entry-mode)')].filter(button=>!button.hidden);
-   const duration=1600,stagger=600;
+   const duration=1800,stagger=650;
    buttons.forEach((button,i)=>{
     button.style.setProperty('--nd-slide-from',i%2===0?'-100vw':'100vw');
+    button.style.setProperty('--nd-slide-bump',i%2===0?'18px':'-18px');
     button.style.setProperty('--nd-slide-delay',i*stagger+'ms');
     button.style.setProperty('--nd-slide-duration',duration+'ms');
    });
    first.dataset.ndArrive='';
    const finish=duration+Math.max(0,buttons.length-1)*stagger;
    first.dataset.ndDiceReadyAt=String(performance.now()+finish);
-   // Each button comes to rest smoothly; the five arrivals fit four seconds.
+   // Five overlapping spring arrivals settle in 4.4 seconds.
    setTimeout(()=>delete first.dataset.ndArrive,finish);
   }
   frame.remove();skip.remove();window.dispatchEvent(new Event('nardino-menu-revealed'));
@@ -79,16 +80,7 @@
   if(e.data==='nardino-intro-wave-error')basicCover();
   if(e.data==='nardino-intro-cover-ready'){
    ready=true;clearTimeout(timeout);finishLoader();
-   const show=()=>{if(done||started)return;frame.dataset.ndReady='';skip.hidden=true;};
-   if(window.__ndEarlyTap){deliver();return;}
-   const child=frame.contentDocument?.querySelector('.nd-canva-water');
-   if(!child||doc.hasAttribute('data-nd-still-wave')||child.hasAttribute('data-atlas-ready'))show();
-   else{
-    // Keep the same moving parent layer until the child can draw its exact phase.
-    frame.contentWindow?.addEventListener('nd-canva-atlas-ready',show,{once:true});
-    frame.contentWindow?.ndCanvaAtlas?.addEventListener('error',show,{once:true});
-    setTimeout(show,1800);
-   }
+   if(window.__ndEarlyTap)deliver();
   }
   if(e.data==='nardino-intro-gate-pressed'&&!started){
    ready=true;frame.dataset.ndReady='';
@@ -116,7 +108,7 @@
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;basicCover();deliver();},{once:true});
  if(loader?.pending())frame.inert=true;
- setTimeout(basicCover,8800);
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=567'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
+ setTimeout(basicCover,16000);
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=722'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
  document.body.insertBefore(frame,skip);
 })();

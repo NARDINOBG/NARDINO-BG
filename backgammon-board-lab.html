@@ -40,7 +40,7 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){
 
 
 
-#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:radial-gradient(ellipse at 50% 30%,#372139 0%,#221423 58%,#160f1a 100%);color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
+#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:#850d79;color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
 html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waiting] #nd-open-loader:not([hidden]){display:grid}
 html[data-nd-wave-fallback] .nd-canva-water{visibility:hidden}
 #nd-open-loader[data-fading]{opacity:0;pointer-events:none}
@@ -100,7 +100,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 <script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="721">
+<meta name="board-preview-version" content="722">
 <link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -109,7 +109,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="./sound-menu.css?v=532"></noscript>
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
-<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=721"></script>
+<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=722"></script>
 <style>
 .board-lab-page #lab-entry-tools-menu{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start}
 .board-lab-page .lab-entry:has(.lab-appearance-step:not([hidden])) .site-notification-bell{display:none!important}
@@ -127,7 +127,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=721" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=722" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
 <title>NARDINO · Board Preview</title><link rel="stylesheet" href="/NARDINO-BG/board-picker527.css?v=560">
 <link rel="stylesheet" href="/NARDINO-BG/menu-toolbar539.css?v=539">
@@ -135,13 +135,13 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){
   min-block-size:100vh;min-block-size:100lvh;
-  background:#160f1a radial-gradient(ellipse at 50% 30%,#372139 0%,#221423 58%,#160f1a 100%) center top/100% 100% no-repeat;
+  background:#850d79!important;
  }
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) body{
   background:transparent;
  }
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([data-fading]){
-  background:transparent;
+  background:#850d79;
  }
 }
 </style>
@@ -182,7 +182,21 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
 .board-lab-page .lab-friend-contact-list>.lab-friend-contact-row:is(:hover,:focus-visible,[aria-selected=true]){border-color:#ffce75;background:#243653}
 .board-lab-page .lab-friend-contact-empty{margin:4px;padding:5px;color:#fff2d1;font:500 13px/1.3 system-ui}
 </style>
-<style>.board-lab-page .lab-active-match-return{position:fixed;z-index:19;left:50%;bottom:max(5px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;max-width:calc(100vw - 52px);padding:5px 13px;min-height:30px;border:1px solid #ddbd78;border-radius:16px;color:#fff1c4;background:linear-gradient(145deg,#1c4550,#102b38);box-shadow:0 3px 12px #03081399;font:750 clamp(11px,2.8svh,15px)/1.1 system-ui;white-space:normal;touch-action:manipulation;text-align:center}.board-lab-page .lab-active-match-return[hidden],.board-lab-page .lab-entry-first[hidden] .lab-active-match-return{display:none!important}.board-lab-page .lab-active-match-return:focus-visible{outline:2px solid #ffdf91;outline-offset:2px}html[data-nd-intro] .lab-active-match-return{display:none!important}</style><style>html.lab-online-board #board #chat[aria-pressed=true]:not([data-peer-muted=true])::after{content:none}html.lab-online-board #board #chat[data-peer-muted=true]::after{content:"⛔";color:#ff6868;font-size:clamp(9px,1.9cqw,24px);position:absolute;right:0;bottom:0;pointer-events:none}</style><style>html.lab-online-board #board #chat-close[data-action]{display:flex;align-items:center;justify-content:center;gap:3px;min-height:0;padding:0 3px;line-height:1;white-space:nowrap}html.lab-online-board #board #chat-close .lab-chat-action-label{font:750 clamp(8px,1.7cqh,12px)/1.1 system-ui;white-space:nowrap;pointer-events:none}html.lab-online-board #board #chat-close[data-action=block]{color:#ff5964}html.lab-online-board #board #chat-close[data-action=enable]{color:#54ed81}html.lab-online-board #board #chat-close[data-action] svg{display:block;width:min(18px,4.4cqh);height:min(18px,4.4cqh);min-width:12px;min-height:12px;flex:none;pointer-events:none}html.lab-online-board #board .lab-peer-chat-status{position:absolute;z-index:15;top:14.1%;right:calc(100% - var(--lab-control-center) + var(--lab-key-width) / 2 + 4px);max-width:38%;padding:.38em .65em;border:1px solid #5ee595;border-radius:8px;color:#c3ffd8;background:#102c2bed;font:750 clamp(9px,2.4cqh,13px)/1.1 system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 8px #080c14a0}html.lab-online-board #board .lab-peer-chat-status[data-blocked=true]{color:#ffd1d4;background:#3c2029ed;border-color:#ff747d}html.lab-online-board #board .lab-peer-chat-status[hidden]{display:none!important}</style><style>.board-lab-page .lab-entry>.lab-coming-dice:not([hidden]){position:absolute;left:50%;top:calc(50% + clamp(44px,11svh,90px));transform:translate(-50%,-50%);width:clamp(100px,27svh,166px);height:clamp(50px,19svh,90px);margin:0;pointer-events:none}.board-lab-page .lab-entry>.lab-coming-dice[hidden]{display:none!important}</style></head>
+<style>.board-lab-page .lab-active-match-return{position:fixed;z-index:19;left:50%;bottom:max(5px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:block;max-width:calc(100vw - 52px);padding:5px 13px;min-height:30px;border:1px solid #ddbd78;border-radius:16px;color:#fff1c4;background:linear-gradient(145deg,#1c4550,#102b38);box-shadow:0 3px 12px #03081399;font:750 clamp(11px,2.8svh,15px)/1.1 system-ui;white-space:normal;touch-action:manipulation;text-align:center}.board-lab-page .lab-active-match-return[hidden],.board-lab-page .lab-entry-first[hidden] .lab-active-match-return{display:none!important}.board-lab-page .lab-active-match-return:focus-visible{outline:2px solid #ffdf91;outline-offset:2px}html[data-nd-intro] .lab-active-match-return{display:none!important}</style><style>html.lab-online-board #board #chat[aria-pressed=true]:not([data-peer-muted=true])::after{content:none}html.lab-online-board #board #chat[data-peer-muted=true]::after{content:"⛔";color:#ff6868;font-size:clamp(9px,1.9cqw,24px);position:absolute;right:0;bottom:0;pointer-events:none}</style><style>html.lab-online-board #board #chat-close[data-action]{display:flex;align-items:center;justify-content:center;gap:3px;min-height:0;padding:0 3px;line-height:1;white-space:nowrap}html.lab-online-board #board #chat-close .lab-chat-action-label{font:750 clamp(8px,1.7cqh,12px)/1.1 system-ui;white-space:nowrap;pointer-events:none}html.lab-online-board #board #chat-close[data-action=block]{color:#ff5964}html.lab-online-board #board #chat-close[data-action=enable]{color:#54ed81}html.lab-online-board #board #chat-close[data-action] svg{display:block;width:min(18px,4.4cqh);height:min(18px,4.4cqh);min-width:12px;min-height:12px;flex:none;pointer-events:none}html.lab-online-board #board .lab-peer-chat-status{position:absolute;z-index:15;top:14.1%;right:calc(100% - var(--lab-control-center) + var(--lab-key-width) / 2 + 4px);max-width:38%;padding:.38em .65em;border:1px solid #5ee595;border-radius:8px;color:#c3ffd8;background:#102c2bed;font:750 clamp(9px,2.4cqh,13px)/1.1 system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 8px #080c14a0}html.lab-online-board #board .lab-peer-chat-status[data-blocked=true]{color:#ffd1d4;background:#3c2029ed;border-color:#ff747d}html.lab-online-board #board .lab-peer-chat-status[hidden]{display:none!important}</style><style>.board-lab-page .lab-entry>.lab-coming-dice:not([hidden]){position:absolute;left:50%;top:calc(50% + clamp(44px,11svh,90px));transform:translate(-50%,-50%);width:clamp(100px,27svh,166px);height:clamp(50px,19svh,90px);margin:0;pointer-events:none}.board-lab-page .lab-entry>.lab-coming-dice[hidden]{display:none!important}</style><style id="nd-solid-loading-722">
+html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){background:#850d79!important;min-height:100vh;min-height:100dvh}
+html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([hidden]){background:#850d79!important;inset:0;min-height:100vh;min-height:100dvh;isolation:isolate}
+html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) :is(.nd-boot-three,#nd-launch-fallback){visibility:hidden!important}
+html[data-nd-intro=waiting]:has(#nd-open-loader:not([hidden]):not([data-fading])) #nd-launch-intro{visibility:visible!important;pointer-events:none}
+</style><style id="nd-iphone-portrait-full-bleed-722">
+@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ html.board-lab-page,html.board-lab-page body.board-lab{margin:0;min-height:100vh;min-height:100dvh;box-sizing:border-box}
+ html.board-lab-page:is([data-nd-menu-shell],[data-nd-search-shell]):not([data-nd-intro]){background-attachment:scroll!important;min-height:100lvh}
+ html.board-lab-page body.board-lab>.lab-entry:not([hidden]){inset:0!important;min-height:100dvh;max-height:none;box-sizing:border-box}
+ html.board-lab-page body.board-lab>.lab-portrait-board-art{inset:0!important;min-height:100lvh}
+ html[data-nd-intro] #nd-launch-intro{height:100dvh;min-height:100dvh!important}
+ html[data-nd-intro] #nd-open-loader{height:100dvh;min-height:100dvh}
+}
+</style></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
 <div id="nd-open-loader" role="status" aria-label="Loading NARDINO"><span class="nd-open-dial"><span class="nd-open-value" aria-hidden="true">0%</span></span><span class="nd-open-name" aria-hidden="true">NARDINO</span></div>
 <button id="nd-launch-fallback" class="nd-entry-boot" type="button"><span class="nd-boot-waves" aria-hidden="true"><span class="nd-canva-water"></span></span><span>Tap to Go</span></button>
@@ -217,7 +231,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
   pending(){return !closed;}
  };
  timer=setInterval(tick,65);tick();
- setTimeout(()=>{window.__ndOpenLoader?.fail();},9400);
+ setTimeout(()=>{window.__ndOpenLoader?.fail();},16500);
 
  const ring=gate.querySelector('.nd-boot-waves');
  requestAnimationFrame(()=>document.documentElement.dataset.ndCoverPainted="");
@@ -241,58 +255,11 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
 </script>
 <script>
 (()=>{
- const wave=document.querySelector('.nd-boot-waves>.nd-canva-water');
- if(!wave||(!document.documentElement.hasAttribute('data-plain-launch')&&document.documentElement.dataset.ndIntro!=='waiting'))return;
- if(document.documentElement.hasAttribute('data-nd-still-wave'))return;
- const atlas=new Image();
- atlas.src='/NARDINO-BG/intro-final/assets/canva-wave-loop.webp';
- window.ndCanvaAtlas=atlas;
- function start(){
-  if(!atlas.naturalWidth||wave.hasAttribute('data-atlas-ready'))return;
-  wave.dataset.atlasReady='';
-  document.documentElement.dataset.ndMistReady='';
-  const now=performance.timeOrigin+performance.now();
-  let host=window;
-  try{if(window.parent!==window&&location.search.includes('launch=1')&&parent.location.origin===location.origin)host=parent;}catch{}
-  const epoch=host.__ndCanvaEpoch??(host.__ndCanvaEpoch=now);
-  for(const anim of wave.getAnimations())anim.startTime=epoch-performance.timeOrigin;
-  window.ndCanvaClock=()=>Math.max(0,performance.timeOrigin+performance.now()-epoch);
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   // Interpolate the same artwork on a bounded bitmap. The low-cost CSS
-   // poster and the original sheet animation remain available as fallbacks.
-   const canvas=document.createElement('canvas'),gate=wave.closest('button');
-   canvas.className='nd-interpolated-water';canvas.setAttribute('aria-hidden','true');
-   canvas.width=288;canvas.height=228;
-   let ctx;try{ctx=canvas.getContext('2d',{alpha:true});}catch{}
-   if(ctx&&gate&&atlas.naturalWidth%9===0){
-    const tile=atlas.naturalWidth/9,boxW=canvas.width,boxH=canvas.height;
-    let last=-Infinity,first=true;
-    const layer=(index,weight)=>{
-     ctx.globalAlpha=weight;
-     ctx.drawImage(atlas,index%9*tile,Math.floor(index/9)*tile,tile,tile,0,0,boxW,boxH);
-    };
-    function paint(now){
-     if(!wave.isConnected||gate.hidden||gate.disabled){return;}
-     requestAnimationFrame(paint);
-     if(document.hidden||now-last<24)return;
-     last=now;
-     const phase=(window.ndCanvaClock()%3750)*.012;
-     const frame=Math.floor(phase),mix=phase-frame;
-     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,boxW,boxH);
-     layer(frame,1-mix);
-     ctx.globalCompositeOperation='lighter';layer((frame+1)%45,mix);
-     if(first){wave.append(canvas);wave.dataset.interpolated='';first=false;}
-    }
-    requestAnimationFrame(paint);
-   }
-  }
- }
- if(atlas.complete&&atlas.naturalWidth)start();else atlas.addEventListener('load',start,{once:true});
- atlas.addEventListener('error',()=>{document.documentElement.dataset.ndMistReady='';},{once:true});
- setTimeout(()=>{document.documentElement.dataset.ndMistReady='';},5500);
+ if(document.documentElement.dataset.ndIntro!=='waiting'||document.documentElement.hasAttribute('data-nd-still-wave'))return;
+ const atlas=new Image();atlas.src='/NARDINO-BG/intro-final/assets/canva-wave-loop.webp';window.ndCanvaAtlas=atlas;
 })();
 </script>
-<script async src="/NARDINO-BG/launcher-intro.js?v=721"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=722"></script>
 
 <script>
  const stage=new URLSearchParams(location.search).get('stage');
@@ -1721,10 +1688,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
 </style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=721';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=722';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=721"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=722"></noscript>
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=563';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
@@ -2715,6 +2682,6 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 .board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
 .board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=four-second-launcher-v721"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=spring-loading-722"></script>
 </body>
 </html>

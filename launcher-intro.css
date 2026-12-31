@@ -7,7 +7,7 @@ html[data-nd-intro] .lab-entry::before{animation:none!important;opacity:0}
 #nd-launch-fallback[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){
  html:not([data-lab-animations="off"]) .lab-entry-first[data-nd-arrive=""]>.lab-entry-card>.lab-entry-modes>:is(.lab-entry-ai,.lab-entry-mode){
-  animation:nd-launch-button var(--nd-slide-duration,1600ms) cubic-bezier(.20,.65,.35,1) var(--nd-slide-delay,0ms) both;
+  animation:nd-launch-button var(--nd-slide-duration,1800ms) linear var(--nd-slide-delay,0ms) both;
  }
  html:not([data-lab-animations="off"]) .lab-entry-first[data-nd-dice-arrive]:not([hidden]) .nd-section-dice{
   --nd-flying-dice:url('./menu-posters/section-dice-still.webp?v=316');background:none!important;
@@ -26,8 +26,12 @@ html[data-nd-intro] .lab-entry::before{animation:none!important;opacity:0}
  }
 }
 @keyframes nd-launch-button{
- 0%{transform:translateX(var(--nd-slide-from));opacity:0}
- 14%{opacity:1}
+ 0%{transform:translateX(var(--nd-slide-from));opacity:0;animation-timing-function:cubic-bezier(.16,.72,.3,1)}
+ 12%{opacity:1}
+ 58%{transform:translateX(var(--nd-slide-bump));opacity:1;animation-timing-function:ease-in-out}
+ 73%{transform:translateX(calc(var(--nd-slide-bump)*-.48));animation-timing-function:ease-in-out}
+ 85%{transform:translateX(calc(var(--nd-slide-bump)*.23));animation-timing-function:ease-in-out}
+ 94%{transform:translateX(calc(var(--nd-slide-bump)*-.07));animation-timing-function:ease-out}
  100%{transform:translateX(0);opacity:1}
 }
 @keyframes nd-launch-dice{
