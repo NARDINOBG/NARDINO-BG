@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="en" class="board-lab-page">
-<head><link rel="stylesheet" href="/NARDINO-BG/portrait-intro-scene.css?v=567"><style>html[data-nardino-protected-route]:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style>
-<meta charset="utf-8">
+<head><style>/* Single approved portrait photograph shared by boot, intro and menu.
+   Keep the wide image and its framing untouched. */
+@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ :root{--nd-portrait-board-photo:url('/NARDINO-BG/intro-final/assets/backgammon-portrait-five.webp');--nd-board-photo:var(--nd-portrait-board-photo)!important;--nd-board-position:50% center!important}
+}
+@media(orientation:portrait) and (max-width:600px){
+ :root[data-nardino-iphone]{--nd-portrait-board-photo:url('/NARDINO-BG/intro-final/assets/backgammon-portrait-five.webp');--nd-board-photo:var(--nd-portrait-board-photo)!important;--nd-board-position:50% center!important}
+}
+</style><style>html[data-nardino-protected-route]:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style>
+<meta charset="utf-8"><script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
 <link rel="preload" as="image" href="/NARDINO-BG/intro-final/assets/backgammon-portrait-five.webp" media="(orientation:portrait) and (max-width:600px) and (pointer:coarse)" fetchpriority="high">
 <link rel="preload" as="image" href="/NARDINO-BG/intro-final/assets/backgammon-logo-gold.webp" media="not all and (orientation:portrait) and (max-width:600px) and (pointer:coarse)" fetchpriority="high">
 <script>
@@ -71,10 +79,10 @@ html[data-plain-launch]:not(.nd-die-lifted) .dice{visibility:hidden}
 }
 html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.board-lab::after{content:"";position:fixed;inset:0;z-index:450;pointer-events:none;background:linear-gradient(#0f0a153b,#0f0a153b),radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
 </style>
-<script>if(new URLSearchParams(location.search).get('wave')==='still') document.documentElement.dataset.ndStillWave='';if(new URL(location.href).searchParams.get('intro')==='1'){document.documentElement.dataset.ndIntro='waiting';document.documentElement.classList.add('nd-board-entry')}</script>
+
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="734">
-<link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2">
+<meta name="board-preview-version" content="735">
+<script>(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/main-share.css?v=564-2';if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}document.currentScript.before(l);})();</script><noscript><link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2"></noscript>
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/sound-menu.css?v=532';
@@ -82,7 +90,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="./sound-menu.css?v=532"></noscript>
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
-<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=734"></script>
+<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=735"></script>
 <style>
 .board-lab-page #lab-entry-tools-menu{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start}
 .board-lab-page .lab-entry:has(.lab-appearance-step:not([hidden])) .site-notification-bell{display:none!important}
@@ -100,10 +108,10 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 <meta name="nardino-release-note" content="Private Match fit applies only in iPhone portrait">
 <meta name="theme-color" content="#080811">
 <base href="/NARDINO-BG/backgammon-play/">
-<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=734" fetchpriority="high">
+<link rel="preload" as="script" href="/NARDINO-BG/launcher-intro.js?v=735" fetchpriority="high">
 <link rel="modulepreload" href="/NARDINO-BG/backgammon-play/tray-foley.mjs?v=84">
-<title>NARDINO · Board Preview</title><link rel="stylesheet" href="/NARDINO-BG/board-picker527.css?v=560">
-<link rel="stylesheet" href="/NARDINO-BG/menu-toolbar539.css?v=539">
+<title>NARDINO · Board Preview</title><script>(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/board-picker527.css?v=560';if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}document.currentScript.before(l);})();</script><noscript><link rel="stylesheet" href="/NARDINO-BG/board-picker527.css?v=560"></noscript>
+<script>(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/menu-toolbar539.css?v=539';if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}document.currentScript.before(l);})();</script><noscript><link rel="stylesheet" href="/NARDINO-BG/menu-toolbar539.css?v=539"></noscript>
 
 <script>
 (()=>{const ua=navigator.userAgent,platform=navigator.userAgentData?.platform||navigator.platform||'';
@@ -180,7 +188,7 @@ if(document.documentElement.dataset.ndIntro==='waiting'){
 }
 </script>
 
-<script async src="/NARDINO-BG/launcher-intro.js?v=734"></script>
+<script async src="/NARDINO-BG/launcher-intro.js?v=735"></script>
 
 <script>
  const stage=new URLSearchParams(location.search).get('stage');
@@ -1609,10 +1617,10 @@ html.board-lab-page body.board-lab>.lab-entry>.lab-entry-first:not([hidden])>.la
  html.board-lab-page body.board-lab>.lab-entry:has(>.lab-entry-first:not([hidden])):not([data-lab-picker])>.lab-menu-brand{width:clamp(98px,44svh,180px)}
 }
 </style><script>
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=734';
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/launcher-intro.css?v=735';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
  document.currentScript.before(l);})();
-</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=734"></noscript>
+</script><noscript><link rel="stylesheet" href="/NARDINO-BG/launcher-intro.css?v=735"></noscript>
 <script>
 (()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/logo-dock.css?v=563';
  if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}
