@@ -16,7 +16,7 @@
    const retry=new URL(location.href);
    retry.searchParams.set('entry','1');retry.searchParams.set('menu','1');retry.searchParams.set('intro','1');
    retry.searchParams.delete('stage');retry.searchParams.delete('panel');retry.searchParams.delete('sub');
-   retry.searchParams.set('v','742');location.replace(retry.href);return;
+   retry.searchParams.set('v','743');location.replace(retry.href);return;
   }
   if(ready&&typeof frame.contentWindow?.__ndIntroActivate==='function'){
    frame.contentWindow.__ndIntroActivate(input.ctx);skip.hidden=true;
