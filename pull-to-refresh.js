@@ -6,7 +6,7 @@
   root.style.setProperty('overscroll-behavior-y','none');
   const fields='input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog[open]';
   const logoDice='.brand .dice,.nd-directional-shell,nardino-logo[data-no-home-navigation],.nd-orbit-grab';
-  const gameIgnore=fields+',button,a,[role="button"],[data-look],canvas,#dice,.checker,#checker-drops,.spot';
+  const gameIgnore=fields+',button,a,[role="button"],[data-look],canvas,#dice,.checker,#checker-drops,.spot,#match-inspect,.inspect-panel';
   const menuGesture=path=>Boolean(document.body?.hasAttribute('data-nardino-refresh-menu')||
     path.some(el=>el instanceof Element&&el.matches('.lab-entry:not([hidden])')));
   const passive = {passive:true,capture:true};

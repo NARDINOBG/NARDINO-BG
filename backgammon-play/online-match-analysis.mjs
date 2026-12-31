@@ -197,6 +197,22 @@ function paintPreviewAnalysis(job){
  const inspectPanel=panel.querySelector('.inspect-panel');
  const previous={position:el('inspect-position').textContent,close:el('inspect-close').onclick,back:el('inspect-result').onclick};
  panel.hidden=false;box.hidden=false;inspectPanel.classList.add('lab-analysis-open');
+ const iphone=/iPhone|iPod/i.test(navigator.userAgent)||navigator.platform==='iPhone';
+ const wide=matchMedia('(orientation:landscape)');let fitRaf=0,fitObserver;
+ function fitIPhoneAnalysis(){
+  fitRaf=0;if(!iphone||!wide.matches){panel.removeAttribute('data-iphone-analysis-fit');return;}
+  const r=surface.getBoundingClientRect(),v=window.visualViewport;
+  if(!r.height||!surface.offsetHeight)return;
+  const scale=r.height/surface.offsetHeight;
+  const visualTop=v&&Math.abs(v.scale-1)<.02?v.offsetTop:0;
+  const visualHeight=v&&Math.abs(v.scale-1)<.02?Math.min(v.height,innerHeight):innerHeight;
+  const top=Math.max(0,visualTop+8-r.top)/scale,bottom=Math.max(0,r.bottom-(visualTop+visualHeight-8))/scale;
+  panel.setAttribute('data-iphone-analysis-fit','');
+  panel.style.setProperty('--nd-analysis-fit-top',Math.ceil(top)+'px');panel.style.setProperty('--nd-analysis-fit-bottom',Math.ceil(bottom)+'px');
+ }
+ function queueFit(){if(!fitRaf)fitRaf=requestAnimationFrame(fitIPhoneAnalysis);}
+ if(iphone){fitIPhoneAnalysis();queueFit();addEventListener('resize',queueFit);wide.addEventListener?.('change',queueFit);window.visualViewport?.addEventListener('resize',queueFit);if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(queueFit);fitObserver.observe(surface);}}
+
  el('inspect-title').textContent=fa?'تحلیل بازی':'Analysis';
  el('inspect-position').textContent='';el('inspect-pieces').replaceChildren();
  const layer=board.querySelector('.lab-review-dice');if(layer)layer.hidden=true;board.querySelector('.lab-analysis-map')?.remove();
@@ -208,6 +224,7 @@ function paintPreviewAnalysis(job){
  el('inspect-close').focus({preventScroll:true});
  const clean=()=>{
   stopPreviewAnalysis();panel.hidden=true;inspectPanel.classList.remove('lab-analysis-open');
+  if(iphone){cancelAnimationFrame(fitRaf);fitObserver?.disconnect();removeEventListener('resize',queueFit);wide.removeEventListener?.('change',queueFit);window.visualViewport?.removeEventListener('resize',queueFit);panel.removeAttribute('data-iphone-analysis-fit');panel.style.removeProperty('--nd-analysis-fit-top');panel.style.removeProperty('--nd-analysis-fit-bottom');}
   inspectPanel.querySelector('.lab-analysis-views')?.remove();
   document.removeEventListener('keydown',key);
   el('inspect-close').onclick=previous.close;el('inspect-result').onclick=previous.back;
