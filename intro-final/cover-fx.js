@@ -80,16 +80,18 @@
     float fade=releasePhase<0.?1.:pow(max(0.,1.-travel),1.25);
     vec2 slope=vec2(relief(uvWave+vec2(.012,0.))-relief(uvWave-vec2(.012,0.)),
                     relief(uvWave+vec2(0.,.012))-relief(uvWave-vec2(0.,.012)));
-    // Slow, overlapping swells refract the full photograph; the original
-    // center ripple remains a soft accent instead of a hard wave front.
+    // Dreamlike, spatially irregular lens drift: no repeating parallel
+    // wavefronts. Slowly changing phase makes separate regions breathe.
     vec2 screen=point/(view/px);
-    float swellA=6.283185*(screen.y*.78+screen.x*.30)-time*.92;
-    float swellB=6.283185*(screen.x*.72-screen.y*.34)+time*.73;
-    float edge=smoothstep(0.,.06,screen.x)*smoothstep(0.,.06,1.-screen.x)*
-               smoothstep(0.,.06,screen.y)*smoothstep(0.,.06,1.-screen.y);
-    vec2 broad=vec2(7.6*sin(swellA)+3.2*cos(swellB),
-                    5.8*cos(swellA)+3.4*sin(swellB));
-    vec2 bent=point+(broad*edge+slope*(releasePhase<0.?4.8:9.0))*fade;
+    float a=2.7*screen.x+3.4*screen.y+time*.37+.80*sin(time*.19+2.5*screen.y);
+    float b=3.7*screen.x-2.2*screen.y-time*.31+.65*cos(time*.27+3.0*screen.x);
+    float c=2.1*screen.x+5.0*screen.y+time*.21+.72*sin(time*.16-3.1*screen.x);
+    float edge=smoothstep(0.,.05,screen.x)*smoothstep(0.,.05,1.-screen.x)*
+               smoothstep(0.,.05,screen.y)*smoothstep(0.,.05,1.-screen.y);
+    float strength=clamp(min(view.x,view.y)/px*.021,6.5,13.);
+    vec2 drift=strength*vec2(.75*sin(a)+.42*cos(b)+.21*sin(c),
+                              .62*cos(b)+.39*sin(c)-.24*sin(a));
+    vec2 bent=point+(drift*edge+slope*(releasePhase<0.?2.0:3.5))*fade;
     vec2 xy=(bent-offset)/photo;
     vec4 board=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
     if(showDie>.5){
@@ -110,7 +112,7 @@
     }
     if(releasePhase>=0.){
       vec4 waterLight=water(uvWave);
-      board.rgb=mix(board.rgb,waterLight.rgb,waterLight.a*fade*.50);
+      board.rgb=mix(board.rgb,waterLight.rgb,waterLight.a*fade*.16);
     }
     gl_FragColor=board;
    }`));
