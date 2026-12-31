@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="735"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
+<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="736"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -272,7 +272,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
 /* No legacy preview while authentication and the actual board are booting. */
 html:not(.approved-online) .stage>#board>svg,html:not(.approved-online) .stage>.scorebar,html:not(.approved-online) .desktop-top{visibility:hidden!important;pointer-events:none!important}
-</style><script src="./resume.js?v=735"></script><style>
+</style><script src="./resume.js?v=736"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','735');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','736');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'735'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'736'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -674,7 +674,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    chatSupported=false;setQuickChatMenu(false);$('board').querySelector('[data-ui=chat]')?.remove();
  }
  async function pollQuickChat(){
-   if(!room||!uid||!chatSupported||chatFetchBusy||document.hidden||matchPageDeparting||game?.matchFinished||navigator.onLine===false)return;
+   if(!room||!uid||!chatSupported||chatFetchBusy||document.hidden||matchPageDeparting||game?.matchFinished||navigator.onLine===false||deferAuxiliary())return;
    chatFetchBusy=true;
    try{
      const revision=chatMuteRevision;
@@ -748,7 +748,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  let flushRemoteAfterAction;
  let resultPresentationKey=null,matchAudio=null;
- const celebration=import('../backgammon-play/match-result.mjs?v=735');
+ const celebration=import('../backgammon-play/match-result.mjs?v=736');
  let replay;
  void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
  let matchProgress;
@@ -938,7 +938,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'735'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'736'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1458,7 +1458,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'735',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'736',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1644,6 +1644,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     const {data,error}=await (kind==='move_path'?sb.rpc(room.board_style==='traditional'?'nardino_web_traditional_chain_drag_preview_v705':'nardino_web_chain_drag_preview',{p_room_id:roomId,p_version:version,p_moves:more.moves}):openingClockEnabled()&&(kind==='opening_roll'||kind==='open'&&(!game||game.phase==='opening'))?sb.rpc('nardino_web_opening_clock_v2_preview',{p_room_id:roomId,p_action:kind,p_version:kind==='open'?null:version}):sb.rpc(strictForcedTurns&&room?.board_style==='traditional'?'nardino_web_traditional_undo_preview':'nardino_web_game_action',{p_room_id:roomId,p_action:kind,p_from:more.from??null,p_to:more.to??null,p_die:more.die??null,p_version:kind==='open'?null:version,p_choice:more.choice??null}));
     if(error)throw error;
     const actionResponseReceivedAt=Date.now();
+    noteGameLatency(actionRequestStartedAt);
     lastServerSuccessAt=actionResponseReceivedAt;
     consecutivePollFailures=0;
     syncServerClock(data.serverTimeMs,actionRequestStartedAt,actionResponseReceivedAt);
@@ -1678,7 +1679,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        setTimeout(refreshGame,450);
      }else setTimeout(refreshGame,350);
    }
-   finally{busy=false;$('rollButton').disabled=false;flushRemoteAfterAction?.();notifyApprovedBoard();scheduleForcedMove()}
+   finally{noteGameLatency(actionRequestStartedAt);busy=false;$('rollButton').disabled=false;flushRemoteAfterAction?.();notifyApprovedBoard();scheduleForcedMove()}
  }
  function pointClicked(p){
    if(busy||!game||game.turn!==role||game.phase!=='move')return;
@@ -1774,6 +1775,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    else reconnectToBoard();
  });
  let consecutivePollFailures=0;
+ let auxiliaryPauseUntil=0;
+ function noteGameLatency(started){if(Date.now()-started>=1000)auxiliaryPauseUntil=Math.max(auxiliaryPauseUntil,Date.now()+3000);}
+ function deferAuxiliary(){return busy||connectionLost||Date.now()<auxiliaryPauseUntil;}
  async function refreshGame(){
    // Background tabs must not hammer the authoritative game RPC. Safari
    // resumes with an immediate refresh on visibilitychange/pageshow.
@@ -1815,7 +1819,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        $('serverState').classList.add('error');
      }
    }
-   finally{clearTimeout(timeout);fetchBusy=false}
+   finally{noteGameLatency(requestStartedAt);clearTimeout(timeout);fetchBusy=false}
  }
  // A hidden tab still has a connection. Send lightweight presence, not game/chat polling.
  let presenceHeartbeatSupported=true;
@@ -1983,7 +1987,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(room.friendly_private){
      // Free friendly matches support quick chat; paid rooms keep their existing policy.
      if(Number(room.friendly_amount||0)>0)disableQuickChat();
-     import('./friendly-voice.mjs?v=704-idle-poll').then(m=>m.attachFriendlyVoice(roomId)).catch(()=>{});
+     import('./friendly-voice.mjs?v=736-priority').then(m=>m.attachFriendlyVoice(roomId,{deferIdle:deferAuxiliary})).catch(()=>{});
     }
     void import('../player-friends.mjs').then(({bindPlayerProfile,recordPlayerGame})=>{
      void recordPlayerGame('backgammon',roomId).catch(()=>{});
@@ -2039,7 +2043,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     pollQuickChat();
     const scheduleChatPoll=()=>{
       if(!chatSupported||matchPageDeparting||game?.matchFinished)return;
-      setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},900);
+      setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},900+Math.floor(Math.random()*200));
     };
     scheduleChatPoll();
     // Coalesce bursts of Realtime row notifications into a single server

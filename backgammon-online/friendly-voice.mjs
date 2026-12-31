@@ -1,6 +1,6 @@
 import {friendlySession} from './friendly-api.mjs';
 const l=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
-export async function attachFriendlyVoice(room){
+export async function attachFriendlyVoice(room,{deferIdle=()=>false}={}){
  const api=await friendlySession();
  if(!api)return;
  const args={p_room:room};
@@ -94,9 +94,9 @@ export async function attachFriendlyVoice(room){
  let lastVoicePollAt=0;
  setInterval(async()=>{
   if(polling||document.hidden)return;
-  const usingVoice=allowedToPlay||pressed||requesting||playing||!!occupied;
+  const usingVoice=allowedToPlay||pressed||requesting||playing||Date.parse(occupied?.until)>Date.now()+delta;
   const now=Date.now();
-  if(!usingVoice&&now-lastVoicePollAt<2100)return;
+  if(!usingVoice&&(deferIdle()||now-lastVoicePollAt<3500))return;
   lastVoicePollAt=now;polling=true;
   try{
    const state=await api.rpc('voice_state',{...args,p_after:cursor});panel.hidden=!state;
