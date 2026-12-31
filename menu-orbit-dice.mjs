@@ -355,6 +355,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  logoGauge.setAttribute('aria-hidden','true');document.body.append(logoGauge);
  const layer=bounded?section:section.closest('.lab-entry');
  let pickerBlock=null,fullBoardPreview=false,arenaExpanded=false,logoViewport='',cachedLogoEdge=0;
+ const mainEdges=new Map();
  const stallSamples=new WeakMap();
  let omitLogoMask=false,lastFrameRecovery=-Infinity;
  // Mobile pinch zoom changes the *visual* viewport, not the page layout.
@@ -410,6 +411,16 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
      visualEdge=Math.min(priorEdge*1.30,Math.max(14,(safeStrip-3)*.69));
     }else visualEdge=priorEdge*.80;
    }else visualEdge=priorEdge;
+   // One decorative pair, one size per viewport. Keep Coming Soon unchanged in
+   // portrait, while all landscape routes share the launcher size.
+   if(!bounded&&isMain&&unit>0&&visualEdge>1){
+    mainEdges.set(viewportKey,visualEdge);
+   }else if(!bounded&&!isMain&&(landscape||(phone.matches&&!isComingSoon()))){
+    const mainEdge=mainEdges.get(viewportKey);
+    // Direct submenu entry has no measured launcher yet: use its normal
+    // proportions until the actual launcher has been shown.
+    visualEdge=mainEdge??(phone.matches?(landscape?edge*1.18*1.30:edge*.82*.80):edge);
+   }
   }
   if(unit>0&&visualEdge>1){
    bodyRadius=(bounded?.84:radius/.47)*visualEdge/unit;
