@@ -74,6 +74,13 @@
     if(dy>=10)show(state.armed?1:0);
     else if(badge){badge.hidden=true;badge.style.display='none';}
   }
+  async function latestMatchVersion(url){
+    const probe=new URL(url.pathname,url.origin);probe.searchParams.set('_nd_release_check',Date.now().toString(36));
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),2500);
+    try{const response=await fetch(probe.href,{cache:'no-store',headers:{Range:'bytes=0-2047'},signal:controller.signal});if(!response.ok)return null;
+      const html=await response.text();return html.match(/<meta\s+name="nardino-match-version"\s+content="(\d+)"/i)?.[1]||null;
+    }catch{return null}finally{clearTimeout(timeout)}
+  }
   function end(e) {
     if(!state||![...e.changedTouches].some(t=>t.identifier===state.id))return;
     const refresh=state.tracking&&state.armed&&e.touches.length===0&&atTop(state.path);
@@ -82,7 +89,7 @@
     clear();
     if(refresh){
      reloading=true;show(2);
-     requestAnimationFrame(()=>setTimeout(()=>{
+     requestAnimationFrame(()=>setTimeout(async()=>{
       // The live board is an iframe. Refresh the owning match, not just its
       // visual child, so the controller and board cannot run different releases.
       if(location.hostname==='nardinobg.github.io'){
@@ -93,6 +100,14 @@
          if(outer.origin===url.origin&&outer.pathname==='/NARDINO-BG/backgammon-online/match.html'){target=window.parent;url=outer;}
         }
         if(/^\/NARDINO-BG\/(?:backgammon-board-lab\.html|backgammon-online\/match\.html|index\.html)?$/.test(url.pathname)){
+         if(url.pathname.endsWith('/backgammon-online/match.html')){
+          const latest=await latestMatchVersion(url);
+          const current=target.document.querySelector('meta[name="nardino-match-version"]')?.content;
+          if(latest&&latest===current&&typeof target.ndRefreshMatchInPlace==='function'){
+           try{if(await target.ndRefreshMatchInPlace()){reloading=false;clear();return;}}catch{}
+          }
+          if(latest)url.searchParams.set('v',latest);
+         }
          url.searchParams.set('_refresh',Date.now().toString(36));target.location.replace(url.href);return;
         }
        }catch{}
