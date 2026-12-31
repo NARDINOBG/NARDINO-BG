@@ -219,7 +219,7 @@ function update(){
  if(typeof data.peerChatMuted==='boolean'&&!data.readOnly&&!data.game.matchFinished&&peerMute!==data.peerChatMuted){peerMute=data.peerChatMuted;paintChatMute();showPeerChatState(peerMute,data.fa);}
  syncProfiles(data);
  if(key!==previous){previous=key;render(data)}
- time(data);
+ time(data);paintChatCooldown();
  for(const [id,value] of [['chat-white',mute?'':data.messages[data.role]],['chat-black',mute?'':data.messages[opposite(data.role)]]])text(id,value);
 }
 function act(kind,params){
@@ -396,6 +396,19 @@ el('flag').onclick=()=>{if(!el('flag').disabled)api()?.resign()};
 const chatOptions=el('chat-options'),chatButton=el('chat'),chatClose=el('chat-close');
 let chatTouch=null,closeTouch=null,lastChatTap=-Infinity,lastCloseTap=-Infinity;
 let peerChatNotice,peerChatNoticeTimer;
+const chatCountdown=document.createElement('span');chatCountdown.className='lab-chat-cooldown-count';chatCountdown.hidden=true;chatCountdown.setAttribute('aria-hidden','true');chatButton.append(chatCountdown);
+let displayedCooldown=-1;
+function currentChatCooldown(){return Math.max(0,Number(snapshot?.chatCooldownSeconds)||0);}
+function paintChatCooldown(force=false){
+ const wait=currentChatCooldown();const shown=(!mute&&!peerMute&&!chatButton.disabled)?wait:0;
+ if(!force&&displayedCooldown===shown)return;
+ displayedCooldown=shown;chatCountdown.hidden=!shown;chatCountdown.textContent=shown?String(shown):'';
+ if(shown)chatButton.dataset.cooldown=String(shown);else delete chatButton.dataset.cooldown;
+ const base=chatButton.dataset.baseLabel||'Quick chat',fa=snapshot?.fa;
+ chatButton.setAttribute('aria-label',shown?base+' · '+(fa?`${shown} ثانیه تا پیام بعدی`:`${shown}s until next message`):base);
+ chatButton.title=shown?(fa?`${shown} ثانیه تا پیام بعدی`:`${shown}s until next message`):(chatButton.dataset.baseTitle||base);
+ for(const option of chatOptions.children)option.disabled=mute||peerMute||wait>0;
+}
 function showPeerChatState(blocked,fa){
  if(!peerChatNotice){peerChatNotice=document.createElement('span');peerChatNotice.className='lab-peer-chat-status';peerChatNotice.setAttribute('role','status');peerChatNotice.setAttribute('aria-live','polite');surface.append(peerChatNotice);}
  clearTimeout(peerChatNoticeTimer);
@@ -407,9 +420,9 @@ function paintChatMute(){
  const fa=snapshot?.fa;chatButton.setAttribute('aria-pressed',String(mute));chatButton.dataset.peerMuted=String(peerMute);
  const label=mute?(fa?'چت؛ برای باز کردن دکمه سبز را بزنید':'Quick chat; use the green button to unmute'):(fa?'چت':'Quick chat');
  const peer=peerMute?(fa?'حریف چت را بسته':'Opponent has muted chat'):'';
- chatButton.setAttribute('aria-label',peer?label+' · '+peer:label);chatButton.title=peer||label;
+ chatButton.dataset.baseLabel=peer?label+' · '+peer:label;chatButton.dataset.baseTitle=peer||label;paintChatCooldown(true);
  chatClose.setAttribute('aria-pressed',String(mute));chatClose.setAttribute('aria-label',mute?(fa?'باز کردن چت':'Unblock chat'):(fa?'بستن چت':'Block chat'));chatClose.title=chatClose.getAttribute('aria-label');
- for(const option of chatOptions.children)option.disabled=mute||peerMute;
+ for(const option of chatOptions.children)option.disabled=mute||peerMute||currentChatCooldown()>0;
  const action=mute?'enable':'block';
  if(chatClose.dataset.action!==action){
   chatClose.dataset.action=action;
@@ -422,10 +435,10 @@ function toggleQuickChat(){
  const opening=el('quick-chat').hidden;
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
-  option.type='button';option.textContent=phrase;option.disabled=mute||peerMute;
+  option.type='button';option.textContent=phrase;option.disabled=mute||peerMute||currentChatCooldown()>0;
   option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
   const send=()=>{
-   if(!chatOpen||mute||peerMute||el('chat').disabled)return;
+   if(!chatOpen||mute||peerMute||currentChatCooldown()>0||el('chat').disabled)return;
    chatOpen=false;el('quick-chat').hidden=true;
    api()?.chat(phrase);
   };

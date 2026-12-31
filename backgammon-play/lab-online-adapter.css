@@ -45,3 +45,8 @@ html.lab-online-board #board[data-online-checker-turn="w"] #pieces .checker.b,
 html.lab-online-board #board[data-online-checker-turn="b"] #pieces .checker.w{filter:brightness(.60)}
 html.lab-online-board #board #pieces .checker{transition:filter .18s ease}
 @media(prefers-reduced-motion:reduce){html.lab-online-board #board #pieces .checker{transition:none}}
+
+/* Local quick-chat cooldown; the mute control stays reachable. */
+html.lab-online-board #board #chat .lab-chat-cooldown-count{position:absolute;inset:0;display:grid;place-items:center;font:850 clamp(13px,4.6cqh,34px)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f9d98b;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2}
+html.lab-online-board #board #chat .lab-chat-cooldown-count[hidden]{display:none!important}
+html.lab-online-board #board #chat[data-cooldown] svg{visibility:hidden}
