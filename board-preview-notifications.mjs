@@ -10,7 +10,7 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'718'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'719'})):'';
 const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);

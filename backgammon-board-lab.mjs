@@ -5,14 +5,14 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=512';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=desktop-all-menus-v701';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=coming-soon-v719';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=513';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=699-opponent-portraits';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=718';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=719';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1451,7 +1451,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'718'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'719'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1498,6 +1498,7 @@ function showEntryMenu(board,openAI){
  },{passive:false});
 
  const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'به‌زودی':'Coming Soon';tournamentPage.append(tournamentComing);
+ const comingDice=document.createElement('span');comingDice.className='nd-section-dice lab-coming-dice';comingDice.hidden=true;comingDice.setAttribute('aria-hidden','true');
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
  function chooseFamily(family){
@@ -1514,7 +1515,7 @@ function showEntryMenu(board,openAI){
   if(toolsOpen())toggleTools(false);
   selectedMode=mode;
   const comingSoon=mode==='tournament'||mode==='shop';
-  tournamentPage.hidden=!comingSoon;
+  tournamentPage.hidden=!comingSoon;comingDice.hidden=!comingSoon;
   layer.toggleAttribute('data-lab-tournament',comingSoon);
   if(comingSoon){
    tournamentPage.setAttribute('aria-label',mode==='shop'?(fa?'فروشگاه ناردینو':'Nardino Shop'):(fa?'مسابقات':'Tournament'));
@@ -1557,7 +1558,7 @@ function showEntryMenu(board,openAI){
  function leaveAppearance(){
   root.removeAttribute('data-nd-search-shell');
   const restoreFocus=!!document.activeElement?.matches(':focus-visible');
-  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;queueMicrotask(refreshActiveMatchNotice);
+  setup.hidden=true;layout.hidden=false;tournamentPage.hidden=true;comingDice.hidden=true;layer.removeAttribute('data-lab-tournament');error.hidden=true;credit.hidden=true;back.hidden=true;queueMicrotask(refreshActiveMatchNotice);
   // The menu uses its own photograph; don't rebuild the offscreen board on Back.
   const focusTarget=selectedMode==='shop'?shopShortcut:selectedMode==='tournament'?tournaments:selectedMode==='quick'?quick:['look','friend'].includes(selectedMode)?friends:layer;
   requestAnimationFrame(()=>setTimeout(()=>{
@@ -1670,7 +1671,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'718'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'719'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
@@ -2024,7 +2025,7 @@ function showEntryMenu(board,openAI){
    menuReplay=true;try{control.click();}finally{menuReplay=false;}
   });
  },true);
- layer.append(layout,setup,tournamentPage,menuBrand,menuTools,picker,credit);document.body.append(layer);
+ layer.append(layout,setup,tournamentPage,comingDice,menuBrand,menuTools,picker,credit);document.body.append(layer);
  const resumeSection=incomingParams.get('guestSection');
  if(resumeSection&&protectedMenuRoute){
   const target=currentRoute();target.searchParams.delete('guestSection');history.replaceState(history.state,'',target);
@@ -2038,7 +2039,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=534').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=718').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=719').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};

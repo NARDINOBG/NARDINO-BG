@@ -380,6 +380,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   return picker.hasAttribute('data-main-cosmetics-picker')?(picker.querySelector('.lab-cosmetics-grid')??picker):picker;
  };
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
+ const isComingSoon=()=>section.matches('.lab-tournament-placeholder');
  let roomBlock=null;
  function updateLogoSize(){
   const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
@@ -450,7 +451,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
    if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:.5/unit};blocks.push(roomBlock);}
   }
-  if(!isMain&&!landscape&&!isRoom()&&!arenaExpanded)return;
+  if(isComingSoon())add(section);
+  if(!isMain&&!landscape&&!isRoom()&&!isComingSoon()&&!arenaExpanded)return;
   if(card&&!isMain&&!isRoom()){
    // Setup form cards retain their existing bounds; only the launcher has separate controls.
    add(card);
@@ -601,9 +603,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const mobile=!bounded&&phone.matches;
   // Mac menu artwork had been supplying the small desktop die-slot as the
   // entire playable area. Use the same viewport and collision map as landscape iPhone.
-  const wide=(mobile||desktopMac)&&vw>vh;
+  const comingSoon=isComingSoon();
+  const wide=(mobile||desktopMac||comingSoon)&&vw>vh;
   const room=isRoom()&&(mobile||desktopMac);
-  const viewportArena=mobile||desktopMac;
+  const viewportArena=mobile||desktopMac||comingSoon;
   const rails=iphone&&isMain&&wide?getComputedStyle(safe):null;
   const reportedLeft=rails?(parseFloat(rails.paddingLeft)||0):0,reportedRight=rails?(parseFloat(rails.paddingRight)||0):0;
   // The upper and lower gaps beside the sensor are not playable corridors.
@@ -614,7 +617,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   const left=viewportArena?(viewport?.offsetLeft??0)+leftRail:r.left;
   const xSpan=viewportArena?vw-leftRail-rightRail:r.width;
   const bottom=viewportArena?(viewport?.offsetTop??0)+vh-2:r.bottom;
-  let top=(wide||room||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
+  let top=(wide||room||comingSoon||(isMain&&viewportArena))?(viewport?.offsetTop??0):r.top;
   const panels=section.querySelector('.lab-entry-modes')??section.querySelector('.lab-entry-card');
   const panelEnd=panels?.getBoundingClientRect().bottom??top;
   const lowerPortrait=mobile&&!wide&&((iphone&&isMain)||room); // portrait Create Room dice stay below its form on iPhone and Android
@@ -743,7 +746,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
     begin();
     if(!isMain){
      // A direct link to a submenu never queues the staged entrance.
-     pair.forEach((d,i)=>{d.x=width*(i?.69:.31);d.y=Math.max(bodyRadius,Math.min(height-bodyRadius,lane+(i?.07:-.07)));contain(d,width,height,bodyRadius);});
+     pair.forEach((d,i)=>{d.x=width*(isComingSoon()?(i?.72:.28):(i?.69:.31));d.y=Math.max(bodyRadius,Math.min(height-bodyRadius,isComingSoon()?height*(i?.75:.25):lane+(i?.07:-.07)));contain(d,width,height,bodyRadius);});
      arrival=null;
     }
    }
