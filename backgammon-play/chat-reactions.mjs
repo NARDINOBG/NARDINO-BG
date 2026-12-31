@@ -1,4 +1,4 @@
-const assets=new Map([['😂','1f602'],['😭','1f62d'],['😠','1f620'],['😡','1f621'],['😬','1f621'],
+const assets=new Map([['😂','1f602'],['😭','1f62d'],['😠','1f621'],['😡','1f621'],['😬','1f62c'],
  ['👏','1f44f'],['😴','1f634'],['😲','1f632'],['🤑','1f911']]);
 export const reactionMotion=matchMedia('(prefers-reduced-motion:no-preference)');
 export function reactionSource(phrase){

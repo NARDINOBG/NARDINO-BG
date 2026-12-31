@@ -435,7 +435,7 @@ function toggleQuickChat(){
  const opening=el('quick-chat').hidden;
  if(!chatOptions.childElementCount)for(const phrase of api().phrases){
   const option=document.createElement('button');
-  option.type='button';option.textContent=phrase;option.disabled=mute||peerMute||currentChatCooldown()>0;
+  option.type='button';option.textContent=phrase==='😠'?'😡':phrase;option.disabled=mute||peerMute||currentChatCooldown()>0;
   option.className=phrase.length&&/^[A-Za-z]/.test(phrase)?'word':'emoji';
   const send=()=>{
    if(!chatOpen||mute||peerMute||currentChatCooldown()>0||el('chat').disabled)return;
