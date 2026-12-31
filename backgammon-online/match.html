@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="737"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
+<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="738"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061323"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -272,7 +272,7 @@ html.approved-online #board{position:fixed;inset:0;width:100%;height:100%;max-he
 #approved-online-board{display:block;width:100%;height:100%;border:0;background:#081322}
 /* No legacy preview while authentication and the actual board are booting. */
 html:not(.approved-online) .stage>#board>svg,html:not(.approved-online) .stage>.scorebar,html:not(.approved-online) .desktop-top{visibility:hidden!important;pointer-events:none!important}
-</style><script src="./resume.js?v=737"></script><style>
+</style><script src="./resume.js?v=738"></script><style>
 
 .result-overlay{overflow:auto}
 html:not(.approved-online) #matchPageBack{display:none}
@@ -600,7 +600,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  const bookingId=params.get('booking');
  const privateEntry=!!bookingId||params.get('private')==='1';
  const back=new URL(privateEntry?'../backgammon-board-lab.html':tournamentMatch?'./tournaments.html':'./play.html',location.href);
- if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','737');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
+ if(privateEntry){back.searchParams.set('entry','1');back.searchParams.set('panel','friend');back.searchParams.set('lang',lang.slice(0,2));back.searchParams.set('v','738');for(const id of ['returnLobby','matchPageBack','reviewBack']){const link=$(id);if(link?.tagName==='A')link.href=back.href;}}
  else if(tournamentMatch)back.searchParams.set('t',tournamentId);
  else{
   back.searchParams.set('lobby','1');back.searchParams.set('view','rooms');
@@ -609,7 +609,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  for(const k of ['back','lobbyLink']){$(k).href=back.href;$(k).textContent='← '+(tournamentMatch?(fa?'بازگشت به تورنمنت':'Back to tournament'):I.lobby);$(k).addEventListener('click',()=>{try{sessionStorage.setItem('nardino_manual_lobby','1')}catch(e){}})}
  const fromHistory=params.get('from')==='history';
  const resultExitMenu=new URL('../backgammon-board-lab.html',location.href);
- resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'737'});
+ resultExitMenu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en',v:'738'});
  const resultNewMenu=new URL(resultExitMenu.href);
  resultNewMenu.searchParams.set('panel',tournamentMatch?'tournament':privateEntry?'friend':'quick');
  for(const id of ['resultExit','resultNew','reviewExit','reviewBack','quickResultNew','quickResultExit']){
@@ -749,7 +749,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
  let flushRemoteAfterAction;
  let resultPresentationKey=null,matchAudio=null;
- const celebration=import('../backgammon-play/match-result.mjs?v=737');
+ const celebration=import('../backgammon-play/match-result.mjs?v=738');
  let replay;
  void celebration.then(({replayPlayer})=>{replay=replayPlayer($('reviewPlay'),()=>reviewIndex,()=>reviewHistory.length,selectReview);});
  let matchProgress;
@@ -939,7 +939,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'737'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'738'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1459,7 +1459,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'737',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'738',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
@@ -1475,10 +1475,16 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       root.style.removeProperty('--iphone-match-width');
       root.style.removeProperty('--iphone-match-height');
       frame.contentDocument?.getElementById('iphone-match-fit')?.remove();
+      frame.contentDocument?.documentElement.style.removeProperty('--match-iphone-height');
       return;
      }
      if(!viewport||Math.abs(viewport.scale-1)<0.02){
-      const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
+      const width=viewport?.width||innerWidth;
+      const visible=viewport?.height||innerHeight;
+      const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+      // On the installed iPhone app the visual viewport can report an old toolbar-reduced height.
+      const candidates=[innerHeight,root.clientHeight,visible].filter(h=>h>0&&h<width);
+      const height=standalone&&candidates.length?Math.max(...candidates):visible;
       if(width>0&&height>0){
        const insets=probe?getComputedStyle(probe):null;
        const left=parseFloat(insets?.paddingLeft)||0,right=parseFloat(insets?.paddingRight)||0;
@@ -1488,11 +1494,12 @@ function boardSVG(id,{traditional=false,ui=null}={}){
        // Keep the iframe full-size. The shared CPU board applies the safe area once.
        const child=frame.contentDocument?.documentElement;
        if(child){
+        child.style.setProperty('--match-iphone-height',Math.ceil(height)+'px');
         child.style.setProperty('--match-iphone-left',left+'px');
         child.style.setProperty('--match-iphone-right',right+'px');
         child.toggleAttribute('data-match-camera-right',reversed);
        }
-       root.style.setProperty('--iphone-match-height',height+'px');
+       root.style.setProperty('--iphone-match-height',Math.ceil(height)+'px');
       }
      }
     }
@@ -1502,7 +1509,8 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     addEventListener('resize',scheduleFit);
     addEventListener('pageshow',scheduleFit);
     screen.orientation?.addEventListener?.('change',scheduleFit);
-    addEventListener('orientationchange',scheduleFit);
+    addEventListener('orientationchange',()=>{scheduleFit();clearTimeout(rotationSettle);rotationSettle=setTimeout(scheduleFit,350);});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFit();});
     landscape.addEventListener('change',()=>{
      scheduleFit();
      clearTimeout(rotationSettle);
@@ -1988,7 +1996,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     if(room.friendly_private){
      // Free friendly matches support quick chat; paid rooms keep their existing policy.
      if(Number(room.friendly_amount||0)>0)disableQuickChat();
-     import('./friendly-voice.mjs?v=737-priority').then(m=>m.attachFriendlyVoice(roomId,{deferIdle:deferAuxiliary})).catch(()=>{});
+     import('./friendly-voice.mjs?v=738-priority').then(m=>m.attachFriendlyVoice(roomId,{deferIdle:deferAuxiliary})).catch(()=>{});
     }
     void import('../player-friends.mjs').then(({bindPlayerProfile,recordPlayerGame})=>{
      void recordPlayerGame('backgammon',roomId).catch(()=>{});
