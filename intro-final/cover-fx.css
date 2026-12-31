@@ -1,5 +1,6 @@
 .nd-wave-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;transition:opacity .42s ease}
 .nd-wave-canvas[data-ready]{opacity:1}
+.nd-cloth-mesh{transition:opacity .16s ease-out}
 
 
 

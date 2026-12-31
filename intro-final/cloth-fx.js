@@ -7,9 +7,11 @@
   wide:{file:'backgammon.webp',clean:'backgammon-logo-gold.webp',w:900,h:391,px:.59,ground:[.882,.599,.101,.226]},
   tall:{clean:'backgammon-portrait-five.webp',w:860,h:1528,px:.50,ground:[.788,.384,.1265,.0703]}
  };
- function load(file){const i=new Image();i.src='assets/'+file;return i;}
- // Decode the replacement early so the original die is never covered by an unfinished download.
- for(const a of Object.values(scenes)){a.after=load(a.clean);}
+ function load(file,priority){const i=new Image();i.fetchPriority=priority;i.decoding='async';i.src='assets/'+file;return i;}
+ // Fetch the visible orientation first; the alternate remains ready for rotation.
+ const initialScene=mobile.matches?scenes.tall:scenes.wide;
+ initialScene.after=load(initialScene.clean,'high');
+ for(const a of Object.values(scenes))if(a!==initialScene)a.after=load(a.clean,'low');
  const layout=()=>{
   const a=mobile.matches?scenes.tall:scenes.wide;
   const p=mobile.matches?.50:(innerHeight>innerWidth?.62:a.px);
@@ -42,7 +44,7 @@
  // Experimental true cloth mesh. No animated water sheet or fragment
  // displacement texture is used. The whole photograph is the moving surface.
  const rawSource=window.ndCoverFx.source;
- let settled=0,released=false,stopped=false,raf=0,last=0,steadySince=0,readySent=false;
+ let settled=0,released=false,stopped=false,raf=0,last=0,steadySince=0,readySent=false,firstFrame=null,releaseAmp=0;
  const markReady=now=>{
   if(readySent)return;
   if(!steadySince)steadySince=now;
@@ -52,8 +54,15 @@
  };
  const smooth=x=>x*x*(3-2*x);
  window.ndCoverFx.settle=value=>{settled=Math.max(settled,Math.min(1,Math.max(0,value)));};
- const amplitude=()=>released?1-smooth(settled):1;
- gate?.addEventListener('click',()=>{released=true;},{once:true});
+ const incoming=now=>{
+  if(firstFrame===null)return 0;
+  const u=Math.min(1,Math.max(0,(now-firstFrame)/850));
+  return 1-(1-u)*(1-u);
+ };
+ const amplitude=now=>released?releaseAmp*(1-smooth(settled)):incoming(now);
+ // Start near the zero crossing at the centre, so the first rise develops naturally.
+ const phaseTime=now=>(now-(firstFrame??now))*.001-Math.PI/(2*.82);
+ gate?.addEventListener('click',()=>{releaseAmp=incoming(performance.now());released=true;},{once:true});
  if(still.matches||root.hasAttribute('data-nd-still-wave')||!scene||!gate){
   window.__ndRefractionReady=true;window.__ndWaveStable=true;
   parent.postMessage('nardino-intro-wave-stable',location.origin);return;
@@ -63,7 +72,8 @@
   root.dataset.ndClothFallback='';
   function paint(now){
    if(stopped||root.classList.contains('entry-docking')){scene.style.transform='';return;}
-   const a=amplitude(),t=now*.001;
+   if(firstFrame===null)firstFrame=now;
+   const a=amplitude(now),t=phaseTime(now);
    scene.style.transform='scale('+(1+.025*a)+') skew('+(.8*a*Math.sin(t*.64))+'deg,'+(.6*a*Math.cos(t*.47))+'deg)';
    if(window.ndCoverFx.ready())markReady(now);raf=requestAnimationFrame(paint);
   }
@@ -176,7 +186,8 @@
   const includeDie=!lifted&&dieLoaded&&die?.width>0;
   gl.uniform1f(slot.showDie,includeDie?1:0);
   if(includeDie){gl.uniform4f(slot.dieRect,die.x,die.y,die.width,die.height);gl.uniform2f(slot.dieFloor,ground.floorX,ground.floor);}
-  meshTime=now*.001;meshAmp=amplitude();
+  if(firstFrame===null)firstFrame=now;
+  meshTime=phaseTime(now);meshAmp=amplitude(now);
   gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(slot.view,canvas.width,canvas.height);
   gl.uniform1f(slot.px,scale);gl.uniform1f(slot.time,meshTime);gl.uniform1f(slot.amp,meshAmp);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
