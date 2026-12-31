@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#850d79">
+<meta name="theme-color" content="#793249">
 <meta name="apple-mobile-web-app-title" content="NARDINO">
 <link rel="manifest" href="./nardino.webmanifest?v=675">
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
@@ -38,7 +38,7 @@ html[data-plain-launch]:not(.nd-die-lifted) .dice{visibility:hidden}
 }
 html[data-nd-boot-entry] body::after{content:"";position:fixed;inset:0;z-index:450;pointer-events:none;background:linear-gradient(#0f0a153b,#0f0a153b),radial-gradient(ellipse at 51% 50%,#170c1938 0%,#1d122229 45%,#140e20ad 100%),linear-gradient(160deg,#272b42a6,transparent 42%,#22223745)}
 
-#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:#850d79;color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
+#nd-open-loader{display:none;position:fixed;inset:0;z-index:600;box-sizing:border-box;place-content:center;justify-items:center;gap:19px;background:#793249;color:#f8df9f;font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;contain:paint;transition:opacity .24s ease}
 html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waiting] #nd-open-loader:not([hidden]){display:grid}
 #nd-open-loader[data-fading]{opacity:0;pointer-events:none}
 .nd-open-dial{position:relative;display:grid;place-items:center;width:102px;height:102px;border-radius:50%;isolation:isolate;background:conic-gradient(#f4d08b var(--nd-load-angle,0deg),#5b4051 0)}
@@ -51,19 +51,19 @@ html[data-nd-boot-entry] #nd-open-loader:not([hidden]),html[data-nd-intro=waitin
 @media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){
   min-block-size:100vh;min-block-size:100lvh;
-  background:#850d79!important;
+  background:#793249!important;
  }
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) body{
   background:transparent;
  }
  html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([data-fading]){
-  background:#850d79;
+  background:#793249;
  }
 }
 </style>
 <style id="nd-solid-loading-722">
-html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){background:#850d79!important;min-height:100vh;min-height:100dvh}
-html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([hidden]){background:#850d79!important;inset:0;min-height:100vh;min-height:100dvh;isolation:isolate}
+html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])){background:#793249!important;min-height:100vh;min-height:100dvh}
+html:is([data-nd-boot-entry],[data-nd-intro=waiting]) #nd-open-loader:not([hidden]){background:#793249!important;inset:0;min-height:100vh;min-height:100dvh;isolation:isolate}
 html:is([data-nd-boot-entry],[data-nd-intro=waiting]):has(#nd-open-loader:not([hidden]):not([data-fading])) :is(.nd-boot-three,#nd-launch-fallback){visibility:hidden!important}
 html[data-nd-intro=waiting]:has(#nd-open-loader:not([hidden]):not([data-fading])) #nd-launch-intro{visibility:visible!important;pointer-events:none}
 </style></head>
@@ -75,7 +75,7 @@ html[data-nd-intro=waiting]:has(#nd-open-loader:not([hidden]):not([data-fading])
  const target=new URL('./backgammon-board-lab.html',here);
  target.search=here.search;target.hash=here.hash;
  for(const p of ['return','rain'])target.searchParams.delete(p);
- for(const [k,v] of Object.entries({entry:'1',menu:'1',v:'722'}))target.searchParams.set(k,v);
+ for(const [k,v] of Object.entries({entry:'1',menu:'1',v:'723'}))target.searchParams.set(k,v);
  const legacyAuth=/^(?:access_token|refresh_token|token|token_hash|code|error|session)$/i;
  if([...q.keys(),...hash.keys()].some(key=>legacyAuth.test(key))){
   const account=new URL('./account.html',here);account.search=here.search;account.hash=here.hash;
