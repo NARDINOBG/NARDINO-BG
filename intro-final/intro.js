@@ -35,7 +35,7 @@ function introGain(){
  return MUSIC_GAIN;
 }
 function dockBridge(){try{return parent.__nardinoLogoDock;}catch{return null;}}
-function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function replay(startOffset=0){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=performance.now()-startOffset;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const epoch=performance.timeOrigin+start;
  parent.__nardinoDiceEpoch=epoch;
  // The intro renderer offsets the first .6s while pieces arrive. Preserve that
@@ -163,6 +163,21 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  raf=requestAnimationFrame(frame);
 }
 
+// Two soft strikes from the supplied intro recording, which already repeats
+// its first piano note at one-second intervals. Keep the master gain and the
+// original nine-second score unchanged; the entire existing animation follows.
+const PICKUP_BEAT=1,PICKUP_LENGTH=2*PICKUP_BEAT;
+function scheduleIntroPickup(context,buffer,time,master,level,cutoff){
+ const voice=context.createBufferSource(),tone=context.createBiquadFilter(),envelope=context.createGain();
+ voice.buffer=buffer;tone.type='lowpass';tone.frequency.value=cutoff;tone.Q.value=.62;
+ voice.connect(tone);tone.connect(envelope);envelope.connect(context.destination);
+ const duration=Math.min(.96,buffer.duration);
+ envelope.gain.setValueAtTime(0,time);
+ envelope.gain.linearRampToValueAtTime(master*level,time+.032);
+ envelope.gain.setValueAtTime(master*level,time+.58);
+ envelope.gain.linearRampToValueAtTime(0,time+duration);
+ voice.start(time,0,duration);
+}
 const gate=document.getElementById('awaken');
 const plainLaunch=document.documentElement.hasAttribute('data-plain-launch');
 let ctx,ready,started=false;
@@ -184,16 +199,18 @@ gate.addEventListener('click',async()=>{
  document.documentElement.dataset.introPhase='pressed';
  dockBridge()?.pressed?.(window);
  parent.postMessage('nardino-intro-gate-pressed',location.origin);
- const beginVisual=()=>{
+ let visualStarted=false;
+ const beginVisual=(offset=0)=>{
+  if(visualStarted)return;visualStarted=true;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('nd-die-lifted');
-  document.body.classList.remove('waiting');gate.remove();replay();
+  document.body.classList.remove('waiting');gate.remove();replay(offset);
   document.documentElement.dataset.introPhase='playing';parent.postMessage('nardino-intro-started',location.origin);
  };
  const waveStart=performance.now();
  gate.style.setProperty('--wave-scale',String(Math.hypot(innerWidth,innerHeight)/76+3));
  gate.classList.add('awakening');gate.disabled=true;
  // Unlock only Web Audio, never play the native audio element in parallel.
- if(plainLaunch)beginVisual();
+ // In the plain launch, the grounded die waits during the two quiet strikes.
  try{audio.pause();audio.muted=true;}catch{}
  let source,gain;
  try{
@@ -204,9 +221,30 @@ gate.addEventListener('click',async()=>{
   if(b&&ctx.state==='running'){source=ctx.createBufferSource();source.buffer=b;gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);}
  }
  }catch{}
- if(!plainLaunch)await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
- if(!plainLaunch)beginVisual();
- try{if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}}catch{}
+ if(!plainLaunch){
+  await new Promise(resolve=>setTimeout(resolve,Math.max(0,1950-(performance.now()-waveStart))));
+  beginVisual();
+  try{if(source){const t=ctx.currentTime;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(introGain(),t+.85);source.start(t);}}catch{}
+  return;
+ }
+ if(!source){beginVisual();return;}
+ try{
+  const t=ctx.currentTime+.025,mainAt=t+PICKUP_LENGTH,master=introGain();
+  scheduleIntroPickup(ctx,source.buffer,t,master,.16,1650);
+  scheduleIntroPickup(ctx,source.buffer,t+PICKUP_BEAT,master,.34,2400);
+  gain.gain.setValueAtTime(0,mainAt);
+  gain.gain.linearRampToValueAtTime(master,mainAt+.85);
+  source.start(mainAt);
+  const beginAtMain=()=>{
+   if(visualStarted)return;
+   const elapsed=ctx.currentTime-mainAt;
+   if(elapsed>=0){beginVisual(Math.min(1000,elapsed*1000));return;}
+   requestAnimationFrame(beginAtMain);
+  };
+  requestAnimationFrame(beginAtMain);
+  // A suspended audio context must not strand the intro.
+  setTimeout(()=>beginVisual(),PICKUP_LENGTH*1000+650);
+ }catch{beginVisual();}
 },{once:true});
 if(plainLaunch&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  window.ndIntroDiceStart=()=>0;
