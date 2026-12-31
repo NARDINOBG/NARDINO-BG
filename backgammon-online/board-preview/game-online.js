@@ -1,3 +1,4 @@
+import {checkerDropZones,checkerDropHit} from '../../backgammon-play/checker-drop-target.mjs?v=745';
 import {installGameAudio,gameSoundInSync as gameSound,warmGameSounds} from '../../audio-settings.mjs?v=518';
 import {checkerSoundKeys} from '../../checker-audio.mjs?v=hit-tray1';
 installGameAudio();
@@ -15,7 +16,7 @@ const rows=[[13,14,15,16,17,18,19,20,21,22,23,24],[12,11,10,9,8,7,6,5,4,3,2,1]];
 const dots=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const position=(x,y)=>'left:'+(100*x/boardWidth)+'%;top:'+(typeof y==='string'?y:y/8.52+'%');
 const pointKey=(number,index)=>number*5+index;
-const checker=(side,x,y,id,label='',barEnd=false)=>'<span '+(barEnd?'data-bar-end ':'')+'class="checker '+side+'" style="'+position(x,y)+';width:'+(geometry?100*geometry.diameter*geometry.checkerVisualScale/boardWidth:68/18.46)+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
+const checker=(side,x,y,id,label='',barEnd=false,point=null)=>'<span '+(barEnd?'data-bar-end ':'')+(point!==null?'data-drop-point="'+point+'" ':'')+'class="checker '+side+'" style="'+position(x,y)+';width:'+(geometry?100*geometry.diameter*geometry.checkerVisualScale/boardWidth:68/18.46)+'%;--fold-angle:'+(id*137.5%360)+'deg;--fold-x:'+(id*37%101)+'%;--fold-y:'+(id*53%101)+'%">'+label+'</span>';
 let snapshot=null, previous=null, diceKey='', dice=[], chatOpen=false, mute=false,peerMute=false;
 const text=(id,value)=>{const node=el(id);if(node.textContent!==String(value))node.textContent=value};
 const forcedAuto=el('forced-auto');
@@ -120,7 +121,7 @@ function render(data){
  showTurn(data.connectionLost||data.openingDisplay||g.pendingOffer||g.phase==='finished'?null:g.phase==='opening'?(data.readOnly?null:opener):g.turn,role,data.fa,data.readOnly);
  for(let half=0;half<2;half++)rows[half].forEach((visual,i)=>{
   const point=role==='w'?visual:25-visual,n=g.points[point-1],x=xs[i];
-  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces.push(checker(n>0?'w':'b',x,geometry?geometry.pointY(half,j):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))',pointKey(point,j),j===4&&Math.abs(n)>5?Math.abs(n):''));
+  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces.push(checker(n>0?'w':'b',x,geometry?geometry.pointY(half,j):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))',pointKey(point,j),j===4&&Math.abs(n)>5?Math.abs(n):'',false,point));
   const lane=geometry?.laneWidth??106;
   if(targets.has(point))buttons.push('<button class="spot" aria-label="Move checker from point '+point+'" data-point="'+point+'" style="'+position(x-lane/2,geometry?(half?geometry.bottom-geometry.pointLength-55:geometry.top):half?446:105)+';width:'+100*lane/boardWidth+'%;height:40%"></button>');
  });
@@ -252,6 +253,12 @@ function clearCheckerDrag(){
  checkerDrag=null;
  board.classList.remove('dragging-checker');
 }
+function onlineDropAt(x,y,drag){
+ const hit=checkerDropHit(drag.stackZones,x,y);
+ if(hit.hit)return hit.marker;
+ const marker=document.elementFromPoint(x,y)?.closest('[data-destination]');
+ return drag.markers.includes(marker)?marker:null;
+}
 function pointRect(point){
  if(point===25){
   const center=parseFloat(surface.style.getPropertyValue('--lab-tray-center'));
@@ -298,11 +305,12 @@ board.addEventListener('pointermove',event=>{
    marker.style.cssText='position:absolute;z-index:11;padding:0;border:2px solid #ffd36b;background:#ffd36b35;box-shadow:0 0 16px #ffd36b99;pointer-events:auto;left:'+rect.left+'%;top:'+rect.top+'%;width:'+rect.width+'%;height:'+rect.height+'%;clip-path:'+(rect.shape==='top'?'polygon(0 0,100% 0,50% 100%)':rect.shape==='bottom'?'polygon(50% 0,100% 100%,0 100%)':'none');
    board.append(marker);drag.markers.push(marker);
   }
+  drag.stackZones=checkerDropZones(el('pieces'),drag.markers,'destination');
  }
  const bounds=board.getBoundingClientRect();
  drag.ghost.style.left=((event.clientX-bounds.left)/bounds.width*100)+'%';
  drag.ghost.style.top=((event.clientY-bounds.top)/bounds.height*100)+'%';
- const hovered=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
+ const hovered=onlineDropAt(event.clientX,event.clientY,drag);
  for(const marker of drag.markers)marker.style.background=marker===hovered?'#ffd36b88':'#ffd36b35';
 });
 function tapOnlineChecker(from){
@@ -322,7 +330,7 @@ function releaseChecker(event){
   if(snapshot&&snapshot.version===drag.version&&active(snapshot))tapOnlineChecker(0);
   return;
  }
- const marker=event.type==='pointerup'&&drag.ghost&&document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-destination]');
+ const marker=event.type==='pointerup'&&drag.ghost&&onlineDropAt(event.clientX,event.clientY,drag);
  const target=marker&&Number(marker.dataset.destination);
  clearCheckerDrag();
  if(target===false||target==null||!snapshot||snapshot.version!==drag.version||!active(snapshot))return;

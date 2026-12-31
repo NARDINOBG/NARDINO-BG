@@ -1,3 +1,4 @@
+import {checkerDropZones,checkerDropHit} from './checker-drop-target.mjs?v=745';
 import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
 import {installGameAudio,gameSound,prepareAudio,stopPreviewGameSounds,waitForPreviewMedia,volumePercent,volumeGain} from '../audio-settings.mjs?v=734';
@@ -774,10 +775,10 @@ function openingMessage(){
 }
 function coords(x,y){return 'left:'+x/boardWidth*100+'%;top:'+(typeof y==='string'?y:y/852*100+'%')}
 const checkerDiameter=preview?.diameter ?? 68;
-function checker(color,x,y,n='',size=checkerDiameter,id=1){
+function checker(color,x,y,n='',size=checkerDiameter,id=1,point=null){
  const visualSize=size*(preview?.checkerVisualScale??1);
  const fold=';--fold-angle:'+((id*137.5)%360)+'deg;--fold-x:'+((id*37)%101)+'%;--fold-y:'+((id*53)%101)+'%';
- return '<span class="checker '+color+'" data-surface="'+id+'" style="'+coords(x,y)+';width:'+visualSize/boardWidth*100+'%'+fold+'">'+n+'</span>';
+ return '<span class="checker '+color+'" data-surface="'+id+'"'+(point!==null?' data-drop-point="'+point+'"':'')+' style="'+coords(x,y)+';width:'+visualSize/boardWidth*100+'%'+fold+'">'+n+'</span>';
 }
 function moveSurface(before,side,from,to){
  const prior=before.surfaces;
@@ -878,7 +879,7 @@ function positionPieces(game,starts=new Set()){
   const point=position;
   const n=game.points[point-1],x=xs[i];
   const y=j=>preview?(preview.pointY?.(half,j)??(half?preview.bottom-preview.inset-j*preview.stackStep:preview.top+preview.inset+j*preview.stackStep)):half?'calc(89.7887% - '+j+' * var(--checker-size))':'calc(14.67136% + '+j+' * var(--checker-size))';
-  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,y(j),j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j);
+  for(let j=0;j<Math.min(5,Math.abs(n));j++)pieces+=checker(n>0?'w':'b',x,y(j),j===4&&Math.abs(n)>5?Math.abs(n):'',checkerDiameter,game.surfaces?.points[point-1][j]??point*5+j,point);
   const lane=preview?.laneWidth ?? 106;
   if(starts.has(point))targets+='<button class="spot" data-point="'+point+'" aria-label="Move checker from point '+point+'" style="'+coords(x-lane/2,preview?(half?preview.bottom-preview.pointLength-55:preview.top):half?446:105)+';width:'+(preview?100*lane/boardWidth:5.74)+'%;height:40%"></button>';
  }));
@@ -1136,6 +1137,8 @@ function destinationRect(point){
   shape:(bottom?'bottom':'top')+(burgundy?' burgundy':'')};
 }
 function dropAt(x,y){
+ const hit=checkerDropHit(checkerDrag?.stackZones,x,y);
+ if(hit.hit)return hit.marker;
  return document.elementsFromPoint(x,y).find(node=>dropLayer.contains(node)&&node.dataset.drop!==undefined);
 }
 function positionCheckerGhost(drag,event){
@@ -1169,6 +1172,7 @@ checkerBoard.addEventListener('pointerdown',event=>{
   marker.style.cssText=coords(x,y)+';width:'+width/boardWidth*100+'%;height:'+height/852*100+'%';
   dropLayer.append(marker);
  }
+ checkerDrag.stackZones=checkerDropZones(el('pieces'),dropLayer.children,'drop');
  clearTimeout(forcedTimer);
 });
 checkerBoard.addEventListener('pointermove',event=>{
