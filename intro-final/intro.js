@@ -68,7 +68,10 @@ function replay(){cancelAnimationFrame(raf);glitch.style.opacity=0;const start=p
  refreshGoal();
  addEventListener('resize',refreshGoal,{passive:true});
  for(const p of parts)p.el.style.transformOrigin=p.el.classList.contains('piece')?`${p.x*100}% ${p.y*100}%`:'50% 50%';
- function frame(now){const t=reduced?10:(now-start)/1000;const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
+ function frame(now){const t=reduced?10:(now-start)/1000;
+ // Match the actual crown/word/logo animation: the cloth drifts continuously
+ // after the tap, then becomes completely flat when the last crown settles.
+ window.ndCoverFx?.settle?.(clamp(t/6.33));const w=emblem.offsetWidth,h=emblem.offsetHeight;const vw=innerWidth,vh=innerHeight;
  if(t>=0.60&&!reduced){
   rollStarted=true;allowSpin=true;
   if(!liveLaunch&&!dieSpinning){dieSpinning=true;dieImage.src=spinPreload.src;}

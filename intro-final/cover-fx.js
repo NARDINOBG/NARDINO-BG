@@ -75,9 +75,8 @@
    void main(){
     vec2 point=vec2(gl_FragCoord.x,view.y-gl_FragCoord.y)/px;
     vec2 ray=point-center;
-    float travel=max(0.,releasePhase);
-    vec2 uvWave=.5+ray/(waveSize*(1.+travel*2.85));
-    float fade=releasePhase<0.?1.:pow(max(0.,1.-travel),1.25);
+    vec2 uvWave=.5+ray/waveSize;
+    float fade=releasePhase<0.?1.:1.-smoothstep(0.,1.,releasePhase);
     vec2 slope=vec2(relief(uvWave+vec2(.012,0.))-relief(uvWave-vec2(.012,0.)),
                     relief(uvWave+vec2(0.,.012))-relief(uvWave-vec2(0.,.012)));
     // Dreamlike, spatially irregular lens drift: no repeating parallel
@@ -88,10 +87,10 @@
     float c=2.1*screen.x+5.0*screen.y+time*.21+.72*sin(time*.16-3.1*screen.x);
     float edge=smoothstep(0.,.05,screen.x)*smoothstep(0.,.05,1.-screen.x)*
                smoothstep(0.,.05,screen.y)*smoothstep(0.,.05,1.-screen.y);
-    float strength=clamp(min(view.x,view.y)/px*.021,6.5,13.);
+    float strength=clamp(min(view.x,view.y)/px*.047,12.,27.);
     vec2 drift=strength*vec2(.75*sin(a)+.42*cos(b)+.21*sin(c),
                               .62*cos(b)+.39*sin(c)-.24*sin(a));
-    vec2 bent=point+(drift*edge+slope*(releasePhase<0.?2.0:3.5))*fade;
+    vec2 bent=point+(drift*edge+slope*1.7)*fade;
     vec2 xy=(bent-offset)/photo;
     vec4 board=texture2D(pic,clamp(xy,vec2(.001),vec2(.999)));
     if(showDie>.5){
@@ -110,10 +109,6 @@
         board.rgb=mix(board.rgb,die.rgb,die.a);
       }
     }
-    if(releasePhase>=0.){
-      vec4 waterLight=water(uvWave);
-      board.rgb=mix(board.rgb,waterLight.rgb,waterLight.a*fade*.16);
-    }
     gl_FragColor=board;
    }`));
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){window.__ndRefractionReady=true;return;}
@@ -130,7 +125,8 @@
  }
  const texture=makeTexture(0),dieTex=makeTexture(1),waterTex=makeTexture(2);let dieLoaded=false,waterLoaded=false;
  gl.uniform1i(slot.pic,0);gl.uniform1i(slot.three,1);gl.uniform1i(slot.canva,2);
- const ring=gate.querySelector('.awaken-archive'),waterLayer=ring.querySelector('.nd-canva-water');let textureSource,raf=0,last=0,stopped=false,released=null,geom,releaseFrame=0,lastFrame=0,warmFrames=0,warmLast=0;
+ const ring=gate.querySelector('.awaken-archive'),waterLayer=ring.querySelector('.nd-canva-water');let textureSource,raf=0,last=0,stopped=false,released=null,geom,lastFrame=0,warmFrames=0,warmLast=0,settleProgress=0;
+ window.ndCoverFx.settle=value=>{settleProgress=Math.max(settleProgress,Math.min(1,Math.max(0,value)));};
  const fit=()=>{
   const d=layout(),r=ring.getBoundingClientRect(),x=r.width?r.left+r.width/2:(geom?.x??innerWidth*.5),y=r.height?r.top+r.height/2:(geom?.y??innerHeight*.46);
   const scale=Math.min(1,(matchMedia("(pointer:coarse)").matches?540:960)/Math.max(innerWidth,innerHeight));
@@ -138,14 +134,14 @@
   const die=bootDie?.getBoundingClientRect();
   const ground=window.ndCoverFx.source();
   const w=waterLayer.getBoundingClientRect();
-  geom={d,x,y,scale,die,ground,waterWidth:w.width,waterHeight:w.height,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
+  geom={d,x,y,scale,die,ground,waterWidth:w.width||geom?.waterWidth||innerWidth,waterHeight:w.height||geom?.waterHeight||innerHeight,reach:Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.07};
  };
  function stop(){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);gl.getExtension('WEBGL_lose_context')?.loseContext();}
  function draw(now){
   if(stopped)return;
-  if(released!==null&&now-released>=930){stop();return;}
+  if(released!==null&&(root.classList.contains('entry-docking')||now-released>=11000)){stop();return;}
   raf=requestAnimationFrame(draw);
-  if(now-last<(released===null?40:23)||document.hidden)return;last=now;
+  if(now-last<40||document.hidden)return;last=now;
   const {d,x,y,scale,reach,die,ground,waterWidth,waterHeight}=geom;
   const atlas=window.ndCanvaAtlas;
   if(!waterLoaded){
@@ -156,7 +152,7 @@
   }
   const ms=window.ndCanvaClock?.()??waterLayer.getAnimations()[0]?.currentTime;
   lastFrame=typeof ms==='number'?Math.floor((Math.max(0,ms)%3750)/(3750/45)):lastFrame;
-  gl.uniform1f(slot.waveFrame,released===null?lastFrame:releaseFrame);
+  gl.uniform1f(slot.waveFrame,lastFrame);
   gl.uniform1f(slot.time,now*.001);
   gl.uniform2f(slot.waveSize,Math.max(1,waterWidth),Math.max(1,waterHeight));
   if(!d.a.after.complete||!d.a.after.naturalWidth)return;
@@ -168,12 +164,12 @@
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.uniform2f(slot.view,canvas.width,canvas.height);gl.uniform2f(slot.center,x,y);
   gl.uniform2f(slot.offset,d.x,d.y);gl.uniform2f(slot.photo,d.w,d.h);
-  gl.uniform1f(slot.releasePhase,released===null?-1:Math.max(0,(now-released)/930));
+  gl.uniform1f(slot.releasePhase,released===null?-1:settleProgress);
   gl.uniform1f(slot.reach,reach);gl.uniform1f(slot.amp,1);gl.uniform1f(slot.px,scale);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);canvas.dataset.ready='';warmFrames=now-warmLast>130?1:warmFrames+1;warmLast=now;if(warmFrames>=8)window.__ndRefractionReady=true;if(includeDie)canvas.dataset.groundRefracted='';else delete canvas.dataset.groundRefracted;
  }
  scene.append(canvas);fit();addEventListener('resize',fit,{passive:true});raf=requestAnimationFrame(draw);
- gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){releaseFrame=lastFrame;released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
+ gate.addEventListener('click',()=>{if(canvas.hasAttribute('data-ready')){released=performance.now();canvas.dataset.release='';}else stop();},{once:true});addEventListener('pagehide',stop,{once:true});
  canvas.addEventListener('webglcontextlost',()=>{if(!stopped){stopped=true;cancelAnimationFrame(raf);canvas.remove();removeEventListener('resize',fit);window.__ndRefractionReady=true;}});
  }
  let queued=false;
