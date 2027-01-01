@@ -2,7 +2,7 @@ import {installAdminBack} from './admin-back.mjs?v=2';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs?v=player-session-1';
 import {element,action,row} from './practice-ui.mjs';
-import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
+import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=moderation-1';
 const l=(en,fa)=>uiText(en,fa);
 import {languages} from './academy-locales.mjs';
 
@@ -70,7 +70,7 @@ async function admin(){
  root.append(toolbar,overview);
  const analyticsHost=row('admin-analytics-host');
  root.append(analyticsHost);
- void import('./admin-analytics.mjs?v=admin-locale-1').then(({mountAdminAnalytics})=>{
+ void import('./admin-analytics.mjs?v=moderation-1').then(({mountAdminAnalytics})=>{
   mountAdminAnalytics(analyticsHost,{api,token,l});
  }).catch(()=>{
   const unavailable=box(l('Analytics unavailable','آمار در دسترس نیست'),

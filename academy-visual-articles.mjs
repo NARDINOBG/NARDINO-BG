@@ -1,3 +1,4 @@
+import {bindPointerReorder} from './visual-reorder-pointer.mjs?v=1';
 import {adminBackURL} from './admin-back.mjs?v=2';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {origin,key} from './nardino-auth-config.mjs';
@@ -87,11 +88,7 @@ export async function mountVisualArticles(root,baseline,locale,l=(en,fa)=>en,opt
    const button=(label,fn,disabled=false)=>{const b=el('button',label);b.type='button';b.disabled=busy||editing||disabled;b.onclick=fn;controls.append(b);return b;};
    button(l('Edit','ویرایش'),()=>edit(index));
    const drag=button(l('↕ Drag','↕ جابه‌جایی'),()=>{});drag.style.touchAction='none';drag.setAttribute('aria-label',l('Drag block or use move buttons','بخش را بکش یا دکمه‌های حرکت را بزن'));
-   drag.addEventListener('pointerdown',e=>{if(drag.disabled)return;drag.setPointerCapture(e.pointerId);let target=index;const moved=ev=>{const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-block-id]');const j=draft.findIndex(x=>x.id===hit?.dataset.blockId);if(j>=0)target=j;};
-    const finish=()=>{drag.removeEventListener('pointermove',moved);drag.removeEventListener('pointerup',finish);drag.removeEventListener('pointercancel',cancel);if(target!==index){draft=moveBlock(draft,index,target);resetDirty();draw();}};
-    const cancel=()=>{drag.removeEventListener('pointermove',moved);drag.removeEventListener('pointerup',finish);drag.removeEventListener('pointercancel',cancel);};
-    drag.addEventListener('pointermove',moved);drag.addEventListener('pointerup',finish);drag.addEventListener('pointercancel',cancel);
-   });
+   bindPointerReorder(drag,{container:list,selector:'[data-block-id]',from:index,commit:(from,to)=>{if(busy||editing)return;draft=moveBlock(draft,from,to);resetDirty();draw();}});
    button('↑',()=>{draft=moveBlock(draft,index,index-1);resetDirty();draw();},index===0).setAttribute('aria-label',l('Move up','انتقال به بالا'));
    button('↓',()=>{draft=moveBlock(draft,index,index+1);resetDirty();draw();},index===draft.length-1).setAttribute('aria-label',l('Move down','انتقال به پایین'));
    button(entry.hidden?l('Show','نمایش'):l('Hide','پنهان'),()=>{draft[index]={...entry,hidden:!entry.hidden};resetDirty();draw();});
@@ -100,7 +97,7 @@ export async function mountVisualArticles(root,baseline,locale,l=(en,fa)=>en,opt
   });
  }
  function edit(index){
-  if(editing||busy)return;editing=true;draw();const entry=draft[index],value=editableContent(entry,manifest,baseline,locale);if(!value){editing=false;draw();return;}
+  if(editing||busy)return;const entry=draft[index],value=entry&&editableContent(entry,manifest,baseline,locale);if(!value||!Array.isArray(value.sections)){status.textContent=l('The lesson could not load. Reload to try again.','درس بارگذاری نشد. صفحه را دوباره باز کن.');return;}editing=true;draw();
   const card=[...list.querySelectorAll('[data-block-id]')].find(x=>x.dataset.blockId===entry.id);const form=el('form','','portal-panel portal-fields');form.append(el('h2',l('Edit block','ویرایش بخش')));
   const field=(label,tag,text,limit)=>{const wrap=el('label');wrap.append(el('span',label));const input=el(tag);input.value=text;input.dir='auto';input.maxLength=limit;wrap.append(input);form.append(wrap);return input;};
   const title1=field(l('Title 1','عنوان ۱'),'input',value.title1,500),title2=field(l('Title 2 (optional)','عنوان ۲ (اختیاری)'),'input',value.title2,500);
@@ -109,7 +106,9 @@ export async function mountVisualArticles(root,baseline,locale,l=(en,fa)=>en,opt
   const save=el('button',l('Save draft block','ذخیرهٔ بخش پیش‌نویس'));save.type='submit';const cancel=el('button',l('Cancel','انصراف'));cancel.type='button';cancel.onclick=()=>{editing=false;draw();};form.append(save,cancel);
   addText.onclick=()=>{const s={type:'paragraph',text:''},input=field(l('Body / message','متن / پیام'),'textarea','',4000);fields.push({s,input});form.append(addText,save,cancel);};
   form.onsubmit=e=>{e.preventDefault();const next={...value,title1:title1.value,title2:title2.value,sections:fields.map(({s,input})=>({...s,text:input.value}))};if(JSON.stringify(next)!==JSON.stringify(value)){next.source=null;draft[index]=next;resetDirty();}editing=false;draw();};
-  card?.after(form);form.scrollIntoView({block:'nearest'});
+  if(!card){editing=false;draw();return;}
+  // Keep the form directly below the Edit button, even when the article spans many screens.
+  card.firstElementChild.after(form);form.scrollIntoView?.({block:'start',behavior:'auto'});try{title1.focus({preventScroll:true});}catch{title1.focus();}
  }
  publish.onclick=async()=>{
   if(!dirty||busy)return;

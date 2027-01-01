@@ -1,3 +1,4 @@
+import {mountModerationButtons,moderationDialogOpen} from './admin-account-moderation.mjs?v=1';
 // Admin analytics lives inside the existing password-fresh, server-authorized
 // dashboard. No individual records are loaded until an authorized admin
 // selects an account metric or date. Existing admin functions remain independent.
@@ -103,14 +104,19 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
   return x;
  }
  const accountTitles={all:l('Registered accounts','حساب‌های ثبت‌نام‌شده'),verified:l('Verified emails','ایمیل‌های تأیید شده'),unconfirmed:l('Unconfirmed email accounts','حساب‌های ایمیل تأییدنشده'),profiles:l('Completed profiles','پروفایل‌های تکمیل‌شده')};
+ let accountView=null,lastAccountRefresh=0;
  async function loadAccounts(filter,offset=0,scroll=false){
+  accountView={filter,offset};lastAccountRefresh=Date.now();
   const request=++accountGeneration;accountList.hidden=false;
   const title=accountTitles[filter]||accountTitles.all;
-  const header=()=>{const row=node('div','','nd-stat-controls'),close=node('button',l('Close list','بستن فهرست'));close.type='button';close.onclick=()=>{accountGeneration++;accountList.hidden=true;accountList.replaceChildren();};row.append(node('h3',title),close);return row;};
+  const header=()=>{const row=node('div','','nd-stat-controls'),close=node('button',l('Close list','بستن فهرست'));close.type='button';close.onclick=()=>{accountView=null;accountGeneration++;accountList.hidden=true;accountList.replaceChildren();};const refreshAccounts=node('button',l('Refresh accounts','به‌روزرسانی حساب‌ها'));refreshAccounts.type='button';refreshAccounts.onclick=()=>void loadAccounts(filter,offset);row.append(node('h3',title),refreshAccounts,close);return row;};
   accountList.replaceChildren(header(),node('p',l('Loading account records…','در حال بارگذاری حساب‌ها…')));
   if(scroll)accountList.scrollIntoView({block:'nearest',behavior:'smooth'});
   try{
-   const data=await api('rpc/nardino_admin_analytics_accounts',token,{p_filter:filter,p_offset:offset,p_limit:40,...dateWindow(Number(period.value)),p_deployment:env.value});
+   const [data,capabilities]=await Promise.all([
+    api('rpc/nardino_admin_analytics_accounts',token,{p_filter:filter,p_offset:offset,p_limit:40,...dateWindow(Number(period.value)),p_deployment:env.value}),
+    api('rpc/nardino_moderation_capabilities',token,{}).catch(()=>null)
+   ]);
    if(request!==accountGeneration)return;
    if(!data||!Array.isArray(data.items))throw Error('Invalid analytics response');
    accountList.replaceChildren(header(),node('p',fmt(data.total)+' '+l('current accounts · both deployments · most recent first','حساب فعلی · هر دو نسخه · جدیدترین ابتدا')));
@@ -118,11 +124,12 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    const records=node('div','','nd-stat-scroll');
    for(const p of data.items){
     const card=node('div','','nd-stat-card');
-    card.append(node('strong',p.username||l('Profile incomplete','پروفایل تکمیل نشده')),
+    card.append(node('strong',p.username?l('Username','نام کاربری')+': '+p.username:l('Profile incomplete','پروفایل تکمیل نشده')),
       node('small',[p.email_masked,p.player_id,p.country?l('Profile country: ','کشور پروفایل: ')+countryName(p.country):'',p.confirmed?l('Email verified','ایمیل تأیید شده'):l('Not verified','تأیید نشده'),tformat.format(new Date(p.created_at))].filter(Boolean).join(' · ')),
       node('small',l('Last seen: ','آخرین حضور: ')+(p.last_seen?tformat.format(new Date(p.last_seen)):l('Not recorded','ثبت نشده'))),
       node('small',l('Last recorded gameplay: ','آخرین بازی ثبت‌شده: ')+(p.last_gameplay?tformat.format(new Date(p.last_gameplay)):l('Not recorded','ثبت نشده'))),
       node('small',l('Selected period · active: ','بازهٔ انتخابی · فعالیت: ')+min(p.active_seconds)+' · '+l('played: ','بازی: ')+min(p.playing_seconds)));
+    mountModerationButtons(card,p,{api,token,l,capabilities,onChanged:()=>{void load().then(()=>loadAccounts(filter,offset));}});
     records.append(card);
    }
    accountList.append(records);
@@ -130,6 +137,8 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    if(offset+40<data.total){const next=node('button',l('Next','بعدی'));next.type='button';next.onclick=()=>void loadAccounts(filter,offset+40);accountList.append(next);}
   }catch{if(request!==accountGeneration)return;accountList.replaceChildren(header(),node('p',l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.')));}
  }
+ const refreshOpenAccounts=()=>{if(accountView&&!accountList.hidden&&!moderationDialogOpen()&&document.visibilityState==='visible'&&Date.now()-lastAccountRefresh>5000)void loadAccounts(accountView.filter,accountView.offset);};
+ document.addEventListener('visibilitychange',refreshOpenAccounts);window.addEventListener('focus',refreshOpenAccounts);window.addEventListener('pageshow',refreshOpenAccounts);
  async function fetchGuestCount(current){
   try{
    const data=await api('rpc/nardino_admin_analytics_accounts',token,{p_filter:'all',p_offset:0,p_limit:0,...dateWindow(Number(period.value)),p_deployment:env.value});
@@ -196,7 +205,7 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    const guestCard=makeCard(l('Anonymous Auth accounts','حساب‌های احراز هویت ناشناس'),fmt(null),l('Account records only, not browser visitors or people','فقط رکورد حساب، نه بازدید مرورگر یا تعداد افراد'));guestCard.dataset.guestAuthCount='';cards.append(guestCard);
  }
  async function load(){
-  const current=++generation;detailGeneration++;accountGeneration++;accountList.hidden=true;accountList.replaceChildren();selectedDay=null;void loadCountry();details.hidden=true;details.replaceChildren();
+  const current=++generation;detailGeneration++;accountGeneration++;accountView=null;accountList.hidden=true;accountList.replaceChildren();selectedDay=null;void loadCountry();details.hidden=true;details.replaceChildren();
   refresh.disabled=true;status.textContent=l('Loading real analytics…','در حال بارگذاری آمار واقعی…');renderCards();chart.replaceChildren();note.textContent='';
   try{
    const data=await api('rpc/nardino_admin_analytics_summary',token,{...dateWindow(Number(period.value)),p_deployment:env.value});

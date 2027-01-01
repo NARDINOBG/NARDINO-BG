@@ -3,7 +3,7 @@ import {languages,labels,academyUI} from './academy-locales.mjs';
 import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
 import {adminBackURL,installAdminBack} from './admin-back.mjs?v=2';
 import {origin,key} from './nardino-auth-config.mjs';
-import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=admin-back-2';
+import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=visual-edit-3';
 
 const root=document.querySelector('#portalPage'),params=new URLSearchParams(location.search);
 const locale=Object.hasOwn(languages,params.get('lang'))?params.get('lang'):document.documentElement.lang;

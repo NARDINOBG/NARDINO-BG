@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {bindPointerReorder,closestReorderIndex} from '../visual-reorder-pointer.mjs';
+function fixture(){
+ const events=()=>{const listeners=new Map();return {addEventListener(k,f){if(!listeners.has(k))listeners.set(k,new Set());listeners.get(k).add(f);},removeEventListener(k,f){listeners.get(k)?.delete(f);},fire(k,e){for(const f of [...listeners.get(k)||[]])f(e);}}};
+ const scroller={scrollTop:0,clientHeight:400,scrollHeight:3000};
+ const items=[0,1,2].map(i=>({getBoundingClientRect:()=>({top:i*800-scroller.scrollTop,bottom:(i+1)*800-scroller.scrollTop}),closest(){return this;}}));
+ const container={parentElement:null,getBoundingClientRect:()=>({left:0,right:320,top:-scroller.scrollTop,bottom:2400-scroller.scrollTop}),querySelectorAll:()=>items};
+ let frames=new Map(),n=0;const win={...events(),innerHeight:400,getComputedStyle:()=>({overflowY:'visible'}),requestAnimationFrame:f=>{frames.set(++n,f);return n;},cancelAnimationFrame:i=>frames.delete(i),step(){const old=[...frames.values()];frames.clear();for(const f of old)f();}};
+ const doc={body:{},scrollingElement:scroller,elementFromPoint:(x,y)=>items.find(i=>{const r=i.getBoundingClientRect();return y>=r.top&&y<r.bottom;})};
+ const handle={...events(),style:{},setPointerCapture(){throw Error('capture unavailable')},hasPointerCapture:()=>false};
+ const event=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,pointerType:'touch',isPrimary:true,preventDefault(){}});
+ return {doc,win,handle,container,items,scroller,event};
+}
+test('long touch drag scrolls 400px viewport to another 800px block and commits final target even without pointer capture',()=>{const f=fixture();let calls=[];bindPointerReorder(f.handle,{...f,selector:'[data-block-id]',from:0,commit:(a,b)=>calls.push([a,b])});f.handle.fire('pointerdown',f.event(100,75));f.win.fire('pointermove',f.event(100,395));for(let i=0;i<40;i++)f.win.step();assert.ok(f.scroller.scrollTop>700);f.win.fire('pointerup',f.event(100,250));assert.deepEqual(calls,[[0,1]]);const previous=f.scroller.scrollTop;f.win.step();assert.equal(f.scroller.scrollTop,previous);});
+test('final pointerup is evaluated even without pointermove; cancellation and other pointers do not commit',()=>{const f=fixture();let calls=[];bindPointerReorder(f.handle,{...f,selector:'[data-block-id]',from:0,commit:(a,b)=>calls.push([a,b])});f.handle.fire('pointerdown',f.event(100,75));f.scroller.scrollTop=850;f.win.fire('pointerup',f.event(100,250,2));assert.equal(calls.length,0);f.win.fire('pointerup',f.event(100,250));assert.deepEqual(calls,[[0,1]]);f.handle.fire('pointerdown',f.event(100,75));f.win.fire('pointercancel',f.event(100,250));f.win.fire('pointerup',f.event(100,250));assert.equal(calls.length,1);});
+test('dropping outside list does not move and blank inter-card area resolves nearest card',()=>{const f=fixture();assert.equal(closestReorderIndex(f.container,'x',f.items,800,20,f.doc),-1);f.doc.elementFromPoint=()=>null;assert.equal(closestReorderIndex(f.container,'x',f.items,100,820,f.doc),1);});
