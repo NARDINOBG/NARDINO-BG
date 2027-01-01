@@ -5,7 +5,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=749';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=player-session-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=765';
+import {mountMenuOrbit,prepareSettingsMotion,layoutSettingsRows} from './menu-orbit-dice.mjs?v=766';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1932,17 +1932,22 @@ function showEntryMenu(board,openAI,publishedMenu){
  function toggleTools(open){
   clearTimeout(closeToolsTimer);
   menuToggle.setAttribute('aria-expanded',String(open));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(open){
    shareTool.style.display=layout.hidden?'none':'';
    mainMenu.style.display=layout.hidden?'':'none';
-   toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
-
-   mainMenu.focus({preventScroll:true});return;
+   const remaining=reduced?0:prepareSettingsMotion(toolsMenu,true);
+   toolsMenu.hidden=false;toolsMenu.inert=!reduced;delete toolsMenu.dataset.closing;
+   layoutSettingsRows(toolsMenu);
+   const activate=()=>{if(!toolsOpen())return;toolsMenu.inert=false;mainMenu.focus({preventScroll:true});};
+   if(reduced||remaining===0)activate();else closeToolsTimer=setTimeout(activate,remaining);
+   return;
   }
   toolsMenu.inert=true;
-  if(toolsMenu.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){toolsMenu.hidden=true;delete toolsMenu.dataset.closing;return;}
+  if(toolsMenu.hidden||reduced){toolsMenu.hidden=true;delete toolsMenu.dataset.closing;return;}
+  const remaining=prepareSettingsMotion(toolsMenu,false);
   toolsMenu.dataset.closing='true';
-  closeToolsTimer=setTimeout(()=>{toolsMenu.hidden=true;delete toolsMenu.dataset.closing;},150);
+  closeToolsTimer=setTimeout(()=>{toolsMenu.hidden=true;delete toolsMenu.dataset.closing;},remaining);
  }
  const toolsOpen=()=>menuToggle.getAttribute('aria-expanded')==='true';
  const toolsEvents=new AbortController();

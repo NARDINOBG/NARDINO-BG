@@ -186,8 +186,30 @@ export function keepOutsidePicker(d,b,w,h,R){
 // Settings opens downward as one solid panel, never as a pile of separate button walls.
 // An engulfed die gets a short accelerating push to the nearest *available* bottom exit.
 // In a short viewport use the side corridor instead; ordinary contacts still bounce.
+export const settingsSweepMs=560,settingsFlipMs=200,settingsMotionMs=settingsSweepMs+settingsFlipMs;
 export function settingsRowDelay(offset,height){
- return Math.round(Math.max(0,Math.min(1,offset/Math.max(1,height)))*460);
+ return Math.round(Math.max(0,Math.min(1,offset/Math.max(1,height)))*settingsSweepMs);
+}
+export function settingsMotionSeek(progress){
+ return Math.round(settingsMotionMs*(1-Math.max(0,Math.min(1,progress))));
+}
+export function settingsVisibleProgress(progress,closing=false){
+ const p=Math.max(0,Math.min(1,progress));
+ return Math.max(0,Math.min(1,((closing?1-p:p)*settingsMotionMs)/settingsSweepMs));
+}
+export function layoutSettingsRows(menu){
+ const h=menu.clientHeight;
+ if(h>0)for(const row of menu.children)row.style.setProperty('--nd-settings-row-delay',settingsRowDelay(row.offsetTop-menu.scrollTop,h)+'ms');
+}
+export function prepareSettingsMotion(menu,opening){
+ // Do this before toggling hidden/data-closing: reverse from the current timeline, not an endpoint.
+ const opposite=opening?'nd-settings-rollup':'nd-settings-unfold';
+ const animation=menu?.getAnimations?.().find(a=>a.animationName===opposite);
+ const progress=animation?.effect?.getComputedTiming?.().progress;
+ const seek=animation?.playState==='running'&&typeof progress==='number'?settingsMotionSeek(progress):0;
+ menu.style.setProperty('--nd-settings-seek',(-seek)+'ms');
+ layoutSettingsRows(menu);
+ return settingsMotionMs-seek;
 }
 export function settingsRevealRect(rect,progress=1){
  const p=Math.max(0,Math.min(1,progress));
@@ -234,6 +256,7 @@ export function settingsNormalContact(d,b,w,h,R=radius,previous=d){
  d[axis]=axis==='x'?Math.max(q.f.left,Math.min(w-q.f.right,edge+sign*1e-5)):Math.max(q.f.top,Math.min(h-q.f.bottom,edge+sign*1e-5));const key=axis==='x'?'vx':'vy';d[key]=Math.abs(d[key])*sign;return 1;
 }
 export function settingsExit(d,b,w,h,R=radius){
+ if(b.z<=b.t)return null;
  const f=footprint(d,R),p=b.padding??0,l=b.l-f.right-p,r=b.r+f.left+p,t=b.t-f.bottom-p,z=b.z+f.top+p;
  if(d.x<=l||d.x>=r||d.y<=t||d.y>=z)return null;
  if(z<=h-f.bottom)return {axis:'y',edge:z,sign:1};
@@ -476,7 +499,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  };
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
  const isComingSoon=()=>section.matches('.lab-tournament-placeholder');
- let roomBlock=null,settingsBlock=null,settingsFull=null,settingsShape='',settingsOpening=false,previousSettings=null;
+ let roomBlock=null,settingsBlock=null,settingsFull=null,settingsShape='',settingsOpening=false,settingsDirection='',previousSettings=null;
  const settingsPushes=new Map();
  const settingsMenu=layer?.querySelector('#lab-entry-tools-menu');
  // The panel curtain moves down in sync with each existing row physically unfolding.
@@ -484,28 +507,30 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  if(settingsMenu&&!document.getElementById('nd-settings-orbit-unfold')){
   const style=document.createElement('style');style.id='nd-settings-orbit-unfold';
   style.textContent=`
-html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]){animation:nd-settings-unfold 460ms linear both;transform-origin:top}
-html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){transform-origin:50% 0;backface-visibility:hidden;animation:nd-settings-row-unroll 160ms cubic-bezier(.18,.70,.30,1) var(--nd-settings-row-delay,0ms) both}
-@keyframes nd-settings-unfold{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]){animation:nd-settings-unfold ${settingsMotionMs}ms linear var(--nd-settings-seek,0ms) both;transform-origin:top}
+html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]{animation:nd-settings-rollup ${settingsMotionMs}ms linear var(--nd-settings-seek,0ms) both;transform-origin:top;pointer-events:none}
+html.board-lab-page #lab-entry-tools-menu:not([hidden])>:not([hidden]){transform-origin:50% 0;backface-visibility:hidden}
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){animation:nd-settings-row-unroll ${settingsFlipMs}ms cubic-bezier(.18,.70,.30,1) calc(var(--nd-settings-row-delay,0ms) + var(--nd-settings-seek,0ms)) both}
+html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidden]){animation:nd-settings-row-rollup ${settingsFlipMs}ms cubic-bezier(.70,0,.82,.30) calc(${settingsSweepMs}ms - var(--nd-settings-row-delay,0ms) + var(--nd-settings-seek,0ms)) both;pointer-events:none}
+@keyframes nd-settings-unfold{0%{clip-path:inset(0 0 100% 0)}${settingsSweepMs/settingsMotionMs*100}%,100%{clip-path:inset(0)}}
+@keyframes nd-settings-rollup{0%,${settingsFlipMs/settingsMotionMs*100}%{clip-path:inset(0)}100%{clip-path:inset(0 0 100% 0)}}
 @keyframes nd-settings-row-unroll{0%{transform:perspective(500px) rotateX(-88deg);opacity:0;pointer-events:none}24%{opacity:1;pointer-events:none}99%{pointer-events:none}100%{transform:none;opacity:1;pointer-events:auto}}
-@media(prefers-reduced-motion:reduce){html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]),html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){animation:none}}
+@keyframes nd-settings-row-rollup{0%{transform:none;opacity:1;pointer-events:none}76%{opacity:1;pointer-events:none}100%{transform:perspective(500px) rotateX(-88deg);opacity:0;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]),html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing],html.board-lab-page #lab-entry-tools-menu:not([hidden])>:not([hidden]){animation:none}}
 `;
   document.head.append(style);
  }
  function settingsProgress(){
-  const animation=settingsMenu?.getAnimations?.().find(a=>a.animationName==='nd-settings-unfold');
+  const closing=settingsMenu?.hasAttribute('data-closing'),name=closing?'nd-settings-rollup':'nd-settings-unfold';
+  const animation=settingsMenu?.getAnimations?.().find(a=>a.animationName===name);
   const p=animation?.effect?.getComputedTiming?.().progress;
-  const opening=animation?.playState==='running';
-  if(opening&&!settingsOpening){
+  const moving=animation?.playState==='running';
+  if(moving&&settingsDirection!==name){
    const h=settingsMenu.clientHeight;
-   // offsetTop is layout geometry, unlike the already rotating row's bounding box.
-   for(const row of settingsMenu.children){
-    const delay=settingsRowDelay(row.offsetTop-settingsMenu.scrollTop,h);
-    row.style.setProperty('--nd-settings-row-delay',delay+'ms');
-   }
+   for(const row of settingsMenu.children)row.style.setProperty('--nd-settings-row-delay',settingsRowDelay(row.offsetTop-settingsMenu.scrollTop,h)+'ms');
   }
-  settingsOpening=opening;
-  return typeof p==='number'?p:1;
+  settingsDirection=name;settingsOpening=moving;
+  return typeof p==='number'?settingsVisibleProgress(p,closing):closing?0:1;
  }
  const islandMasks=new Map();
  function updateLogoSize(){
@@ -586,6 +611,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not
     settingsBlock=settingsRevealRect(settingsFull,settingsProgress());
     if(settingsBlock.z>settingsBlock.t+1e-6)blocks.push(settingsBlock);
     stage.style.clipPath=settingsPanelClip(settingsBlock,width,height,unit);
+    if(settingsMenu.hasAttribute('data-closing'))settingsPushes.clear();
     const shape=[settingsBlock.l,settingsBlock.r,settingsBlock.t,settingsBlock.z].map(x=>x.toFixed(3)).join(':');
     if(shape!==settingsShape&&pair&&!settingsMenu.hasAttribute('data-closing')){
      const before=previousSettings??{...settingsBlock,z:settingsBlock.t};
@@ -600,8 +626,8 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not
     }
     previousSettings=settingsBlock;settingsShape=shape;
    }
-  }else{settingsShape='';previousSettings=null;settingsPushes.clear();stage.style.clipPath='';}
-  if(!settingsBlock){settingsOpening=false;settingsShape='';settingsPushes.clear();stage.style.clipPath='';}
+  }else{settingsShape='';settingsDirection='';previousSettings=null;settingsPushes.clear();stage.style.clipPath='';}
+  if(!settingsBlock){settingsOpening=false;settingsShape='';settingsDirection='';previousSettings=null;settingsPushes.clear();stage.style.clipPath='';}
 
   if(isMain){
    // Each control owns its visible rounded border; gaps and the grid are not walls.
