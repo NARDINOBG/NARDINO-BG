@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {formatScheduledDate,recurringDays,nextScheduledTournament,endOnThirdDay,validEventDates} from '../backgammon-online/tournament-admin-dates.mjs';
+import {tournamentLocales,tournamentLocaleOrder} from '../backgammon-online/tournament-admin-locales.mjs';
+assert.equal(recurringDays({weekday:1,days:3}),'Monday → Wednesday');
+assert.equal(recurringDays({weekday:4,days:2}),'Thursday → Friday');
+assert.equal(recurringDays({weekday:null}),null);
+assert.equal(endOnThirdDay('2028-02-28T09:00'),'2028-03-01T22:00');
+assert.equal(endOnThirdDay('2027-12-31T09:00','2027-01-01T18:15'),'2028-01-02T18:15');
+assert.equal(endOnThirdDay(''),'');
+const dates={opens:'2027-01-01T01:00',closes:'2027-01-03T10:00',start:'2027-01-03T10:00',end:'2027-01-05T22:00'};
+assert.ok(validEventDates(dates));
+assert.ok(!validEventDates({...dates,closes:dates.end}));
+assert.equal(nextScheduledTournament([{program_key:'three-day',starts_at:'2027-01-04T01:00Z',archived_at:'2027-01-01'},{program_key:'three-day',starts_at:'2027-01-11T01:00Z'}],'three-day',Date.parse('2027-01-01')).starts_at,'2027-01-11T01:00Z');
+assert.ok(formatScheduledDate('2027-01-03T22:00Z').includes('09:00'));
+for(const key of ['New tournament','Recurring days (fixed)','Next scheduled tournament','Start date and time (GMT)','End date and time (GMT)','Set end on third day'])assert.equal(tournamentLocales[key].length,tournamentLocaleOrder.length);
+console.log('Tournament dates: 10 assertions plus locale coverage passed');

@@ -16,7 +16,7 @@ export function bindPointerReorder(handle,{container,selector,from,commit,doc=do
   let scroller=container;while(scroller&&scroller!==doc.body){const style=win.getComputedStyle(scroller);if(/auto|scroll|overlay/.test(style.overflowY)&&scroller.scrollHeight>scroller.clientHeight+1)break;scroller=scroller.parentElement;}
   if(!scroller||scroller===doc.body)scroller=doc.scrollingElement;
   const viewport=()=>scroller===doc.scrollingElement?{top:0,bottom:win.innerHeight}:scroller.getBoundingClientRect();
-  const target=()=>closestReorderIndex(container,selector,items,x,y,doc);
+  const target=()=>{const visible=viewport();if(y<visible.top||y>visible.bottom)return -1;return closestReorderIndex(container,selector,items,x,y,doc);};
   const tick=()=>{frame=0;if(closed||!moved)return;const {top,bottom}=viewport(),threshold=Math.min(72,Math.max(24,(bottom-top)/5));let delta=0;
    if(y<top+threshold)delta=-Math.ceil(24*Math.min(1,(top+threshold-y)/threshold));else if(y>bottom-threshold)delta=Math.ceil(24*Math.min(1,(y-bottom+threshold)/threshold));
    if(delta&&scroller)scroller.scrollTop+=delta;frame=win.requestAnimationFrame(tick);

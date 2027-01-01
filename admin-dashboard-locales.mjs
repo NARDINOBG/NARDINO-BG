@@ -1771,4 +1771,9 @@ export const adminDashboardLocales = {
   "请刷新页面。未进行任何更改。",
   "Tente atualizar a página. Nenhuma alteração foi efetuada."
  ]
+,
+ "Search by username or Player ID": ["ابحث باسم المستخدم أو معرّف اللاعب","Kullanıcı adı veya oyuncu kimliğiyle ara","Nach Benutzername oder Spieler-ID suchen","Rechercher par nom d’utilisateur ou ID de joueur","Buscar por usuario o ID de jugador","Cerca per nome utente o ID giocatore","Поиск по имени или ID игрока","按用户名或玩家 ID 搜索","Pesquisar por nome de utilizador ou ID do jogador"],
+ "Search accounts": ["البحث عن الحسابات","Hesapları ara","Konten suchen","Rechercher des comptes","Buscar cuentas","Cerca account","Поиск аккаунтов","搜索账户","Pesquisar contas"],
+ "Clear search": ["مسح البحث","Aramayı temizle","Suche löschen","Effacer la recherche","Borrar búsqueda","Cancella ricerca","Очистить поиск","清除搜索","Limpar pesquisa"],
+ "No matching accounts.": ["لا توجد حسابات مطابقة.","Eşleşen hesap yok.","Keine passenden Konten.","Aucun compte correspondant.","No hay cuentas coincidentes.","Nessun account corrispondente.","Совпадающих аккаунтов нет.","没有匹配的账户。","Não foram encontradas contas."]
 };

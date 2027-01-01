@@ -3,7 +3,7 @@ import {languages,labels,academyUI} from './academy-locales.mjs';
 import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
 import {adminBackURL,installAdminBack} from './admin-back.mjs?v=2';
 import {origin,key} from './nardino-auth-config.mjs';
-import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=visual-edit-3';
+import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=library-scroll-1';
 
 const root=document.querySelector('#portalPage'),params=new URLSearchParams(location.search);
 const locale=Object.hasOwn(languages,params.get('lang'))?params.get('lang'):document.documentElement.lang;
@@ -13,7 +13,7 @@ document.documentElement.lang=locale;
 document.documentElement.dir=['fa','ar'].includes(locale)?'rtl':'ltr';
 document.title='NARDINO · '+chrome[0];
 if(params.get('admin')==='1'){localizeAdminChrome('Library','کتابخانه',locale);installAdminBack(uiText('Back','بازگشت',locale));}
-document.querySelector('main>h1').textContent=chrome[0];
+const libraryTitle=document.getElementById('library-title');libraryTitle.textContent=chrome[0];if(params.get('admin')==='1')libraryTitle.removeAttribute('data-fa');
 const languageSelector=document.querySelector('select.language');
 languageSelector.value=locale;
 languageSelector.setAttribute('aria-label',chrome[1]);

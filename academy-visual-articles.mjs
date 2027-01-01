@@ -1,4 +1,4 @@
-import {bindPointerReorder} from './visual-reorder-pointer.mjs?v=1';
+import {bindPointerReorder} from './visual-reorder-pointer.mjs?v=2';
 import {adminBackURL} from './admin-back.mjs?v=2';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {origin,key} from './nardino-auth-config.mjs';

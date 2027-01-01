@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {usernameValidation,usernameText,usernameFeedback,confirmedProfileUpdate} from '../username-feedback.mjs';
+test('existing username policy unchanged; letters-only new names rejected, number or internal separator accepted',()=>{assert.equal(usernameValidation('Meysam'),'help');for(const n of ['Meysam1','Mey.sam','Mey-sam'])assert.equal(usernameValidation(n),null);for(const n of ['Meysam-','-Meysam','Mey sam','Mey/sam','1234'])assert.equal(usernameValidation(n),'help');assert.equal(usernameValidation('Meysam',{unchanged:'Meysam',existing:'Meysam'}),null);assert.equal(usernameValidation('admin'),'reserved');assert.equal(usernameValidation('admin',{allowReserved:true}),null);assert.equal(usernameValidation('admin',{unchanged:'admin',existing:'admin'}),null);});
+test('every supported locale provides persistent accurate rejected/not-saved and success feedback',()=>{assert.equal(Object.keys(usernameFeedback).length,11);const keys=Object.keys(usernameFeedback.en).sort();for(const l of Object.keys(usernameFeedback)){assert.deepEqual(Object.keys(usernameFeedback[l]).sort(),keys);for(const k of keys)assert.ok(usernameText(l,k));assert.notEqual(usernameText(l,'invalidSave'),usernameText(l,'saved'));}});
+test('only exact single canonical database row confirms profile saved',()=>{const changes={username:'Meysam1',country_code:'AU'},saved={...changes,public_player_id:'A12ABCDE'};assert.equal(confirmedProfileUpdate([saved],changes),saved);for(const response of [[],null,[{...saved,username:'meysam34'}],[saved,saved],[{username:'Meysam1'}]])assert.equal(confirmedProfileUpdate(response,changes),null);});
+
+test('actual Account edit input displays persistent feedback when native validation blocks Save Changes',()=>{
+ const source=readFileSync(new URL('../account.mjs',import.meta.url),'utf8');const start=source.indexOf('function prepareUsername('),end=source.indexOf('async function loadProfile',start);
+ const element=(tag,text='',className='')=>({tag,textContent:text,className,hidden:false,attrs:{},setAttribute(k,v){this.attrs[k]=v;}});
+ const input={value:'meysam34',attrs:{},listeners:{},setAttribute(k,v){this.attrs[k]=v;},setCustomValidity(v){this.validationMessage=v;},reportValidity(){return !this.validationMessage;},addEventListener(k,fn){this.listeners[k]=fn;}};
+ const label={};const wrapper={firstElementChild:label,children:[],append(...items){this.children.push(...items);}};
+ const prepare=new Function('element','profileText','usernameValidation','profile',source.slice(start,end)+';return prepareUsername;')(element,k=>usernameText('fa',k),usernameValidation,{username:'meysam34'});
+ const validate=prepare({input,wrapper},{unchanged:'meysam34'}),feedback=wrapper.children[1];
+ input.value='Meysam';input.listeners.input();assert.equal(input.attrs['aria-invalid'],'true');assert.equal(feedback.hidden,false);assert.ok(feedback.textContent.includes(usernameText('fa','invalidSave')));assert.throws(()=>validate());
+ input.listeners.invalid();assert.equal(feedback.hidden,false);input.value='Meysam1';input.listeners.input();assert.equal(input.validationMessage,'');assert.equal(feedback.hidden,true);assert.doesNotThrow(validate);input.value='meysam34';validate.reset();assert.equal(feedback.hidden,true);
+});

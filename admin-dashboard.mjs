@@ -2,7 +2,7 @@ import {installAdminBack} from './admin-back.mjs?v=2';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs?v=player-session-1';
 import {element,action,row} from './practice-ui.mjs';
-import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=moderation-1';
+import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=account-search-1';
 const l=(en,fa)=>uiText(en,fa);
 import {languages} from './academy-locales.mjs';
 
@@ -64,39 +64,19 @@ async function admin(){
   link(l('Analytics','آمار سایت'),'#admin-analytics'),
   link(l('Backgammon tournaments','تورنمنت‌های تخته‌نرد'),'./backgammon-online/tournament-program-admin.html'),
   link(l('Messages','پیام‌ها'),'#messages'),link(l('Ratings','امتیازها'),'#ratings'),
-  link(l('Library','کتابخانه'),'#editor'),link(l('Personal notifications','اعلان‌های شخصی'),'#account-notices'),link(l('Administrators','مدیران'),'#administrators'),
+  link(l('Library','کتابخانه'),'#editor'),link(l('Administrators','مدیران'),'#administrators'),
   action(l('Lock Admin','قفل مدیریت'),()=>{sessionStorage.removeItem('nardino-admin-unlock');sessionStorage.removeItem(adminSessionKey);location.reload();}));
  toolbar.append(element('p',l('Signed in · Admin access','ورود انجام شده · دسترسی مدیریت'),'admin-session-label'),links);
  root.append(toolbar,overview);
  const analyticsHost=row('admin-analytics-host');
  root.append(analyticsHost);
- void import('./admin-analytics.mjs?v=moderation-1').then(({mountAdminAnalytics})=>{
+ void import('./admin-analytics.mjs?v=account-search-1').then(({mountAdminAnalytics})=>{
   mountAdminAnalytics(analyticsHost,{api,token,l});
  }).catch(()=>{
   const unavailable=box(l('Analytics unavailable','آمار در دسترس نیست'),
     element('p',l('The analytics module could not be loaded.','بارگذاری ماژول آمار انجام نشد.')));
   unavailable.id='admin-analytics';analyticsHost.append(unavailable);
  });
- // The news feed is public; this form delivers exclusively to one verified account.
- const noticeForm=element('form','','portal-fields');
- const recipient=input('recipient','email');recipient.required=true;recipient.autocomplete='off';
- const noticeTitle=input('title','text');noticeTitle.required=true;noticeTitle.maxLength=140;
- const noticeMessage=input('message',null,'textarea');noticeMessage.required=true;noticeMessage.maxLength=3000;
- const sendNotice=submit(l('Send personal notification','ارسال اعلان شخصی')),noticeStatus=notice();
- noticeForm.append(
-  element('p',l('Only the selected verified account will receive this notification. It will not appear in public News & Announcements.','فقط حساب تأییدشدهٔ انتخاب‌شده این اعلان را دریافت می‌کند؛ در اخبار و اعلانات عمومی نمایش داده نمی‌شود.')),
-  field(l('Recipient account email','ایمیل حساب گیرنده'),recipient),
-  field(l('Notification title','عنوان اعلان'),noticeTitle),
-  field(l('Message','متن پیام'),noticeMessage),sendNotice,noticeStatus);
- run(noticeForm,sendNotice,noticeStatus,async()=>{
-  const email=recipient.value.trim();
-  if(!confirm(l('Send this notification only to ','این اعلان فقط برای این حساب ارسال شود؟ ')+email+'?'))return;
-  const sent=await api('rpc/nardino_admin_send_account_notice',token,{recipient_email:email,notice_title:noticeTitle.value.trim(),notice_message:noticeMessage.value.trim()});
-  if(sent){noticeForm.reset();noticeStatus.textContent=l('Personal notification delivered.','اعلان شخصی ارسال شد.');}
-  else noticeStatus.textContent=l('No verified account has that email.','حساب تأییدشده‌ای با این ایمیل پیدا نشد.');
- });
- const noticeBox=box(l('Personal notifications','اعلان‌های شخصی'),noticeForm);
- noticeBox.id='account-notices';root.append(noticeBox);
  const [messages,responses,admins]=await Promise.all([
   api('nardino_support_messages?select=category,subject,message,created_at&order=created_at.desc&limit=100',token),
   api('nardino_feedback?select=areas,reason,ratings,updated_at&order=updated_at.desc&limit=100',token),
