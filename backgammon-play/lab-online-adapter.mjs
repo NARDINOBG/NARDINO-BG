@@ -10,6 +10,18 @@ board.append(...aux.children);
 window.ndPlayMatchResultSound=(won,key)=>(won?playVictory:playDefeat)(null,key);
 await import('../backgammon-online/board-preview/game-online.js?rev=749-result-audio');
 
+// The parent remains authoritative for turn state. The switch only changes
+// this player's local Quick Play preference through the same-origin bridge.
+const parentBridge=()=>{try{return window.parent!==window?window.parent.nardinoOnlineBoard:null;}catch{return null;}};
+board.previewAutomation={
+ state(){const mode=parentBridge()?.autoRollState?.();return {roll:!!mode?.enabled,canToggleRoll:!!mode?.canToggle,locked:!!mode?.locked,canEnd:false};},
+ toggle(key){if(key!=='roll')return;const bridge=parentBridge(),state=bridge?.autoRollState?.();if(state?.canToggle)bridge.setQuickAutoRoll(!state.enabled);},
+ menuChanged(){parentBridge()?.setQuickRollMenuOpen?.(document.getElementById('lab-settings-panel')?.hidden===false);}
+};
+const syncAutomation=()=>board.dispatchEvent(new Event('nardino-preview-automation'));
+window.addEventListener('nardino-online-board-update',syncAutomation);
+syncAutomation();
+
 let analysisView=null, analysisCleanup=null;
 function syncAnalysis(){
  let bridge,state;

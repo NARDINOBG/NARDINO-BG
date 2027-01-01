@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=751';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=753';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=749';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=754';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1132,7 +1132,7 @@ function installPreviewSettings(board,{cpu=false}={}){
       const isMode=key==='roll'||key==='play',on=key==='cube'?cubeVisible:isMode?!!modes?.[key]:prefs[key],
         locked=(key==='roll'||key==='cube')&&!!modes?.locked;
       button.setAttribute('aria-checked',String(on));
-      button.disabled=locked||(isMode&&!modes);
+      button.disabled=locked||(isMode&&!modes)||(key==='roll'&&!cpu&&modes?.canToggleRoll!==true);
       if(state.classList.contains('lab-gold-switch')&&!locked){
        if(!state.children.length){state.textContent='';for(const name of ['Off','On']){const label=document.createElement('span');label.textContent=name;state.append(label);}}
       }else state.textContent=locked?(key==='roll'?(root.lang==='fa'?'اجباری در IRN':'IRN Required'):(root.lang==='fa'?'بدون کیوب در IRN':'Not in IRN')):(root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off'));
@@ -2579,7 +2579,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=749-checker-drop');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=754');
   }else if(route.searchParams.get('stage')==='ai'){
    const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
    cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;

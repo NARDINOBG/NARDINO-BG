@@ -945,7 +945,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'749'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'754'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1320,8 +1320,28 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.head.append(forcedMoveStyle);
  let forcedMoveSuppressed=false;
  const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
- const autoRollEnabled=()=>room?.auto_roll===true||
-   (room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true);
+ // Quick Play Auto Roll is a local player preference, never a room mutation.
+ let quickRollChoice=null,quickRollChoiceKey='',quickRollMenuOpen=false;
+ const quickRollScope=()=>!!room&&!!uid&&['w','b'].includes(role)&&!fromHistory&&!privateEntry&&!tournamentMatch&&params.get('quick')==='1'&&room.friendly_private===false&&room.board_style==='modern'&&matchTarget()===1;
+ function quickRollPreference(){
+  const key='nardino-quick-auto-roll:'+uid+':'+roomId;
+  if(quickRollChoiceKey!==key){quickRollChoiceKey=key;try{quickRollChoice=sessionStorage.getItem(key)==='on';}catch{quickRollChoice=false;}}
+  return quickRollChoice===true;
+ }
+ const autoRollEnabled=()=>quickRollScope()?quickRollPreference():(room?.auto_roll===true||
+   (room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true));
+ const quickRollCanToggle=()=>quickRollScope()&&reviewIndex===null&&!!game&&!game.matchFinished&&game.phase!=='finished';
+ function onlineAutoRollState(){return {enabled:autoRollEnabled(),canToggle:quickRollCanToggle(),locked:room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true};}
+ function setQuickAutoRoll(enabled){
+  if(!quickRollCanToggle())return false;
+  quickRollPreference();quickRollChoice=enabled===true;
+  try{sessionStorage.setItem(quickRollChoiceKey,quickRollChoice?'on':'off');}catch{}
+  scheduleForcedMove();notifyApprovedBoard();return true;
+ }
+ function setQuickRollMenuOpen(open){
+  if(!quickRollScope())return;
+  quickRollMenuOpen=open===true;scheduleForcedMove();
+ }
  function needsBarPass(){
    return game?.turn===role&&['move','ready_end'].includes(game.phase)&&
     Number(game[role==='w'?'barW':'barB'])>0&&moves().length===0;
@@ -1368,8 +1388,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const opening=game.phase==='opening'&&game[role==='w'?'openingWhite':'openingBlack']==null;
    const roll=game.phase==='roll'&&game.turn===role;
    if(autoRollEnabled()&&(opening||roll)){
+    if(quickRollScope()&&quickRollMenuOpen)return;
     const stamp=version,delay=isTraditional?650:1100;
-    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&!game.pendingOffer)action(opening?'opening_roll':'roll');},delay);
+    forcedMoveTimer=setTimeout(()=>{forcedMoveTimer=null;if(!busy&&!connectionLost&&!document.hidden&&version===stamp&&!game.pendingOffer&&autoRollEnabled()&&(!quickRollScope()||!quickRollMenuOpen)&&(opening?(game.phase==='opening'&&game[role==='w'?'openingWhite':'openingBlack']==null):(game.phase==='roll'&&game.turn===role)))action(opening?'opening_roll':'roll');},delay);
     return;
    }
    if(game.turn!==role)return;
@@ -1448,6 +1469,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
       clock:()=>{const owner=clockOwner();const bank=bankLeft(owner);return {seconds:owner?clockSecs():12,bank,bankLabel:fmtTime(bank),owner};}};
     },
     action,
+    autoRollState:onlineAutoRollState,
+    setQuickAutoRoll,
+    setQuickRollMenuOpen,
     checkerDragPaths,
     ready(){onlineSurfaceResolve(true);},
     get analysis(){return onlineAnalysis;},
@@ -1473,7 +1497,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'749',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'754',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;
