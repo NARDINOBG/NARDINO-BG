@@ -1,0 +1,31 @@
+// Run in disposable PostgreSQL via @electric-sql/pglite. No real data.
+import {PGlite} from '@electric-sql/pglite';import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';import test from 'node:test';
+const db=new PGlite();const admin='11111111-1111-4111-8111-111111111111',id='22222222-2222-4222-8222-222222222222',id2='33333333-3333-4333-8333-333333333333';
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema nardino_internal;
+create table public.nardino_admins(user_id uuid primary key);
+insert into public.nardino_admins values ('${admin}');
+create table public.nardino_academy_notes(page text primary key,note text not null check(char_length(note)<=12000));
+grant select,insert,update,delete on public.nardino_academy_notes to authenticated;
+grant select on public.nardino_academy_notes to anon;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+create function nardino_internal.is_nardino_admin() returns boolean language sql stable security definer as $$ select auth.uid()='${admin}'::uuid and current_setting('test.fresh',true)='true' $$;
+insert into public.nardino_academy_notes values ('articles:backgammon:fa','legacy');
+`);
+await db.exec(readFileSync(new URL('./academy-atomic-translation.sql',import.meta.url),'utf8'));
+const q=async(s,p=[])=> (await db.query(s,p)).rows;
+async function role(r,uid='',fresh=false){await db.exec('reset role');await q("select set_config('request.jwt.claim.sub',$1,false),set_config('test.fresh',$2,false)",[uid,String(fresh)]);await db.exec('set role '+r);}
+const reserve=(request=id,text='hello')=>q("select public.nardino_note_publish_reserve($1,'articles:backgammon',$2,'en') x",[request,text]);
+const commit=(request=id,translations={en:'hello'})=>q("select public.nardino_note_publish_commit($1,'en',$2::jsonb) x",[request,JSON.stringify(translations)]);
+const translations=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,x==='en'?'hello':'synthetic '+x]));
+test('fresh admin only reserves; service-only commit; atomic incomplete rollback, legacy archival; retry no extra charge',async()=>{
+ await role('anon');await assert.rejects(reserve());await role('authenticated',admin,false);await assert.rejects(reserve());
+ await role('authenticated',admin,true);assert.equal((await reserve())[0].x.new,true);assert.equal((await reserve())[0].x.new,false);
+ await assert.rejects(reserve(id2));await assert.rejects(commit(id,translations));await assert.rejects(q("update public.nardino_academy_notes set note='bad'"));
+ await role('service_role');await assert.rejects(commit());await db.exec('reset role');
+ assert.deepEqual(await q('select page,note from public.nardino_academy_notes'),[{page:'articles:backgammon:fa',note:'legacy'}]);
+ await role('service_role');assert.equal((await commit(id,translations))[0].x,true);assert.equal((await commit(id,translations))[0].x,true);await db.exec('reset role');
+ assert.equal((await q('select count(*)::int n from public.nardino_academy_notes'))[0].n,11);
+ assert.deepEqual(await q('select page,note from nardino_internal.academy_note_archive'),[{page:'articles:backgammon:fa',note:'legacy'}]);
+ assert.equal((await q('select sum(reserved_chars)::int n from nardino_internal.academy_note_jobs'))[0].n,60);
+ await role('authenticated',admin,true);let source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.text,'hello');await role('anon');await assert.rejects(q("select public.nardino_note_source('articles:backgammon')"));await db.close();
+});

@@ -1,0 +1,34 @@
+import {publish,googleProvider} from './publish.mjs';
+const endpoint=Deno.env.get('SUPABASE_URL')!;
+const anon=Deno.env.get('SUPABASE_ANON_KEY')!;
+const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const key=Deno.env.get('GOOGLE_TRANSLATE_API_KEY');
+const enabled=Deno.env.get('NARDINO_NOTE_TRANSLATION_ENABLED')==='true';
+const origins=new Set(['https://nardinobg.github.io','https://nardino.games','https://www.nardino.games']);
+Deno.serve(async(req)=>{
+ const origin=req.headers.get('Origin')||'';
+ const cors=origins.has(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'}:{};
+ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
+ if(!origins.has(origin))return reply({error:'Origin not allowed'},403);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+ if(req.method!=='POST'||!enabled||!key||!service)return reply({error:'Translation publication disabled'},503);
+ const authorization=req.headers.get('Authorization');
+ if(!authorization?.startsWith('Bearer '))return reply({error:'Admin authentication required'},401);
+ if(Number(req.headers.get('content-length')||0)>30000)return reply({error:'Request too large'},413);
+ const rpc=async(name:string,body:unknown,privileged=false)=>{
+  const response=await fetch(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:privileged?service:anon,Authorization:privileged?'Bearer '+service:authorization,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error('Authorization or publication rejected');
+  return response.json().catch(()=>null);
+ };
+ try{
+  const body=await req.text();if(body.length>30000)return reply({error:'Request too large'},413);
+  const result=await publish(JSON.parse(body),{
+   reserve:(args:unknown)=>rpc('nardino_note_publish_reserve',args),
+   check:(id:string)=>rpc('nardino_note_publish_check',{p_request:id}),
+   commit:(id:string,source:string,translations:unknown)=>rpc('nardino_note_publish_commit',{p_request:id,p_source:source,p_translations:translations},true),
+   fail:(id:string)=>rpc('nardino_note_publish_fail',{p_request:id},true),
+   provider:googleProvider(key)
+  });
+  return reply(result,result.state==='published'?200:result.state==='pending'?202:409);
+ }catch{return reply({error:'Admin authentication, quota, or publication request rejected'},403);}
+});

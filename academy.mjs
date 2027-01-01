@@ -157,7 +157,11 @@ async function note(){
   const response=await fetch(origin+'/rest/v1/nardino_academy_notes?select=note&page=eq.'+[view?'learning':'articles',game,locale].join(':'),{headers:{apikey:key}});
   if(!response.ok)return;
   const rows=await response.json();
-  if(rows[0]?.note)root.append(article(tt('NARDINO notes','یادداشت ناردینو'),[element('p',rows[0].note,'academy-note')]));
+  if(rows[0]?.note){
+   const note=element('section','','guide academy-published-note'),text=element('p',rows[0].note,'academy-note');
+   note.lang=locale;note.dir=['fa','ar'].includes(locale)?'rtl':'ltr';text.style.whiteSpace='pre-wrap';
+   note.append(heading(tt('NARDINO notes','یادداشت ناردینو')),text);root.append(note);
+  }
  }catch{}
 }
 async function render(){
@@ -192,6 +196,6 @@ async function render(){
  }
  await backgammon();
  if(view&&format)root.append(practice(game));
- if(!view)note();
+ void note();
 }
 try{await render();}catch{root.append(body(tt('The lesson could not load. Reload to try again.','درس بارگذاری نشد. صفحه را دوباره باز کن.')));}
