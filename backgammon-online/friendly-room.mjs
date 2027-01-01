@@ -202,13 +202,12 @@ document.querySelectorAll('[data-mode]').forEach(tab=>tab.onclick=()=>{
 function syncAutoRoll(){
  const modern=f.style.value==='modern',traditional=f.style.value==='traditional';
  $('cubeField').hidden=!modern;
- f.autoRoll.disabled=!modern;
- if(traditional)f.autoRoll.checked=true;
- else if(!modern)f.autoRoll.checked=false;
- $('autoRollState').textContent=traditional?local('ON · Required','روشن · اجباری'):f.autoRoll.checked?local('ON','روشن'):local('OFF','خاموش');
+ f.autoRoll.disabled=!modern&&!traditional;
+ if(!modern&&!traditional)f.autoRoll.checked=false;
+ $('autoRollState').textContent=f.autoRoll.checked?local('ON','روشن'):local('OFF','خاموش');
 }
 let modernAutoRoll=false;
-for(const option of f.style)option.onchange=()=>{if(f.style.value==='modern')f.autoRoll.checked=modernAutoRoll;syncAutoRoll();};
+for(const option of f.style)option.onchange=()=>{if(['modern','traditional'].includes(f.style.value))f.autoRoll.checked=modernAutoRoll;syncAutoRoll();};
 f.autoRoll.onchange=()=>{modernAutoRoll=f.autoRoll.checked;syncAutoRoll();};
 syncAutoRoll();
 form.addEventListener('input',()=>{if(attempted)validate();});
@@ -221,7 +220,7 @@ form.onsubmit=async event=>{
  const start=mode==='private'?startControl.submitted():null;
  if(!validate(true)||authState!=='ready')return;
  busy=true;roomLookup++;syncSubmit();
- const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:f.style.value==='modern'&&f.autoRoll.checked,p_amount:0};
+ const options={p_length:f.namedItem('length').value,p_style:f.style.value,p_doubling:f.cube.value==='yes',p_auto_roll:false,p_amount:0};
  try{
   const privateRoom=mode==='private';
   const created=privateRoom
@@ -229,6 +228,7 @@ form.onsubmit=async event=>{
      p_length:options.p_length,p_style:options.p_style,p_doubling:options.p_doubling,p_auto_roll:options.p_auto_roll})
    :editing?await api.rpc('edit_v313',{...options,p_room:editing}):await api.rpc('publish_v309',options);
   if(!created)throw new Error(local('The server did not confirm room creation.','سرور ساخت اتاق را تأیید نکرد.'));
+  if(typeof created==='string')try{localStorage.setItem((privateRoom?'nardino-private-auto-roll:':'nardino-room-auto-roll:')+api.user.id+':'+created,f.autoRoll.checked?'on':'off');}catch{}
   attempted=false;
    navigating=true;
   if(!editing){
@@ -284,7 +284,7 @@ try{
    f.namedItem('length').value=room.match_length;
    f.style.value=room.board_style;
    f.cube.value=room.doubling_enabled?'yes':'no';
-   modernAutoRoll=room.board_style==='modern'&&room.auto_roll===true;
+   try{modernAutoRoll=localStorage.getItem('nardino-room-auto-roll:'+api.user.id+':'+editing)==='on';}catch{modernAutoRoll=false;}
    f.autoRoll.checked=modernAutoRoll;syncAutoRoll();
   }
   authState='ready';

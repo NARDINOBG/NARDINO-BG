@@ -779,7 +779,6 @@ function roomMeta(room){
  const fa=currentLang()==='fa';
  const on=value=>fa?(value?'روشن':'خاموش'):(value?'On':'Off');
  return [boardStyleLabel(room.board_style),nardinoMatchPointsLabel(room.match_length),
-  (fa?'تاس خودکار: ':'Auto Roll: ')+on(room.board_style==='traditional'||room.auto_roll===true),
   ...(room.board_style==='modern'?[ (fa?'داو: ':'Doubling Cube: ')+on(room.doubling_enabled===true) ]:[])
  ].join(' · ');
 }
@@ -886,7 +885,7 @@ function syncLobbyForm(){
  label('lobbyPublicTitle','Public','عمومی');label('lobbyPrivateTitle','Private','خصوصی');
  label('lobbyOtherHint','Public rooms · Oldest first','اتاق‌های عمومی · قدیمی‌ترین اول');
  label('lobbyStyleLabel','Game style','سبک بازی');label('lobbyLengthLabel','Match length','طول مسابقه');
- label('lobbyCubeLabel','Doubling cube','داو');label('lobbyRollLabel',trad?'Auto Roll · Required':'Auto Roll',trad?'تاس خودکار · اجباری':'تاس خودکار');
+ label('lobbyCubeLabel','Doubling cube','داو');label('lobbyRollLabel','Auto Roll','تاس خودکار');
  label('lobbyStartLabel','Start date and local time','تاریخ و ساعت شروع · به وقت محلی');
  label('lobbyStopEdit','Cancel edit','لغو ویرایش');
  label('lobbyCreateHint',isPrivate?'One scheduled private room':'Three public slots · Five-minute listings',isPrivate?'یک اتاق خصوصی زمان‌بندی‌شده':'سه جای اتاق عمومی · مهلت پنج دقیقه');
@@ -897,8 +896,7 @@ function syncLobbyForm(){
  lobbyEl('lobbyPrivate').setAttribute('aria-pressed',String(isPrivate));
  lobbyEl('lobbyCubeRow').hidden=style.value!=='modern';
  lobbyEl('lobbyRollRow').hidden=!style.value;
- lobbyEl('lobbyRoll').disabled=trad;
- if(trad)lobbyEl('lobbyRoll').checked=true;
+ lobbyEl('lobbyRoll').disabled=!style.value;
  for(const key of ['Roll','Cube'])lobbyEl('lobby'+key+'State').textContent=lobbyEl('lobby'+key).checked?le('On','روشن'):le('Off','خاموش');
  lobbyEl('lobbyStartRow').hidden=!isPrivate;lobbyEl('lobbyStart').required=isPrivate;
  if(isPrivate)privateStartControl?.suggest();
@@ -928,7 +926,7 @@ function editLobbyRoom(room){
  lobbyEl('lobbyStyle').value=room.board_style;
  lobbyEl('lobbyLength').value=room.match_length;
  lobbyEl('lobbyCube').checked=room.doubling_enabled===true;
- lobbyEl('lobbyRoll').checked=room.auto_roll===true;
+ try{lobbyEl('lobbyRoll').checked=localStorage.getItem('nardino-room-auto-roll:'+uid+':'+room.id)==='on';}catch{lobbyEl('lobbyRoll').checked=false;}
  syncLobbyForm();showLobbyPanel('createRoomColumn');lobbyEl('createRoomColumn').firstElementChild.focus();
 }
 lobbyEl('lobbyPublic').onclick=()=>chooseLobbyMode('public');
@@ -959,7 +957,7 @@ lobbyEl('createRoomForm').onsubmit=async event=>{
  void withBusy(async()=>{
   syncLobbyForm();
   const style=lobbyEl('lobbyStyle').value;
-  const common={p_length:lobbyEl('lobbyLength').value,p_style:style,p_doubling:style==='modern'&&lobbyEl('lobbyCube').checked,p_auto_roll:style==='modern'&&lobbyEl('lobbyRoll').checked};
+  const common={p_length:lobbyEl('lobbyLength').value,p_style:style,p_doubling:style==='modern'&&lobbyEl('lobbyCube').checked,p_auto_roll:false};
   const start=mode==='private'?(privateStartControl?.submitted()||new Date(lobbyEl('lobbyStart').value)):null;
   if(start&&(!Number.isFinite(start.getTime())||start.getTime()<=Date.now())){status.textContent=le('Select a future start time.','یک زمان آینده برای شروع انتخاب کن.');return;}
   const method=mode==='private'?'book_link_v1':edit?'edit_v313':'publish_v309';
@@ -976,6 +974,7 @@ lobbyEl('createRoomForm').onsubmit=async event=>{
     NARDINO_ROOM_ADULT_REQUIRED:le('You must be 18 or older to access this section.','برای ورود به این بخش باید دست‌کم ۱۸ سال داشته باشی.')};
    status.textContent=errors[error?.message]||error?.message||le('The server did not confirm the room.','سرور اتاق را تأیید نکرد.');return;
   }
+  if(typeof data==='string')try{localStorage.setItem((mode==='private'?'nardino-private-auto-roll:':'nardino-room-auto-roll:')+uid+':'+data,lobbyEl('lobbyRoll').checked?'on':'off');}catch{}
   if(friendFlow&&mode==='public'&&friendID(data)){
    updateFriendRoom(data);render();focusFriendTitle();await refresh(false);return;
   }
@@ -994,8 +993,8 @@ function roomLine(room){
  const bit=value=>value?le('On','روشن'):le('Off','خاموش');
  const codes=[
   [modern?'WBGF':'IRN',boardStyleLabel(room.board_style)],
-  ['PT '+String(room.match_length||'1').split(':')[0],nardinoMatchPointsLabel(room.match_length)],
-  ['AR '+bit(!modern||room.auto_roll===true),le('Auto Roll','تاس خودکار')]
+  ['PT '+String(room.match_length||'1').split(':')[0],nardinoMatchPointsLabel(room.match_length)]
+
  ];
  if(modern)codes.push(['DC '+bit(room.doubling_enabled===true),le('Doubling Cube','داو')]);
  for(const [code,label] of codes){const chip=document.createElement('span');chip.dir='auto';chip.textContent=code;chip.title=label;if(code==='WBGF'||code==='IRN')chip.className='room-code-'+code.toLowerCase();meta.append(chip);}
@@ -1323,7 +1322,7 @@ function render(){
    if(booking.room){
     const link=document.createElement('a');link.className='secondary nardino-enter-match';
     link.textContent=fa?'ورود به بازی':'Join match';
-    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'749',lang:currentLang()});
+    link.href='./match.html?'+new URLSearchParams({room:booking.room,booking:booking.id,appearance:'1',v:'755',lang:currentLang()});
     actions.append(link);
    }
    card.append(detail,actions);

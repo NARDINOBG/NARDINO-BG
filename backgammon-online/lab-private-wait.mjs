@@ -40,12 +40,11 @@ export function createPrivateWait({fa,onConnect,onCancel,session=friendlySession
   if(title.textContent!==label)title.textContent=label;box.classList.toggle('lab-private-connected',done);
   const roster=JSON.stringify([host,b.host_avatar,guest,img,done,closed]);if(roster!==lastRoster){lastRoster=roster;pair.replaceChildren(avatar(host,b.host_avatar),vs,avatar(guest,img,!done&&!closed));}
   const point=parseInt(String(b.length||config?.p_length||'').split(':')[0],10),style=b.style||config?.p_style;
-  const a=b.auto_roll??config?.p_auto_roll, d=b.doubling??config?.p_doubling;
+  const d=b.doubling??config?.p_doubling;
   const labels=[];
   if(Number.isFinite(point)){const n=new Intl.NumberFormat(lang).format(point);labels.push(fa?n+' امتیاز':n+(point===1?' point':' points'));}
   if(style)labels.push(style==='traditional'?L('Iranian rules','قوانین ایرانی'):L('International rules','قوانین بین‌المللی'));
   if(typeof d==='boolean')labels.push(L('Double Cube','دابل کیوب')+': '+(d?L('On','روشن'):L('Off','خاموش')));
-  if(typeof a==='boolean')labels.push(L('Auto Roll','تاس خودکار')+': '+(a?L('On','روشن'):L('Off','خاموش')));
   if(JSON.stringify(labels)!==lastSpec){lastSpec=JSON.stringify(labels);spec.replaceChildren(...labels.map(t=>el('p',t)));}
   if(Number.isFinite(Date.parse(start)))date.textContent=((b.private_play_now||config?.p_play_now)?L('Play Now · ','همین الان · '):L('Start · ','شروع · '))+new Intl.DateTimeFormat(lang,{dateStyle:'full',timeStyle:'short'}).format(new Date(start));else date.textContent='';
   cancelRow.hidden=accepted;

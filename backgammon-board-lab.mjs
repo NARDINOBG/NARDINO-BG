@@ -10,9 +10,9 @@ import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=751';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=753';
-import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=402-loading';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=754';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=755';
+import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=755';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=755';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1116,7 +1116,7 @@ function installPreviewSettings(board,{cpu=false}={}){
     button.append(label,state);state.classList.add('lab-gold-switch');panel.append(button);controls.push({key,button,state});
     button.onclick=()=>{
       if(key!=='cube'){board.previewAutomation?.toggle(key);return;}
-      if(board.previewAutomation?.state().locked)return;
+      if(board.previewAutomation?.state().locked||board.previewAutomation?.state().canToggleCube===false)return;
       prefs.cube=!prefs.cube;
       try{localStorage.setItem('nardino-preview-setting:cube',prefs.cube?'on':'off');}catch{}
       sync();
@@ -1126,13 +1126,13 @@ function installPreviewSettings(board,{cpu=false}={}){
     const modes=board.previewAutomation?.state();
     endMatch.hidden=!modes?.canEnd;
     root.dataset.labGameSound=prefs.sound?'on':'off';root.dataset.labAnimations=prefs.animations?'on':'off';
-    const cubeVisible=!cpu&&prefs.cube&&!modes?.locked;
+    const cubeVisible=!cpu&&(modes?.canToggleCube===false?!!modes.cubeEnabled:prefs.cube)&&!modes?.locked;
     board.dataset.labCubeVisible=cubeVisible?'on':'off';
     for(const {key,button,state} of controls){
       const isMode=key==='roll'||key==='play',on=key==='cube'?cubeVisible:isMode?!!modes?.[key]:prefs[key],
-        locked=(key==='roll'||key==='cube')&&!!modes?.locked;
+        locked=(key==='cube'&&!!modes?.locked)||(key==='roll'&&!!(modes?.rollLocked??(cpu&&modes?.locked)));
       button.setAttribute('aria-checked',String(on));
-      button.disabled=locked||(isMode&&!modes)||(key==='roll'&&!cpu&&modes?.canToggleRoll!==true);
+      button.disabled=locked||(isMode&&!modes)||(key==='roll'&&!cpu&&modes?.canToggleRoll!==true)||(key==='cube'&&modes?.canToggleCube===false);
       if(state.classList.contains('lab-gold-switch')&&!locked){
        if(!state.children.length){state.textContent='';for(const name of ['Off','On']){const label=document.createElement('span');label.textContent=name;state.append(label);}}
       }else state.textContent=locked?(key==='roll'?(root.lang==='fa'?'اجباری در IRN':'IRN Required'):(root.lang==='fa'?'بدون کیوب در IRN':'Not in IRN')):(root.lang==='fa'?(on?'روشن':'خاموش'):(on?'On':'Off'));
@@ -1459,7 +1459,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'749'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'755'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1679,7 +1679,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'749'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',lang:fa?'fa':'en',v:'755'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
@@ -2047,7 +2047,7 @@ function showEntryMenu(board,openAI){
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
  void import('./sound-menu.mjs?v=749').catch(()=>{});
- void import('./board-preview-notifications.mjs?v=749').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
+ void import('./board-preview-notifications.mjs?v=755').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;
   const warm=()=>{if(mounted)return;mounted=true;mountMenuDice();};
@@ -2579,7 +2579,7 @@ try {
    document.body.classList.add('backgammon-landscape-only');
    for(const id of ['daily-level','daily-settings','daily-new-game','result-reopen']){const node=boardPage.querySelector('#'+id);if(node)node.hidden=true;}
    // No CPU controller runs here: only the same freshly assembled board and appearance controls.
-   await import(root+'backgammon-play/lab-online-adapter.mjs?v=754');
+   await import(root+'backgammon-play/lab-online-adapter.mjs?v=755');
   }else if(route.searchParams.get('stage')==='ai'){
    const cpuChat=board.querySelector('#chat'),cpuChatPanel=board.querySelector('#quick-chat');
    cpuChat.hidden=true;cpuChat.disabled=true;cpuChat.inert=true;

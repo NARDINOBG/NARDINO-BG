@@ -945,7 +945,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
   againDeparting=true;clearTimeout(againTimer);
   window.nardinoMatchResume?.clear(roomId);
   const next=new URL(location.pathname,location.href);
-  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'754'});
+  next.search=new URLSearchParams({room:newRoom,appearance:'1',...(privateAgainEligible()?{private:'1'}:{quick:'1'}),lang:fa?'fa':'en',v:'755'});
   location.replace(next.href);return true;
  }
  function applyAgain(response){
@@ -1320,18 +1320,24 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  document.head.append(forcedMoveStyle);
  let forcedMoveSuppressed=false;
  const openingDisplayActive=()=>Date.now()+serverOffsetMs<parseServerTime(game?.openingDisplayUntil);
- // Quick Play Auto Roll is a local player preference, never a room mutation.
+ // Auto Roll is a local player preference, never a room mutation.
  let quickRollChoice=null,quickRollChoiceKey='',quickRollMenuOpen=false;
- const quickRollScope=()=>!!room&&!!uid&&['w','b'].includes(role)&&!fromHistory&&!privateEntry&&!tournamentMatch&&params.get('quick')==='1'&&room.friendly_private===false&&room.board_style==='modern'&&matchTarget()===1;
+ const quickRollScope=()=>!!room&&!!uid&&['w','b'].includes(role)&&!fromHistory;
  function quickRollPreference(){
   const key='nardino-quick-auto-roll:'+uid+':'+roomId;
-  if(quickRollChoiceKey!==key){quickRollChoiceKey=key;try{quickRollChoice=sessionStorage.getItem(key)==='on';}catch{quickRollChoice=false;}}
+  if(quickRollChoiceKey!==key){
+   quickRollChoiceKey=key;let saved=null;
+   try{saved=sessionStorage.getItem(key);}catch{}
+   if(saved===null&&bookingId)try{saved=localStorage.getItem('nardino-private-auto-roll:'+uid+':'+bookingId);}catch{}
+   if(saved===null)try{saved=localStorage.getItem('nardino-room-auto-roll:'+uid+':'+roomId);}catch{}
+   quickRollChoice=saved==='on';
+  }
   return quickRollChoice===true;
  }
  const autoRollEnabled=()=>quickRollScope()?quickRollPreference():(room?.auto_roll===true||
    (room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true));
  const quickRollCanToggle=()=>quickRollScope()&&reviewIndex===null&&!!game&&!game.matchFinished&&game.phase!=='finished';
- function onlineAutoRollState(){return {enabled:autoRollEnabled(),canToggle:quickRollCanToggle(),locked:room?.board_style==='traditional'&&room?.iranian_auto_roll_optional!==true};}
+ function onlineAutoRollState(){return {enabled:autoRollEnabled(),canToggle:quickRollCanToggle(),rollLocked:false,locked:room?.board_style==='traditional',cubeEnabled:room?.board_style==='modern'&&room.doubling_enabled!==false&&matchTarget()>1};}
  function setQuickAutoRoll(enabled){
   if(!quickRollCanToggle())return false;
   quickRollPreference();quickRollChoice=enabled===true;
@@ -1497,7 +1503,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    const appearanceOptIn=!!game && !!room && (params.get('appearance')==='1'||params.get('look')==='1');
    const appearanceQuery=appearanceOptIn?'&appearance=1&lang='+(fa?'fa':'en')+(params.get('quick')==='1'?'&quick=1':''):'';
    const boardURL=new URL('../backgammon-board-lab.html',location.href);
-   boardURL.search=new URLSearchParams({stage:'online',v:'754',lang:fa?'fa':'en'});
+   boardURL.search=new URLSearchParams({stage:'online',v:'755',lang:fa?'fa':'en'});
    frame.src=boardURL.href;
    if(isIPhone){
     const root=document.documentElement;

@@ -16,7 +16,7 @@ export function makeMyRooms({fa=false,session=friendlySession}={}){
   const style=room.style==='traditional'?l('Traditional Iranian','سنتی ایرانی'):room.style==='modern'?l('International','بین‌المللی'):'';
   const onOff=(name,value)=>typeof value==='boolean'?name+': '+(value?l('On','روشن'):l('Off','خاموش')):'';
   const time=Number.isFinite(Date.parse(room.starts_at))?date.format(new Date(room.starts_at)):'';
-  return [style,point&&point+' '+l(point==='1'?'point':'points','امتیاز'),onOff(l('Double Cube','داو'),room.doubling),onOff(l('Auto Roll','تاس خودکار'),room.auto_roll),room.now&&l('Play Now','همین الان'),time].filter(Boolean).join(' · ');
+  return [style,point&&point+' '+l(point==='1'?'point':'points','امتیاز'),onOff(l('Double Cube','داو'),room.doubling),room.now&&l('Play Now','همین الان'),time].filter(Boolean).join(' · ');
  }
  function repaint(){
   list.replaceChildren();

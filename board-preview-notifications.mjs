@@ -10,7 +10,16 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'749'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'755'})):'';
+function invitationTerms(item){
+ const terms=[];
+ if(item.style==='modern')terms.push(l('International (WBGF)','بین‌المللی (WBGF)'));
+ else if(item.style==='traditional')terms.push(l('Traditional (IRN)','سنتی (IRN)'));
+ const points=parseInt(String(item.length??'').split(':')[0],10);
+ if(Number.isFinite(points)&&points>0)terms.push(l('Match Length: ','طول مسابقه: ')+points);
+ if(typeof item.doubling==='boolean')terms.push(l('Double Cube: ','دابل کیوب: ')+(item.doubling?l('On','روشن'):l('Off','خاموش')));
+ return terms.join(' · ');
+}
 const matchURL=(game,id,room)=>{
  if(!uuid.test(id||''))return '';
  if(game==='chess')return siteURL('chess/?view=invite&invite='+id);
@@ -126,7 +135,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    const response=await friendRPC(session,'nardino_friendly_opponent_link_v1',{p_token:linkedToken,p_accept:false}).catch(()=>null);
    if(!response)return true;
    if(response.status==='available'){
-    const item={type:'game',status:'pending',token:linkedToken,id:'unclaimed-private-link',name:response.host||l('a player','یک بازیکن'),linkClaim:true};
+    const item={type:'game',status:'pending',token:linkedToken,id:'unclaimed-private-link',name:response.host||l('a player','یک بازیکن'),style:response.style,length:response.length,doubling:response.doubling,linkClaim:true};
     clearLinkedInvite();showNewGameInvite(item);return true;
    }
    if(response.status==='accepted'&&uuid.test(response.booking||'')){
@@ -235,7 +244,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
   for(const storage of [localStorage,sessionStorage])try{storage.setItem(key,JSON.stringify([...displayed].slice(-100)));}catch{}
   const popup=element('dialog');popup.className='site-game-invite-toast';popup.dataset.inviteId=item.id;if(item.linkClaim)popup.dataset.linkClaim='';popup.setAttribute('aria-label',l('Game invitation','دعوت بازی'));popup.addEventListener('cancel',event=>event.preventDefault());popup.addEventListener('keydown',event=>event.stopPropagation());
   const invite=element('strong',l('Game invitation from ','دعوت بازی از ')+item.name);invite.className='notice-toast-title';
-  const body=element('div');body.className='notice-toast-body';body.append(invite);
+  const body=element('div');body.className='notice-toast-body';body.append(invite);const terms=invitationTerms(item);if(terms)body.append(element('p',terms));
   const actions=element('div');actions.className='notice-toast-actions';
   const error=element('p');error.className='notice-toast-error';error.setAttribute('role','alert');error.hidden=true;
   const actionButtons=[];
@@ -341,7 +350,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
     details.append(summary);details.open=openKeys.has(itemKey(item));
     details.addEventListener('toggle',()=>{if(details.open&&unreadItem(item))markRead(item);});
     const labels={pending:l('Awaiting your response','در انتظار پاسخ تو'),accepted:l('Accepted · waiting for the table','پذیرفته شده؛ در انتظار آماده شدن میز'),ready:l('Ready to play','آمادهٔ بازی'),declined:l('Declined','رد شده'),expired:l('Expired','منقضی شده'),finished:l('Match finished','بازی تمام شده'),closed:l('No longer available','دیگر در دسترس نیست')};
-    details.append(element('p',labels[item.status]||labels.closed));
+    details.append(element('p',labels[item.status]||labels.closed));const terms=invitationTerms(item);if(terms)details.append(element('p',terms));
     if(item.status==='ready'&&item.url)details.append(matchLink(item,item.url,'backgammon'));
     if(item.status==='pending'){
      for(const accept of item.token?[true,false]:[true]){
@@ -449,7 +458,7 @@ function install(mount=null,isActive=()=>true,{toastOnly=false,watch=null,attrib
    const readyRooms=new Map(games.status==='fulfilled'?games.value.filter(row=>row.role==='opponent'&&row.accepted&&!row.expired&&!row.finished&&uuid.test(row.room||'')).map(row=>[row.id,row.room]):[]);
    const invited=games.status==='fulfilled'?games.value.filter(row=>row.role!=='host'&&(row.role==='opponent'||row.spectator_ready)).map(row=>{
     const status=row.named_opponent_declined||row.role==='opponent'&&row.opponent_link_status==='declined'?'declined':row.finished?'finished':row.expired?'expired':row.spectator_ready||readyRooms.has(row.id)?'ready':row.accepted?'accepted':row.room?'closed':'pending';
-    return {type:'game',id:row.id,name:row.host,opponent:row.opponent,created_at:row.created_at||(personal.status==='fulfilled'?personal.value.find(notice=>notice.match_booking_id===row.id)?.created_at:null)||null,spectator:row.spectator_ready===true,status,
+    return {type:'game',id:row.id,name:row.host,opponent:row.opponent,style:row.style,length:row.length,doubling:row.doubling,created_at:row.created_at||(personal.status==='fulfilled'?personal.value.find(notice=>notice.match_booking_id===row.id)?.created_at:null)||null,spectator:row.spectator_ready===true,status,
      token:status==='pending'&&uuid.test(row.named_opponent_token||'')?row.named_opponent_token:null,
      url:row.spectator_ready?siteURL('backgammon-online/watch.html?booking='+encodeURIComponent(row.id)):readyBackgammonURL(row.id,readyRooms.get(row.id))};
    }):items.filter(row=>row.type==='game'&&!row.archived);

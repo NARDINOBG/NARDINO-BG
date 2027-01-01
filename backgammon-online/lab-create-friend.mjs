@@ -6,7 +6,7 @@ const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export function bookingOptions({points,style,cube,autoRoll,start},now=Date.now()){
  const length=LENGTHS[points],date=start?.getTime(),intl=style==='modern';
  if(!length||!['modern','traditional'].includes(style)||!Number.isFinite(date)||date<=now||date>now+90*86400000)return null;
- return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:Boolean(autoRoll)};
+ return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:false};
 }
 export function gameStyleChoices(fa=false){
  const loc=(en,local)=>fa?local:en;
@@ -183,13 +183,15 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   const now=mode==='now',start=now?null:new Date(input.value);
   if(now&&!UUID.test(opponentChoice()))return;
   if(!now&&(!bookingOptions({points,style,cube,autoRoll,start})||+start<=Date.now()+5*60000)){notice(loc('Choose a start more than 5 minutes away, within 90 days.','شروع باید بیش از پنج دقیقه و حداکثر ۹۰ روز بعد باشد.'));openCalendar();return;}
-  const body={p_start:now?null:start.toISOString(),p_length:LENGTHS[points],p_style:style,p_doubling:style==='modern'&&cube,p_auto_roll:Boolean(autoRoll),p_play_now:now};
+  const body={p_start:now?null:start.toISOString(),p_length:LENGTHS[points],p_style:style,p_doubling:style==='modern'&&cube,p_auto_roll:false,p_play_now:now};
   const picked=inviteRoles.filter(r=>UUID.test(r.select.value)&&r.select.value!==api.user.id).map(r=>({role:r.role,user:r.select.value}));
   if(new Set(picked.map(r=>r.user)).size<picked.length){notice(loc('Choose different people for opponent and spectator.','حریف و تماشاچی باید دو نفر متفاوت باشند.'));return;}
   busy=true;notice('');render();try{
    const id=await api.rpc('book_private_v3',{...body,p_opponent:picked.find(r=>r.role==='opponent')?.user||null,p_spectator:picked.find(r=>r.role==='spectator')?.user||null});
    if(typeof id!=='string'||!UUID.test(id))throw new Error('Unexpected booking result');
    created=true;
+   // Keep the host's preference on this device, not in the shared invitation.
+   try{localStorage.setItem('nardino-private-auto-roll:'+api.user.id+':'+id,autoRoll?'on':'off');}catch{}
    const failed=[];
    const opponent=picked.find(r=>r.role==='opponent'&&!failed.includes('opponent'));
    let player=null;
