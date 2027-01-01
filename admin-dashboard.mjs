@@ -57,12 +57,22 @@ async function admin(){
  const toolbar=row('admin-toolbar');
  const overview=row('admin-overview');overview.setAttribute('aria-label',l('Dashboard overview','خلاصهٔ پنل'));
  const links=row('portal-actions admin-actions',
+  link(l('Analytics','آمار سایت'),'#admin-analytics'),
   link(l('Backgammon tournaments','تورنمنت‌های تخته‌نرد'),'./backgammon-online/tournament-program-admin.html'),
   link(l('Messages','پیام‌ها'),'#messages'),link(l('Ratings','امتیازها'),'#ratings'),
   link(l('Library','کتابخانه'),'#editor'),link(l('Personal notifications','اعلان‌های شخصی'),'#account-notices'),link(l('Administrators','مدیران'),'#administrators'),
   action(l('Lock Admin','قفل مدیریت'),()=>{sessionStorage.removeItem('nardino-admin-unlock');location.reload();}));
  toolbar.append(element('p',l('Signed in · Admin access','ورود انجام شده · دسترسی مدیریت'),'admin-session-label'),links);
  root.append(toolbar,overview);
+ const analyticsHost=row('admin-analytics-host');
+ root.append(analyticsHost);
+ void import('./admin-analytics.mjs?v=admin-analytics-v1').then(({mountAdminAnalytics})=>{
+  mountAdminAnalytics(analyticsHost,{api,token,l});
+ }).catch(()=>{
+  const unavailable=box(l('Analytics unavailable','آمار در دسترس نیست'),
+    element('p',l('The analytics module could not be loaded.','بارگذاری ماژول آمار انجام نشد.')));
+  unavailable.id='admin-analytics';analyticsHost.append(unavailable);
+ });
  // The news feed is public; this form delivers exclusively to one verified account.
  const noticeForm=element('form','','portal-fields');
  const recipient=input('recipient','email');recipient.required=true;recipient.autocomplete='off';
