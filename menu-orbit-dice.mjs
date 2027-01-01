@@ -450,7 +450,7 @@ function visibleLauncherOutline(element,rect,cs){
  if(item?.key!==key){item={key,mask:roundedLauncherMask(rect.width,rect.height,radii)};launcherMaskCache.set(element,item);}
  return item.mask;
 }
-export function mountMenuOrbit(routes,{bounded=false,calm=false}={}){
+export function mountMenuOrbit(routes,{bounded=false,calm=false,documentAnchored=false,portalObstacles=null,portalSeed=null}={}){
  const first=routes[0];
  if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
  for(const route of routes)route.slot.dataset.ndOrbitMounted='';
@@ -601,6 +601,9 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    const parts=logoCollisionParts(logo,true,!omitLogoMask);
    for(const part of parts)blocks.push(toBlock(part.rect,part.mask));
    if(!parts.some(part=>part.mask.n===96))add(logo);
+  }
+  if(bounded&&portalObstacles&&unit>0){
+   for(const rect of portalObstacles()){if(rect.right>originX&&rect.left<originX+width*unit&&rect.bottom>originY&&rect.top<originY+height*unit)blocks.push({...toBlock(rect),picker:true,padding:.5/unit,portal:true});}
   }
   if(bounded||!layer)return;
   // Treat an open menu (including its scrolling contents and gaps) as a single obstacle.
@@ -941,7 +944,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    for(const d of pair){d.extraSpeed=d.extraTarget=Math.max(0,drift*.48-1);d.lastWall=-99;}
    arrival=null;burstAge=0;
   }
-  fit(switched||bounded);
+  fit(switched||(bounded&&!documentAnchored));
   if(!ok()){stop();return;}
   if(activePickerSurface()){mapObstacles();arrival=null;}
   if(raf){
@@ -953,7 +956,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
   if(!sharedPose&&isMain&&wait>10){timer=setTimeout(()=>{timer=0;refresh();},wait);return;}
   if(orbitOwner!==identity){
    orbitOwner=identity;mapObstacles();
-   const continuing=takePose();
+   const continuing=documentAnchored?Boolean(pair):takePose();
    stage.toggleAttribute('data-orbit-continuing',continuing);
    lastArt=-Infinity;
    if(!continuing){
@@ -961,6 +964,9 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
     if(!isMain){
      // A direct link to a submenu never queues the staged entrance.
      pair.forEach((d,i)=>{d.x=width*(isComingSoon()?(i?.72:.28):(i?.69:.31));d.y=Math.max(bodyRadius,Math.min(height-bodyRadius,isComingSoon()?height*(i?.75:.25):lane+(i?.07:-.07)));contain(d,width,height,bodyRadius);});
+     if(documentAnchored&&portalSeed){
+      const seed=portalSeed();if(seed){const vertical=seed.height>seed.width;pair.forEach((d,i)=>{d.x=(seed.left-originX+seed.width*(vertical ? .5 : i ? .69 : .31))/unit;d.y=(seed.top-originY+seed.height*(vertical ? (i ? .69 : .31) : .5))/unit;d.vx=(i?-1:1)*speed*.7;d.vy=(i?1:-1)*speed*.7;contain(d,width,height,bodyRadius);});}
+     }
      arrival=null;
     }
    }
@@ -1079,7 +1085,8 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    const blocked=pickerBlock??roomBlock;
    const overlappingSettings=settingsBlock&&settingsExit(d,settingsBlock,width,height,bodyRadius);
    if(overlappingSettings&&!settingsPushes.has(d))keepOutsidePicker(d,settingsBlock,width,height,bodyRadius);
-   mover.style.visibility=(blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1)||(settingsBlock&&!stage.style.clipPath&&settingsExit(d,settingsBlock,width,height,bodyRadius))?'hidden':'';
+   const covered=portalObstacles&&blocks.some(b=>b.portal&&keepOutsidePicker(d,b,width,height,bodyRadius)===-1);
+   mover.style.visibility=covered||(blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1)||(settingsBlock&&!stage.style.clipPath&&settingsExit(d,settingsBlock,width,height,bodyRadius))?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.
    // Advance the same visual phase after release so there is no catch-up jump.
    if(actor.visualSpin===null)actor.visualSpin=spin;

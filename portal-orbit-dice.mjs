@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=reading-calm-774';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=reading-world-776';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){
@@ -22,15 +22,6 @@ export function findDiceArena(view, boxes, edge){
  return best;
 }
 
-// Reading pages use one fixed arena across document scroll. A changing card may
-// temporarily cover that arena; never jump the pair to a far-away rectangle.
-export function readingDiceArena(view,boxes,edge,prior){
- if(!prior)return findDiceArena(view,boxes,edge);
- const bounds={left:Math.max(view.left,prior.left),top:Math.max(view.top,prior.top),right:Math.min(view.right,prior.left+prior.width),bottom:Math.min(view.bottom,prior.top+prior.height)};
- if(bounds.right-bounds.left<prior.width-.5||bounds.bottom-bounds.top<prior.height-.5)return null;
- const overlaps=boxes.some(b=>b.left-.5<bounds.right&&b.right+.5>bounds.left&&b.top-.5<bounds.bottom&&b.bottom+.5>bounds.top);
- return overlaps?null:prior;
-}
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
 const reading=root.classList.contains('nd-reading-page');
 const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
@@ -42,7 +33,7 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
  const fixed='position:fixed;visibility:hidden;pointer-events:none;';
  gauge.style.cssText=fixed+'inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
  body.append(gauge,slot);
- let raf=0,mounted=false,key='',readingArena=null,readingViewport='';
+ let raf=0,mounted=false,key='',readingHeight=0,readingViewport='',readingBoxes=[],readingSeed=null;
  const hide=()=>{if(!slot.hidden){slot.hidden=true;if(mounted)document.dispatchEvent(new Event('nardino-orbit-obstacles'));}};
  const visible=el=>{
   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
@@ -65,9 +56,13 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   const view={left:x+inset('paddingLeft'),top:y+inset('paddingTop'),
     right:x+(viewport?.width??innerWidth)-inset('paddingRight'),bottom:y+(viewport?.height??innerHeight)-inset('paddingBottom')};
   const inner=[...main.children].flatMap(el=>el.matches('nav,.portal-top,[data-game-header]')?[]:
-   el.matches('#account,#portalPage')&&el.children.length?[...el.children]:[el]);
+   el.matches(reading?'#account,#portalPage,#newsPage,#legal':'#account,#portalPage')&&el.children.length?[...el.children]:[el]);
+  const readingRect=el=>{
+   const r=visible(el);if(!reading||!r||!el.matches('h1,h2,h3,p')||el.children.length)return r;
+   const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect();return text.width>1&&text.height>1?text:r;
+  };
   const boxes=[b,...[...inner,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
-   .map(visible).filter(Boolean)];
+   .map(readingRect).filter(Boolean)];
   let a;
   if(friendsLane){
    const lane=friendsLane.getBoundingClientRect();
@@ -76,15 +71,21 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
    // The Friends lane is reserved in the document: no form, tabs or list can use it.
    if(right-left>=edge*2.6&&bottom-top>=edge*1.55)a={left,top,width:right-left,height:bottom-top};
   }else if(reading){
+   // The decorative field belongs to the document's opening image, just like
+   // its logo. Scroll the field offscreen; do not keep selecting viewport lanes.
    const vp=Math.round(view.right-view.left)+':'+(innerWidth>innerHeight?'landscape':'portrait');
-   if(readingViewport!==vp){readingViewport=vp;readingArena=null;}
-   a=readingDiceArena(view,boxes,edge,readingArena);if(a&&!readingArena)readingArena=a;
+   if(readingViewport!==vp||!readingHeight){readingViewport=vp;readingHeight=view.bottom-view.top;}
+   const top=view.top-(window.scrollY||0),world={left:view.left,top,right:view.right,bottom:top+readingHeight};
+   readingBoxes=boxes.slice(1).filter(r=>r.right>world.left&&r.left<world.right&&r.bottom>world.top&&r.top<world.bottom);
+   readingSeed=findDiceArena(world,boxes,edge);
+   if(!readingSeed||world.bottom<=view.top){hide();return;}
+   a={left:world.left,top:world.top,width:world.right-world.left,height:readingHeight};
   }else a=findDiceArena(view,boxes,edge);
   if(!a){hide();return;}
   const next=[a.left,a.top,a.width,a.height].map(v=>v.toFixed(2)).join(':');
   const moved=next!==key;if(moved){key=next;slot.style.cssText=fixed+'left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';}
   const wasHidden=slot.hidden;slot.hidden=false;
-  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading});}else if(moved||wasHidden)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
+  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading,documentAnchored:reading,portalObstacles:reading?()=>readingBoxes:null,portalSeed:reading?()=>readingSeed:null});}else if(moved||wasHidden)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
  };
  const queue=()=>{if(!raf)raf=requestAnimationFrame(measure);};
  const watch=new MutationObserver(queue);
