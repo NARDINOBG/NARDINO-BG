@@ -2,6 +2,8 @@ import {createLogoDiePainter,logoPhasePose,turnLogoDie,logoDragGain,logoFlick} f
 // The two decorative menu dice live in their existing slot, measured in
 // slot-height units. This simulation never touches the logo die or game dice.
 const radius=.335, dt=1/120, speed=.155;
+export const DECORATIVE_SPEED_CAP=65;
+export const DECORATIVE_CRUISE_SPEED=38;
 export const approachProgress=t=>t*(.46+.54*t);
 export const impactSpeedFactor=(distance,duration,drift)=>Math.max(1,distance*1.54/(duration*drift));
 // Restitution here applies only to extra speed from the staged entrance.
@@ -534,7 +536,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
  }
  const islandMasks=new Map();
  function updateLogoSize(){
-  const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
+  const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand')||(bounded?document.querySelector('body > nardino-logo.nd-portal-logo'):null),live=brand?.getBoundingClientRect();
   const die=(isMain||bounded)?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
   const frame=logoGauge.getBoundingClientRect();
   const viewport=orbitViewport();
@@ -596,7 +598,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
     blocks.push(pickerBlock);
    }
   }
-  const logo=bounded?section.querySelector('nardino-logo'):layer?.querySelector('.lab-menu-brand');
+  const logo=bounded?(section.querySelector('nardino-logo')||document.querySelector('body > nardino-logo.nd-portal-logo')):layer?.querySelector('.lab-menu-brand');
   if(logo&&unit>0){
    const parts=logoCollisionParts(logo,true,!omitLogoMask);
    for(const part of parts)blocks.push(toBlock(part.rect,part.mask));
@@ -965,7 +967,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
      // A direct link to a submenu never queues the staged entrance.
      pair.forEach((d,i)=>{d.x=width*(isComingSoon()?(i?.72:.28):(i?.69:.31));d.y=Math.max(bodyRadius,Math.min(height-bodyRadius,isComingSoon()?height*(i?.75:.25):lane+(i?.07:-.07)));contain(d,width,height,bodyRadius);});
      if(documentAnchored&&portalSeed){
-      const seed=portalSeed();if(seed){const vertical=seed.height>seed.width;pair.forEach((d,i)=>{d.x=(seed.left-originX+seed.width*(vertical ? .5 : i ? .69 : .31))/unit;d.y=(seed.top-originY+seed.height*(vertical ? (i ? .69 : .31) : .5))/unit;d.vx=(i?-1:1)*speed*.7;d.vy=(i?1:-1)*speed*.7;contain(d,width,height,bodyRadius);});}
+      const seed=portalSeed();if(seed){const vertical=seed.height>seed.width;pair.forEach((d,i)=>{d.x=((seed.positions?.[i]?.x??(seed.left+seed.width*(vertical ? .5 : i ? .69 : .31)))-originX)/unit;d.y=((seed.positions?.[i]?.y??(seed.top+seed.height*(vertical ? (i ? .69 : .31) : .5)))-originY)/unit;d.vx=(i?-1:1)*speed*.7;d.vy=(i?1:-1)*speed*.7;contain(d,width,height,bodyRadius);});}
      }
      arrival=null;
     }
@@ -1003,7 +1005,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const desktopMenu=(!bounded||calm)&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
-  const speedLimited=desktopMenu||calm;
+  const speedLimited=true; // All decorative pairs share a real pixel-speed ceiling.
   const tempo=desktopMenu ? .28 : calm ? .65 : 1;
   const realElapsed=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;
   const elapsed=realElapsed*tempo;last=now;if(now-lastMap>230||settingsOpening||((settingsMenu&&!settingsMenu.hidden)&&now-lastMap>40)){lastMap=now;mapObstacles();}
@@ -1043,6 +1045,10 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
     d.extraSpeed=x+((d.extraTarget??0)-x)*Math.min(1,elapsed*7);
     if(d.extraSpeed<.004)d.extraSpeed=0;
     d.impactFactor=1+d.extraSpeed;
+    if(d.extraSpeed<.004&&!settingsPushes.has(d)&&unit>0){
+     const n=Math.hypot(d.vx,d.vy),target=DECORATIVE_CRUISE_SPEED/(unit*tempo);
+     if(n>1e-6){d.vx*=target/n;d.vy*=target/n;}
+    }
     scatter=Math.max(scatter,d.extraSpeed);
    }
    const contact=d=>{
@@ -1056,7 +1062,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
      // A restored pose or collision may carry a large impact multiplier.
      // Cap the actual screen-space velocity, without changing the stored pose.
      const fastest=speedLimited?Math.max(...pair.map(d=>Math.hypot(d.vx,d.vy)*(d.impactFactor??1)*unit*tempo)):0;
-     const movementScale=speedLimited?Math.min(1,(desktopMenu?65:95)/Math.max(1,fastest)):1;
+     const movementScale=speedLimited?Math.min(1,DECORATIVE_SPEED_CAP/Math.max(1,fastest)):1;
      if(advanceOrbitPair(pair,width,dt/steps*movementScale,height,blocks,bodyRadius,contact,settingsPushes)){
      pair.forEach(contact);
      if(landscape)spinKick=Math.max(spinKick,.38);

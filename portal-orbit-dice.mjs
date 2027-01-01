@@ -1,7 +1,7 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=reading-world-776';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=uniform-780';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
-export function findDiceArena(view, boxes, edge){
+export function findDiceArena(view, boxes, edge, minimum=1.9, stretch=3.25){
  const {left,top,right,bottom}=view;
  const ob=boxes.map(b=>({left:Math.max(left,b.left-.5),right:Math.min(right,b.right+.5),
   top:Math.max(top,b.top-.5),bottom:Math.min(bottom,b.bottom+.5)}))
@@ -10,12 +10,12 @@ export function findDiceArena(view, boxes, edge){
  let best=null;
  for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++){
   const a=xs[i],b=xs[j],w=b-a;
-  if(w<edge*1.9)continue;
+  if(w<edge*minimum)continue;
   let y=top;
   const strips=ob.filter(r=>r.left<b&&r.right>a).sort((a,b)=>a.top-b.top);
   for(const r of [...strips,{top:bottom,bottom}]){
    const h=r.top-y,score=w*h;
-   if(h>=edge*1.9&&Math.max(w,h)>=edge*3.25&&(!best||score>best.score))best={left:a,top:y,width:w,height:h,score};
+   if(h>=edge*minimum&&Math.max(w,h)>=edge*stretch&&(!best||score>best.score))best={left:a,top:y,width:w,height:h,score};
    y=Math.max(y,r.bottom);
   }
  }
@@ -23,7 +23,7 @@ export function findDiceArena(view, boxes, edge){
 }
 
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
-const reading=root.classList.contains('nd-reading-page');
+const reading=true; // Every portal uses the same document-anchored decoration.
 const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===window.self)){
@@ -42,12 +42,11 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
  const measure=()=>{
   raf=0;
   const viewport=window.visualViewport, x=viewport?.offsetLeft||0,y=viewport?.offsetTop||0;
-  const brand=main.querySelector('nardino-logo'), b=brand&&(friendsLane?brand.getBoundingClientRect():visible(brand));
+  const brand=main.querySelector('nardino-logo')||body.querySelector(':scope > nardino-logo.nd-portal-logo'), b=brand&&visible(brand);
   const denied=root.matches('[data-access="pending"],[data-access="error"]')||
    (main.matches('.portal-page')&&root.dataset.nardinoAccess&&root.dataset.nardinoAccess!=='granted');
   const blocked=body.matches('[data-account-loading]')||denied||!b||b.width<2||reduce.matches||
-   !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')||
-   !!document.activeElement?.matches('input,select,textarea,[contenteditable="true"]');
+   !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])');
   if(blocked){hide();return;}
   const size=orbitLogoEdge(undefined,b.width,b.height),die=brand.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect();
   const edge=die?.width>size*.65&&die.width<size*1.35?die.width:size;
@@ -55,16 +54,17 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   const pad=getComputedStyle(gauge),inset=k=>(parseFloat(pad[k])||0)+.5;
   const view={left:x+inset('paddingLeft'),top:y+inset('paddingTop'),
     right:x+(viewport?.width??innerWidth)-inset('paddingRight'),bottom:y+(viewport?.height??innerHeight)-inset('paddingBottom')};
-  const inner=[...main.children].flatMap(el=>el.matches('nav,.portal-top,[data-game-header]')?[]:
+  const inner=[...main.children].flatMap(el=>el.matches('nav,.portal-top,[data-game-header],.nd-friends-orbit-lane,.nd-friend-visually-hidden')?[]:
    el.matches(reading?'#account,#portalPage,#newsPage,#legal':'#account,#portalPage')&&el.children.length?[...el.children]:[el]);
   const readingRect=el=>{
    const r=visible(el);if(!reading||!r||!el.matches('h1,h2,h3,p')||el.children.length)return r;
    const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect();return text.width>1&&text.height>1?text:r;
   };
-  const boxes=[b,...[...inner,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
+  const friendPanels=friendsLane?[...main.querySelectorAll('.nd-friend-nav,.nd-friend-lookup,.nd-friend-heading,.nd-friend-scroll,.nd-friend-requests,.nd-friend-search-result')]:inner.flatMap(el=>el.id==='bgAccountProgress'?[...el.querySelectorAll('p,h2,details,ol,button')]:[el]);
+  const boxes=[b,...[...friendPanels,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
    .map(readingRect).filter(Boolean)];
   let a;
-  if(friendsLane){
+  if(friendsLane&&!reading){
    const lane=friendsLane.getBoundingClientRect();
    const left=Math.max(view.left,lane.left),right=Math.min(view.right,lane.right);
    const top=Math.max(view.top,lane.top,b.bottom+2),bottom=Math.min(view.bottom,lane.bottom);
@@ -78,6 +78,13 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
    const top=view.top-(window.scrollY||0),world={left:view.left,top,right:view.right,bottom:top+readingHeight};
    readingBoxes=boxes.slice(1).filter(r=>r.right>world.left&&r.left<world.right&&r.bottom>world.top&&r.top<world.bottom);
    readingSeed=findDiceArena(world,boxes,edge);
+   if(!readingSeed){
+    const one=findDiceArena(world,boxes,edge,1.65,1.65);
+    if(one){const x=one.left+one.width/2,y=one.top+one.height/2,margin=edge*.92;
+     const other=findDiceArena(world,[...boxes,{left:x-margin,right:x+margin,top:y-margin,bottom:y+margin}],edge,1.65,1.65);
+     if(other)readingSeed={positions:[{x,y},{x:other.left+other.width/2,y:other.top+other.height/2}]};
+    }
+   }
    if(!readingSeed||world.bottom<=view.top){hide();return;}
    a={left:world.left,top:world.top,width:world.right-world.left,height:readingHeight};
   }else a=findDiceArena(view,boxes,edge);

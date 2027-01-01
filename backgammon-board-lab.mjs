@@ -5,7 +5,7 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=749';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=player-session-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit,prepareSettingsMotion,layoutSettingsRows} from './menu-orbit-dice.mjs?v=766';
+import {mountMenuOrbit,prepareSettingsMotion,layoutSettingsRows} from './menu-orbit-dice.mjs?v=uniform-780';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
@@ -1790,7 +1790,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  const diceTool=makeToolsButton(localized('Dice','تاس'));
  const learningTool=document.createElement('a');
  const learningURL=new URL('/NARDINO-BG/library.html',location.href);
- learningURL.searchParams.set('section','learning');
+ learningURL.searchParams.set('section','learning');learningURL.searchParams.set('v','780');
  learningURL.searchParams.set('group','backgammon');
  learningURL.searchParams.set('lang',document.documentElement.lang);
  learningTool.href=learningURL.href;
@@ -1798,7 +1798,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:document.documentElement.lang,v:'441'});
+ historyURL.search=new URLSearchParams({lang:document.documentElement.lang,v:'780'});
  historyTool.href=historyURL.href;
  historyTool.textContent=localized('Match History','سابقهٔ بازی‌ها');
  historyTool.addEventListener('click',()=>toggleTools(false));
@@ -1810,7 +1810,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  const shareMenuIcon=document.createElement('span');shareMenuIcon.className='nd-menu-share-icon';shareMenuIcon.innerHTML=shareGlyph;shareTool.prepend(shareMenuIcon);
  shareTool.setAttribute('aria-haspopup','dialog');
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
- const accountTool=menuLink('./account.html','Account','حساب کاربری');
+ const accountTool=menuLink('./account.html?v=780','Account','حساب کاربری');
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
  const language=makeMenuLanguagePanel({document,selected:document.documentElement.lang,onSelect:code=>{
   try{localStorage.setItem('nardino-language',code);localStorage.setItem('nardino_lang',code);}catch{}
@@ -1884,7 +1884,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  modes.dataset.launcherCount=String(Object.values(launcherBindings).filter(x=>!x.node.hidden).length);
  mountWebInstall(modes,fa);
  const openComingShop=event=>{event.preventDefault();toggleTools(false);goPanel('shop');};shopTool.addEventListener('click',openComingShop);shopShortcut.addEventListener('click',openComingShop);
- const friendsTool=menuLink('./contacts.html?v=540','Friends','دوستان'),newsTool=menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),feedbackTool=menuLink('./feedback.html?v=777','Feedback','بازخورد'),contactTool=menuLink('./contact.html?v=538','Contact Us','تماس با ما'),legalTool=menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها');
+ const friendsTool=menuLink('./contacts.html?v=780','Friends','دوستان'),newsTool=menuLink('./news.html?v=780','News & Announcements','اخبار و اعلان‌ها'),feedbackTool=menuLink('./feedback.html?v=780','Feedback','بازخورد'),contactTool=menuLink('./contact.html?v=780','Contact Us','تماس با ما'),legalTool=menuLink('./legal.html?v=780','Legal & Policies','قوانین و سیاست‌ها');
  toolsMenu.append(mainMenu,accountTool,friendsTool,shopTool,boardTool,diceTool,historyTool,learningTool,newsTool,feedbackTool,contactTool,shareTool,legalTool,soundSettings,language);
  const toolsBindings={'main-menu':bindTitle(mainMenu),account:bindTitle(accountTool),friends:bindTitle(friendsTool),shop:bindTitle(shopTool),board:bindTitle(boardTool),dice:bindTitle(diceTool),history:bindTitle(historyTool),learning:bindTitle(learningTool),news:bindTitle(newsTool),feedback:bindTitle(feedbackTool),contact:bindTitle(contactTool),share:{node:shareTool,title:text=>{const label=[...shareTool.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(label)label.nodeValue=text;}},legal:bindTitle(legalTool),sounds:bindTitle(soundSettings,soundHeading),language:bindTitle(language,language.querySelector('.lab-language-title'))};
  applyPublishedMenu(publishedMenu,'tools',toolsMenu,toolsBindings,root.lang);

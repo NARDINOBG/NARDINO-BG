@@ -6,17 +6,18 @@ html.nd-reading-page{
 html.nd-reading-page body.nd-board-page{
  position:relative;min-height:100dvh;height:auto;max-height:none;overflow:visible;
 }
-html.nd-reading-page body.nd-board-page>main.portal-page{
+html.nd-reading-page body.nd-board-page>main:is(.portal-page,.bg-wrap){
  box-sizing:border-box;height:auto;min-height:0;max-height:none;overflow:visible;
  padding-left:max(clamp(12px,4vw,32px),env(safe-area-inset-left,0px));
  padding-right:max(clamp(12px,4vw,32px),env(safe-area-inset-right,0px));
  padding-bottom:max(clamp(12px,4vw,32px),env(safe-area-inset-bottom,0px));
 }
-html.nd-reading-page body.nd-board-page>main.portal-page>.portal-top{
+html.nd-reading-page body.nd-board-page>main:is(.portal-page,.bg-wrap)>:is(.portal-top,[data-game-header]){
  position:static!important;
  min-height:max(0px,calc(var(--nd-fixed-content-top) - 15px),calc(var(--nd-fixed-content-top) - clamp(12px,4vw,32px)));
 }
-html.nd-reading-page body.nd-board-page .portal-top nardino-logo{
+html.nd-reading-page body.nd-board-page :is(.portal-top,[data-game-header]) nardino-logo,
+html.nd-reading-page body.nd-board-page>.nd-portal-logo{
  /* Body is the document anchor, keeping the existing first-screen geometry. */
  position:absolute!important;
 }
@@ -28,7 +29,9 @@ html.nd-reading-page body.nd-board-page button.nardino-toolbar-button:is(.site-b
 html.nd-reading-page .library-scroll{
  position:static;min-width:0;max-height:none;overflow:visible;
 }
-@media(min-width:900px){html.nd-reading-page body.nd-board-page>main.portal-page{
+@media(min-width:900px){html.nd-reading-page body.nd-board-page>main:is(.portal-page,.bg-wrap){
  padding-left:max(24px,env(safe-area-inset-left,0px))!important;
  padding-right:max(24px,env(safe-area-inset-right,0px))!important;
 }}
+/* Account already has a normal-flow header with a locally positioned logo. */
+html.nd-reading-page body.nd-account-page>main.portal-page>.portal-top{position:relative!important}
