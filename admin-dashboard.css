@@ -14,3 +14,20 @@ body.nd-admin{color:#f9edda;background:#632821 radial-gradient(70rem 40rem at 65
 .nd-admin .guide label{display:grid;gap:.35rem}
 .nd-admin :is(a,button,input,select,textarea):focus-visible{outline:2px solid #f8c87c;outline-offset:3px}
 @media(max-width:470px){.nd-admin .portal-page{width:calc(100% - 1.1rem)}.nd-admin .admin-overview{gap:.35rem}.nd-admin .admin-count{padding:.55rem .4rem;font-size:.78rem}.nd-admin .admin-actions>*{flex:1 1 8rem;text-align:center}}
+/* The Admin header uses the same animated NARDINO logo dimensions as interior pages,
+   centered in normal flow so short landscape screens can scroll without overlap. */
+.nd-admin .portal-top{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:.45rem}
+.nd-admin .portal-top .logo-link{display:grid;place-items:center;width:100%;margin:0;order:0}
+.nd-admin .portal-top nardino-logo{display:block!important;position:static!important;inset:auto!important;width:min(48vw,clamp(146px,28.9vw,248px),53dvh)!important;max-width:100%!important;height:auto!important;aspect-ratio:1.48!important;transform:none!important;translate:none!important;scale:1!important;margin:0 auto!important}
+.nd-admin .portal-top .portal-nav-controls{justify-self:center;margin:0!important}
+.nd-admin h1{text-align:center;margin-block:.5rem 1rem}
+.nd-admin .admin-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem}
+.nd-admin .admin-actions a{display:flex;align-items:center;justify-content:center;text-align:center}
+
+/* Candidate selector is not an email/login field; keep its readable dark theme on focus. */
+.nd-admin #verified-administrator-candidate,.nd-admin input[name=administrator-candidate-filter],
+.nd-admin #verified-administrator-candidate:focus,.nd-admin input[name=administrator-candidate-filter]:focus{
+ color:#fff!important;background:#12223b!important;border:1px solid #b99759;border-radius:8px;padding:.6rem .75rem;min-width:0;width:100%;color-scheme:dark;
+}
+.nd-admin #verified-administrator-candidate option{background:#12223b;color:#fff}
+.nd-admin input[name=administrator-candidate-filter]:-webkit-autofill{-webkit-text-fill-color:#fff!important;-webkit-box-shadow:0 0 0 1000px #12223b inset!important}

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {presets,isTournamentTestSite,previewPayload,nearestPresetOccurrence} from '../backgammon-online/tournament-preview-model.mjs';
+assert.equal(presets.length,5);
+assert.equal(isTournamentTestSite({hostname:'nardinobg.github.io',pathname:'/NARDINO-BG/backgammon-online/tournaments.html'}),true);
+assert.equal(isTournamentTestSite({hostname:'nardino.games',pathname:'/NARDINO-BG/backgammon-online/tournaments.html'}),false);
+const input={preset:'three-day',title:'  Test Open  ',start:'2027-06-01T09:00',end:'2027-06-03T22:00'};
+const now=Date.parse('2027-01-01');
+assert.equal(previewPayload(input,now).p_title,'Test Open');
+assert.equal(previewPayload(input,now).p_start,'2027-06-01T09:00:00.000Z');
+assert.equal(previewPayload({...input,end:'2027-01-01T10:00'},now),null);
+assert.equal(previewPayload({...input,preset:'custom'},now),null);
+assert.equal(nearestPresetOccurrence([{program_key:'three-day',starts_at:'2027-01-04T01:00Z',archived_at:'2027-01-01'},{program_key:'three-day',starts_at:'2027-01-11T01:00Z'}],'three-day',now).starts_at,'2027-01-11T01:00Z');
+console.log('Preview schedule model passed');

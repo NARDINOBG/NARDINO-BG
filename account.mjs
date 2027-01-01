@@ -426,7 +426,9 @@ function signInForm(box){
     throw new Error(l('This verified account has no admin permission.','این حساب تأییدشده مجوز مدیریت ندارد.'));
    const admin=await request('/auth/v1/user',{token:next.access_token});
    session=next;resume=false;save();sessionStorage.setItem('nardino-admin-unlock',admin.id);
-   location.replace('./admin.html');return;
+   const target=new URL('./admin.html',location.href);
+   try{const requested=new URL(new URLSearchParams(location.search).get('return')||'',location.href);if(requested.origin===target.origin&&requested.pathname===target.pathname){if(['#admin-analytics','#messages','#ratings','#editor','#administrators'].includes(requested.hash))target.hash=requested.hash;const lang=requested.searchParams.get('lang');if(supportedLanguages.includes(lang))target.searchParams.set('lang',lang);}}catch{}
+   location.replace(target.href);return;
   }
   session=next;
   resume=keepOnDevice;

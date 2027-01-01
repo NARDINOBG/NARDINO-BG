@@ -2,6 +2,11 @@ import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=288';
 import {origin,key} from '/NARDINO-BG/nardino-auth-config.mjs';
 import {accountURL,verifiedSession} from '/NARDINO-BG/portal-session.mjs';
 import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs?v=bg-tour-cards1';
+import {isTournamentTestSite} from './tournament-preview-model.mjs?v=1';
+import {tournamentText} from './tournament-admin-locales.mjs?v=4';
+const stage=isTournamentTestSite(location);
+let previewItems=[],previewUnavailable=false;
+const pt=key=>tournamentText(key,document.documentElement.lang||'en');
 
 const params=new URLSearchParams(location.search);
 const id=params.get('t');
@@ -107,6 +112,14 @@ function tournamentCard(event){
 }
 function render(){
  root.replaceChildren();
+ if(stage&&!id&&(!recognized||recognized==='upcoming')){
+  const preview=panel(pt('Test tournaments'));
+  preview.id='test-tournaments';
+  preview.append(E('p',pt('Test only · registration disabled')));
+  if(previewUnavailable)preview.append(E('p',pt('Test tournament data unavailable.')));
+  for(const item of previewItems){const card=panel(item.title,E('p',pt('Start date and time (GMT)')+' · '+time(item.starts_at,'UTC')),E('p',pt('End date and time (GMT)')+' · '+time(item.ends_at,'UTC')));preview.append(card);}
+  root.append(preview);
+ }
  categories.hidden=Boolean(recognized||id);
  updateCards();
  back.href=participant&&detail?urlFor(detail.event):detail?route+'?group='+group(detail.event):recognized||id?groupURL(null):'/NARDINO-BG/backgammon.html';
@@ -254,6 +267,7 @@ async function loadFeed(){
   if(id&&!uuid.test(id)){status.textContent=local('Tournament not found.','تورنمنت پیدا نشد.');return;}
   const tournamentQuery=()=>client.from('nardino_tournaments').select('*').order('starts_at').order('id');
   const rows=id?await result(tournamentQuery().eq('id',id)):await pages(tournamentQuery);
+  if(stage&&!id){try{const received=await result(client.rpc('nardino_tournament_preview_list'));if(!Array.isArray(received))throw Error('Unavailable');previewItems=received;previewUnavailable=false;}catch{previewItems=[];previewUnavailable=true;}}
   events=rows.filter(event=>!event.archived_at&&event.schedule_state!=='cancelled'&&event.status!=='cancelled'&&!/^big\s+win(?:\s+big\s+win)*$/i.test(event.title.trim()));
   let message='';
   if(id){

@@ -144,7 +144,7 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    if(offset+40<data.total){const next=node('button',l('Next','بعدی'));next.type='button';next.onclick=()=>void loadAccounts(filter,offset+40);accountList.append(next);}
   }catch{if(request!==accountGeneration)return;accountList.replaceChildren(header(),node('p',l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.')));}
  }
- const refreshOpenAccounts=()=>{if(accountView&&!accountList.hidden&&!moderationDialogOpen()&&document.visibilityState==='visible'&&Date.now()-lastAccountRefresh>5000)void loadAccounts(accountView.filter,accountView.offset);};
+ const refreshOpenAccounts=()=>{if(root.isConnected&&accountView&&!accountList.hidden&&!moderationDialogOpen()&&document.visibilityState==='visible'&&Date.now()-lastAccountRefresh>5000)void loadAccounts(accountView.filter,accountView.offset);};
  document.addEventListener('visibilitychange',refreshOpenAccounts);window.addEventListener('focus',refreshOpenAccounts);window.addEventListener('pageshow',refreshOpenAccounts);
  async function fetchGuestCount(current){
   try{
@@ -229,5 +229,7 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
   }finally{if(current===generation)refresh.disabled=false;}
  }
  period.onchange=env.onchange=refresh.onclick=()=>void load();
- void load();return section;
+ void load();
+ section.disposeAnalytics=()=>{generation++;detailGeneration++;countryGeneration++;accountGeneration++;accountView=null;document.removeEventListener('visibilitychange',refreshOpenAccounts);window.removeEventListener('focus',refreshOpenAccounts);window.removeEventListener('pageshow',refreshOpenAccounts);style.remove();};
+ return section;
 }

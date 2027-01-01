@@ -4,30 +4,17 @@
 <style>
 .admin-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-block:12px}
 .admin-fields label{display:grid;gap:5px}.admin-fields :is(input,select,textarea),.admin-select{max-width:100%;padding:8px;background:#142137;color:#fff2cd;border:1px solid #906e44;border-radius:7px;font:inherit}
-.admin-fields input[type=checkbox]{justify-self:start}.bg-panel form{margin-block:12px}.bg-panel button{margin-inline-end:8px}
+.preview-form{border:1px solid #906e44;border-radius:10px;padding:12px;margin:12px 0}.preview-form h3{margin:0;color:#e7c17a}.admin-fields input[type=checkbox]{justify-self:start}.bg-panel form{margin-block:12px}.bg-panel button{margin-inline-end:8px}
 </style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=admin-back-2"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head>
 <body class="bg-page"><main class="bg-wrap">
 <header data-game-header data-back="../admin.html"></header>
 <h1 class="bg-title">Tournament administration</h1>
 <p id="notice" role="status">Checking tournament administration…</p><p id="previewNote" hidden></p><button id="refresh" type="button" class="bg-button" hidden>Refresh</button><a id="login" class="bg-button" hidden>Sign in as tournament administrator</a>
-<section class="bg-panel" id="schedulePanel" hidden>
-<h2>Recurring tournaments</h2><p>Schedule time zone · Australia/Melbourne</p>
-<form id="templateForm"><div class="admin-fields">
-<label>Series<select name="series"></select></label><label>Recurring days (fixed)<output id="recurringDays"></output></label><label>Next scheduled tournament<output id="nextTournament"></output></label><label>Starts<input name="start" type="time" required></label><label>Ends<input name="end" type="time" required></label>
-<label>Generate future tournaments<input name="enabled" type="checkbox"></label>
-</div><p>Recurring schedules change times, not dates. Choose a tournament below to set specific dates.</p><button class="bg-button">Save recurring schedule</button></form>
-</section>
 <section class="bg-panel" id="eventsPanel" hidden>
-<h2>Tournaments</h2><p>Select an existing tournament or create a new one.</p><label>Tournament <select id="event" class="admin-select"></select></label><button type="button" class="bg-button" id="newEvent">New tournament</button>
-<p>Event dates use GMT; registration dates are separate.</p><form id="eventForm" hidden><div class="admin-fields">
-<label>Name<input name="title" minlength="3" maxlength="100" required></label>
-<label>Start date and time (GMT)<input name="start" type="datetime-local" required></label><label>End date and time (GMT)<input name="end" type="datetime-local" required></label>
-<button type="button" id="threeDay" class="bg-button">Set end on third day</button><label>Registration opens (GMT)<input name="opens" type="datetime-local" required></label><label>Registration closes (GMT)<input name="closes" type="datetime-local" required></label>
-<label>Draw format<select name="format"><option value="">Automatic</option><option value="league">Round robin</option><option value="double_elimination">Double elimination</option><option value="single_elimination">Single elimination</option></select></label>
-<label>Match target<select name="target"><option value="">Automatic</option><option value="1">Single game</option><option value="3">3 points</option><option value="5">5 points</option><option value="9">9 points</option></select></label>
-<label>Tournament rules<textarea name="rules" maxlength="2000"></textarea></label>
-</div><button class="bg-button" id="saveEvent">Save tournament</button><button type="button" class="bg-button" id="archiveEvent">Remove from schedule</button></form>
-<div id="results"></div>
+<h2>Tournament</h2>
+<p id="previewExplanation">Test publication only. These tournaments appear on the test site; no real registrations or matches.</p>
+<div id="tournamentForms"></div>
+<button type="button" class="bg-button" id="addTournament">Add Tournament</button>
 </section>
 
-</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script type="module" src="./tournament-program-admin.mjs?v=date-range-2"></script></body></html>
+</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script type="module" src="./tournament-program-admin.mjs?v=preview-form-1"></script></body></html>
