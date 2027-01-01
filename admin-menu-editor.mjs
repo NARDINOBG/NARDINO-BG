@@ -1,9 +1,9 @@
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {languages} from './academy-locales.mjs';
-import {MENU_DEFINITIONS,MENU_GROUPS,defaultMenuConfig,validateMenuConfig,moveMenuEntry,setMenuHidden,setMenuText,completeMenuTranslationBatch,isMenuTestSite} from './menu-management-config.mjs?v=764';
+import {MENU_DEFINITIONS,MENU_GROUPS,defaultMenuConfig,validateMenuConfig,moveMenuEntry,setMenuHidden,setMenuText,completeMenuTranslationBatch,isMenuTestSite} from './menu-management-config.mjs?v=767';
 const app=document.getElementById('menu-admin-app'),status=document.getElementById('menu-admin-status');
-import {resolveEditorLanguage,editorText,editorError,editorLocalizedError} from './admin-menu-locales.mjs?v=764';
+import {resolveEditorLanguage,editorText,editorError,editorLocalizedError} from './admin-menu-locales.mjs?v=767';
 let preferred;try{preferred=localStorage.getItem('nardino-language')}catch{}
 const initialLocale=resolveEditorLanguage(preferred,new URLSearchParams(location.search).get('lang'));
 const l=(en)=>editorText(locale,en);
@@ -31,6 +31,7 @@ const save=button(l('Save draft','ذخیره پیش‌نویس'),()=>void run(as
 }));
 const publish=button(l('Save & Publish','ذخیره و انتشار'),()=>void run(async()=>{
  if(revision===null||!isMenuTestSite(location.href))return;
+ if(MENU_GROUPS.some(group=>config[group].every(entry=>entry.hidden))&&!confirm(l('All buttons in a menu are hidden. Publish anyway?')))return;
  if(!confirm(l('Translate changed menu labels into the remaining languages and publish to test-site visitors?','متن‌های تغییرکرده به زبان‌های باقی‌مانده ترجمه و منو برای همه منتشر شود؟')))return;
  editorStatus.textContent=l('Translating changed menu labels…','ترجمه متن‌های تغییرکرده منو…');
  const next=await completeMenuTranslationBatch(config,pendingTranslations,translateLabelsBatch);
@@ -43,10 +44,11 @@ const publish=button(l('Save & Publish','ذخیره و انتشار'),()=>void r
  loadState(result);editorStatus.textContent=l('Published. All 11 languages updated.','منتشر شد. هر ۱۱ زبان به‌روزرسانی شد.');
 }));
 const reload=button(l('Reload saved draft','بارگیری پیش‌نویس'),()=>void run(async()=>{if(dirty&&!confirm(l('Discard unsaved edits?','تغییرات ذخیره‌نشده حذف شود؟')))return;loadState(await api('nardino_menu_admin_state'));}));
+const restore=button(l('Restore default menus'),()=>{if(!confirm(l('Restore all default labels, order and visibility in the draft?')))return;pendingTranslations={};activeEdit=null;changed(defaultMenuConfig());});
 const columns=make('div',undefined,'menu-editor-columns');
-toolbar.append(select,save,publish,reload);app.append(toolbar,editorStatus,columns);
-function updateUI(){document.documentElement.lang=locale;document.documentElement.dir=['fa','ar'].includes(locale)?'rtl':'ltr';document.title='NARDINO · '+l('Menus');document.querySelector('#menu-admin-heading').textContent=l('Menus');const back=document.querySelector('#menu-admin-back');back.textContent='← '+l('Admin');back.href='./admin.html?lang='+encodeURIComponent(locale)+'#editor';document.querySelector('#menu-admin-main').textContent=l('Main Menu');document.querySelector('#menu-admin-main').href='./backgammon-board-lab.html?entry=1&menu=1&lang='+encodeURIComponent(locale);select.setAttribute('aria-label',l('Preview and edit language'));save.textContent=l('Save draft');publish.textContent=l('Save & Publish');reload.textContent=l('Reload saved draft');if(!app.hidden)status.textContent=l('Edit draft menus. Essential actions and original routes cannot be removed.');}
-function controls(){columns.inert=busy;save.disabled=busy||revision===null||!dirty||!validateMenuConfig(config);publish.disabled=busy||revision===null||!validateMenuConfig(config);reload.disabled=busy;select.disabled=busy;}
+toolbar.append(select,save,publish,reload,restore);app.append(toolbar,editorStatus,columns);
+function updateUI(){document.documentElement.lang=locale;document.documentElement.dir=['fa','ar'].includes(locale)?'rtl':'ltr';document.title='NARDINO · '+l('Menus');document.querySelector('#menu-admin-heading').textContent=l('Menus');const back=document.querySelector('#menu-admin-back');back.textContent='← '+l('Admin');back.href='./admin.html?lang='+encodeURIComponent(locale)+'#editor';document.querySelector('#menu-admin-main').textContent=l('Main Menu');document.querySelector('#menu-admin-main').href='./backgammon-board-lab.html?entry=1&menu=1&lang='+encodeURIComponent(locale);select.setAttribute('aria-label',l('Preview and edit language'));save.textContent=l('Save draft');publish.textContent=l('Save & Publish');reload.textContent=l('Reload saved draft');restore.textContent=l('Restore default menus');if(!app.hidden)status.textContent=l('All menu buttons can be hidden. Original routes stay intact.');}
+function controls(){columns.inert=busy;save.disabled=busy||revision===null||!dirty||!validateMenuConfig(config);publish.disabled=busy||revision===null||!validateMenuConfig(config);reload.disabled=busy;restore.disabled=busy||revision===null;select.disabled=busy;}
 async function run(fn){if(busy)return;busy=true;controls();try{await fn()}catch(e){editorStatus.textContent=l('Not completed: ')+editorError(locale,e);}finally{busy=false;controls();}}
 function changed(next){config=next;dirty=JSON.stringify([config,pendingTranslations])!==saved;editorStatus.textContent=l('Unsaved draft · test menu unchanged.','پیش‌نویس ذخیره‌نشده؛ منوی عمومی تغییر نکرده است.');render();}
 async function translateLabelsBatch(items){
@@ -81,10 +83,10 @@ function render(){
    const row=make('div',undefined,'menu-editor-controls'),drag=button('☰',()=>{});drag.className='drag';drag.draggable=true;drag.setAttribute('aria-label',l('Drag to reorder','برای جابه‌جایی بکشید'));
    drag.ondragstart=e=>{dragged={group,id:entry.id};e.dataTransfer?.setData('text/plain',entry.id);};drag.ondragend=()=>{dragged=null;};item.ondragover=e=>{if(dragged?.group===group)e.preventDefault();};item.ondrop=e=>{if(dragged?.group!==group)return;e.preventDefault();const id=dragged.id;dragged=null;changed(moveMenuEntry(config,group,id,index));};
    const up=button('↑',()=>changed(moveMenuEntry(config,group,entry.id,index-1))),down=button('↓',()=>changed(moveMenuEntry(config,group,entry.id,index+1)));up.disabled=index===0;down.disabled=index===config[group].length-1;up.setAttribute('aria-label',l('Move up','حرکت به بالا'));down.setAttribute('aria-label',l('Move down','حرکت به پایین'));
-   const hide=button(entry.hidden?l('Show','نمایش'):l('Hide','پنهان'),()=>changed(setMenuHidden(config,entry.id,!entry.hidden)));hide.disabled=def.protected;
-   const remove=button(l('Delete from menu','حذف از منو'),()=>changed(setMenuHidden(config,entry.id,true)));remove.disabled=def.protected||entry.hidden;remove.title=l('Hides only; original route is preserved','فقط پنهان می‌شود؛ مسیر اصلی محفوظ است');
+   const hide=button(entry.hidden?l('Show','نمایش'):l('Hide','پنهان'),()=>changed(setMenuHidden(config,entry.id,!entry.hidden)));
+   const remove=button(l('Delete from menu','حذف از منو'),()=>changed(setMenuHidden(config,entry.id,true)));remove.title=l('Hides only; original route is preserved','فقط پنهان می‌شود؛ مسیر اصلی محفوظ است');
    const edit=button(l('Edit labels','ویرایش متن'),()=>{activeEdit=activeEdit===entry.id?null:entry.id;render();});
-   row.append(drag,up,down,hide,remove,edit);if(def.protected)row.append(make('small',l('Protected','محافظت‌شده'),'menu-editor-protected'));if(review)row.append(make('small',review.remaining.length+' '+l('languages need review','زبان نیاز به بررسی دارد'),'menu-editor-protected'));item.append(row);
+   row.append(drag,up,down,hide,remove,edit);if(review)row.append(make('small',review.remaining.length+' '+l('languages need review','زبان نیاز به بررسی دارد'),'menu-editor-protected'));item.append(row);
    if(activeEdit===entry.id){
     const fields=make('div',undefined,'menu-editor-edit'),title=make('input');title.value=entry.titles[locale];title.maxLength=80;
     const titleLabel=make('label',l('Title','عنوان'));titleLabel.append(title);fields.append(titleLabel);
@@ -103,6 +105,6 @@ updateUI();status.textContent=l('Checking administrator access…');
 if(!isMenuTestSite(location.href)){status.textContent=l('Test site only');}else try{
  const session=await verifiedAdminSession();
  if(!session||sessionStorage.getItem('nardino-admin-unlock')!==session.user.id||!await api('nardino_admin_enter')){status.textContent=l('Administrator sign-in required.','ورود مدیر لازم است.');const a=make('a',l('Sign in to Admin','ورود مدیر'));a.href='./account.html?admin=1&return='+encodeURIComponent(location.pathname+location.search);status.append(' ',a);}
- else{app.hidden=false;status.textContent=l('Edit draft menus. Essential actions and original routes cannot be removed.','منوهای پیش‌نویس را ویرایش کنید. مسیرهای ضروری حذف نمی‌شوند.');render();
+ else{app.hidden=false;status.textContent=l('All menu buttons can be hidden. Original routes stay intact.','منوهای پیش‌نویس را ویرایش کنید. مسیرهای ضروری حذف نمی‌شوند.');render();
  try{loadState(await api('nardino_menu_admin_state'));}catch{editorStatus.textContent=l('Menu storage is not enabled yet. Preview only; publication disabled.','ذخیره منو هنوز فعال نیست. فقط پیش‌نمایش؛ انتشار غیرفعال است.');controls();}}
 }catch(e){status.textContent=l('Could not verify admin access.','دسترسی مدیر تأیید نشد.');}

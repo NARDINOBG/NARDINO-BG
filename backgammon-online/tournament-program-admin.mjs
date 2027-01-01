@@ -1,13 +1,19 @@
-import '/backgammon-shell.mjs?v=rtl-fix';
-import {origin,key} from '/nardino-auth-config.mjs';
-import {accountURL,verifiedSession} from '/portal-session.mjs';
+import '../backgammon-shell.mjs?v=rtl-fix';
+import {origin,key} from '../nardino-auth-config.mjs';
+import {accountURL,verifiedSession,verifiedAdminSession} from '../portal-session.mjs?v=player-session-1';
+import {installAdminBack,adminBackLabel} from '../admin-back.mjs?v=2';
+import {tournamentText,localizeTournamentAdmin} from './tournament-admin-locales.mjs?v=1';
 
 const $=id=>document.getElementById(id);
 const fields=id=>$(id).elements;
 const iso=value=>value?new Date(value+'Z').toISOString():null;
 const inputDate=value=>value?new Date(value).toISOString().slice(0,16):'';
 let db, access, events=[];
-let eventId='',templateId='',draftId='';
+let eventId='',templateId='';
+const staging=location.hostname==='nardinobg.github.io'&&location.pathname.startsWith('/NARDINO-BG/');
+const delegateMode=new URLSearchParams(location.search).get('delegate')==='1';
+const t=key=>tournamentText(key,document.documentElement.lang);
+installAdminBack(adminBackLabel());localizeTournamentAdmin();
 async function data(request){
  const {data,error}=await request;
  if(error)throw error;
@@ -27,29 +33,20 @@ function tasks(form,run){
  });
 }
 async function action(run,button){
+ if(staging){note(t('Preview changes cannot be saved to the live schedule.'));return;}
  if(button)button.disabled=true;
- try{await run();await load();note('Saved.');}
- catch(error){note(error.message||'The operation could not be completed.');}
+ try{await run();await load();note(t('Saved.'));}
+ catch(error){note(t('The operation could not be completed.'));}
  finally{if(button)button.disabled=false;}
 }
 function fillTemplate(){
- const item=access.templates.find(t=>t.key===fields('templateForm').series.value);
+ const item=(access?.templates||[]).find(t=>t.key===fields('templateForm').series.value);
+ if(!item){templateId='';note(t('No recurring schedules found.'));return;}
  templateId=item.key;
  const form=fields('templateForm');
  form.start.value=item.start_time.slice(0,5);form.end.value=item.end_time.slice(0,5);
  form.start.readOnly=form.end.readOnly=item.key==='monthly';
  form.enabled.checked=item.enabled;
-}
-function fillPaid(){
- draftId=$('paid').value;
- const item=access.paid_drafts?.find(d=>d.id===draftId);
- const form=fields('paidForm');
- form.title.value=item?.title||'';
- form.fee.value=(item?.entry_cents??1000)/100;
- form.first.value=item?.first_percent??70;
- form.second.value=item?.second_percent??20;
- form.commission.value=item?.commission_percent??10;
- $('removeDraft').hidden=!draftId;
 }
 async function fillEvent(){
  eventId=$('event').value;
@@ -77,43 +74,40 @@ async function fillEvent(){
  for(const match of matches.filter(m=>m.entry_a&&m.entry_b&&Date.parse(m.scheduled_at)<=Date.now())){
   const button=document.createElement('button');
   button.className='bg-button';
-  button.textContent='Adjudicate · '+byId.get(match.entry_a)+' / '+byId.get(match.entry_b);
+  button.textContent=t('Adjudicate · ')+byId.get(match.entry_a)+' / '+byId.get(match.entry_b);
   button.onclick=()=>{
-   const a=prompt('Score for '+byId.get(match.entry_a));if(a===null||a.trim()==='')return;
-   const b=prompt('Score for '+byId.get(match.entry_b));if(b===null||b.trim()==='')return;
-   const why=prompt('Reason for the result decision');if(!why)return;
+   const a=prompt(t('Score for ')+byId.get(match.entry_a));if(a===null||a.trim()==='')return;
+   const b=prompt(t('Score for ')+byId.get(match.entry_b));if(b===null||b.trim()==='')return;
+   const why=prompt(t('Reason for the result decision'));if(!why)return;
    void action(()=>rpc('resolve',{p_match:match.id,p_score_a:Number(a),p_score_b:Number(b),p_reason:why}),button);
   };
-  $('results').append(button);
+  button.disabled=staging;$('results').append(button);
  }
 }
 async function load(){
  access=await rpc('admin_state');
- if(!access){note('This account has no tournament administration access.');return;}
+ if(!access||(delegateMode&&access.owner)){for(const id of ['schedulePanel','eventsPanel','delegatesPanel'])$(id).hidden=true;note(t('This account has no tournament administration access.'));return;}
  $('schedulePanel').hidden=!access.schedule;
  $('eventsPanel').hidden=false;
- $('delegatesPanel').hidden=$('paidPanel').hidden=!access.owner;
- events=await data(db.from('nardino_tournaments').select('*').not('program_key','is',null).order('starts_at'));
- choices($('event'),events.map(e=>[e.id,inputDate(e.starts_at).replace('T',' ')+' GMT · '+e.title+(e.archived_at?' · removed':'')]),
-  access.schedule?'New free tournament':null,eventId);
+ $('delegatesPanel').hidden=!access.owner;
+ events=await data(db.from('nardino_tournaments').select('*').not('program_key','is',null).order('starts_at'))||[];
+ choices($('event'),events.map(e=>[e.id,inputDate(e.starts_at).replace('T',' ')+' GMT · '+e.title+(e.archived_at?t(' · removed'):'')]),
+  access.schedule?t('New free tournament'):null,eventId);
  await fillEvent();
  if(access.schedule){
-  choices(fields('templateForm').series,access.templates.map(t=>[t.key,t.title]),null,templateId);
+  choices(fields('templateForm').series,(access.templates||[]).map(t=>[t.key,t.title]),null,templateId);
   fillTemplate();
  }
  if(access.owner){
-  choices($('paid'),(access.paid_drafts||[]).map(d=>[d.id,d.title]),'New paid draft',draftId);
-  fillPaid();
   $('delegates').replaceChildren(...(access.delegates||[]).map(item=>{
    const row=document.createElement('li');
-   row.textContent=item.email+' · '+[item.schedule&&'Scheduling',item.results&&'Results'].filter(Boolean).join(', ');
+   row.textContent=item.email+' · '+[item.schedule&&t('Scheduling'),item.results&&t('Results')].filter(Boolean).join(', ');
    return row;
   }));
  }
 }
 fields('templateForm').series.onchange=fillTemplate;
-$('paid').onchange=fillPaid;
-$('event').onchange=()=>fillEvent().catch(error=>note(error.message));
+$('event').onchange=()=>fillEvent().catch(()=>note(t('The operation could not be completed.')));
 tasks($('templateForm'),()=>{
  const f=fields('templateForm');
  return rpc('save_template',{p_key:f.series.value,p_start:f.start.value,p_end:f.end.value,p_enabled:f.enabled.checked});
@@ -125,7 +119,7 @@ function eventArgs(archive){
 }
 tasks($('eventForm'),async()=>{eventId=await rpc('save_event',eventArgs(false));});
 $('archiveEvent').onclick=()=>{
- if(confirm('Remove this tournament from the published schedule?')){
+ if(confirm(t('Remove this tournament from the published schedule?'))){
   void action(()=>rpc('save_event',eventArgs(true)),$('archiveEvent'));
  }
 };
@@ -135,22 +129,23 @@ function delegate(revoke){
 }
 tasks($('delegateForm'),()=>delegate(false));
 $('removeAccess').onclick=()=>{if($('delegateForm').reportValidity())void action(()=>delegate(true),$('removeAccess'));};
-function saveDraft(remove){
- const f=fields('paidForm');
- return rpc('paid_draft',{p_id:draftId||null,p_title:f.title.value,p_entry:Math.round(+f.fee.value*100),
-  p_first:+f.first.value,p_second:+f.second.value,p_commission:+f.commission.value,p_remove:remove});
+function lockPreview(){
+ if(!staging)return;
+ $('previewNote').hidden=false;$('previewNote').textContent=t('Preview only on the test site. Saving and adjudicating currently affect the shared schedule, so changes are disabled here.');
+ for(const id of ['templateForm','eventForm','delegateForm'])for(const b of $(id).querySelectorAll('button'))b.disabled=true;
+ for(const b of $('results').querySelectorAll('button'))b.disabled=true;
 }
-tasks($('paidForm'),()=>saveDraft(false));
-$('removeDraft').onclick=()=>{
- if(confirm('Delete this paid tournament draft?'))void action(async()=>{await saveDraft(true);draftId='';},$('removeDraft'));
-};
+$('refresh').onclick=async()=>{try{note(t('Loading tournament administration…'));await load();lockPreview();if(access&&!(delegateMode&&access.owner))note('');}catch{note(t('Could not load tournament administration. Refresh or sign in again.'));}};
+document.addEventListener('backgammonlanguage',()=>{localizeTournamentAdmin();installAdminBack(adminBackLabel());lockPreview();});
 try{
- const session=await verifiedSession();
+ note(t('Checking tournament administration…'));
+ // Ordinary sessions are accepted only in explicit delegate mode; owner uses isolated admin.
+ const session=delegateMode?await verifiedSession():await verifiedAdminSession();
  if(session){
   db=window.supabase.createClient(origin,key,{accessToken:async()=>session.token});
-  await load();
+  $('refresh').hidden=false;await load();lockPreview();if(access&&!(delegateMode&&access.owner))note('');
  }else{
-  $('login').href=accountURL(location.pathname);
+  const target=new URL(accountURL(location.pathname+location.search),location.href);if(!delegateMode)target.searchParams.set('admin','1');$('login').href=target.href;note(t('Admin login required.'));
   $('login').hidden=false;
  }
-}catch(error){note(error.message||'Tournament administration could not be loaded.');}
+}catch(error){note(t('Could not load tournament administration. Refresh or sign in again.'));$('refresh').hidden=!db;}

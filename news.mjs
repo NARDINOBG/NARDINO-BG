@@ -1,4 +1,4 @@
-import {adminBackURL,installAdminBack} from './admin-back.mjs?v=1';
+import {adminBackURL,installAdminBack} from './admin-back.mjs?v=2';
 import {verifiedSession,verifiedAdminSession} from './portal-session.mjs';
 import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
 import {origin,key} from './nardino-auth-config.mjs';

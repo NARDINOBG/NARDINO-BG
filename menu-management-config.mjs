@@ -1,7 +1,7 @@
 import {languages,menuText} from './menu-language-panel.mjs?v=764';
 export const MENU_LOCALES=Object.freeze(Object.keys(languages));
 const definitions=[["play-now","launcher","Play Now","همین حالا بازی کن","Play vs CPU","بازی با کامپیوتر",true],["play-online","launcher","Play Online","بازی آنلاین","Find Opponent","پیدا کردن حریف",true],["private-match","launcher","Private Match","بازی خصوصی","Invite Friend","دعوت دوست",true],["tournament","launcher","Tournament","تورنومنت","Coming Soon","به‌زودی",false],["shop-launcher","launcher","NARDINO Shop","فروشگاه ناردینو","Boards & Accessories","تخته‌ها و لوازم",false],["main-menu","tools","Main Menu","منوی اصلی",null,null,true],["account","tools","Account","حساب کاربری",null,null,true],["friends","tools","Friends","دوستان",null,null,false],["shop","tools","Shop","فروشگاه",null,null,false],["board","tools","Board","تخته",null,null,true],["dice","tools","Dice","تاس",null,null,true],["history","tools","Match History","سابقهٔ بازی‌ها",null,null,false],["learning","tools","Tutorials & Rules","آموزش‌ها و قوانین",null,null,false],["news","tools","News & Announcements","اخبار و اعلان‌ها",null,null,false],["feedback","tools","Feedback","بازخورد",null,null,false],["contact","tools","Contact Us","تماس با ما",null,null,true],["share","tools","Share","اشتراک‌گذاری",null,null,false],["legal","tools","Legal & Policies","قوانین و سیاست‌ها",null,null,true],["sounds","tools","Sounds","صداها",null,null,true],["language","tools","Language","زبان",null,null,true]];
-export const MENU_DEFINITIONS=Object.freeze(definitions.map(([id,group,en,fa,subEn,subFa,protectedEntry])=>Object.freeze({id,group,en,fa,subEn,subFa,protected:protectedEntry})));
+export const MENU_DEFINITIONS=Object.freeze(definitions.map(([id,group,en,fa,subEn,subFa,protectedEntry])=>Object.freeze({id,group,en,fa,subEn,subFa,protected:false})));
 export const MENU_GROUPS=Object.freeze(['launcher','tools']);
 const byId=Object.fromEntries(MENU_DEFINITIONS.map(d=>[d.id,d]));
 export function defaultMenuConfig(){
@@ -21,7 +21,7 @@ export function validateMenuConfig(value){
   const seen=new Set();
   for(const entry of list){
    if(!exact(entry,['id','hidden','titles','subtitles']))return false;
-   const d=byId[entry.id];if(!d||d.group!==group||seen.has(entry.id)||typeof entry.hidden!=='boolean'||d.protected&&entry.hidden)return false;
+   const d=byId[entry.id];if(!d||d.group!==group||seen.has(entry.id)||typeof entry.hidden!=='boolean')return false;
    if(!validLocalized(entry.titles,80))return false;
    if(d.subEn===null?entry.subtitles!==null:!validLocalized(entry.subtitles,120))return false;
    seen.add(entry.id);
@@ -36,7 +36,7 @@ export function moveMenuEntry(config,group,id,to){
  const [entry]=list.splice(index,1);list.splice(to,0,entry);return copy;
 }
 export function setMenuHidden(config,id,hidden){
- if(!validateMenuConfig(config)||!byId[id]||typeof hidden!=='boolean'||byId[id].protected&&hidden)throw Error('Protected menu entry');
+ if(!validateMenuConfig(config)||!byId[id]||typeof hidden!=='boolean')throw Error('Invalid menu draft');
  const copy=structuredClone(config);copy[byId[id].group].find(e=>e.id===id).hidden=hidden;return copy;
 }
 export function setMenuText(config,id,locale,title,subtitle=null){

@@ -1,4 +1,4 @@
-import {installAdminBack} from './admin-back.mjs?v=1';
+import {installAdminBack} from './admin-back.mjs?v=2';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs?v=player-session-1';
 import {element,action,row} from './practice-ui.mjs';
@@ -127,6 +127,7 @@ async function admin(){
   else{const planned=element('button',l(en,fa)+' · '+l('Planned','در برنامه'),'portal-action');planned.type='button';planned.disabled=true;sections.append(planned);}
  }
  hub.append(sections);hub.id='editor';root.append(hub);
+ sections.addEventListener('click',event=>{const link=event.target.closest('a');if(!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const current=new URL(location.href);current.hash='editor';history.replaceState(history.state,'',current);});
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');

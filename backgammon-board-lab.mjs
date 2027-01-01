@@ -16,7 +16,7 @@ import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=765';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 import {resolveMenuLanguage,menuText,makeMenuLanguagePanel} from './menu-language-panel.mjs?v=764';
-import {loadPublishedMenu,applyPublishedMenu} from './menu-management-config.mjs?v=764';
+import {loadPublishedMenu,applyPublishedMenu} from './menu-management-config.mjs?v=767';
 function previewLanguage(saved,query){return resolveMenuLanguage(saved,query);}
 const localized=(en,fa)=>menuText(document.documentElement.lang,en,fa);
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -1879,6 +1879,8 @@ function showEntryMenu(board,openAI,publishedMenu){
  toolsMenu.append(mainMenu,accountTool,friendsTool,shopTool,boardTool,diceTool,historyTool,learningTool,newsTool,feedbackTool,contactTool,shareTool,legalTool,soundSettings,language);
  const toolsBindings={'main-menu':bindTitle(mainMenu),account:bindTitle(accountTool),friends:bindTitle(friendsTool),shop:bindTitle(shopTool),board:bindTitle(boardTool),dice:bindTitle(diceTool),history:bindTitle(historyTool),learning:bindTitle(learningTool),news:bindTitle(newsTool),feedback:bindTitle(feedbackTool),contact:bindTitle(contactTool),share:{node:shareTool,title:text=>{const label=[...shareTool.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(label)label.nodeValue=text;}},legal:bindTitle(legalTool),sounds:bindTitle(soundSettings,soundHeading),language:bindTitle(language,language.querySelector('.lab-language-title'))};
  applyPublishedMenu(publishedMenu,'tools',toolsMenu,toolsBindings,root.lang);
+ // Structural recovery remains outside managed display items when all launchers and Account are hidden.
+ if(Object.values(launcherBindings).every(x=>x.node.hidden)&&accountTool.hidden){const recovery=accountTool.cloneNode(true);recovery.hidden=false;recovery.removeAttribute('data-menu-admin-hidden');recovery.textContent=localized('Account','حساب کاربری');recovery.dataset.menuRecovery='';toolsMenu.append(recovery);}
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
@@ -1951,7 +1953,7 @@ function showEntryMenu(board,openAI,publishedMenu){
    const remaining=reduced?0:prepareSettingsMotion(toolsMenu,true);
    toolsMenu.hidden=false;toolsMenu.inert=!reduced;delete toolsMenu.dataset.closing;
    layoutSettingsRows(toolsMenu);
-   const activate=()=>{if(!toolsOpen())return;toolsMenu.inert=false;mainMenu.focus({preventScroll:true});};
+   const activate=()=>{if(!toolsOpen())return;toolsMenu.inert=false;const target=[...toolsMenu.children].find(n=>!n.hidden&&n.style.display!=='none');(target?.querySelector('summary')||target||menuToggle).focus({preventScroll:true});};
    if(reduced||remaining===0)activate();else settleToolsMotion('nd-settings-unfold',remaining,activate);
    return;
   }

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en"><head><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Tournament administration</title>
+<html lang="en"><head><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=admin-route-2&amp;document=1&amp;admin=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NARDINO · Tournament administration</title>
 <link rel="stylesheet" href="/NARDINO-BG/backgammon-shell.css">
 <style>
 .admin-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-block:12px}
 .admin-fields label{display:grid;gap:5px}.admin-fields :is(input,select,textarea),.admin-select{max-width:100%;padding:8px;background:#142137;color:#fff2cd;border:1px solid #906e44;border-radius:7px;font:inherit}
 .admin-fields input[type=checkbox]{justify-self:start}.bg-panel form{margin-block:12px}.bg-panel button{margin-inline-end:8px}
-</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=517"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head>
+</style><link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=logo" crossorigin="use-credentials"><link rel="icon" href="/NARDINO-BG/favicon.ico?v=logo" sizes="16x16 32x32 48x48 64x64"><link rel="icon" href="/NARDINO-BG/icons/nardino-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/NARDINO-BG/apple-touch-icon.png?v=logo" sizes="180x180"><meta name="apple-mobile-web-app-title" content="NARDINO"><meta name="application-name" content="NARDINO"><script type="module" src="/NARDINO-BG/brand-component.mjs?v=admin-back-2"></script><script defer src="/NARDINO-BG/pull-to-refresh.js?v=149"></script></head>
 <body class="bg-page"><main class="bg-wrap">
-<header data-game-header data-back="./tournaments.html"></header>
+<header data-game-header data-back="../admin.html"></header>
 <h1 class="bg-title">Tournament administration</h1>
-<p id="notice" role="status"></p><a id="login" class="bg-button" hidden>Sign in as tournament administrator</a>
+<p id="notice" role="status">Checking tournament administration…</p><p id="previewNote" hidden></p><button id="refresh" type="button" class="bg-button" hidden>Refresh</button><a id="login" class="bg-button" hidden>Sign in as tournament administrator</a>
 <section class="bg-panel" id="schedulePanel" hidden>
 <h2>Recurring tournaments</h2><p>Schedule time zone · Australia/Melbourne</p>
 <form id="templateForm"><div class="admin-fields">
@@ -35,12 +35,5 @@
 <label>Manage scheduling and rules<input type="checkbox" name="schedule"></label><label>Adjudicate pending matches<input type="checkbox" name="results"></label>
 </div><button class="bg-button">Save access</button><button type="button" class="bg-button" id="removeAccess">Revoke access</button></form>
 </section>
-<section class="bg-panel" id="paidPanel" hidden>
-<h2>Paid tournament drafts</h2><p>Planning only. No charges, player balances, or payouts are enabled.</p>
-<label>Draft <select id="paid" class="admin-select"></select></label><form id="paidForm"><div class="admin-fields">
-<label>Name<input name="title" minlength="3" maxlength="100" required></label><label>Entry fee (USD)<input name="fee" type="number" min="1" max="1000" step=".01" required></label>
-<label>Winner (%)<input name="first" type="number" min="0" max="100" required></label><label>Runner-up (%)<input name="second" type="number" min="0" max="100" required></label>
-<label>Organizer (%)<input name="commission" type="number" min="0" max="100" required></label>
-</div><button class="bg-button">Save draft</button><button type="button" class="bg-button" id="removeDraft">Delete draft</button></form>
-</section>
-</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script type="module" src="./tournament-program-admin.mjs"></script></body></html>
+
+</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script type="module" src="./tournament-program-admin.mjs?v=admin-fix-1"></script></body></html>

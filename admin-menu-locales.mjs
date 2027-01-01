@@ -34,7 +34,7 @@ const dictionary={
     "Confirm this language reviewed",
     "Administrator sign-in required.",
     "Sign in to Admin",
-    "Edit draft menus. Essential actions and original routes cannot be removed.",
+    "All menu buttons can be hidden. Original routes stay intact.",
     "Menu storage is not enabled yet. Preview only; publication disabled.",
     "Could not verify admin access.",
     "Admin",
@@ -48,7 +48,10 @@ const dictionary={
     "Invalid translation draft",
     "Invalid translation review",
     "Test site only",
-    "Main Menu"
+    "Main Menu",
+    "Restore default menus",
+    "Restore all default labels, order and visibility in the draft?",
+    "All buttons in a menu are hidden. Publish anyway?"
   ],
   "fa": [
     "زبان پیش‌نمایش و ویرایش",
@@ -84,7 +87,7 @@ const dictionary={
     "تأیید بررسی این زبان",
     "ورود مدیر لازم است.",
     "ورود مدیر",
-    "منوهای پیش‌نویس را ویرایش کنید. مسیرهای ضروری حذف نمی‌شوند.",
+    "همهٔ دکمه‌های منو قابل پنهان کردن هستند. مسیرهای اصلی محفوظ می‌مانند.",
     "ذخیره منو هنوز فعال نیست. فقط پیش‌نمایش؛ انتشار غیرفعال است.",
     "دسترسی مدیر تأیید نشد.",
     "مدیریت",
@@ -98,7 +101,10 @@ const dictionary={
     "پیش‌نویس ترجمه نامعتبر است",
     "بررسی ترجمه نامعتبر است",
     "فقط سایت آزمایشی",
-    "منوی اصلی"
+    "منوی اصلی",
+    "بازگردانی منوهای پیش‌فرض",
+    "همهٔ متن‌ها، ترتیب و نمایش پیش‌فرض در پیش‌نویس برگردانده شود؟",
+    "همهٔ دکمه‌های یک منو پنهان هستند. با این حال منتشر شود؟"
   ],
   "ar": [
     "لغة المعاينة والتحرير",
@@ -134,7 +140,7 @@ const dictionary={
     "تأكيد مراجعة هذه اللغة",
     "يلزم تسجيل دخول المسؤول.",
     "تسجيل الدخول إلى الإدارة",
-    "حرر مسودة القوائم. لا يمكن إزالة الإجراءات الأساسية والمسارات الأصلية.",
+    "يمكن إخفاء جميع أزرار القوائم. تبقى المسارات الأصلية محفوظة.",
     "لم يتم تفعيل تخزين القوائم. المعاينة فقط؛ النشر معطل.",
     "تعذر التحقق من وصول المسؤول.",
     "الإدارة",
@@ -148,7 +154,10 @@ const dictionary={
     "مسودة الترجمة غير صالحة",
     "مراجعة الترجمة غير صالحة",
     "الموقع التجريبي فقط",
-    "القائمة الرئيسية"
+    "القائمة الرئيسية",
+    "استعادة القوائم الافتراضية",
+    "استعادة التسميات والترتيب والظهور الافتراضي في المسودة؟",
+    "جميع أزرار إحدى القوائم مخفية. النشر على أي حال؟"
   ],
   "tr": [
     "Önizleme ve düzenleme dili",
@@ -184,7 +193,7 @@ const dictionary={
     "Bu dilin incelendiğini onayla",
     "Yönetici girişi gerekli.",
     "Yönetici girişi",
-    "Menü taslaklarını düzenleyin. Temel işlemler ve özgün yollar kaldırılamaz.",
+    "Tüm menü düğmeleri gizlenebilir. Özgün yollar korunur.",
     "Menü depolama etkin değil. Yalnız önizleme; yayımlama kapalı.",
     "Yönetici erişimi doğrulanamadı.",
     "Yönetim",
@@ -198,7 +207,10 @@ const dictionary={
     "Geçersiz çeviri taslağı",
     "Geçersiz çeviri incelemesi",
     "Yalnız test sitesi",
-    "Ana menü"
+    "Ana menü",
+    "Varsayılan menüleri geri yükle",
+    "Taslakta tüm varsayılan etiketler, sıra ve görünürlük geri yüklensin mi?",
+    "Bir menüde tüm düğmeler gizli. Yine de yayımlansın mı?"
   ],
   "de": [
     "Vorschau- und Bearbeitungssprache",
@@ -234,7 +246,7 @@ const dictionary={
     "Prüfung dieser Sprache bestätigen",
     "Admin-Anmeldung erforderlich.",
     "Als Admin anmelden",
-    "Menüentwürfe bearbeiten. Wesentliche Aktionen und Originalpfade bleiben erhalten.",
+    "Alle Menüschaltflächen können ausgeblendet werden. Originalpfade bleiben erhalten.",
     "Menüspeicher noch nicht aktiv. Nur Vorschau; Veröffentlichung deaktiviert.",
     "Admin-Zugriff konnte nicht geprüft werden.",
     "Verwaltung",
@@ -248,7 +260,10 @@ const dictionary={
     "Ungültiger Übersetzungsentwurf",
     "Ungültige Übersetzungsprüfung",
     "Nur Testseite",
-    "Hauptmenü"
+    "Hauptmenü",
+    "Standardmenüs wiederherstellen",
+    "Alle Standardtexte, Reihenfolge und Sichtbarkeit im Entwurf wiederherstellen?",
+    "Alle Schaltflächen eines Menüs sind ausgeblendet. Trotzdem veröffentlichen?"
   ],
   "fr": [
     "Langue d’aperçu et de modification",
@@ -284,7 +299,7 @@ const dictionary={
     "Confirmer la vérification de cette langue",
     "Connexion administrateur requise.",
     "Connexion administrateur",
-    "Modifiez les menus en brouillon. Les actions essentielles et chemins d’origine ne sont pas supprimables.",
+    "Tous les boutons des menus peuvent être masqués. Les chemins d’origine sont conservés.",
     "Stockage des menus non activé. Aperçu uniquement ; publication désactivée.",
     "Impossible de vérifier l’accès administrateur.",
     "Administration",
@@ -298,7 +313,10 @@ const dictionary={
     "Brouillon de traduction invalide",
     "Vérification de traduction invalide",
     "Site de test uniquement",
-    "Menu principal"
+    "Menu principal",
+    "Restaurer les menus par défaut",
+    "Restaurer les libellés, l’ordre et la visibilité par défaut dans le brouillon ?",
+    "Tous les boutons d’un menu sont masqués. Publier quand même ?"
   ],
   "es": [
     "Idioma de vista previa y edición",
@@ -334,7 +352,7 @@ const dictionary={
     "Confirmar revisión de este idioma",
     "Se requiere acceso de administrador.",
     "Acceder como administrador",
-    "Edita los menús en borrador. Las acciones esenciales y rutas originales no se pueden eliminar.",
+    "Todos los botones del menú se pueden ocultar. Las rutas originales se conservan.",
     "Almacenamiento de menús sin activar. Solo vista previa; publicación desactivada.",
     "No se pudo verificar el acceso de administrador.",
     "Administración",
@@ -348,7 +366,10 @@ const dictionary={
     "Borrador de traducción no válido",
     "Revisión de traducción no válida",
     "Solo sitio de prueba",
-    "Menú principal"
+    "Menú principal",
+    "Restaurar menús predeterminados",
+    "¿Restaurar todos los textos, el orden y la visibilidad predeterminados en el borrador?",
+    "Todos los botones de un menú están ocultos. ¿Publicar igualmente?"
   ],
   "it": [
     "Lingua di anteprima e modifica",
@@ -384,7 +405,7 @@ const dictionary={
     "Conferma il controllo di questa lingua",
     "Accesso amministratore richiesto.",
     "Accedi come amministratore",
-    "Modifica le bozze dei menu. Le azioni essenziali e i percorsi originali non si possono rimuovere.",
+    "Tutti i pulsanti del menu possono essere nascosti. I percorsi originali restano intatti.",
     "Archiviazione menu non attiva. Solo anteprima; pubblicazione disabilitata.",
     "Impossibile verificare l’accesso amministratore.",
     "Amministrazione",
@@ -398,7 +419,10 @@ const dictionary={
     "Bozza di traduzione non valida",
     "Revisione della traduzione non valida",
     "Solo sito di prova",
-    "Menu principale"
+    "Menu principale",
+    "Ripristina menu predefiniti",
+    "Ripristinare tutte le etichette, l’ordine e la visibilità predefiniti nella bozza?",
+    "Tutti i pulsanti di un menu sono nascosti. Pubblicare comunque?"
   ],
   "ru": [
     "Язык просмотра и редактирования",
@@ -434,7 +458,7 @@ const dictionary={
     "Подтвердить проверку языка",
     "Требуется вход администратора.",
     "Войти как администратор",
-    "Редактируйте черновики меню. Основные действия и исходные пути нельзя удалить.",
+    "Все кнопки меню можно скрыть. Исходные пути сохраняются.",
     "Хранилище меню не включено. Только просмотр; публикация отключена.",
     "Не удалось проверить доступ администратора.",
     "Администрирование",
@@ -448,7 +472,10 @@ const dictionary={
     "Недопустимый черновик перевода",
     "Недопустимая проверка перевода",
     "Только тестовый сайт",
-    "Главное меню"
+    "Главное меню",
+    "Восстановить стандартные меню",
+    "Восстановить стандартные подписи, порядок и видимость в черновике?",
+    "Все кнопки одного меню скрыты. Всё равно опубликовать?"
   ],
   "zh": [
     "预览和编辑语言",
@@ -484,7 +511,7 @@ const dictionary={
     "确认已审核此语言",
     "需要管理员登录。",
     "登录管理后台",
-    "编辑菜单草稿。必要操作与原始路径不可删除。",
+    "所有菜单按钮均可隐藏，原始路径将保留。",
     "菜单存储尚未启用。仅预览，禁止发布。",
     "无法验证管理员权限。",
     "管理后台",
@@ -498,7 +525,10 @@ const dictionary={
     "翻译草稿无效",
     "翻译审核无效",
     "仅限测试站点",
-    "主菜单"
+    "主菜单",
+    "恢复默认菜单",
+    "在草稿中恢复所有默认标签、顺序和可见性？",
+    "某个菜单的所有按钮均已隐藏。仍然发布？"
   ],
   "pt": [
     "Idioma de pré-visualização e edição",
@@ -534,7 +564,7 @@ const dictionary={
     "Confirmar revisão deste idioma",
     "É necessário iniciar sessão como administrador.",
     "Entrar como administrador",
-    "Edite os menus em rascunho. As ações essenciais e caminhos originais não podem ser removidos.",
+    "Todos os botões do menu podem ser ocultados. Os caminhos originais são preservados.",
     "Armazenamento de menus ainda inativo. Apenas pré-visualização; publicação desativada.",
     "Não foi possível verificar o acesso de administrador.",
     "Administração",
@@ -548,7 +578,10 @@ const dictionary={
     "Rascunho de tradução inválido",
     "Revisão da tradução inválida",
     "Apenas site de teste",
-    "Menu principal"
+    "Menu principal",
+    "Restaurar menus predefinidos",
+    "Restaurar todos os textos, ordem e visibilidade predefinidos no rascunho?",
+    "Todos os botões de um menu estão ocultos. Publicar mesmo assim?"
   ]
 };
 const keys=new Map(dictionary.en.map((key,i)=>[key,i]));

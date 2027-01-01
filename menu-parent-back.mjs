@@ -1,3 +1,4 @@
+import {isAdminRoute} from './admin-back.mjs?v=2';
 const prefix=location.pathname.startsWith('/NARDINO-BG/')?'/NARDINO-BG/':'/';
 const key='nardino-logical-back-v1';
 const menuRoutes=new Set(['index.html','board-preview-menu.html','backgammon.html','backgammon-board-lab.html']);
@@ -35,9 +36,9 @@ else if(current?.pathname.endsWith('/account.html')){
 const save=(path,items,returningTo=null)=>{
  try{sessionStorage.setItem(key,JSON.stringify({path,trail:items.map(item=>item.href),returningTo}));}catch{}
 };
-if(current)save(current.pathname,trail);
+if(current&&!isAdminRoute())save(current.pathname,trail);
 document.addEventListener('nardino:back',event=>{
- if(!current||event.defaultPrevented)return;
+ if(!current||event.defaultPrevented||isAdminRoute())return;
  const inPerson=current.pathname.endsWith('/news.html')&&current.searchParams.get('category')==='in_person';
  const fallback=route(inPerson?prefix+'backgammon.html':prefix+'backgammon-board-lab.html');
  const parent=trail.pop()??fallback;

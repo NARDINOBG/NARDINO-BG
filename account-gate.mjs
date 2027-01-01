@@ -58,4 +58,10 @@ export function requireAccount(destination=location.href,scope=sessionKey){
   }
  })();
 }
-const gateParams=new URL(import.meta.url).searchParams;if(gateParams.has('document'))void requireAccount(location.href,gateParams.has('admin')?adminSessionKey:sessionKey);
+export function documentScope(url=location.href,gateAdmin=false){
+ const u=new URL(url),page=u.pathname.split('/').pop(),p=u.searchParams;
+ if(page==='tournament-program-admin.html'&&p.get('delegate')==='1')return sessionKey;
+ const admin=gateAdmin||['admin.html','admin-menus.html','legal-admin.html','tournament-program-admin.html'].includes(page)||(['library.html','news.html','shop.html'].includes(page)&&p.get('admin')==='1');
+ return admin?adminSessionKey:sessionKey;
+}
+const gateParams=new URL(import.meta.url).searchParams;if(gateParams.has('document'))void requireAccount(location.href,documentScope(location.href,gateParams.has('admin')));

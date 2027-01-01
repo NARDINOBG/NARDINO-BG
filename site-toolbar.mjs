@@ -1,3 +1,4 @@
+import {isAdminRoute,adminBackURL,adminBackLabel} from './admin-back.mjs?v=2';
 export function toolbarIcon(button,markup){
  button.classList.add('nardino-toolbar-button');
  const frame=document.createElement('span');
@@ -199,10 +200,11 @@ function installToolbarBack(){
  const label=document.createElement('span');label.className='site-back-label';label.textContent='Back';
  button.append(label);
  function localize(){
-  const localized=document.documentElement.lang==='fa'?'بازگشت':'Back';
+  const localized=isAdminRoute()?adminBackLabel():document.documentElement.lang==='fa'?'بازگشت':'Back';
   button.title=localized;button.setAttribute('aria-label',localized);
  }
  button.addEventListener('click',()=>{
+  if(isAdminRoute()){location.assign(adminBackURL());return;}
   if(!document.dispatchEvent(new Event('nardino:back',{cancelable:true})))return;
   const source=existingBack(path);
   if(path==='/backgammon.html'){location.replace(siteURL(home));return;}
