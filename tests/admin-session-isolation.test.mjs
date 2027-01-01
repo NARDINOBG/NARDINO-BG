@@ -8,7 +8,7 @@ function scopeFixture(){
  const localStorage=makeStorage(),sessionStorage=makeStorage(),calls=[];
  const navigator={locks:{request:async(name,fn)=>{calls.push(name);return fn()}}};
  const fetch=async(url,opts)=>({ok:true,status:200,json:async()=>url.includes('nardino_player_session_status')?{status:'unclaimed'}:url.includes('/token')?{access_token:'new-admin',refresh_token:'new-refresh',expires_at:Date.now()/1000+3600}:{id:opts.headers.Authorization,email_confirmed_at:'yes'}});
- const api=new Function('localStorage','sessionStorage','navigator','fetch','createPlayerSessionGuard','clearMatchingPlayerStorage','jwtSessionId','isPlayerReplacement','const origin="https://fixture.invalid",key="fixture";\n'+source.replace(/^import .*\n/gm,'').replace(/^export \{.*?\};\n/gm,'').replace(/^export /gm,'')+'\nreturn {sessionKey,adminSessionKey,storedSession,refreshStoredSession,verifiedSession,verifiedAdminSession}')(localStorage,sessionStorage,navigator,fetch,createPlayerSessionGuard,clearMatchingPlayerStorage,jwtSessionId,isPlayerReplacement);
+ const api=new Function('localStorage','sessionStorage','navigator','fetch','createPlayerSessionGuard','clearMatchingPlayerStorage','jwtSessionId','isPlayerReplacement','const origin="https://fixture.invalid",key="fixture";\n'+source.replace(/^import .*\n/gm,'').replace(/^export \{.*?\};\n/gm,'').replace(/^export /gm,'')+'\nreturn {sessionKey,adminSessionKey,storedSession,refreshStoredSession,verifiedSession,verifiedAdminSession,clearAdminUnlock,currentPlayerIdentity}')(localStorage,sessionStorage,navigator,fetch,createPlayerSessionGuard,clearMatchingPlayerStorage,jwtSessionId,isPlayerReplacement);
  return {api,localStorage,sessionStorage,calls};
 }
 test('normal retained independently of admin and other tabs',async()=>{
@@ -29,3 +29,5 @@ test('admin refresh uses its storage and lock, preserves player',async()=>{
  assert.equal(api.storedSession().session.access_token,'player');
  assert.ok(calls.includes(api.adminSessionKey+'-refresh'));
 });
+
+test('a stale main-admin login cannot be reused by a different active player',async()=>{const {api,localStorage,sessionStorage}=scopeFixture();localStorage.setItem(api.sessionKey,JSON.stringify({access_token:'player',user:{id:'secondary'},expires_at:Date.now()/1000+3600}));sessionStorage.setItem(api.adminSessionKey,JSON.stringify({access_token:'main',expires_at:Date.now()/1000+3600}));sessionStorage.setItem('nardino-admin-unlock','main');assert.equal(await api.verifiedAdminSession(),null);assert.equal(sessionStorage.getItem(api.adminSessionKey),null);assert.equal(sessionStorage.getItem('nardino-admin-unlock'),null);assert.ok(localStorage.getItem(api.sessionKey));});

@@ -83,7 +83,19 @@ export function verifiedSession(scope=sessionKey){
  if(!verification.has(scope))verification.set(scope,readVerifiedSession(scope).finally(()=>verification.delete(scope)));
  return verification.get(scope);
 }
-export const verifiedAdminSession=()=>verifiedSession(adminSessionKey);
+export function clearAdminUnlock(){
+ try{sessionStorage.removeItem(adminSessionKey);sessionStorage.removeItem('nardino-admin-unlock');}catch{}
+}
+export function currentPlayerIdentity(){
+ const value=storedSession()?.session;if(!value)return null;
+ try{const raw=value.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(raw)).sub||value.user?.id||null;}catch{return value.user?.id||null;}
+}
+export async function verifiedAdminSession(){
+ const admin=await verifiedSession(adminSessionKey);
+ const player=currentPlayerIdentity();
+ if(admin&&player&&admin.user.id!==player){clearAdminUnlock();return null;}
+ return admin;
+}
 async function readVerifiedSession(scope){
  let session=await refreshStoredSession(null,scope);
  if(!session)return null;

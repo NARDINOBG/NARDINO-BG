@@ -1,6 +1,7 @@
 import {origin,key} from './nardino-auth-config.mjs';
-import {storedSession,verifiedSession,sessionKey,adminSessionKey} from './portal-session.mjs?v=player-session-1';
+import {storedSession,verifiedSession,verifiedAdminSession,refreshStoredSession,clearAdminUnlock,currentPlayerIdentity,sessionKey,adminSessionKey} from './portal-session.mjs?v=admin-identity-790';
 
+import {watchAdminAccess} from './admin-access-watch.mjs?v=790';
 const root=document.documentElement;
 const inPersian=()=>{
  try{return (localStorage.getItem('nardino-language')||root.lang)==='fa';}catch{return root.lang==='fa';}
@@ -32,7 +33,7 @@ function cover(message,{retry=false}={}){
 }
 export function boundedVerification(scope=sessionKey){
  let timer;
- return Promise.race([verifiedSession(scope),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
+ return Promise.race([(scope===adminSessionKey?verifiedAdminSession():verifiedSession(scope)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
 }
 export function adminPageScope(url=location.href){
  const u=new URL(url,location.href),page=u.pathname.split('/').pop(),p=u.searchParams;
@@ -45,13 +46,36 @@ export function adminPageScope(url=location.href){
  if(page==='library.html')return p.get('section')==='articles'?'articles':p.get('section')==='learning'?'learning':null;
  return null;
 }
-export async function permittedAdminPage(destination,session){
- const section=adminPageScope(destination);if(!section)return true;
- const response=await fetch(origin+'/rest/v1/rpc/nardino_admin_scope_snapshot',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:'{}'});
+async function readAdminScope(token){
+ const response=await fetch(origin+'/rest/v1/rpc/nardino_admin_scope_snapshot',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+ if(response.status===401||response.status===403)return false;
  const data=await response.json().catch(()=>null);
- if(!response.ok){if(['PGRST202','42883'].includes(data?.code))return true;throw Error('Admin authorization unavailable');}
- if(!Array.isArray(data?.sections))throw Error('Admin authorization unavailable');
- return data.main_admin===true||!data.ready||data.sections.includes(section);
+ if(!response.ok||!Array.isArray(data?.sections))throw Error('Admin authorization unavailable');
+ if(data.main_admin!==true&&data.ready!==true)return false;
+ return {main_admin:data.main_admin===true,ready:data.ready===true,sections:[...data.sections].sort()};
+}
+export async function permittedAdminPage(destination,session){
+ const data=await readAdminScope(session.token);
+ if(!data)return false;
+ const section=adminPageScope(destination);
+ const allowed=data.main_admin===true||(data.ready===true&&(!section||data.sections.includes(section)));
+ if(allowed&&section&&new URL(destination,location.href).href===location.href){if(!root.dataset.nardinoAccess)root.dataset.nardinoAccess='granted';watchAdminPage(session,data);}
+ return allowed;
+}
+function closeAdmin(){
+ root.dataset.nardinoAccess='redirecting';clearAdminUnlock();location.replace(new URL('./account.html',import.meta.url).href);
+}
+let adminWatcher=null;
+function watchAdminPage(verified,scope){
+ if(adminWatcher)return;
+ const initialPlayer=currentPlayerIdentity();
+ adminWatcher=watchAdminAccess({userId:verified.user.id,initial:scope,
+  readToken:async()=>{const player=currentPlayerIdentity();if((initialPlayer&&player!==initialPlayer)||(player&&player!==verified.user.id))return null;const saved=await refreshStoredSession(null,adminSessionKey);return saved?.access_token||null;},
+  check:readAdminScope,
+  onChange:value=>{root.dataset.nardinoAccess='redirecting';if(!value)return closeAdmin();location.replace(new URL('./admin.html',import.meta.url).href);},
+  onUnavailable:()=>{if(root.dataset.nardinoAccess==='granted'){root.dataset.nardinoAccess='checking';cover(inPersian()?'در حال بررسی دسترسی مدیریت…':'Checking administrator access…');}},
+  onVerified:()=>{if(root.dataset.nardinoAccess==='checking'){root.dataset.nardinoAccess='granted';document.getElementById('nd-access-cover')?.remove();}}
+ });
 }
 let access;
 export function requireAccount(destination=location.href,scope=sessionKey){
@@ -66,8 +90,14 @@ export function requireAccount(destination=location.href,scope=sessionKey){
   try{
    const verified=await boundedVerification(scope);
    if(!verified)return redirect();
-   if(scope===adminSessionKey&&!await permittedAdminPage(destination,verified)){
-    root.dataset.nardinoAccess='redirecting';const admin=new URL('./admin.html',import.meta.url);const lang=new URL(destination,location.href).searchParams.get('lang');if(lang)admin.searchParams.set('lang',lang);location.replace(admin.href);return false;
+   if(scope===adminSessionKey){
+    const current=await readAdminScope(verified.token);
+    if(!current){closeAdmin();return false;}
+    const required=adminPageScope(destination);
+    if(required&&!current.main_admin&&!current.sections.includes(required)){
+     root.dataset.nardinoAccess='redirecting';location.replace(new URL('./admin.html',import.meta.url).href);return false;
+    }
+    watchAdminPage(verified,current);
    }
    root.dataset.nardinoAccess='granted';
    document.getElementById('nd-access-cover')?.remove();

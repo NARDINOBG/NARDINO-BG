@@ -1,6 +1,6 @@
 import '../backgammon-shell.mjs?v=support-categories-2';
 import {origin,key} from '../nardino-auth-config.mjs';
-import {accountURL,verifiedAdminSession} from '../portal-session.mjs?v=player-session-1';
+import {accountURL,verifiedAdminSession} from '../portal-session.mjs?v=admin-identity-790';
 import {installAdminBack,adminBackLabel} from '../admin-back.mjs?v=2';
 import {tournamentText,localizeTournamentAdmin} from './tournament-admin-locales.mjs?v=4';
 import {presets,isTournamentTestSite,toDateInput,previewPayload,nearestPresetOccurrence} from './tournament-preview-model.mjs?v=1';

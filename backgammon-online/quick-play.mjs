@@ -1,6 +1,6 @@
 import {entryLanguage,entryText,entryCount} from '../entry-ui-locales.mjs?v=765';
 import {showPrivateMatchLoading} from '../private-match-loading.mjs?v=402';
-import {accountURL} from '../portal-session.mjs?v=player-session-1';
+import {accountURL} from '../portal-session.mjs?v=admin-identity-790';
 import {friendlySession} from './friendly-api.mjs?v=760';
 const INTRO_MS=3000;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

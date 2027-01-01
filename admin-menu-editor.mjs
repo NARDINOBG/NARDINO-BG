@@ -1,5 +1,5 @@
 import {origin,key} from './nardino-auth-config.mjs';
-import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
+import {verifiedAdminSession} from './portal-session.mjs?v=admin-identity-790';
 import {languages} from './academy-locales.mjs';
 import {MENU_DEFINITIONS,MENU_GROUPS,defaultMenuConfig,validateMenuConfig,moveMenuEntry,setMenuHidden,setMenuText,completeMenuTranslationBatch,isMenuTestSite} from './menu-management-config.mjs?v=767';
 const app=document.getElementById('menu-admin-app'),status=document.getElementById('menu-admin-status');

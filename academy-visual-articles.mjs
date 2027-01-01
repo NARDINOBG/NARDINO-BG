@@ -1,6 +1,6 @@
 import {bindPointerReorder} from './visual-reorder-pointer.mjs?v=2';
 import {adminBackURL} from './admin-back.mjs?v=2';
-import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
+import {verifiedAdminSession} from './portal-session.mjs?v=admin-identity-790';
 import {origin,key} from './nardino-auth-config.mjs';
 const staticIds=['history','culture','federations','events','sources'];
 const sources=[

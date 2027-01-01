@@ -1,4 +1,4 @@
-import {permittedAdminPage} from './account-gate.mjs?v=granular-1';
+import {permittedAdminPage} from './account-gate.mjs?v=admin-identity-790';
 import {verifiedAdminSession} from './portal-session.mjs';
 import {origin,key} from './nardino-auth-config.mjs';
 import {shopLocale,shopDirection,shopText,shopAnchorText,isShopStaging} from './shop-i18n.mjs?v=2';

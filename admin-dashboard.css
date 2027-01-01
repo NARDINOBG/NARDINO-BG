@@ -63,3 +63,5 @@ body.nd-admin{color:#f9edda;background:#632821 radial-gradient(70rem 40rem at 65
 .nd-admin .admin-candidate-grant>button{justify-self:center}
 
 .nd-admin .admin-message-unread{display:inline-flex;align-items:center;justify-content:center;min-width:1.4rem;height:1.4rem;padding-inline:.25rem;margin-inline-start:.4rem;border:1px solid #e9c476;border-radius:999px;background:#542c1d;color:#fff;font-size:.75rem;font-weight:750;line-height:1;box-sizing:border-box;flex-shrink:0}.nd-admin .admin-message-unread[hidden]{display:none!important}
+
+.nd-admin .admin-permission[aria-pressed=mixed]{border-color:#f7da95;border-style:dashed;color:#f7da95!important}.nd-admin .admin-current-account{display:block;text-align:center;color:#e9c476;font-size:.75rem;overflow-wrap:anywhere;margin:.2rem 0}

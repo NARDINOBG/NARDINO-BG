@@ -1,7 +1,7 @@
 import {renderSupportInbox} from './support-inbox.mjs?v=4';
 import {installAdminBack,adminDashboardSection} from './admin-back.mjs?v=4';
 import {origin,key} from './nardino-auth-config.mjs';
-import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
+import {verifiedAdminSession} from './portal-session.mjs?v=admin-identity-790';
 import {element,action,row} from './practice-ui.mjs';
 import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=prefix-1';
 const l=(en,fa)=>uiText(en,fa);
@@ -50,9 +50,12 @@ async function score(target){
 }
 function box(title,...nodes){return row('guide',element('h2',title),...nodes);}
 function item(name,value){return element('p',name+' · '+value);}
-const allScopes=['analytics','tournament','messages','ratings','articles','learning','news','legal','shop','menus'];
-const scopeLabels={analytics:['Analytics','آمار سایت'],tournament:['Tournament','تورنمنت'],messages:['Messages','پیام‌ها'],ratings:['Ratings','امتیازها'],articles:['Articles','مقالات'],learning:['Learning & Rules','آموزش و قوانین'],news:['News & Announcements','اخبار و اعلانات'],legal:['Legal & Policies','قوانین و سیاست‌ها'],shop:['Shop','فروشگاه'],menus:['Menus','منوها']};
-const allows=(access,key)=>access.main_admin===true||(!access.ready&&key!=='administrators')||access.sections?.includes(key);
+const libraryScopes=['articles','learning','news','legal'];
+const allScopes=['analytics','tournament','messages','ratings','library','shop','menus'];
+const members=scope=>scope==='library'?libraryScopes:[scope];
+const stateOf=(active,scope)=>members(scope).every(k=>active.has(k))?'true':members(scope).some(k=>active.has(k))?'mixed':'false';
+const scopeLabels={library:['Library','کتابخانه'],analytics:['Analytics','آمار سایت'],tournament:['Tournament','تورنمنت'],messages:['Messages','پیام‌ها'],ratings:['Ratings','امتیازها'],articles:['Articles','مقالات'],learning:['Learning & Rules','آموزش و قوانین'],news:['News & Announcements','اخبار و اعلانات'],legal:['Legal & Policies','قوانین و سیاست‌ها'],shop:['Shop','فروشگاه'],menus:['Menus','منوها']};
+const allows=(access,key)=>access.main_admin===true||(access.ready===true&&key!=='administrators'&&access.sections?.includes(key));
 const libraryAllowed=access=>['articles','learning','news','legal','shop','menus'].some(k=>allows(access,k));
 function homeView(access,active,onMessageTab){
  const toolbar=row('admin-toolbar');
@@ -94,11 +97,11 @@ async function administratorsView(session){
    }catch{roleStatus.textContent=l('Admin access could not be removed.','دسترسی مدیریت لغو نشد.');}finally{remove.disabled=false;}};
   const tiles=row('admin-permission-tiles');
   const active=new Set(permissions.items?.find(x=>x.user_id===a.user_id)?.sections??[]);
-  for(const scope of allScopes){const b=element('button',l(...scopeLabels[scope]),'admin-permission');b.type='button';b.setAttribute('aria-pressed',String(active.has(scope)));b.disabled=permissions.ready!==true;
-   b.onclick=async()=>{if(b.disabled)return;const enabled=!active.has(scope);b.disabled=true;try{
-    const result=await api('rpc/nardino_admin_permission_set',session.token,{p_target:a.user_id,p_section:scope,p_enabled:enabled});if(result!==true)throw Error('Permission not saved');
-    if(enabled)active.add(scope);else active.delete(scope);b.setAttribute('aria-pressed',String(enabled));roleStatus.textContent=l('Section permission saved.','مجوز بخش ذخیره شد.');
-   }catch{roleStatus.textContent=l('Section permission could not be saved.','مجوز بخش ذخیره نشد.');}finally{b.disabled=permissions.ready!==true;}};
+  for(const scope of allScopes){const b=element('button',l(...scopeLabels[scope]),'admin-permission');b.type='button';b.setAttribute('aria-pressed',stateOf(active,scope));b.disabled=permissions.ready!==true;
+   b.onclick=async()=>{if(b.disabled)return;const enabled=stateOf(active,scope)!=='true';b.disabled=true;try{
+    for(const member of members(scope)){if(active.has(member)===enabled)continue;const result=await api('rpc/nardino_admin_permission_set',session.token,{p_target:a.user_id,p_section:member,p_enabled:enabled});if(result!==true)throw Error('Permission not saved');if(enabled)active.add(member);else active.delete(member);}
+    b.setAttribute('aria-pressed',stateOf(active,scope));roleStatus.textContent=l('Section permission saved.','مجوز بخش ذخیره شد.');
+   }catch{b.setAttribute('aria-pressed',stateOf(active,scope));roleStatus.textContent=l('Section permission could not be saved.','مجوز بخش ذخیره نشد.');}finally{b.disabled=permissions.ready!==true;}};
    tiles.append(b);}
   li.append(remove,tiles);
  }list.append(li);}}
@@ -163,7 +166,7 @@ async function administratorsView(session){
   if(!grantEnabled||!selected?.email)return;
   const address=selected.email,sections=[...selectedScopes];
   if(!confirm(l('Grant admin access with these selected permissions?','دسترسی مدیریت با مجوزهای انتخاب‌شده اعطا شود؟')+'\n'+address+'\n'+(sections.map(k=>l(...scopeLabels[k])).join(' · ')||l('No administration permissions','بدون مجوز مدیریت'))))return;
-  const result=await api('rpc/nardino_admin_add_with_permissions',session.token,{email_address:address,p_sections:sections,p_confirmed:true});
+  const result=await api('rpc/nardino_admin_add_with_permissions',session.token,{email_address:address,p_sections:sections.flatMap(members),p_confirmed:true});
   if(result===true){roleStatus.textContent=l('Admin access granted.','دسترسی مدیریت اعطا شد.');search.value='';await refreshRolesAndCandidates();}
   else adminStatus.textContent=l('No verified account has that email.','حساب تأییدشده‌ای با این ایمیل پیدا نشد.');
  },()=>grantEnabled&&Boolean(selected));
@@ -203,7 +206,7 @@ async function renderRoute(){
   }
  }
  const generation=++routeGeneration;disposePanel?.();disposePanel=null;panelDirty=null;
- shell();panelHost.replaceChildren(element('p',l('Loading…','در حال بارگذاری…')));
+ shell();navHost.replaceChildren();panelHost.replaceChildren(element('p',l('Loading…','در حال بارگذاری…')));
  try{
   const session=await verifiedAdminSession();
   if(generation!==routeGeneration)return;
@@ -225,7 +228,7 @@ async function renderRoute(){
    messagesBadge.hidden=!(Number.isSafeInteger(count)&&count>0);
    messagesBadge.textContent=messagesBadge.hidden?'':new Intl.NumberFormat(document.documentElement.lang||'en').format(count);
   };
-  navHost.replaceChildren(homeView(access,route,a=>{
+  navHost.replaceChildren(element('small',session.user.email||'','admin-current-account'),homeView(access,route,a=>{
    messagesBadge=element('span','','admin-message-unread');messagesBadge.hidden=true;messagesBadge.setAttribute('aria-live','polite');a.append(messagesBadge);
   }));
   if(messagesBadge&&route!=='messages')void api('rpc/nardino_support_stage_snapshot',session.token,{p_ids:[]}).then(updateUnread).catch(()=>updateUnread(null));

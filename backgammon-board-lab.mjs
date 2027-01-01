@@ -1,5 +1,5 @@
 import {mountWebInstall} from './nardino-android-install.mjs?v=605';
-import {verifiedSession,storedSession} from './portal-session.mjs?v=player-session-1';
+import {verifiedSession,storedSession} from './portal-session.mjs?v=admin-identity-790';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=749';

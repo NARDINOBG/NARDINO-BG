@@ -1761,7 +1761,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function replacedPlayerSession(error){
   if(!String(error?.message||'').includes('NARDINO_PLAYER_SESSION_REPLACED'))return false;
   matchPageDeparting=true;presenceAbort?.abort();clearTimeout(visibilityPresenceTimer);
-  const {handlePlayerSessionReplacement}=await import('../portal-session.mjs?v=player-session-1');
+  const {handlePlayerSessionReplacement}=await import('../portal-session.mjs?v=admin-identity-790');
   if(playerSessionBoundToken)handlePlayerSessionReplacement(playerSessionBoundToken);
   showConnectionLost(fa?'از دستگاه دیگری وارد شده‌اید. این نشست بسته شد.':'Signed out because another device logged in.');
   return true;
@@ -2016,7 +2016,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  async function init(){
    try{
     const booking=params.get('booking');
-    const {accountURL,verifiedSession,jwtSessionId,checkNormalPlayerSession}=await import('../portal-session.mjs?v=player-session-1');
+    const {accountURL,verifiedSession,jwtSessionId,checkNormalPlayerSession}=await import('../portal-session.mjs?v=admin-identity-790');
     const verified=await verifiedSession();
     let {data,error}=await sb.auth.getSession();
     if(error)throw error;

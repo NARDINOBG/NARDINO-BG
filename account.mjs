@@ -12,7 +12,7 @@ import {documents,version} from './legal-documents.mjs?v=room-age-access';
 import {l,element,action,row} from './practice-ui.mjs';
 
 import {origin,key} from './nardino-auth-config.mjs';
-import {sessionKey,adminSessionKey,sessionExpiry,storedSession,refreshStoredSession,claimNormalPlayerSession,checkNormalPlayerSession} from './portal-session.mjs?v=player-session-1';
+import {sessionKey,adminSessionKey,sessionExpiry,storedSession,refreshStoredSession,claimNormalPlayerSession,checkNormalPlayerSession,clearAdminUnlock,currentPlayerIdentity} from './portal-session.mjs?v=admin-identity-790';
 import {clearMatchingPlayerStorage} from './player-session-guard.mjs';
 const rememberKey=sessionKey+'-remember';
 const signupRememberKey=sessionKey+'-signup-remember';
@@ -25,7 +25,9 @@ function pendingSignupRemember(){
  }catch{}
  return null;
 }
+import {watchAdminAccess} from './admin-access-watch.mjs?v=790';
 const panel=document.getElementById('account');
+let stopAccountAdminWatch=null;
 const adminLogin=new URLSearchParams(location.search).get('admin')==='1';
 let accountReady=false;
 let screen='signin',message='',noticeKind='',busy=false,emailPassword='',emailRegistrationSubmitted=false;
@@ -34,6 +36,7 @@ let recoverySession=null;
 const consent={accepted:false}, draft={};
 let providerPending=false;
 const authScope=adminLogin?adminSessionKey:sessionKey;
+if(adminLogin)clearAdminUnlock();
 const initialSession=storedSession(authScope);
 let resume=initialSession?initialSession.storage===localStorage:localStorage.getItem(rememberKey)!=='false';
 let session=initialSession?.session??null;
@@ -425,11 +428,13 @@ function signInForm(box){
    if(!await request('/rest/v1/rpc/nardino_admin_enter',{method:'POST',token:next.access_token,data:{}}))
     throw new Error(l('This verified account has no admin permission.','این حساب تأییدشده مجوز مدیریت ندارد.'));
    const admin=await request('/auth/v1/user',{token:next.access_token});
+   const player=currentPlayerIdentity();if(player&&player!==admin.id)throw new Error(l('Sign in to Administration with the current player account.','با همان حساب بازیکن فعلی وارد مدیریت شوید.'));
    session=next;resume=false;save();sessionStorage.setItem('nardino-admin-unlock',admin.id);
    const target=new URL('./admin.html',location.href);
    try{const requested=new URL(new URLSearchParams(location.search).get('return')||'',location.href);if(requested.origin===target.origin&&requested.pathname===target.pathname){if(['#admin-analytics','#messages','#ratings','#editor','#administrators'].includes(requested.hash))target.hash=requested.hash;const lang=requested.searchParams.get('lang');if(supportedLanguages.includes(lang))target.searchParams.set('lang',lang);}}catch{}
    location.replace(target.href);return;
   }
+  clearAdminUnlock();
   session=next;
   resume=keepOnDevice;
   if(!await claimNormalPlayerSession(session.access_token))throw new Error(l('Another device has the newer login. Sign in again.','دستگاه دیگری ورود جدیدتری دارد. دوباره وارد شوید.'));
@@ -835,6 +840,7 @@ document.addEventListener('click',event=>{
  closeSignedProfile();
 });
 function render(){
+ stopAccountAdminWatch?.();stopAccountAdminWatch=null;
  if(!accountReady)return;
  emailFitObserver?.disconnect();overviewObserver?.disconnect();
  const titles={
@@ -952,6 +958,7 @@ function render(){
    link.href=destination;link.onclick=()=>localStorage.removeItem(sessionKey+'-return');box.append(link);
   }
   box.append(action(l('Sign out','خروج'),async()=>{
+   clearAdminUnlock();
    const token=session?.access_token;
    try{if(token)await request('/auth/v1/logout?scope=local',{method:'POST',token});}catch{}
    if(token)clearMatchingPlayerStorage(token,[localStorage,sessionStorage]);
@@ -981,7 +988,12 @@ function render(){
    const member=await request('/rest/v1/rpc/nardino_can_show_admin_link',{method:'POST',token,data:{}});
    if(member!==true||screen!=='signed'||user?.id!==memberId||!box.isConnected||!panel.contains(box))return;
    const adminLink=element('a',l('Admin Panel','پنل مدیریت'),'account-admin-panel-link');
-   adminLink.href='./admin.html';box.append(adminLink);syncSignedOverview();
+   adminLink.href='./account.html?admin=1&return='+encodeURIComponent(new URL('./admin.html',location.href).pathname);adminLink.onclick=()=>clearAdminUnlock();box.append(adminLink);syncSignedOverview();
+   stopAccountAdminWatch=watchAdminAccess({userId:memberId,initial:true,readToken:async()=>screen==='signed'&&user?.id===memberId?await access():null,
+    check:async token=>await request('/rest/v1/rpc/nardino_can_show_admin_link',{method:'POST',token,data:{}})===true,
+    onChange:allowed=>{if(!allowed){clearAdminUnlock();adminLink.remove();syncSignedOverview();}},
+    onUnavailable:()=>{adminLink.hidden=true;},onVerified:()=>{adminLink.hidden=false;}
+   });
   }catch{}})();
  }
  syncSignedOverview();
@@ -1042,7 +1054,7 @@ async function restore(){
    await finishEmailVerification(verified.access_token,verified.user);
    return;
   }
-  providerPending=true;session=verified;resume=pending.resume;
+  clearAdminUnlock();providerPending=true;session=verified;resume=pending.resume;
   user=await request('/auth/v1/user',{token:await access()});
   if(!user.email_confirmed_at||user.is_anonymous)throw new Error(l('Your provider email must be verified.','ایمیل حسابت باید تأیید شده باشد.'));
   const needed=await request('/rest/v1/rpc/nardino_social_registration_required',{method:'POST',token:await access(),data:{}});

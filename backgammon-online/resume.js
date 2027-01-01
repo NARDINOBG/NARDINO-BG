@@ -82,7 +82,7 @@
   }
   checking=true;
   try{
-   const {verifiedSession}=await import(new URL('portal-session.mjs?v=player-session-1',base));
+   const {verifiedSession}=await import(new URL('portal-session.mjs?v=admin-identity-790',base));
    const {origin,key:anon}=await import(new URL('nardino-auth-config.mjs',base));
    const auth=await verifiedSession();
    if(!auth){validated=null;render();return}
