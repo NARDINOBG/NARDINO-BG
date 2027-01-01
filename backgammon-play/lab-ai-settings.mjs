@@ -1,7 +1,7 @@
 import {setGoldSwitch} from './lab-switch.mjs?v=218';
-const KEY='nardino-lab-ai-settings-v1';
+const KEY='nardino-lab-ai-settings-v2';
 export function normalizeAI(s={}){
- return {length:'1',speed:['slow','medium','fast'].includes(s?.speed)?s.speed:'medium',level:s?.level==='master'?'master':'expert',roll:s?.roll===true||s?.roll==='1'};
+ return {length:'1',speed:['slow','medium','fast'].includes(s?.speed)?s.speed:'medium',level:s?.level==='expert'?'expert':'master',roll:s?.roll==null||s.roll===true||s.roll==='1'};
 }
 export function makeAISettings(fa){
  const l=(a,b)=>fa?b:a;
