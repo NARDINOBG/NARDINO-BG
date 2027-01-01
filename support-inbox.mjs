@@ -15,7 +15,8 @@ export async function renderSupportInbox(root,token,{request=fetch,url=new URL(l
  const read=async(path)=>{const data=await fetchJSON(path);if(!Array.isArray(data))throw Error('Invalid messages');return data;};
  const timestamp=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString(supportLocale());};
  const number=value=>new Intl.NumberFormat(supportLocale()).format(value);
- const dispose=()=>{disposed=true;objectURLs.forEach(URL.revokeObjectURL);objectURLs=[];};
+ const clearPhotos=()=>{objectURLs.forEach(URL.revokeObjectURL);objectURLs=[];};
+ const dispose=()=>{disposed=true;clearPhotos();};
  function applySnapshot(snap){if(!Array.isArray(snap?.counts)||!Array.isArray(snap?.read_ids))throw Error('Unread count unavailable');counts.clear();for(const c of snap.counts)counts.set(c.support_type+':'+c.topic,{total:Number(c.total)||0,unread:Number(c.unread)||0});for(const id of snap.read_ids)readIDs.add(id);snapshotReady=true;if(!disposed)onUnreadSnapshot?.(snap);}
  function countFor(type,topic){
   if(snapshotReady){if(topic)return counts.get(type+':'+topic)??{total:0,unread:0};
@@ -55,17 +56,20 @@ export async function renderSupportInbox(root,token,{request=fetch,url=new URL(l
   message.append(body);entry.append(message);return entry;
  }
  function repaint(){
-  dispose();headingNodes.clear();messageHeadings.clear();groups.replaceChildren();archive.replaceChildren();
+  if(disposed)return;clearPhotos();headingNodes.clear();messageHeadings.clear();groups.replaceChildren();archive.replaceChildren();
   const tree=supportInboxTree(rows);
   for(const group of tree.sections){
+   const visibleTopics=group.topics.filter(topic=>topic.items.length>0||countFor(group.type,topic.topic).total>0);
+   if(!visibleTopics.length)continue;
    const [section,heading]=details(group.type,'',openGroups);section.className='support-type-group';headingNodes.set(group.type,heading);
-   for(const topic of group.topics){
+   for(const topic of visibleTopics){
     const id=group.type+':'+topic.topic,[sub,caption]=details(id,'',openGroups);sub.className='support-topic-group';headingNodes.set(id,caption);
     for(const item of topic.items.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)))sub.append(buildMessage(item));
-    if(!topic.items.length){if(countFor(group.type,topic.topic).total){const next=n('button',t('show_more'));next.type='button';next.onclick=load;sub.append(next);}else sub.append(n('p',t('no_messages')));}
+    if(!topic.items.length){const next=n('button',t('show_more'));next.type='button';next.onclick=load;sub.append(next);}
     section.append(sub);
    }groups.append(section);
   }
+  if(!groups.childElementCount&&!notice.textContent)groups.append(n('p',t('no_messages')));
   updateHeadings();
   const legacyCount=tree.legacy.reduce((sum,g)=>sum+g.items.length,0);archiveButton.hidden=!legacyCount;archiveButton.textContent=t('legacy')+' ('+number(legacyCount)+')';archiveButton.setAttribute('aria-expanded',String(archiveOpen));archive.hidden=!archiveOpen||!legacyCount;
   for(const group of tree.legacy){const [section]=details('legacy:'+group.topic,t(group.topic)+' ('+number(group.items.length)+')',openGroups);for(const item of group.items.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)))section.append(buildMessage(item,true));archive.append(section);}

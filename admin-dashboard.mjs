@@ -1,4 +1,4 @@
-import {renderSupportInbox} from './support-inbox.mjs?v=3';
+import {renderSupportInbox} from './support-inbox.mjs?v=4';
 import {installAdminBack,adminDashboardSection} from './admin-back.mjs?v=4';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
