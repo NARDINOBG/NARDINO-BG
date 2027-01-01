@@ -1798,7 +1798,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:document.documentElement.lang,v:'782'});
+ historyURL.search=new URLSearchParams({lang:document.documentElement.lang,v:'783'});
  historyTool.href=historyURL.href;
  historyTool.textContent=localized('Match History','سابقهٔ بازی‌ها');
  historyTool.addEventListener('click',()=>toggleTools(false));

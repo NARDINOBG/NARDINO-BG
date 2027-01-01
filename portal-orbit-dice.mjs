@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=uniform-780';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=history-guard-783';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge, minimum=1.9, stretch=3.25){
@@ -47,6 +47,7 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   const denied=root.matches('[data-access="pending"],[data-access="error"]')||
    (main.matches('.portal-page')&&root.dataset.nardinoAccess&&root.dataset.nardinoAccess!=='granted');
   const blocked=body.matches('[data-account-loading]')||denied||!b||b.width<2||reduce.matches||
+   (historyPage&&main.querySelector('#bgAccountProgress')?.dataset.historyReady!=='true')||
    !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])');
   if(blocked){hide();return;}
   const size=orbitLogoEdge(undefined,b.width,b.height),die=brand.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect();
@@ -101,14 +102,14 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   const moved=next!==key;if(moved){key=next;slot.style.cssText=fixed+'left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';}
   const nextBoxes=readingBoxes.map(r=>[r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*2)/2).join(':')).join('|');const changedBoxes=nextBoxes!==boxKey;boxKey=nextBoxes;
   const wasHidden=slot.hidden;slot.hidden=false;
-  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading,documentAnchored:reading,portalObstacles:reading?()=>readingBoxes:null,portalSeed:reading?()=>readingSeed:null});}else if(moved||wasHidden||changedBoxes)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
+  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading,documentAnchored:reading,portalObstacles:reading?()=>readingBoxes:null,portalSeed:reading?()=>readingSeed:null,strictPortalText:historyPage});}else if(moved||wasHidden||changedBoxes)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
  };
  const queue=()=>{if(!raf)raf=requestAnimationFrame(measure);};
  const watch=new MutationObserver(queue);
  document.addEventListener('close',queue,true);
  const dialogWatch=new MutationObserver(changes=>{if(changes.some(({target})=>target.matches?.('dialog,[aria-modal]')))queue();});
  dialogWatch.observe(body,{subtree:true,attributes:true,attributeFilter:['open','aria-modal']});
- watch.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','open','aria-expanded']});
+ watch.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style','open','aria-expanded','data-history-ready']});
  watch.observe(root,{attributes:true,attributeFilter:['data-access','data-nardino-access']});
  watch.observe(body,{childList:true,attributes:true,attributeFilter:['data-account-loading']});
  const observer=new ResizeObserver(queue);observer.observe(main);

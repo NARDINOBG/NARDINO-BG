@@ -102,7 +102,7 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
   d.x+=d.vx*step;d.y+=d.vy*step;
   let hit=contain(d,w,h,R);
   for(const block of obstacles){
-   if(block.settings ? settingsNormalContact(d,block,w,h,R,previous)===1 : block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
+   if(block.settings ? settingsNormalContact(d,block,w,h,R,previous)===1 : block.strictText ? strictTextBounce(d,block,w,h,block.clearance)===1 : block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
   }
   if(contain(d,w,h,R))hit=true;
   if(hit)onBarrier?.(d);
@@ -182,6 +182,18 @@ export function keepOutsidePicker(d,b,w,h,R){
  d[axis]=edge;const velocity=axis==='x'?'vx':'vy';
  const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;
  return hit?1:0;
+}
+
+// History uses a conservative circular envelope for the visible cube (including
+// its turning corners). Normalize into measured stage coordinates, not a guessed slot.
+export function strictTextOverlap(d,b,R){return d.x>b.l-R&&d.x<b.r+R&&d.y>b.t-R&&d.y<b.z+R;}
+export function strictTextBounce(d,b,w,h,R){
+ if(!strictTextOverlap(d,b,R))return 0;
+ const l=b.l-R,r=b.r+R,t=b.t-R,z=b.z+R;
+ const exits=[[d.x-l,'x',l,-1,l>=R],[r-d.x,'x',r,1,r<=w-R],[d.y-t,'y',t,-1,t>=R],[z-d.y,'y',z,1,z<=h-R]].filter(e=>e[4]).sort((a,b)=>a[0]-b[0]);
+ if(!exits.length)return -1;
+ const [,axis,value,sign]=exits[0],velocity=axis==='x'?'vx':'vy';
+ d[axis]=value+sign*1e-5;const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;return hit?1:0;
 }
 
 
@@ -452,7 +464,7 @@ function visibleLauncherOutline(element,rect,cs){
  if(item?.key!==key){item={key,mask:roundedLauncherMask(rect.width,rect.height,radii)};launcherMaskCache.set(element,item);}
  return item.mask;
 }
-export function mountMenuOrbit(routes,{bounded=false,calm=false,documentAnchored=false,portalObstacles=null,portalSeed=null}={}){
+export function mountMenuOrbit(routes,{bounded=false,calm=false,documentAnchored=false,portalObstacles=null,portalSeed=null,strictPortalText=false}={}){
  const first=routes[0];
  if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
  for(const route of routes)route.slot.dataset.ndOrbitMounted='';
@@ -605,7 +617,14 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    if(!parts.some(part=>part.mask.n===96))add(logo);
   }
   if(bounded&&portalObstacles&&unit>0){
-   for(const rect of portalObstacles()){if(rect.right>originX&&rect.left<originX+width*unit&&rect.bottom>originY&&rect.top<originY+height*unit)blocks.push({...toBlock(rect),picker:true,padding:.5/unit,portal:true});}
+   const actual=strictPortalText?stage.getBoundingClientRect():null;
+   const sx=actual?.width>0?actual.width/width:unit,sy=actual?.height>0?actual.height/height:unit;
+   const ax=actual?.width>0?actual.left:originX,ay=actual?.height>0?actual.top:originY;
+   for(const rect of portalObstacles()){
+    if(rect.right<=ax||rect.left>=ax+width*sx||rect.bottom<=ay||rect.top>=ay+height*sy)continue;
+    if(strictPortalText)blocks.push({l:(rect.left-ax)/sx,r:(rect.right-ax)/sx,t:(rect.top-ay)/sy,z:(rect.bottom-ay)/sy,strictText:true,clearance:Math.max(bodyRadius,visualEdge*.86/unit)+3/unit,portal:true});
+    else blocks.push({...toBlock(rect),picker:true,padding:.5/unit,portal:true});
+   }
   }
   if(bounded||!layer)return;
   // Treat an open menu (including its scrolling contents and gaps) as a single obstacle.
@@ -1091,7 +1110,12 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    const blocked=pickerBlock??roomBlock;
    const overlappingSettings=settingsBlock&&settingsExit(d,settingsBlock,width,height,bodyRadius);
    if(overlappingSettings&&!settingsPushes.has(d))keepOutsidePicker(d,settingsBlock,width,height,bodyRadius);
-   const covered=portalObstacles&&blocks.some(b=>b.portal&&keepOutsidePicker(d,b,width,height,bodyRadius)===-1);
+   let covered=false;
+   if(strictPortalText){
+    const textBlocks=blocks.filter(b=>b.strictText);
+    for(let pass=0;pass<3;pass++)for(const b of textBlocks)strictTextBounce(d,b,width,height,b.clearance);
+    covered=textBlocks.some(b=>strictTextOverlap(d,b,b.clearance));
+   }else if(portalObstacles)covered=blocks.some(b=>b.portal&&keepOutsidePicker(d,b,width,height,bodyRadius)===-1);
    mover.style.visibility=covered||(blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1)||(settingsBlock&&!stage.style.clipPath&&settingsExit(d,settingsBlock,width,height,bodyRadius))?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.
    // Advance the same visual phase after release so there is no catch-up jump.
