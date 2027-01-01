@@ -102,7 +102,7 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
   d.x+=d.vx*step;d.y+=d.vy*step;
   let hit=contain(d,w,h,R);
   for(const block of obstacles){
-   if(block.settings ? settingsNormalContact(d,block,w,h,R,previous)===1 : block.strictText ? strictTextBounce(d,block,w,h,block.clearance)===1 : block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
+   if(block.settings ? settingsNormalContact(d,block,w,h,R,previous)===1 : block.strictText ? strictTextBounce(d,block,w,h,Math.max(footprint(d,R).reach,block.clearance))===1 : block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
   }
   if(contain(d,w,h,R))hit=true;
   if(hit)onBarrier?.(d);
@@ -186,11 +186,23 @@ export function keepOutsidePicker(d,b,w,h,R){
 
 // History uses a conservative circular envelope for the visible cube (including
 // its turning corners). Normalize into measured stage coordinates, not a guessed slot.
-export function strictTextOverlap(d,b,R){return d.x>b.l-R&&d.x<b.r+R&&d.y>b.t-R&&d.y<b.z+R;}
+export function strictTextOverlap(d,b,R){
+ const x=Math.max(b.l,Math.min(b.r,d.x)),y=Math.max(b.t,Math.min(b.z,d.y));
+ return Math.hypot(d.x-x,d.y-y)<R-1e-6;
+}
 export function strictTextBounce(d,b,w,h,R){
- if(!strictTextOverlap(d,b,R))return 0;
+ const qx=Math.max(b.l,Math.min(b.r,d.x)),qy=Math.max(b.t,Math.min(b.z,d.y));
+ const dx=d.x-qx,dy=d.y-qy,distance=Math.hypot(dx,dy);
+ if(distance>=R-1e-6)return 0;
+ if(distance>1e-7){
+  const nx=dx/distance,ny=dy/distance,push=R-distance+1e-5,x=d.x+nx*push,y=d.y+ny*push;
+  if(x>=R&&x<=w-R&&y>=R&&y<=h-R){
+   d.x=x;d.y=y;const vn=d.vx*nx+d.vy*ny;
+   if(vn<0){d.vx-=2*vn*nx;d.vy-=2*vn*ny;return 1;}return 0;
+  }
+ }
  const l=b.l-R,r=b.r+R,t=b.t-R,z=b.z+R;
- const exits=[[d.x-l,'x',l,-1,l>=R],[r-d.x,'x',r,1,r<=w-R],[d.y-t,'y',t,-1,t>=R],[z-d.y,'y',z,1,z<=h-R]].filter(e=>e[4]).sort((a,b)=>a[0]-b[0]);
+ const exits=[[Math.abs(d.x-l),'x',l,-1,l>=R],[Math.abs(r-d.x),'x',r,1,r<=w-R],[Math.abs(d.y-t),'y',t,-1,t>=R],[Math.abs(z-d.y),'y',z,1,z<=h-R]].filter(e=>e[4]).sort((a,b)=>a[0]-b[0]);
  if(!exits.length)return -1;
  const [,axis,value,sign]=exits[0],velocity=axis==='x'?'vx':'vy';
  d[axis]=value+sign*1e-5;const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;return hit?1:0;
@@ -622,7 +634,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    const ax=actual?.width>0?actual.left:originX,ay=actual?.height>0?actual.top:originY;
    for(const rect of portalObstacles()){
     if(rect.right<=ax||rect.left>=ax+width*sx||rect.bottom<=ay||rect.top>=ay+height*sy)continue;
-    if(strictPortalText)blocks.push({l:(rect.left-ax)/sx,r:(rect.right-ax)/sx,t:(rect.top-ay)/sy,z:(rect.bottom-ay)/sy,strictText:true,clearance:Math.max(bodyRadius,visualEdge*.86/unit)+3/unit,portal:true});
+    if(strictPortalText)blocks.push({l:(rect.left-ax)/sx,r:(rect.right-ax)/sx,t:(rect.top-ay)/sy,z:(rect.bottom-ay)/sy,strictText:true,clearance:visualEdge*.62/unit+2/unit,portal:true});
     else blocks.push({...toBlock(rect),picker:true,padding:.5/unit,portal:true});
    }
   }
@@ -1113,8 +1125,9 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
    let covered=false;
    if(strictPortalText){
     const textBlocks=blocks.filter(b=>b.strictText);
-    for(let pass=0;pass<3;pass++)for(const b of textBlocks)strictTextBounce(d,b,width,height,b.clearance);
-    covered=textBlocks.some(b=>strictTextOverlap(d,b,b.clearance));
+    const actualRadius=footprint(d,bodyRadius).reach;
+    for(let pass=0;pass<3;pass++)for(const b of textBlocks)strictTextBounce(d,b,width,height,Math.max(actualRadius,b.clearance));
+    covered=textBlocks.some(b=>strictTextOverlap(d,b,Math.max(actualRadius,b.clearance)));
    }else if(portalObstacles)covered=blocks.some(b=>b.portal&&keepOutsidePicker(d,b,width,height,bodyRadius)===-1);
    mover.style.visibility=covered||(blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1)||(settingsBlock&&!stage.style.clipPath&&settingsExit(d,settingsBlock,width,height,bodyRadius))?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.

@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=history-guard-783';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=history-edges-784';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge, minimum=1.9, stretch=3.25){
@@ -60,18 +60,27 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
    el.matches(reading?'#account,#portalPage,#newsPage,#legal':'#account,#portalPage')&&el.children.length?[...el.children]:[el]);
   const historyRects=el=>{
    const r=visible(el);if(!r)return [];
-   if(!el.matches('h1,h2,h3,h4,p,li,summary,th,td'))return [r];
-   const range=document.createRange();range.selectNodeContents(el);
-   const gap=Math.min(8,Math.max(3,edge*.12));
-   return [...range.getClientRects()].filter(q=>q.width>1&&q.height>1).map(q=>({left:q.left-gap,right:q.right+gap,top:q.top-gap,bottom:q.bottom+gap}));
+   // A transparent toolbar/row is not a wall. Only its actual controls are.
+   if(el.matches('.nardino-toolbar,.portal-nav-controls'))return [...el.querySelectorAll('button,a,select')].flatMap(historyRects);
+   if(!el.matches('h1,h2,h3,h4,p,li,summary,th,td,a:not(.bg-button)'))return [r];
+   // Use the actual text runs, including the blue archive links, rather than
+   // the containing list item or a wide inline-block anchor's invisible box.
+   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),rects=[];let textNode;
+   while((textNode=walker.nextNode())){
+    if(!textNode.textContent.trim()||!visible(textNode.parentElement))continue;
+    const range=document.createRange();range.selectNodeContents(textNode);
+    for(const q of range.getClientRects())if(q.width>1&&q.height>1)rects.push({left:q.left-2,right:q.right+2,top:q.top-2,bottom:q.bottom+2});
+   }
+   return rects;
   };
   const readingRect=el=>{
    const r=visible(el);if(!reading||!r||!el.matches('h1,h2,h3,p')||el.children.length)return r;
    const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect();return text.width>1&&text.height>1?text:r;
   };
   const friendPanels=friendsLane?[...main.querySelectorAll('.nd-friend-nav,.nd-friend-lookup,.nd-friend-heading,.nd-friend-scroll,.nd-friend-requests,.nd-friend-search-result')]:inner.flatMap(el=>el.id==='bgAccountProgress'?[...el.querySelectorAll('p,h2,h3,h4,summary,li,th,td,button,a')]:[el]);
-  const boxes=[b,...[...friendPanels,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
-   .flatMap(el=>historyPage?historyRects(el):[readingRect(el)]).filter(Boolean)];
+  const rawBoxes=[...friendPanels,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')].flatMap(el=>historyPage?historyRects(el):[readingRect(el)]).filter(Boolean);
+  const unique=new Map(rawBoxes.map(r=>[[r.left,r.top,r.right,r.bottom].map(v=>v.toFixed(2)).join(':'),r]));
+  const boxes=[b,...unique.values()];
   let a;
   if(friendsLane&&!reading){
    const lane=friendsLane.getBoundingClientRect();
