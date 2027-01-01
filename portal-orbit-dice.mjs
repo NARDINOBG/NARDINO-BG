@@ -25,9 +25,10 @@ export function findDiceArena(view, boxes, edge, minimum=1.9, stretch=3.25){
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
 const reading=true; // Every portal uses the same document-anchored decoration.
 const historyPage=!!main?.querySelector('#historyTitle');
+const adminPage=body?.classList.contains('nd-admin');
 const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===window.self)){
+if(main&&(body.classList.contains('nd-board-page')||adminPage)&&(friendsLane||window.top===window.self)){
  const slot=document.createElement('span'), gauge=document.createElement('span');
  slot.hidden=true;
  slot.setAttribute('aria-hidden','true');
@@ -48,6 +49,7 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
    (main.matches('.portal-page')&&root.dataset.nardinoAccess&&root.dataset.nardinoAccess!=='granted');
   const blocked=body.matches('[data-account-loading]')||denied||!b||b.width<2||reduce.matches||
    (historyPage&&main.querySelector('#bgAccountProgress')?.dataset.historyReady!=='true')||
+   (adminPage&&(!main.querySelector('.admin-tabs-host .admin-actions')||!main.querySelector('.admin-panel-host')?.firstElementChild))||
    !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])');
   if(blocked){hide();return;}
   const size=orbitLogoEdge(undefined,b.width,b.height),die=brand.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect();
