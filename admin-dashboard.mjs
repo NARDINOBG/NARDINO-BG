@@ -123,36 +123,38 @@ async function admin(){
   editor.append(field(label,fieldNode));return fieldNode;
  }
  const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')]]);
- const game=select(l('Game','بازی'),['backgammon','hokm','shelem','blackjack','poker'].map(id=>[id,l(...areas[id])]));
+
+ const title=input('title','text');title.maxLength=200;title.dir='auto';
  const note=input('note',null,'textarea');note.maxLength=4000;note.dir='auto';
  const editStatus=notice(),save=submit(l('Publish in all 11 languages','انتشار در هر ۱۱ زبان'));
- const page=()=>[section.value,game.value].join(':');
- let generation=0,loadedText='',loadedLanguage=null,requestId=null,requestDraft='';
+ const page=()=>[section.value,'backgammon'].join(':');
+ let generation=0,loadedText='',loadedTitle='',loadedLanguage=null,requestId=null,requestDraft='';
  async function load(){
-  const current=++generation,selected=page();save.disabled=true;note.disabled=true;editStatus.textContent='';
+  const current=++generation,selected=page();save.disabled=true;note.disabled=true;title.disabled=true;editStatus.textContent='';
   try{
    const original=await api('rpc/nardino_note_source',token,{p_page:selected});
    if(current!==generation)return;
-   if(original){note.value=original.text??'';loadedLanguage=original.source??null;}
+   if(original){note.value=original.text??'';title.value=original.title??'';loadedLanguage=original.source??null;}
    else{
     const locale=Object.hasOwn(languages,document.documentElement.lang)?document.documentElement.lang:'en';
-    const result=await api('nardino_academy_notes?select=note&page=eq.'+encodeURIComponent(selected+':'+locale),token);
+    const result=await api('nardino_academy_notes?select=title,note&page=eq.'+encodeURIComponent(selected+':'+locale),token);
     if(current!==generation)return;
-    note.value=result?.[0]?.note??'';loadedLanguage=result?.[0]?locale:null;
+    note.value=result?.[0]?.note??'';title.value=result?.[0]?.title??'';loadedLanguage=result?.[0]?locale:null;
     if(note.value)editStatus.textContent=l('Existing legacy note loaded as draft. Previous notes will be archived.','یادداشت قدیمی به‌عنوان پیش‌نویس بارگیری شد؛ نسخه‌های قبلی بایگانی می‌شوند.');
    }
-   loadedText=note.value;requestId=null;requestDraft='';
-  }finally{if(current===generation){note.disabled=false;save.disabled=false;}}
+   loadedText=note.value;loadedTitle=title.value;requestId=null;requestDraft='';
+  }finally{if(current===generation){note.disabled=false;title.disabled=false;save.disabled=false;}}
  }
- for(const control of [section,game])control.onchange=()=>load().catch(()=>{save.disabled=true;editStatus.textContent=l('Could not load note.','یادداشت بارگیری نشد.');});
- editor.append(field(l('Write the public Library note once (4,000 characters maximum)','یادداشت عمومی کتابخانه را یک‌بار بنویس (حداکثر ۴۰۰۰ نویسه)'),note),
+ for(const control of [section])control.onchange=()=>load().catch(()=>{save.disabled=true;editStatus.textContent=l('Could not load note.','یادداشت بارگیری نشد.');});
+ editor.append(field(l('Title','عنوان'),title),field(l('Body (4,000 characters maximum)','یادداشت عمومی کتابخانه را یک‌بار بنویس (حداکثر ۴۰۰۰ نویسه)'),note),
   element('small',l('Publish sends this public note only to the configured Google translation service. All 11 versions must succeed before any change is visible; no private account information.','انتشار، فقط همین یادداشت عمومی را به سرویس ترجمهٔ گوگل می‌فرستد. همهٔ ۱۱ نسخه باید موفق شوند؛ اطلاعات خصوصی حساب ارسال نمی‌شود.')),save,editStatus);
  run(editor,save,editStatus,async()=>{
-  const selected=page(),text=note.value,source=text===loadedText?loadedLanguage:null;
-  const draft=JSON.stringify([selected,text,source]);
+  const selected=page(),text=note.value.trim(),heading=title.value.trim(),source=text===loadedText&&heading===loadedTitle?loadedLanguage:null;
+  if(Boolean(heading)!==Boolean(text)){editStatus.textContent=l('Enter both title and body, or clear both.','عنوان و متن را هر دو وارد کن، یا هر دو را پاک کن.');return;}
+  const draft=JSON.stringify([selected,heading,text,source]);
   if(draft!==requestDraft||!requestId){requestDraft=draft;requestId=crypto.randomUUID();}
   editStatus.textContent=l('Translating and publishing all 11 versions…','در حال ترجمه و انتشار هر ۱۱ نسخه…');
-  const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:requestId,page:selected,text,source})});
+  const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:requestId,page:selected,title:heading,text,source})});
   const result=await response.json().catch(()=>null);
   if(result?.state==='published'){editStatus.textContent=l('Published in all 11 languages.','در هر ۱۱ زبان منتشر شد.');return;}
   if(result?.state==='pending'){editStatus.textContent=l('Publication still pending. Press Publish later to check the same request.','انتشار در حال انجام است؛ بعداً همان درخواست را دوباره بررسی کن.');return;}
@@ -173,7 +175,17 @@ async function admin(){
   }catch{providerStatus.textContent=l('Test response unavailable. Tap again to check the same request.','پاسخ آزمایش در دسترس نیست؛ دوباره همان درخواست را بررسی کن.');}
   finally{providerTest.disabled=false;}
  };
- const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
+ const readiness=notice();
+ async function checkReadiness(){
+  try{
+   const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
+   const result=await response.json();
+   if(!response.ok||typeof result?.keyPresent!=='boolean')throw Error('unavailable');
+   readiness.textContent=result.ready?l('Translation key configured · publication enabled','کلید ترجمه تنظیم شده · انتشار فعال'):result.keyPresent?l('Translation key configured · publication disabled','کلید ترجمه تنظیم شده · انتشار غیرفعال'):l('Translation key missing · publication disabled','کلید ترجمه تنظیم نشده · انتشار غیرفعال');
+  }catch{readiness.textContent=l('Translation readiness unavailable.','وضعیت اتصال مترجم در دسترس نیست.');}
+ }
+ void checkReadiness();
+ const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),readiness,providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');

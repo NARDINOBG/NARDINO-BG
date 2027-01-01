@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
  const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
  if(!origins.has(origin))return reply({error:'Origin not allowed'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
- if(req.method!=='POST'||!key||!service)return reply({error:'Translation publication disabled'},503);
+ if(req.method!=='POST')return reply({error:'Method not allowed'},405);
  const authorization=req.headers.get('Authorization');
  if(!authorization?.startsWith('Bearer '))return reply({error:'Admin authentication required'},401);
  if(Number(req.headers.get('content-length')||0)>30000)return reply({error:'Request too large'},413);
@@ -23,6 +23,11 @@ Deno.serve(async(req)=>{
  try{
   const body=await req.text();if(body.length>30000)return reply({error:'Request too large'},413);
   const input=JSON.parse(body);
+  if(input?.action==='status'){
+   if(Object.keys(input).some(k=>k!=='action')||!await rpc('nardino_note_translation_status',{}))return reply({error:'Admin authentication required'},403);
+   return reply({keyPresent:Boolean(key),publicationEnabled:enabled,ready:Boolean(key&&service&&enabled)});
+  }
+  if(!key||!service)return reply({error:'Translation provider unavailable'},503);
   if(input?.action==='probe'){
    const result=await probe(input,{
     reserve:(id:string)=>rpc('nardino_note_probe_reserve',{p_request:id}),
@@ -34,9 +39,9 @@ Deno.serve(async(req)=>{
   }
   if(!enabled)return reply({error:'Translation publication disabled'},503);
   const result=await publish(input,{
-   reserve:(args:unknown)=>rpc('nardino_note_publish_reserve',args),
+   reserve:(args:unknown)=>rpc('nardino_note_publish_reserve_v2',args),
    check:(id:string)=>rpc('nardino_note_publish_check',{p_request:id}),
-   commit:(id:string,source:string,translations:unknown)=>rpc('nardino_note_publish_commit',{p_request:id,p_source:source,p_translations:translations},true),
+   commit:(id:string,source:string,translations:unknown,titles:unknown)=>rpc('nardino_note_publish_commit_v2',{p_request:id,p_source:source,p_translations:translations,p_titles:titles},true),
    fail:(id:string)=>rpc('nardino_note_publish_fail',{p_request:id},true),
    provider:googleProvider(key)
   });

@@ -154,13 +154,13 @@ function practice(game){
 }
 async function note(){
  try{
-  const response=await fetch(origin+'/rest/v1/nardino_academy_notes?select=note&page=eq.'+[view?'learning':'articles',game,locale].join(':'),{headers:{apikey:key}});
+  const response=await fetch(origin+'/rest/v1/nardino_academy_notes?select=title,note&page=eq.'+[view?'learning':'articles',game,locale].join(':'),{headers:{apikey:key}});
   if(!response.ok)return;
   const rows=await response.json();
   if(rows[0]?.note){
-   const note=element('section','','guide academy-published-note'),text=element('p',rows[0].note,'academy-note');
+   const note=element('section','','guide academy-prose academy-published-note'),text=element('p',rows[0].note,'academy-note');
    note.lang=locale;note.dir=['fa','ar'].includes(locale)?'rtl':'ltr';text.style.whiteSpace='pre-wrap';
-   note.append(heading(tt('NARDINO notes','یادداشت ناردینو')),text);root.append(note);
+   const title=heading(rows[0].title||tt('NARDINO notes','یادداشت ناردینو'));note.append(title,text);root.append(note);
   }
  }catch{}
 }
@@ -178,14 +178,14 @@ async function render(){
    const translate=action('Translate this page · '+languages[locale],async()=>{
     try{
      const translator=await Translator.create({sourceLanguage:lang,targetLanguage:locale});
-     for(const node of root.querySelectorAll('.academy-prose :is(h2,h3,p,small,button,a,figcaption,th,td), .backgammon-learning > :is(p,nav a), .backgammon-rule-choices a, .backgammon-rule-choices small')){
+     for(const node of root.querySelectorAll('.academy-prose:not(.academy-published-note) :is(h2,h3,p,small,button,a,figcaption,th,td), .backgammon-learning > :is(p,nav a), .backgammon-rule-choices a, .backgammon-rule-choices small')){
       const directText=[...node.childNodes].filter(child=>child.nodeType===Node.TEXT_NODE&&child.textContent.trim());
       for(const child of directText)child.textContent=await translator.translate(child.textContent);
      }
-     for(const image of root.querySelectorAll('.academy-prose img[alt]')){
+     for(const image of root.querySelectorAll('.academy-prose:not(.academy-published-note) img[alt]')){
       if(image.alt)image.alt=await translator.translate(image.alt);
      }
-     for(const node of root.querySelectorAll('.academy-prose,.backgammon-learning')){
+     for(const node of root.querySelectorAll('.academy-prose:not(.academy-published-note),.backgammon-learning')){
       node.lang=locale;node.dir=locale==='ar'?'rtl':'ltr';
      }
      fallback.textContent='Automatic translation · '+languages[locale];translate.remove();

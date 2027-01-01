@@ -30,19 +30,39 @@ export function googleProvider(key,fetcher=fetch){
  };
  return {
   async detect(text){const r=await request('/detect',{q:text});const v=r?.data?.detections?.[0]?.[0]?.language;if(typeof v!=='string')throw Error('Detection failed');return v;},
+  async translatePair(title,text,source,target){
+   const r=await request('',{q:[title,text],source:googleCode(source),target,format:'text'});
+   const values=r?.data?.translations;if(!Array.isArray(values)||values.length!==2||values.some(v=>typeof v.translatedText!=='string'))throw Error('Translation failed');
+   return values.map(v=>decode(v.translatedText));
+  },
   async translate(text,source,target){const r=await request('',{q:text,source:googleCode(source),target,format:'text'});const v=r?.data?.translations?.[0]?.translatedText;if(typeof v!=='string')throw Error('Translation failed');return decode(v);}
  };
 }
+export async function translateArticle(title,text,hint,provider){
+ const combined=title+'\n'+text, source=hint||(combined.trim()?await provider.detect(combined):'en');
+ if(!sourcePattern.test(source))throw Error('Language detection failed');
+ if(!title.trim()&&!text.trim())return {source,titles:Object.fromEntries(targets.map(t=>[t,''])),translations:Object.fromEntries(targets.map(t=>[t,'']))};
+ const titles={},translations={};
+ for(let i=0;i<targets.length;i+=3){
+  const chunk=targets.slice(i,i+3),values=await Promise.all(chunk.map(t=>same(source,t)?[title,text]:
+    provider.translatePair?provider.translatePair(title,text,source,googleCode(t)):Promise.all([provider.translate(title,source,googleCode(t)),provider.translate(text,source,googleCode(t))])));
+  for(let j=0;j<chunk.length;j++){
+   const [h,b]=values[j];if(typeof h!=='string'||!h.trim()||[...h].length>500||typeof b!=='string'||!b.trim()||[...b].length>12000)throw Error('Incomplete translation');
+   titles[chunk[j]]=h;translations[chunk[j]]=b;
+  }
+ }
+ return {source,titles,translations};
+}
 export async function publish(input,services){
- const {id,page,text,source=null}=input??{};
- if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||typeof page!=='string'||!/^(articles|learning):(backgammon|hokm|shelem|blackjack|poker)$/.test(page)||typeof text!=='string'||[...text].length>4000||(source!==null&&(typeof source!=='string'||!sourcePattern.test(source))))throw Error('Invalid note');
- const result=await services.reserve({p_request:id,p_page:page,p_text:text,p_source:source});
+ const {id,page,text,title,source=null}=input??{};
+ if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||typeof page!=='string'||!/^(articles|learning):(backgammon|hokm|shelem|blackjack|poker)$/.test(page)||typeof text!=='string'||[...text].length>4000||typeof title!=='string'||[...title].length>200||(Boolean(title.trim())!==Boolean(text.trim()))||(source!==null&&(typeof source!=='string'||!sourcePattern.test(source))))throw Error('Invalid note');
+ const result=await services.reserve({p_request:id,p_page:page,p_text:text,p_title:title,p_source:source});
  if(!result?.new)return {state:result?.state||'failed'};
  try{
   if(!await services.check(id))throw Error('Admin authentication expired');
-  const complete=await translateAll(text,source,services.provider);
+  const complete=await translateArticle(title,text,source,services.provider);
   if(!await services.check(id))throw Error('Admin authentication expired');
-  if(!await services.commit(id,complete.source,complete.translations))throw Error('Publish failed');
+  if(!await services.commit(id,complete.source,complete.translations,complete.titles))throw Error('Publish failed');
   return {state:'published'};
  }catch{try{await services.fail(id);}catch{}return {state:'failed'};}
 }

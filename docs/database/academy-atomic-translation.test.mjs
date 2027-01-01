@@ -41,5 +41,28 @@ test('probe fresh-admin guard, three daily trials, service-only result, no publi
  await request(ids[1]);await request(ids[2]);await assert.rejects(request(ids[3]));
  await role('service_role');assert.equal((await q('select public.nardino_note_probe_finish($1,true) x',[ids[0]]))[0].x,true);
  await role('authenticated',admin,true);assert.equal((await request(ids[0]))[0].x.state,'passed');await db.exec('reset role');
- assert.deepEqual(await q('select page,note from public.nardino_academy_notes order by page'),before);await db.close();
+ assert.deepEqual(await q('select page,note from public.nardino_academy_notes order by page'),before);
+});
+
+test('additive title upgrade preserves original 11 rows and archives title/body atomically',async()=>{
+ await db.exec('reset role');const before=await q('select page,note from public.nardino_academy_notes order by page');
+ await db.exec(readFileSync(new URL('./academy-note-title-upgrade.sql',import.meta.url),'utf8'));
+ assert.deepEqual(await q('select page,note from public.nardino_academy_notes order by page'),before);
+ assert.ok((await q('select title from public.nardino_academy_notes')).every(x=>x.title===''));
+ const request='eeee5555-5555-4555-8555-555555555555';
+ await role('authenticated',admin,true);
+ await assert.rejects(reserve(request));
+ const v2=()=>q("select public.nardino_note_publish_reserve_v2($1,'articles:backgammon','new body','new title','en') x",[request]);
+ assert.equal((await v2())[0].x.new,true);assert.equal((await v2())[0].x.new,false);
+ assert.equal((await q('select public.nardino_note_translation_status() x'))[0].x,true);
+ await role('authenticated',admin,false);assert.equal((await q('select public.nardino_note_translation_status() x'))[0].x,false);
+ const body=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,x==='en'?'new body':'body '+x]));
+ const titles=Object.fromEntries(Object.keys(body).map(x=>[x,x==='en'?'new title':'title '+x]));
+ const v2commit=(t)=>q('select public.nardino_note_publish_commit_v2($1,$2,$3::jsonb,$4::jsonb) x',[request,'en',JSON.stringify(body),JSON.stringify(t)]);
+ await role('service_role');await assert.rejects(v2commit({en:'new title'}));await db.exec('reset role');
+ assert.deepEqual(await q('select page,note from public.nardino_academy_notes order by page'),before);
+ await role('service_role');assert.equal((await v2commit(titles))[0].x,true);await db.exec('reset role');
+ assert.equal((await q("select count(*)::int n from public.nardino_academy_notes where title<>''"))[0].n,11);
+ assert.equal((await q("select reserved_chars from nardino_internal.academy_note_jobs where request_id=$1",[request]))[0].reserved_chars,216);
+ await role('authenticated',admin,true);const source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.title,'new title');await db.close();
 });
