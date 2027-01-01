@@ -2660,7 +2660,8 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 </style>
 <script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=history-784"></script>
 <script type="module">
- import {mountAnalyticsPrivacyNotice} from './site-analytics.mjs?v=admin-analytics-test-v2';
+ import {mountAnalyticsPrivacyNotice} from '/NARDINO-BG/site-analytics.mjs?v=admin-analytics-test-v2';
+ import '/NARDINO-BG/site-section-analytics.mjs?v=788';
  if(!new URLSearchParams(location.search).has('stage'))mountAnalyticsPrivacyNotice();
 </script>
 </body>

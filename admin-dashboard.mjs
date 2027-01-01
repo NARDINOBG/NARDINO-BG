@@ -239,7 +239,7 @@ async function renderRoute(){
    case 'ratings':view=await ratingsView(session.token);break;
    case 'administrators':view=await administratorsView(session);break;
    case 'admin-analytics':{
-    const {mountAdminAnalytics}=await import('./admin-analytics.mjs?v=prefix-1');
+    const {mountAdminAnalytics}=await import('./admin-analytics.mjs?v=insights-788');
     if(generation!==routeGeneration)return;
     const analyticsHost=row('admin-analytics-host');panelHost.replaceChildren(analyticsHost);
     const analytics=mountAdminAnalytics(analyticsHost,{api,token:session.token,l});
