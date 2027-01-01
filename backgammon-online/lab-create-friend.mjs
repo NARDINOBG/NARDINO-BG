@@ -8,6 +8,10 @@ export function bookingOptions({points,style,cube,autoRoll,start},now=Date.now()
  if(!length||!['modern','traditional'].includes(style)||!Number.isFinite(date)||date<=now||date>now+90*86400000)return null;
  return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:Boolean(autoRoll)};
 }
+export function gameStyleChoices(fa=false){
+ const loc=(en,local)=>fa?local:en;
+ return [['modern',loc('International','بین‌المللی'),loc('International (WBGF)','بین‌المللی (WBGF)'),'(WBGF)'],['traditional',loc('Traditional','سنتی'),loc('Traditional (IRN)','سنتی (IRN)'),'(IRN)']];
+}
 export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlySession}){
  const loc=(en,local)=>fa?local:en;
  const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x;};
@@ -24,7 +28,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   return {...pair,render(){for(const [b,v] of controls){b.setAttribute('aria-pressed',String(v===read()));b.disabled=busy;}}};
  };
  const length=radio(loc('Match Length','طول مسابقه'),'lab-friend-wide',Object.keys(LENGTHS).map(p=>[p,fa?Number(p).toLocaleString('fa-IR'):p,loc(p+' points',p+' امتیاز')]),()=>points,v=>points=v);
- const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide lab-friend-rules',[['modern',loc('International','بین‌المللی'),loc('International (WBGF)','بین‌المللی (WBGF)'),'WBGF'],['traditional',loc('Traditional Iranian','ایرانی سنتی'),loc('Traditional Iranian (IRAN)','ایرانی سنتی (IRAN)'),'IRAN']],()=>style,v=>style=v);
+ const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide lab-friend-rules',gameStyleChoices(fa),()=>style,v=>style=v);
  function toggle(label,read,write,lockInTraditional=false){
   const pair=make(label,''),b=choice('');b.setAttribute('role','switch');b.setAttribute('aria-label',label);
   const locked=()=>lockInTraditional&&style==='traditional';
