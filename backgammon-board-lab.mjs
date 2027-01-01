@@ -1928,9 +1928,21 @@ function showEntryMenu(board,openAI,publishedMenu){
  window.addEventListener('pagehide',closeBoardDetail);
  window.addEventListener('popstate',closeBoardDetail);
  picker.append(pickerHeader,pickerClose,pickerGrid);
- let closeToolsTimer=0;
- function toggleTools(open){
+ let closeToolsTimer=0,toolsMotionEnd=null;
+ function clearToolsMotion(){
   clearTimeout(closeToolsTimer);
+  if(toolsMotionEnd)toolsMenu.removeEventListener('animationend',toolsMotionEnd);
+  toolsMotionEnd=null;
+ }
+ function settleToolsMotion(name,remaining,callback){
+  const finish=()=>{clearToolsMotion();callback();};
+  toolsMotionEnd=e=>{if(e.target===toolsMenu&&e.animationName===name)finish();};
+  toolsMenu.addEventListener('animationend',toolsMotionEnd);
+  // Wait for the actual last frame: the timer is only a safety net for interrupted browsers.
+  closeToolsTimer=setTimeout(finish,remaining+80);
+ }
+ function toggleTools(open){
+  clearToolsMotion();
   menuToggle.setAttribute('aria-expanded',String(open));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(open){
@@ -1940,14 +1952,14 @@ function showEntryMenu(board,openAI,publishedMenu){
    toolsMenu.hidden=false;toolsMenu.inert=!reduced;delete toolsMenu.dataset.closing;
    layoutSettingsRows(toolsMenu);
    const activate=()=>{if(!toolsOpen())return;toolsMenu.inert=false;mainMenu.focus({preventScroll:true});};
-   if(reduced||remaining===0)activate();else closeToolsTimer=setTimeout(activate,remaining);
+   if(reduced||remaining===0)activate();else settleToolsMotion('nd-settings-unfold',remaining,activate);
    return;
   }
   toolsMenu.inert=true;
   if(toolsMenu.hidden||reduced){toolsMenu.hidden=true;delete toolsMenu.dataset.closing;return;}
   const remaining=prepareSettingsMotion(toolsMenu,false);
   toolsMenu.dataset.closing='true';
-  closeToolsTimer=setTimeout(()=>{toolsMenu.hidden=true;delete toolsMenu.dataset.closing;},remaining);
+  settleToolsMotion('nd-settings-rollup',remaining,()=>{toolsMenu.hidden=true;delete toolsMenu.dataset.closing;});
  }
  const toolsOpen=()=>menuToggle.getAttribute('aria-expanded')==='true';
  const toolsEvents=new AbortController();
