@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="760">
+<meta name="board-preview-version" content="761">
 <script>(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/main-share.css?v=564-2';if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}document.currentScript.before(l);})();</script><noscript><link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2"></noscript>
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -95,7 +95,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
  document.currentScript.before(l);})();
 </script><noscript><link rel="stylesheet" href="./sound-menu.css?v=532"></noscript>
 <link rel="apple-touch-icon" href="/NARDINO-BG/icons/nardino-bright-654-180.png">
-<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=760"></script>
+<script defer src="/NARDINO-BG/backgammon-online/resume.js?v=761"></script>
 <style>
 .board-lab-page #lab-entry-tools-menu{max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start}
 .board-lab-page .lab-entry:has(.lab-appearance-step:not([hidden])) .site-notification-bell{display:none!important}
@@ -104,8 +104,17 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 .board-lab-page #lab-menu-language-settings>summary::after{content:'▸';color:#f0bf6e}
 .board-lab-page #lab-menu-language-settings[open]>summary::after{content:'▾'}
 .board-lab-page #lab-menu-language-settings summary:focus-visible{outline:2px solid #ffe4ad;outline-offset:-2px}
-.board-lab-page .lab-language-options{padding:7px 10px}
-.board-lab-page .lab-language-select{display:block;position:static;inset:auto;width:100%;min-height:36px;margin:0;padding:4px 7px;color:#fff0c8;background:#152640;border:1px solid #a38557;border-radius:6px}
+.board-lab-page #lab-menu-language-settings>summary::-webkit-details-marker{display:none}
+.board-lab-page .lab-language-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.board-lab-page .lab-language-current{color:#ffe1a0;font-weight:650;text-align:end;max-width:48%;overflow-wrap:anywhere}
+.board-lab-page .lab-language-options{list-style:none;margin:0;padding:4px 7px;background:#152640}
+.board-lab-page .lab-language-options li{margin:0;padding:0}
+.board-lab-page #lab-entry-tools-menu .lab-language-option{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:6px 10px;margin:0;border:0;border-bottom:1px solid rgba(184,151,88,.25);border-radius:0;background:#152640;color:#fff0c8;font:600 14px/1.25 system-ui;text-align:start;cursor:pointer}
+.board-lab-page #lab-entry-tools-menu .lab-language-option[aria-pressed=true]{background:#233953;color:#ffe0a1}
+.board-lab-page #lab-entry-tools-menu .lab-language-option:hover{background:#263b55}
+.board-lab-page #lab-entry-tools-menu .lab-language-option:focus-visible{outline:2px solid #ffe4ad;outline-offset:-2px}
+.board-lab-page .lab-language-tick{color:#f0bf6e;font-size:17px;flex:none}
+.board-lab-page .lab-language-tick[hidden]{display:none}
 .board-lab-page #match-notification-welcome{position:fixed;z-index:120;inset-inline-end:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:min(350px,calc(100% - 24px));padding:10px;border:1px solid #bd9458;border-radius:12px;background:#172942;color:#fff0c8}
 .board-lab-page #nardino-resume-match{top:auto!important;bottom:max(10px,env(safe-area-inset-bottom))}
 .board-lab-page:has(.lab-appearance-step:not([hidden])) #nardino-resume-match{display:none}
@@ -175,6 +184,17 @@ html[data-nd-intro=waiting] #nd-launch-fallback.nd-entry-boot:not([hidden]){gap:
 @media(orientation:portrait) and (max-width:900px) and (any-pointer:coarse){
  html.board-lab-page[data-nardino-iphone]:has(body.backgammon-landscape-only),html.board-lab-page[data-nardino-iphone] body.backgammon-landscape-only{background:#081321!important;margin:0!important;padding:0!important;width:100%;min-height:100vh;min-height:100lvh;overflow:hidden}
  html.board-lab-page[data-nardino-iphone] body.backgammon-landscape-only>.board-rotate-guide{position:fixed;inset:0;min-height:100vh;min-height:100lvh;box-sizing:border-box;background:#081321!important}
+}
+</style><style id="nardino-menu-language-fit-761">
+/* Longer translated launcher text stays inside its existing card; no layout/dice geometry changes. */
+html.board-lab-page:not([lang="en"]):not([lang="fa"]) .lab-entry-first :is(#lab-entry-title,#lab-entry-ai-label,.lab-quick-title,.lab-quick-caption){white-space:normal;overflow-wrap:anywhere;min-width:0}
+@media(orientation:portrait) and (max-width:650px){
+ html.board-lab-page:not([lang="en"]):not([lang="fa"]) .lab-entry-first :is(#lab-entry-title,.lab-quick-title){font-size:clamp(17px,5.1vw,26px)!important;line-height:1.04!important}
+ html.board-lab-page:not([lang="en"]):not([lang="fa"]) .lab-entry-first :is(#lab-entry-ai-label,.lab-quick-caption){font-size:clamp(9px,2.9vw,13px)!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html.board-lab-page:not([lang="en"]):not([lang="fa"]) .lab-entry-first :is(#lab-entry-title,.lab-quick-title){font-size:clamp(12px,4.0svh,17px)!important;line-height:1.04!important}
+ html.board-lab-page:not([lang="en"]):not([lang="fa"]) .lab-entry-first :is(#lab-entry-ai-label,.lab-quick-caption){font-size:clamp(9px,2.6svh,11px)!important}
 }
 </style></head>
 <body class="board-lab"><span class="nd-boot-three" aria-hidden="true"></span>
@@ -2634,7 +2654,7 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=760"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=761"></script>
 <script type="module">
  import {mountAnalyticsPrivacyNotice} from './site-analytics.mjs?v=admin-analytics-test-v2';
  if(!new URLSearchParams(location.search).has('stage'))mountAnalyticsPrivacyNotice();

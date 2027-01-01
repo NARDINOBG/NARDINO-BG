@@ -18,7 +18,7 @@
  const routeFor=saved=>{try{
   const url=new URL(saved.path,location.origin);
   if(roomFor(url)!==saved.room)return null;
-  if(url.pathname===boardPath){url.searchParams.set('v','760');url.searchParams.set('resume','1');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
+  if(url.pathname===boardPath){url.searchParams.set('v','761');url.searchParams.set('resume','1');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
   return url;
  }catch{return null}};
  const releaseTab=room=>{try{localStorage.removeItem('nardino_match_tab:'+room)}catch{}};
@@ -103,7 +103,7 @@
    if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
     const match=new URL(boardPath,location.origin);
     match.searchParams.set('room',room);
-    match.searchParams.set('v','760');match.searchParams.set('resume','1');match.searchParams.set('appearance','1');
+    match.searchParams.set('v','761');match.searchParams.set('resume','1');match.searchParams.set('appearance','1');
     match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
     // Recover the same mode from the authenticated room, not from another device's local storage.
     try{

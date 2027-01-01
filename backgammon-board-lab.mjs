@@ -15,7 +15,9 @@ import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=755'
 import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=760';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
-function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
+import {resolveMenuLanguage,menuText,makeMenuLanguagePanel} from './menu-language-panel.mjs?v=761';
+function previewLanguage(saved,query){return resolveMenuLanguage(saved,query);}
+const localized=(en,fa)=>menuText(document.documentElement.lang,en,fa);
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
 document.documentElement.lang=previewLanguage(savedLanguage,new URLSearchParams(location.search).get('lang'));
 // The preview uses the former empty left rail for the two playing fields.
@@ -1057,7 +1059,7 @@ function openLiveAppearance(board,opener){
  const dialog=document.createElement('dialog');
  if(typeof dialog.showModal!=='function')return;
  dialog.className='lab-cosmetics-picker';
- const title=document.createElement('h2');title.id='lab-live-cosmetics-title';title.textContent=fa?'تخته و تاس':'Board & Dice';title.tabIndex=-1;title.autofocus=true;
+ const title=document.createElement('h2');title.id='lab-live-cosmetics-title';title.textContent=localized('Board & Dice','تخته و تاس');title.tabIndex=-1;title.autofocus=true;
  dialog.setAttribute('aria-labelledby',title.id);
  const grid=document.createElement('div');grid.className='lab-cosmetics-grid';
  const close=makeAppearanceClose(fa),activate=bindAppearanceDismiss(dialog,close,()=>dialog.close());
@@ -1272,10 +1274,10 @@ function makeEntryMode(kind){
  const label=document.createElement('span');
  if(friend){
   label.className='lab-quick-copy';
-  const title=document.createElement('span');title.className='lab-quick-title';title.textContent=fa?'بازی خصوصی':'Private Match';
-  const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=fa?'دعوت دوست':'Invite Friend';
+  const title=document.createElement('span');title.className='lab-quick-title';title.textContent=localized('Private Match','بازی خصوصی');
+  const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=localized('Invite Friend','دعوت دوست');
   label.append(title,subtitle);
- }else{label.className='lab-quick-copy';const t=document.createElement('span');t.className='lab-quick-title';t.textContent=fa?'تورنومنت':'Tournament';const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=fa?'به‌زودی':'Coming Soon';label.append(t,subtitle);}
+ }else{label.className='lab-quick-copy';const t=document.createElement('span');t.className='lab-quick-title';t.textContent=localized('Tournament','تورنومنت');const subtitle=document.createElement('span');subtitle.className='lab-quick-caption';subtitle.textContent=localized('Coming Soon','به‌زودی');label.append(t,subtitle);}
  if(!friend){
   const art=document.createElement('span');art.className='lab-entry-mode-icon lab-tourney-art';art.setAttribute('aria-hidden','true');
   const poster=document.createElement('img'),spin=document.createElement('img');
@@ -1369,10 +1371,10 @@ function showEntryMenu(board,openAI){
  const layer=document.createElement('div');layer.className='lab-entry';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
  layer.setAttribute('aria-labelledby','lab-entry-title');layer.tabIndex=-1;
  const card=document.createElement('section');card.className='lab-entry-card';
- const title=document.createElement('span');title.id='lab-entry-title';title.textContent=fa?'همین حالا بازی کن':'Play Now';const chooseColor=installPlayNowColors(title);
+ const title=document.createElement('span');title.id='lab-entry-title';title.textContent=localized('Play Now','همین حالا بازی کن');const chooseColor=installPlayNowColors(title);
  const play=document.createElement('button');play.className='lab-entry-ai';play.type='button';
  const action=document.createElement('span');action.className='lab-entry-ai-action';
- const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=fa?'بازی با کامپیوتر':'Play vs CPU';
+ const label=document.createElement('span');label.id='lab-entry-ai-label';label.textContent=localized('Play vs CPU','بازی با کامپیوتر');
  const aiCopy=document.createElement('span');aiCopy.className='lab-entry-ai-copy';aiCopy.append(title,label);action.append(aiCopy);play.append(action);play.setAttribute('aria-labelledby',title.id+' '+label.id);
  const badge=document.createElement('span');badge.className='lab-cpu-circuit-art';badge.setAttribute('aria-hidden','true');
  const cpuPoster=document.createElement('img');cpuPoster.className='lab-cpu-circuit-poster';cpuPoster.alt='';cpuPoster.decoding='async';cpuPoster.draggable=false;
@@ -1387,8 +1389,8 @@ function showEntryMenu(board,openAI){
  const friends=makeEntryMode('friends'),tournaments=showTournament?makeEntryMode('tournaments'):null;
  modes.dataset.launcherCount=showTournament?'5':'4';
  const quick=document.createElement('button');quick.type='button';quick.className='lab-entry-mode lab-entry-mode-quick';
- const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=fa?'بازی آنلاین':'Play Online';
- const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=fa?'پیدا کردن حریف':'Find Opponent';
+ const quickLabel=document.createElement('span');quickLabel.className='lab-quick-title';quickLabel.textContent=localized('Play Online','بازی آنلاین');
+ const quickCaption=document.createElement('span');quickCaption.className='lab-quick-caption';quickCaption.textContent=localized('Find Opponent','پیدا کردن حریف');
  const quickCopy=document.createElement('span');quickCopy.className='lab-quick-copy';quickCopy.append(quickLabel,quickCaption);
  const quickMark=document.createElementNS(ns,'svg');
  quickMark.classList.add('lab-online-globe-still');
@@ -1438,7 +1440,7 @@ function showEntryMenu(board,openAI){
 
  const layout=document.createElement('div');layout.className='lab-entry-layout lab-entry-first';
  const activeMatchReturn=document.createElement('button');activeMatchReturn.type='button';activeMatchReturn.className='lab-active-match-return';activeMatchReturn.hidden=true;
- activeMatchReturn.textContent=fa?'مسابقه فعال است · برگشت به بازی':'Match in progress · Back to your match';
+ activeMatchReturn.textContent=localized('Match in progress · Back to your match','مسابقه فعال است · برگشت به بازی');
  layout.append(card,activeMatchReturn);
  // The five-button phone home menu is a fixed composition. Disable only
  // two-finger zoom there, not single-finger die grabs or any other page.
@@ -1459,14 +1461,14 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'760'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:document.documentElement.lang,v:'761'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
  const aiSettings=makeAISettings(fa);aiSettings.form.hidden=true;
- const setupTitle=document.createElement('h2');setupTitle.textContent=fa?'تخته و تاس':'Board & Dice';
+ const setupTitle=document.createElement('h2');setupTitle.textContent=localized('Board & Dice','تخته و تاس');
  const start=document.createElement('button');start.className='lab-entry-mode';start.type='button';
- const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.setAttribute('aria-label',fa?'بازگشت':'Back');back.hidden=true;
+ const back=document.createElement('button');back.className='lab-entry-back';back.type='button';back.setAttribute('aria-label',localized('Back','بازگشت'));back.hidden=true;
  back.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6m-6-6h12"/></svg>';
 
  const invite=makeFriendCreate({fa,active:()=>!setup.hidden&&selectedMode==='friend',onSignIn:()=>{
@@ -1505,7 +1507,7 @@ function showEntryMenu(board,openAI){
   event.preventDefault();
  },{passive:false});
 
- const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',fa?'مسابقات':'Tournaments');tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=fa?'به‌زودی':'Coming Soon';tournamentPage.append(tournamentComing);
+ const tournamentPage=document.createElement('section');tournamentPage.className='lab-tournament-placeholder';tournamentPage.setAttribute('aria-label',localized('Tournament','مسابقات'));tournamentPage.hidden=true;const tournamentComing=document.createElement('p');tournamentComing.textContent=localized('Coming Soon','به‌زودی');tournamentPage.append(tournamentComing);
  const comingDice=document.createElement('span');comingDice.className='nd-section-dice lab-coming-dice';comingDice.hidden=true;comingDice.setAttribute('aria-hidden','true');
  if(iphone)setup.append(sectionDice);
  let selectedMode='ai',choiceBoards,choiceDice,setupFamily;
@@ -1526,7 +1528,7 @@ function showEntryMenu(board,openAI){
   tournamentPage.hidden=!comingSoon;comingDice.hidden=!comingSoon;
   layer.toggleAttribute('data-lab-tournament',comingSoon);
   if(comingSoon){
-   tournamentPage.setAttribute('aria-label',mode==='shop'?(fa?'فروشگاه ناردینو':'Nardino Shop'):(fa?'مسابقات':'Tournament'));
+   tournamentPage.setAttribute('aria-label',mode==='shop'?localized('NARDINO Shop','فروشگاه ناردینو'):localized('Tournament','مسابقات'));
    layout.hidden=true;setup.hidden=true;credit.hidden=true;back.hidden=false;back.disabled=false;
    back.focus({preventScroll:true});return;
   }
@@ -1547,7 +1549,7 @@ function showEntryMenu(board,openAI){
   setup.classList.toggle('lab-setup-compact',mode!=='look');
   start.textContent=mode==='ai'?(fa?'شروع بازی':'Start Game'):
    mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
-  setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(fa?'تخته و تاس':'Board & Dice');
+  setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(localized('Board & Dice','تخته و تاس'));
   sectionDice.hidden=!['ai','quick','friend'].includes(mode);
   layout.hidden=true;setup.hidden=false;credit.hidden=true;
   const friendMode=mode==='friend';start.hidden=friendMode||mode==='quick';back.hidden=false;back.disabled=false;
@@ -1653,7 +1655,7 @@ function showEntryMenu(board,openAI){
  });
  function protectedDestination(params){
   const u=new URL('./backgammon-board-lab.html',location.href);
-  u.search=new URLSearchParams({entry:'1',menu:'1',lang:fa?'fa':'en',...params});
+  u.search=new URLSearchParams({entry:'1',menu:'1',lang:document.documentElement.lang,...params});
   return u;
  }
  let menuGateBusy=false;
@@ -1679,7 +1681,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:fa?'fa':'en',v:'760'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:document.documentElement.lang,v:'761'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
@@ -1756,7 +1758,7 @@ function showEntryMenu(board,openAI){
  }
  function finishAppearance(){
   const params=new URLSearchParams(location.search);
-  const kind=params.get('setup'),lang=fa?'fa':'en', booking=params.get('booking');
+  const kind=params.get('setup'),lang=document.documentElement.lang, booking=params.get('booking');
   let target;
   if(kind==='friend'){
    target=new URL('./backgammon-board-lab.html',location.href);
@@ -1776,34 +1778,34 @@ function showEntryMenu(board,openAI){
  const menuBrand=makeMenuBrand();
  const menuTools=document.createElement('div');menuTools.className='lab-entry-tools';
  const menuToggle=document.createElement('button');menuToggle.type='button';menuToggle.className='lab-entry-hamburger';
- menuToggle.setAttribute('aria-label',fa?'تنظیمات':'Settings');menuToggle.setAttribute('aria-controls','lab-entry-tools-menu');menuToggle.setAttribute('aria-expanded','false');
+ menuToggle.setAttribute('aria-label',localized('Settings','تنظیمات'));menuToggle.setAttribute('aria-controls','lab-entry-tools-menu');menuToggle.setAttribute('aria-expanded','false');
  menuToggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
  const toolsMenu=document.createElement('div');toolsMenu.id='lab-entry-tools-menu';toolsMenu.hidden=true;
  function makeToolsButton(label){
   const button=document.createElement('button');button.type='button';button.textContent=label;return button;
  }
- const mainMenu=makeToolsButton(fa?'منوی اصلی':'Main Menu');
- const boardTool=makeToolsButton(fa?'تخته':'Board');
- const diceTool=makeToolsButton(fa?'تاس':'Dice');
+ const mainMenu=makeToolsButton(localized('Main Menu','منوی اصلی'));
+ const boardTool=makeToolsButton(localized('Board','تخته'));
+ const diceTool=makeToolsButton(localized('Dice','تاس'));
  const learningTool=document.createElement('a');
  const learningURL=new URL('/NARDINO-BG/library.html',location.href);
  learningURL.searchParams.set('section','learning');
  learningURL.searchParams.set('group','backgammon');
- if(fa)learningURL.searchParams.set('lang','fa');
+ learningURL.searchParams.set('lang',document.documentElement.lang);
  learningTool.href=learningURL.href;
- learningTool.textContent=fa?'آموزش‌ها و قوانین':'Tutorials & Rules';
+ learningTool.textContent=localized('Tutorials & Rules','آموزش‌ها و قوانین');
  learningTool.addEventListener('click',()=>toggleTools(false));
  const historyTool=document.createElement('a');
  const historyURL=new URL('./backgammon-history.html',location.href);
- historyURL.search=new URLSearchParams({lang:fa?'fa':'en',v:'441'});
+ historyURL.search=new URLSearchParams({lang:document.documentElement.lang,v:'441'});
  historyTool.href=historyURL.href;
- historyTool.textContent=fa?'سابقهٔ بازی‌ها':'Match History';
+ historyTool.textContent=localized('Match History','سابقهٔ بازی‌ها');
  historyTool.addEventListener('click',()=>toggleTools(false));
  const menuLink=(path,en,faText)=>{
   const a=document.createElement('a'),u=new URL(path,location.href);
-  u.searchParams.set('lang',fa?'fa':'en');a.href=u.href;a.textContent=fa?faText:en;return a;
+  u.searchParams.set('lang',document.documentElement.lang);a.href=u.href;a.textContent=localized(en,faText);return a;
  };
- const shareTool=makeToolsButton(fa?'اشتراک‌گذاری':'Share');
+ const shareTool=makeToolsButton(localized('Share','اشتراک‌گذاری'));
  const shareMenuIcon=document.createElement('span');shareMenuIcon.className='nd-menu-share-icon';shareMenuIcon.innerHTML=shareGlyph;shareTool.prepend(shareMenuIcon);
  shareTool.setAttribute('aria-haspopup','dialog');
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
@@ -1825,16 +1827,13 @@ function showEntryMenu(board,openAI){
   }catch{}
  }
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
- const language=document.createElement('details');language.id='lab-menu-language-settings';
- const languageSummary=document.createElement('summary');languageSummary.textContent=fa?'زبان':'Language';
- const selectLanguage=document.createElement('select');selectLanguage.className='lab-language-select';
- selectLanguage.setAttribute('aria-label',fa?'زبان':'Language');
- for(const [value,text] of [['en','English'],['fa','فارسی']])selectLanguage.add(new Option(text,value,value===(fa?'fa':'en'),value===(fa?'fa':'en')));
- selectLanguage.onchange=()=>{try{localStorage.setItem('nardino-language',selectLanguage.value);}catch{}const u=new URL(location.href);u.searchParams.set('lang',selectLanguage.value);location.replace(u.href);};
- const languageBody=document.createElement('div');languageBody.className='lab-language-options';languageBody.append(selectLanguage);
- language.append(languageSummary,languageBody);
+ const language=makeMenuLanguagePanel({document,selected:document.documentElement.lang,onSelect:code=>{
+  try{localStorage.setItem('nardino-language',code);localStorage.setItem('nardino_lang',code);}catch{}
+  const u=new URL(location.href);u.searchParams.set('lang',code);location.replace(u.href);
+ }});
+ const languageSummary=language.querySelector('summary');
  const soundSettings=document.createElement('details');soundSettings.id='soundSettings';
- const soundHeading=document.createElement('summary');soundHeading.textContent=fa?'صداها':'Sounds';
+ const soundHeading=document.createElement('summary');soundHeading.textContent=localized('Sounds','صداها');
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);
  soundSettings.addEventListener('toggle',()=>{
   if(!soundSettings.open)return;
@@ -1881,7 +1880,7 @@ function showEntryMenu(board,openAI){
  shopAtlas.src=new URL('./menu-posters/menu-logo-gold-orbit.webp?v=495',import.meta.url).href;
  shopDie?.addEventListener('animationiteration',changeShopDieFace);
  shopArt.append(shopIcon);
- const shopLabel=document.createElement('span');shopLabel.className='lab-quick-copy';const shopTitle=document.createElement('span');shopTitle.className='lab-quick-title';shopTitle.textContent=fa?'فروشگاه ناردینو':'NARDINO Shop';const shopCaption=document.createElement('span');shopCaption.className='lab-quick-caption';shopCaption.textContent=fa?'تخته‌ها و لوازم':'Boards & Accessories';shopLabel.append(shopTitle,shopCaption);
+ const shopLabel=document.createElement('span');shopLabel.className='lab-quick-copy';const shopTitle=document.createElement('span');shopTitle.className='lab-quick-title';shopTitle.textContent=localized('NARDINO Shop','فروشگاه ناردینو');const shopCaption=document.createElement('span');shopCaption.className='lab-quick-caption';shopCaption.textContent=localized('Boards & Accessories','تخته‌ها و لوازم');shopLabel.append(shopTitle,shopCaption);
  shopShortcut.replaceChildren(shopLabel,shopArt);modes.append(shopShortcut);mountWebInstall(modes,fa);
  const openComingShop=event=>{event.preventDefault();toggleTools(false);goPanel('shop');};shopTool.addEventListener('click',openComingShop);shopShortcut.addEventListener('click',openComingShop);
  toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
@@ -1893,17 +1892,17 @@ function showEntryMenu(board,openAI){
   toggleTools(false);
   void import('./support-help.mjs?v=654').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
  });
- help.setAttribute('aria-label',fa?'راهنما':'Help');help.title=fa?'راهنما':'Help';
+ help.setAttribute('aria-label',localized('Help','راهنما'));help.title=localized('Help','راهنما');
  help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';
- const shareShortcut=makeToolsButton(fa?'اشتراک‌گذاری':'Share');
+ const shareShortcut=makeToolsButton(localized('Share','اشتراک‌گذاری'));
  shareShortcut.className='lab-entry-share';shareShortcut.innerHTML=shareGlyph;
- shareShortcut.setAttribute('aria-label',fa?'اشتراک‌گذاری':'Share');
- shareShortcut.setAttribute('aria-haspopup','dialog');shareShortcut.title=fa?'اشتراک‌گذاری':'Share';
+ shareShortcut.setAttribute('aria-label',localized('Share','اشتراک‌گذاری'));
+ shareShortcut.setAttribute('aria-haspopup','dialog');shareShortcut.title=localized('Share','اشتراک‌گذاری');
  shareShortcut.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:shareShortcut});});
  const toolRow=document.createElement('div');toolRow.className='lab-entry-tool-row';toolRow.append(back,menuToggle,help,shareShortcut);
  menuTools.append(toolRow,toolsMenu);
  const picker=document.createElement('dialog');picker.hidden=true;picker.className='lab-cosmetics-picker';picker.setAttribute('aria-labelledby','lab-cosmetics-title');
- const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=fa?'تخته و تاس':'Board & Dice';pickerTitle.tabIndex=-1;pickerTitle.autofocus=true;
+ const pickerTitle=document.createElement('h2');pickerTitle.id='lab-cosmetics-title';pickerTitle.textContent=localized('Board & Dice','تخته و تاس');pickerTitle.tabIndex=-1;pickerTitle.autofocus=true;
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
  const pickerClose=makeAppearanceClose(fa);const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
  const activatePicker=bindAppearanceDismiss(picker,pickerClose,returnFromPicker);
@@ -1958,7 +1957,7 @@ function showEntryMenu(board,openAI){
  document.addEventListener('pointerdown',outsideTools,{capture:true,signal:toolsEvents.signal});
  document.addEventListener('click',outsideTools,{capture:true,signal:toolsEvents.signal});
  layer.addEventListener('keydown',event=>{if(event.key==='Escape'&&toolsOpen()){event.preventDefault();toggleTools(false);menuToggle.focus({preventScroll:true});}});
- toolsMenu.addEventListener('click',event=>{const control=event.target.closest('button,a');if(control&&!soundSettings.contains(control))toggleTools(false);});
+ toolsMenu.addEventListener('click',event=>{const control=event.target.closest('button,a');if(control&&!soundSettings.contains(control)&&!language.contains(control))toggleTools(false);});
  help.addEventListener('click',()=>toggleTools(false));
  const watchTools=new MutationObserver(()=>{if(!layer.isConnected){toolsEvents.abort();watchTools.disconnect();clearTimeout(closeToolsTimer);}});
  watchTools.observe(document.body,{childList:true});
@@ -1976,7 +1975,7 @@ function showEntryMenu(board,openAI){
   pickerGrid.dataset.section=kind;pickerClose.hidden=kind==='board'||kind==='dice';
   picker.dataset.cosmeticsKind=kind;
   picker.toggleAttribute('data-main-cosmetics-picker',kind==='dice'||(kind==='board'&&!layout.hidden));
-  pickerTitle.textContent=kind==='board'?(fa?'تخته':'Board'):kind==='dice'?(fa?'تاس':'Dice'):(fa?'تخته و تاس':'Board & Dice');
+  pickerTitle.textContent=kind==='board'?(localized('Board','تخته')):kind==='dice'?(localized('Dice','تاس')):(localized('Board & Dice','تخته و تاس'));
   const choices=[];
   if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,kind==='board'?showBoardDetail:activatePicker));
   if(kind!=='board')choices.push(makeAppearanceChoices('dice',fa,null,null,activatePicker));
@@ -1993,7 +1992,7 @@ function showEntryMenu(board,openAI){
   flushMenuDiceSelection();
   if(!selectedPanel()&&!layout.hidden){layout.focus({preventScroll:true});return;}
   const target=new URL('./backgammon-board-lab.html',location.href);
-  target.search=new URLSearchParams({entry:'1',menu:'1',v:'455',lang:fa?'fa':'en'});
+  target.search=new URLSearchParams({entry:'1',menu:'1',v:'455',lang:document.documentElement.lang});
   location.assign(target.href);
  }
  mainMenu.onclick=openGameSelector;
