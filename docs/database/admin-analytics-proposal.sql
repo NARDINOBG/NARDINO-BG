@@ -3,6 +3,18 @@
 -- This script does not backfill historical visitors or historical playing time.
 begin;
 
+-- Independent kill switch. Installing this migration is NOT permission to
+-- collect. A reviewed, separately authorized server action must enable each
+-- deployment. Missing settings also fail closed.
+create table if not exists nardino_internal.analytics_collection_settings (
+  deployment text primary key check (deployment in ('test','production')),
+  enabled boolean not null default false
+);
+insert into nardino_internal.analytics_collection_settings(deployment)
+values ('test'),('production') on conflict do nothing;
+alter table nardino_internal.analytics_collection_settings enable row level security;
+revoke all on nardino_internal.analytics_collection_settings from public,anon,authenticated;
+
 create table if not exists nardino_internal.analytics_coverage (
   deployment text primary key check (deployment in ('test','production')),
   first_seen timestamptz not null default now()
@@ -53,6 +65,9 @@ begin
   -- A direct non-browser client can spoof it: counts remain estimates.
   if not coalesce((p_deployment='test' and request_origin='https://nardinobg.github.io')
           or (p_deployment='production' and request_origin in ('https://nardino.games','https://www.nardino.games')),false) then return; end if;
+  -- Fail closed on the server even if a modified client calls the RPC.
+  if not exists(select 1 from nardino_internal.analytics_collection_settings s
+    where s.deployment=p_deployment and s.enabled is true) then return; end if;
   -- Only count email-verified account time. Anonymous and unverified
   -- visitors still contribute to aggregate browser counts.
   insert into nardino_internal.analytics_coverage(deployment,first_seen)

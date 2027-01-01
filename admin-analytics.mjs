@@ -104,13 +104,8 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    if(current!==detailGeneration)return;details.replaceChildren(node('p',l('Signup details are unavailable. Refresh your admin login and retry.','جزئیات در دسترس نیست؛ ورود مدیریت را تازه کن و دوباره تلاش کن.')));
   }
  }
- async function load(){
-  const current=++generation;detailGeneration++;selectedDay=null;details.hidden=true;details.replaceChildren();
-  refresh.disabled=true;status.textContent=l('Loading real analytics…','در حال بارگذاری آمار واقعی…');cards.replaceChildren();chart.replaceChildren();note.textContent='';
-  try{
-   const data=await api('rpc/nardino_admin_analytics_summary',token,{...dateWindow(Number(period.value)),p_deployment:env.value});
-   if(current!==generation)return;
-   if(!data||!Array.isArray(data.days))throw Error('Invalid analytics response');
+ function renderCards(data={}){
+  cards.replaceChildren();
    for(const [label,value,caption] of [
     [l('Registered accounts','حساب‌های ثبت‌نام‌شده'),fmt(data.registered_accounts),l('All existing accounts · both deployments','کل حساب‌های فعلی · هر دو نسخه')],
     [l('Verified emails','ایمیل‌های تأیید شده'),fmt(data.confirmed_accounts),l('Separate from account creation','جدا از ایجاد حساب')],
@@ -124,11 +119,21 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
     [l('Backgammon players with results','بازیکنان تخته‌نرد با نتیجه'),fmt(data.historical_completed_players),l('Recorded completions · both sites','نتیجه‌های ثبت‌شده · هر دو نسخه')],
     [l('Backgammon participations','مشارکت در تخته‌نرد'),fmt(data.historical_participations),l('One player per completed-match record','یک بازیکن در هر ثبت نتیجه')]
    ])cards.append(makeCard(label,value,caption));
+ }
+ async function load(){
+  const current=++generation;detailGeneration++;selectedDay=null;details.hidden=true;details.replaceChildren();
+  refresh.disabled=true;status.textContent=l('Loading real analytics…','در حال بارگذاری آمار واقعی…');renderCards();chart.replaceChildren();note.textContent='';
+  try{
+   const data=await api('rpc/nardino_admin_analytics_summary',token,{...dateWindow(Number(period.value)),p_deployment:env.value});
+   if(current!==generation)return;
+   if(!data||!Array.isArray(data.days))throw Error('Invalid analytics response');
+   renderCards(data);
    status.textContent=data.coverage_start?l('Tracking began ','ثبت بازدید از ')+tformat.format(new Date(data.coverage_start)):l('Visitor and active-time collection has not begun on this site.','ثبت بازدید و زمان فعالیت هنوز روی این نسخه شروع نشده است.');
    note.textContent=l('Dates use Melbourne time. Signup and completed-match history come from the shared project; visitor and time data use the selected site and may omit opted-out, offline or blocked clients. Current accounts only; removed accounts and historical play time are not reconstructed.','تاریخ‌ها به وقت ملبورن‌اند. ثبت‌نام و نتیجه‌ها از پروژهٔ مشترک است؛ بازدید و زمان برای نسخهٔ انتخابی است و ممکن است مرورگرهای غیرفعال یا مسدود را شامل نشود. حساب‌های حذف‌شده یا زمان بازی تاریخی بازسازی نمی‌شوند.');
    renderChart(data.days);
   }catch{
    if(current!==generation)return;
+   renderCards();chart.append(node('p',l('Daily chart and signup details require the analytics server connection.','نمودار روزانه و جزئیات ثبت‌نام نیاز به اتصال سرور آمار دارند.')));
    status.textContent=l('Analytics not enabled or temporarily unavailable. No statistics have been substituted.','آمار هنوز فعال نشده یا موقتاً در دسترس نیست. هیچ عدد جایگزینی نمایش داده نمی‌شود.');
   }finally{if(current===generation)refresh.disabled=false;}
  }

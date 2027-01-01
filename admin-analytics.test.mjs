@@ -38,11 +38,26 @@ test('Visitor ID remains stable in browser and rotates after 90 days',()=>{
 test('Admin SQL has date-range, auth checks, internal RLS and no client time',()=>{
  const sql=readFileSync(new URL('./docs/database/admin-analytics-proposal.sql',import.meta.url),'utf8');
  assert.equal((sql.match(/auth\.uid\(\) is null or not coalesce\(nardino_internal\.is_nardino_admin\(\),false\)/g)||[]).length,2);
- assert.equal((sql.match(/enable row level security/g)||[]).length,3);
+ assert.equal((sql.match(/enable row level security/g)||[]).length,4);
  assert.match(sql,/date_bin\(interval '30 seconds',stamp/);
  assert.match(sql,/primary key\(deployment,user_id,bucket_start\)/);
  assert.match(sql,/when coverage is not null and d.day>=/);
  assert.match(sql,/email_masked/);
  assert.match(sql,/p_to-p_from>89/);
  assert.match(sql,/Australia\/Melbourne/);
+});
+
+test('Server collection defaults disabled and ping fails closed before storage',()=>{
+ const sql=readFileSync(new URL('./docs/database/admin-analytics-proposal.sql',import.meta.url),'utf8');
+ assert.match(sql,/enabled boolean not null default false/);
+ assert.match(sql,/values \('test'\),\('production'\) on conflict do nothing/);
+ const gate=sql.indexOf('where s.deployment=p_deployment and s.enabled is true) then return; end if;');
+ assert.ok(gate>0&&gate<sql.indexOf('insert into nardino_internal.analytics_coverage'));
+ assert.match(sql,/revoke all on nardino_internal.analytics_collection_settings from public,anon,authenticated/);
+});
+test('Unavailable admin summary renders KPI placeholders',()=>{
+ const ui=readFileSync(new URL('./admin-analytics.mjs',import.meta.url),'utf8');
+ assert.match(ui,/function renderCards\(data=\{\}\)/);
+ assert.match(ui,/renderCards\(\);chart.append/);
+ assert.match(ui,/Not measured/);
 });

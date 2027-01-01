@@ -109,3 +109,9 @@
   account cascades signed activity, day across DST, no historical fake data.
 - Node syntax and five unit/static checks passed; no local PostgreSQL binary,
   so SQL execution/permissions checks and real browser integration remain.
+
+## Double-disabled collection gate
+
+The client collection constant remains false and no gameplay hooks are wired. The proposed SQL separately initializes both test and production collection settings to false, with RLS and direct grants revoked. The public ping exits before any coverage, visitor or activity storage when a deployment is not explicitly enabled on the server. Server-side enablement must be separately approved and occur only after notice, retention/rate-limit review and isolated runtime/RLS tests. Admin summary availability and a successful migration are not evidence that collection has been authorized. If collection is later paused, the UI must explicitly distinguish paused coverage from zero activity before representing those periods; no historical backfill is permitted.
+
+Admin preview retains all KPI cards with 'Not measured' while the RPC is unavailable, without exposing or substituting actual personal data or figures.
