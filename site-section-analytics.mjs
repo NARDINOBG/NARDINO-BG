@@ -17,11 +17,15 @@ export function siteSection(path,search=''){
  return {'account.html':'account','contacts.html':'friends','news.html':'news','legal.html':'legal','feedback.html':'feedback','contact.html':'contact','shop.html':'shop','shop-showcase.html':'shop','backgammon-history.html':'match_history','backgammon.html':'main_menu','backgammon-board.html':'game_board','in-person-tournaments.html':'tournament'}[name]??null;
 }
 export function canCountSection(host,storage,optedOut=false){
- try{return host==='nardinobg.github.io'&&!optedOut&&storage.getItem('nardino-stat-consent-v1')==='allow';}catch{return false;}
+ if(host!=='nardinobg.github.io'||optedOut)return false;
+ // Honor existing explicit opt-outs without requiring or writing a browser ID.
+ try{return storage?.getItem('nardino-stat-consent-v1')!=='deny';}catch{return true;}
 }
 const stateKey=Symbol.for('nardino.section.analytics.v1');
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&window.top===window&&location.hostname==='nardinobg.github.io'&&!window[stateKey]){
  window[stateKey]=true;let previous=null,pending=false,unavailable=false;
+ // Clear only this project's obsolete random analytics identifier.
+ try{window.localStorage.removeItem('nardino-stat-visitor-v1');}catch{}
  const tick=async()=>{
   if(unavailable||pending||document.hidden||document.visibilityState!=='visible'||document.documentElement.hasAttribute('data-nd-intro'))return;
   if(!canCountSection(location.hostname,window.localStorage,navigator.globalPrivacyControl===true||navigator.doNotTrack==='1')){previous=null;return;}
@@ -31,11 +35,5 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'&&window.top===wind
   if(previous===active)return;previous=active;pending=true;
   try{const response=await fetch(origin+'/rest/v1/rpc/nardino_analytics_section_view',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_section:active}),signal:AbortSignal.timeout(7000)});if(response.status===404)unavailable=true;}catch{}finally{pending=false;}
  };
- const updateDisclosure=()=>{
-  const p=document.querySelector('#nd-analytics-privacy p');if(!p||p.dataset.sectionDisclosure)return;
-  p.dataset.sectionDisclosure='true';
-  p.textContent+=' '+(document.documentElement.lang==='fa'?'نام کلی بخش‌های بازدیدشده، بدون آدرس یا شناسه شخصی، به‌صورت تجمیعی تا دو سال نگه‌داری می‌شود.':'Aggregate section counts, without URLs or personal IDs, are retained for up to two years.');
- };
- let n=0;const noticeTimer=setInterval(()=>{updateDisclosure();if(++n>=20||document.querySelector('#nd-analytics-privacy p[data-section-disclosure]'))clearInterval(noticeTimer);},250);
  setTimeout(tick,500);setInterval(tick,1000);addEventListener('popstate',tick);addEventListener('pageshow',tick);addEventListener('nardino-analytics-consent',tick);document.addEventListener('visibilitychange',tick);
 }

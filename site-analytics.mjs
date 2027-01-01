@@ -4,7 +4,7 @@ import {origin,key} from './nardino-auth-config.mjs';
 // This is a lightweight aggregate estimate. It never awaits or refreshes login.
 const VISITOR='nardino-stat-visitor-v1',LOGIN='nardino-staging-account';
 // Intentionally disabled until schema, retention policy and privacy disclosure are approved.
-export const ANALYTICS_COLLECTION_ENABLED=true;
+export const ANALYTICS_COLLECTION_ENABLED=false;
 // Even if copied to the main-site bundle, collection cannot start there.
 export const ANALYTICS_ALLOWED_DEPLOYMENT='test';
 const CONSENT='nardino-stat-consent-v1';
@@ -16,7 +16,7 @@ export function setAnalyticsConsent(storage,allow){
 }
 const optedOut=()=>navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
 export function mountAnalyticsPrivacyNotice(){
- if(typeof window==='undefined'||deploymentFor(location.hostname)!==ANALYTICS_ALLOWED_DEPLOYMENT||window.top!==window||optedOut())return;
+ if(!ANALYTICS_COLLECTION_ENABLED||typeof window==='undefined'||deploymentFor(location.hostname)!==ANALYTICS_ALLOWED_DEPLOYMENT||window.top!==window||optedOut())return;
  if(document.getElementById('nd-analytics-privacy'))return;
  const panel=document.createElement('aside');panel.id='nd-analytics-privacy';
  const fa=document.documentElement.lang==='fa';const l=(en,persian)=>fa?persian:en;

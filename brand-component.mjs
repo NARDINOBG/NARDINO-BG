@@ -85,6 +85,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 void import("./support-help.mjs?v=support-categories-2").catch(()=>{});
 // Optional analytics on the test site only, on player-facing pages.
 if(location.hostname==='nardinobg.github.io'&&window.top===window&&!/(?:^|\/)[^/]*admin[^/]*\.html$/i.test(location.pathname)&&new URLSearchParams(location.search).get('admin')!=='1'){
- void import('./site-analytics.mjs?v=admin-analytics-test-v2').then(({mountAnalyticsPrivacyNotice})=>mountAnalyticsPrivacyNotice()).catch(()=>{});
- void import('./site-section-analytics.mjs?v=788').catch(()=>{});
+ void import('./site-section-analytics.mjs?v=aggregate-789').catch(()=>{});
 }

@@ -1,4 +1,4 @@
-import {insightRange,cappedAccountRange,renderInsights,leaderCards} from './admin-insight-charts.mjs?v=788';
+import {insightRange,cappedAccountRange,renderInsights,leaderCards} from './admin-insight-charts.mjs?v=789';
 import {mountModerationButtons,moderationDialogOpen} from './admin-account-moderation.mjs?v=1';
 // Admin analytics lives inside the existing password-fresh, server-authorized
 // dashboard. No individual records are loaded until an authorized admin
@@ -165,12 +165,12 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    for(const [label,value,caption,filter] of [
     [accountTitles.verified,fmt(data.confirmed_accounts),l('Email-confirmed registrations · both sites','ثبت‌نام‌های تأییدشده با ایمیل · هر دو نسخه'),'verified'],
     [accountTitles.profiles,fmt(data.completed_profiles),l('Confirmed accounts with completed profile','حساب‌های تأییدشده با پروفایل تکمیل‌شده'),'profiles'],
-    [l('Unique visitors','بازدیدکنندگان یکتا'),fmt(data.visitors),l('Approx. browsers in period · selected site','تقریبیِ مرورگرها · نسخهٔ انتخابی')],
-    [l('Page views','بازدید صفحات'),fmt(data.page_views),l('Measured since tracking began','از آغاز ثبت آمار')],
-    [l('Active verified players','بازیکنان تأییدشدهٔ فعال'),fmt(data.active_players),l('Visible active-time signal','زمان فعال در صفحهٔ قابل مشاهده')],
+    [l('Unique visitors','بازدیدکنندگان یکتا'),fmt(data.visitors),l('Historical optional measurement only','فقط اندازه‌گیری قبلی؛ نه ثبت فعلی مرورگر')],
+    [l('Section visits','بازدید بخش‌ها'),fmt(data.page_views),l('Anonymous aggregate counts','شمارش تجمیعی بدون شناسه')],
+    [l('Active verified players','بازیکنان تأییدشدهٔ فعال'),fmt(data.active_players),l('Historical optional measurement only','فقط زمان ثبت‌شدهٔ قبلی')],
     [l('Active share','درصد فعال'),data.active_rate==null?fmt(null):percentFmt.format(Number(data.active_rate)/100),l('Of eligible verified current accounts','نسبت به حساب‌های فعلی تأییدشده')],
-    [l('Total active minutes','دقایق فعالیت'),min(data.active_seconds),l('30-second telemetry estimates','برآورد با بازه‌های ۳۰ ثانیه')],
-    [l('Total played minutes','دقایق بازی'),min(data.playing_seconds),l('Instrumented games only · visible play','فقط بازی‌های متصل به ثبت زمان')],
+    [l('Total active minutes','دقایق فعالیت'),min(data.active_seconds),l('Historical measured time only','فقط زمان اندازه‌گیری‌شدهٔ قبلی')],
+    [l('Total played minutes','دقایق بازی'),min(data.playing_seconds),l('Historical measured play time only','فقط زمان بازی ثبت‌شدهٔ قبلی')],
     [l('Backgammon players with results','بازیکنان تخته‌نرد با نتیجه'),fmt(data.historical_completed_players),l('Recorded completions · both sites','نتیجه‌های ثبت‌شده · هر دو نسخه')],
     [l('Backgammon participations','مشارکت در تخته‌نرد'),fmt(data.historical_participations),l('One player per completed-match record','یک بازیکن در هر ثبت نتیجه')]
    ])cards.append(makeCard(label,value,caption,filter));
@@ -185,8 +185,8 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    if(current!==generation)return;
    if(!data||!Array.isArray(data.trend)||!Array.isArray(data.top_players))throw Error('Invalid analytics report');
    renderCards(data);renderInsights(insightHost,data,chartContext);
-   status.textContent=dayfmt(range.p_from)+' – '+dayfmt(range.p_to)+' · '+(data.collection_enabled===false?l('Visitor measurement is off for this site.','ثبت بازدید این نسخه خاموش است.'):data.coverage_start?l('Tracking began ','ثبت بازدید از ')+tformat.format(new Date(data.coverage_start)):l('Activity tracking has not begun.','ثبت فعالیت هنوز شروع نشده است.'));
-   note.textContent=l('Dates and hours use Melbourne time. Game results are shared across both sites. Visitor/time reports reflect the chosen site and consent, not all users. Individual raw data is kept 90 days; annual reports use anonymous aggregates where available. No missing figures have been invented.','تاریخ و ساعت به وقت ملبورن است. نتایج بازی از پروژهٔ مشترک هر دو نسخه است. بازدید و زمان فقط از نسخهٔ انتخابی و حساب‌های موافق ثبت آمار است. دادهٔ خام ۹۰ روز و آمار سالانه به‌صورت تجمیعی نگهداری می‌شود. اعداد ناموجود حدس زده نمی‌شوند.');
+   status.textContent=dayfmt(range.p_from)+' – '+dayfmt(range.p_to)+' · '+(data.collection_enabled===false?l('Section counts are off for this site.','شمارش بخش‌ها در این نسخه خاموش است.'):l('Anonymous section counts. Browser tracking is off.','شمارش تجمیعی بخش‌ها؛ ثبت شناسه مرورگر خاموش است.'));
+   note.textContent=l('Dates use Melbourne time. Game results are server records across both sites. Section visits are anonymous totals; unique visitors and active/play time reflect only previously measured data, not current browser tracking. Missing measurements are not guessed.','تاریخ به وقت ملبورن است. نتیجهٔ بازی از سوابق سرور هر دو نسخه می‌آید. بازدید بخش‌ها شمارش تجمیعی بدون شناسه است؛ بازدیدکنندهٔ یکتا و زمان حضور/بازی فقط دادهٔ اندازه‌گیری‌شدهٔ قبلی را نشان می‌دهد، نه ثبت فعلی مرورگر. دادهٔ ناموجود حدس زده نمی‌شود.');
   }catch{
    if(current!==generation)return;
    renderCards();insightHost.append(node('p',l('Report temporarily unavailable. No figures substituted.','گزارش موقتاً در دسترس نیست. عدد جایگزین نمایش داده نمی‌شود.')));
