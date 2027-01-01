@@ -1,7 +1,7 @@
 import {entryLanguage,entryText,entryCount} from './entry-ui-locales.mjs?v=765';
 import {createMacSoundPreview} from './sound-preview-mac.mjs?v=734';
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=534';
-import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=775';
+import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=778';
 installGameAudio();
 
 const sounds={
