@@ -22,7 +22,8 @@ test('Telemetry has no account identity, URLs or fingerprint fields',()=>{
  assert.deepEqual(Object.keys(p),['p_deployment','p_visitor','p_page_view','p_active','p_playing']);
  assert.equal(p.p_playing,false);
  assert.equal(analytics.payload('production','uuid',false,true,true).p_playing,true);
- assert.equal(analytics.ANALYTICS_COLLECTION_ENABLED,false);
+ assert.equal(analytics.ANALYTICS_COLLECTION_ENABLED,true);
+ assert.equal(analytics.ANALYTICS_ALLOWED_DEPLOYMENT,'test');
  assert.equal(analytics.deploymentFor('nardinobg.github.io'),'test');
  assert.equal(analytics.deploymentFor('nardino.games'),'production');
  assert.equal(analytics.deploymentFor('local.example'),null);
@@ -41,7 +42,7 @@ test('Admin SQL has date-range, auth checks, internal RLS and no client time',()
  assert.equal((sql.match(/enable row level security/g)||[]).length,4);
  assert.match(sql,/date_bin\(interval '30 seconds',stamp/);
  assert.match(sql,/primary key\(deployment,user_id,bucket_start\)/);
- assert.match(sql,/when coverage is not null and d.day>=/);
+ assert.match(sql,/when coverage is not null and v.day is not null and d.day>=/);
  assert.match(sql,/email_masked/);
  assert.match(sql,/p_to-p_from>89/);
  assert.match(sql,/Australia\/Melbourne/);
@@ -60,4 +61,17 @@ test('Unavailable admin summary renders KPI placeholders',()=>{
  assert.match(ui,/function renderCards\(data=\{\}\)/);
  assert.match(ui,/renderCards\(\);chart.append/);
  assert.match(ui,/Not measured/);
+});
+
+test('Default deny: test opt-in only, decline revokes and clears visitor ID',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ assert.equal(analytics.analyticsPermitted('test',storage),false);
+ assert.equal(analytics.setAnalyticsConsent(storage,true),true);
+ assert.equal(analytics.analyticsPermitted('test',storage),true);
+ assert.equal(analytics.analyticsPermitted('test',storage,true),false);
+ assert.equal(analytics.analyticsPermitted('production',storage),false);
+ analytics.getVisitor(storage,()=> 'aaaaaaaa-bbbb-cccc-dddd-000000000001',1000);
+ analytics.setAnalyticsConsent(storage,false);
+ assert.equal(analytics.analyticsPermitted('test',storage),false);
+ assert.equal(data.has('nardino-stat-visitor-v1'),false);
 });

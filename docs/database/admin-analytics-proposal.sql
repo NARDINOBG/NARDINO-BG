@@ -8,7 +8,9 @@ begin;
 -- deployment. Missing settings also fail closed.
 create table if not exists nardino_internal.analytics_collection_settings (
   deployment text primary key check (deployment in ('test','production')),
-  enabled boolean not null default false
+  enabled boolean not null default false,
+  rate_minute timestamptz,
+  rate_count integer not null default 0 check(rate_count between 0 and 600)
 );
 insert into nardino_internal.analytics_collection_settings(deployment)
 values ('test'),('production') on conflict do nothing;
@@ -68,6 +70,14 @@ begin
   -- Fail closed on the server even if a modified client calls the RPC.
   if not exists(select 1 from nardino_internal.analytics_collection_settings s
     where s.deployment=p_deployment and s.enabled is true) then return; end if;
+  -- One hard ceiling per deployed cohort (including untrusted anonymous IDs).
+  -- UTC server minute, no IP/device fingerprint. Fail closed above the cap.
+  update nardino_internal.analytics_collection_settings c
+  set rate_count=case when c.rate_minute=date_trunc('minute',stamp) then c.rate_count+1 else 1 end,
+      rate_minute=date_trunc('minute',stamp)
+  where c.deployment=p_deployment and c.enabled is true
+    and (c.rate_minute is distinct from date_trunc('minute',stamp) or c.rate_count<600);
+  if not found then return; end if;
   -- Only count email-verified account time. Anonymous and unverified
   -- visitors still contribute to aggregate browser counts.
   insert into nardino_internal.analytics_coverage(deployment,first_seen)
@@ -125,13 +135,16 @@ begin
     where not coalesce(u.is_anonymous,false);
 
   -- Only emit telemetry numbers when coverage actually exists in the range.
-  if coverage is not null and coverage<hi then
+  if coverage is not null and coverage<hi and exists(
+    select 1 from nardino_internal.analytics_daily_visitors v where v.deployment=p_deployment and v.visit_day between p_from and p_to
+  ) then
     select count(distinct visitor_id),coalesce(sum(page_views),0) into visits_count,views_count
       from nardino_internal.analytics_daily_visitors v where v.deployment=p_deployment and v.visit_day between p_from and p_to;
     select count(distinct b.user_id),count(distinct b.user_id) filter(where b.playing),
       count(*)*30,count(*) filter(where b.playing)*30
       into active_count,play_count,total_seconds,playing_seconds
       from nardino_internal.analytics_activity_buckets b where b.deployment=p_deployment and b.bucket_start>=lo and b.bucket_start<hi;
+    if play_count=0 then play_count:=null;playing_seconds:=null;end if;
   end if;
 
   -- Historical results exist: they are participation rows for completed
@@ -147,28 +160,29 @@ begin
       count(*) signups,count(*) filter(where u.email_confirmed_at is not null) confirmed_signups
     from auth.users u where u.created_at>=lo and u.created_at<hi and not coalesce(u.is_anonymous,false) group by 1
   ), vcounts as (
-    select v.visit_day day,count(*) visitors,coalesce(sum(v.page_views),0) page_views
+    select v.visit_day as day,count(*) visitors,coalesce(sum(v.page_views),0) page_views
     from nardino_internal.analytics_daily_visitors v where v.deployment=p_deployment and v.visit_day between p_from and p_to group by 1
   ), acounts as (
-    select (b.bucket_start at time zone 'Australia/Melbourne')::date day,
+    select (b.bucket_start at time zone 'Australia/Melbourne')::date as day,
       count(distinct b.user_id) active_players,count(*)*30 active_seconds,count(*) filter(where b.playing)*30 playing_seconds
     from nardino_internal.analytics_activity_buckets b where b.deployment=p_deployment and b.bucket_start>=lo and b.bucket_start<hi group by 1
   ), hcounts as (
-    select (m.finished_at at time zone 'Australia/Melbourne')::date day,count(distinct m.user_id) completed_players,count(*) participations
+    select (m.finished_at at time zone 'Australia/Melbourne')::date as day,count(distinct m.user_id) completed_players,count(*) participations
     from nardino_internal.backgammon_progress_matches m join auth.users u on u.id=m.user_id
     where m.finished_at>=lo and m.finished_at<hi and not coalesce(u.is_anonymous,false) group by 1
   )
   select coalesce(jsonb_agg(jsonb_build_object('day',d.day,
     'signups',coalesce(s.signups,0),'confirmed_signups',coalesce(s.confirmed_signups,0),
-    'visitors',case when coverage is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(v.visitors,0) end,
-    'page_views',case when coverage is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(v.page_views,0) end,
-    'active_players',case when coverage is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(a.active_players,0) end,
-    'active_seconds',case when coverage is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(a.active_seconds,0) end,
-    'playing_seconds',case when coverage is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(a.playing_seconds,0) end,
+    'visitors',case when coverage is not null and v.day is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(v.visitors,0) end,
+    'page_views',case when coverage is not null and v.day is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(v.page_views,0) end,
+    'active_players',case when coverage is not null and v.day is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(a.active_players,0) end,
+    'active_seconds',case when coverage is not null and v.day is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date then coalesce(a.active_seconds,0) end,
+    'playing_seconds',case when coverage is not null and v.day is not null and d.day>=(coverage at time zone 'Australia/Melbourne')::date and a.playing_seconds>0 then a.playing_seconds end,
     'completed_players',coalesce(h.completed_players,0),'participations',coalesce(h.participations,0)) order by d.day),'[]'::jsonb)
     into days from dates d left join signup_counts s on d.day=s.day left join vcounts v on d.day=v.day left join acounts a on d.day=a.day left join hcounts h on d.day=h.day;
 
   return jsonb_build_object('timezone','Australia/Melbourne','deployment',p_deployment,'coverage_start',coverage,
+    'collection_enabled',coalesce((select c.enabled from nardino_internal.analytics_collection_settings c where c.deployment=p_deployment),false),
     'registered_accounts',accounts_count,'confirmed_accounts',confirmed_count,'completed_profiles',profiles_count,
     'eligible_verified_accounts',eligible_count,'visitors',visits_count,'page_views',views_count,
     'active_players',active_count,'playing_players',play_count,'active_rate',
@@ -229,8 +243,8 @@ begin
    'last_seen',greatest(pres.last_seen,all_activity.last_seen),
    'last_gameplay',greatest(history.last_gameplay,all_activity.last_playing),
    'last_completed_backgammon',history.last_gameplay,
-   'active_seconds',case when coverage is not null and coverage<metric_hi then selected_activity.active_seconds end,
-   'playing_seconds',case when coverage is not null and coverage<metric_hi then selected_activity.playing_seconds end
+   'active_seconds',case when coverage is not null and coverage<metric_hi and exists(select 1 from nardino_internal.analytics_daily_visitors v where v.deployment=p_deployment and v.visit_day between p_from and p_to) then selected_activity.active_seconds end,
+   'playing_seconds',case when coverage is not null and coverage<metric_hi and exists(select 1 from nardino_internal.analytics_daily_visitors v where v.deployment=p_deployment and v.visit_day between p_from and p_to) and selected_activity.playing_seconds>0 then selected_activity.playing_seconds end
  ) order by r.created_at,r.id),'[]'::jsonb)
  into items from page r
  left join nardino_internal.site_player_presence pres on pres.user_id=r.id
@@ -259,9 +273,14 @@ $$;
 revoke all on function public.nardino_admin_analytics_signups(date,integer,integer,text,date,date) from public,anon,authenticated;
 grant execute on function public.nardino_admin_analytics_signups(date,integer,integer,text,date,date) to authenticated;
 
--- Schedule these only after retention policy approval; never silently delete
--- historical source data. Keep the coverage date as a separate record.
--- delete from nardino_internal.analytics_daily_visitors where visit_day < (now() at time zone 'Australia/Melbourne')::date-89;
--- delete from nardino_internal.analytics_activity_buckets where bucket_start < now()-interval '90 days';
+-- Retention job is installed by the separate activation script; this only
+-- purges new telemetry tables, never source account or match history.
+create or replace function nardino_internal.analytics_purge_expired()
+returns void language plpgsql security invoker set search_path='' as $$
+begin
+  delete from nardino_internal.analytics_daily_visitors where visit_day < (now() at time zone 'Australia/Melbourne')::date-89;
+  delete from nardino_internal.analytics_activity_buckets where bucket_start < now()-interval '90 days';
+end $$;
+revoke all on function nardino_internal.analytics_purge_expired() from public,anon,authenticated;
 
 commit;

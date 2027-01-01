@@ -10,7 +10,7 @@ const base=new URL('./',import.meta.url);
 const siteURL=path=>new URL(String(path).replace(/^\//,''),base).href;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const readyBackgammonURL=(id,room)=>uuid.test(id||'')&&uuid.test(room||'')
- ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'755'})):'';
+ ?siteURL('backgammon-online/match.html?'+new URLSearchParams({room,booking:id,appearance:'1',v:'758'})):'';
 function invitationTerms(item){
  const terms=[];
  if(item.style==='modern')terms.push(l('International (WBGF)','بین‌المللی (WBGF)'));

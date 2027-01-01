@@ -1,4 +1,5 @@
 import {origin,key} from './nardino-auth-config.mjs';
+import './site-analytics.mjs?v=admin-analytics-test-v2';
 export const sessionKey='nardino-staging-account';
 
 async function request(path,token,body){

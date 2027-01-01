@@ -1,3 +1,4 @@
+import {setAnalyticsGameActive} from '../site-analytics.mjs?v=admin-analytics-test-v2';
 import {checkerDropZones,checkerDropHit} from './checker-drop-target.mjs?v=745';
 import {reactionPickerArt} from './chat-reactions.mjs?v=512';
 let inlinePreviewStart=null;
@@ -936,6 +937,8 @@ function paintDice(values,isRolling=false,moves=[]){
  if(!preview||dice.previewMarkup!==markup){dice.innerHTML=markup;if(preview)dice.previewMarkup=markup;}
 }
 function render(){
+  // Lightweight, non-blocking activity marker; no effect on game state.
+  try{setAnalyticsGameActive(!!game&&game.phase!=='finished'&&(!preview||(previewMatchStarted&&!previewLeaving&&!previewEndPending&&!previewAbandoned&&!previewAnalysisFromArchive))&&(!daily||!!dailyLevel));}catch{}
  if(preview)el('board').previewBoardForStyle?.(traditional);
  cancelCheckerDrag();
  const moves=legalMoves(game,game.turn,traditional),starts=new Set(computerTurn()?[]:moves.filter(m=>!traditional||lockedSource===null||m[0]===lockedSource).map(m=>m[0]));

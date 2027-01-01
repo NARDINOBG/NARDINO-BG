@@ -115,3 +115,28 @@
 The client collection constant remains false and no gameplay hooks are wired. The proposed SQL separately initializes both test and production collection settings to false, with RLS and direct grants revoked. The public ping exits before any coverage, visitor or activity storage when a deployment is not explicitly enabled on the server. Server-side enablement must be separately approved and occur only after notice, retention/rate-limit review and isolated runtime/RLS tests. Admin summary availability and a successful migration are not evidence that collection has been authorized. If collection is later paused, the UI must explicitly distinguish paused coverage from zero activity before representing those periods; no historical backfill is permitted.
 
 Admin preview retains all KPI cards with 'Not measured' while the RPC is unavailable, without exposing or substituting actual personal data or figures.
+
+## Test-only activation (separate review)
+
+Use the corrected `docs/database/admin-analytics-proposal.sql` for the shared-project admin report; it initializes both collection gates OFF. Do **not** use the older v756 SQL. A synthetic disposable PostgreSQL WASM fixture executes this SQL and tests anonymous and nonadmin denial, stale password denial, fresh-admin summary/drilldown, cross-device deduplication, default-deny collection, production denial, 600-ping-per-minute per-deployment ceiling, and expiration of only analytics telemetry. Run `node --test admin-analytics.test.mjs` and with temporary `@electric-sql/pglite` installed run `node --test docs/database/admin-analytics-runtime.test.mjs`. No real user records needed.
+
+The separate activation script `docs/database/admin-analytics-activate-test.sql` schedules nightly 90-day purge (existing pg_cron required) and turns on TEST only. It aborts if production is not disabled. Do not apply until the client consent notice is available. The rate cap is deliberately conservative; excessive traffic may undercount but cannot exceed 600 accepted pings per minute per site. No historical values reconstructed. Correction: dates with no accepted pings are null/not measured, not zero; selected-range totals reflect observations, and disabled status is explicit.
+
+Client integration (test branch only, after preview and server report): add `import './site-analytics.mjs?v=admin-analytics-test-v2';` directly after the auth-config import in portal-session.mjs. The collector only starts with explicit browser-level opt-in and only on nardinobg.github.io. On backgammon-board-lab.html add this separate module immediately after the existing main script, or use the main module equivalent: 
+
+```html
+<script type="module">
+ import {mountAnalyticsPrivacyNotice} from './site-analytics.mjs?v=admin-analytics-test-v2';
+ mountAnalyticsPrivacyNotice();
+</script>
+```
+
+The privacy notice contains the optional tracking purpose/data/retention, Allow and No thanks/turn off, and a compact Analytics privacy button to withdraw; decline removes local browser ID and blocks future pings. Existing game and auth logic unchanged. The intended CPU/online hooks in earlier sections are separate marker-only fragments. Use cache key `admin-analytics-test-v2` consistently to ensure the same module instance; update actual current game files only after coordination and use valid render-state symbols. Until those hooks are installed and measured, disclose that play minutes are not instrumented. Do not label observed zero play minutes as complete data. The consent logic and server gates have synthetic tests; real-browser + actual PostgREST request tests still required, and the pg_cron activation script was reviewed but not executed in WASM (extension unavailable there).
+
+## Country and hour report (separate migration)
+
+`docs/database/admin-analytics-country-hours.sql` is additive and report-only, with existing fresh-admin guard. It reports only measured authenticated account activity by **current profile-selected country flag, not residence or verified geolocation**, with Unknown for absent/invalid country. Anonymous browsers have no country and are not linked to accounts. The date window is Melbourne time; hour-of-day presentation can switch between Melbourne local and UTC. Each hour counts distinct account IDs across the selected period, not devices, and sums already deduplicated 30-second activity/play buckets. Clicking a measured hour reveals daily aggregate counts. Empty data is unmeasured rather than fabricated. No additional data collected. Apply after the corrected core analytics schema and validate admin role access separately.
+
+## Clickable registered account metrics
+
+Apply only the additive `docs/database/admin-analytics-accounts.sql` after the core report schema. Fresh-password admin role is required for all list calls; all nonanonymous Auth records, verified, unconfirmed, and existing player profile filters match the account KPI definition. Newest accounts first (stable order, 40 per page). The response contains only the same masked profile details and selected-period metrics as the date drilldown. Anonymous Auth account aggregate count is separate and never lists anonymous IDs or other details; it is **not** unique website visitors. A totals-only request (`p_limit=0`) returns no individual account records. The KPI cards open the corresponding page with a close button. No collection changes or game changes.

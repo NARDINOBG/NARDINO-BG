@@ -151,7 +151,9 @@ begin
  select state into live from public.nardino_live_matches where room_id=p_room;
  if live->>'matchFinished'='true' then return null;end if;
  stamp:=clock_timestamp();
- if not coalesce(p_departed,false) and not exists(select 1 from nardino_internal.backgammon_device_presence where room_id=p_room and player_id=me) then
+ -- Carry forward the pre-rollout lease even when the first observed event is a departure.
+ -- We cannot know which legacy device owned that aggregate row; expire at its original cutoff.
+ if not exists(select 1 from nardino_internal.backgammon_device_presence where room_id=p_room and player_id=me) then
   select * into prior from nardino_internal.backgammon_match_presence where room_id=p_room and player_id=me;
   if found and prior.departed_at is null and nardino_internal.web_backgammon_disconnect_at(prior.seen_at,prior.departed_at,prior.web_background,stamp) is null then
    insert into nardino_internal.backgammon_device_presence values(p_room,me,'rollout-carryover',null,prior.seen_at,null,prior.web_background);

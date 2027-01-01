@@ -66,7 +66,7 @@ async function admin(){
  root.append(toolbar,overview);
  const analyticsHost=row('admin-analytics-host');
  root.append(analyticsHost);
- void import('./admin-analytics.mjs?v=admin-analytics-v1').then(({mountAdminAnalytics})=>{
+ void import('./admin-analytics.mjs?v=758').then(({mountAdminAnalytics})=>{
   mountAdminAnalytics(analyticsHost,{api,token,l});
  }).catch(()=>{
   const unavailable=box(l('Analytics unavailable','آمار در دسترس نیست'),
