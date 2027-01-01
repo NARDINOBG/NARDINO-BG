@@ -1,3 +1,4 @@
+import {adminBackURL} from './admin-back.mjs?v=1';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {origin,key} from './nardino-auth-config.mjs';
 const staticIds=['history','culture','federations','events','sources'];
@@ -54,20 +55,23 @@ export function renderVisualArticles(root,manifest,baseline,locale,options={}){
   root.append(contentNode(r.block,item.id,locale,r.staticBlock,false,options.referenceRenderer));
  }
 }
+const testSite=()=>location.hostname==='nardinobg.github.io'&&location.pathname.startsWith('/NARDINO-BG/');
 export async function fetchVisualPublication(page='backgammon'){
- const r=await fetch(origin+'/rest/v1/nardino_articles_publication?select=revision,manifest&page=eq.'+encodeURIComponent(page),{headers:{apikey:key}});
+ if(!testSite())return null;
+ const r=await fetch(origin+'/rest/v1/nardino_articles_publication_stage?select=revision,manifest&page=eq.'+encodeURIComponent(page),{headers:{apikey:key}});
  if(!r.ok)throw Error('Publication unavailable');const rows=await r.json();return rows[0]??null;
 }
 export async function mountVisualArticles(root,baseline,locale,l=(en,fa)=>en,options={}){
  const format=options.format??null;const adminGet=format?'nardino_learning_admin_get':'nardino_articles_admin_get';const adminArgs=format?{p_format:format}:{};
  const status=el('p');status.setAttribute('role','status');root.append(status);
  let admin=null;
+ if(!testSite()){status.textContent=l('Editing is available only on the test site.','ویرایش فقط در سایت آزمایشی در دسترس است.');return;}
  const rpc=async(name,body={})=>{const r=await fetch(origin+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+admin.token,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('Admin request rejected');return r.json();};
  let current;
  try{admin=await verifiedAdminSession();if(!admin)throw Error('Admin login required');current=await rpc(adminGet,adminArgs);}
- catch{status.textContent=l('Fresh administrator login required.','ورود تازهٔ مدیریت لازم است.');const back=el('a',l('Back to Admin','بازگشت به مدیریت'),'portal-action');back.href='./admin.html';root.append(back);return;}
+ catch{status.textContent=l('Fresh administrator login required.','ورود تازهٔ مدیریت لازم است.');const back=el('a',l('Back','بازگشت'),'portal-action');back.href=adminBackURL();root.append(back);return;}
  let manifest=current?.manifest??initialManifest(baseline),draft=draftFromManifest(manifest),base=current?.revision??null,requestId=null,signature='',busy=false,dirty=false,editing=false;
- const toolbar=el('div','','portal-actions'),back=el('a',l('Back to Admin','بازگشت به مدیریت'),'portal-action');back.href='./admin.html';
+ const toolbar=el('div','','portal-actions'),back=el('a',l('Back','بازگشت'),'portal-action');back.href=adminBackURL();
  const publish=el('button',l('Save & Publish','ذخیره و انتشار'));publish.type='button';toolbar.append(back,publish);root.append(toolbar);
  const list=el('div');root.append(list);
  const resetDirty=()=>{dirty=true;requestId=null;signature='';};
@@ -88,8 +92,8 @@ export async function mountVisualArticles(root,baseline,locale,l=(en,fa)=>en,opt
     const cancel=()=>{drag.removeEventListener('pointermove',moved);drag.removeEventListener('pointerup',finish);drag.removeEventListener('pointercancel',cancel);};
     drag.addEventListener('pointermove',moved);drag.addEventListener('pointerup',finish);drag.addEventListener('pointercancel',cancel);
    });
-   button('↑',()=>{draft=moveBlock(draft,index,index-1);resetDirty();draw();},index===0);
-   button('↓',()=>{draft=moveBlock(draft,index,index+1);resetDirty();draw();},index===draft.length-1);
+   button('↑',()=>{draft=moveBlock(draft,index,index-1);resetDirty();draw();},index===0).setAttribute('aria-label',l('Move up','انتقال به بالا'));
+   button('↓',()=>{draft=moveBlock(draft,index,index+1);resetDirty();draw();},index===draft.length-1).setAttribute('aria-label',l('Move down','انتقال به پایین'));
    button(entry.hidden?l('Show','نمایش'):l('Hide','پنهان'),()=>{draft[index]={...entry,hidden:!entry.hidden};resetDirty();draw();});
    button(l('× Delete block','× حذف بخش'),()=>{if(!confirm(l('Remove this entire block from the draft? Public page stays unchanged until Publish.','کل این بخش از پیش‌نویس حذف شود؟ صفحهٔ عمومی تا انتشار تغییر نمی‌کند.')))return;draft.splice(index,1);resetDirty();draw();});
    card.prepend(controls);list.append(card,addAt(index+1));

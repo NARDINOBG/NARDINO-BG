@@ -95,11 +95,12 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
  const [a,b]=pair;
  for(const d of pair){
   if(settingsPushes?.has(d))continue;
+  const previous={x:d.x,y:d.y};
   const step=elapsed*(d.impactFactor??1);
   d.x+=d.vx*step;d.y+=d.vy*step;
   let hit=contain(d,w,h,R);
   for(const block of obstacles){
-   if(block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
+   if(block.settings ? settingsNormalContact(d,block,w,h,R,previous)===1 : block.picker ? keepOutsidePicker(d,block,w,h,R)===1 : bounceOrbitObstacle(d,block,R))hit=true;
   }
   if(contain(d,w,h,R))hit=true;
   if(hit)onBarrier?.(d);
@@ -186,7 +187,7 @@ export function keepOutsidePicker(d,b,w,h,R){
 // An engulfed die gets a short accelerating push to the nearest *available* bottom exit.
 // In a short viewport use the side corridor instead; ordinary contacts still bounce.
 export function settingsRowDelay(offset,height){
- return Math.round(Math.max(0,Math.min(1,offset/Math.max(1,height)))*400);
+ return Math.round(Math.max(0,Math.min(1,offset/Math.max(1,height)))*460);
 }
 export function settingsRevealRect(rect,progress=1){
  const p=Math.max(0,Math.min(1,progress));
@@ -199,6 +200,38 @@ export function settingsPanelClip(b,w,h,unit){
  // Trace the rectangular outer boundary and an even-odd hole over the panel.
  // The bridge is retraced, therefore it has no area.
  return 'polygon(evenodd,'+[p(0,0),p(w*unit,0),p(w*unit,h*unit),p(0,h*unit),p(0,0),p(l,t),p(r,t),p(r,z),p(l,z),p(l,t),p(0,0)].join(',')+')';
+}
+// Expanded by the current projected die hull: no first-frame physical overlap.
+function settingsBounds(d,b,R){
+ const f=footprint(d,R),p=b.padding??0;
+ return {f,l:b.l-f.right-p,r:b.r+f.left+p,t:b.t-f.bottom-p,z:b.z+f.top+p};
+}
+export function settingsSweepContact(d,previous,current,w,h,R=radius){
+ if(current.z<=current.t||!previous||current.z<=previous.z)return null;
+ const a=settingsBounds(d,previous,R),b=settingsBounds(d,current,R);
+ if(d.x<=b.l||d.x>=b.r||d.y<b.t||d.y>b.z||d.y<a.z-1e-5)return null;
+ // At a corner prefer the actual side when only the outer die fringe is in the sweep.
+ if(d.x<current.l&&d.x<=a.l+1e-5||d.x>current.r&&d.x>=a.r-1e-5)return null;
+ if(b.z<=h-b.f.bottom){d.y=b.z+1e-5;d.vy=Math.max(Math.abs(d.vy),Math.hypot(d.vx,d.vy)*.5);return 'bottom';}
+ // The bottom no longer fits in landscape; choose a real side opening immediately.
+ const choices=[];
+ if(b.l>=b.f.left)choices.push([d.x-b.l,b.l,-1]);
+ if(b.r<=w-b.f.right)choices.push([b.r-d.x,b.r,1]);
+ if(!choices.length)return null;
+ const [,x,sign]=choices.sort((u,v)=>u[0]-v[0])[0];d.x=x+sign*1e-5;d.vx=Math.abs(d.vx)*sign;return 'side';
+}
+export function settingsNormalContact(d,b,w,h,R=radius,previous=d){
+ const q=settingsBounds(d,b,R),dx=d.x-previous.x,dy=d.y-previous.y;
+ const inside=(x,y)=>x>q.l&&x<q.r&&y>q.t&&y<q.z;
+ if(inside(previous.x,previous.y))return keepOutsidePicker(d,b,w,h,R);
+ // Swept entry slab times: distinguish lateral and vertical strikes even at corners.
+ const interval=(p,v,lo,hi)=>v===0?(p>=lo&&p<=hi?[-Infinity,Infinity]:[Infinity,-Infinity]):[(lo-p)/v,(hi-p)/v].sort((a,b)=>a-b);
+ const [xl,xh]=interval(previous.x,dx,q.l,q.r),[yl,yh]=interval(previous.y,dy,q.t,q.z);
+ const enter=Math.max(xl,yl),leave=Math.min(xh,yh);
+ if(enter<0||enter>1||leave<enter||leave<0)return 0;
+ const axis=xl>=yl?'x':'y',sign=axis==='x'?(dx>0?-1:1):(dy>0?-1:1),edge=axis==='x'?(sign<0?q.l:q.r):(sign<0?q.t:q.z);
+ if(axis==='x'&&(edge<q.f.left||edge>w-q.f.right)||axis==='y'&&(edge<q.f.top||edge>h-q.f.bottom))return keepOutsidePicker(d,b,w,h,R);
+ d[axis]=axis==='x'?Math.max(q.f.left,Math.min(w-q.f.right,edge+sign*1e-5)):Math.max(q.f.top,Math.min(h-q.f.bottom,edge+sign*1e-5));const key=axis==='x'?'vx':'vy';d[key]=Math.abs(d[key])*sign;return 1;
 }
 export function settingsExit(d,b,w,h,R=radius){
  const f=footprint(d,R),p=b.padding??0,l=b.l-f.right-p,r=b.r+f.left+p,t=b.t-f.bottom-p,z=b.z+f.top+p;
@@ -443,7 +476,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  };
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
  const isComingSoon=()=>section.matches('.lab-tournament-placeholder');
- let roomBlock=null,settingsBlock=null,settingsFull=null,settingsShape='',settingsOpening=false;
+ let roomBlock=null,settingsBlock=null,settingsFull=null,settingsShape='',settingsOpening=false,previousSettings=null;
  const settingsPushes=new Map();
  const settingsMenu=layer?.querySelector('#lab-entry-tools-menu');
  // The panel curtain moves down in sync with each existing row physically unfolding.
@@ -451,8 +484,8 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  if(settingsMenu&&!document.getElementById('nd-settings-orbit-unfold')){
   const style=document.createElement('style');style.id='nd-settings-orbit-unfold';
   style.textContent=`
-html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]){animation:nd-settings-unfold 400ms linear both;transform-origin:top}
-html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){transform-origin:50% 0;backface-visibility:hidden;animation:nd-settings-row-unroll 140ms cubic-bezier(.18,.70,.30,1) var(--nd-settings-row-delay,0ms) both}
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]){animation:nd-settings-unfold 460ms linear both;transform-origin:top}
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){transform-origin:50% 0;backface-visibility:hidden;animation:nd-settings-row-unroll 160ms cubic-bezier(.18,.70,.30,1) var(--nd-settings-row-delay,0ms) both}
 @keyframes nd-settings-unfold{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes nd-settings-row-unroll{0%{transform:perspective(500px) rotateX(-88deg);opacity:0;pointer-events:none}24%{opacity:1;pointer-events:none}99%{pointer-events:none}100%{transform:none;opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]),html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){animation:none}}
@@ -555,11 +588,19 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not
     stage.style.clipPath=settingsPanelClip(settingsBlock,width,height,unit);
     const shape=[settingsBlock.l,settingsBlock.r,settingsBlock.t,settingsBlock.z].map(x=>x.toFixed(3)).join(':');
     if(shape!==settingsShape&&pair&&!settingsMenu.hasAttribute('data-closing')){
-     for(const d of pair)if(settingsExit(d,settingsBlock,width,height,bodyRadius)&&!settingsPushes.has(d))settingsPushes.set(d,{age:0});
+     const before=previousSettings??{...settingsBlock,z:settingsBlock.t};
+     for(const d of pair){
+      // The advancing visible lower edge is the only source of a downward shove.
+      const contact=settingsSweepContact(d,before,settingsBlock,width,height,bodyRadius);
+      if(contact==='bottom'){
+       if(!settingsPushes.has(d))settingsPushes.set(d,{age:0});
+      }else if(contact==='side'){settingsPushes.delete(d);}
+      else if(settingsExit(d,settingsBlock,width,height,bodyRadius)&&!settingsPushes.has(d))keepOutsidePicker(d,settingsBlock,width,height,bodyRadius);
+     }
     }
-    settingsShape=shape;
+    previousSettings=settingsBlock;settingsShape=shape;
    }
-  }else{settingsShape='';settingsPushes.clear();stage.style.clipPath='';}
+  }else{settingsShape='';previousSettings=null;settingsPushes.clear();stage.style.clipPath='';}
   if(!settingsBlock){settingsOpening=false;settingsShape='';settingsPushes.clear();stage.style.clipPath='';}
 
   if(isMain){

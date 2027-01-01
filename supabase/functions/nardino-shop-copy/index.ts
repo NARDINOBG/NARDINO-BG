@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
  const auth=req.headers.get('Authorization');
  if(!auth?.startsWith('Bearer '))return reply({error:'Admin required'},401);
  const rpc=async(name:string,body:unknown,privileged=false)=>{
-  const r=await fetch(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:privileged?service:anon,Authorization:privileged?'Bearer '+service:auth,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:privileged?service:anon,Authorization:privileged?'Bearer '+service:auth,'Content-Type':'application/json',Origin:origin},body:JSON.stringify(body)});
   if(!r.ok)throw Error('RPC rejected');return r.json().catch(()=>null);
  };
  try{

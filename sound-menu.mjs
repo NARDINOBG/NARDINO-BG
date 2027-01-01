@@ -1,3 +1,4 @@
+import {entryLanguage,entryText,entryCount} from './entry-ui-locales.mjs?v=765';
 import {createMacSoundPreview} from './sound-preview-mac.mjs?v=734';
 import {createJoinMediaAlarm} from './backgammon-online/join-media-alarm.mjs?v=534';
 import {volumePercent,saveVolume,previewSound,stopPreview,installGameAudio} from './audio-settings.mjs?v=749';
@@ -13,7 +14,7 @@ const sounds={
 const drawer=document.getElementById('mainDrawer'),panel=document.getElementById('soundSettings');
 const body=panel.querySelector('.sound-body');
 const make=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text||''});
-const local=(en,fa)=>document.documentElement.lang.toLowerCase().startsWith('fa')?fa:en;
+const local=(en,fa)=>entryText(entryLanguage(),en,fa);
 const translated=[];
 const platform=navigator.userAgentData?.platform||navigator.platform||'';
 const desktopMac=/Mac/.test(platform+' '+navigator.userAgent)&&(navigator.maxTouchPoints||0)<2;

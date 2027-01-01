@@ -5,18 +5,18 @@ import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=749';
 import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=player-session-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
-import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=763';
+import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=765';
 import './button-haptics.mjs?v=277';
 import {bindMenuRotation} from './menu-rotation.mjs?v=281';
 import './brand-laurel/component.mjs?v=508';
-import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=751';
-import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=755';
-import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=755';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=760';
+import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=765';
+import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=765';
+import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=765';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=765';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
-import {resolveMenuLanguage,menuText,makeMenuLanguagePanel} from './menu-language-panel.mjs?v=761';
-import {loadPublishedMenu,applyPublishedMenu} from './menu-management-config.mjs?v=review1';
+import {resolveMenuLanguage,menuText,makeMenuLanguagePanel} from './menu-language-panel.mjs?v=764';
+import {loadPublishedMenu,applyPublishedMenu} from './menu-management-config.mjs?v=764';
 function previewLanguage(saved,query){return resolveMenuLanguage(saved,query);}
 const localized=(en,fa)=>menuText(document.documentElement.lang,en,fa);
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -788,7 +788,7 @@ function animateBoardLids(layer){
 function makeAppearanceChoices(kind,fa,onSelect,family=null,onActivate=null){
  const collection=kind==='board'?boardLooks:diceLooks;
  const group=document.createElement('section');group.className='lab-look-group lab-look-'+kind;
- group.setAttribute('aria-label',kind==='board'?(fa?'طرح تخته':'Board designs'):(fa?'طرح تاس':'Dice designs'));
+ group.setAttribute('aria-label',kind==='board'?(localized('Board designs','طرح تخته')):(localized('Dice designs','طرح تاس')));
  const grid=document.createElement('div');grid.className='lab-look-options';
  for(const [id,look] of Object.entries(collection)){
   if(kind==='board'&&family&&look.family!==family)continue;
@@ -1025,7 +1025,7 @@ function installEndMatchDialog(board){
 function makeAppearanceClose(fa){
  const button=document.createElement('button');
  button.type='button';button.className='lab-cosmetics-close';
- const label=fa?'بستن':'Close';
+ const label=localized('Close','بستن');
  button.setAttribute('aria-label',label);button.title=label;
  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
  return button;
@@ -1548,9 +1548,9 @@ function showEntryMenu(board,openAI,publishedMenu){
   if(mode==='look'&&!choiceDice){choiceDice=makeAppearanceChoices('dice',fa);setup.append(choiceDice);}
   if(choiceBoards)choiceBoards.hidden=mode!=='look';if(choiceDice)choiceDice.hidden=mode!=='look';
   setup.classList.toggle('lab-setup-compact',mode!=='look');
-  start.textContent=mode==='ai'?(fa?'شروع بازی':'Start Game'):
-   mode==='quick'?(fa?'شروع جست‌وجو':'Start Search'):(fa?'ادامه':'Continue');
-  setupTitle.textContent=mode==='quick'?(fa?'بازی سریع':'Quick Play'):(localized('Board & Dice','تخته و تاس'));
+  start.textContent=mode==='ai'?(localized('Start Game','شروع بازی')):
+   mode==='quick'?(localized('Start Search','شروع جست‌وجو')):(localized('Continue','ادامه'));
+  setupTitle.textContent=mode==='quick'?(localized('Quick Play','بازی سریع')):(localized('Board & Dice','تخته و تاس'));
   sectionDice.hidden=!['ai','quick','friend'].includes(mode);
   layout.hidden=true;setup.hidden=false;credit.hidden=true;
   const friendMode=mode==='friend';start.hidden=friendMode||mode==='quick';back.hidden=false;back.disabled=false;
@@ -1667,7 +1667,7 @@ function showEntryMenu(board,openAI,publishedMenu){
    if(!storedSession()||!await boundedVerification()){location.assign(signInURL(destination).href);return;}
    await onGranted();
   }catch{
-   error.textContent=fa?'ورود بررسی نشد. اینترنت رو چک کن و دوباره بزن.':'Could not verify your sign-in. Check your connection and try again.';
+   error.textContent=localized('Could not verify your sign-in. Check your connection and try again.','ورود بررسی نشد. اینترنت رو چک کن و دوباره بزن.');
    error.hidden=false;
   }finally{menuGateBusy=false;}
  }
@@ -1709,7 +1709,7 @@ function showEntryMenu(board,openAI,publishedMenu){
   const active=await lookupActiveMatch(token);
   if(activeBackgammon(active)){await openActiveMatch(active,token);return;}
   if(active?.room){
-   error.textContent=fa?'اول مسابقهٔ فعال قبلی را تعیین تکلیف کن.':'Finish the existing active match before starting another.';
+   error.textContent=localized('Finish the existing active match before starting another.','اول مسابقهٔ فعال قبلی را تعیین تکلیف کن.');
    error.hidden=false;return;
   }
   openLauncher(onNoActive);
@@ -1753,7 +1753,7 @@ function showEntryMenu(board,openAI,publishedMenu){
   start.disabled=true;
   try{readAppearance('board');chooseFamily('modern');openAI(aiSettings.settings());}catch{
    start.disabled=false;error.hidden=false;
-   error.textContent=fa?'بازی باز نشد. دوباره امتحان کن.':'The game could not open. Try again.';
+   error.textContent=localized('The game could not open. Try again.','بازی باز نشد. دوباره امتحان کن.');
    leaveAppearance();error.hidden=false;
   }
  }
@@ -1773,7 +1773,7 @@ function showEntryMenu(board,openAI,publishedMenu){
 
  const credit=document.createElement('a');credit.className='lab-board-art-credit';
  credit.href='/NARDINO-BG/board-preview-art/credits.html';credit.target='_blank';credit.rel='noopener';
- credit.textContent=fa?'منبع طرح‌ها':'Artwork sources';
+ credit.textContent=localized('Artwork sources','منبع طرح‌ها');
  credit.hidden=true;
  const makeMenuBrand=()=>{const logo=document.createElement('nardino-logo');logo.className='lab-menu-brand';logo.setAttribute('data-no-home-navigation','');return logo;};
  const menuBrand=makeMenuBrand();
@@ -2039,7 +2039,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  }
  const notificationWelcome=document.createElement('aside');notificationWelcome.id='match-notification-welcome';notificationWelcome.hidden=true;layer.append(notificationWelcome);
  void import('./match-notification-onboarding.mjs?v=529').catch(()=>{});
- void import('./sound-menu.mjs?v=749').catch(()=>{});
+ void import('./sound-menu.mjs?v=765').catch(()=>{});
  void import('./board-preview-notifications.mjs?v=759').then(({mountMenuNotifications})=>{mountMenuNotifications(toolRow,()=>layer.isConnected&&!layer.hidden&&!picker.open,{acceptLinks:true});if(location.hash==='#match-notification-settings'||resumeSection==='notifications'){menuReplay=true;try{toolRow.querySelector('.site-notification-bell')?.click();}finally{menuReplay=false;}}}).catch(()=>{});const mountMenuDice=()=>mountMenuOrbit([{slot:sectionDice,section:setup,isMain:false},{slot:comingDice,section:tournamentPage,isMain:false},...(launcherDice?[{slot:launcherDice,section:layout,isMain:true}]:[])]);
  if(document.documentElement.hasAttribute('data-nd-intro')){
   let mounted=false;

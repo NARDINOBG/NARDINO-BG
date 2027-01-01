@@ -1,3 +1,4 @@
+import {entryLanguage,entryText,entryCount} from '../entry-ui-locales.mjs?v=765';
 import {setGoldSwitch} from '../backgammon-play/lab-switch.mjs?v=218';
 import {friendlySession} from './friendly-api.mjs?v=401-cooldown';
 import {localStartInput} from '../private-schedule.mjs?v=1';
@@ -9,11 +10,11 @@ export function bookingOptions({points,style,cube,autoRoll,start},now=Date.now()
  return {p_start:start.toISOString(),p_viewers:[],p_length:length,p_style:style,p_doubling:intl&&cube,p_auto_roll:false};
 }
 export function gameStyleChoices(fa=false){
- const loc=(en,local)=>fa?local:en;
+ const lang=entryLanguage(fa),loc=(en,local)=>entryText(lang,en,local);
  return [['modern',loc('International','بین‌المللی'),loc('International (WBGF)','بین‌المللی (WBGF)'),'(WBGF)'],['traditional',loc('Traditional','سنتی'),loc('Traditional (IRN)','سنتی (IRN)'),'(IRN)']];
 }
 export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlySession}){
- const loc=(en,local)=>fa?local:en;
+ const lang=entryLanguage(fa),loc=(en,local)=>entryText(lang,en,local);
  const el=(tag,cls='',text='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x;};
  const form=el('form','lab-friend-create');form.noValidate=true;
  const status=el('p','lab-friend-status');status.setAttribute('role','status');status.hidden=true;
@@ -27,7 +28,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   for(const [v,label,spoken,code] of list){const b=choice(label);if(code)b.replaceChildren(el('span','lab-friend-style-name',label),el('small','lab-friend-style-code',code));if(spoken)b.setAttribute('aria-label',spoken);b.onclick=()=>{write(v);render();};pair.row.append(b);controls.push([b,v]);}
   return {...pair,render(){for(const [b,v] of controls){b.setAttribute('aria-pressed',String(v===read()));b.disabled=busy;}}};
  };
- const length=radio(loc('Match Length','طول مسابقه'),'lab-friend-wide',Object.keys(LENGTHS).map(p=>[p,fa?Number(p).toLocaleString('fa-IR'):p,loc(p+' points',p+' امتیاز')]),()=>points,v=>points=v);
+ const length=radio(loc('Match Length','طول مسابقه'),'lab-friend-wide',Object.keys(LENGTHS).map(p=>[p,new Intl.NumberFormat(lang).format(Number(p)),entryCount(lang,'{n} points',Number(p))]),()=>points,v=>points=v);
  const rules=radio(loc('Game Style','نوع بازی'),'lab-friend-wide lab-friend-rules',gameStyleChoices(fa),()=>style,v=>style=v);
  function toggle(label,read,write,lockInTraditional=false){
   const pair=make(label,''),b=choice('');b.setAttribute('role','switch');b.setAttribute('aria-label',label);
@@ -82,7 +83,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
   if(!contactsPending)contactsPending=(async()=>{
    const rows=await api.request('rpc/nardino_friend_inbox',{});
    return contactRows=[...new Map((rows||[]).filter(r=>r.status==='accepted'&&UUID.test(r.user_id||'')&&r.user_id!==api.user.id).map(r=>[r.user_id,r])).values()]
-    .sort((a,b)=>String(a.username||'').localeCompare(String(b.username||''),fa?'fa':'en'));
+    .sort((a,b)=>String(a.username||'').localeCompare(String(b.username||''),lang));
   })().finally(()=>{contactsPending=null;});
   return contactsPending;
  }
@@ -161,7 +162,7 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
  const opponentChoice=()=>inviteRoles.find(r=>r.role==='opponent')?.select.value||'';
  const right=el('div','lab-friend-right');right.append(timing,setupInvites,status,actions);
  form.append(el('h2','lab-friend-heading',loc('Create Room','ساخت اتاق')),rules.group,length.group,rolls.group,doubles.group,right);
- const displayTime=new Intl.DateTimeFormat(fa?'fa':'en',{dateStyle:'short',timeStyle:'medium'});
+ const displayTime=new Intl.DateTimeFormat(lang,{dateStyle:'short',timeStyle:'medium'});
  function clock(){dateButton.textContent=displayTime.format(mode==='schedule'&&input.value?new Date(input.value):new Date());}
  setInterval(()=>{if(!form.hidden&&mode==='now'&&active())clock();},1000);
  function render(){
@@ -209,9 +210,9 @@ export function makeFriendCreate({fa,onCreated,onSignIn,active,session=friendlyS
    if(error.message==='NARDINO_PRIVATE_INVITE_COOLDOWN'){
     const seconds=error.retryAfterSeconds;
     const min=Number.isInteger(seconds)?Math.ceil(seconds/60):null;
-    const digits=min?new Intl.NumberFormat(fa?'fa':'en').format(min):'';
+    const digits=min?new Intl.NumberFormat(lang).format(min):'';
     notice(min
-     ?loc(`You can’t invite this player again for ${digits} more ${min===1?'minute':'minutes'}. You can still invite other players.`,`تا ${digits} دقیقهٔ دیگه نمی‌تونی به این بازیکن دعوت بدی. هنوز می‌تونی به بقیه دعوت بدی.`)
+     ?entryCount(lang,'You can invite this player again in {n} minutes. You can still invite other players.',min)
      :loc('You can invite this player again 15 minutes after their latest decline. You can still invite other players.','تا ۱۵ دقیقه بعد از آخرین رد، نمی‌تونی به این بازیکن دعوت بدی. هنوز می‌تونی به بقیه دعوت بدی.'));
    }else notice(error.message==='NARDINO_PRIVATE_OPPONENT_PLAYING'?loc('This player is in a match. Try again after they finish.','بازیکن در حال بازی است. بعد از پایان بازی دوباره امتحان کن.'):error.message==='NARDINO_ROOM_ADULT_REQUIRED'?loc('Check your account eligibility.','شرایط حساب بازیکن را بررسی کن.'):loc('Could not create the room. Try again.','اتاق ساخته نشد. دوباره تلاش کن.'));}
   finally{busy=false;render();}

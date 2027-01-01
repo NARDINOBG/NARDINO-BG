@@ -152,5 +152,29 @@ test('learning visual revisions independent by format, actual chapter references
  await role('authenticated',admin,true);const reuse=[{id:'scoring-wbgf',kind:'reuse',hidden:true},staticBlock];
  assert.equal((await reserveL('international',id3,id,reuse))[0].x.new,true);await role('service_role');assert.equal((await commitL(id3,[{...result,hidden:true},staticBlock]))[0].x,true);
  await db.exec('reset role');assert.deepEqual((await q("select manifest from public.nardino_articles_publication where page='backgammon'"))[0].manifest,articlesBefore);assert.equal((await q('select reserved_chars from nardino_internal.academy_note_jobs where request_id=$1',[id3]))[0].reserved_chars,0);
- assert.equal((await q("select manifest from public.nardino_articles_publication where page='learning-traditional'"))[0].manifest[0].id,'opening-irn');await db.close();
+ assert.equal((await q("select manifest from public.nardino_articles_publication where page='learning-traditional'"))[0].manifest[0].id,'opening-irn');
+});
+
+test('test-site isolation: private production drafts are not copied, staging edits never touch production',async()=>{
+ await db.exec('reset role');await db.exec("update nardino_internal.academy_note_jobs set created_at=created_at-interval '2 minutes'");
+ await db.exec("insert into public.nardino_news(id,title_en,title_fa,body_en,body_fa,category,published,created_by) values('cccc6666-1111-4111-8111-111111111111','private draft','private draft','private draft','private draft','news',false,'11111111-1111-4111-8111-111111111111')");
+ const mainNews=await q('select * from public.nardino_news order by id');const mainVisual=await q('select * from public.nardino_articles_publication order by page');
+ await db.exec(readFileSync(new URL('./academy-test-isolation.sql',import.meta.url),'utf8'));
+ assert.equal((await q('select count(*)::int n from public.nardino_news_stage'))[0].n,1);
+ assert.equal((await q('select count(*)::int n from public.nardino_articles_publication_stage'))[0].n,0);
+ const request='12345678-2222-4222-8222-222222222222',articleId='22345678-2222-4222-8222-222222222222';
+ const reserveN=()=>q("select public.nardino_note_publish_reserve_v2($1,'news:backgammon','stage body','stage title','en') x",[request]);
+ const header=host=>q("select set_config('request.headers',$1,false)",[JSON.stringify({origin:host})]);
+ await role('authenticated',admin,true);await header('https://nardino.games');await assert.rejects(reserveN());await assert.rejects(q('select public.nardino_news_manage_list(0,40)'));
+ await header('https://nardinobg.github.io');assert.equal((await reserveN())[0].x.new,true);
+ const titles=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,x==='en'?'stage title':'title '+x]));
+ const bodies=Object.fromEntries(Object.keys(titles).map(x=>[x,x==='en'?'stage body':'body '+x]));
+ await role('service_role');assert.equal((await q('select public.nardino_note_publish_commit_v2($1,$2,$3::jsonb,$4::jsonb) x',[request,'en',JSON.stringify(bodies),JSON.stringify(titles)]))[0].x,true);
+ await role('authenticated',admin,true);await header('https://nardinobg.github.io');
+ const stage=(await q('select public.nardino_news_manage_list(0,40) x'))[0].x;assert.equal(stage.total,2);
+ const article=[{id:'history',kind:'static',hidden:false}];assert.equal((await q('select public.nardino_articles_reserve($1,null,$2::jsonb) x',[articleId,JSON.stringify(article)]))[0].x.new,true);
+ await role('service_role');assert.equal((await q('select public.nardino_articles_commit($1,$2::jsonb) x',[articleId,JSON.stringify(article)]))[0].x,true);
+ await db.exec('reset role');assert.deepEqual(await q('select * from public.nardino_news order by id'),mainNews);assert.deepEqual(await q('select * from public.nardino_articles_publication order by page'),mainVisual);
+ assert.equal((await q("select count(*)::int n from public.nardino_articles_publication_stage where page='backgammon'"))[0].n,1);
+ await db.close();
 });

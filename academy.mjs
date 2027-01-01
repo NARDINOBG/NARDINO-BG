@@ -1,7 +1,9 @@
 import {l,element,action,row} from './practice-ui.mjs';
 import {languages,labels,academyUI} from './academy-locales.mjs';
+import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
+import {adminBackURL,installAdminBack} from './admin-back.mjs?v=1';
 import {origin,key} from './nardino-auth-config.mjs';
-import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=2';
+import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=stage-only-1';
 
 const root=document.querySelector('#portalPage'),params=new URLSearchParams(location.search);
 const locale=Object.hasOwn(languages,params.get('lang'))?params.get('lang'):document.documentElement.lang;
@@ -10,6 +12,7 @@ const chrome=academyUI[locale]??academyUI.en;
 document.documentElement.lang=locale;
 document.documentElement.dir=['fa','ar'].includes(locale)?'rtl':'ltr';
 document.title='NARDINO · '+chrome[0];
+if(params.get('admin')==='1'){localizeAdminChrome('Library','کتابخانه',locale);installAdminBack(uiText('Back','بازگشت',locale));}
 document.querySelector('main>h1').textContent=chrome[0];
 const languageSelector=document.querySelector('select.language');
 languageSelector.value=locale;
@@ -21,7 +24,7 @@ document.addEventListener('languagechange',()=>{
  if(languageSelector.value!==locale)location.replace(href.href);
 });
 const ui=labels[locale]??labels.en;
-const tt=(en,fa)=>lang==='fa'?fa:en;
+const tt=(en,fa)=>uiText(en,fa,locale);
 const names={backgammon:ui[2]};
 const legacy=['training','rules'].includes(params.get('section'));
 const section=legacy?'learning':params.get('section');
@@ -192,10 +195,10 @@ async function render(){
  }
  if(section==='learning'&&params.get('admin')==='1'){await backgammonLearning();return;}
  if(locale!=='en'&&locale!=='fa'){
-  const fallback=body('Full lessons are currently available in English and فارسی.');
+  const fallback=body(tt('Full lessons are currently available in English and Persian.','درس‌های کامل در حال حاضر به انگلیسی و فارسی در دسترس‌اند.'));
   root.append(fallback);
   if('Translator' in window){
-   const translate=action('Translate this page · '+languages[locale],async()=>{
+   const translate=action(tt('Translate this page','ترجمه این صفحه')+' · '+languages[locale],async()=>{
     try{
      const translator=await Translator.create({sourceLanguage:lang,targetLanguage:locale});
      for(const node of root.querySelectorAll('.academy-prose:not(.academy-published-note) :is(h2,h3,p,small,button,a,figcaption,th,td), .backgammon-learning > :is(p,nav a), .backgammon-rule-choices a, .backgammon-rule-choices small')){
@@ -208,8 +211,8 @@ async function render(){
      for(const node of root.querySelectorAll('.academy-prose:not(.academy-published-note),.backgammon-learning')){
       node.lang=locale;node.dir=locale==='ar'?'rtl':'ltr';
      }
-     fallback.textContent='Automatic translation · '+languages[locale];translate.remove();
-    }catch{fallback.textContent='Automatic translation is unavailable on this device.';}
+     fallback.textContent=tt('Automatic translation','ترجمه خودکار')+' · '+languages[locale];translate.remove();
+    }catch{fallback.textContent=tt('Automatic translation is unavailable on this device.','ترجمهٔ خودکار در این دستگاه در دسترس نیست.');}
    });
    root.append(translate);
   }

@@ -1,9 +1,13 @@
+import {installAdminBack} from './admin-back.mjs?v=1';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs?v=player-session-1';
-import {l,element,action,row} from './practice-ui.mjs';
+import {element,action,row} from './practice-ui.mjs';
+import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=1';
+const l=(en,fa)=>uiText(en,fa);
 import {languages} from './academy-locales.mjs';
 
 const root=document.querySelector('#portalPage');
+localizeAdminChrome('Admin','مدیریت');installAdminBack(l('Back','بازگشت'));
 const areas={home:['Main Menu','منوی اصلی'],backgammon:['Backgammon','تخته‌نرد'],hokm:['Hokm','حکم'],shelem:['Shelem','شلم'],blackjack:['Blackjack','بلک‌جک'],poker:['Poker','پوکر'],rooms:['Online rooms','اتاق‌های آنلاین'],account:['Account','حساب'],contacts:['Contact List','دوستان'],articles:['Articles','مقالات'],learning:['Learning and Rules','آموزش و قوانین'],contact:['Contact Us','تماس با ما'],feedback:['Feedback','بازخورد'],share:['Share','اشتراک'],design:['Design','طراحی'],navigation:['Navigation','مسیریابی']};
 const ratings=[['Site content','محتوای سایت'],['Site speed','سرعت سایت'],['Game speed','سرعت بازی‌ها'],['Game selection','تنوع بازی‌ها'],['Ease of opening games','دسترسی آسان به بازی‌ها'],['Interactive features','امکانات تعاملی'],['Visual design','طراحی بصری'],['Mobile usability','کار با موبایل'],['Learning material','کیفیت آموزش'],['Online rooms','اتاق‌های آنلاین']];
 async function api(path,token,body,prefer){
@@ -66,7 +70,7 @@ async function admin(){
  root.append(toolbar,overview);
  const analyticsHost=row('admin-analytics-host');
  root.append(analyticsHost);
- void import('./admin-analytics.mjs?v=758').then(({mountAdminAnalytics})=>{
+ void import('./admin-analytics.mjs?v=admin-locale-1').then(({mountAdminAnalytics})=>{
   mountAdminAnalytics(analyticsHost,{api,token,l});
  }).catch(()=>{
   const unavailable=box(l('Analytics unavailable','آمار در دسترس نیست'),
@@ -104,7 +108,7 @@ async function admin(){
   card.append(element('span',l(en,fa)),element('strong',Intl.NumberFormat(document.documentElement.lang).format(num)));
   overview.append(card);
  }
- const inbox=box(l('Messages','پیام‌ها'),...(messages.length?[]:[element('p',l('No messages yet.','هنوز پیامی ثبت نشده.'))]),...messages.map(m=>box((m.category==='feedback'?l('Feedback','بازخورد'):l('Contact','تماس'))+' · '+m.subject,element('p',m.message),element('small',new Date(m.created_at).toLocaleString()))));
+ const inbox=box(l('Messages','پیام‌ها'),...(messages.length?[]:[element('p',l('No messages yet.','هنوز پیامی ثبت نشده.'))]),...messages.map(m=>box((m.category==='feedback'?l('Feedback','بازخورد'):l('Contact','تماس'))+' · '+m.subject,element('p',m.message),element('small',new Date(m.created_at).toLocaleString(document.documentElement.lang)))));
  inbox.id='messages';
  if(messages.length){
   const search=input('message-search','search');search.placeholder=l('Search recent messages','جست‌وجو در پیام‌های اخیر');
@@ -126,7 +130,7 @@ async function admin(){
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');
- list.append(...admins.map(({email,role})=>element('li',email+' · '+(role==='super_admin'?'Super Admin':'Admin'))));
+ list.append(...admins.map(({email,role})=>element('li',email+' · '+(role==='super_admin'?l('Super Admin','مدیر ارشد'):l('Admin','مدیریت')))));
  adminsForm.append(field(l('Verified account email','ایمیل حساب تأییدشده'),email),add,adminStatus);
  run(adminsForm,add,adminStatus,async()=>{
   const added=await api('rpc/nardino_admin_add',token,{email_address:email.value.trim()});

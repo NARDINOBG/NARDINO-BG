@@ -37,6 +37,7 @@ const css=`
 #admin-analytics .nd-stat-unavailable{opacity:.7}
 `;
 export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
+ const uiLocale=document.documentElement.lang||'en';const intlLocale=uiLocale==='en'?'en-AU':uiLocale;
  const style=node('style');style.textContent=css;document.head.append(style);
  const section=node('section','','guide');section.id='admin-analytics';
  section.append(node('h2',l('Site and player analytics','آمار سایت و بازیکنان')));
@@ -63,14 +64,16 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
  countryPane.append(countryStatus,hourRows,hourDetails);section.append(countryPane);
  const details=node('div','','nd-day-detail');details.hidden=true;section.append(details);root.append(section);
 
- const numFmt=new Intl.NumberFormat(document.documentElement.lang==='fa'?'fa-IR':'en-AU',{maximumFractionDigits:1});
+ const numFmt=new Intl.NumberFormat(intlLocale,{maximumFractionDigits:1});
+ const hourFmt=new Intl.NumberFormat(intlLocale,{minimumIntegerDigits:2,useGrouping:false});
+ const percentFmt=new Intl.NumberFormat(intlLocale,{style:'percent',maximumFractionDigits:1});
  const fmt=x=>x==null?l('Not measured','اندازه‌گیری نشده'):formatMetric(x,numFmt);
  const min=x=>x==null?fmt(null):fmt(asMinutes(x))+' '+l('min','دقیقه');
- const dformat=new Intl.DateTimeFormat(document.documentElement.lang==='fa'?'fa-IR-u-ca-gregory':'en-AU',{timeZone:'Australia/Melbourne',dateStyle:'medium'});
- const tformat=new Intl.DateTimeFormat(document.documentElement.lang==='fa'?'fa-IR-u-ca-gregory':'en-AU',{timeZone:'Australia/Melbourne',dateStyle:'medium',timeStyle:'short'});
+ const dformat=new Intl.DateTimeFormat(intlLocale+'-u-ca-gregory',{timeZone:'Australia/Melbourne',dateStyle:'medium'});
+ const tformat=new Intl.DateTimeFormat(intlLocale+'-u-ca-gregory',{timeZone:'Australia/Melbourne',dateStyle:'medium',timeStyle:'short'});
  const dayfmt=d=>dformat.format(new Date(d+'T12:00:00Z'));
  let generation=0,detailGeneration=0,selectedDay=null,countryGeneration=0,selectedHour=null,accountGeneration=0;
- function countryName(code){if(code==='ZZ')return l('Unknown profile country','کشور پروفایل نامشخص');try{return new Intl.DisplayNames([document.documentElement.lang==='fa'?'fa':'en'],{type:'region'}).of(code)||code;}catch{return code;}}
+ function countryName(code){if(code==='ZZ')return l('Unknown profile country','کشور پروفایل نامشخص');try{return new Intl.DisplayNames([intlLocale],{type:'region'}).of(code)||code;}catch{return code;}}
  async function loadCountry(hour=null){
   selectedHour=hour;const g=++countryGeneration;const selection=countrySelect.value;
   countryStatus.textContent=l('Loading measured account hours…','در حال بارگذاری ساعت‌های ثبت‌شده…');
@@ -85,10 +88,10 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    countryStatus.textContent=data.measured?l('Recorded account activity only; select an hour for daily detail. Accounts are distinct across the date range, not across hourly columns.','فقط فعالیت ثبت‌شدهٔ حساب‌ها؛ برای جزئیات روزانه یک ساعت را انتخاب کن. حساب‌های یکتا در بازه محاسبه شده‌اند، نه مجموع ستون‌های ساعت‌ها.'):l('No account-hour measurements available for this selection.','برای این انتخاب، زمان فعالیت حساب‌ها هنوز ثبت نشده است.');
    const table=node('table'),head=node('thead'),heading=node('tr');for(const h of [l('Hour','ساعت'),l('Unique accounts','حساب‌های یکتا'),l('Active minutes','دقایق فعالیت'),l('Played minutes','دقایق بازی')])heading.append(node('th',h));head.append(heading);table.append(head);
    const body=node('tbody'),max=Math.max(1,...data.hours.map(h=>Number(h.accounts)||0));
-   for(const h of data.hours){const tr=node('tr'),first=node('td'),btn=node('button',String(h.hour).padStart(2,'0')+':00','nd-daily-btn');btn.type='button';btn.disabled=h.accounts==null;btn.setAttribute('aria-selected',String(h.hour===selectedHour));btn.onclick=()=>void loadCountry(h.hour);first.append(btn);
+   for(const h of data.hours){const tr=node('tr'),first=node('td'),btn=node('button',hourFmt.format(h.hour)+':'+hourFmt.format(0),'nd-daily-btn');btn.type='button';btn.disabled=h.accounts==null;btn.setAttribute('aria-selected',String(h.hour===selectedHour));btn.onclick=()=>void loadCountry(h.hour);first.append(btn);
     const acc=node('td',fmt(h.accounts));if(h.accounts!=null)acc.append(bar(h.accounts,max,'visit'));tr.append(first,acc,node('td',min(h.active_seconds)),node('td',min(h.playing_seconds)));body.append(tr);}
    table.append(body);hourRows.replaceChildren(table);
-   if(hour!==null){hourDetails.hidden=false;hourDetails.replaceChildren(node('h4',l('Daily detail · ','جزئیات روزانه · ')+String(hour).padStart(2,'0')+':00 '+zoneSelect.value));
+   if(hour!==null){hourDetails.hidden=false;hourDetails.replaceChildren(node('h4',l('Daily detail · ','جزئیات روزانه · ')+hourFmt.format(hour)+':'+hourFmt.format(0)+' '+zoneSelect.value));
     for(const d of data.days){const card=node('div','','nd-stat-card');card.append(node('strong',dayfmt(d.day)),node('small',fmt(d.accounts)+' '+l('unique accounts','حساب یکتا')+' · '+min(d.active_seconds)+' '+l('active','فعال')+' · '+min(d.playing_seconds)+' '+l('played','بازی')));hourDetails.append(card);}
    }
   }catch{if(g!==countryGeneration)return;countryStatus.textContent=l('Country and hour analytics unavailable. No figures substituted.','آمار کشور و ساعت در دسترس نیست. هیچ عدد جایگزینی نمایش داده نمی‌شود.');}
@@ -184,7 +187,7 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
     [l('Unique visitors','بازدیدکنندگان یکتا'),fmt(data.visitors),l('Approx. browsers in period · selected site','تقریبیِ مرورگرها · نسخهٔ انتخابی')],
     [l('Page views','بازدید صفحات'),fmt(data.page_views),l('Measured since tracking began','از آغاز ثبت آمار')],
     [l('Active verified players','بازیکنان تأییدشدهٔ فعال'),fmt(data.active_players),l('Visible active-time signal','زمان فعال در صفحهٔ قابل مشاهده')],
-    [l('Active share','درصد فعال'),data.active_rate==null?fmt(null):fmt(data.active_rate)+'%',l('Of eligible verified current accounts','نسبت به حساب‌های فعلی تأییدشده')],
+    [l('Active share','درصد فعال'),data.active_rate==null?fmt(null):percentFmt.format(Number(data.active_rate)/100),l('Of eligible verified current accounts','نسبت به حساب‌های فعلی تأییدشده')],
     [l('Total active minutes','دقایق فعالیت'),min(data.active_seconds),l('30-second telemetry estimates','برآورد با بازه‌های ۳۰ ثانیه')],
     [l('Total played minutes','دقایق بازی'),min(data.playing_seconds),l('Instrumented games only · visible play','فقط بازی‌های متصل به ثبت زمان')],
     [l('Backgammon players with results','بازیکنان تخته‌نرد با نتیجه'),fmt(data.historical_completed_players),l('Recorded completions · both sites','نتیجه‌های ثبت‌شده · هر دو نسخه')],

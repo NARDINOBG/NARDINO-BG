@@ -4,7 +4,7 @@ const anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const key=Deno.env.get('GOOGLE_TRANSLATE_API_KEY');
 const enabled=Deno.env.get('NARDINO_NOTE_TRANSLATION_ENABLED')==='true';
-const origins=new Set(['https://nardinobg.github.io','https://nardino.games','https://www.nardino.games']);
+const origins=new Set(['https://nardinobg.github.io']);
 Deno.serve(async(req)=>{
  const origin=req.headers.get('Origin')||'';
  const cors=origins.has(origin)?{'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS'}:{};
@@ -16,7 +16,7 @@ Deno.serve(async(req)=>{
  if(!authorization?.startsWith('Bearer '))return reply({error:'Admin authentication required'},401);
  if(Number(req.headers.get('content-length')||0)>30000)return reply({error:'Request too large'},413);
  const rpc=async(name:string,body:unknown,privileged=false)=>{
-  const response=await fetch(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:privileged?service:anon,Authorization:privileged?'Bearer '+service:authorization,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  const response=await fetch(endpoint+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:privileged?service:anon,Authorization:privileged?'Bearer '+service:authorization,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('Authorization or publication rejected');
   return response.json().catch(()=>null);
  };
@@ -44,6 +44,7 @@ Deno.serve(async(req)=>{
    return reply(result,result.state==='published'?200:result.state==='pending'?202:409);
   }
   const editing=input?.action==='editNews';
+  if(!editing&&input?.page!=='news:backgammon')return reply({error:'Only staging news or visual content publication supported'},400);
   if(editing&&(typeof input.newsId!=='string'||!/^[0-9a-f-]{36}$/i.test(input.newsId)||typeof input.version!=='string'||!/^[0-9a-f]{32}$/i.test(input.version)))return reply({error:'Invalid news revision'},400);
   const content=editing?{id:input.id,page:'news:backgammon',text:input.text,title:input.title,source:input.source??null}:input;
   const result=await publish(content,{

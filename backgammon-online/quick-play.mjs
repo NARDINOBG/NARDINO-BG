@@ -1,3 +1,4 @@
+import {entryLanguage,entryText,entryCount} from '../entry-ui-locales.mjs?v=765';
 import {showPrivateMatchLoading} from '../private-match-loading.mjs?v=402';
 import {accountURL} from '../portal-session.mjs?v=player-session-1';
 import {friendlySession} from './friendly-api.mjs?v=760';
@@ -60,7 +61,7 @@ async function avatarColor(source,fallback){
  }catch{return fallback;}finally{clearTimeout(timer);}
 }
 export function attachQuickPlay({modes,button,board,onStart,onClose}){
- const fa=document.documentElement.lang==='fa',msg=(en,persian)=>fa?persian:en;
+ const lang=entryLanguage(),fa=lang==='fa',msg=(en,persian)=>entryText(lang,en,persian);
  const ticketKey='nard-quick-search-ticket';
  let inFlight=null,leaving=null;
  let requestEpoch=0,busy=false,active=false,finished=false,retrying=false,api=null;
@@ -71,7 +72,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   matchLoading.close();matchLoading=null;
   if(!finished)return;
   const menu=new URL('../backgammon-board-lab.html',import.meta.url);
-  menu.search=new URLSearchParams({entry:'1',lang:fa?'fa':'en'});
+  menu.search=new URLSearchParams({entry:'1',lang:lang});
   location.replace(menu.href);
  });
  const panel=elem('section','','lab-quick-panel');panel.hidden=true;
@@ -127,7 +128,7 @@ export function attachQuickPlay({modes,button,board,onStart,onClose}){
   finished=true;active=false;clearTimers();clearTicket();
   matchLoading=showPrivateMatchLoading(fa);
   const href=new URL('./match.html',import.meta.url);
-  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:fa?'fa':'en',v:'759'});
+  href.search=new URLSearchParams({room:response.room,appearance:'1',quick:'1',lang:lang,v:'759'});
   location.assign(href.href);
  }
  async function rpc(action,session=api,searchRule=rule,searchTicket=ticket){

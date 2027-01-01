@@ -1,10 +1,11 @@
+import {entryLanguage,entryText,entryCount} from '../entry-ui-locales.mjs?v=765';
 import {setGoldSwitch} from './lab-switch.mjs?v=218';
 const KEY='nardino-lab-ai-settings-v2';
 export function normalizeAI(s={}){
  return {length:'1',speed:['slow','medium','fast'].includes(s?.speed)?s.speed:'medium',level:s?.level==='expert'?'expert':'master',roll:s?.roll==null||s.roll===true||s.roll==='1'};
 }
 export function makeAISettings(fa){
- const l=(a,b)=>fa?b:a;
+ const lang=entryLanguage(fa),l=(a,b)=>entryText(lang,a,b);
  const el=(t,c,txt)=>{const x=document.createElement(t);if(c)x.className=c;if(txt)x.textContent=txt;return x;};
  let selected=normalizeAI();try{selected=normalizeAI(JSON.parse(sessionStorage.getItem(KEY)));}catch{}
  const form=el('section','lab-inline-ai-fields');form.setAttribute('aria-label',l('AI game settings','تنظیمات بازی با هوش مصنوعی'));

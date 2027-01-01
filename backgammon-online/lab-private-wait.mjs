@@ -1,3 +1,4 @@
+import {entryLanguage,entryText,entryCount} from '../entry-ui-locales.mjs?v=765';
 import {showPrivateMatchLoading} from '../private-match-loading.mjs?v=402';
 import {friendlySession} from './friendly-api.mjs';
 import {createPrivateRoomShare} from './private-room-share.mjs?v=358';
@@ -6,7 +7,7 @@ import {matchServerOffset} from '../private-schedule.mjs?v=1';
 const key=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
 const el=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
 export function createPrivateWait({fa,onConnect,onCancel,session=friendlySession}){
- const L=(en,per)=>fa?per:en, lang=fa?'fa':'en';
+ const lang=entryLanguage(fa),L=(en,per)=>entryText(lang,en,per);
  addEventListener('pageshow',event=>{if(event.persisted)clearLoading();});
  const box=el('section','','lab-quick-panel lab-private-wait');box.hidden=true;
  const title=el('h2');title.tabIndex=-1;title.setAttribute('aria-live','polite');
@@ -42,7 +43,7 @@ export function createPrivateWait({fa,onConnect,onCancel,session=friendlySession
   const point=parseInt(String(b.length||config?.p_length||'').split(':')[0],10),style=b.style||config?.p_style;
   const d=b.doubling??config?.p_doubling;
   const labels=[];
-  if(Number.isFinite(point)){const n=new Intl.NumberFormat(lang).format(point);labels.push(fa?n+' امتیاز':n+(point===1?' point':' points'));}
+  if(Number.isFinite(point)){const n=new Intl.NumberFormat(lang).format(point);labels.push(entryCount(lang,'{n} points',point));}
   if(style)labels.push(style==='traditional'?L('Iranian rules','قوانین ایرانی'):L('International rules','قوانین بین‌المللی'));
   if(typeof d==='boolean')labels.push(L('Double Cube','دابل کیوب')+': '+(d?L('On','روشن'):L('Off','خاموش')));
   if(JSON.stringify(labels)!==lastSpec){lastSpec=JSON.stringify(labels);spec.replaceChildren(...labels.map(t=>el('p',t)));}
