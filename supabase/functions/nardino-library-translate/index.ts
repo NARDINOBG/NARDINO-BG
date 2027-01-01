@@ -1,4 +1,4 @@
-import {publish,probe,googleProvider} from './publish.mjs';
+import {publish,probe,publishArticles,googleProvider} from './publish.mjs';
 const endpoint=Deno.env.get('SUPABASE_URL')!;
 const anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -38,6 +38,11 @@ Deno.serve(async(req)=>{
    return reply(result,result.state==='passed'?200:result.state==='pending'?202:409);
   }
   if(!enabled)return reply({error:'Translation publication disabled'},503);
+  if(input?.action==='publishArticles'||input?.action==='publishLearning'){
+   const learning=input.action==='publishLearning';if(learning&&!['international','traditional'].includes(input.format))return reply({error:'Invalid learning format'},400);
+   const result=await publishArticles(input,{reserve:(id:string,base:string|null,draft:unknown)=>learning?rpc('nardino_learning_reserve',{p_format:input.format,p_request:id,p_base:base,p_draft:draft}):rpc('nardino_articles_reserve',{p_request:id,p_base:base,p_draft:draft}),check:(id:string)=>rpc('nardino_note_publish_check',{p_request:id}),commit:(id:string,manifest:unknown)=>rpc(learning?'nardino_learning_commit':'nardino_articles_commit',{p_request:id,p_manifest:manifest},true),fail:(id:string)=>rpc('nardino_note_publish_fail',{p_request:id},true),provider:googleProvider(key)});
+   return reply(result,result.state==='published'?200:result.state==='pending'?202:409);
+  }
   const editing=input?.action==='editNews';
   if(editing&&(typeof input.newsId!=='string'||!/^[0-9a-f-]{36}$/i.test(input.newsId)||typeof input.version!=='string'||!/^[0-9a-f]{32}$/i.test(input.version)))return reply({error:'Invalid news revision'},400);
   const content=editing?{id:input.id,page:'news:backgammon',text:input.text,title:input.title,source:input.source??null}:input;

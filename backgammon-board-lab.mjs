@@ -16,6 +16,7 @@ import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=760';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 import {resolveMenuLanguage,menuText,makeMenuLanguagePanel} from './menu-language-panel.mjs?v=761';
+import {loadPublishedMenu,applyPublishedMenu} from './menu-management-config.mjs?v=review1';
 function previewLanguage(saved,query){return resolveMenuLanguage(saved,query);}
 const localized=(en,fa)=>menuText(document.documentElement.lang,en,fa);
 let savedLanguage;try{savedLanguage=localStorage.getItem('nardino-language');}catch{}
@@ -1360,7 +1361,7 @@ function syncAIEntryHistory(history,launcher,setup,game=null,referrer=''){
  history[insertParents?'pushState':'replaceState']({...state,labAISetupParent:true},'',game.href);
 }
 
-function showEntryMenu(board,openAI){
+function showEntryMenu(board,openAI,publishedMenu){
  function showOriginalBoard(){paintAppearance('board','original');drawEntryCheckers(board,'original');}
  showOriginalBoard();
  const root=document.documentElement,fa=root.lang==='fa';
@@ -1461,7 +1462,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:document.documentElement.lang,v:'761'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:document.documentElement.lang,v:'762'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1681,7 +1682,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:document.documentElement.lang,v:'761'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:document.documentElement.lang,v:'762'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
@@ -1810,22 +1811,6 @@ function showEntryMenu(board,openAI){
  shareTool.setAttribute('aria-haspopup','dialog');
  shareTool.addEventListener('click',()=>{if(layout.hidden)return;toggleTools(false);openMainShare({fa,restoreFocus:menuToggle});});
  const accountTool=menuLink('./account.html','Account','حساب کاربری');
- const adminTool=menuLink('./admin.html?v=582','Admin panel','پنل مدیریت');
- let adminMenuCheck=0;
- async function showAdminMenuItem(){
-  const check=++adminMenuCheck;
-  adminTool.remove();
-  try{
-   const auth=await verifiedSession();
-   if(!auth?.token||!auth.user?.id)return;
-   const q=new URLSearchParams({select:'role',user_id:'eq.'+auth.user.id,limit:'1'});
-   const resp=await fetch(authOrigin+'/rest/v1/nardino_admins?'+q,{headers:{apikey:publicAuthKey,Authorization:'Bearer '+auth.token},cache:'no-store',signal:AbortSignal.timeout(5000)});
-   if(!resp.ok)return;
-   const rows=await resp.json();
-   if(!['admin','super_admin'].includes(rows?.[0]?.role))return;
-   if(check===adminMenuCheck&&accountTool.isConnected&&toolsOpen()&&storedSession()?.session?.access_token===auth.token)accountTool.after(adminTool);
-  }catch{}
- }
  const accountTarget=new URL(accountTool.href);accountTarget.searchParams.set('return','/NARDINO-BG/backgammon-board-lab.html?entry=1&menu=1&v=455');accountTool.href=accountTarget.href;
  const language=makeMenuLanguagePanel({document,selected:document.documentElement.lang,onSelect:code=>{
   try{localStorage.setItem('nardino-language',code);localStorage.setItem('nardino_lang',code);}catch{}
@@ -1881,11 +1866,19 @@ function showEntryMenu(board,openAI){
  shopDie?.addEventListener('animationiteration',changeShopDieFace);
  shopArt.append(shopIcon);
  const shopLabel=document.createElement('span');shopLabel.className='lab-quick-copy';const shopTitle=document.createElement('span');shopTitle.className='lab-quick-title';shopTitle.textContent=localized('NARDINO Shop','فروشگاه ناردینو');const shopCaption=document.createElement('span');shopCaption.className='lab-quick-caption';shopCaption.textContent=localized('Boards & Accessories','تخته‌ها و لوازم');shopLabel.append(shopTitle,shopCaption);
- shopShortcut.replaceChildren(shopLabel,shopArt);modes.append(shopShortcut);mountWebInstall(modes,fa);
+ shopShortcut.replaceChildren(shopLabel,shopArt);modes.append(shopShortcut);
+ const bindTitle=(node,label=node)=>({node,title:text=>{label.textContent=text;}});
+ const bindPair=(node,header,caption)=>({...bindTitle(node,header),subtitle:text=>{caption.textContent=text;}});
+ const launcherBindings={'play-now':bindPair(play,title,label),'play-online':bindPair(quick,quickLabel,quickCaption),'private-match':bindPair(friends,friends.querySelector('.lab-quick-title'),friends.querySelector('.lab-quick-caption')),'shop-launcher':bindPair(shopShortcut,shopTitle,shopCaption)};
+ if(tournaments)launcherBindings.tournament=bindPair(tournaments,tournaments.querySelector('.lab-quick-title'),tournaments.querySelector('.lab-quick-caption'));
+ applyPublishedMenu(publishedMenu,'launcher',modes,launcherBindings,root.lang);
+ modes.dataset.launcherCount=String(Object.values(launcherBindings).filter(x=>!x.node.hidden).length);
+ mountWebInstall(modes,fa);
  const openComingShop=event=>{event.preventDefault();toggleTools(false);goPanel('shop');};shopTool.addEventListener('click',openComingShop);shopShortcut.addEventListener('click',openComingShop);
- toolsMenu.append(mainMenu,accountTool,menuLink('./contacts.html?v=540','Friends','دوستان'),shopTool,boardTool,diceTool,historyTool,learningTool,
-  menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),menuLink('./feedback.html?v=537','Feedback','بازخورد'),
-  menuLink('./contact.html?v=538','Contact Us','تماس با ما'),shareTool,menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها'),soundSettings,language);
+ const friendsTool=menuLink('./contacts.html?v=540','Friends','دوستان'),newsTool=menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),feedbackTool=menuLink('./feedback.html?v=537','Feedback','بازخورد'),contactTool=menuLink('./contact.html?v=538','Contact Us','تماس با ما'),legalTool=menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها');
+ toolsMenu.append(mainMenu,accountTool,friendsTool,shopTool,boardTool,diceTool,historyTool,learningTool,newsTool,feedbackTool,contactTool,shareTool,legalTool,soundSettings,language);
+ const toolsBindings={'main-menu':bindTitle(mainMenu),account:bindTitle(accountTool),friends:bindTitle(friendsTool),shop:bindTitle(shopTool),board:bindTitle(boardTool),dice:bindTitle(diceTool),history:bindTitle(historyTool),learning:bindTitle(learningTool),news:bindTitle(newsTool),feedback:bindTitle(feedbackTool),contact:bindTitle(contactTool),share:{node:shareTool,title:text=>{const label=[...shareTool.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(label)label.nodeValue=text;}},legal:bindTitle(legalTool),sounds:bindTitle(soundSettings,soundHeading),language:bindTitle(language,language.querySelector('.lab-language-title'))};
+ applyPublishedMenu(publishedMenu,'tools',toolsMenu,toolsBindings,root.lang);
  const help=document.createElement('button');help.type='button';help.className='lab-entry-help';
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
@@ -1943,7 +1936,7 @@ function showEntryMenu(board,openAI){
    shareTool.style.display=layout.hidden?'none':'';
    mainMenu.style.display=layout.hidden?'':'none';
    toolsMenu.hidden=false;toolsMenu.inert=false;delete toolsMenu.dataset.closing;
-   void showAdminMenuItem();
+
    mainMenu.focus({preventScroll:true});return;
   }
   toolsMenu.inert=true;
@@ -2630,11 +2623,12 @@ try {
    if(panel==='ai')syncAIEntryHistory(history,aiLauncherRoute,aiSetupRoute);
    else if(document.documentElement.hasAttribute('data-nd-intro'))window.addEventListener('nardino-menu-revealed',()=>history.replaceState(history.state,'',menu.href),{once:true});
    else history.replaceState(history.state,'',menu.href);
+   const publishedMenu=await loadPublishedMenu({origin:authOrigin,key:publicAuthKey});
    showEntryMenu(board,settings=>{
     const target=new URL(playRoute);target.searchParams.set('aiBoard',appearance.board);
     for(const [key,value] of Object.entries({aiStart:'1',aiLength:settings.length,aiSpeed:settings.speed,aiLevel:settings.level,aiRoll:settings.roll?'1':'0'}))target.searchParams.set(key,value);
     location.assign(target.href);
-   });
+   },publishedMenu);
   }
 } catch (error) {
   status.dataset.labLoadError='';

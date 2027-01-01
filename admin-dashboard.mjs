@@ -116,80 +116,13 @@ async function admin(){
  const overall=notice();
  const survey=box(l('Ratings and surveys','امتیازها و نظرسنجی'),overall,...responses.map(r=>box((r.areas??[]).map(id=>areas[id]?l(...areas[id]):String(id)).join(' · '),element('p',r.reason),...(r.ratings??[]).slice(0,ratings.length).map((value,i)=>item(l(...ratings[i]),value+' / 5')))));
  survey.id='ratings';root.append(survey);score(overall);
- const editor=element('form','','portal-fields');
- function select(label,items){
-  const fieldNode=element('select');
-  for(const [id,description] of items)fieldNode.append(Object.assign(element('option',description),{value:id}));
-  editor.append(field(label,fieldNode));return fieldNode;
+ const hub=box(l('Library Notes','یادداشت‌های کتابخانه'),element('h3',l('Section','بخش')));
+ const sections=row('portal-fields');
+ for(const [en,fa,href] of [['Articles','مقالات','./library.html?section=articles&group=backgammon&admin=1'],['Learning & Rules','آموزش و قوانین','./library.html?section=learning&group=backgammon&admin=1'],['Legal & Policies','قوانین و سیاست‌ها','./legal-admin.html?admin=1'],['News & Announcements','اخبار و اعلانات','./news.html?admin=1'],['Shop','فروشگاه','./shop.html?admin=1'],['Menus','منوها','./admin-menus.html']]){
+  if(href)sections.append(link(l(en,fa),href));
+  else{const planned=element('button',l(en,fa)+' · '+l('Planned','در برنامه'),'portal-action');planned.type='button';planned.disabled=true;sections.append(planned);}
  }
- const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')]]);
-
- const title=input('title','text');title.maxLength=200;title.dir='auto';
- const note=input('note',null,'textarea');note.maxLength=4000;note.dir='auto';
- const editStatus=notice(),save=submit(l('Publish in all 11 languages','انتشار در هر ۱۱ زبان'));
- const page=()=>[section.value,'backgammon'].join(':');
- let generation=0,loadedText='',loadedTitle='',loadedLanguage=null,requestId=null,requestDraft='';
- async function load(){
-  const current=++generation,selected=page();save.disabled=true;note.disabled=true;title.disabled=true;editStatus.textContent='';
-  try{
-   title.maxLength=section.value==='news'?140:200;note.maxLength=section.value==='news'?3000:4000;
-   if(section.value==='news'){title.value='';note.value='';loadedTitle='';loadedText='';loadedLanguage=null;requestId=null;requestDraft='';editStatus.textContent=l('New public announcement; publishing creates a new item in News & Announcements.','اعلان عمومی جدید؛ انتشار یک خبر جدید در بخش اخبار ایجاد می‌کند.');return;}
-   const original=await api('rpc/nardino_note_source',token,{p_page:selected});
-   if(current!==generation)return;
-   if(original){note.value=original.text??'';title.value=original.title??'';loadedLanguage=original.source??null;}
-   else{
-    const locale=Object.hasOwn(languages,document.documentElement.lang)?document.documentElement.lang:'en';
-    const result=await api('nardino_academy_notes?select=title,note&page=eq.'+encodeURIComponent(selected+':'+locale),token);
-    if(current!==generation)return;
-    note.value=result?.[0]?.note??'';title.value=result?.[0]?.title??'';loadedLanguage=result?.[0]?locale:null;
-    if(note.value)editStatus.textContent=l('Existing legacy note loaded as draft. Previous notes will be archived.','یادداشت قدیمی به‌عنوان پیش‌نویس بارگیری شد؛ نسخه‌های قبلی بایگانی می‌شوند.');
-   }
-   loadedText=note.value;loadedTitle=title.value;requestId=null;requestDraft='';
-  }finally{if(current===generation){note.disabled=false;title.disabled=false;save.disabled=false;}}
- }
- for(const control of [section])control.onchange=()=>load().catch(()=>{save.disabled=true;editStatus.textContent=l('Could not load note.','یادداشت بارگیری نشد.');});
- editor.append(field(l('Title','عنوان'),title),field(l('Body (4,000 characters maximum)','یادداشت عمومی کتابخانه را یک‌بار بنویس (حداکثر ۴۰۰۰ نویسه)'),note),
-  element('small',l('Publish sends this public note only to the configured Google translation service. All 11 versions must succeed before any change is visible; no private account information.','انتشار، فقط همین یادداشت عمومی را به سرویس ترجمهٔ گوگل می‌فرستد. همهٔ ۱۱ نسخه باید موفق شوند؛ اطلاعات خصوصی حساب ارسال نمی‌شود.')),save,editStatus);
- run(editor,save,editStatus,async()=>{
-  const selected=page(),text=note.value.trim(),heading=title.value.trim(),source=text===loadedText&&heading===loadedTitle?loadedLanguage:null;
-  if(Boolean(heading)!==Boolean(text)){editStatus.textContent=l('Enter both title and body, or clear both.','عنوان و متن را هر دو وارد کن، یا هر دو را پاک کن.');return;}
-  if(selected.startsWith('news:')&&(!heading||!text)){editStatus.textContent=l('News requires title and body.','خبر به عنوان و متن نیاز دارد.');return;}
-  if(selected.startsWith('news:')&&!confirm(l('Publish this public announcement to News & Announcements?','این اعلان عمومی در بخش اخبار منتشر شود؟')))return;
-  const draft=JSON.stringify([selected,heading,text,source]);
-  if(draft!==requestDraft||!requestId){requestDraft=draft;requestId=crypto.randomUUID();}
-  editStatus.textContent=l('Translating and publishing all 11 versions…','در حال ترجمه و انتشار هر ۱۱ نسخه…');
-  const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:requestId,page:selected,title:heading,text,source})});
-  const result=await response.json().catch(()=>null);
-  if(result?.state==='published'){editStatus.textContent=l('Published in all 11 languages.','در هر ۱۱ زبان منتشر شد.');if(selected.startsWith('news:')){title.value='';note.value='';requestId=null;requestDraft='';}return;}
-  if(result?.state==='pending'){editStatus.textContent=l('Publication still pending. Press Publish later to check the same request.','انتشار در حال انجام است؛ بعداً همان درخواست را دوباره بررسی کن.');return;}
-  if(result?.state==='failed')requestId=null;
-  editStatus.textContent=l('Publication not confirmed; previous public versions stay unchanged if translation failed. Retry to check the request.','انتشار تأیید نشد؛ اگر ترجمه ناموفق باشد نسخه‌های قبلی تغییر نمی‌کنند. دوباره تلاش کن.');
- });
- const providerTest=element('button',l('Test translation connection','آزمایش اتصال مترجم'));providerTest.type='button';
- const providerStatus=notice();let probeId=null;
- providerTest.onclick=async()=>{
-  providerTest.disabled=true;providerStatus.textContent=l('Testing only a fixed sample; no note is published…','فقط یک متن آزمایشی ثابت بررسی می‌شود؛ یادداشتی منتشر نمی‌شود…');
-  try{
-   probeId??=crypto.randomUUID();
-   const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'probe',id:probeId})});
-   const result=await response.json().catch(()=>null);
-   if(result?.state==='passed'&&result.languages===11){providerStatus.textContent=l('Connection verified for all 11 languages. No note published.','اتصال برای هر ۱۱ زبان تأیید شد. هیچ یادداشتی منتشر نشد.');}
-   else if(result?.state==='pending'){providerStatus.textContent=l('Probe pending. Tap again to check the same request.','آزمایش در حال انجام است. برای بررسی همان درخواست دوباره بزن.');}
-   else{if(result?.state==='failed')probeId=null;providerStatus.textContent=l('Connection not verified. Check secret, quota, or admin login.','اتصال تأیید نشد. کلید، سهمیه یا ورود مدیریت را بررسی کن.');}
-  }catch{providerStatus.textContent=l('Test response unavailable. Tap again to check the same request.','پاسخ آزمایش در دسترس نیست؛ دوباره همان درخواست را بررسی کن.');}
-  finally{providerTest.disabled=false;}
- };
- const readiness=notice();
- async function checkReadiness(){
-  try{
-   const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
-   const result=await response.json();
-   if(!response.ok||typeof result?.keyPresent!=='boolean')throw Error('unavailable');
-   readiness.textContent=result.ready?l('Translation key configured · publication enabled','کلید ترجمه تنظیم شده · انتشار فعال'):result.keyPresent?l('Translation key configured · publication disabled','کلید ترجمه تنظیم شده · انتشار غیرفعال'):l('Translation key missing · publication disabled','کلید ترجمه تنظیم نشده · انتشار غیرفعال');
-  }catch{readiness.textContent=l('Translation readiness unavailable.','وضعیت اتصال مترجم در دسترس نیست.');}
- }
- void checkReadiness();
- const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),link(l('Manage News & Announcements','مدیریت اخبار و اعلانات'),'./news.html?admin=1'),readiness,providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
+ hub.append(sections);hub.id='editor';root.append(hub);
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');

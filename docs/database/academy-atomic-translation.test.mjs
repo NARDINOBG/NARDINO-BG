@@ -110,5 +110,47 @@ test('visual news management: admin-only list/edit/archive, atomic edit, stable 
  await assert.rejects(visibility(item.version,false));assert.equal((await visibility(newer.version,false))[0].x,true);
  const archived=(await list()).items[0];assert.equal(archived.published,false);
  assert.equal((await visibility(archived.version,true))[0].x,true);
- await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_news'))[0].n,1);assert.equal((await q("select count(*)::int n from nardino_internal.news_revision_archive"))[0].n,3);await db.close();
+ await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_news'))[0].n,1);assert.equal((await q("select count(*)::int n from nardino_internal.news_revision_archive"))[0].n,3);
+});
+
+test('visual Articles publication: baseline preserved, admin-only draft, atomic revision, hide/show without extra reserved chars',async()=>{
+ await db.exec('reset role');await db.exec(readFileSync(new URL('./academy-visual-articles.sql',import.meta.url),'utf8'));
+ await db.exec("update nardino_internal.academy_note_jobs set created_at=created_at-interval '2 minutes'");
+ const original=await q('select * from public.nardino_academy_notes order by page');
+ const reserveV=(id,base,draft)=>q('select public.nardino_articles_reserve($1,$2,$3::jsonb) x',[id,base,JSON.stringify(draft)]);
+ const commitV=(id,manifest)=>q('select public.nardino_articles_commit($1,$2::jsonb) x',[id,JSON.stringify(manifest)]);
+ const id='12345678-1234-4234-8234-123456789abc',id2='22345678-1234-4234-8234-123456789abc';
+ const staticBlock={id:'history',kind:'static',hidden:false};const edit={id:'newblock',kind:'edit',hidden:false,title1:'Title',title2:'Subtitle',source:'en',sections:[{type:'paragraph',text:'Body'},{type:'link',text:'Source',url:'https://example.invalid'}]};
+ const translations=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,{title1:'Title',title2:'Subtitle',sections:edit.sections}]));
+ const result={id:edit.id,kind:'translated',hidden:false,source:edit,translations};
+ await role('anon');await assert.rejects(reserveV(id,null,[staticBlock,edit]));await role('authenticated',admin,false);await assert.rejects(reserveV(id,null,[staticBlock,edit]));
+ await role('authenticated',admin,true);assert.equal((await reserveV(id,null,[staticBlock,edit]))[0].x.new,true);assert.equal((await reserveV(id,null,[staticBlock,edit]))[0].x.new,false);
+ await role('service_role');await assert.rejects(commitV(id,[staticBlock,{...result,translations:{en:translations.en}}]));await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_articles_publication'))[0].n,0);
+ await role('service_role');assert.equal((await commitV(id,[staticBlock,result]))[0].x,true);
+ await role('authenticated',admin,true);await assert.rejects(reserveV(id2,null,[staticBlock]));let draft=[{kind:'reuse',id:'newblock',hidden:true},{...staticBlock,hidden:true}];
+ assert.equal((await reserveV(id2,id,draft))[0].x.new,true);await role('service_role');assert.equal((await commitV(id2,[{...result,hidden:true},{...staticBlock,hidden:true}]))[0].x,true);
+ await db.exec('reset role');assert.equal((await q('select reserved_chars from nardino_internal.academy_note_jobs where request_id=$1',[id2]))[0].reserved_chars,0);
+ assert.equal((await q('select count(*)::int n from nardino_internal.article_publication_sources'))[0].n,2);assert.deepEqual(await q('select * from public.nardino_academy_notes order by page'),original);
+ await role('anon');assert.equal((await q('select manifest from public.nardino_articles_publication'))[0].manifest[0].hidden,true);await assert.rejects(q('select public.nardino_articles_admin_get()'));
+});
+
+test('learning visual revisions independent by format, actual chapter references and visibility',async()=>{
+ await db.exec('reset role');await db.exec(readFileSync(new URL('./academy-visual-learning.sql',import.meta.url),'utf8'));
+ await db.exec("update nardino_internal.academy_note_jobs set created_at=created_at-interval '2 minutes'");
+ const articlesBefore=(await q("select manifest from public.nardino_articles_publication where page='backgammon'"))[0].manifest;
+ const id='32345678-1234-4234-8234-123456789abc',id2='42345678-1234-4234-8234-123456789abc',id3='52345678-1234-4234-8234-123456789abc';
+ const staticBlock={id:'setup',kind:'static',hidden:false};const edit={id:'scoring-wbgf',kind:'edit',hidden:false,title1:'Title',title2:'Subtitle',source:'en',sections:[{type:'paragraph',text:'Body'}]};
+ const translations=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,{title1:'Title',title2:'Subtitle',sections:edit.sections}]));
+ const result={id:edit.id,kind:'translated',hidden:false,source:edit,translations};
+ const reserveL=(f,id,base,draft)=>q('select public.nardino_learning_reserve($1,$2,$3,$4::jsonb) x',[f,id,base,JSON.stringify(draft)]);
+ const commitL=(id,manifest)=>q('select public.nardino_learning_commit($1,$2::jsonb) x',[id,JSON.stringify(manifest)]);
+ await role('anon');await assert.rejects(reserveL('international',id,null,[staticBlock]));await role('authenticated',admin,false);await assert.rejects(reserveL('international',id,null,[staticBlock]));
+ await role('authenticated',admin,true);await assert.rejects(reserveL('traditional',id,null,[edit]));assert.equal((await reserveL('international',id,null,[staticBlock,edit]))[0].x.new,true);
+ await role('service_role');await assert.rejects(commitL(id,[staticBlock,{...result,translations:{en:translations.en}}]));assert.equal((await commitL(id,[staticBlock,result]))[0].x,true);
+ await role('authenticated',admin,true);assert.equal((await reserveL('traditional',id2,null,[{id:'opening-irn',kind:'static',hidden:false},staticBlock]))[0].x.new,true);
+ await role('service_role');assert.equal((await commitL(id2,[{id:'opening-irn',kind:'static',hidden:false},staticBlock]))[0].x,true);
+ await role('authenticated',admin,true);const reuse=[{id:'scoring-wbgf',kind:'reuse',hidden:true},staticBlock];
+ assert.equal((await reserveL('international',id3,id,reuse))[0].x.new,true);await role('service_role');assert.equal((await commitL(id3,[{...result,hidden:true},staticBlock]))[0].x,true);
+ await db.exec('reset role');assert.deepEqual((await q("select manifest from public.nardino_articles_publication where page='backgammon'"))[0].manifest,articlesBefore);assert.equal((await q('select reserved_chars from nardino_internal.academy_note_jobs where request_id=$1',[id3]))[0].reserved_chars,0);
+ assert.equal((await q("select manifest from public.nardino_articles_publication where page='learning-traditional'"))[0].manifest[0].id,'opening-irn');await db.close();
 });

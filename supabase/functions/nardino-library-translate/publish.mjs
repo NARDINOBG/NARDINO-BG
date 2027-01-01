@@ -30,6 +30,11 @@ export function googleProvider(key,fetcher=fetch){
  };
  return {
   async detect(text){const r=await request('/detect',{q:text});const v=r?.data?.detections?.[0]?.[0]?.language;if(typeof v!=='string')throw Error('Detection failed');return v;},
+  async translateBatch(texts,source,target){
+   const r=await request('',{q:texts,source:googleCode(source),target,format:'text'});
+   const values=r?.data?.translations;if(!Array.isArray(values)||values.length!==texts.length||values.some(v=>typeof v.translatedText!=='string'))throw Error('Translation failed');
+   return values.map(v=>decode(v.translatedText));
+  },
   async translatePair(title,text,source,target){
    const r=await request('',{q:[title,text],source:googleCode(source),target,format:'text'});
    const values=r?.data?.translations;if(!Array.isArray(values)||values.length!==2||values.some(v=>typeof v.translatedText!=='string'))throw Error('Translation failed');
@@ -81,4 +86,42 @@ export async function probe(input,services){
   if(!await services.check(id)||!await services.finish(id,true))throw Error('Probe could not complete');
   return {state:'passed',languages:11};
  }catch{try{await services.finish(id,false);}catch{}return {state:'failed',languages:0};}
+}
+
+export async function translateArticleBlock(block,provider){
+ const fields=[block.title1,block.title2,...block.sections.map(s=>s.text)], indices=fields.map((v,i)=>v.trim()?i:-1).filter(i=>i>=0);
+ const source=block.source||(indices.length?await provider.detect(fields.join('\n')):'en');
+ if(!sourcePattern.test(source))throw Error('Language detection failed');
+ const translations={};
+ for(let i=0;i<targets.length;i+=3){
+  const chunk=targets.slice(i,i+3);
+  const results=await Promise.all(chunk.map(async target=>{
+   let values=[...fields];if(indices.length&&!same(source,target)){
+    const inputs=indices.map(i=>fields[i]),translated=await provider.translateBatch(inputs,source,googleCode(target));
+    if(translated.length!==inputs.length||translated.some(x=>typeof x!=='string'||!x.trim()))throw Error('Incomplete block translation');
+    indices.forEach((k,j)=>values[k]=translated[j]);
+   }
+   return {title1:values[0],title2:values[1],sections:block.sections.map((s,k)=>({...s,text:values[k+2]}))};
+  }));
+  chunk.forEach((target,j)=>translations[target]=results[j]);
+ }
+ return {id:block.id,kind:'translated',hidden:!!block.hidden,source:block,translations};
+}
+export async function publishArticles(input,services){
+ if(!['publishArticles','publishLearning'].includes(input?.action)||typeof input.id!=='string'||!/^[0-9a-f-]{36}$/i.test(input.id)||!Array.isArray(input.draft)||input.draft.length>50)throw Error('Invalid article draft');
+ const reservation=await services.reserve(input.id,input.base??null,input.draft);
+ if(!reservation?.new)return {state:reservation?.state||'failed'};
+ try{
+  if(!await services.check(input.id))throw Error('Admin authentication expired');
+  const manifest=[];
+  for(const block of input.draft){
+   if(block.kind==='static')manifest.push(block);
+   else if(block.kind==='reuse'){
+    const prior=reservation.prior.find(x=>x.id===block.id&&x.kind==='translated');if(!prior)throw Error('Prior block unavailable');manifest.push({...prior,hidden:!!block.hidden});
+   }else if(block.kind==='edit'){if(!await services.check(input.id))throw Error('Admin authentication expired');manifest.push(await translateArticleBlock(block,services.provider));}
+   else throw Error('Invalid block');
+  }
+  if(!await services.check(input.id)||!await services.commit(input.id,manifest))throw Error('Publication failed');
+  return {state:'published'};
+ }catch{try{await services.fail(input.id);}catch{}return {state:'failed'};}
 }

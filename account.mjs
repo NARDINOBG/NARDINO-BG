@@ -964,6 +964,17 @@ function render(){
  }else renderAuth(box);
  if(screen==='signed'||screen==='profile')accountDeletion(box);
  panel.replaceChildren(box);
+ if(screen==='signed'&&!adminLogin&&user?.id){
+  const memberId=user.id;
+  // Visibility only. Actual admin page requires its own fresh isolated admin session.
+  void (async()=>{try{
+   const token=await access();
+   const member=await request('/rest/v1/rpc/nardino_can_show_admin_link',{method:'POST',token,data:{}});
+   if(member!==true||screen!=='signed'||user?.id!==memberId||!box.isConnected||!panel.contains(box))return;
+   const adminLink=element('a',l('Admin Panel','پنل مدیریت'),'account-admin-panel-link');
+   adminLink.href='./admin.html';box.append(adminLink);syncSignedOverview();
+  }catch{}})();
+ }
  syncSignedOverview();
  if(screen==='signed'&&typeof ResizeObserver!=='undefined'){overviewObserver=new ResizeObserver(syncSignedOverview);overviewObserver.observe(box);}
  const profileEmail=box.querySelector('.account-profile-email');

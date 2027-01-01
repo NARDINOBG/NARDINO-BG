@@ -39,7 +39,7 @@ html body.nd-account-page:has(#account .account-box--verification) .account-veri
  width:var(--nd-fixed-logo-width);height:var(--nd-fixed-logo-height);object-fit:contain;pointer-events:none;
 }
 #account .legal-acceptance>input[type=checkbox] { flex:none; position:static; opacity:1; margin:0; width:1.1rem; height:1.1rem; }
-</style></head>
+</style><style>.account-admin-panel-link{display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:10px 14px;text-align:center;text-decoration:none;color:#fff0cf;background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%);border:1px solid #b89758;border-radius:7px;font:750 15px/1.2 system-ui;min-height:44px}.account-admin-panel-link:focus-visible{outline:2px solid #ffe4ad;outline-offset:2px}</style></head>
 <body class="nd-board-page nd-account-page" data-account-loading><main class="card-lobby portal-page">
 <nav class="portal-top"><div class="logo-link"><nardino-logo class="nardino-brand" role="img" aria-label="NARDINO"></nardino-logo><img class="account-verification-logo" src="./nardino-logo.png?v=585" alt="NARDINO" width="480" height="480"></div><div class="portal-nav-controls"><a class="portal-home" href="./board-preview-menu.html?return=account" data-fa="منوی اصلی">Main Menu</a><label class="language-label"><span data-fa="زبان">Language</span> <select class="language"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="ru">Русский</option><option value="zh">中文</option><option value="pt">Português</option></select></label></div></nav>
 <div id="account" aria-busy="true"><div class="account-startup">
@@ -49,4 +49,4 @@ html body.nd-account-page:has(#account .account-box--verification) .account-veri
 <script>
 try{if(localStorage.getItem('nardino-language')==='fa'&&!new URLSearchParams(location.search).has('lang'))document.documentElement.lang='fa';}catch{}
 setTimeout(()=>{const retry=document.querySelector('#account[aria-busy="true"] .account-startup-retry');if(retry)retry.hidden=false;},12000);
-</script><script type="module" src="./account.mjs?v=player-session-1"></script><script type="module" src="/NARDINO-BG/page-invite-toast.mjs?v=404"></script></body></html>
+</script><script type="module" src="./account.mjs?v=admin-link-2"></script><script type="module" src="/NARDINO-BG/page-invite-toast.mjs?v=404"></script></body></html>

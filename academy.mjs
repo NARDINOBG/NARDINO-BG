@@ -1,6 +1,7 @@
 import {l,element,action,row} from './practice-ui.mjs';
 import {languages,labels,academyUI} from './academy-locales.mjs';
 import {origin,key} from './nardino-auth-config.mjs';
+import {fetchVisualPublication,renderVisualArticles,mountVisualArticles} from './academy-visual-articles.mjs?v=2';
 
 const root=document.querySelector('#portalPage'),params=new URLSearchParams(location.search);
 const locale=Object.hasOwn(languages,params.get('lang'))?params.get('lang'):document.documentElement.lang;
@@ -54,6 +55,7 @@ const bilingualText=([en,fa])=>tt(en,fa);
 function learningURL(ruleFormat){
  const query=new URLSearchParams(url('learning','backgammon').slice(1));
  if(ruleFormat)query.set('format',ruleFormat);
+ if(params.get('admin')==='1')query.set('admin','1');
  return '?'+query;
 }
 function figure([name,en,fa]){
@@ -110,6 +112,19 @@ async function backgammonLearning(){
   'The starting diagram shows all the checkers. The other diagrams show the checkers that matter to each example.',
   'تصویر چیدمان اولیه همهٔ مهره‌ها را نشان می‌دهد. در تصویرهای دیگر فقط مهره‌های لازم برای فهم همان مثال آمده‌اند.'
  )));
+ const baseline={learning:true,learningIds:[...chapters.map(c=>c.id),'sources'],chapters,sources:data.sources[format]};
+ const referenceRenderer=(id)=>{
+  const chapter=chapters.find(c=>c.id===id);if(!chapter||(!chapter.figures?.length&&!chapter.table))return null;
+  const refs=element('div','','academy-rule-references');refs.lang=lang;refs.dir=lang==='fa'?'rtl':'ltr';
+  if(locale!==lang)refs.append(element('small',tt('Reference diagrams/table in original English','نمودارها و جدول مرجع به زبان اصلی')));
+  if(chapter.figures?.length)refs.append(row('backgammon-rule-figures',...chapter.figures.map(figure)));
+  if(chapter.table)refs.append(studyTable(chapter.table));
+  return refs;
+ };
+ if(params.get('admin')==='1'){
+  await mountVisualArticles(wrap,baseline,locale,tt,{format,referenceRenderer});return;
+ }
+ try{const publication=await fetchVisualPublication('learning-'+format);if(publication){renderVisualArticles(wrap,publication.manifest,baseline,locale,{referenceRenderer});if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();return;}}catch{}
  const nav=element('nav','','portal-links backgammon-rule-contents');
  nav.setAttribute('aria-label',chrome[5]);
  for(const chapter of chapters)nav.append(link(bilingualText(chapter.title),'#'+chapter.id));
@@ -127,6 +142,7 @@ async function backgammonLearning(){
 async function backgammon(){
  if(view)return backgammonLearning();
  const content=await fetch('./backgammon-academy.json').then(res=>res.json());
+ try{const publication=await fetchVisualPublication();if(publication){renderVisualArticles(root,publication.manifest,content,locale);return;}}catch{}
  const nav=row('portal-actions');
  root.append(nav);
  for(const chapter of content[lang].articles){
@@ -171,6 +187,10 @@ async function render(){
   root.append(options([[ui[0],url('articles',group)],[ui[1],url('learning',group)]]));return;
  }
  root.append(heading(names[game]));
+ if(section==='articles'&&params.get('admin')==='1'){
+  const content=await fetch('./backgammon-academy.json').then(res=>res.json());await mountVisualArticles(root,content,locale,tt);return;
+ }
+ if(section==='learning'&&params.get('admin')==='1'){await backgammonLearning();return;}
  if(locale!=='en'&&locale!=='fa'){
   const fallback=body('Full lessons are currently available in English and فارسی.');
   root.append(fallback);
