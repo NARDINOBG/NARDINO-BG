@@ -102,6 +102,11 @@ if(main&&(body.classList.contains('nd-board-page')||adminPage)&&(friendsLane||wi
    const world={left:view.left,top,right:view.right,bottom:Math.min(top+readingHeight,Number.isFinite(adminTop)?adminTop-2:Infinity)};
    readingBoxes=boxes.slice(1).filter(r=>r.right>world.left&&r.left<world.right&&r.bottom>world.top&&r.top<world.bottom);
    readingSeed=findDiceArena(world,boxes,edge);
+   if(adminPage){
+    const divider=(world.left+world.right)/2;
+    const left=findDiceArena({...world,right:divider},boxes,edge,1.65,1.65),right=findDiceArena({...world,left:divider},boxes,edge,1.65,1.65);
+    if(left&&right)readingSeed={positions:[{x:left.left+left.width/2,y:left.top+left.height/2},{x:right.left+right.width/2,y:right.top+right.height/2}]};
+   }
    if(!readingSeed){
     const one=findDiceArena(world,boxes,edge,1.65,1.65);
     if(one){const x=one.left+one.width/2,y=one.top+one.height/2,margin=edge*.92;

@@ -51,7 +51,7 @@ async function score(target){
 function box(title,...nodes){return row('guide',element('h2',title),...nodes);}
 function item(name,value){return element('p',name+' · '+value);}
 const allScopes=['analytics','tournament','messages','ratings','articles','learning','news','legal','shop','menus'];
-const scopeLabels={analytics:['Analytics','آمار سایت'],tournament:['Backgammon tournaments','تورنمنت‌های تخته‌نرد'],messages:['Messages','پیام‌ها'],ratings:['Ratings','امتیازها'],articles:['Articles','مقالات'],learning:['Learning & Rules','آموزش و قوانین'],news:['News & Announcements','اخبار و اعلانات'],legal:['Legal & Policies','قوانین و سیاست‌ها'],shop:['Shop','فروشگاه'],menus:['Menus','منوها']};
+const scopeLabels={analytics:['Analytics','آمار سایت'],tournament:['Tournament','تورنمنت'],messages:['Messages','پیام‌ها'],ratings:['Ratings','امتیازها'],articles:['Articles','مقالات'],learning:['Learning & Rules','آموزش و قوانین'],news:['News & Announcements','اخبار و اعلانات'],legal:['Legal & Policies','قوانین و سیاست‌ها'],shop:['Shop','فروشگاه'],menus:['Menus','منوها']};
 const allows=(access,key)=>access.main_admin===true||(!access.ready&&key!=='administrators')||access.sections?.includes(key);
 const libraryAllowed=access=>['articles','learning','news','legal','shop','menus'].some(k=>allows(access,k));
 function homeView(access,active,onMessageTab){
