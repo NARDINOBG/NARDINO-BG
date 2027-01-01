@@ -15,11 +15,11 @@ const previewOnly=new URLSearchParams(location.search).has('help-preview');
 const fa=()=>document.documentElement.lang.toLowerCase().startsWith('fa');
 const l=(en,f)=>fa()?f:en;
 const inlineHelp=new WeakMap();
-export function openInlineHelp(trigger,view='menu'){
+export function openInlineHelp(trigger,view='menu',{focusSupport=false}={}){
  if(!trigger?.isConnected||trigger.hidden||!trigger.closest('.lab-entry:not([hidden])'))return false;
  let controller=inlineHelp.get(trigger);
  if(!controller){controller=install(trigger);inlineHelp.set(trigger,controller);}
- return controller?.open(view)??false;
+ return controller?.open(view,focusSupport)??false;
 }
 function install(inlineTrigger=null){
  const inBackgammonLab=location.pathname.endsWith('/backgammon-board-lab.html');
@@ -36,8 +36,8 @@ function install(inlineTrigger=null){
   css.addEventListener('load',()=>{trigger.hidden=false;},{once:true});
  }
  let inlineView='menu';
- let dialog,history=[],lastQuestion="",busy=false,render;
- function open(view='menu'){
+ let dialog,history=[],lastQuestion="",busy=false,render,focusSupportForm;
+ function open(view='menu',focusSupport=false){
   const gate=document.documentElement.dataset.access;
   if(gate==='pending'||gate==='error')return false;
   if(['menu','invitation','lobby','tournament','daily'].includes(view))inlineView=view;
@@ -45,6 +45,7 @@ function install(inlineTrigger=null){
   render();
   if(!dialog.open){dialog.show();document.dispatchEvent(new Event('nardino-orbit-obstacles'));}
   dialog.querySelector('[data-close-help]').focus();
+  if(focusSupport)requestAnimationFrame(()=>focusSupportForm?.());
   return true;
  }
  function build(){
@@ -158,6 +159,7 @@ function install(inlineTrigger=null){
    finally{setBusy(false);}
   }
   function prepareReport(){if(busy)return;supportComposer.focus();review.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  focusSupportForm=prepareReport;
   form.onsubmit=async event=>{
    event.preventDefault();ticketMode=false;
    const draft=cleanInput();

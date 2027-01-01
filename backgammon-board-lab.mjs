@@ -1884,7 +1884,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  modes.dataset.launcherCount=String(Object.values(launcherBindings).filter(x=>!x.node.hidden).length);
  mountWebInstall(modes,fa);
  const openComingShop=event=>{event.preventDefault();toggleTools(false);goPanel('shop');};shopTool.addEventListener('click',openComingShop);shopShortcut.addEventListener('click',openComingShop);
- const friendsTool=menuLink('./contacts.html?v=540','Friends','دوستان'),newsTool=menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),feedbackTool=menuLink('./feedback.html?v=537','Feedback','بازخورد'),contactTool=menuLink('./contact.html?v=538','Contact Us','تماس با ما'),legalTool=menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها');
+ const friendsTool=menuLink('./contacts.html?v=540','Friends','دوستان'),newsTool=menuLink('./news.html','News & Announcements','اخبار و اعلان‌ها'),feedbackTool=menuLink('./feedback.html?v=777','Feedback','بازخورد'),contactTool=menuLink('./contact.html?v=538','Contact Us','تماس با ما'),legalTool=menuLink('./legal.html?v=531','Legal & Policies','قوانین و سیاست‌ها');
  toolsMenu.append(mainMenu,accountTool,friendsTool,shopTool,boardTool,diceTool,historyTool,learningTool,newsTool,feedbackTool,contactTool,shareTool,legalTool,soundSettings,language);
  const toolsBindings={'main-menu':bindTitle(mainMenu),account:bindTitle(accountTool),friends:bindTitle(friendsTool),shop:bindTitle(shopTool),board:bindTitle(boardTool),dice:bindTitle(diceTool),history:bindTitle(historyTool),learning:bindTitle(learningTool),news:bindTitle(newsTool),feedback:bindTitle(feedbackTool),contact:bindTitle(contactTool),share:{node:shareTool,title:text=>{const label=[...shareTool.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);if(label)label.nodeValue=text;}},legal:bindTitle(legalTool),sounds:bindTitle(soundSettings,soundHeading),language:bindTitle(language,language.querySelector('.lab-language-title'))};
  applyPublishedMenu(publishedMenu,'tools',toolsMenu,toolsBindings,root.lang);
@@ -1894,7 +1894,13 @@ function showEntryMenu(board,openAI,publishedMenu){
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
   toggleTools(false);
-  void import('./support-help.mjs?v=support-categories-2').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+  void import('./support-help.mjs?v=contact-alias-777').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+ });
+ contactTool.addEventListener('click',event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();toggleTools(false);
+  const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
+  void import('./support-help.mjs?v=contact-alias-777').then(({openInlineHelp})=>{if(!openInlineHelp(help,view,{focusSupport:true}))location.assign(contactTool.href);}).catch(()=>location.assign(contactTool.href));
  });
  help.setAttribute('aria-label',localized('Help','راهنما'));help.title=localized('Help','راهنما');
  help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';
