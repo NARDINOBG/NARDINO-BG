@@ -95,7 +95,11 @@ if(main&&(body.classList.contains('nd-board-page')||adminPage)&&(friendsLane||wi
    // its logo. Scroll the field offscreen; do not keep selecting viewport lanes.
    const vp=Math.round(view.right-view.left)+':'+(innerWidth>innerHeight?'landscape':'portrait');
    if(readingViewport!==vp||!readingHeight){readingViewport=vp;readingHeight=view.bottom-view.top;}
-   const top=view.top-(window.scrollY||0),world={left:view.left,top,right:view.right,bottom:top+readingHeight};
+   const top=view.top-(window.scrollY||0);
+   // Administration's decorative field ends above the normal-flow menu host.
+   // The sticky tabs can scroll independently but never extend the dice field.
+   const adminTop=adminPage?main.querySelector('#portalPage')?.getBoundingClientRect().top:undefined;
+   const world={left:view.left,top,right:view.right,bottom:Math.min(top+readingHeight,Number.isFinite(adminTop)?adminTop-2:Infinity)};
    readingBoxes=boxes.slice(1).filter(r=>r.right>world.left&&r.left<world.right&&r.bottom>world.top&&r.top<world.bottom);
    readingSeed=findDiceArena(world,boxes,edge);
    if(!readingSeed){
@@ -106,7 +110,7 @@ if(main&&(body.classList.contains('nd-board-page')||adminPage)&&(friendsLane||wi
     }
    }
    if(!readingSeed||world.bottom<=view.top){hide();return;}
-   a={left:world.left,top:world.top,width:world.right-world.left,height:readingHeight};
+   a={left:world.left,top:world.top,width:world.right-world.left,height:world.bottom-world.top};
   }else a=findDiceArena(view,boxes,edge);
   if(!a){hide();return;}
   const next=[a.left,a.top,a.width,a.height].map(v=>v.toFixed(2)).join(':');
