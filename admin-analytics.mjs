@@ -24,6 +24,8 @@ const css=`
 #admin-analytics .nd-stat-card strong{color:#ffdc90;font-size:1.45rem}
 #admin-analytics .nd-stat-card small,#admin-analytics .nd-stat-hint{font-size:.79rem;color:#e5dac6;line-height:1.4}
 #admin-analytics .nd-stat-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+#admin-analytics .nd-account-search{display:block;width:min(100%,36rem);box-sizing:border-box;margin:.8rem auto;min-height:46px;border-radius:12px!important;}
+#admin-analytics .nd-account-list-status:empty{display:none}
 #admin-analytics input[type=search]{color:#fff;background:#12223b;border:1px solid #be9655;border-radius:8px;padding:7px 10px;font:inherit;min-width:0;flex:1 1 220px} 
 #admin-analytics button,#admin-analytics select{color:#ffe5ac;background:#12223b;border:1px solid #be9655;border-radius:8px;padding:7px 10px;font:inherit}
 #admin-analytics button[aria-selected=true]{outline:2px solid #f0c575}
@@ -104,47 +106,59 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
   if(filter){x.type='button';x.style.textAlign='start';x.style.cursor='pointer';x.setAttribute('aria-controls',accountList.id);x.append(node('small',l('View accounts ›','نمایش حساب‌ها ›')));x.onclick=()=>void loadAccounts(filter,0,true,'');}
   return x;
  }
- const accountTitles={all:l('Registered accounts','حساب‌های ثبت‌نام‌شده'),verified:l('Verified emails','ایمیل‌های تأیید شده'),unconfirmed:l('Unconfirmed email accounts','حساب‌های ایمیل تأییدنشده'),profiles:l('Completed profiles','پروفایل‌های تکمیل‌شده')};
- let accountView=null,lastAccountRefresh=0;
+ const accountTitles={all:l('Registered accounts','حساب‌های ثبت‌نام‌شده'),verified:l('Registered accounts','حساب‌های ثبت‌نام‌شده'),profiles:l('Completed profiles','پروفایل‌های تکمیل‌شده')};
+ let accountView=null,accountState=null,lastAccountRefresh=0;
+ function closeAccounts(){
+  if(accountState?.timer)clearTimeout(accountState.timer);
+  accountView=null;accountState=null;accountGeneration++;accountList.hidden=true;accountList.replaceChildren();
+ }
+ function openAccountState(filter,search){
+  if(accountState?.timer)clearTimeout(accountState.timer);
+  const title=accountTitles[filter]||accountTitles.verified,header=node('div','','nd-stat-controls');
+  const close=node('button',l('Close list','بستن فهرست'));close.type='button';close.onclick=closeAccounts;
+  const refreshAccount=node('button',l('Refresh accounts','به‌روزرسانی حساب‌ها'));refreshAccount.type='button';
+  refreshAccount.onclick=()=>{if(accountState)void loadAccounts(filter,0,false,accountState.input.value);};
+  header.append(node('h3',title),refreshAccount,close);
+  const input=node('input','','nd-account-search');input.type='search';input.autocomplete='off';input.maxLength=80;input.value=search;input.placeholder=l('Search account','جست‌وجوی حساب');input.setAttribute('aria-label',l('Search by username or Player ID','جست‌وجو با نام کاربری یا شناسه بازیکن'));
+  const status=node('p','','nd-account-list-status');status.setAttribute('role','status');const records=node('div','','nd-stat-scroll nd-account-records');records.tabIndex=0;
+  const state={filter,input,status,records,offset:0,total:0,search,loading:false,timer:null};
+  accountState=state;accountList.replaceChildren(header,input,status,records);
+  input.addEventListener('input',()=>{if(accountState!==state)return;clearTimeout(state.timer);state.search=input.value.trim().slice(0,80);accountGeneration++;state.loading=false;state.offset=state.total=0;records.replaceChildren();status.textContent='';accountView={filter,offset:0,search:state.search};lastAccountRefresh=Date.now();state.timer=setTimeout(()=>void loadAccounts(filter,0,false,state.search),220);});
+  const nextPage=()=>{if(accountState===state&&!state.loading&&state.offset<state.total&&records.scrollTop+records.clientHeight>=records.scrollHeight-64)void loadAccounts(filter,state.offset,false,state.search);};
+  records.addEventListener('scroll',nextPage);records.addEventListener('keydown',e=>{if(e.key==='End')nextPage();});
+  return state;
+ }
  async function loadAccounts(filter,offset=0,scroll=false,search=accountView?.filter===filter?accountView.search:''){
-  search=String(search??'').trim().slice(0,80);accountView={filter,offset,search};lastAccountRefresh=Date.now();
-  const request=++accountGeneration;accountList.hidden=false;
-  const title=accountTitles[filter]||accountTitles.all;
-  const header=()=>{const row=node('div','','nd-stat-controls'),close=node('button',l('Close list','بستن فهرست'));close.type='button';close.onclick=()=>{accountView=null;accountGeneration++;accountList.hidden=true;accountList.replaceChildren();};const refreshAccounts=node('button',l('Refresh accounts','به‌روزرسانی حساب‌ها'));refreshAccounts.type='button';refreshAccounts.onclick=()=>void loadAccounts(filter,offset);row.append(node('h3',title),refreshAccounts,close);
-   const form=node('form','','nd-stat-controls'),input=node('input');input.type='search';input.autocomplete='off';input.maxLength=80;input.value=search;input.placeholder=l('Search by username or Player ID','جست‌وجو با نام کاربری یا شناسه بازیکن');input.setAttribute('aria-label',input.placeholder);
-   const submit=node('button',l('Search accounts','جست‌وجوی حساب‌ها'));submit.type='submit';
-   const clear=node('button',l('Clear search','پاک کردن جست‌وجو'));clear.type='button';clear.disabled=!search;clear.onclick=()=>void loadAccounts(filter,0,false,'');
-   form.append(input,submit,clear);form.onsubmit=e=>{e.preventDefault();void loadAccounts(filter,0,false,input.value);};
-   const header=node('div');header.append(row,form);return header;};
-  accountList.replaceChildren(header(),node('p',l('Loading account records…','در حال بارگذاری حساب‌ها…')));
+  search=String(search??'').trim().slice(0,80);
+  const state=!accountState||accountState.filter!==filter||scroll?openAccountState(filter,search):accountState;
+  if(offset>0&&state.loading)return;
+  clearTimeout(state.timer);state.timer=null;state.search=search;accountView={filter,offset,search};lastAccountRefresh=Date.now();
+  const request=++accountGeneration;state.loading=true;accountList.hidden=false;
+  if(offset===0){state.offset=state.total=0;state.records.replaceChildren();state.status.textContent='';}
   if(scroll)accountList.scrollIntoView({block:'nearest',behavior:'smooth'});
   try{
    const [data,capabilities]=await Promise.all([
     api(search?'rpc/nardino_admin_analytics_account_search':'rpc/nardino_admin_analytics_accounts',token,{p_filter:filter,p_offset:offset,p_limit:40,...dateWindow(Number(period.value)),p_deployment:env.value,...(search?{p_search:search}:{})}),
     api('rpc/nardino_moderation_capabilities',token,{}).catch(()=>null)
    ]);
-   if(request!==accountGeneration)return;
-   if(data?.total>0&&offset>=data.total){void loadAccounts(filter,Math.floor((data.total-1)/40)*40,false,search);return;}
+   if(request!==accountGeneration||accountState!==state)return;
    if(!data||!Array.isArray(data.items))throw Error('Invalid analytics response');
-   accountList.replaceChildren(header(),node('p',fmt(data.total)+' '+l('current accounts · both deployments · most recent first','حساب فعلی · هر دو نسخه · جدیدترین ابتدا')));
-   if(!data.items.length)accountList.append(node('p',search?l('No matching accounts.','حساب منطبقی پیدا نشد.'):l('No accounts in this list.','حسابی در این فهرست نیست.')));
-   const records=node('div','','nd-stat-scroll');
+   state.total=Number(data.total)||0;state.offset=offset+data.items.length;
+   if(!data.items.length){state.total=state.offset;state.status.textContent=offset===0?(search?l('No matching accounts.','حساب منطبقی پیدا نشد.'):l('No accounts in this list.','حسابی در این فهرست نیست.')):'';}
    for(const p of data.items){
     const card=node('div','','nd-stat-card');
     card.append(node('strong',p.username||l('Profile incomplete','پروفایل تکمیل نشده')),
-      node('small',[p.email_masked,p.player_id,p.country?l('Profile country: ','کشور پروفایل: ')+countryName(p.country):'',p.confirmed?l('Email verified','ایمیل تأیید شده'):l('Not verified','تأیید نشده'),tformat.format(new Date(p.created_at))].filter(Boolean).join(' · ')),
+      node('small',[p.email_masked,p.player_id,p.country?l('Profile country: ','کشور پروفایل: ')+countryName(p.country):'',tformat.format(new Date(p.created_at))].filter(Boolean).join(' · ')),
       node('small',l('Last seen: ','آخرین حضور: ')+(p.last_seen?tformat.format(new Date(p.last_seen)):l('Not recorded','ثبت نشده'))),
       node('small',l('Last recorded gameplay: ','آخرین بازی ثبت‌شده: ')+(p.last_gameplay?tformat.format(new Date(p.last_gameplay)):l('Not recorded','ثبت نشده'))),
       node('small',l('Selected period · active: ','بازهٔ انتخابی · فعالیت: ')+min(p.active_seconds)+' · '+l('played: ','بازی: ')+min(p.playing_seconds)));
-    mountModerationButtons(card,p,{api,token,l,capabilities,onChanged:()=>{void load().then(()=>loadAccounts(filter,offset,false,search));}});
-    records.append(card);
+    if(capabilities&&capabilities.can_moderate!==false)mountModerationButtons(card,p,{api,token,l,capabilities,onChanged:()=>{const q=state.search;void load().then(()=>loadAccounts(filter,0,false,q));}});
+    state.records.append(card);
    }
-   accountList.append(records);
-   if(offset>0){const prev=node('button',l('Previous','قبلی'));prev.type='button';prev.onclick=()=>void loadAccounts(filter,Math.max(0,offset-40));accountList.append(prev);}
-   if(offset+40<data.total){const next=node('button',l('Next','بعدی'));next.type='button';next.onclick=()=>void loadAccounts(filter,offset+40);accountList.append(next);}
-  }catch{if(request!==accountGeneration)return;accountList.replaceChildren(header(),node('p',l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.')));}
+  }catch{if(request===accountGeneration&&accountState===state)state.status.textContent=l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.');}
+  finally{if(request===accountGeneration&&accountState===state)state.loading=false;}
  }
- const refreshOpenAccounts=()=>{if(root.isConnected&&accountView&&!accountList.hidden&&!moderationDialogOpen()&&document.visibilityState==='visible'&&Date.now()-lastAccountRefresh>5000)void loadAccounts(accountView.filter,accountView.offset);};
+ const refreshOpenAccounts=()=>{if(root.isConnected&&accountState&&!accountList.hidden&&!moderationDialogOpen()&&document.visibilityState==='visible'&&Date.now()-lastAccountRefresh>5000)void loadAccounts(accountState.filter,0,false,accountState.input.value);};
  document.addEventListener('visibilitychange',refreshOpenAccounts);window.addEventListener('focus',refreshOpenAccounts);window.addEventListener('pageshow',refreshOpenAccounts);
  async function fetchGuestCount(current){
   try{
@@ -159,12 +173,12 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
  function renderChart(days){
   chart.replaceChildren();
   const table=node('table'),thead=node('thead'),tr=node('tr');
-  for(const heading of [l('Day · signups','روز · ثبت‌نام'),l('Visitors','بازدیدکنندگان'),l('Active accounts','حساب‌های فعال'),l('Played minutes','دقایق بازی')])tr.append(node('th',heading));
+  for(const heading of [l('Day · registered accounts','روز · حساب‌های ثبت‌نام‌شده'),l('Visitors','بازدیدکنندگان'),l('Active accounts','حساب‌های فعال'),l('Played minutes','دقایق بازی')])tr.append(node('th',heading));
   thead.append(tr);table.append(thead);
-  const body=node('tbody'),maxSign=Math.max(1,...days.map(d=>Number(d.signups)||0)),maxVisitors=Math.max(1,...days.map(d=>Number(d.visitors)||0));
+  const body=node('tbody'),maxSign=Math.max(1,...days.map(d=>Number(d.confirmed_signups)||0)),maxVisitors=Math.max(1,...days.map(d=>Number(d.visitors)||0));
   for(const d of [...days].reverse()){
    const line=node('tr'),date=node('td'),b=node('button','','nd-daily-btn');b.type='button';b.setAttribute('aria-selected',String(d.day===selectedDay));
-   b.setAttribute('aria-label',dayfmt(d.day)+' · '+fmt(d.signups)+' '+l('signups','ثبت‌نام'));b.append(node('span',dayfmt(d.day)),node('strong',fmt(d.signups)),bar(d.signups,maxSign,''));
+   b.setAttribute('aria-label',dayfmt(d.day)+' · '+fmt(d.confirmed_signups)+' '+l('registered accounts','حساب ثبت‌نام‌شده'));b.append(node('span',dayfmt(d.day)),node('strong',fmt(d.confirmed_signups)),bar(d.confirmed_signups,maxSign,''));
    b.onclick=()=>{for(const other of body.querySelectorAll('button'))other.setAttribute('aria-selected',String(other===b));selectedDay=d.day;void loadDetails(d.day,0);};
    date.append(b);line.append(date);
    const visitors=node('td',fmt(d.visitors));if(d.visitors!=null)visitors.append(bar(d.visitors,maxVisitors,'visit'));line.append(visitors,node('td',fmt(d.active_players)),node('td',min(d.playing_seconds)));body.append(line);
@@ -177,11 +191,11 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    const data=await api('rpc/nardino_admin_analytics_signups',token,{p_day:day,p_offset:offset,p_limit:40,...dateWindow(Number(period.value)),p_deployment:env.value});
    if(current!==detailGeneration)return;
    if(!data||!Array.isArray(data.items))throw Error('Invalid analytics response');
-   details.replaceChildren(node('h3',l('Signups on ','ثبت‌نام‌های ')+dayfmt(day)),node('p',fmt(data.total)+' '+l('current accounts created that day','حساب فعلی ساخته‌شده در آن روز')));
+   details.replaceChildren(node('h3',l('Signups on ','ثبت‌نام‌های ')+dayfmt(day)),node('p',fmt(data.total)+' '+l('confirmed accounts registered that day','حساب تأییدشدهٔ ثبت‌شده در آن روز')));
    for(const p of data.items){
     const card=node('div','','nd-stat-card');
     card.append(node('strong',p.username||l('Profile incomplete','پروفایل تکمیل نشده')),
-        node('small',[p.email_masked,p.player_id,p.country,p.confirmed?l('Email verified','ایمیل تأیید شده'):l('Not verified','تأیید نشده'),tformat.format(new Date(p.created_at))].filter(Boolean).join(' · ')));
+        node('small',[p.email_masked,p.player_id,p.country,tformat.format(new Date(p.created_at))].filter(Boolean).join(' · ')));
     card.append(node('small',l('Last seen: ','آخرین حضور: ')+(p.last_seen?tformat.format(new Date(p.last_seen)):l('Not recorded','ثبت نشده'))),
       node('small',l('Last recorded gameplay: ','آخرین بازی ثبت‌شده: ')+(p.last_gameplay?tformat.format(new Date(p.last_gameplay)):l('Not recorded','ثبت نشده'))),
       node('small',l('Selected period · active: ','بازهٔ انتخابی · فعالیت: ')+min(p.active_seconds)+' · '+l('played: ','بازی: ')+min(p.playing_seconds)));
@@ -196,10 +210,8 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
  function renderCards(data={}){
   cards.replaceChildren();
    for(const [label,value,caption,filter] of [
-    [accountTitles.all,fmt(data.registered_accounts),l('Excludes anonymous Auth accounts · both deployments','بدون حساب‌های ناشناس · هر دو نسخه'),'all'],
-    [accountTitles.verified,fmt(data.confirmed_accounts),l('Separate from account creation','جدا از ایجاد حساب'),'verified'],
-    [accountTitles.unconfirmed,fmt(data.registered_accounts==null||data.confirmed_accounts==null?null:Math.max(0,data.registered_accounts-data.confirmed_accounts)),l('Registered but email not confirmed','ثبت‌نام شده ولی ایمیل تأیید نشده'),'unconfirmed'],
-    [accountTitles.profiles,fmt(data.completed_profiles),l('Current player profiles','پروفایل فعلی بازیکن'),'profiles'],
+    [accountTitles.verified,fmt(data.confirmed_accounts),l('Email-confirmed registrations · both sites','ثبت‌نام‌های تأییدشده با ایمیل · هر دو نسخه'),'verified'],
+    [accountTitles.profiles,fmt(data.completed_profiles),l('Confirmed accounts with completed profile','حساب‌های تأییدشده با پروفایل تکمیل‌شده'),'profiles'],
     [l('Unique visitors','بازدیدکنندگان یکتا'),fmt(data.visitors),l('Approx. browsers in period · selected site','تقریبیِ مرورگرها · نسخهٔ انتخابی')],
     [l('Page views','بازدید صفحات'),fmt(data.page_views),l('Measured since tracking began','از آغاز ثبت آمار')],
     [l('Active verified players','بازیکنان تأییدشدهٔ فعال'),fmt(data.active_players),l('Visible active-time signal','زمان فعال در صفحهٔ قابل مشاهده')],
@@ -212,7 +224,7 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
    const guestCard=makeCard(l('Anonymous Auth accounts','حساب‌های احراز هویت ناشناس'),fmt(null),l('Account records only, not browser visitors or people','فقط رکورد حساب، نه بازدید مرورگر یا تعداد افراد'));guestCard.dataset.guestAuthCount='';cards.append(guestCard);
  }
  async function load(){
-  const current=++generation;detailGeneration++;accountGeneration++;accountView=null;accountList.hidden=true;accountList.replaceChildren();selectedDay=null;void loadCountry();details.hidden=true;details.replaceChildren();
+  const current=++generation;detailGeneration++;closeAccounts();selectedDay=null;void loadCountry();details.hidden=true;details.replaceChildren();
   refresh.disabled=true;status.textContent=l('Loading real analytics…','در حال بارگذاری آمار واقعی…');renderCards();chart.replaceChildren();note.textContent='';
   try{
    const data=await api('rpc/nardino_admin_analytics_summary',token,{...dateWindow(Number(period.value)),p_deployment:env.value});
@@ -230,6 +242,6 @@ export function mountAdminAnalytics(root,{api,token,l=(en,fa)=>en}){
  }
  period.onchange=env.onchange=refresh.onclick=()=>void load();
  void load();
- section.disposeAnalytics=()=>{generation++;detailGeneration++;countryGeneration++;accountGeneration++;accountView=null;document.removeEventListener('visibilitychange',refreshOpenAccounts);window.removeEventListener('focus',refreshOpenAccounts);window.removeEventListener('pageshow',refreshOpenAccounts);style.remove();};
+ section.disposeAnalytics=()=>{generation++;detailGeneration++;countryGeneration++;closeAccounts();document.removeEventListener('visibilitychange',refreshOpenAccounts);window.removeEventListener('focus',refreshOpenAccounts);window.removeEventListener('pageshow',refreshOpenAccounts);style.remove();};
  return section;
 }

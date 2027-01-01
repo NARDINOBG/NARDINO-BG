@@ -4,14 +4,14 @@ export function isAdminRoute(loc=location){
  const u=new URL(loc.href),page=u.pathname.split('/').pop();
  return ['admin.html','admin-menus.html','legal-admin.html','tournament-program-admin.html'].includes(page)||(['library.html','news.html','shop.html'].includes(page)&&u.searchParams.get('admin')==='1');
 }
-const dashboardHashes=new Set(['admin-analytics','messages','ratings','editor','administrators']);
+const dashboardHashes=new Set(['admin-analytics','tournament','messages','ratings','editor','administrators']);
 export function adminDashboardSection(loc=location){const hash=new URL(loc.href).hash.slice(1);return dashboardHashes.has(hash)?hash:'home';}
 export function adminBackLabel(lang=document.documentElement.lang){return backWords[lang]??backWords.en;}
 export function adminBackURL(loc=location,preferredLang){
  const u=new URL(loc.href),p=u.searchParams,lang=preferredLang||p.get('lang')||globalThis.document?.documentElement.lang||'en';
  const prefix=u.pathname.startsWith('/NARDINO-BG/')?'/NARDINO-BG/':'/';
  const page=u.pathname.split('/').pop();const q=new URLSearchParams({lang});
- if(page==='admin.html')return prefix+(adminDashboardSection(loc)==='home'?'account.html?':'admin.html?')+q;
+ if(page==='admin.html')return prefix+'account.html?'+q;
  if(page==='tournament-program-admin.html')return prefix+'admin.html?'+q;
  if(page==='library.html'&&p.get('section')==='learning'&&p.get('format')){
   q.set('section','learning');q.set('group','backgammon');q.set('admin','1');return prefix+'library.html?'+q;

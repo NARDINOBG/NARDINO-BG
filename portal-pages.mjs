@@ -1,9 +1,10 @@
 import {renderFriends} from './friends.mjs?v=552';
-import {pageShareURL} from './brand-component.mjs?v=517';
+import {pageShareURL} from './brand-component.mjs?v=support-categories-2';
 import {l,element,action,row} from './practice-ui.mjs';
 import {accountURL,sendSupport,verifiedSession} from './portal-session.mjs';
 
 import {friendRPC} from './player-friends.mjs';
+import {renderCategorizedSupport} from './support-composer.mjs?v=1';
 
 const root=document.getElementById('feedbackMessage')??document.getElementById('portalPage');
 const page=root.dataset.page??'feedback';
@@ -123,7 +124,9 @@ function messageForm(){
  };
  root.append(form,notice);
 }
+let contactComposer;
 function render(){
+ if(page==='contact'){if(contactComposer)contactComposer.render();else contactComposer=renderCategorizedSupport(root,{context:()=> 'contact'});return;}
  root.replaceChildren();
  if(page==='share')share();
  else if(page==='contacts')contacts();

@@ -1,4 +1,4 @@
-import {local} from './backgammon-shell.mjs?v=rtl-fix';
+import {local} from './backgammon-shell.mjs?v=support-categories-2';
 import {progressSummary,showMatchHistory} from './backgammon-play/progress.mjs?v=135';
 import {accountURL,verifiedSession} from './portal-session.mjs';
 import {origin,key} from './nardino-auth-config.mjs';

@@ -1,4 +1,4 @@
-import {local} from '../backgammon-shell.mjs?v=rtl-fix';
+import {local} from '../backgammon-shell.mjs?v=support-categories-2';
 
 export async function setupFriendlyPush(api){
  const panel=document.querySelector('#notificationSettings');

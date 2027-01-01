@@ -1885,7 +1885,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  help.addEventListener('click',()=>{
   const view={ai:'daily',quick:'lobby',friend:'invitation',tournament:'tournament'}[selectedPanel()]||'menu';
   toggleTools(false);
-  void import('./support-help.mjs?v=654').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
+  void import('./support-help.mjs?v=support-categories-2').then(({openInlineHelp})=>openInlineHelp(help,view)).catch(()=>{});
  });
  help.setAttribute('aria-label',localized('Help','راهنما'));help.title=localized('Help','راهنما');
  help.innerHTML='<img width="24" height="24" alt="" aria-hidden="true" style="pointer-events:none" src="'+new URL('nardino-help-gold-v5.svg',import.meta.url).href+'">';

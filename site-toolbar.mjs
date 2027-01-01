@@ -1,4 +1,4 @@
-import {isAdminRoute,adminBackURL,adminBackLabel} from './admin-back.mjs?v=3';
+import {isAdminRoute,adminBackURL,adminBackLabel} from './admin-back.mjs?v=4';
 export function toolbarIcon(button,markup){
  button.classList.add('nardino-toolbar-button');
  const frame=document.createElement('span');

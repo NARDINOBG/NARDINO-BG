@@ -1,7 +1,7 @@
-import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=288';
+import {local,word} from '/NARDINO-BG/backgammon-shell.mjs?v=support-categories-2';
 import {origin,key} from '/NARDINO-BG/nardino-auth-config.mjs';
 import {accountURL,verifiedSession} from '/NARDINO-BG/portal-session.mjs';
-import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs?v=bg-tour-cards1';
+import {formatName,matchName,tournamentTime} from './tournament-calendar.mjs?v=support-categories-2';
 import {isTournamentTestSite} from './tournament-preview-model.mjs?v=1';
 import {tournamentText} from './tournament-admin-locales.mjs?v=4';
 const stage=isTournamentTestSite(location);

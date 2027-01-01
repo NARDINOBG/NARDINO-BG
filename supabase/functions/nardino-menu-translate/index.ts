@@ -11,7 +11,7 @@ Deno.serve(async req=>{
  const token=req.headers.get("authorization")||"";if(!/^Bearer \S+$/i.test(token))return reply({error:"Authentication required"},401);
  if(Number(req.headers.get("content-length")||0)>30000)return reply({error:"Request too large"},413);
  const rpc=async(name:string,body:unknown,privileged=false)=>{
-  const response=await fetch(endpoint+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:privileged?service:anon,Authorization:privileged?"Bearer "+service:token,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  const response=await fetch(endpoint+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:privileged?service:anon,Authorization:privileged?"Bearer "+service:token,"Content-Type":"application/json","Origin":origin},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error("Authorization, fresh admin login, or translation quota rejected");return response.json();
  };
  try{

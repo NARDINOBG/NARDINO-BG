@@ -1,4 +1,4 @@
-import {local} from '/NARDINO-BG/backgammon-shell.mjs?v=288';
+import {local} from '/NARDINO-BG/backgammon-shell.mjs?v=support-categories-2';
 
 export const formatName=kind=>({
  league:local('Round robin','لیگ دوره‌ای'),

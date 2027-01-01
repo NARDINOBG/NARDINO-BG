@@ -1,8 +1,9 @@
-import {installAdminBack,adminDashboardSection} from './admin-back.mjs?v=3';
+import {renderSupportInbox} from './support-inbox.mjs?v=3';
+import {installAdminBack,adminDashboardSection} from './admin-back.mjs?v=4';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {element,action,row} from './practice-ui.mjs';
-import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=standalone-1';
+import {uiText,localizeAdminChrome} from './admin-ui-locale.mjs?v=prefix-1';
 const l=(en,fa)=>uiText(en,fa);
 
 const root=document.querySelector('#portalPage');
@@ -49,36 +50,32 @@ async function score(target){
 }
 function box(title,...nodes){return row('guide',element('h2',title),...nodes);}
 function item(name,value){return element('p',name+' · '+value);}
-function homeView(){
+const allScopes=['analytics','tournament','messages','ratings','articles','learning','news','legal','shop','menus'];
+const scopeLabels={analytics:['Analytics','آمار سایت'],tournament:['Backgammon tournaments','تورنمنت‌های تخته‌نرد'],messages:['Messages','پیام‌ها'],ratings:['Ratings','امتیازها'],articles:['Articles','مقالات'],learning:['Learning & Rules','آموزش و قوانین'],news:['News & Announcements','اخبار و اعلانات'],legal:['Legal & Policies','قوانین و سیاست‌ها'],shop:['Shop','فروشگاه'],menus:['Menus','منوها']};
+const allows=(access,key)=>access.main_admin===true||(!access.ready&&key!=='administrators')||access.sections?.includes(key);
+const libraryAllowed=access=>['articles','learning','news','legal','shop','menus'].some(k=>allows(access,k));
+function homeView(access,active,onMessageTab){
  const toolbar=row('admin-toolbar');
- const links=row('portal-actions admin-actions',
-  link(l('Analytics','آمار سایت'),'#admin-analytics'),
-  link(l('Backgammon tournaments','تورنمنت‌های تخته‌نرد'),'./backgammon-online/tournament-program-admin.html'),
-  link(l('Messages','پیام‌ها'),'#messages'),
-  link(l('Ratings','امتیازها'),'#ratings'),
-  link(l('Library','کتابخانه'),'#editor'),
-  link(l('Administrators','مدیران'),'#administrators'));
- toolbar.append(links);return toolbar;
+ const links=row('portal-actions admin-actions');
+ for(const [key,href] of [['analytics','#admin-analytics'],['tournament','#tournament'],['messages','#messages'],['ratings','#ratings']])if(allows(access,key)){const a=link(l(...scopeLabels[key]),href);links.append(a);if(key==='messages')onMessageTab?.(a);}
+ if(libraryAllowed(access))links.append(link(l('Library','کتابخانه'),'#editor'));
+ if(access.main_admin===true)links.append(link(l('Administrators','مدیران'),'#administrators'));
+ if(!links.children.length)links.append(element('p',l('No administration sections assigned.','هیچ بخش مدیریتی تخصیص داده نشده است.')));
+ links.setAttribute('role','navigation');links.setAttribute('aria-label',l('Administration','مدیریت'));for(const a of links.children)if(a.tagName==='A'||a.href){const section=new URL(a.href,location.href).hash.slice(1);if(section===active)a.setAttribute('aria-current','page');}toolbar.append(links);return toolbar;
 }
-function libraryView(){
+function libraryView(access){
  const hub=box(l('Library Notes','یادداشت‌های کتابخانه'),element('h3',l('Section','بخش')));
  const sections=row('portal-fields');
- for(const [en,fa,href] of [['Articles','مقالات','./library.html?section=articles&group=backgammon&admin=1'],['Learning & Rules','آموزش و قوانین','./library.html?section=learning&group=backgammon&admin=1'],['Legal & Policies','قوانین و سیاست‌ها','./legal-admin.html?admin=1'],['News & Announcements','اخبار و اعلانات','./news.html?admin=1'],['Shop','فروشگاه','./shop.html?admin=1'],['Menus','منوها','./admin-menus.html']]){
-  sections.append(link(l(en,fa),href));
+ for(const [key,href] of [['articles','./library.html?section=articles&group=backgammon&admin=1'],['learning','./library.html?section=learning&group=backgammon&admin=1'],['legal','./legal-admin.html?admin=1'],['news','./news.html?admin=1'],['shop','./shop.html?admin=1'],['menus','./admin-menus.html']]){
+  if(allows(access,key))sections.append(link(l(...scopeLabels[key]),href));
  }
  hub.append(sections);hub.id='editor';return hub;
 }
-async function messagesView(token){
- const messages=await api('nardino_support_messages?select=category,subject,message,created_at&order=created_at.desc&limit=100',token);
- const inbox=box(l('Messages','پیام‌ها'),...(messages.length?[]:[element('p',l('No messages yet.','هنوز پیامی ثبت نشده.'))]),...messages.map(m=>box((m.category==='feedback'?l('Feedback','بازخورد'):l('Contact','تماس'))+' · '+m.subject,element('p',m.message),element('small',new Date(m.created_at).toLocaleString(document.documentElement.lang)))));
- inbox.id='messages';
- if(messages.length){
-  const search=input('message-search','search');search.placeholder=l('Search recent messages','جست‌وجو در پیام‌های اخیر');
-  const entries=[...inbox.children].slice(1);
-  search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();entries.forEach(e=>{e.hidden=!!q&&!e.textContent.toLocaleLowerCase().includes(q);});});
-  inbox.insertBefore(field(l('Search messages','جست‌وجوی پیام‌ها'),search),inbox.children[1]);
- }
- return inbox;
+async function messagesView(token,onUnreadSnapshot){
+ const inbox=box(l('Messages','پیام‌ها'));inbox.id='messages';
+ const content=element('div');inbox.append(content);
+ const state=await renderSupportInbox(content,token,{onUnreadSnapshot});
+ inbox.disposeView=state.dispose;return inbox;
 }
 async function ratingsView(token){
  const responses=await api('nardino_feedback?select=areas,reason,ratings,updated_at&order=updated_at.desc&limit=100',token);
@@ -89,74 +86,124 @@ async function ratingsView(token){
 async function administratorsView(session){
  let admins=await api('nardino_admins?select=user_id,email,role,added_at&order=added_at',session.token);
  const list=element('ul'),isMain=admins.some(a=>a.user_id===session.user.id&&a.role==='super_admin'),roleStatus=notice();
+ let permissions={ready:false,items:[]};if(isMain)permissions=await api('rpc/nardino_admin_permission_list',session.token,{}).catch(()=>({ready:false,items:[]}));
  function renderAdmins(){list.replaceChildren();for(const a of admins){const li=element('li',a.email+' · '+(a.role==='super_admin'?l('Main Admin','مدیر اصلی'):l('Admin','مدیریت')));if(isMain&&a.role==='admin'&&a.user_id!==session.user.id){
   const remove=element('button',l('Remove Admin','لغو مدیریت'),'portal-action');remove.type='button';
   remove.onclick=async()=>{if(remove.disabled||!confirm(l('Remove only this account’s admin access? The player account will remain.','فقط دسترسی مدیریت این حساب لغو شود؟ حساب بازیکن باقی می‌ماند.')+'\n'+a.email))return;remove.disabled=true;try{
     const removed=await api('rpc/nardino_admin_revoke',session.token,{p_target:a.user_id});if(removed===true){li.remove();roleStatus.textContent=l('Admin access removed.','دسترسی مدیریت لغو شد.');await refreshRolesAndCandidates();}else roleStatus.textContent=l('Admin access could not be removed.','دسترسی مدیریت لغو نشد.');
    }catch{roleStatus.textContent=l('Admin access could not be removed.','دسترسی مدیریت لغو نشد.');}finally{remove.disabled=false;}};
-  li.append(remove);
+  const tiles=row('admin-permission-tiles');
+  const active=new Set(permissions.items?.find(x=>x.user_id===a.user_id)?.sections??[]);
+  for(const scope of allScopes){const b=element('button',l(...scopeLabels[scope]),'admin-permission');b.type='button';b.setAttribute('aria-pressed',String(active.has(scope)));b.disabled=permissions.ready!==true;
+   b.onclick=async()=>{if(b.disabled)return;const enabled=!active.has(scope);b.disabled=true;try{
+    const result=await api('rpc/nardino_admin_permission_set',session.token,{p_target:a.user_id,p_section:scope,p_enabled:enabled});if(result!==true)throw Error('Permission not saved');
+    if(enabled)active.add(scope);else active.delete(scope);b.setAttribute('aria-pressed',String(enabled));roleStatus.textContent=l('Section permission saved.','مجوز بخش ذخیره شد.');
+   }catch{roleStatus.textContent=l('Section permission could not be saved.','مجوز بخش ذخیره نشد.');}finally{b.disabled=permissions.ready!==true;}};
+   tiles.append(b);}
+  li.append(remove,tiles);
  }list.append(li);}}
  renderAdmins();
  const roles=box(l('Administrators','مدیران'),list,roleStatus);roles.id='administrators';
+ if(isMain&&!permissions.ready)roles.append(element('p',l('Section permissions are not active yet.','مجوزهای بخش‌ها هنوز فعال نشده‌اند.')));
  if(!isMain)return roles;
- const searchForm=element('form','','portal-fields');searchForm.autocomplete='off';
- const search=input('administrator-candidate-filter','search');search.autocomplete='off';search.maxLength=254;search.placeholder=l('Search registered accounts','جست‌وجوی حساب‌های ثبت‌شده');
- const find=submit(l('Search accounts','جست‌وجوی حساب‌ها'));searchForm.append(field(l('Search registered accounts','جست‌وجوی حساب‌های ثبت‌شده'),search),find);
- const adminsForm=element('form','','portal-fields');adminsForm.autocomplete='off';
- const chosen=element('select');chosen.name='verified-administrator-candidate';chosen.id='verified-administrator-candidate';chosen.required=true;
- const add=submit(l('Add administrator','افزودن مدیر'));add.disabled=true;const adminStatus=notice(),candidateStatus=notice();
- const pagination=row('portal-actions'),prev=element('button',l('Previous','قبلی'),'portal-action'),next=element('button',l('Next','بعدی'),'portal-action');prev.type=next.type='button';pagination.append(prev,next);
- adminsForm.append(field(l('Choose a verified account','انتخاب حساب تأییدشده'),chosen),pagination,add,adminStatus,candidateStatus);
- roles.append(searchForm,adminsForm);
- let offset=0,query='',requestGeneration=0,grantEnabled=false;const candidates=new Map();
- const placeholder=()=>Object.assign(element('option',l('Select account','انتخاب حساب')),{value:''});
- async function loadCandidates(start=0){
-  const gen=++requestGeneration;offset=start;
-  grantEnabled=false;add.disabled=true;prev.disabled=next.disabled=true;candidates.clear();chosen.replaceChildren(placeholder());chosen.value='';adminStatus.textContent='';candidateStatus.textContent=l('Loading account records…','در حال بارگذاری حساب‌ها…');
+ const picker=element('div','','admin-candidate-picker');
+ const search=input('administrator-candidate-filter','search');search.autocomplete='off';search.maxLength=254;
+ search.placeholder=l('Search account','جست‌وجوی حساب');search.setAttribute('aria-label',search.placeholder);
+ search.setAttribute('role','combobox');search.setAttribute('aria-autocomplete','list');search.setAttribute('aria-expanded','false');search.setAttribute('aria-controls','admin-candidate-suggestions');
+ const suggestions=element('div','','admin-candidate-suggestions');suggestions.id='admin-candidate-suggestions';suggestions.setAttribute('role','listbox');suggestions.hidden=true;suggestions.tabIndex=0;
+ const status=notice();status.className='admin-candidate-status';
+ const adminsForm=element('form','','portal-fields admin-candidate-grant');adminsForm.autocomplete='off';adminsForm.hidden=true;
+ const tiles=row('admin-permission-tiles'),add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice();
+ add.disabled=true;adminsForm.append(tiles,add,adminStatus);picker.append(search,suggestions,status,adminsForm);roles.append(picker);
+ let selected=null,selectedScopes=new Set(),query='',offset=0,total=0,requestGeneration=0,grantEnabled=false,loading=false,timer=null,disposed=false;
+ const closeSuggestions=()=>{suggestions.hidden=true;search.setAttribute('aria-expanded','false');};
+ const openSuggestions=()=>{suggestions.hidden=false;search.setAttribute('aria-expanded','true');};
+ function clearSelection(){selected=null;selectedScopes.clear();adminsForm.hidden=true;tiles.replaceChildren();add.disabled=true;adminStatus.textContent='';}
+ function selectCandidate(p){
+  if(!p.confirmed)return;
+  clearTimeout(timer);requestGeneration++;loading=false;selected=p;selectedScopes=new Set();search.value=p.email;closeSuggestions();status.textContent='';
+  tiles.replaceChildren();for(const scope of allScopes){
+   const b=element('button',l(...scopeLabels[scope]),'admin-permission');b.type='button';b.setAttribute('aria-pressed','false');b.disabled=!grantEnabled;
+   b.onclick=()=>{if(b.disabled)return;if(selectedScopes.has(scope))selectedScopes.delete(scope);else selectedScopes.add(scope);b.setAttribute('aria-pressed',String(selectedScopes.has(scope)));};tiles.append(b);
+  }
+  adminsForm.hidden=false;add.disabled=!grantEnabled;
+  adminStatus.textContent=grantEnabled?'':l('Section permissions are not active yet.','مجوزهای بخش‌ها هنوز فعال نشده‌اند.');
+ }
+ async function loadPage(generation){
+  if(disposed||loading||generation!==requestGeneration||selected)return;
+  loading=true;
   try{
    const data=await api('rpc/nardino_admin_add_candidates',session.token,{p_search:query,p_offset:offset,p_limit:40});
-   if(gen!==requestGeneration)return;
-   if(data?.total>0&&offset>=data.total){void loadCandidates(Math.floor((data.total-1)/40)*40);return;}
-   if(!Array.isArray(data?.items))throw Error('Invalid candidates');grantEnabled=data.grant_enabled===true;
+   if(disposed||generation!==requestGeneration||selected)return;
+   if(!Array.isArray(data?.items))throw Error('Invalid candidates');
+   grantEnabled=data.grant_enabled===true;total=Number(data.total)||0;
    for(const p of data.items){
-    if(typeof p.email!=='string'||p.email.toLocaleLowerCase()===String(session.user.email||'').toLocaleLowerCase())continue;
-    candidates.set(p.email,p.confirmed===true);
-    const detail=(p.username||l('Profile incomplete','پروفایل تکمیل نشده'))+' · '+(p.confirmed?l('Email verified','ایمیل تأیید شده'):l('Not verified','تأیید نشده'));
-    chosen.append(Object.assign(element('option',p.email+' · '+detail),{value:p.email}));
+    if(typeof p.email!=='string'||!p.confirmed||p.email.toLocaleLowerCase()===String(session.user.email||'').toLocaleLowerCase())continue;
+    const option=element('button',p.email,'admin-candidate-option');option.type='button';option.setAttribute('role','option');option.setAttribute('aria-selected','false');
+    if(p.username)option.append(element('small',p.username));
+    option.onclick=()=>selectCandidate(p);suggestions.append(option);
    }
-   candidateStatus.textContent=data.total?Intl.NumberFormat(document.documentElement.lang).format(data.total)+' '+l('eligible verified accounts','حساب تأییدشدهٔ واجد شرایط'):l('No matching accounts.','حساب منطبقی پیدا نشد.');
-   if(!grantEnabled)candidateStatus.textContent+=' · '+l('Admin grants are disabled until section permissions are ready.','اعطای دسترسی مدیریت تا آماده شدن مجوز بخش‌ها غیرفعال است.');
-   if(data.missing_email_count>0)candidateStatus.textContent+=' · '+Intl.NumberFormat(document.documentElement.lang).format(data.missing_email_count)+' '+l('accounts have no email address','حساب بدون آدرس ایمیل');
-   prev.disabled=offset===0;next.disabled=offset+40>=data.total;
-  }catch{if(gen===requestGeneration)candidateStatus.textContent=l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.');}
+   offset+=data.items.length;if(!data.items.length)total=offset;
+   status.textContent=total===0?l('No matching accounts.','حساب منطبقی پیدا نشد.'):'';
+   if(data.missing_email_count>0&&query==='')status.textContent=Intl.NumberFormat(document.documentElement.lang).format(data.missing_email_count)+' '+l('accounts have no email address','حساب بدون آدرس ایمیل');
+   if(total>0)openSuggestions();else closeSuggestions();
+  }catch{if(!disposed&&generation===requestGeneration)status.textContent=l('Account details unavailable. Refresh your admin login and retry.','جزئیات حساب‌ها در دسترس نیست؛ ورود مدیریت را تازه کن.');}
+  finally{if(generation===requestGeneration)loading=false;}
  }
- searchForm.onsubmit=event=>{event.preventDefault();query=search.value.trim();void loadCandidates(0);};
- prev.onclick=()=>void loadCandidates(Math.max(0,offset-40));next.onclick=()=>void loadCandidates(offset+40);
- chosen.onchange=()=>{add.disabled=!grantEnabled||candidates.get(chosen.value)!==true;adminStatus.textContent=chosen.value&&candidates.get(chosen.value)===false?l('Email must be verified before admin access can be granted.','برای اعطای دسترسی مدیریت، ایمیل باید تأیید شود.'):'';};
+ function newSearch(immediate=false){
+  clearTimeout(timer);clearSelection();query=search.value.trim();offset=0;total=0;loading=false;const generation=++requestGeneration;
+  suggestions.replaceChildren();status.textContent='';closeSuggestions();
+  if(immediate)void loadPage(generation);else timer=setTimeout(()=>void loadPage(generation),220);
+ }
+ search.addEventListener('input',()=>newSearch());search.addEventListener('focus',()=>{if(!selected&&suggestions.hidden)newSearch(true);});
+ search.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSuggestions();return;}if(e.key==='ArrowDown'&&!suggestions.hidden){e.preventDefault();suggestions.firstElementChild?.focus();}else if(e.key==='Enter'&&!suggestions.hidden){e.preventDefault();suggestions.firstElementChild?.click();}});
+ suggestions.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSuggestions();search.focus();return;}if(e.key==='ArrowDown'){e.preventDefault();if(e.target.nextElementSibling)e.target.nextElementSibling.focus();else if(offset<total)void loadPage(requestGeneration);}else if(e.key==='ArrowUp'){e.preventDefault();if(e.target.previousElementSibling)e.target.previousElementSibling.focus();else search.focus();}});
+ suggestions.addEventListener('scroll',()=>{if(!suggestions.hidden&&offset<total&&suggestions.scrollTop+suggestions.clientHeight>=suggestions.scrollHeight-48)void loadPage(requestGeneration);});
  run(adminsForm,add,adminStatus,async()=>{
-  const address=chosen.value;
-  if(!grantEnabled||candidates.get(address)!==true)return;
-  if(!confirm(l('Grant admin access to this verified account?','دسترسی مدیریت به این حساب تأییدشده داده شود؟')+'\n'+address))return;
-  const added=await api('rpc/nardino_admin_add',session.token,{email_address:address});
-  if(added){candidates.delete(address);chosen.value='';roleStatus.textContent=l('Admin access granted.','دسترسی مدیریت اعطا شد.');await refreshRolesAndCandidates();}
+  if(!grantEnabled||!selected?.email)return;
+  const address=selected.email,sections=[...selectedScopes];
+  if(!confirm(l('Grant admin access with these selected permissions?','دسترسی مدیریت با مجوزهای انتخاب‌شده اعطا شود؟')+'\n'+address+'\n'+(sections.map(k=>l(...scopeLabels[k])).join(' · ')||l('No administration permissions','بدون مجوز مدیریت'))))return;
+  const result=await api('rpc/nardino_admin_add_with_permissions',session.token,{email_address:address,p_sections:sections,p_confirmed:true});
+  if(result===true){roleStatus.textContent=l('Admin access granted.','دسترسی مدیریت اعطا شد.');search.value='';await refreshRolesAndCandidates();}
   else adminStatus.textContent=l('No verified account has that email.','حساب تأییدشده‌ای با این ایمیل پیدا نشد.');
- },()=>grantEnabled&&candidates.get(chosen.value)===true);
+ },()=>grantEnabled&&Boolean(selected));
  async function refreshRolesAndCandidates(){
-  try{admins=await api('nardino_admins?select=user_id,email,role,added_at&order=added_at',session.token);renderAdmins();}catch{roleStatus.textContent=l('Could not refresh administrators.','به‌روزرسانی مدیران انجام نشد.');}
-  await loadCandidates(offset);
+  try{[admins,permissions]=await Promise.all([api('nardino_admins?select=user_id,email,role,added_at&order=added_at',session.token),api('rpc/nardino_admin_permission_list',session.token,{})]);renderAdmins();}catch{roleStatus.textContent=l('Could not refresh administrators.','به‌روزرسانی مدیران انجام نشد.');}
+  newSearch(true);
  }
- void loadCandidates();return roles;
+ roles.disposeView=()=>{disposed=true;clearTimeout(timer);requestGeneration++;};
+ return roles;
+
 }
-let routeGeneration=0,disposeAnalytics=null;
+let routeGeneration=0,disposePanel=null,panelDirty=null,activeRoute='home',activeHash='';
+let navHost,panelHost;
+function shell(){
+ if(navHost?.isConnected&&panelHost?.isConnected)return;
+ navHost=element('div','','admin-tabs-host');panelHost=element('div','','admin-panel-host');
+ root.replaceChildren(navHost,panelHost);
+}
 function loginView(){
  const destination=location.pathname+location.search+location.hash;
  const login=link(l('Sign in to Admin','ورود به مدیریت'),'./account.html?admin=1&return='+encodeURIComponent(destination));
  root.replaceChildren(login,element('p',l('A fresh password sign-in and admin permission are required.','ورود دوباره با رمز و مجوز مدیریت لازم است.')));
 }
+function firstRoute(access){
+ if(allows(access,'analytics'))return 'admin-analytics';
+ if(allows(access,'tournament'))return 'tournament';
+ if(allows(access,'messages'))return 'messages';
+ if(allows(access,'ratings'))return 'ratings';
+ if(libraryAllowed(access))return 'editor';
+ return access.main_admin===true?'administrators':'home';
+}
 async function renderRoute(){
- const route=adminDashboardSection(),generation=++routeGeneration;
- disposeAnalytics?.();disposeAnalytics=null;
- root.replaceChildren(element('p',l('Loading…','در حال بارگذاری…')));
+ const requested=adminDashboardSection();
+ if(panelDirty?.()&&requested!==activeRoute){
+  if(!confirm(l('Leave this tournament draft without saving?','این پیش‌نویس تورنمنت بدون ذخیره رها شود؟'))){
+   const old=new URL(location.href);old.hash=activeHash;history.replaceState(history.state,'',old);return;
+  }
+ }
+ const generation=++routeGeneration;disposePanel?.();disposePanel=null;panelDirty=null;
+ shell();panelHost.replaceChildren(element('p',l('Loading…','در حال بارگذاری…')));
  try{
   const session=await verifiedAdminSession();
   if(generation!==routeGeneration)return;
@@ -165,25 +212,52 @@ async function renderRoute(){
    if(generation===routeGeneration)loginView();return;
   }
   if(generation!==routeGeneration)return;
+  const access=await api('rpc/nardino_admin_scope_snapshot',session.token,{});
+  if(generation!==routeGeneration)return;
+  if(!access||!Array.isArray(access.sections))throw Error('Permission unavailable');
+  const route=requested==='home'?firstRoute(access):requested;
+  activeRoute=route;activeHash=location.hash;
+  let messagesBadge;
+  const updateUnread=snapshot=>{
+   if(generation!==routeGeneration||!messagesBadge)return;
+   const valid=Array.isArray(snapshot?.counts)&&snapshot.counts.every(c=>c&&Number.isSafeInteger(Number(c.unread))&&Number(c.unread)>=0);
+   const count=valid?snapshot.counts.reduce((sum,c)=>sum+Number(c.unread),0):null;
+   messagesBadge.hidden=!(Number.isSafeInteger(count)&&count>0);
+   messagesBadge.textContent=messagesBadge.hidden?'':new Intl.NumberFormat(document.documentElement.lang||'en').format(count);
+  };
+  navHost.replaceChildren(homeView(access,route,a=>{
+   messagesBadge=element('span','','admin-message-unread');messagesBadge.hidden=true;messagesBadge.setAttribute('aria-live','polite');a.append(messagesBadge);
+  }));
+  if(messagesBadge&&route!=='messages')void api('rpc/nardino_support_stage_snapshot',session.token,{p_ids:[]}).then(updateUnread).catch(()=>updateUnread(null));
+  const required={'admin-analytics':'analytics',tournament:'tournament',messages:'messages',ratings:'ratings',administrators:'administrators'}[route];
+  if((route==='editor'&&!libraryAllowed(access))||(required&&!allows(access,required))){panelHost.replaceChildren(element('p',l('You do not have permission for this section.','شما مجوز این بخش را ندارید.')));return;}
   let view;
   switch(route){
-   case 'home':view=homeView();break;
-   case 'editor':view=libraryView();break;
-   case 'messages':view=await messagesView(session.token);break;
+   case 'home':view=element('p',l('No administration sections assigned.','هیچ بخش مدیریتی تخصیص داده نشده است.'));break;
+   case 'editor':view=libraryView(access);break;
+   case 'messages':view=await messagesView(session.token,updateUnread);break;
    case 'ratings':view=await ratingsView(session.token);break;
    case 'administrators':view=await administratorsView(session);break;
    case 'admin-analytics':{
-    const {mountAdminAnalytics}=await import('./admin-analytics.mjs?v=standalone-1');
+    const {mountAdminAnalytics}=await import('./admin-analytics.mjs?v=prefix-1');
     if(generation!==routeGeneration)return;
-    const analyticsHost=row('admin-analytics-host');root.replaceChildren(analyticsHost);
+    const analyticsHost=row('admin-analytics-host');panelHost.replaceChildren(analyticsHost);
     const analytics=mountAdminAnalytics(analyticsHost,{api,token:session.token,l});
-    disposeAnalytics=()=>analytics.disposeAnalytics?.();return;
+    disposePanel=()=>analytics.disposeAnalytics?.();return;
+   }
+   case 'tournament':{
+    const {mountTournamentPreview}=await import('./tournament-preview-panel.mjs?v=1');
+    if(generation!==routeGeneration)return;
+    const host=element('section','','guide');panelHost.replaceChildren(host);
+    const state=await mountTournamentPreview(host,{api,token:session.token});
+    if(generation!==routeGeneration){state.dispose();return;}
+    disposePanel=state.dispose;panelDirty=state.dirty;return;
    }
   }
-  if(generation===routeGeneration)root.replaceChildren(view);
+  if(generation===routeGeneration){panelHost.replaceChildren(view);if(typeof view?.disposeView==='function')disposePanel=view.disposeView;}else view?.disposeView?.();
  }catch{
   if(generation!==routeGeneration)return;
-  root.replaceChildren(box(l('Could not load admin','بارگذاری پنل مدیریت انجام نشد'),element('p',l('Try refreshing the page. No changes were made.','صفحه را دوباره باز کن. هیچ تغییری ثبت نشده.'))));
+  shell();panelHost.replaceChildren(box(l('Could not load admin','بارگذاری پنل مدیریت انجام نشد'),element('p',l('Try refreshing the page. No changes were made.','صفحه را دوباره باز کن. هیچ تغییری ثبت نشده.'))));
  }
 }
 window.addEventListener('hashchange',()=>void renderRoute());

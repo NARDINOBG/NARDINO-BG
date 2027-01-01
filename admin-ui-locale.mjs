@@ -1,4 +1,4 @@
-import {adminDashboardLocales} from './admin-dashboard-locales.mjs?v=standalone-1';
+import {adminDashboardLocales} from './admin-dashboard-locales.mjs?v=prefix-1';
 import {moderationLocales} from './admin-moderation-locales.mjs?v=1';
 import {visualLocales} from './admin-visual-locales.mjs?v=1';
 const columns=['ar','tr','de','fr','es','it','ru','zh','pt'];

@@ -1,3 +1,4 @@
+import {permittedAdminPage} from './account-gate.mjs?v=granular-1';
 import {verifiedAdminSession} from './portal-session.mjs';
 import {origin,key} from './nardino-auth-config.mjs';
 import {shopLocale,shopDirection,shopText,shopAnchorText,isShopStaging} from './shop-i18n.mjs?v=2';
@@ -43,7 +44,7 @@ function renderEditor(){
  try{const payload={id:crypto.randomUUID(),anchor,base:editor.revision,blocks};const result=await request('/functions/v1/nardino-shop-copy',payload,true);if(result.state!=='published')throw Error('Publication incomplete');await refresh();mount();editor.original=JSON.stringify(editor.blocks);modal.close();}catch{status.textContent=t('notPublished');}finally{save.disabled=false;}});
  modal.append(status,save,button(t('cancel'),()=>{if(!draftChanged()||confirm(t('discard')))modal.close()}));
 }
-async function open(anchor){try{admin=await verifiedAdminSession();if(!admin||await request('/rest/v1/rpc/nardino_admin_enter',{},true)!==true)throw Error('Admin');const row=await request('/rest/v1/rpc/nardino_shop_copy_admin',{p_anchor:anchor},true);editor={anchor,revision:row.revision,blocks:row.blocks.map(({id,title1,title2,message,hidden})=>({id,title1,title2,message,hidden}))};editor.original=JSON.stringify(editor.blocks);renderEditor();modal.showModal();}catch{alert(t('adminRequired'));}}
+async function open(anchor){try{admin=await verifiedAdminSession();if(!admin||await request('/rest/v1/rpc/nardino_admin_enter',{},true)!==true||!await permittedAdminPage(location.href,admin))throw Error('Admin');const row=await request('/rest/v1/rpc/nardino_shop_copy_admin',{p_anchor:anchor},true);editor={anchor,revision:row.revision,blocks:row.blocks.map(({id,title1,title2,message,hidden})=>({id,title1,title2,message,hidden}))};editor.original=JSON.stringify(editor.blocks);renderEditor();modal.showModal();}catch{alert(t('adminRequired'));}}
 function mount(){
  const anchors=[['hero',document.querySelector('.heroText')],['collection',document.querySelector('#collection .sectionHead')],...Array.from(document.querySelectorAll('[data-copy-anchor]')).map(n=>[n.dataset.copyAnchor,n])];
  const active=document.querySelector('[data-category][aria-pressed=true]')?.dataset.category;
@@ -54,7 +55,7 @@ function mount(){
  if(slot.childNodes.length){if(anchor==='hero')node.append(slot);else node.after(slot);}
  }
 }
-if(manage){try{admin=await verifiedAdminSession();if(admin&&await request('/rest/v1/rpc/nardino_admin_enter',{},true)===true){const header=el('p',t('adminShowroom'),'shop-copy-admin-label');header.append(button(t('backAdmin'),()=>location.assign(adminURL.href)));document.querySelector('main').prepend(header);const topBack=document.querySelector('#back');topBack.href=adminURL.href;topBack.textContent=t('backAdmin');document.querySelector('#cartOpen').hidden=true;}else{admin=null;const a=el('a',t('signAdmin'));a.href='./account.html?admin=1&lang='+encodeURIComponent(locale)+'&return='+encodeURIComponent(location.pathname+location.search);document.querySelector('main').prepend(a);}}catch{admin=null;}}
+if(manage){try{admin=await verifiedAdminSession();if(admin&&await request('/rest/v1/rpc/nardino_admin_enter',{},true)===true&&await permittedAdminPage(location.href,admin)){const header=el('p',t('adminShowroom'),'shop-copy-admin-label');header.append(button(t('backAdmin'),()=>location.assign(adminURL.href)));document.querySelector('main').prepend(header);const topBack=document.querySelector('#back');topBack.href=adminURL.href;topBack.textContent=t('backAdmin');document.querySelector('#cartOpen').hidden=true;}else{admin=null;const a=el('a',t('signAdmin'));a.href='./account.html?admin=1&lang='+encodeURIComponent(locale)+'&return='+encodeURIComponent(location.pathname+location.search);document.querySelector('main').prepend(a);}}catch{admin=null;}}
 try{await refresh();}catch{}
 mount();document.addEventListener('nardinoShopCategory',mount);
 

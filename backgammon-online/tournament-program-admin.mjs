@@ -1,4 +1,4 @@
-import '../backgammon-shell.mjs?v=rtl-fix';
+import '../backgammon-shell.mjs?v=support-categories-2';
 import {origin,key} from '../nardino-auth-config.mjs';
 import {accountURL,verifiedAdminSession} from '../portal-session.mjs?v=player-session-1';
 import {installAdminBack,adminBackLabel} from '../admin-back.mjs?v=2';
@@ -16,7 +16,7 @@ installAdminBack(adminBackLabel());localizeTournamentAdmin();
 async function result(request){const {data,error}=await request;if(error)throw error;return data;}
 async function endpoint(name,args={}){
  // Strict allowlist; this admin never invokes real schedule/registration/generator functions.
- if(!staging||!['nardino_program_admin_state','nardino_tournament_preview_list','nardino_tournament_preview_publish'].includes(name))throw Error('Unavailable');
+ if(!staging||!['nardino_tournament_preview_access','nardino_tournament_preview_list','nardino_tournament_preview_publish'].includes(name))throw Error('Unavailable');
  return result(db.rpc(name,args));
 }
 function blank(){return {id:null,revision:null,preset:'',title:'',start:'',end:'',dirty:false};}
@@ -75,8 +75,8 @@ window.addEventListener('beforeunload',event=>{if(drafts.some(d=>d.dirty)){event
 document.addEventListener('backgammonlanguage',()=>{localizeTournamentAdmin();installAdminBack(adminBackLabel());render();});
 async function load(){
  note('Loading tournament administration…');
- const access=await endpoint('nardino_program_admin_state');
- if(!access?.owner||!access.schedule){note('This account has no tournament administration access.');return;}
+ const access=await endpoint('nardino_tournament_preview_access');
+ if(access!==true){note('This account has no tournament administration access.');return;}
  $('eventsPanel').hidden=false;
  // Existing live rows are read-only reference dates. No live row or real identifier is passed to publish.
  sourceEvents=await result(db.from('nardino_tournaments').select('program_key,starts_at,ends_at,archived_at').not('program_key','is',null).order('starts_at'))||[];

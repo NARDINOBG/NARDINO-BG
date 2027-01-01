@@ -1,3 +1,4 @@
+import {permittedAdminPage} from './account-gate.mjs?v=granular-1';
 import {origin,key} from './nardino-auth-config.mjs';
 import {verifiedAdminSession} from './portal-session.mjs?v=player-session-1';
 import {nardinoDraft} from './legal-nardino.mjs?v=530';
@@ -28,7 +29,7 @@ async function rpc(name,body){
 }
 async function check(){
  session=await verifiedAdminSession();
- if(!session||sessionStorage.getItem('nardino-admin-unlock')!==session.user.id||!await rpc('nardino_admin_enter',{}))throw Error(t('auth'));
+ if(!session||sessionStorage.getItem('nardino-admin-unlock')!==session.user.id||!await rpc('nardino_admin_enter',{})||!await permittedAdminPage(location.href,session))throw Error(t('auth'));
 }
 function field(label,value,onChange,multiline=false){
  const wrap=el('label',label),input=el(multiline?'textarea':'input');input.value=value;input.dir='auto';input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=multiline?12000:500;input.oninput=()=>{onChange(input.value);dirty=true;};wrap.append(input);return wrap;

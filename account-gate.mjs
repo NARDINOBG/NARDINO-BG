@@ -1,3 +1,4 @@
+import {origin,key} from './nardino-auth-config.mjs';
 import {storedSession,verifiedSession,sessionKey,adminSessionKey} from './portal-session.mjs?v=player-session-1';
 
 const root=document.documentElement;
@@ -33,6 +34,25 @@ export function boundedVerification(scope=sessionKey){
  let timer;
  return Promise.race([verifiedSession(scope),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
 }
+export function adminPageScope(url=location.href){
+ const u=new URL(url,location.href),page=u.pathname.split('/').pop(),p=u.searchParams;
+ if(page==='tournament-program-admin.html')return 'tournament';
+ if(page==='admin-menus.html')return 'menus';
+ if(page==='legal-admin.html')return 'legal';
+ if(p.get('admin')!=='1')return null;
+ if(page==='news.html')return 'news';
+ if(page==='shop.html')return 'shop';
+ if(page==='library.html')return p.get('section')==='articles'?'articles':p.get('section')==='learning'?'learning':null;
+ return null;
+}
+export async function permittedAdminPage(destination,session){
+ const section=adminPageScope(destination);if(!section)return true;
+ const response=await fetch(origin+'/rest/v1/rpc/nardino_admin_scope_snapshot',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:'{}'});
+ const data=await response.json().catch(()=>null);
+ if(!response.ok){if(['PGRST202','42883'].includes(data?.code))return true;throw Error('Admin authorization unavailable');}
+ if(!Array.isArray(data?.sections))throw Error('Admin authorization unavailable');
+ return data.main_admin===true||!data.ready||data.sections.includes(section);
+}
 let access;
 export function requireAccount(destination=location.href,scope=sessionKey){
  return access??=(async()=>{
@@ -44,7 +64,11 @@ export function requireAccount(destination=location.href,scope=sessionKey){
   if(!storedSession(scope))return redirect();
   const fa=inPersian();cover(fa?'در حال بررسی حساب…':'Checking your account…');
   try{
-   if(!await boundedVerification(scope))return redirect();
+   const verified=await boundedVerification(scope);
+   if(!verified)return redirect();
+   if(scope===adminSessionKey&&!await permittedAdminPage(destination,verified)){
+    root.dataset.nardinoAccess='redirecting';const admin=new URL('./admin.html',import.meta.url);const lang=new URL(destination,location.href).searchParams.get('lang');if(lang)admin.searchParams.set('lang',lang);location.replace(admin.href);return false;
+   }
    root.dataset.nardinoAccess='granted';
    document.getElementById('nd-access-cover')?.remove();
    const bounced=()=>{if(!storedSession(scope))redirect();};

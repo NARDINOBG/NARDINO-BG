@@ -1,0 +1,263 @@
+{
+  "base": "21f31c70a5d2f43aa26620e64b860e46b19e94ba",
+  "marker": "support-categories-2",
+  "note": "Apply string-only replacements to latest merged content, not whole older blobs when another agent changed a file. In contact.html use portal-pages.mjs?v=support-categories-1 from support proposal if already merged; replace any marked loader version with support-categories-2. Preserve new AI chat scope (not part of this patch).",
+  "files": {
+    "account.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "admin.html": [
+      {
+        "old": "brand-component.mjs?v=admin-back-3",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-board-lab.html": [
+      {
+        "old": "backgammon-board-lab.mjs?v=767",
+        "new": "backgammon-board-lab.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-board-lab.mjs": [
+      {
+        "old": "support-help.mjs?v=654",
+        "new": "support-help.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-board.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-history.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "backgammon-shell.mjs?v=463",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-history.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=rtl-fix",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/board-preview/index.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/friendly-push.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=rtl-fix",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/friendly-room.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "friendly-room.mjs?v=755",
+        "new": "friendly-room.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/friendly-room.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=310",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/join-pending.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/match.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/play.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "backgammon-shell.mjs?v=288",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournament-admin.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournament-calendar.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=288",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournament-program-admin.html": [
+      {
+        "old": "brand-component.mjs?v=admin-back-2",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "tournament-program-admin.mjs?v=preview-form-1",
+        "new": "tournament-program-admin.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournament-program-admin.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=rtl-fix",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournaments.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "backgammon-shell.mjs?v=288",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      },
+      {
+        "old": "tournaments.mjs?v=preview-list-1",
+        "new": "tournaments.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/tournaments.mjs": [
+      {
+        "old": "backgammon-shell.mjs?v=288",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      },
+      {
+        "old": "tournament-calendar.mjs?v=bg-tour-cards1",
+        "new": "tournament-calendar.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-online/watch.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-shell.mjs": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "backgammon-test.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "backgammon-shell.mjs?v=284",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "brand-component.mjs": [
+      {
+        "old": "support-help.mjs?v=8",
+        "new": "support-help.mjs?v=support-categories-2"
+      }
+    ],
+    "contact.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "portal-pages.mjs?v=538",
+        "new": "portal-pages.mjs?v=support-categories-2"
+      }
+    ],
+    "contacts.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "portal-pages.mjs?v=552",
+        "new": "portal-pages.mjs?v=support-categories-2"
+      }
+    ],
+    "feedback.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "portal-pages.mjs?v=537",
+        "new": "portal-pages.mjs?v=support-categories-2"
+      }
+    ],
+    "in-person-tournaments.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "backgammon-shell.mjs?v=308",
+        "new": "backgammon-shell.mjs?v=support-categories-2"
+      }
+    ],
+    "legal.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "library.html": [
+      {
+        "old": "brand-component.mjs?v=admin-back-2",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "match.html": [
+      {
+        "old": "support-help.mjs?v=8",
+        "new": "support-help.mjs?v=support-categories-2"
+      }
+    ],
+    "news.html": [
+      {
+        "old": "brand-component.mjs?v=admin-back-2",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "portal-pages.mjs": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      }
+    ],
+    "share.html": [
+      {
+        "old": "brand-component.mjs?v=517",
+        "new": "brand-component.mjs?v=support-categories-2"
+      },
+      {
+        "old": "portal-pages.mjs?v=520",
+        "new": "portal-pages.mjs?v=support-categories-2"
+      }
+    ]
+  }
+}

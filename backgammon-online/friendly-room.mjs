@@ -1,5 +1,5 @@
 import {trackPrivateStart} from '../private-schedule.mjs?v=1';
-import {local} from '../backgammon-shell.mjs?v=310';
+import {local} from '../backgammon-shell.mjs?v=support-categories-2';
 import {accountURL} from '../portal-session.mjs';
 import {friendlySession} from './friendly-api.mjs';
 const $=id=>document.getElementById(id);

@@ -1,6 +1,6 @@
 import './button-haptics.mjs?v=274';
 import './pull-to-refresh.mjs';
-import {isPlayingBackgammonBoard} from './site-toolbar.mjs?v=admin-back-3';
+import {isPlayingBackgammonBoard} from './site-toolbar.mjs?v=admin-back-4';
 import {HOME_URL,NardinoLogo,goHome} from './brand-laurel/component.mjs?v=463';
 
 function makeLogoFocusable(image){
@@ -82,4 +82,4 @@ function ensureInteriorBrand(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInteriorBrand,{once:true});else ensureInteriorBrand();
 
-void import("./support-help.mjs?v=8").catch(()=>{});
+void import("./support-help.mjs?v=support-categories-2").catch(()=>{});
