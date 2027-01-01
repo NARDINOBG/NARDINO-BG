@@ -24,6 +24,7 @@ export function findDiceArena(view, boxes, edge, minimum=1.9, stretch=3.25){
 
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
 const reading=true; // Every portal uses the same document-anchored decoration.
+const historyPage=!!main?.querySelector('#historyTitle');
 const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===window.self)){
@@ -33,7 +34,7 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
  const fixed='position:fixed;visibility:hidden;pointer-events:none;';
  gauge.style.cssText=fixed+'inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
  body.append(gauge,slot);
- let raf=0,mounted=false,key='',readingHeight=0,readingViewport='',readingBoxes=[],readingSeed=null;
+ let raf=0,mounted=false,key='',boxKey='',readingHeight=0,readingViewport='',readingBoxes=[],readingSeed=null;
  const hide=()=>{if(!slot.hidden){slot.hidden=true;if(mounted)document.dispatchEvent(new Event('nardino-orbit-obstacles'));}};
  const visible=el=>{
   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
@@ -56,13 +57,20 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
     right:x+(viewport?.width??innerWidth)-inset('paddingRight'),bottom:y+(viewport?.height??innerHeight)-inset('paddingBottom')};
   const inner=[...main.children].flatMap(el=>el.matches('nav,.portal-top,[data-game-header],.nd-friends-orbit-lane,.nd-friend-visually-hidden')?[]:
    el.matches(reading?'#account,#portalPage,#newsPage,#legal':'#account,#portalPage')&&el.children.length?[...el.children]:[el]);
+  const historyRects=el=>{
+   const r=visible(el);if(!r)return [];
+   if(!el.matches('h1,h2,h3,h4,p,li,summary,th,td'))return [r];
+   const range=document.createRange();range.selectNodeContents(el);
+   const gap=Math.min(8,Math.max(3,edge*.12));
+   return [...range.getClientRects()].filter(q=>q.width>1&&q.height>1).map(q=>({left:q.left-gap,right:q.right+gap,top:q.top-gap,bottom:q.bottom+gap}));
+  };
   const readingRect=el=>{
    const r=visible(el);if(!reading||!r||!el.matches('h1,h2,h3,p')||el.children.length)return r;
    const range=document.createRange();range.selectNodeContents(el);const text=range.getBoundingClientRect();return text.width>1&&text.height>1?text:r;
   };
-  const friendPanels=friendsLane?[...main.querySelectorAll('.nd-friend-nav,.nd-friend-lookup,.nd-friend-heading,.nd-friend-scroll,.nd-friend-requests,.nd-friend-search-result')]:inner.flatMap(el=>el.id==='bgAccountProgress'?[...el.querySelectorAll('p,h2,details,ol,button')]:[el]);
+  const friendPanels=friendsLane?[...main.querySelectorAll('.nd-friend-nav,.nd-friend-lookup,.nd-friend-heading,.nd-friend-scroll,.nd-friend-requests,.nd-friend-search-result')]:inner.flatMap(el=>el.id==='bgAccountProgress'?[...el.querySelectorAll('p,h2,h3,h4,summary,li,th,td,button,a')]:[el]);
   const boxes=[b,...[...friendPanels,...document.querySelectorAll('.nardino-toolbar,.nardino-toolbar-button,.portal-nav-controls,.site-back-button,.site-notification-bell')]
-   .map(readingRect).filter(Boolean)];
+   .flatMap(el=>historyPage?historyRects(el):[readingRect(el)]).filter(Boolean)];
   let a;
   if(friendsLane&&!reading){
    const lane=friendsLane.getBoundingClientRect();
@@ -91,8 +99,9 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   if(!a){hide();return;}
   const next=[a.left,a.top,a.width,a.height].map(v=>v.toFixed(2)).join(':');
   const moved=next!==key;if(moved){key=next;slot.style.cssText=fixed+'left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';}
+  const nextBoxes=readingBoxes.map(r=>[r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*2)/2).join(':')).join('|');const changedBoxes=nextBoxes!==boxKey;boxKey=nextBoxes;
   const wasHidden=slot.hidden;slot.hidden=false;
-  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading,documentAnchored:reading,portalObstacles:reading?()=>readingBoxes:null,portalSeed:reading?()=>readingSeed:null});}else if(moved||wasHidden)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
+  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading,documentAnchored:reading,portalObstacles:reading?()=>readingBoxes:null,portalSeed:reading?()=>readingSeed:null});}else if(moved||wasHidden||changedBoxes)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
  };
  const queue=()=>{if(!raf)raf=requestAnimationFrame(measure);};
  const watch=new MutationObserver(queue);
