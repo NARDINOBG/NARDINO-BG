@@ -1,5 +1,5 @@
 import {origin,key} from './nardino-auth-config.mjs';
-import {verifiedSession,accountURL} from './portal-session.mjs';
+import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs';
 import {l,element,action,row} from './practice-ui.mjs';
 import {languages} from './academy-locales.mjs';
 
@@ -48,7 +48,7 @@ function box(title,...nodes){return row('guide',element('h2',title),...nodes);}
 function item(name,value){return element('p',name+' · '+value);}
 async function admin(){
  const login=link(l('Sign in to Admin','ورود به مدیریت'),'./account.html?admin=1&return='+encodeURIComponent(new URL('./admin.html',import.meta.url).pathname));
- const session=await verifiedSession();
+ const session=await verifiedAdminSession();
  if(!session||sessionStorage.getItem('nardino-admin-unlock')!==session.user.id||
   !await api('rpc/nardino_admin_enter',session.token,{})){
   root.append(login,element('p',l('A fresh password sign-in and admin permission are required.','ورود دوباره با رمز و مجوز مدیریت لازم است.')));return;
@@ -61,7 +61,7 @@ async function admin(){
   link(l('Backgammon tournaments','تورنمنت‌های تخته‌نرد'),'./backgammon-online/tournament-program-admin.html'),
   link(l('Messages','پیام‌ها'),'#messages'),link(l('Ratings','امتیازها'),'#ratings'),
   link(l('Library','کتابخانه'),'#editor'),link(l('Personal notifications','اعلان‌های شخصی'),'#account-notices'),link(l('Administrators','مدیران'),'#administrators'),
-  action(l('Lock Admin','قفل مدیریت'),()=>{sessionStorage.removeItem('nardino-admin-unlock');location.reload();}));
+  action(l('Lock Admin','قفل مدیریت'),()=>{sessionStorage.removeItem('nardino-admin-unlock');sessionStorage.removeItem(adminSessionKey);location.reload();}));
  toolbar.append(element('p',l('Signed in · Admin access','ورود انجام شده · دسترسی مدیریت'),'admin-session-label'),links);
  root.append(toolbar,overview);
  const analyticsHost=row('admin-analytics-host');

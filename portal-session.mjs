@@ -1,6 +1,7 @@
 import {origin,key} from './nardino-auth-config.mjs';
 import './site-analytics.mjs?v=admin-analytics-test-v2';
 export const sessionKey='nardino-staging-account';
+export const adminSessionKey=sessionKey+'-admin';
 
 async function request(path,token,body){
  const headers={apikey:key};
@@ -16,19 +17,19 @@ export function sessionExpiry(session){
   return Number(JSON.parse(atob(payload)).exp)||0;
  }catch{return 0;}
 }
-export function storedSession(){
- for(const storage of [localStorage,sessionStorage]){
+export function storedSession(scope=sessionKey){
+ for(const storage of scope===adminSessionKey?[sessionStorage]:[localStorage,sessionStorage]){
   try{
-   const raw=storage.getItem(sessionKey);
+   const raw=storage.getItem(scope);
    const session=JSON.parse(raw);
    if(session?.access_token)return {storage,raw,session};
   }catch{}
  }
  return null;
 }
-export async function refreshStoredSession(expiredToken=null){
+export async function refreshStoredSession(expiredToken=null,scope=sessionKey){
  const renew=async()=>{
-  const saved=storedSession();
+  const saved=storedSession(scope);
   if(!saved)return null;
   const {storage,raw,session}=saved;
   const force=expiredToken===session.access_token;
@@ -36,31 +37,32 @@ export async function refreshStoredSession(expiredToken=null){
   if(!session.refresh_token)return null;
   const response=await request('/auth/v1/token?grant_type=refresh_token',null,{refresh_token:session.refresh_token});
   if(!response.ok){
-   const latest=storedSession();
+   const latest=storedSession(scope);
    if(latest?.raw!==raw)return latest?.session??null;
    if(response.status===400||response.status===401||response.status===403)return null;
    throw new Error('Account session could not be renewed');
   }
   const next=await response.json();
   if(!next?.access_token)throw new Error('Account renewal did not return a session');
-  if(storage.getItem(sessionKey)!==raw)return storedSession()?.session??null;
+  if(storage.getItem(scope)!==raw)return storedSession(scope)?.session??null;
   const expiresAt=sessionExpiry(next)||Math.floor(Date.now()/1000)+Number(next.expires_in||0);
-  storage.setItem(sessionKey,JSON.stringify({...session,...next,expires_at:expiresAt}));
-  return storedSession()?.session??null;
+  storage.setItem(scope,JSON.stringify({...session,...next,expires_at:expiresAt}));
+  return storedSession(scope)?.session??null;
  };
- return navigator.locks?.request?navigator.locks.request(sessionKey+'-refresh',renew):renew();
+ return navigator.locks?.request?navigator.locks.request(scope+'-refresh',renew):renew();
 }
-let verification;
-export function verifiedSession(){
- verification??=readVerifiedSession().finally(()=>{verification=null;});
- return verification;
+const verification=new Map();
+export function verifiedSession(scope=sessionKey){
+ if(!verification.has(scope))verification.set(scope,readVerifiedSession(scope).finally(()=>verification.delete(scope)));
+ return verification.get(scope);
 }
-async function readVerifiedSession(){
- let session=await refreshStoredSession();
+export const verifiedAdminSession=()=>verifiedSession(adminSessionKey);
+async function readVerifiedSession(scope){
+ let session=await refreshStoredSession(null,scope);
  if(!session)return null;
  let response=await request('/auth/v1/user',session.access_token);
  if(response.status===401){
-  session=await refreshStoredSession(session.access_token);
+  session=await refreshStoredSession(session.access_token,scope);
   if(!session)return null;
   response=await request('/auth/v1/user',session.access_token);
  }

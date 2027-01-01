@@ -11,7 +11,7 @@ import {documents,version} from './legal-documents.mjs?v=room-age-access';
 import {l,element,action,row} from './practice-ui.mjs';
 
 import {origin,key} from './nardino-auth-config.mjs';
-import {sessionKey,sessionExpiry,storedSession,refreshStoredSession} from './portal-session.mjs';
+import {sessionKey,adminSessionKey,sessionExpiry,storedSession,refreshStoredSession} from './portal-session.mjs';
 const rememberKey=sessionKey+'-remember';
 const signupRememberKey=sessionKey+'-signup-remember';
 const normalizeEmail=value=>value.trim().toLowerCase();
@@ -31,7 +31,8 @@ let duplicateEmail='',signupRemember=false;
 let recoverySession=null;
 const consent={accepted:false}, draft={};
 let providerPending=false;
-const initialSession=storedSession();
+const authScope=adminLogin?adminSessionKey:sessionKey;
+const initialSession=storedSession(authScope);
 let resume=initialSession?initialSession.storage===localStorage:localStorage.getItem(rememberKey)!=='false';
 let session=initialSession?.session??null;
 const callback=new URL(location.href);
@@ -73,6 +74,11 @@ async function revokeVerificationSession(token){
  try{await request('/auth/v1/logout?scope=local',{method:'POST',token});}catch{}
 }
 function save(){
+ if(adminLogin){
+  if(!session){sessionStorage.removeItem(adminSessionKey);return;}
+  const expiresAt=sessionExpiry(session)||Math.floor(Date.now()/1000)+Number(session.expires_in||0);
+  session={...session,expires_at:expiresAt};sessionStorage.setItem(adminSessionKey,JSON.stringify(session));return;
+ }
  if(!session){localStorage.removeItem(sessionKey);sessionStorage.removeItem(sessionKey);return;}
  const selected=resume?localStorage:sessionStorage;
  const other=resume?sessionStorage:localStorage;
@@ -93,9 +99,9 @@ async function request(path,{method='GET',data,token,prefer,signal}={}){
  return body;
 }
 async function access(){
- const saved=storedSession();
+ const saved=storedSession(authScope);
  if(!providerPending&&saved&&saved.session.access_token===session?.access_token){
-  session=await refreshStoredSession();
+  session=await refreshStoredSession(null,authScope);
   if(session)return session.access_token;
   throw Object.assign(new Error('Sign in again.'),{code:'session_not_found'});
  }
@@ -1036,7 +1042,8 @@ async function restore(){
 restore().catch(error=>{
  message=localAuthError(error);noticeKind='error';
  if(['session_not_found','refresh_token_not_found','bad_jwt','user_not_found'].includes(error.code)){
-  session=null;save();
+  const latest=storedSession(authScope);
+  if(!latest||latest.raw===initialSession?.raw){session=null;save();}
  }
 }).finally(()=>{
  accountReady=true;

@@ -1,4 +1,4 @@
-import {storedSession,verifiedSession} from './portal-session.mjs';
+import {storedSession,verifiedSession,sessionKey,adminSessionKey} from './portal-session.mjs';
 
 const root=document.documentElement;
 const inPersian=()=>{
@@ -29,25 +29,25 @@ function cover(message,{retry=false}={}){
  };
  if(document.body)render();else document.addEventListener('DOMContentLoaded',render,{once:true});
 }
-export function boundedVerification(){
+export function boundedVerification(scope=sessionKey){
  let timer;
- return Promise.race([verifiedSession(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
+ return Promise.race([verifiedSession(scope),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('verification timeout')),8500);})]).finally(()=>clearTimeout(timer));
 }
 let access;
-export function requireAccount(destination=location.href){
+export function requireAccount(destination=location.href,scope=sessionKey){
  return access??=(async()=>{
   root.dataset.nardinoAccess='checking';
   const redirect=()=>{
    root.dataset.nardinoAccess='redirecting';
-   location.replace(signInURL(destination).href);return false;
+   const url=signInURL(destination);if(scope===adminSessionKey)url.searchParams.set('admin','1');location.replace(url.href);return false;
   };
-  if(!storedSession())return redirect();
+  if(!storedSession(scope))return redirect();
   const fa=inPersian();cover(fa?'در حال بررسی حساب…':'Checking your account…');
   try{
-   if(!await boundedVerification())return redirect();
+   if(!await boundedVerification(scope))return redirect();
    root.dataset.nardinoAccess='granted';
    document.getElementById('nd-access-cover')?.remove();
-   const bounced=()=>{if(!storedSession())redirect();};
+   const bounced=()=>{if(!storedSession(scope))redirect();};
    window.addEventListener('pageshow',bounced);
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)bounced();});
    return true;
@@ -58,4 +58,4 @@ export function requireAccount(destination=location.href){
   }
  })();
 }
-if(new URL(import.meta.url).searchParams.has('document'))void requireAccount();
+const gateParams=new URL(import.meta.url).searchParams;if(gateParams.has('document'))void requireAccount(location.href,gateParams.has('admin')?adminSessionKey:sessionKey);
