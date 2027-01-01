@@ -18,7 +18,7 @@
  const routeFor=saved=>{try{
   const url=new URL(saved.path,location.origin);
   if(roomFor(url)!==saved.room)return null;
-  if(url.pathname===boardPath){url.searchParams.set('v','747');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
+  if(url.pathname===boardPath){url.searchParams.set('v','757');url.searchParams.set('resume','1');url.searchParams.set('appearance','1');url.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));}
   return url;
  }catch{return null}};
  const releaseTab=room=>{try{localStorage.removeItem('nardino_match_tab:'+room)}catch{}};
@@ -103,8 +103,19 @@
    if(!saved||saved.room!==room||saved.userId&&saved.userId!==auth.user.id){
     const match=new URL(boardPath,location.origin);
     match.searchParams.set('room',room);
-    match.searchParams.set('v','747');match.searchParams.set('appearance','1');
+    match.searchParams.set('v','757');match.searchParams.set('resume','1');match.searchParams.set('appearance','1');
     match.searchParams.set('lang',(document.documentElement.lang||'en').slice(0,2));
+    // Recover the same mode from the authenticated room, not from another device's local storage.
+    try{
+     const query=new URLSearchParams({select:'friendly_private,tournament_match_id,app_friendly,match_length',id:'eq.'+room,limit:'1'});
+     const infoResponse=await fetch(origin+'/rest/v1/nardino_lobby_rooms?'+query,{headers:{apikey:anon,Authorization:'Bearer '+auth.token},cache:'no-store'});
+     if(infoResponse.ok){const info=(await infoResponse.json())?.[0];
+      if(info?.friendly_private)match.searchParams.set('private','1');
+      else if(idMatch.test(info?.tournament_match_id||''))match.searchParams.set('tournament',info.tournament_match_id);
+      else if(info&&!info.app_friendly&&String(info.match_length).split(':')[0]==='1')match.searchParams.set('quick','1');
+     }
+    }catch{}
+    const latest=read();if(latest?.room!==saved?.room||latest?.mode!==saved?.mode||latest?.userId!==saved?.userId)return;
     // A server-only recovery can't tell why you left. Offer the link.
     write({room,path:match.pathname+match.search,userId:auth.user.id,mode:'menu'});
     validated={room};render();return;
@@ -127,7 +138,7 @@
   document.body.append(link);
   void check();
   setInterval(()=>{if(!document.hidden)render()},500);
-  setInterval(()=>{if(read())void check()},5000);
+  setInterval(()=>{if(!document.hidden)void check()},10000);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
  addEventListener('online',check);

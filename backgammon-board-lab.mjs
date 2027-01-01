@@ -1459,7 +1459,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'755'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',resume:'1',lang:fa?'fa':'en',v:'757'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1684,6 +1684,7 @@ function showEntryMenu(board,openAI){
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);
    if(savedRoute.searchParams.get('private')==='1'||savedRoute.searchParams.has('booking'))route.searchParams.set('private','1');
+   if(validKey(savedRoute.searchParams.get('booking')))route.searchParams.set('booking',savedRoute.searchParams.get('booking'));
    if(savedRoute.searchParams.get('quick')==='1')route.searchParams.set('quick','1');
    if(validKey(savedRoute.searchParams.get('tournament')))route.searchParams.set('tournament',savedRoute.searchParams.get('tournament'));
   }catch{}
