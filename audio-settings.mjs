@@ -1,7 +1,7 @@
 import {renderDefeatSignal} from './defeat-signal.mjs?v=749';
 import {checkerFoley} from "./checker-audio.mjs?v=hit-tray1";
 export const SOUND_KEYS=['intro','dice','checker','checkerHit','checkerBearOff','matchRequest','victory','defeat','timerWarning'];
-export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,50])));
+export const DEFAULTS=Object.freeze(Object.fromEntries(SOUND_KEYS.map(k=>[k,k==='intro'?9:50])));
 const pref=k=>'nardino-sound-v1:'+k;
 const cache=new Map();
 const clamp=v=>Math.min(100,Math.max(0,Math.round(v)));

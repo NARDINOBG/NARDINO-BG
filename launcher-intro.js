@@ -93,6 +93,6 @@
  addEventListener('message',onMessage);
 
  frame.addEventListener('error',()=>{failed=true;skip.hidden=false;deliver();},{once:true});
- frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=734'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
+ frame.src='/NARDINO-BG/intro-final/index.html?launch=1&standalone=1&v=775'+(doc.hasAttribute('data-nd-still-wave')?'&wave=still':'');
  document.body.insertBefore(frame,skip);
 })();
