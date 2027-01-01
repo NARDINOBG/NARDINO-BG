@@ -91,9 +91,10 @@ function contain(d,w,h=1,R=radius){
  d.y=Math.min(bottom,Math.max(top,d.y));
  return hit;
 }
-export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarrier){
+export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarrier,settingsPushes=null){
  const [a,b]=pair;
  for(const d of pair){
+  if(settingsPushes?.has(d))continue;
   const step=elapsed*(d.impactFactor??1);
   d.x+=d.vx*step;d.y+=d.vy*step;
   let hit=contain(d,w,h,R);
@@ -103,6 +104,7 @@ export function advanceOrbitPair(pair,w,elapsed,h=1,obstacles=[],R=radius,onBarr
   if(contain(d,w,h,R))hit=true;
   if(hit)onBarrier?.(d);
  }
+ if(settingsPushes?.has(a)||settingsPushes?.has(b))return false;
  let nx=b.x-a.x,ny=b.y-a.y,dist=Math.hypot(nx,ny);
  if(dist>=footprint(a,R).reach+footprint(b,R).reach)return false;
  if(dist<1e-7){nx=1;ny=0;dist=1e-7;}else{nx/=dist;ny/=dist;}
@@ -177,6 +179,56 @@ export function keepOutsidePicker(d,b,w,h,R){
  d[axis]=edge;const velocity=axis==='x'?'vx':'vy';
  const hit=d[velocity]*sign<0;d[velocity]=Math.abs(d[velocity])*sign;
  return hit?1:0;
+}
+
+
+// Settings opens downward as one solid panel, never as a pile of separate button walls.
+// An engulfed die gets a short accelerating push to the nearest *available* bottom exit.
+// In a short viewport use the side corridor instead; ordinary contacts still bounce.
+export function settingsRowDelay(offset,height){
+ return Math.round(Math.max(0,Math.min(1,offset/Math.max(1,height)))*400);
+}
+export function settingsRevealRect(rect,progress=1){
+ const p=Math.max(0,Math.min(1,progress));
+ return {...rect,z:rect.t+(rect.z-rect.t)*p};
+}
+export function settingsPanelClip(b,w,h,unit){
+ const l=Math.max(0,Math.min(w,b.l))*unit,r=Math.max(0,Math.min(w,b.r))*unit,t=Math.max(0,Math.min(h,b.t))*unit,z=Math.max(0,Math.min(h,b.z))*unit;
+ if(r<=l||z<=t)return '';
+ const p=(x,y)=>x.toFixed(2)+'px '+y.toFixed(2)+'px';
+ // Trace the rectangular outer boundary and an even-odd hole over the panel.
+ // The bridge is retraced, therefore it has no area.
+ return 'polygon(evenodd,'+[p(0,0),p(w*unit,0),p(w*unit,h*unit),p(0,h*unit),p(0,0),p(l,t),p(r,t),p(r,z),p(l,z),p(l,t),p(0,0)].join(',')+')';
+}
+export function settingsExit(d,b,w,h,R=radius){
+ const f=footprint(d,R),p=b.padding??0,l=b.l-f.right-p,r=b.r+f.left+p,t=b.t-f.bottom-p,z=b.z+f.top+p;
+ if(d.x<=l||d.x>=r||d.y<=t||d.y>=z)return null;
+ if(z<=h-f.bottom)return {axis:'y',edge:z,sign:1};
+ const choices=[];
+ if(l>=f.left)choices.push([d.x-l,'x',l,-1]);
+ if(r<=w-f.right)choices.push([r-d.x,'x',r,1]);
+ if(t>=f.top)choices.push([d.y-t,'y',t,-1]);
+ if(!choices.length)return {blocked:true};
+ const [,axis,edge,sign]=choices.sort((a,b)=>a[0]-b[0])[0];
+ return {axis,edge,sign};
+}
+export function advanceSettingsPush(d,b,w,h,R,elapsed,drift,state={}){
+ const exit=settingsExit(d,b,w,h,R);
+ if(!exit)return false;
+ if(exit.blocked)return true;
+ const {axis,edge,sign}=exit;
+ // Work in real frame time: the opening push is visible on slow-motion Mac too.
+ const age=Math.min(.45,(state.age??0)+elapsed);state.age=age;
+ const remaining=Math.abs(edge-d[axis]);
+ const v=Math.max(drift,Math.hypot(d.vx,d.vy));
+ if(state.axis!==axis||state.sign!==sign){state.axis=axis;state.sign=sign;state.pushSpeed=0;state.travel=remaining;}
+ state.travel=Math.max(state.travel??0,remaining);
+ const acceleration=2*Math.max(state.travel,.04)/(.38*.38);
+ const previous=state.pushSpeed??0;state.pushSpeed=previous+acceleration*elapsed;
+ const step=(previous+state.pushSpeed)*.5*elapsed;
+ d[axis]+=sign*Math.min(remaining+1e-5,step);
+ if(step>=remaining){d[axis]=edge+sign*1e-5;const along=axis==='x'?'vx':'vy',across=axis==='x'?'vy':'vx';d[across]=Math.max(-v*.45,Math.min(v*.45,d[across]));d[along]=sign*Math.sqrt(Math.max(0,v*v-d[across]*d[across]));return false;}
+ return true;
 }
 
 // The dice must keep moving when a logo corner and a wall trap their current path.
@@ -391,7 +443,37 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  };
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
  const isComingSoon=()=>section.matches('.lab-tournament-placeholder');
- let roomBlock=null;
+ let roomBlock=null,settingsBlock=null,settingsFull=null,settingsShape='',settingsOpening=false;
+ const settingsPushes=new Map();
+ const settingsMenu=layer?.querySelector('#lab-entry-tools-menu');
+ // The panel curtain moves down in sync with each existing row physically unfolding.
+ // Row delays use actual visible layout (not an arbitrary row count), including scrollable landscape.
+ if(settingsMenu&&!document.getElementById('nd-settings-orbit-unfold')){
+  const style=document.createElement('style');style.id='nd-settings-orbit-unfold';
+  style.textContent=`
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]){animation:nd-settings-unfold 400ms linear both;transform-origin:top}
+html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){transform-origin:50% 0;backface-visibility:hidden;animation:nd-settings-row-unroll 140ms cubic-bezier(.18,.70,.30,1) var(--nd-settings-row-delay,0ms) both}
+@keyframes nd-settings-unfold{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes nd-settings-row-unroll{0%{transform:perspective(500px) rotateX(-88deg);opacity:0;pointer-events:none}24%{opacity:1;pointer-events:none}99%{pointer-events:none}100%{transform:none;opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing]),html.board-lab-page #lab-entry-tools-menu:not([hidden]):not([data-closing])>:not([hidden]){animation:none}}
+`;
+  document.head.append(style);
+ }
+ function settingsProgress(){
+  const animation=settingsMenu?.getAnimations?.().find(a=>a.animationName==='nd-settings-unfold');
+  const p=animation?.effect?.getComputedTiming?.().progress;
+  const opening=animation?.playState==='running';
+  if(opening&&!settingsOpening){
+   const h=settingsMenu.clientHeight;
+   // offsetTop is layout geometry, unlike the already rotating row's bounding box.
+   for(const row of settingsMenu.children){
+    const delay=settingsRowDelay(row.offsetTop-settingsMenu.scrollTop,h);
+    row.style.setProperty('--nd-settings-row-delay',delay+'ms');
+   }
+  }
+  settingsOpening=opening;
+  return typeof p==='number'?p:1;
+ }
  const islandMasks=new Map();
  function updateLogoSize(){
   const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
@@ -446,7 +528,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    const a=element.getBoundingClientRect(),cs=getComputedStyle(element);
    if(a.width>1&&a.height>1&&cs.visibility==='visible')blocks.push(toBlock(a,outline?visibleLauncherOutline(element,a,cs):undefined));
   };
-  blocks=[];pickerBlock=null;roomBlock=null;
+  blocks=[];pickerBlock=null;roomBlock=null;settingsBlock=null;settingsFull=null;
   const helpPanel=document.querySelector('#nardino-help-panel[open]');if(helpPanel&&unit>0){for(const pane of helpPanel.querySelectorAll('.nardino-help-frame')){const rect=pane.getBoundingClientRect();const clip=helpPanel.getBoundingClientRect();const r={left:Math.max(rect.left,clip.left),top:Math.max(rect.top,clip.top),right:Math.min(rect.right,clip.right),bottom:Math.min(rect.bottom,clip.bottom)};if(r.right>r.left&&r.bottom>r.top)blocks.push(toBlock(r));}}
   const picker=activePickerSurface();
   if(picker&&unit>0){
@@ -463,6 +545,23 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    if(!parts.some(part=>part.mask.n===96))add(logo);
   }
   if(bounded||!layer)return;
+  // Treat an open menu (including its scrolling contents and gaps) as a single obstacle.
+  if(settingsMenu&&!settingsMenu.hidden&&unit>0){
+   const rect=settingsMenu.getBoundingClientRect();
+   if(rect.width>1&&rect.height>1){
+    settingsFull={...toBlock(rect),picker:true,settings:true,padding:.5/unit};
+    settingsBlock=settingsRevealRect(settingsFull,settingsProgress());
+    if(settingsBlock.z>settingsBlock.t+1e-6)blocks.push(settingsBlock);
+    stage.style.clipPath=settingsPanelClip(settingsBlock,width,height,unit);
+    const shape=[settingsBlock.l,settingsBlock.r,settingsBlock.t,settingsBlock.z].map(x=>x.toFixed(3)).join(':');
+    if(shape!==settingsShape&&pair&&!settingsMenu.hasAttribute('data-closing')){
+     for(const d of pair)if(settingsExit(d,settingsBlock,width,height,bodyRadius)&&!settingsPushes.has(d))settingsPushes.set(d,{age:0});
+    }
+    settingsShape=shape;
+   }
+  }else{settingsShape='';settingsPushes.clear();stage.style.clipPath='';}
+  if(!settingsBlock){settingsOpening=false;settingsShape='';settingsPushes.clear();stage.style.clipPath='';}
+
   if(isMain){
    // Each control owns its visible rounded border; gaps and the grid are not walls.
    for(const button of section.querySelectorAll('.lab-entry-modes button,.lab-entry-modes a,.lab-launcher-shop,.lab-launcher-install'))add(button,true);
@@ -490,7 +589,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    add(card);
    for(const row of card.children)if(!row.hidden&&getComputedStyle(row).display!=='none')add(row);
   }
-  for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]'))add(el,isMain&&el.matches('button,a'));
+  for(const el of layer.querySelectorAll('.lab-entry-tools button,.lab-entry-tools a,[role="dialog"][open]')){
+   if(settingsMenu?.contains(el))continue;
+   add(el,isMain&&el.matches('button,a'));
+  }
   // iOS exposes edge insets, not the sensor's exact contour. Preserve a
   // centered obstacle on each side for which it reports an unsafe inset.
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
@@ -829,8 +931,10 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
   const desktopMenu=!bounded&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
   const tempo=desktopMenu ? .28 : 1;
-  const elapsed=(last?Math.max(0,Math.min(.05,(now-last)/1000)):0)*tempo;last=now;if(now-lastMap>230){lastMap=now;mapObstacles();}
-  if(pickerBlock&&arrival)arrival=null;
+  const realElapsed=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;
+  const elapsed=realElapsed*tempo;last=now;if(now-lastMap>230||settingsOpening||((settingsMenu&&!settingsMenu.hidden)&&now-lastMap>40)){lastMap=now;mapObstacles();}
+  if((pickerBlock||settingsBlock)&&arrival)arrival=null;
+  if(settingsBlock)for(const [d,state] of settingsPushes){if(!pair.includes(d)||!advanceSettingsPush(d,settingsFull??settingsBlock,width,height,bodyRadius,realElapsed,speed*(landscape?4:1),state))settingsPushes.delete(d);}
   if(arrival){
    const a=arrival;
    // Limit the visible approach in real screen pixels on desktop only.
@@ -879,7 +983,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
      // Cap the actual screen-space velocity, without changing the stored pose.
      const fastest=desktopMenu?Math.max(...pair.map(d=>Math.hypot(d.vx,d.vy)*(d.impactFactor??1)*unit*tempo)):0;
      const movementScale=desktopMenu?Math.min(1,65/Math.max(1,fastest)):1;
-     if(advanceOrbitPair(pair,width,dt/steps*movementScale,height,blocks,bodyRadius,contact)){
+     if(advanceOrbitPair(pair,width,dt/steps*movementScale,height,blocks,bodyRadius,contact,settingsPushes)){
      pair.forEach(contact);
      if(landscape)spinKick=Math.max(spinKick,.38);
      }
@@ -890,7 +994,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   }
   if((desktopMac||(iphone&&isMain&&landscape))&&!arrival&&burstAge>.45){
    pair.forEach((d,i)=>{
-    if(actors[i].held){stallSamples.delete(d);return;}
+    if(actors[i].held||settingsPushes.has(d)){stallSamples.delete(d);return;}
     const mark=stallSamples.get(d),threshold=Math.max(2/unit,bodyRadius*.10);
     if(!mark||Math.hypot(d.x-mark.x,d.y-mark.y)>threshold){stallSamples.set(d,{x:d.x,y:d.y,at:now});return;}
     if(now-mark.at>850){releasePinnedOrbit(d,width,height,blocks,bodyRadius,speed*(landscape?4:1));stallSamples.set(d,{x:d.x,y:d.y,at:now});}
@@ -905,7 +1009,9 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
    const actor=actors[i],{mover,die,metal}=actor;
    // A die/die collision can move a body back into the panel after the wall step.
    const blocked=pickerBlock??roomBlock;
-   mover.style.visibility=blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1?'hidden':'';
+   const overlappingSettings=settingsBlock&&settingsExit(d,settingsBlock,width,height,bodyRadius);
+   if(overlappingSettings&&!settingsPushes.has(d))keepOutsidePicker(d,settingsBlock,width,height,bodyRadius);
+   mover.style.visibility=(blocked&&keepOutsidePicker(d,blocked,width,height,bodyRadius)===-1)||(settingsBlock&&!stage.style.clipPath&&settingsExit(d,settingsBlock,width,height,bodyRadius))?'hidden':'';
    // Holding a die freezes its automatic rotation, never its travel.
    // Advance the same visual phase after release so there is no catch-up jump.
    if(actor.visualSpin===null)actor.visualSpin=spin;
@@ -946,6 +1052,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  const stateWatch=new MutationObserver(refresh);
  stateWatch.observe(root,{attributes:true,attributeFilter:['data-nd-intro']});
  stateWatch.observe(layer,{attributes:true,attributeFilter:['hidden']});
+ if(settingsMenu)stateWatch.observe(settingsMenu,{attributes:true,attributeFilter:['hidden','data-closing']});
  const boxWatch=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
  for(const route of routes){
   stateWatch.observe(route.section,{attributes:true,attributeFilter:['hidden']});
