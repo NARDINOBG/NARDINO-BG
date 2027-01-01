@@ -1,9 +1,9 @@
 import {mountWebInstall} from './nardino-android-install.mjs?v=605';
-import {verifiedSession,storedSession} from './portal-session.mjs';
+import {verifiedSession,storedSession} from './portal-session.mjs?v=player-session-1';
 import {origin as authOrigin,key as publicAuthKey} from './nardino-auth-config.mjs';
 import {openMainShare,shareGlyph} from './main-share.mjs?v=523';
 import {reactionSource,reactionMotion} from './backgammon-play/chat-reactions.mjs?v=749';
-import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=guest-cpu-1';
+import {requireAccount,signInURL,boundedVerification} from './account-gate.mjs?v=player-session-1';
 import {bindMenuBack} from './menu-back-gesture.mjs?v=505';
 import {mountMenuOrbit} from './menu-orbit-dice.mjs?v=752';
 import './button-haptics.mjs?v=277';
@@ -12,7 +12,7 @@ import './brand-laurel/component.mjs?v=508';
 import {makeAISettings,normalizeAI} from './backgammon-play/lab-ai-settings.mjs?v=751';
 import {makeFriendCreate} from './backgammon-online/lab-create-friend.mjs?v=755';
 import {createPrivateWait} from './backgammon-online/lab-private-wait.mjs?v=755';
-import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=759';
+import {attachQuickPlay} from './backgammon-online/quick-play.mjs?v=760';
 import {createBoardDieRenderer} from './board-dice-renderer.mjs?v=preview191';
 import {previewDieSpinMatrix} from './backgammon-icon/menu-dice-roll.mjs?v=preview142';
 function previewLanguage(saved,query){return (saved||query)==='fa'?'fa':'en';}
@@ -1160,7 +1160,7 @@ function installPreviewSettings(board,{cpu=false}={}){
 
 async function installSignedInAIPlayer(board){
  try{
-  const {friendlySession}=await import('./backgammon-online/friendly-api.mjs');
+  const {friendlySession}=await import('./backgammon-online/friendly-api.mjs?v=760');
   const api=await friendlySession();
   if(!api?.user?.id||!board.isConnected)return;
   const rows=await api.request('nardino_card_player_profiles?'+new URLSearchParams({
@@ -1459,7 +1459,7 @@ function showEntryMenu(board,openAI){
   if(!validKey(room)||!validKey(booking))return;
   const match=new URL('./backgammon-online/match.html',location.href);
   flushMenuDiceSelection();setAppearance('board',appearance.board,true);
-  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'759'});
+  match.search=new URLSearchParams({room,booking,appearance:'1',lang:fa?'fa':'en',v:'760'});
   location.assign(match.href);
  }});
  const setupActions=document.createElement('div');setupActions.className='lab-entry-modes';
@@ -1679,7 +1679,7 @@ function showEntryMenu(board,openAI){
  function activeBackgammon(active){return active?.kind==='backgammon'&&validKey(active.room);}
  async function openActiveMatch(active,token){
   const route=new URL('./backgammon-online/match.html',location.href);
-  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:fa?'fa':'en',v:'759'});
+  route.search=new URLSearchParams({room:active.room,appearance:'1',resume:'1',lang:fa?'fa':'en',v:'760'});
   const saved=window.nardinoMatchResume?.current?.();
   if(saved?.room===active.room)try{
    const savedRoute=new URL(saved.path,location.origin);

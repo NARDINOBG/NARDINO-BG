@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createPlayerSessionGuard,clearMatchingPlayerStorage,jwtSessionId,isPlayerReplacement} from '../player-session-guard.mjs';
 const source=await readFile(new URL('../portal-session.mjs',import.meta.url),'utf8');
 const makeStorage=()=>{const m=new Map;return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 function scopeFixture(){
  const localStorage=makeStorage(),sessionStorage=makeStorage(),calls=[];
  const navigator={locks:{request:async(name,fn)=>{calls.push(name);return fn()}}};
- const fetch=async(url,opts)=>({ok:true,status:200,json:async()=>url.includes('/token')?{access_token:'new-admin',refresh_token:'new-refresh',expires_at:Date.now()/1000+3600}:{id:opts.headers.Authorization,email_confirmed_at:'yes'}});
- const api=new Function('localStorage','sessionStorage','navigator','fetch','const origin="https://fixture.invalid",key="fixture";\n'+source.replace(/^import .*\n/gm,'').replace(/^export /gm,'')+'\nreturn {sessionKey,adminSessionKey,storedSession,refreshStoredSession,verifiedSession,verifiedAdminSession}')(localStorage,sessionStorage,navigator,fetch);
+ const fetch=async(url,opts)=>({ok:true,status:200,json:async()=>url.includes('nardino_player_session_status')?{status:'unclaimed'}:url.includes('/token')?{access_token:'new-admin',refresh_token:'new-refresh',expires_at:Date.now()/1000+3600}:{id:opts.headers.Authorization,email_confirmed_at:'yes'}});
+ const api=new Function('localStorage','sessionStorage','navigator','fetch','createPlayerSessionGuard','clearMatchingPlayerStorage','jwtSessionId','isPlayerReplacement','const origin="https://fixture.invalid",key="fixture";\n'+source.replace(/^import .*\n/gm,'').replace(/^export \{.*?\};\n/gm,'').replace(/^export /gm,'')+'\nreturn {sessionKey,adminSessionKey,storedSession,refreshStoredSession,verifiedSession,verifiedAdminSession}')(localStorage,sessionStorage,navigator,fetch,createPlayerSessionGuard,clearMatchingPlayerStorage,jwtSessionId,isPlayerReplacement);
  return {api,localStorage,sessionStorage,calls};
 }
 test('normal retained independently of admin and other tabs',async()=>{

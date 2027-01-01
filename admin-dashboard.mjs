@@ -1,5 +1,5 @@
 import {origin,key} from './nardino-auth-config.mjs';
-import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs';
+import {verifiedAdminSession,adminSessionKey,accountURL} from './portal-session.mjs?v=player-session-1';
 import {l,element,action,row} from './practice-ui.mjs';
 import {languages} from './academy-locales.mjs';
 

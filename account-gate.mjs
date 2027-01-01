@@ -1,4 +1,4 @@
-import {storedSession,verifiedSession,sessionKey,adminSessionKey} from './portal-session.mjs';
+import {storedSession,verifiedSession,sessionKey,adminSessionKey} from './portal-session.mjs?v=player-session-1';
 
 const root=document.documentElement;
 const inPersian=()=>{

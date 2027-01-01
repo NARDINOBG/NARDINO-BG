@@ -11,7 +11,8 @@ import {documents,version} from './legal-documents.mjs?v=room-age-access';
 import {l,element,action,row} from './practice-ui.mjs';
 
 import {origin,key} from './nardino-auth-config.mjs';
-import {sessionKey,adminSessionKey,sessionExpiry,storedSession,refreshStoredSession} from './portal-session.mjs';
+import {sessionKey,adminSessionKey,sessionExpiry,storedSession,refreshStoredSession,claimNormalPlayerSession,checkNormalPlayerSession} from './portal-session.mjs?v=player-session-1';
+import {clearMatchingPlayerStorage} from './player-session-guard.mjs';
 const rememberKey=sessionKey+'-remember';
 const signupRememberKey=sessionKey+'-signup-remember';
 const normalizeEmail=value=>value.trim().toLowerCase();
@@ -88,6 +89,9 @@ function save(){
  other.removeItem(sessionKey);
 }
 async function request(path,{method='GET',data,token,prefer,signal}={}){
+ if(!adminLogin&&token&&method!=='GET'&&path.startsWith('/rest/v1/')&&!providerPending){
+  if(!await checkNormalPlayerSession(token,{claimUnclaimed:false}))throw Error(l('Signed out because another device logged in.','به دلیل ورود از دستگاه دیگری، از حساب خارج شدید.'));
+ }
  const headers={apikey:key,'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
  if(prefer)headers.Prefer=prefer;
@@ -420,8 +424,9 @@ function signInForm(box){
   }
   session=next;
   resume=keepOnDevice;
-  await loadProfile(true);
+  if(!await claimNormalPlayerSession(session.access_token))throw new Error(l('Another device has the newer login. Sign in again.','دستگاه دیگری ورود جدیدتری دارد. دوباره وارد شوید.'));
   save();localStorage.setItem(rememberKey,String(resume));
+  await loadProfile(true);
   if(pendingSignupRemember()?.email===normalizeEmail(draft.email)){try{localStorage.removeItem(signupRememberKey);}catch{}}
   emailPassword='';continueToDestination();
  });
@@ -496,7 +501,7 @@ function detailsForm(box,social){
    nardino_language:registrationLanguage(),nardino_return:safeDestination(new URL(location.href).searchParams.get('return')??localStorage.getItem(sessionKey+'-return')),legal_version:version,legal_documents:documents.map(([id])=>id),legal_language:document.documentElement.lang==='fa'?'fa':'en'};
   if(social){
    await request('/rest/v1/rpc/nardino_finish_social_registration',{method:'POST',token:await access(),data:{p_details:data}});
-   await loadProfile();providerPending=false;save();consent.accepted=false;return;
+   await loadProfile();if(!await claimNormalPlayerSession(session.access_token))throw Error(l('Another device has the newer login.','دستگاه دیگری ورود جدیدتری دارد.'));providerPending=false;save();consent.accepted=false;return;
   }
   if(emailVerificationEnabled===false)throw new Error(l('Email verification is not available on this site yet.','تأیید ایمیل هنوز برای این سایت فعال نیست.'));
   rememberDestination();
@@ -938,8 +943,10 @@ function render(){
    link.href=destination;link.onclick=()=>localStorage.removeItem(sessionKey+'-return');box.append(link);
   }
   box.append(action(l('Sign out','خروج'),async()=>{
-   try{await request('/auth/v1/logout?scope=local',{method:'POST',token:await access()});}catch{}
-   sessionStorage.removeItem('nardino-admin-unlock');session=null;profile=null;user=null;adminNameAllowed=false;message='';save();screen='signin';render();
+   const token=session?.access_token;
+   try{if(token)await request('/auth/v1/logout?scope=local',{method:'POST',token});}catch{}
+   if(token)clearMatchingPlayerStorage(token,[localStorage,sessionStorage]);
+   session=null;profile=null;user=null;adminNameAllowed=false;message='';screen='signin';render();
   }));
  }else if(screen==='profile'){
   const username=field(l('Username','نام کاربری'),'text','username');
@@ -1034,10 +1041,12 @@ async function restore(){
    await request('/rest/v1/rpc/nardino_finish_social_registration',{method:'POST',token:await access(),data:{p_details:null}});
    await loadProfile();
   }
+  if(!await claimNormalPlayerSession(session.access_token))throw Error(l('Another device has the newer login.','دستگاه دیگری ورود جدیدتری دارد.'));
   providerPending=false;save();return;
  }
- if(session&&!adminLogin)await loadProfile();
+ if(session&&!adminLogin){if(await checkNormalPlayerSession(await access()))await loadProfile();else{session=null;screen='signin';message=l('Signed out because another device logged in.','به دلیل ورود از دستگاه دیگری، از حساب خارج شدید.');noticeKind='error';}}
  else if(!adminLogin&&callback.searchParams.get('verify')==='1')screen='verify';
+ if(!adminLogin&&!session&&(callback.searchParams.get('sessionReplaced')==='1'||sessionStorage.getItem(sessionKey+'-replaced')==='1')){sessionStorage.removeItem(sessionKey+'-replaced');message=l('Signed out because another device logged in.','به دلیل ورود از دستگاه دیگری، از حساب خارج شدید.');noticeKind='error';}
 }
 restore().catch(error=>{
  message=localAuthError(error);noticeKind='error';
