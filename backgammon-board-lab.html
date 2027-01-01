@@ -86,7 +86,7 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 </style>
 
 <meta name="robots" content="noindex, nofollow">
-<meta name="board-preview-version" content="751">
+<meta name="board-preview-version" content="752">
 <script>(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/NARDINO-BG/main-share.css?v=564-2';if(document.documentElement.dataset.ndIntro==='waiting'){l.media='print';l.onload=()=>{l.media='all'};}document.currentScript.before(l);})();</script><noscript><link rel="stylesheet" href="/NARDINO-BG/main-share.css?v=564-2"></noscript>
 <link rel="manifest" href="/NARDINO-BG/nardino.webmanifest?v=675">
 <script>
@@ -2627,6 +2627,13 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
 .board-lab #board[data-cpu-no-clock] #go::before{display:none!important}
 .board-lab #board[data-cpu-no-clock] #go:is([data-lab-action=playing],[data-lab-action=waiting]){visibility:hidden!important;pointer-events:none!important}
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=751"></script>
+<style id="nd-room-dice-clearance-752">
+@media (orientation:landscape) {
+ html.board-lab-page[data-nardino-iphone] body.board-lab>.lab-entry>.lab-invite-setup.lab-setup-compact[data-room-fit-lock]:not([hidden],.lab-invite-confirm){
+  translate:0 calc(-1 * var(--nd-room-orbit-lift,0px));
+ }
+}
+</style>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=752"></script>
 </body>
 </html>

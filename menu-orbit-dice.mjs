@@ -6,6 +6,15 @@ export const approachProgress=t=>t*(.46+.54*t);
 export const impactSpeedFactor=(distance,duration,drift)=>Math.max(1,distance*1.54/(duration*drift));
 // Restitution here applies only to extra speed from the staged entrance.
 export const afterImpactSurplus=extra=>extra*.64<.09?0:extra*.64;
+// A small bounded shift may open the corridor below a fully visible Create Room.
+export function roomOrbitLift(gap,dieDiameter,headroom){
+ return Math.max(0,Math.min(14,Math.floor(headroom),Math.ceil(dieDiameter+3-gap)));
+}
+// iOS reports safe insets but not the exact physical cutout. Approximate the
+// rounded cutout, not the full protected rectangular inset.
+export function roomIslandSize(inset,viewportHeight){
+ return {width:inset>0?Math.min(42,Math.max(27,inset*.72)):38,height:Math.min(viewportHeight*.75,126)};
+}
 const orbitKey='nd-decorative-orbit-session';
 let sharedPose=null,orbitOwner=null;
 try{
@@ -383,6 +392,7 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
  const isRoom=()=>section.matches('.lab-invite-setup:not(.lab-invite-confirm)');
  const isComingSoon=()=>section.matches('.lab-tournament-placeholder');
  let roomBlock=null;
+ const islandMasks=new Map();
  function updateLogoSize(){
   const brand=layer?.querySelector(bounded?'nardino-logo':':scope > .lab-menu-brand'),live=brand?.getBoundingClientRect();
   const die=(isMain||bounded)?brand?.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect():null;
@@ -459,7 +469,18 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   }
   const card=section.querySelector('.lab-entry-card');
   if(isRoom()&&card){
-   const form=card.querySelector('.lab-friend-create')??card,rect=form.getBoundingClientRect();
+   const form=card.querySelector('.lab-friend-create')??card;
+   let rect=form.getBoundingClientRect();
+   if(iphone&&landscape&&section.hasAttribute('data-room-fit-lock')&&unit>0){
+    const prior=parseFloat(section.style.getPropertyValue('--nd-room-orbit-lift'))||0;
+    const brand=layer.querySelector('.lab-menu-brand')?.getBoundingClientRect();
+    const overlaps=brand&&rect.left<brand.right&&rect.right>brand.left;
+    const topLimit=overlaps?Math.max(originY+4,brand.bottom+2):originY+4;
+    const gap=originY+height*unit-rect.bottom-prior;
+    const headroom=rect.top+prior-topLimit;
+    const lift=roomOrbitLift(gap,2*bodyRadius*unit,headroom);
+    if(lift!==prior){section.style.setProperty('--nd-room-orbit-lift',lift+'px');rect=form.getBoundingClientRect();}
+   }else if(section.style.getPropertyValue('--nd-room-orbit-lift')){section.style.removeProperty('--nd-room-orbit-lift');rect=form.getBoundingClientRect();}
    if(rect.width>1&&rect.height>1){roomBlock={...toBlock(rect),picker:true,padding:.5/unit};blocks.push(roomBlock);}
   }
   if(isComingSoon())add(section);
@@ -474,6 +495,19 @@ export function mountMenuOrbit(routes,{bounded=false}={}){
   // centered obstacle on each side for which it reports an unsafe inset.
   const cs=getComputedStyle(safe),ios=/iPhone/.test(navigator.userAgent);
   const insetL=parseFloat(cs.paddingLeft)||0,insetR=parseFloat(cs.paddingRight)||0;
+  if(iphone&&landscape&&isRoom()){
+   // Keep the genuine cutout as a rounded collision obstacle; release the
+   // surrounding invisible safety halo only for the decorative room dice.
+   const putIsland=(inset,leftSide)=>{
+    const size=roomIslandSize(inset,height*unit),w=size.width/unit,h=size.height/unit;
+    const key=size.width+':'+size.height;
+    if(!islandMasks.has(key))islandMasks.set(key,roundedLauncherMask(size.width,size.height,Array(4).fill((size.width/2)+'px')));
+    blocks.push({l:leftSide?0:width-w,r:leftSide?w:width,t:(height-h)/2,z:(height+h)/2,mask:islandMasks.get(key)});
+   };
+   if(insetL>0||!insetR)putIsland(insetL,true);
+   if(insetR>0||!insetL)putIsland(insetR,false);
+   return;
+  }
   const fallback=ios&&!isMain?68:0;
   const left=isMain?(landscape&&!iphone?insetL:0):Math.max(insetL,insetL>0||!insetR?fallback:0);
   const right=isMain?(landscape&&!iphone?insetR:0):Math.max(insetR,insetR>0||!insetL?fallback:0);
