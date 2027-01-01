@@ -1817,6 +1817,15 @@ function showEntryMenu(board,openAI,publishedMenu){
   const u=new URL(location.href);u.searchParams.set('lang',code);location.replace(u.href);
  }});
  const languageSummary=language.querySelector('summary');
+ language.addEventListener('toggle',()=>{
+  if(!language.open||toolsMenu.hidden)return;
+  requestAnimationFrame(()=>{
+   if(!language.open||toolsMenu.hidden)return;
+   toolsMenu.scrollTop=toolsMenu.scrollHeight;
+   const menu=toolsMenu.getBoundingClientRect(),anchor=languageSummary.getBoundingClientRect();
+   language.style.setProperty('--nd-language-space',Math.max(76,Math.floor(anchor.top-menu.top-7))+'px');
+  });
+ });
  const soundSettings=document.createElement('details');soundSettings.id='soundSettings';
  const soundHeading=document.createElement('summary');soundHeading.textContent=localized('Sounds','صداها');
  const soundBody=document.createElement('div');soundBody.className='sound-body';soundSettings.append(soundHeading,soundBody);

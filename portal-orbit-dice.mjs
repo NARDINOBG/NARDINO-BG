@@ -1,4 +1,4 @@
-import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=help-v631';
+import {mountMenuOrbit,orbitLogoEdge} from './menu-orbit-dice.mjs?v=reading-calm-774';
 
 // Find a clean rectangle without moving existing cards or shrinking the dice.
 export function findDiceArena(view, boxes, edge){
@@ -22,7 +22,17 @@ export function findDiceArena(view, boxes, edge){
  return best;
 }
 
+// Reading pages use one fixed arena across document scroll. A changing card may
+// temporarily cover that arena; never jump the pair to a far-away rectangle.
+export function readingDiceArena(view,boxes,edge,prior){
+ if(!prior)return findDiceArena(view,boxes,edge);
+ const bounds={left:Math.max(view.left,prior.left),top:Math.max(view.top,prior.top),right:Math.min(view.right,prior.left+prior.width),bottom:Math.min(view.bottom,prior.top+prior.height)};
+ if(bounds.right-bounds.left<prior.width-.5||bounds.bottom-bounds.top<prior.height-.5)return null;
+ const overlaps=boxes.some(b=>b.left-.5<bounds.right&&b.right+.5>bounds.left&&b.top-.5<bounds.bottom&&b.bottom+.5>bounds.top);
+ return overlaps?null:prior;
+}
 const root=document.documentElement,body=document.body,main=body?.querySelector(':scope > main');
+const reading=root.classList.contains('nd-reading-page');
 const friendsLane=main?.querySelector('.nd-friends-orbit-lane');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===window.self)){
@@ -32,7 +42,8 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
  const fixed='position:fixed;visibility:hidden;pointer-events:none;';
  gauge.style.cssText=fixed+'inset:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
  body.append(gauge,slot);
- let raf=0,mounted=false,key='';
+ let raf=0,mounted=false,key='',readingArena=null,readingViewport='';
+ const hide=()=>{if(!slot.hidden){slot.hidden=true;if(mounted)document.dispatchEvent(new Event('nardino-orbit-obstacles'));}};
  const visible=el=>{
   const r=el.getBoundingClientRect(),s=getComputedStyle(el);
   return r.width>1&&r.height>1&&s.visibility==='visible'?r:null;
@@ -46,10 +57,10 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
   const blocked=body.matches('[data-account-loading]')||denied||!b||b.width<2||reduce.matches||
    !!document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')||
    !!document.activeElement?.matches('input,select,textarea,[contenteditable="true"]');
-  if(blocked){slot.hidden=true;return;}
+  if(blocked){hide();return;}
   const size=orbitLogoEdge(undefined,b.width,b.height),die=brand.shadowRoot?.querySelector('.brand .dice')?.getBoundingClientRect();
   const edge=die?.width>size*.65&&die.width<size*1.35?die.width:size;
-  if(edge<12){slot.hidden=true;return;}
+  if(edge<12){hide();return;}
   const pad=getComputedStyle(gauge),inset=k=>(parseFloat(pad[k])||0)+.5;
   const view={left:x+inset('paddingLeft'),top:y+inset('paddingTop'),
     right:x+(viewport?.width??innerWidth)-inset('paddingRight'),bottom:y+(viewport?.height??innerHeight)-inset('paddingBottom')};
@@ -64,12 +75,16 @@ if(main&&body.classList.contains('nd-board-page')&&(friendsLane||window.top===wi
    const top=Math.max(view.top,lane.top,b.bottom+2),bottom=Math.min(view.bottom,lane.bottom);
    // The Friends lane is reserved in the document: no form, tabs or list can use it.
    if(right-left>=edge*2.6&&bottom-top>=edge*1.55)a={left,top,width:right-left,height:bottom-top};
+  }else if(reading){
+   const vp=Math.round(view.right-view.left)+':'+(innerWidth>innerHeight?'landscape':'portrait');
+   if(readingViewport!==vp){readingViewport=vp;readingArena=null;}
+   a=readingDiceArena(view,boxes,edge,readingArena);if(a&&!readingArena)readingArena=a;
   }else a=findDiceArena(view,boxes,edge);
-  if(!a){slot.hidden=true;return;}
+  if(!a){hide();return;}
   const next=[a.left,a.top,a.width,a.height].map(v=>v.toFixed(2)).join(':');
   const moved=next!==key;if(moved){key=next;slot.style.cssText=fixed+'left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';}
-  slot.hidden=false;
-  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true});}else if(moved)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
+  const wasHidden=slot.hidden;slot.hidden=false;
+  if(!mounted){mounted=true;mountMenuOrbit([{slot,section:main,isMain:false}],{bounded:true,calm:reading});}else if(moved||wasHidden)document.dispatchEvent(new Event("nardino-orbit-obstacles"));
  };
  const queue=()=>{if(!raf)raf=requestAnimationFrame(measure);};
  const watch=new MutationObserver(queue);

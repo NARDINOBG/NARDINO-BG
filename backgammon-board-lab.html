@@ -102,7 +102,11 @@ html[data-nd-intro=waiting]:not(:has(#nd-launch-intro[data-nd-ready])) body.boar
 .board-lab-page #lab-entry-tools-menu>:is(#soundSettings,#lab-menu-language-settings){box-sizing:border-box;width:100%;padding:0;border:1px solid #b89758;border-radius:7px;background:rgba(16,29,54,.74);color:#fff0c8;overflow:hidden}
 .board-lab-page #lab-entry-tools-menu>:is(#soundSettings,#lab-menu-language-settings)>summary{box-sizing:border-box;display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:6px;padding:6px 13px;cursor:pointer;color:#fff0c8;font:750 14px/1.2 system-ui;background:radial-gradient(ellipse at 50% 0%,#943c35 0%,transparent 75%),linear-gradient(160deg,#76292d,#431422 72%)}
 .board-lab-page #lab-menu-language-settings>summary::after{content:'▸';color:#f0bf6e}
-.board-lab-page #lab-menu-language-settings[open]>summary::after{content:'▾'}
+.board-lab-page #lab-menu-language-settings[open]>summary::after{content:'▴'}
+.board-lab-page #lab-entry-tools-menu>#lab-menu-language-settings{position:relative;overflow:visible}
+.board-lab-page #lab-entry-tools-menu>#lab-menu-language-settings[open]{z-index:22}
+.board-lab-page #lab-menu-language-settings[open]>.lab-language-options{position:absolute;inset-inline:0;bottom:100%;z-index:20;box-sizing:border-box;max-height:var(--nd-language-space,240px);overflow-y:auto;overscroll-behavior:contain;border:1px solid #b89758;border-radius:7px 7px 0 0;box-shadow:0 -5px 16px #0006}
+@media(prefers-reduced-motion:no-preference){.board-lab-page #lab-menu-language-settings[open]>.lab-language-options{animation:nd-language-up 140ms ease-out both;transform-origin:bottom}@keyframes nd-language-up{from{opacity:0;transform:scaleY(.94)}to{opacity:1;transform:scaleY(1)}}}
 .board-lab-page #lab-menu-language-settings summary:focus-visible{outline:2px solid #ffe4ad;outline-offset:-2px}
 .board-lab-page #lab-menu-language-settings>summary::-webkit-details-marker{display:none}
 .board-lab-page .lab-language-title{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -2654,7 +2658,7 @@ html.board-lab-page body.board-lab>.lab-entry[data-lab-tournament]>.lab-tourname
  }
 }
 </style>
-<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=support-categories-2"></script>
+<script type="module" src="/NARDINO-BG/backgammon-board-lab.mjs?v=language-up-774"></script>
 <script type="module">
  import {mountAnalyticsPrivacyNotice} from './site-analytics.mjs?v=admin-analytics-test-v2';
  if(!new URLSearchParams(location.search).has('stage'))mountAnalyticsPrivacyNotice();

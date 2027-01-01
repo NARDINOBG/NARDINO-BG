@@ -450,7 +450,7 @@ function visibleLauncherOutline(element,rect,cs){
  if(item?.key!==key){item={key,mask:roundedLauncherMask(rect.width,rect.height,radii)};launcherMaskCache.set(element,item);}
  return item.mask;
 }
-export function mountMenuOrbit(routes,{bounded=false}={}){
+export function mountMenuOrbit(routes,{bounded=false,calm=false}={}){
  const first=routes[0];
  if(!first||first.slot.hasAttribute('data-nd-orbit-mounted'))return;
  for(const route of routes)route.slot.dataset.ndOrbitMounted='';
@@ -996,8 +996,9 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
  }
  function draw(now){
   raf=0;if(!ok()||orbitOwner!==identity){stop();return;}
-  const desktopMenu=!bounded&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
-  const tempo=desktopMenu ? .28 : 1;
+  const desktopMenu=(!bounded||calm)&&(desktopMac||(!phone.matches&&matchMedia('(pointer:fine)').matches));
+  const speedLimited=desktopMenu||calm;
+  const tempo=desktopMenu ? .28 : calm ? .65 : 1;
   const realElapsed=last?Math.max(0,Math.min(.05,(now-last)/1000)):0;
   const elapsed=realElapsed*tempo;last=now;if(now-lastMap>230||settingsOpening||((settingsMenu&&!settingsMenu.hidden)&&now-lastMap>40)){lastMap=now;mapObstacles();}
   if((pickerBlock||settingsBlock)&&arrival)arrival=null;
@@ -1048,8 +1049,8 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
     for(let i=0;i<steps;i++){
      // A restored pose or collision may carry a large impact multiplier.
      // Cap the actual screen-space velocity, without changing the stored pose.
-     const fastest=desktopMenu?Math.max(...pair.map(d=>Math.hypot(d.vx,d.vy)*(d.impactFactor??1)*unit*tempo)):0;
-     const movementScale=desktopMenu?Math.min(1,65/Math.max(1,fastest)):1;
+     const fastest=speedLimited?Math.max(...pair.map(d=>Math.hypot(d.vx,d.vy)*(d.impactFactor??1)*unit*tempo)):0;
+     const movementScale=speedLimited?Math.min(1,(desktopMenu?65:95)/Math.max(1,fastest)):1;
      if(advanceOrbitPair(pair,width,dt/steps*movementScale,height,blocks,bodyRadius,contact,settingsPushes)){
      pair.forEach(contact);
      if(landscape)spinKick=Math.max(spinKick,.38);
@@ -1067,7 +1068,7 @@ html.board-lab-page #lab-entry-tools-menu:not([hidden])[data-closing]>:not([hidd
     if(now-mark.at>850){releasePinnedOrbit(d,width,height,blocks,bodyRadius,speed*(landscape?4:1));stallSamples.set(d,{x:d.x,y:d.y,at:now});}
    });
   }
-  const turnElapsed=elapsed*(landscape?2:1)*(1+(desktopMenu?Math.min(spinKick,.35):spinKick));
+  const turnElapsed=elapsed*(landscape?2:1)*(1+(speedLimited?Math.min(spinKick,.35):spinKick));
   spin+=turnElapsed;spinKick*=Math.exp(-elapsed*2.7);
   const artwork=now-lastArt>30;if(artwork)lastArt=now;
   pair.forEach((d,i)=>{
