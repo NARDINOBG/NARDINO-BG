@@ -159,7 +159,21 @@ async function admin(){
   if(result?.state==='failed')requestId=null;
   editStatus.textContent=l('Publication not confirmed; previous public versions stay unchanged if translation failed. Retry to check the request.','انتشار تأیید نشد؛ اگر ترجمه ناموفق باشد نسخه‌های قبلی تغییر نمی‌کنند. دوباره تلاش کن.');
  });
- const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),editor);editBox.id='editor';root.append(editBox);await load();
+ const providerTest=element('button',l('Test translation connection','آزمایش اتصال مترجم'));providerTest.type='button';
+ const providerStatus=notice();let probeId=null;
+ providerTest.onclick=async()=>{
+  providerTest.disabled=true;providerStatus.textContent=l('Testing only a fixed sample; no note is published…','فقط یک متن آزمایشی ثابت بررسی می‌شود؛ یادداشتی منتشر نمی‌شود…');
+  try{
+   probeId??=crypto.randomUUID();
+   const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'probe',id:probeId})});
+   const result=await response.json().catch(()=>null);
+   if(result?.state==='passed'&&result.languages===11){providerStatus.textContent=l('Connection verified for all 11 languages. No note published.','اتصال برای هر ۱۱ زبان تأیید شد. هیچ یادداشتی منتشر نشد.');}
+   else if(result?.state==='pending'){providerStatus.textContent=l('Probe pending. Tap again to check the same request.','آزمایش در حال انجام است. برای بررسی همان درخواست دوباره بزن.');}
+   else{if(result?.state==='failed')probeId=null;providerStatus.textContent=l('Connection not verified. Check secret, quota, or admin login.','اتصال تأیید نشد. کلید، سهمیه یا ورود مدیریت را بررسی کن.');}
+  }catch{providerStatus.textContent=l('Test response unavailable. Tap again to check the same request.','پاسخ آزمایش در دسترس نیست؛ دوباره همان درخواست را بررسی کن.');}
+  finally{providerTest.disabled=false;}
+ };
+ const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');

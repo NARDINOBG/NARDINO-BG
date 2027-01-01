@@ -108,4 +108,46 @@ returns void language sql security definer set search_path='' as $$
 $$;
 revoke all on function public.nardino_note_publish_fail(uuid) from public,anon,authenticated;
 grant execute on function public.nardino_note_publish_fail(uuid) to service_role;
+-- Fixed-text provider probe: separate audit rows, no public note/source changes.
+create table if not exists nardino_internal.academy_translation_probes(
+ request_id uuid primary key, actor uuid not null, created_at timestamptz not null default now(),
+ status text not null default 'pending' check(status in ('pending','passed','failed')), completed_at timestamptz
+);
+alter table nardino_internal.academy_translation_probes enable row level security;
+revoke all on nardino_internal.academy_translation_probes from public,anon,authenticated;
+create or replace function public.nardino_note_probe_reserve(p_request uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare existing nardino_internal.academy_translation_probes%rowtype; actor_id uuid:=auth.uid();
+begin
+ if actor_id is null or not coalesce(nardino_internal.is_nardino_admin(),false) then raise insufficient_privilege;end if;
+ if p_request is null then raise invalid_parameter_value;end if;
+ perform pg_advisory_xact_lock(193204817);
+ select * into existing from nardino_internal.academy_translation_probes where request_id=p_request;
+ if found then
+  if existing.actor<>actor_id then raise insufficient_privilege;end if;
+  return jsonb_build_object('state',existing.status,'new',false);
+ end if;
+ -- Maximum 3 distinct fixed-text probes globally each UTC day (~31k source chars/month worst case).
+ if (select count(*) from nardino_internal.academy_translation_probes where created_at>=date_trunc('day',now() at time zone 'UTC') at time zone 'UTC')>=3 then raise exception 'Probe quota reached';end if;
+ insert into nardino_internal.academy_translation_probes(request_id,actor) values(p_request,actor_id);
+ return jsonb_build_object('state','pending','new',true);
+end $$;
+revoke all on function public.nardino_note_probe_reserve(uuid) from public,anon,authenticated;
+grant execute on function public.nardino_note_probe_reserve(uuid) to authenticated;
+create or replace function public.nardino_note_probe_check(p_request uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+ select coalesce(nardino_internal.is_nardino_admin(),false) and exists(select 1 from nardino_internal.academy_translation_probes where request_id=p_request and actor=auth.uid() and status='pending' and created_at>now()-interval '5 minutes')
+$$;
+revoke all on function public.nardino_note_probe_check(uuid) from public,anon,authenticated;
+grant execute on function public.nardino_note_probe_check(uuid) to authenticated;
+create or replace function public.nardino_note_probe_finish(p_request uuid,p_passed boolean)
+returns boolean language plpgsql security definer set search_path='' as $$
+begin
+ update nardino_internal.academy_translation_probes set status=case when p_passed then 'passed' else 'failed' end,completed_at=now()
+ where request_id=p_request and status='pending' and created_at>now()-interval '5 minutes';
+ return found;
+end $$;
+revoke all on function public.nardino_note_probe_finish(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.nardino_note_probe_finish(uuid,boolean) to service_role;
+
 commit;

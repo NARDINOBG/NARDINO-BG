@@ -1,4 +1,4 @@
-import {publish,googleProvider} from './publish.mjs';
+import {publish,probe,googleProvider} from './publish.mjs';
 const endpoint=Deno.env.get('SUPABASE_URL')!;
 const anon=Deno.env.get('SUPABASE_ANON_KEY')!;
 const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
  const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});
  if(!origins.has(origin))return reply({error:'Origin not allowed'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
- if(req.method!=='POST'||!enabled||!key||!service)return reply({error:'Translation publication disabled'},503);
+ if(req.method!=='POST'||!key||!service)return reply({error:'Translation publication disabled'},503);
  const authorization=req.headers.get('Authorization');
  if(!authorization?.startsWith('Bearer '))return reply({error:'Admin authentication required'},401);
  if(Number(req.headers.get('content-length')||0)>30000)return reply({error:'Request too large'},413);
@@ -22,7 +22,18 @@ Deno.serve(async(req)=>{
  };
  try{
   const body=await req.text();if(body.length>30000)return reply({error:'Request too large'},413);
-  const result=await publish(JSON.parse(body),{
+  const input=JSON.parse(body);
+  if(input?.action==='probe'){
+   const result=await probe(input,{
+    reserve:(id:string)=>rpc('nardino_note_probe_reserve',{p_request:id}),
+    check:(id:string)=>rpc('nardino_note_probe_check',{p_request:id}),
+    finish:(id:string,passed:boolean)=>rpc('nardino_note_probe_finish',{p_request:id,p_passed:passed},true),
+    provider:googleProvider(key)
+   });
+   return reply(result,result.state==='passed'?200:result.state==='pending'?202:409);
+  }
+  if(!enabled)return reply({error:'Translation publication disabled'},503);
+  const result=await publish(input,{
    reserve:(args:unknown)=>rpc('nardino_note_publish_reserve',args),
    check:(id:string)=>rpc('nardino_note_publish_check',{p_request:id}),
    commit:(id:string,source:string,translations:unknown)=>rpc('nardino_note_publish_commit',{p_request:id,p_source:source,p_translations:translations},true),

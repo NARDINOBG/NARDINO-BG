@@ -27,5 +27,19 @@ test('fresh admin only reserves; service-only commit; atomic incomplete rollback
  assert.equal((await q('select count(*)::int n from public.nardino_academy_notes'))[0].n,11);
  assert.deepEqual(await q('select page,note from nardino_internal.academy_note_archive'),[{page:'articles:backgammon:fa',note:'legacy'}]);
  assert.equal((await q('select sum(reserved_chars)::int n from nardino_internal.academy_note_jobs'))[0].n,60);
- await role('authenticated',admin,true);let source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.text,'hello');await role('anon');await assert.rejects(q("select public.nardino_note_source('articles:backgammon')"));await db.close();
+ await role('authenticated',admin,true);let source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.text,'hello');await role('anon');await assert.rejects(q("select public.nardino_note_source('articles:backgammon')"));
+});
+
+test('probe fresh-admin guard, three daily trials, service-only result, no public writes',async()=>{
+ const request=(id)=>q('select public.nardino_note_probe_reserve($1) x',[id]);
+ const ids=['aaaa1111-1111-4111-8111-111111111111','bbbb2222-2222-4222-8222-222222222222','cccc3333-3333-4333-8333-333333333333','dddd4444-4444-4444-8444-444444444444'];
+ await db.exec('reset role');const before=await q('select page,note from public.nardino_academy_notes order by page');
+ await role('anon');await assert.rejects(request(ids[0]));
+ await role('authenticated',admin,false);await assert.rejects(request(ids[0]));
+ await role('authenticated',admin,true);assert.equal((await request(ids[0]))[0].x.new,true);assert.equal((await request(ids[0]))[0].x.new,false);
+ await assert.rejects(q('select public.nardino_note_probe_finish($1,true)',[ids[0]]));
+ await request(ids[1]);await request(ids[2]);await assert.rejects(request(ids[3]));
+ await role('service_role');assert.equal((await q('select public.nardino_note_probe_finish($1,true) x',[ids[0]]))[0].x,true);
+ await role('authenticated',admin,true);assert.equal((await request(ids[0]))[0].x.state,'passed');await db.exec('reset role');
+ assert.deepEqual(await q('select page,note from public.nardino_academy_notes order by page'),before);await db.close();
 });

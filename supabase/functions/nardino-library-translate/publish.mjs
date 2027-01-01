@@ -46,3 +46,18 @@ export async function publish(input,services){
   return {state:'published'};
  }catch{try{await services.fail(id);}catch{}return {state:'failed'};}
 }
+
+export const PROBE_TEXT='Backgammon is a board game.';
+export async function probe(input,services){
+ if(!input||Object.keys(input).some(k=>!['action','id'].includes(k))||input.action!=='probe'||typeof input.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.id))throw Error('Invalid probe');
+ const id=input.id;
+ const reservation=await services.reserve(id);
+ if(!reservation?.new)return {state:reservation?.state||'failed',languages:reservation?.state==='passed'?11:0};
+ try{
+  if(!await services.check(id))throw Error('Admin authentication expired');
+  const result=await translateAll(PROBE_TEXT,null,services.provider);
+  if(result.source!=='en'||Object.keys(result.translations).length!==11)throw Error('Provider probe incomplete');
+  if(!await services.check(id)||!await services.finish(id,true))throw Error('Probe could not complete');
+  return {state:'passed',languages:11};
+ }catch{try{await services.finish(id,false);}catch{}return {state:'failed',languages:0};}
+}
