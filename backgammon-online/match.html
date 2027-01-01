@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="758"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><script async fetchpriority="high" src="/NARDINO-BG/iphone-fullscreen-viewport.js?v=749"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081321" media="(orientation: portrait)"><meta name="theme-color" content="#061323" media="(orientation: landscape)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
+<!doctype html><html lang="en"><head><meta name="nardino-match-version" content="759"><style>html:not([data-nardino-access="granted"]) body>*:not(#nd-access-cover){visibility:hidden!important;pointer-events:none!important}</style><script type="module" src="/NARDINO-BG/account-gate.mjs?v=511&amp;document=1"></script><meta charset="utf-8"><script async fetchpriority="high" src="/NARDINO-BG/iphone-fullscreen-viewport.js?v=749"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081321" media="(orientation: portrait)"><meta name="theme-color" content="#061323" media="(orientation: landscape)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!-- Private match boot v388 -->
 <title>NARDINO | Match</title><link rel="stylesheet" href="/NARDINO-BG/backgammon-play/match-result.css?v=crowd-replay"><style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#061323;color:#f8e6bb}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;overscroll-behavior:none}body{background:radial-gradient(ellipse at 50% -10%,#18304d 0%,#071626 50%,#020b15 100%);overflow:hidden}
@@ -429,7 +429,7 @@ body.backgammon-landscape-only.online-match.match-back-after-profile > button.si
 <div id="offerOverlay" class="offer-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offerTitle"><div class="offer-dialog"><h2 id="offerTitle"></h2><p id="offerDescription"></p><div class="offer-actions" id="offerActions"></div><button id="offerClose" class="offer-close" type="button">بستن / Close</button></div></div><div id="connectionPanel" class="connection-panel hidden" role="alert"><strong id="connectionTitle">Connection problem</strong><p id="connectionMessage"></p><div id="connectionBudget" class="reconnect-clock" role="timer" aria-live="off" hidden><span id="connectionBudgetLabel"></span><strong id="connectionBudgetTime" dir="ltr"></strong></div><button id="retryMatch" type="button">Retry connection</button><a href="./play.html?lobby=1" id="returnLobby">Back to rooms</a></div>
 <div class="sr-only" aria-live="polite"><h1 id="title">Online Match</h1><p id="subtitle">Loading</p><span id="roomTag"></span><span id="meta"></span><div id="note"></div><div id="serverState"></div><a id="lobbyLink" href="./play.html?lobby=1">Back to lobby</a></div>
 <div class="game-controls" id="gameControls" hidden><div id="turnInfo"></div><div id="diceRow"></div><button id="rollButton" hidden>Roll</button><button id="resetSelection" hidden>Clear selection</button><div id="moveHint"></div></div>
-</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script src="./match-sync-policy.js?v=749"></script><script>
+</main><script src="/NARDINO-BG/vendor/supabase-js-2.57.0.js"></script><script src="./match-session.js?v=accepted-player"></script><script src="./match-sync-policy.js?v=749"></script><script src="./device-presence.js?v=759"></script><script>
 const scenarios={
  setup:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5}},
  opening:{w:{24:2,13:5,8:3,6:5},b:{1:2,12:5,17:3,19:5},dice:[5,3]},
@@ -1756,7 +1756,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  }
 
  let connectionLost=false, ownPresenceDeadline=0, ownReconnectMs=null, opponentDeadline=0, opponentConnectionCheck=false, localOfflineAt=0, peerReconnectedAt=0;
- let visibilityPresenceTimer=null,matchPageDeparting=false,presenceAbort=null;
+ let visibilityPresenceTimer=null,matchPageDeparting=false,presenceAbort=null,presenceGeneration=0,resumePresenceScheduler=null,resumeChatScheduler=null;
  // Keep this lease in sync with web_backgammon_disconnect_at.
  // A local network error does not start a new reconnect budget.
  function reconnectDeadline(requestStart,responseEnd,remainingMs,background){
@@ -1829,7 +1829,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  function reconnectToBoard(){
    if(room){void sendPresenceHeartbeat();void refreshGame();void pollQuickChat();wakeMatchPoll?.();}
  }
- window.addEventListener('pageshow',e=>{matchPageDeparting=false;if(e.persisted)reconnectToBoard()});
+ window.addEventListener('pageshow',e=>{matchPageDeparting=false;if(e.persisted){devicePresence.invalidate();reconnectToBoard();resumePresenceScheduler?.();resumeChatScheduler?.();}});
  window.addEventListener('online',reconnectToBoard);
  document.addEventListener('visibilitychange',()=>{
    clearTimeout(visibilityPresenceTimer);
@@ -1903,6 +1903,7 @@ function boardSVG(id,{traditional=false,ui=null}={}){
  };
  // A hidden tab still has a connection. Send lightweight presence, not game/chat polling.
  let presenceHeartbeatSupported=true;
+ const devicePresence=window.NardinoDevicePresence.create(roomId);
  let presenceFastSupported=true;
  let presenceHeartbeatBusy=null;
  let sentBackground=null;
@@ -1913,26 +1914,20 @@ function boardSVG(id,{traditional=false,ui=null}={}){
    // Don't queue a foreground presence write behind a user action. The
    // heartbeat scheduler will retry shortly after the action completes.
    if(busy&&!document.hidden&&!presenceFastSupported)return Promise.resolve();
-   const background=document.hidden;
+   const background=document.hidden,generation=presenceGeneration;
    presenceHeartbeatBusy=(async()=>{
     try{
      const requestStart=Date.now();
      presenceAbort=typeof AbortController==='function'?new AbortController():null;
-     const requestPresence=async name=>{
-      const request=sb.rpc(name,{p_room_id:roomId,p_background:background});
+     const requestPresence=async(name,args)=>{
+      const request=sb.rpc(name,args);
       return await (presenceAbort&&typeof request.abortSignal==='function'?request.abortSignal(presenceAbort.signal):request);
      };
-     const presenceName=presenceFastSupported?(openingGrace()?'nardino_web_opening_presence_preview':'nardino_web_match_presence_v3_preview'):'nardino_web_match_presence_v2';
-     let reply=await requestPresence(presenceName);
-     if(presenceName==='nardino_web_opening_presence_preview'&&(reply.error?.code==='PGRST202'||reply.error?.code==='42883'))reply=await requestPresence('nardino_web_match_presence_v3_preview');
-     if(presenceFastSupported&&(reply.error?.code==='PGRST202'||reply.error?.code==='42883')){
-      presenceFastSupported=false;reply=await requestPresence('nardino_web_match_presence_v2');
-     }else if(reply.data?.retryAuthoritative===true){
-      // This is a separate transaction: never acquire the match lock after locking presence.
-      reply=await requestPresence('nardino_web_match_presence_v2');
-     }
+     const reply=await devicePresence.transmit(requestPresence,{background,opening:openingGrace()});
+     if(generation!==presenceGeneration||reply.stale)return;
+     presenceFastSupported=devicePresence.fast();
      const {data,error}=reply;
-     if(matchPageDeparting)return;
+     if(matchPageDeparting||generation!==presenceGeneration)return;
      const responseEnd=Date.now();
      if(error)throw error;
      lastPresenceSuccessAt=responseEnd;
@@ -1941,8 +1936,9 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(Number.isFinite(serverStamp))syncServerClock(serverStamp,requestStart,responseEnd);
      if(Number.isFinite(data?.ownRemainingMs)){
       ownReconnectMs=data.ownRemainingMs;
+      const leaseUntil=Date.parse(data.accountLeaseUntil);
       ownPresenceDeadline=Number.isFinite(serverStamp)
-       ?serverStamp+(background?75000:12000)+(openingGrace()?Math.min(30000,ownReconnectMs):ownReconnectMs)-serverOffsetMs
+       ?(Number.isFinite(leaseUntil)?leaseUntil:serverStamp+(background?75000:12000))+(openingGrace()?Math.min(30000,ownReconnectMs):ownReconnectMs)-serverOffsetMs
        :reconnectDeadline(requestStart,responseEnd,openingGrace()?Math.min(30000,ownReconnectMs):ownReconnectMs,background);
       window.nardinoMatchResume?.budget?.(roomId,data.ownRemainingMs);
      }
@@ -1957,9 +1953,11 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      heartbeatFailureCount=0;
      renderDisconnectClock();
     }catch(error){
+     if(generation!==presenceGeneration)return;
      if(error.code==='PGRST202'||error.code==='42883')presenceHeartbeatSupported=false;
      heartbeatFailureCount=Math.min(4,heartbeatFailureCount+1);
     }finally{
+     if(generation!==presenceGeneration)return;
      presenceHeartbeatBusy=null;presenceAbort=null;
      if(!matchPageDeparting&&background!==document.hidden&&presenceHeartbeatSupported){
       if(document.hidden){clearTimeout(visibilityPresenceTimer);visibilityPresenceTimer=setTimeout(()=>{if(document.hidden&&!matchPageDeparting)void sendPresenceHeartbeat();},400);}
@@ -2103,10 +2101,10 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     sendPresenceHeartbeat();
     let presenceToken=data.session?.access_token;
     sb.auth.onAuthStateChange((_,session)=>{presenceToken=session?.access_token;});
-    window.addEventListener('pagehide',()=>{
-     matchPageDeparting=true;clearTimeout(visibilityPresenceTimer);presenceAbort?.abort();
+    window.addEventListener('pagehide',event=>{
+     matchPageDeparting=true;clearTimeout(visibilityPresenceTimer);presenceGeneration++;devicePresence.invalidate();presenceAbort?.abort();presenceAbort=null;presenceHeartbeatBusy=null;
      try{localStorage.removeItem('nardino_match_tab:'+roomId)}catch{}
-     if(game?.matchFinished&&againEligible()&&!againDeparting&&againState!=='closed'){
+     if(!event.persisted&&game?.matchFinished&&againEligible()&&!againDeparting&&againState!=='closed'){
       againDeparting=true;clearTimeout(againTimer);
       if(presenceToken)fetch(sb.supabaseUrl+'/rest/v1/rpc/'+againRPCName(),{method:'POST',keepalive:true,
         headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+presenceToken,'Content-Type':'application/json'},
@@ -2115,18 +2113,27 @@ function boardSVG(id,{traditional=false,ui=null}={}){
      if(!game?.matchFinished){
       const token=presenceToken;
       if(!token)return;
-      fetch(sb.supabaseUrl+'/rest/v1/rpc/nardino_web_match_presence_v2',{method:'POST',keepalive:true,
-        headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({p_room_id:roomId,p_departed:true,p_background:false})}).catch(()=>{});
+      // BFCache is a temporary background transition, not departure.
+      const requestKeepalive=async(name,args)=>{
+       const response=await fetch(sb.supabaseUrl+'/rest/v1/rpc/'+name,{method:'POST',keepalive:true,
+        headers:{apikey:sb.supabaseKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(args)});
+       const data=await response.json().catch(()=>null);
+       return response.ok?{data,error:null}:{data:null,error:data||{code:'HTTP_'+response.status}};
+      };
+      void devicePresence.transmit(requestKeepalive,{departed:!event.persisted,background:!!event.persisted,opening:openingGrace(),keepalive:true}).catch(()=>{});
      }
     });
     // Lightweight fallback polling; the chat table is intentionally not exposed
     // through direct SELECT or a public Realtime publication.
     pollQuickChat();
+    let chatPollTimer=null;
     const scheduleChatPoll=()=>{
+      clearTimeout(chatPollTimer);chatPollTimer=null;
       if(!chatSupported||matchPageDeparting||game?.matchFinished)return;
-      setTimeout(async()=>{await pollQuickChat();scheduleChatPoll()},900+Math.floor(Math.random()*200));
+      const scheduledGeneration=presenceGeneration;
+      chatPollTimer=setTimeout(async()=>{chatPollTimer=null;if(scheduledGeneration!==presenceGeneration)return;await pollQuickChat();if(scheduledGeneration===presenceGeneration)scheduleChatPoll()},900+Math.floor(Math.random()*200));
     };
+    resumeChatScheduler=scheduleChatPoll;
     scheduleChatPoll();
     // A confirmed Realtime stream carries server-owned state immediately.
     // Read the database only to reconcile lost notifications or adjudicate time.
@@ -2197,16 +2204,22 @@ function boardSVG(id,{traditional=false,ui=null}={}){
     // Jitter each heartbeat independently to avoid synchronized bursts
     // across hundreds of clients. Failed pings slow down temporarily, while
     // the authoritative match poll controls reconnection state.
+    let heartbeatTimer=null;
     const scheduleHeartbeat=()=>{
+      clearTimeout(heartbeatTimer);heartbeatTimer=null;
       if(!presenceHeartbeatSupported||matchPageDeparting||game?.matchFinished)return;
       const delay=busy&&!document.hidden&&!presenceFastSupported?400:heartbeatFailureCount
         ?Math.min(15000,5000+heartbeatFailureCount*2000)+Math.floor(Math.random()*1000)
         :(document.hidden?18000:4500)+Math.floor(Math.random()*1000);
-      setTimeout(async()=>{
+      const scheduledGeneration=presenceGeneration;
+      heartbeatTimer=setTimeout(async()=>{
+        heartbeatTimer=null;
+        if(scheduledGeneration!==presenceGeneration)return;
         await sendPresenceHeartbeat();
-        scheduleHeartbeat();
+        if(scheduledGeneration===presenceGeneration)scheduleHeartbeat();
       },delay);
     };
+    resumePresenceScheduler=scheduleHeartbeat;
     scheduleHeartbeat();
     setInterval(()=>{if(room&&!document.hidden&&!connectionLost&&navigator.onLine!==false&&Date.now()-lastServerSuccessAt>=CONNECTION_STALE_MS)showConnectionLost()},1000);
    }catch(e){
