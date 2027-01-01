@@ -18,8 +18,10 @@ root.append(published,status);
 function renderItem(item){
  const article=el('article');article.className='portal-panel';article.id='news-'+item.id;
  article.style.scrollMarginTop='20px';
- const text=el('p',fa()?item.body_fa:item.body_en);text.style.whiteSpace='pre-wrap';
- article.append(el('h2',fa()?item.title_fa:item.title_en),text);
+ const locale=document.documentElement.lang,translated=item.translations?.[locale];
+ const text=el('p',translated?.body??(fa()?item.body_fa:item.body_en));text.style.whiteSpace='pre-wrap';
+ article.append(el('h2',translated?.title??(fa()?item.title_fa:item.title_en)),text);
+ if(!translated&&!['en','fa'].includes(locale))article.append(el('small','Original English version · translation not available'));
  if(item.category==='in_person'){
   article.append(el('p',l('In-person tournament','مسابقهٔ حضوری')));
   if(item.location)article.append(el('p',l('Location: ','مکان: ')+item.location));
@@ -51,9 +53,9 @@ async function adminForm(){
  }catch{return;}
  const form=el('form');form.className='portal-fields';
  const field=(label,type='text',limit)=>{const wrap=el('label');wrap.append(el('span',label));const input=el(type==='textarea'?'textarea':'input');input.required=true;if(type==='datetime-local')input.type=type;if(limit)input.maxLength=limit;wrap.append(input);form.append(wrap);return input;};
- form.append(el('h2',l('Publish a news announcement','انتشار خبر و اعلان')));
+ form.append(el('h2',l('Publish an in-person tournament','انتشار مسابقهٔ حضوری')));
  const titleEn=field('Title · English','text',140),titleFa=field('عنوان · فارسی','text',140),bodyEn=field('Announcement · English','textarea',3000),bodyFa=field('اعلان · فارسی','textarea',3000);
- const category=el('select');category.append(new Option('News and announcements','news'),new Option('In-person backgammon tournament','in_person'));
+ const category=el('select');category.append(new Option('In-person backgammon tournament','in_person'));
  const categoryLabel=el('label');categoryLabel.append(el('span',l('Type','نوع')),category);form.append(categoryLabel);
  const location=field('Location'),starts=field('Start date and time','datetime-local');
  const publish=el('input');publish.type='checkbox';publish.checked=true;publish.defaultChecked=true;const publishLabel=el('label');publishLabel.append(publish,el('span',l('Publish now — notify all signed-in members','انتشار و اعلان به همهٔ اعضا')));form.append(publishLabel);

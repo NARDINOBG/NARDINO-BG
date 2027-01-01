@@ -122,7 +122,7 @@ async function admin(){
   for(const [id,description] of items)fieldNode.append(Object.assign(element('option',description),{value:id}));
   editor.append(field(label,fieldNode));return fieldNode;
  }
- const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')]]);
+ const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')],['news',l('News & Announcements','اخبار و اعلانات')]]);
 
  const title=input('title','text');title.maxLength=200;title.dir='auto';
  const note=input('note',null,'textarea');note.maxLength=4000;note.dir='auto';
@@ -132,6 +132,8 @@ async function admin(){
  async function load(){
   const current=++generation,selected=page();save.disabled=true;note.disabled=true;title.disabled=true;editStatus.textContent='';
   try{
+   title.maxLength=section.value==='news'?140:200;note.maxLength=section.value==='news'?3000:4000;
+   if(section.value==='news'){title.value='';note.value='';loadedTitle='';loadedText='';loadedLanguage=null;requestId=null;requestDraft='';editStatus.textContent=l('New public announcement; publishing creates a new item in News & Announcements.','اعلان عمومی جدید؛ انتشار یک خبر جدید در بخش اخبار ایجاد می‌کند.');return;}
    const original=await api('rpc/nardino_note_source',token,{p_page:selected});
    if(current!==generation)return;
    if(original){note.value=original.text??'';title.value=original.title??'';loadedLanguage=original.source??null;}
@@ -151,12 +153,14 @@ async function admin(){
  run(editor,save,editStatus,async()=>{
   const selected=page(),text=note.value.trim(),heading=title.value.trim(),source=text===loadedText&&heading===loadedTitle?loadedLanguage:null;
   if(Boolean(heading)!==Boolean(text)){editStatus.textContent=l('Enter both title and body, or clear both.','عنوان و متن را هر دو وارد کن، یا هر دو را پاک کن.');return;}
+  if(selected.startsWith('news:')&&(!heading||!text)){editStatus.textContent=l('News requires title and body.','خبر به عنوان و متن نیاز دارد.');return;}
+  if(selected.startsWith('news:')&&!confirm(l('Publish this public announcement to News & Announcements?','این اعلان عمومی در بخش اخبار منتشر شود؟')))return;
   const draft=JSON.stringify([selected,heading,text,source]);
   if(draft!==requestDraft||!requestId){requestDraft=draft;requestId=crypto.randomUUID();}
   editStatus.textContent=l('Translating and publishing all 11 versions…','در حال ترجمه و انتشار هر ۱۱ نسخه…');
   const response=await fetch(origin+'/functions/v1/nardino-library-translate',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({id:requestId,page:selected,title:heading,text,source})});
   const result=await response.json().catch(()=>null);
-  if(result?.state==='published'){editStatus.textContent=l('Published in all 11 languages.','در هر ۱۱ زبان منتشر شد.');return;}
+  if(result?.state==='published'){editStatus.textContent=l('Published in all 11 languages.','در هر ۱۱ زبان منتشر شد.');if(selected.startsWith('news:')){title.value='';note.value='';requestId=null;requestDraft='';}return;}
   if(result?.state==='pending'){editStatus.textContent=l('Publication still pending. Press Publish later to check the same request.','انتشار در حال انجام است؛ بعداً همان درخواست را دوباره بررسی کن.');return;}
   if(result?.state==='failed')requestId=null;
   editStatus.textContent=l('Publication not confirmed; previous public versions stay unchanged if translation failed. Retry to check the request.','انتشار تأیید نشد؛ اگر ترجمه ناموفق باشد نسخه‌های قبلی تغییر نمی‌کنند. دوباره تلاش کن.');

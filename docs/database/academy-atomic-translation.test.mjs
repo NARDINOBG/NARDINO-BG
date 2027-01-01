@@ -64,5 +64,24 @@ test('additive title upgrade preserves original 11 rows and archives title/body 
  await role('service_role');assert.equal((await v2commit(titles))[0].x,true);await db.exec('reset role');
  assert.equal((await q("select count(*)::int n from public.nardino_academy_notes where title<>''"))[0].n,11);
  assert.equal((await q("select reserved_chars from nardino_internal.academy_note_jobs where request_id=$1",[request]))[0].reserved_chars,216);
- await role('authenticated',admin,true);const source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.title,'new title');await db.close();
+ await role('authenticated',admin,true);const source=(await q("select public.nardino_note_source('articles:backgammon') x"))[0].x;assert.equal(source.title,'new title');
+});
+
+test('news upgrade uses actual public feed, creates once without changing existing notes',async()=>{
+ await db.exec('reset role');
+ await db.exec("create table public.nardino_news(id uuid primary key,title_en text not null check(length(title_en)<=140),title_fa text not null check(length(title_fa)<=140),body_en text not null check(length(body_en)<=3000),body_fa text not null check(length(body_fa)<=3000),category text,published bool,created_by uuid);");
+ await db.exec(readFileSync(new URL('./academy-news-translation-upgrade.sql',import.meta.url),'utf8'));
+ const before=await q('select * from public.nardino_academy_notes order by page');
+ const request='ffff6666-6666-4666-8666-666666666666';
+ // The earlier note tests consumed three jobs in the current minute; reset only synthetic timestamps.
+ await db.exec("update nardino_internal.academy_note_jobs set created_at=created_at-interval '2 minutes'");
+ await role('authenticated',admin,true);
+ assert.equal((await q("select public.nardino_note_publish_reserve_v2($1,'news:backgammon','news text','news title','en') x",[request]))[0].x.new,true);
+ const body=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,x==='en'?'news text':'body '+x]));
+ const title=Object.fromEntries(Object.keys(body).map(x=>[x,x==='en'?'news title':'title '+x]));
+ const commitNews=(titles)=>q('select public.nardino_note_publish_commit_v2($1,$2,$3::jsonb,$4::jsonb) x',[request,'en',JSON.stringify(body),JSON.stringify(titles)]);
+ await role('service_role');await assert.rejects(commitNews({en:'news title'}));await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_news'))[0].n,0);
+ await role('service_role');assert.equal((await commitNews(title))[0].x,true);assert.equal((await commitNews(title))[0].x,true);
+ await db.exec('reset role');const items=await q('select * from public.nardino_news');assert.equal(items.length,1);assert.equal(Object.keys(items[0].translations).length,11);assert.equal(items[0].translations.fa.title,'title fa');assert.equal(items[0].published,true);
+ assert.deepEqual(await q('select * from public.nardino_academy_notes order by page'),before);await db.close();
 });

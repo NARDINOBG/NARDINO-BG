@@ -55,7 +55,8 @@ export async function translateArticle(title,text,hint,provider){
 }
 export async function publish(input,services){
  const {id,page,text,title,source=null}=input??{};
- if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||typeof page!=='string'||!/^(articles|learning):(backgammon|hokm|shelem|blackjack|poker)$/.test(page)||typeof text!=='string'||[...text].length>4000||typeof title!=='string'||[...title].length>200||(Boolean(title.trim())!==Boolean(text.trim()))||(source!==null&&(typeof source!=='string'||!sourcePattern.test(source))))throw Error('Invalid note');
+ if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||typeof page!=='string'||!/^(articles|learning|news):(backgammon|hokm|shelem|blackjack|poker)$/.test(page)||typeof text!=='string'||[...text].length>4000||typeof title!=='string'||[...title].length>200||(Boolean(title.trim())!==Boolean(text.trim()))||(source!==null&&(typeof source!=='string'||!sourcePattern.test(source))))throw Error('Invalid note');
+ if(page.startsWith('news:')&&(page!=='news:backgammon'||[...title].length>140||[...text].length>3000||!title.trim()||!text.trim()))throw Error('Invalid news');
  const result=await services.reserve({p_request:id,p_page:page,p_text:text,p_title:title,p_source:source});
  if(!result?.new)return {state:result?.state||'failed'};
  try{
