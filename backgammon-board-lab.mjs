@@ -1916,7 +1916,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  const pickerGrid=document.createElement('div');pickerGrid.className='lab-cosmetics-grid';
  const pickerClose=makeAppearanceClose(fa);const pickerHeader=document.createElement('header');pickerHeader.className='lab-cosmetics-brand-header';pickerHeader.append(pickerTitle);
  const activatePicker=bindAppearanceDismiss(picker,pickerClose,returnFromPicker);
- let boardDetail;
+ let boardDetail,pickerReturnTools=false;
  function closeBoardDetail(){
   if(!boardDetail)return;
   const detail=boardDetail;boardDetail=null;
@@ -1992,6 +1992,7 @@ function showEntryMenu(board,openAI,publishedMenu){
   closeBoardDetail();if(!picker.open)return;flushMenuDiceSelection();picker.close();picker.hidden=true;delete layer.dataset.labPicker;document.dispatchEvent(new Event('nardino-orbit-obstacles'));
   if(layout.hidden){paintAppearance('board',appearance.board);drawEntryCheckers(board);}else showOriginalBoard();
   layer.append(menuBrand);menuToggle.focus({preventScroll:true});
+  const reopen=pickerReturnTools;pickerReturnTools=false;if(reopen)toggleTools(true);
  }
  function openPicker(record=true,section=record?'board':history.state?.labCosmeticsSection||'all'){
   if(picker.open||typeof picker.showModal!=='function')return;
@@ -1999,12 +2000,12 @@ function showEntryMenu(board,openAI,publishedMenu){
   readAppearance('board');if(family)chooseFamily(family);
   paintAppearance('board',appearance.board);drawEntryCheckers(board);
   const kind=section==='board'||section==='dice'?section:'all';
-  pickerGrid.dataset.section=kind;pickerClose.hidden=kind==='board'||kind==='dice';
+  pickerGrid.dataset.section=kind;pickerClose.hidden=false;pickerReturnTools=kind==='board'||kind==='dice';
   picker.dataset.cosmeticsKind=kind;
   picker.toggleAttribute('data-main-cosmetics-picker',kind==='dice'||(kind==='board'&&!layout.hidden));
   pickerTitle.textContent=kind==='board'?(localized('Board','تخته')):kind==='dice'?(localized('Dice','تاس')):(localized('Board & Dice','تخته و تاس'));
   const choices=[];
-  if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,kind==='board'?showBoardDetail:activatePicker));
+  if(kind!=='dice')choices.push(makeAppearanceChoices('board',fa,()=>drawEntryCheckers(board),family,activatePicker));
   if(kind!=='board')choices.push(makeAppearanceChoices('dice',fa,null,null,activatePicker));
   pickerGrid.replaceChildren(...choices);
   toggleTools(false);layer.dataset.labPicker='open';pickerHeader.prepend(menuBrand);picker.hidden=false;picker.showModal();document.dispatchEvent(new Event('nardino-orbit-obstacles'));pickerTitle.focus({preventScroll:true});
@@ -2050,7 +2051,7 @@ function showEntryMenu(board,openAI,publishedMenu){
  menuTools.addEventListener('click',event=>{
   if(menuReplay)return;
   const control=event.target.closest('a[href],button,summary');
-  if(!control||control===accountTool||control===shopTool||control===mainMenu||control===back||control===menuToggle||control===help)return;
+  if(!control||control===accountTool||control===shopTool||control===mainMenu||control===back||control===menuToggle||control===help||control===contactTool)return;
   const section=sectionControls.get(control)||(control.matches('.site-notification-bell')?'notifications':null);
   if(!section&&!control.matches('a[href]'))return;
   event.preventDefault();event.stopImmediatePropagation();
