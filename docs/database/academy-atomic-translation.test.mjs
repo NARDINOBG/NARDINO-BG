@@ -69,7 +69,7 @@ test('additive title upgrade preserves original 11 rows and archives title/body 
 
 test('news upgrade uses actual public feed, creates once without changing existing notes',async()=>{
  await db.exec('reset role');
- await db.exec("create table public.nardino_news(id uuid primary key,title_en text not null check(length(title_en)<=140),title_fa text not null check(length(title_fa)<=140),body_en text not null check(length(body_en)<=3000),body_fa text not null check(length(body_fa)<=3000),category text,published bool,created_by uuid);");
+ await db.exec("create table public.nardino_news(id uuid primary key,title_en text not null check(length(title_en)<=140),title_fa text not null check(length(title_fa)<=140),body_en text not null check(length(body_en)<=3000),body_fa text not null check(length(body_fa)<=3000),category text,published bool,created_by uuid,created_at timestamptz default now(),location text,starts_at timestamptz);");
  await db.exec(readFileSync(new URL('./academy-news-translation-upgrade.sql',import.meta.url),'utf8'));
  const before=await q('select * from public.nardino_academy_notes order by page');
  const request='ffff6666-6666-4666-8666-666666666666';
@@ -83,5 +83,32 @@ test('news upgrade uses actual public feed, creates once without changing existi
  await role('service_role');await assert.rejects(commitNews({en:'news title'}));await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_news'))[0].n,0);
  await role('service_role');assert.equal((await commitNews(title))[0].x,true);assert.equal((await commitNews(title))[0].x,true);
  await db.exec('reset role');const items=await q('select * from public.nardino_news');assert.equal(items.length,1);assert.equal(Object.keys(items[0].translations).length,11);assert.equal(items[0].translations.fa.title,'title fa');assert.equal(items[0].published,true);
- assert.deepEqual(await q('select * from public.nardino_academy_notes order by page'),before);await db.close();
+ assert.deepEqual(await q('select * from public.nardino_academy_notes order by page'),before);
+});
+
+test('visual news management: admin-only list/edit/archive, atomic edit, stable identity, reversible visibility',async()=>{
+ await db.exec('reset role');
+ await db.exec(readFileSync(new URL('./academy-news-management-upgrade.sql',import.meta.url),'utf8'));
+ const news=(await q('select * from public.nardino_news'))[0];
+ // Synthetic prior jobs age, no effect on user data.
+ await db.exec("update nardino_internal.academy_note_jobs set created_at=created_at-interval '2 minutes'");
+ const list=()=>q('select public.nardino_news_manage_list(0,40) x').then(r=>r[0].x);
+ await role('anon');await assert.rejects(list());await role('authenticated',admin,false);await assert.rejects(list());
+ await role('authenticated',admin,true);const item=(await list()).items[0];assert.equal(item.id,news.id);
+ const editId='abcd6666-6666-4666-8666-666666666666';
+ const editReserve=(version=item.version)=>q("select public.nardino_news_edit_reserve($1,$2,$3,'edited body','edited title','en') x",[editId,news.id,version]);
+ await assert.rejects(editReserve('bad'));assert.equal((await editReserve())[0].x.new,true);assert.equal((await editReserve())[0].x.new,false);
+ const body=Object.fromEntries(['en','fa','ar','tr','de','fr','es','it','ru','zh','pt'].map(x=>[x,x==='en'?'edited body':'edit body '+x]));
+ const title=Object.fromEntries(Object.keys(body).map(x=>[x,x==='en'?'edited title':'edit title '+x]));
+ const commitEdit=(titles)=>q('select public.nardino_note_publish_commit_v2($1,$2,$3::jsonb,$4::jsonb) x',[editId,'en',JSON.stringify(body),JSON.stringify(titles)]);
+ await role('service_role');await assert.rejects(commitEdit({en:'edited title'}));await db.exec('reset role');
+ assert.deepEqual((await q('select * from public.nardino_news'))[0],news);
+ await role('service_role');assert.equal((await commitEdit(title))[0].x,true);assert.equal((await commitEdit(title))[0].x,true);
+ await db.exec('reset role');const edited=(await q('select * from public.nardino_news'))[0];assert.equal(edited.id,news.id);assert.equal(edited.title_en,'edited title');assert.equal(edited.created_by,news.created_by);assert.equal(edited.published,true);assert.equal(Object.keys(edited.translations).length,11);
+ await role('authenticated',admin,true);const newer=(await list()).items[0];assert.notEqual(newer.version,item.version);assert.equal(newer.original_title,'edited title');
+ const visibility=(version,visible)=>q('select public.nardino_news_set_published($1,$2,$3) x',[news.id,version,visible]);
+ await assert.rejects(visibility(item.version,false));assert.equal((await visibility(newer.version,false))[0].x,true);
+ const archived=(await list()).items[0];assert.equal(archived.published,false);
+ assert.equal((await visibility(archived.version,true))[0].x,true);
+ await db.exec('reset role');assert.equal((await q('select count(*)::int n from public.nardino_news'))[0].n,1);assert.equal((await q("select count(*)::int n from nardino_internal.news_revision_archive"))[0].n,3);await db.close();
 });

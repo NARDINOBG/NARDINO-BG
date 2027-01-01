@@ -122,7 +122,7 @@ async function admin(){
   for(const [id,description] of items)fieldNode.append(Object.assign(element('option',description),{value:id}));
   editor.append(field(label,fieldNode));return fieldNode;
  }
- const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')],['news',l('News & Announcements','اخبار و اعلانات')]]);
+ const section=select(l('Section','بخش'),[['articles',l('Articles','مقالات')],['learning',l('Learning and Rules','آموزش و قوانین')]]);
 
  const title=input('title','text');title.maxLength=200;title.dir='auto';
  const note=input('note',null,'textarea');note.maxLength=4000;note.dir='auto';
@@ -189,7 +189,7 @@ async function admin(){
   }catch{readiness.textContent=l('Translation readiness unavailable.','وضعیت اتصال مترجم در دسترس نیست.');}
  }
  void checkReadiness();
- const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),readiness,providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
+ const editBox=box(l('Library notes','یادداشت‌های کتابخانه'),link(l('Manage News & Announcements','مدیریت اخبار و اعلانات'),'./news.html?admin=1'),readiness,providerTest,providerStatus,editor);editBox.id='editor';root.append(editBox);await load();
  const adminsForm=element('form','','portal-fields');
  const email=input('email','email');email.required=true;
  const add=submit(l('Add administrator','افزودن مدیر')),adminStatus=notice(),list=element('ul');

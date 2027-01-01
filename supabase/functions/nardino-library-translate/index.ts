@@ -38,8 +38,11 @@ Deno.serve(async(req)=>{
    return reply(result,result.state==='passed'?200:result.state==='pending'?202:409);
   }
   if(!enabled)return reply({error:'Translation publication disabled'},503);
-  const result=await publish(input,{
-   reserve:(args:unknown)=>rpc('nardino_note_publish_reserve_v2',args),
+  const editing=input?.action==='editNews';
+  if(editing&&(typeof input.newsId!=='string'||!/^[0-9a-f-]{36}$/i.test(input.newsId)||typeof input.version!=='string'||!/^[0-9a-f]{32}$/i.test(input.version)))return reply({error:'Invalid news revision'},400);
+  const content=editing?{id:input.id,page:'news:backgammon',text:input.text,title:input.title,source:input.source??null}:input;
+  const result=await publish(content,{
+   reserve:(args:any)=>editing?rpc('nardino_news_edit_reserve',{p_request:args.p_request,p_news:input.newsId,p_version:input.version,p_text:args.p_text,p_title:args.p_title,p_source:args.p_source}):rpc('nardino_note_publish_reserve_v2',args),
    check:(id:string)=>rpc('nardino_note_publish_check',{p_request:id}),
    commit:(id:string,source:string,translations:unknown,titles:unknown)=>rpc('nardino_note_publish_commit_v2',{p_request:id,p_source:source,p_translations:translations,p_titles:titles},true),
    fail:(id:string)=>rpc('nardino_note_publish_fail',{p_request:id},true),
